@@ -1,5 +1,7 @@
 package com.khooeee.birdsong.markdown
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,14 +11,22 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 
-/** A reply or step rendered from markdown; links open in the browser. */
+/** A reply or step rendered from markdown, with tables as grids; links open in the browser. */
 @Composable
 fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val text = remember(markdown, colors) {
+    val blocks = remember(markdown, colors) {
         val links = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
         MarkdownRenderer(colors.onSurfaceVariant, colors.surfaceContainerHighest, links).render(markdown)
     }
-    Text(text, modifier = modifier, style = style)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        blocks.forEach { block ->
+            when (block) {
+                is MarkdownBlock.Prose -> Text(block.text, style = style)
+                is MarkdownBlock.Table -> MarkdownTableBlock(block.table, style)
+            }
+        }
+    }
 }

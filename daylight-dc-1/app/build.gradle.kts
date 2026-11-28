@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.commonmark)
     implementation(libs.commonmark.autolink)
     implementation(libs.commonmark.strikethrough)
+    implementation(libs.commonmark.tables)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     implementation(libs.webrtc)

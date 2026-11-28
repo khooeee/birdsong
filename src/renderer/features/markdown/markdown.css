@@ -49,6 +49,12 @@
 .markdown-body table { border-collapse: collapse; min-width: 0; }
 .markdown-body :is(th, td) { border: 1px solid var(--border); padding: 6px 10px; }
 .markdown-body th { background: var(--bg-2); font-weight: 600; text-align: left; }
+/* Clipped tables show seven body rows inline (PREVIEW_ROWS in MarkdownTable.tsx); the modal shows them all. */
+.markdown-table.clipped > table > tbody > tr:nth-child(n + 8) { display: none; }
+.markdown-body td.markdown-table-more { padding: 0; text-align: center; }
+.markdown-table-more > button { width: 100%; padding: 6px 10px; border: 0; background: transparent; color: var(--accent-text); }
+.markdown-table-more > button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.markdown-table-more > button:focus-visible { outline: none; box-shadow: var(--ring); }
 .markdown-body hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
 .markdown-body .contains-task-list { list-style: none; padding-left: 0.4em; }
 .markdown-body input[type="checkbox"] { margin-right: 0.5em; }

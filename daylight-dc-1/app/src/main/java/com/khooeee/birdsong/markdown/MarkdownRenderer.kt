@@ -8,6 +8,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
@@ -15,6 +16,11 @@ import androidx.compose.ui.unit.em
 import org.commonmark.ext.autolink.AutolinkExtension
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
+import org.commonmark.ext.gfm.tables.TableBlock
+import org.commonmark.ext.gfm.tables.TableBody
+import org.commonmark.ext.gfm.tables.TableCell
+import org.commonmark.ext.gfm.tables.TableHead
+import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
@@ -40,25 +46,81 @@ import org.commonmark.parser.Parser
 /**
  * Markdown to styled text for replies: inline styles and links, headings in bold, lists, quotes, and code in
  * monospace. Single line breaks are kept, as agents write them. Only http, https and mailto links open.
+ * Top-level tables come out as their own blocks, for a grid; a table nested in a list or quote stays text.
  */
 class MarkdownRenderer(private val muted: Color, private val codeBackground: Color, private val links: TextLinkStyles) {
-    private val out = AnnotatedString.Builder()
+    private var out = AnnotatedString.Builder()
     /** What follows each line break inside a list item or quote, so wrapped content lines up. */
     private var indent = ""
 
-    fun render(markdown: String): AnnotatedString {
-        blocks(PARSER.parse(markdown), separator = 2)
-        return out.toAnnotatedString()
+    fun render(markdown: String): List<MarkdownBlock> {
+        val result = mutableListOf<MarkdownBlock>()
+        val prose = mutableListOf<Node>()
+        fun flush() {
+            if (prose.isEmpty()) return
+            result += MarkdownBlock.Prose(capture { blocks(prose, separator = 2) })
+            prose.clear()
+        }
+        var child = PARSER.parse(markdown).firstChild
+        while (child != null) {
+            if (child is TableBlock) {
+                flush()
+                result += MarkdownBlock.Table(table(child))
+            } else {
+                prose += child
+            }
+            child = child.next
+        }
+        flush()
+        return result
     }
 
-    private fun blocks(parent: Node, separator: Int) {
-        var child = parent.firstChild
-        var first = true
-        while (child != null) {
-            if (!first) repeat(separator) { newline() }
-            block(child)
-            first = false
-            child = child.next
+    private fun table(node: TableBlock): MarkdownTable {
+        val head = node.children<TableHead>().flatMap { it.children<Node>() }.firstOrNull()
+        val headCells = head?.children<TableCell>().orEmpty()
+        val columns = headCells.size
+        val rows = node.children<TableBody>().flatMap { it.children<Node>() }.map { row ->
+            row.children<TableCell>().take(columns).map { cell -> capture { inlines(cell) } }
+                .let { it + List(columns - it.size) { AnnotatedString("") } }
+        }
+        return MarkdownTable(
+            header = headCells.map { capture { inlines(it) } },
+            alignments = headCells.map {
+                when (it.alignment) {
+                    TableCell.Alignment.CENTER -> TextAlign.Center
+                    TableCell.Alignment.RIGHT -> TextAlign.End
+                    else -> TextAlign.Start
+                }
+            },
+            rows = rows,
+        )
+    }
+
+    /** A table inside a list or quote: a line per row, cells split by a rule. */
+    private fun tableText(node: TableBlock) {
+        val rows = node.children<Node>().flatMap { it.children<Node>() }
+        rows.forEachIndexed { index, row ->
+            if (index > 0) newline()
+            row.children<TableCell>().forEachIndexed { column, cell ->
+                if (column > 0) out.append(" │ ")
+                inlines(cell)
+            }
+        }
+    }
+
+    private fun capture(body: () -> Unit): AnnotatedString {
+        val saved = out
+        out = AnnotatedString.Builder()
+        body()
+        return out.toAnnotatedString().also { out = saved }
+    }
+
+    private fun blocks(parent: Node, separator: Int) = blocks(parent.children<Node>(), separator)
+
+    private fun blocks(nodes: List<Node>, separator: Int) {
+        nodes.forEachIndexed { index, node ->
+            if (index > 0) repeat(separator) { newline() }
+            block(node)
         }
     }
 
@@ -81,6 +143,7 @@ class MarkdownRenderer(private val muted: Color, private val codeBackground: Col
             is IndentedCodeBlock -> code(node.literal)
             is ThematicBreak -> out.append("———")
             is HtmlBlock -> lines(node.literal.trimEnd())
+            is TableBlock -> tableText(node)
             else -> blocks(node, separator = 2)
         }
     }
@@ -155,8 +218,11 @@ class MarkdownRenderer(private val muted: Color, private val codeBackground: Col
     private companion object {
         const val QUOTE = "│ "
         val PARSER: Parser = Parser.builder()
-            .extensions(listOf(AutolinkExtension.create(), StrikethroughExtension.create()))
+            .extensions(listOf(AutolinkExtension.create(), StrikethroughExtension.create(), TablesExtension.create()))
             .build()
+
+        inline fun <reified T : Node> Node.children(): List<T> =
+            generateSequence(firstChild) { it.next }.filterIsInstance<T>().toList()
 
         fun isOpenable(destination: String): Boolean {
             val scheme = destination.substringBefore(':', "").lowercase()
