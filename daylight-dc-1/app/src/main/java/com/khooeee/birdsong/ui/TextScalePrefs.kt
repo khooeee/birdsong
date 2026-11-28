@@ -41,11 +41,6 @@ class TextScalePrefs private constructor(private val prefs: SharedPreferences) {
         return newScale
     }
 
-    fun reset(): Float {
-        scale = DEFAULT_SCALE
-        return DEFAULT_SCALE
-    }
-
     companion object {
         fun create(context: Context): TextScalePrefs = TextScalePrefs(
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -72,7 +67,6 @@ private fun rememberPersistentTextScale(): TextScaleState {
         scale = scale,
         onIncrement = { scale = prefs.increment() },
         onDecrement = { scale = prefs.decrement() },
-        onReset = { scale = prefs.reset() }
     )
 }
 
@@ -80,5 +74,4 @@ data class TextScaleState(
     val scale: Float,
     val onIncrement: () -> Unit,
     val onDecrement: () -> Unit,
-    val onReset: () -> Unit
 )

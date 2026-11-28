@@ -51,15 +51,15 @@ object BirdsongIcons {
     val GraphicEq: ImageVector by lazy {
         icon("GraphicEq", "M7,18h2V6H7v12zM11,22h2V2h-2v20zM3,14h2v-4H3v4zM15,18h2V6h-2v12zM19,10v4h2v-4h-2z")
     }
-    val ZoomReset: ImageVector by lazy {
-        icon("ZoomReset", "M12,3v10.55c-.59-.34-1.27-.55-2-.55-2.21,0-4,1.79-4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z")
-    }
-    val ZoomIn: ImageVector by lazy {
-        icon("ZoomIn", "M15.5,14h-.79l-.28-.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-.59 4.23,-1.57l.27,.28v.79l5,4.99L20.49,19l-4.99,-5zm-6,0C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z")
-    }
-    val ZoomOut: ImageVector by lazy {
-        icon("ZoomOut", "M15.5,14h-.79l-.28-.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-.59 4.23,-1.57l.27,.28v.79l5,4.99L20.49,19l-4.99,-5zm-6,0C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14zM14,9.5c0,.83-.67,1.5-1.5,1.5S11,10.33 11,9.5 11.67,8 12.5,8 14,8.67 14,9.5z")
-    }
+    /** Material "ZoomIn": a magnifier with a plus. */
+    val ZoomIn: ImageVector by lazy { icon("ZoomIn", MAGNIFIER + "M12,10h-2v2H9v-2H7V9h2V7h1v2h2v1z") }
+    /** Material "ZoomOut": a magnifier with a minus. */
+    val ZoomOut: ImageVector by lazy { icon("ZoomOut", MAGNIFIER + "M7,9h5v1H7z") }
+
+    private const val MAGNIFIER =
+        "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16" +
+            "c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5" +
+            "S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"
 
     private fun icon(name: String, path: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
         .addPath(addPathNodes(path), fill = SolidColor(Color.Black))
