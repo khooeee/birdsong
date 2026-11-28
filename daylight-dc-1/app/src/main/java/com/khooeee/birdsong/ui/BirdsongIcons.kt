@@ -51,15 +51,20 @@ object BirdsongIcons {
     val GraphicEq: ImageVector by lazy {
         icon("GraphicEq", "M7,18h2V6H7v12zM11,22h2V2h-2v20zM3,14h2v-4H3v4zM15,18h2V6h-2v12zM19,10v4h2v-4h-2z")
     }
-    /** Material "ZoomIn": a magnifier with a plus. */
-    val ZoomIn: ImageVector by lazy { icon("ZoomIn", MAGNIFIER + "M12,10h-2v2H9v-2H7V9h2V7h1v2h2v1z") }
-    /** Material "ZoomOut": a magnifier with a minus. */
-    val ZoomOut: ImageVector by lazy { icon("ZoomOut", MAGNIFIER + "M7,9h5v1H7z") }
+    /** A magnifier with a bold plus, sized to read on the paper screen. */
+    val ZoomIn: ImageVector by lazy { icon("ZoomIn", MAGNIFIER + "M9,6.5h2V9h2.5v2H11v2.5H9V11H6.5V9H9z") }
+    /** A magnifier with a bold minus, sized to read on the paper screen. */
+    val ZoomOut: ImageVector by lazy { icon("ZoomOut", MAGNIFIER + "M6.5,9h7v2h-7z") }
 
+    /**
+     * A roomier lens than Material's (outer radius 7.5, inner 5.5, centered at 10,10) so a 7-wide, 2-thick sign fits
+     * with clear space. The ring's inner circle and the handle wind against the outer circle and with it, respectively,
+     * so the nonzero fill cuts the hole but keeps the overlap where the handle meets the ring solid.
+     */
     private const val MAGNIFIER =
-        "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16" +
-            "c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5" +
-            "S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"
+        "M2.5,10a7.5,7.5 0 1,0 15,0a7.5,7.5 0 1,0 -15,0z" +
+            "M4.5,10a5.5,5.5 0 1,1 11,0a5.5,5.5 0 1,1 -11,0z" +
+            "M15.52,13.68L13.68,15.52L20.08,21.92L21.92,20.08z"
 
     private fun icon(name: String, path: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
         .addPath(addPathNodes(path), fill = SolidColor(Color.Black))
