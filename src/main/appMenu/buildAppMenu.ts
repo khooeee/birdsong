@@ -91,6 +91,8 @@ export function buildAppMenu(opts: AppMenuOptions): void {
         { ...commandMenuItem(win, "Select Diff Mode", "CmdOrCtrl+Shift+D", "birdsong:select-diff"),
           id: "select-diff-mode", enabled: opts.getHasSessions() },
         { type: "separator" },
+        commandMenuItem(win, "Usage", "CmdOrCtrl+Shift+U", "birdsong:open-usage"),
+        { type: "separator" },
         {
           id: "editor-word-wrap",
           label: "Word Wrap",

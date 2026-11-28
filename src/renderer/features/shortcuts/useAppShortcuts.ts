@@ -21,7 +21,7 @@ import { useSessionFocusShortcuts } from "./useSessionFocusShortcuts";
 
 const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
 
-/** Window-level shortcuts: find, sessions, pin, focus, rename, mark unread, fork, stop, close, zen, Escape. */
+/** Window-level shortcuts: find, usage, sessions, pin, focus, rename, mark unread, fork, stop, close, zen, Escape. */
 export function useAppShortcuts({
   pinned,
   unpinned,
@@ -179,6 +179,12 @@ export function useAppShortcuts({
         event.preventDefault();
         if (event.repeat) return;
         forkActive();
+        return;
+      }
+      if (modKey(event, "u", true)) {
+        event.preventDefault();
+        if (event.repeat) return;
+        window.dispatchEvent(new CustomEvent("birdsong:open-usage"));
         return;
       }
       if (modKey(event, "r")) {
