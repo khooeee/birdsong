@@ -3,6 +3,7 @@ import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { SessionDiffStats } from "../diff/SessionDiffStats";
+import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
 import { SaveViewMarkdownButton } from "../copy/SaveViewMarkdownButton";
 import { AskQuestionBar, type AskQuestionOutcome } from "../permissions/AskQuestionBar";
 import { firstLine } from "../sessions/firstLine";
@@ -59,11 +60,17 @@ export function ChatPanel({
         </div>
         <div className="session-header-actions">
           {turns.length ? (
-            <SaveViewMarkdownButton
-              view="session"
-              getMarkdown={() => sessionMarkdown(session, turns)}
-              nameHint={title}
-            />
+            <>
+              <CopyMarkdownButton
+                text={() => sessionMarkdown(session, turns)}
+                label="Copy Session as Markdown"
+              />
+              <SaveViewMarkdownButton
+                view="session"
+                getMarkdown={() => sessionMarkdown(session, turns)}
+                nameHint={title}
+              />
+            </>
           ) : null}
           <VoiceButton sessionId={session.id} />
           <SessionDiffStats sessionId={session.id} folders={session.workingFolders} />
