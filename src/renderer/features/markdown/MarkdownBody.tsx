@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import { MarkdownCodeBlock } from "./MarkdownCodeBlock";
 import { MarkdownLink } from "./MarkdownLink";
 import { MarkdownTable } from "./MarkdownTable";
+import { MarkdownTableCell } from "./MarkdownTableCell";
 import "./markdown.css";
 
 // Module-level so streaming re-renders do not remount links, images, tables, or code blocks.
@@ -13,6 +14,8 @@ const COMPONENTS: Components = {
   a: MarkdownLink,
   img: ({ alt }) => <span>{alt}</span>,
   table: MarkdownTable,
+  th: MarkdownTableCell,
+  td: MarkdownTableCell,
   pre: MarkdownCodeBlock,
 };
 
