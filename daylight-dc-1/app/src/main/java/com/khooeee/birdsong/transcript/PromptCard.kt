@@ -9,7 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
@@ -18,6 +21,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
  */
 @Composable
 fun PromptCard(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
+    val textScale = rememberTextScale()
     Column(
         Modifier
             .fillMaxWidth()
@@ -26,11 +30,20 @@ fun PromptCard(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> 
             .padding(start = Spacing.l, end = Spacing.xs, top = Spacing.l),
     ) {
         SelectionContainer(Modifier.padding(end = Spacing.m)) {
-            Text(turn.user, style = MaterialTheme.typography.bodyLarge)
+            Text(turn.user, style = scaledBodyLarge(textScale.scale))
         }
         if (turn.queued == true) {
             Text("Queued", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TurnActions(turn.user) { onDetails(turn.id, false) }
     }
+}
+
+@Composable
+private fun scaledBodyLarge(scale: Float): TextStyle {
+    val base = MaterialTheme.typography.bodyLarge
+    return base.copy(
+        fontSize = base.fontSize * scale,
+        lineHeight = base.lineHeight * scale,
+    )
 }

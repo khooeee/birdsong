@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.markdown.MarkdownText
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.ui.rememberTextScale
 
 /** A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop. */
 @Composable
@@ -23,9 +24,10 @@ fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> 
         turn.status == RemoteTurn.Status.Stopped -> "Stopped"
         else -> "No reply"
     }
+    val textScale = rememberTextScale()
     Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 12.dp)) {
         reply?.let {
-            SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
+            SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge, scale = textScale.scale) }
         }
         status?.let {
             Text(

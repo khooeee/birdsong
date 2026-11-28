@@ -15,8 +15,21 @@ import androidx.compose.ui.unit.dp
 
 /** A reply or step rendered from markdown, with tables as grids; links open in the browser. */
 @Composable
-fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifier) {
+fun MarkdownText(
+    markdown: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+) {
     val colors = MaterialTheme.colorScheme
+    val baseFontSize = style.fontSize
+    val baseLineHeight = style.lineHeight
+    val baseLetterSpacing = style.letterSpacing
+    val scaledStyle = if (scale == 1f) style else style.copy(
+        fontSize = baseFontSize * scale,
+        lineHeight = baseLineHeight * scale,
+        letterSpacing = baseLetterSpacing * scale,
+    )
     val blocks = remember(markdown, colors) {
         val links = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
         MarkdownRenderer(colors.onSurfaceVariant, colors.surfaceContainerHighest, links).render(markdown)
@@ -24,8 +37,8 @@ fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifi
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         blocks.forEach { block ->
             when (block) {
-                is MarkdownBlock.Prose -> Text(block.text, style = style)
-                is MarkdownBlock.Table -> MarkdownTableBlock(block.table, style)
+                is MarkdownBlock.Prose -> Text(block.text, style = scaledStyle)
+                is MarkdownBlock.Table -> MarkdownTableBlock(block.table, scaledStyle)
             }
         }
     }
