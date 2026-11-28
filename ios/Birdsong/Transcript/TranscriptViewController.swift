@@ -40,7 +40,10 @@ final class TranscriptViewController: UIViewController {
         title = session.title.components(separatedBy: "\n").first
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.subtitle = session.agent
-        navigationItem.rightBarButtonItem = VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)
+        let files = UIBarButtonItem(image: UIImage(systemName: "folder"), primaryAction: UIAction { [weak self] _ in self?.showFiles() })
+        files.accessibilityLabel = "Files"
+        // Laid out right to left, so Files sits after the mic.
+        navigationItem.rightBarButtonItems = [files, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
@@ -171,6 +174,11 @@ final class TranscriptViewController: UIViewController {
         Task {
             do { try await client.cancel(sessionId: session.id) } catch { showError(error) }
         }
+    }
+
+    private func showFiles() {
+        let files = FolderViewController(client: client, sessionId: session.id, location: .workingFolders, title: "Files")
+        navigationController?.pushViewController(files, animated: true)
     }
 
     /// A sheet, so this screen's streams stay open underneath and keep the session read.

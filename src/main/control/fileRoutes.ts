@@ -43,7 +43,7 @@ export async function handleFileRequest(
     const body = await readJson(req);
     const file = absolutePath(body.path);
     if (typeof body.text !== "string") return sendJson(res, 400, { error: "text is required" });
-    const base = body.baseMtimeMs;
+    const base = body.baseMtimeMs ?? null;
     if (base !== null && typeof base !== "number") return sendJson(res, 400, { error: "baseMtimeMs must be a number or null" });
     workingFolderRoot(session, file, true);
     return sendJson(res, 200, await writeSessionFile(session.cwd, file, body.text, base));
