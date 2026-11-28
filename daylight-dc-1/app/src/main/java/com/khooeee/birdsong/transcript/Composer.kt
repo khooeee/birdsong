@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
+import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
@@ -64,6 +66,7 @@ fun Composer(
             onSend(prompt) { failed -> if (text.isEmpty()) setText(failed) }
         }
     }
+    val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
     Column(
         Modifier
@@ -77,7 +80,7 @@ fun Composer(
                 Text(
                     notice,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = scaledBodyMedium(textScale.scale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = onStop) { Text("Cancel") }
@@ -92,9 +95,15 @@ fun Composer(
                     .heightIn(max = 200.dp)
                     .focusRequester(promptFocus)
                     .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
-                placeholder = { Text(if (isRunning) "Steer…" else "Message") },
+                placeholder = {
+                    Text(
+                        if (isRunning) "Steer…" else "Message",
+                        style = scaledBodyLarge(textScale.scale),
+                    )
+                },
                 shape = MaterialTheme.shapes.medium,
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = ink, focusedBorderColor = ink),
+                textStyle = scaledBodyLarge(textScale.scale),
             )
             if (isRunning) {
                 OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
@@ -107,4 +116,22 @@ fun Composer(
         }
         ModelConfigBar(client, session.id, session.modelConfig, onAlert)
     }
+}
+
+@Composable
+private fun scaledBodyLarge(scale: Float): TextStyle {
+    val base = MaterialTheme.typography.bodyLarge
+    return base.copy(
+        fontSize = base.fontSize * scale,
+        lineHeight = base.lineHeight * scale,
+    )
+}
+
+@Composable
+private fun scaledBodyMedium(scale: Float): TextStyle {
+    val base = MaterialTheme.typography.bodyMedium
+    return base.copy(
+        fontSize = base.fontSize * scale,
+        lineHeight = base.lineHeight * scale,
+    )
 }

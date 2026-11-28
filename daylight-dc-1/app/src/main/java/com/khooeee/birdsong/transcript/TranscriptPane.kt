@@ -20,7 +20,10 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
+import com.khooeee.birdsong.ui.ProvideTextScale
 import com.khooeee.birdsong.ui.UserAlert
+import com.khooeee.birdsong.ui.ZoomControls
+import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.voice.VoiceButton
 import com.khooeee.birdsong.voice.VoiceController
 
@@ -46,40 +49,44 @@ fun TranscriptPane(
     val connection by state.connection.collectAsStateWithLifecycle()
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
+    val textScale = rememberTextScale()
 
-    Column(modifier) {
-        PaneHeader(session.firstLine, subtitle = connection.notice ?: SessionAgent.labelFor(session.agent)) {
-            VoiceButton(voice, client.voice, session.id)
-        }
-        Box(Modifier.weight(1f)) {
-            val current = turns
-            when {
-                current == null -> EmptyState(loading = true)
-                current.isEmpty() -> EmptyState("No messages yet")
-                else -> TranscriptList(
-                    current,
-                    transcriptListState,
-                    onDetails = { turnId, atEnd -> details = turnId to atEnd },
-                )
+    ProvideTextScale(textScale) {
+        Column(modifier) {
+            PaneHeader(session.firstLine, subtitle = connection.notice ?: SessionAgent.labelFor(session.agent)) {
+                ZoomControls(textScale)
+                VoiceButton(voice, client.voice, session.id)
             }
-        }
-        Composer(
-            client = client,
-            session = session,
-            drafts = drafts,
-            promptFocus = promptFocus,
-            isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
-            onSend = { text, restore ->
-                state.send(text) { failed, e ->
-                    restore(failed)
-                    showError(e)
+            Box(Modifier.weight(1f)) {
+                val current = turns
+                when {
+                    current == null -> EmptyState(loading = true)
+                    current.isEmpty() -> EmptyState("No messages yet")
+                    else -> TranscriptList(
+                        current,
+                        transcriptListState,
+                        onDetails = { turnId, atEnd -> details = turnId to atEnd },
+                    )
                 }
-            },
-            onStop = { state.cancel(showError) },
-            onAlert = onAlert,
-        )
-    }
-    details?.let { (turnId, atEnd) ->
-        TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
+            }
+            Composer(
+                client = client,
+                session = session,
+                drafts = drafts,
+                promptFocus = promptFocus,
+                isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
+                onSend = { text, restore ->
+                    state.send(text) { failed, e ->
+                        restore(failed)
+                        showError(e)
+                    }
+                },
+                onStop = { state.cancel(showError) },
+                onAlert = onAlert,
+            )
+        }
+        details?.let { (turnId, atEnd) ->
+            TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
+        }
     }
 }
