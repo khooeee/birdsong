@@ -9,6 +9,7 @@ final class AppCoordinator {
     private let push = PushRegistration()
     /// One per pairing: voice is on one session at a time, so every session's mic shares it.
     private var voice: VoiceController?
+    private var client: BirdsongClient?
 
     init(window: UIWindow) {
         self.window = window
@@ -46,9 +47,14 @@ final class AppCoordinator {
         voice?.stop()
         let voice = VoiceController(client: VoiceClient(config: config))
         self.voice = voice
-        let client = BirdsongClient(config: config)
-        push.start(client: client)
-        let list = SessionListViewController(client: client, voice: voice) { [weak self] in
+        let next = BirdsongClient(config: config)
+        // Compare servers, not link text: two links to one Mac can differ in spelling but not in server.
+        if let previous = client, previous.config.baseURL != next.config.baseURL {
+            push.unregister(old: previous)
+        }
+        client = next
+        push.start(client: next)
+        let list = SessionListViewController(client: next, voice: voice) { [weak self] in
             self?.presentPairing(prefill: nil)
         }
         window.rootViewController = UINavigationController(rootViewController: list)

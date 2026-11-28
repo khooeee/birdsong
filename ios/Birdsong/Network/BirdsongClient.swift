@@ -140,6 +140,14 @@ final class BirdsongClient: Sendable {
         _ = try await send(request)
     }
 
+    /// Stops alerts from a Mac this phone no longer pairs with.
+    func unregisterDevice(token: String, sandbox: Bool, topic: String) async throws {
+        var request = request(["devices"], method: "DELETE")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(DeviceBody(token: token, sandbox: sandbox, topic: topic))
+        _ = try await send(request)
+    }
+
     func cancel(sessionId: String) async throws {
         _ = try await send(request(["sessions", sessionId, "cancel"], method: "POST"))
     }

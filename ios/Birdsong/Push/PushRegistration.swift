@@ -10,6 +10,8 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
 
     private var client: BirdsongClient?
     private var postedToken: String?
+    /// Last APNs token; reused when switching Macs because the system may not call back again.
+    private var deviceToken: String?
 
     override init() {
         super.init()
@@ -20,10 +22,26 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
         self.client = client
         postedToken = nil
         UNUserNotificationCenter.current().delegate = self
-        Task { await request() }
+        Task {
+            await request()
+            if let token = deviceToken { post(token) }
+        }
+    }
+
+    /// Stops alerts from a Mac this phone no longer pairs with. Best effort.
+    func unregister(old: BirdsongClient) {
+        guard let token = deviceToken, let topic = Bundle.main.bundleIdentifier else { return }
+        Task {
+            try? await old.unregisterDevice(token: token, sandbox: true, topic: topic)
+        }
     }
 
     func tokenArrived(_ token: String) {
+        deviceToken = token
+        post(token)
+    }
+
+    private func post(_ token: String) {
         guard let client, token != postedToken else { return }
         postedToken = token
         Task {
