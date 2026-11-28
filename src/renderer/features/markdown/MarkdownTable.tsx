@@ -28,7 +28,7 @@ export function MarkdownTable({ node, children }: ComponentPropsWithoutRef<"tabl
           </tfoot>
         ) : null}
       </table>
-      {open ? <MarkdownTableModal rows={rows} onClose={() => setOpen(false)}>{children}</MarkdownTableModal> : null}
+      {open ? <MarkdownTableModal onClose={() => setOpen(false)}>{children}</MarkdownTableModal> : null}
     </div>
   );
 }

@@ -14,7 +14,7 @@ final class MarkdownTableViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "\(table.rows.count) rows"
+        title = "Table"
         view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .close,

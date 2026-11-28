@@ -5,13 +5,12 @@ import "../modals/modal.css";
 import "./markdownTableModal.css";
 
 interface Props {
-  rows: number;
   children: ReactNode;
   onClose: () => void;
 }
 
 /** The whole of a clipped Markdown table, scrollable both ways. */
-export function MarkdownTableModal({ rows, children, onClose }: Props) {
+export function MarkdownTableModal({ children, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -31,7 +30,7 @@ export function MarkdownTableModal({ rows, children, onClose }: Props) {
         onClick={(event) => event.stopPropagation()}
       >
         <div className="markdown-table-modal-header">
-          <h2>{rows} rows</h2>
+          <h2>Table</h2>
           <button ref={closeRef} type="button" className="btn" aria-label="Close table" data-tooltip="Close" onClick={onClose}>
             ✕
           </button>

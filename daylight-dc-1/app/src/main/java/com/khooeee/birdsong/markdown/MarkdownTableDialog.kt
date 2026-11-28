@@ -31,7 +31,7 @@ fun MarkdownTableDialog(table: MarkdownTable, style: TextStyle, onDismiss: () ->
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.9f), shape = MaterialTheme.shapes.large) {
             Column {
-                PaneHeader("${table.rows.size} rows", null) {
+                PaneHeader("Table", null) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") }
                 }
                 Box(Modifier.weight(1f).verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(20.dp)) {
