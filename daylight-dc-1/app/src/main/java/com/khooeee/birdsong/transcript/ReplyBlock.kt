@@ -23,7 +23,7 @@ fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> 
         turn.status == RemoteTurn.Status.Stopped -> "Stopped"
         else -> "No reply"
     }
-    Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 12.dp)) {
         reply?.let {
             SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
         }

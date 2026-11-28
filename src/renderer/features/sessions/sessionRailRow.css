@@ -4,7 +4,7 @@
   --rail-session-end: 24px;
   min-height: calc(var(--rail-session-pad) * 2 + var(--rail-session-end) + 2px);
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-dim);
   display: flex;
@@ -23,7 +23,7 @@
 }
 
 .rail-session:focus-visible {
-  border-color: var(--accent);
+  box-shadow: var(--ring);
 }
 
 .rail-label {
@@ -43,12 +43,19 @@
 }
 
 .rail-session:hover {
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
 }
 
 .rail-session.active {
-  background: var(--bg-selected-tab);
+  background: var(--surface-raised);
   color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The open session lifts off the rail as a card, with a terracotta edge. */
+:is(.rail-home, .rail-scroll) .rail-session.active {
+  box-shadow: var(--shadow-sm), inset 3px 0 0 var(--accent);
 }
 
 .rail-session.creating {

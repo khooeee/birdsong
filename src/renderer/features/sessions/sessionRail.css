@@ -6,7 +6,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 0;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   background: var(--rail-bg);
   backdrop-filter: blur(8px);
   min-height: 0;
@@ -36,11 +36,21 @@
 }
 
 .rail-resize:hover::after {
-  background: color-mix(in srgb, var(--codex) 35%, var(--bg-2));
+  background: var(--accent);
 }
 
 .rail-new-session {
   flex-shrink: 0;
+}
+
+.rail-session.rail-new-session {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.rail-session.rail-new-session:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .rail-sessions {
@@ -81,9 +91,9 @@
 }
 
 .rail-pin-divider {
-  width: calc(100% - 24px);
+  width: calc(100% - 32px);
   height: 1px;
-  margin: 2px 0;
+  margin: 4px 0;
   background: var(--border);
 }
 
@@ -98,7 +108,7 @@
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--bg-1) 50%, transparent)
+    color-mix(in srgb, var(--rail-bg) 80%, transparent)
   );
 }
 

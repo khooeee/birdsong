@@ -1,46 +1,65 @@
 .composer {
   position: relative;
   flex-shrink: 0;
-  padding: 0 16px 12px;
+  width: 100%;
+  max-width: calc(var(--reading-width) + 2 * var(--space-5));
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   background: var(--composer-bg);
 }
 
 .composer-error {
   color: var(--danger-text);
   font-size: var(--font-ui-size);
+  padding-inline: var(--space-1);
 }
 
 .composer-resume {
   color: var(--text-dim);
   font-size: var(--font-ui-size);
+  padding-inline: var(--space-1);
 }
 
 .composer-resume button {
   text-decoration: underline;
 }
 
+/* One card holds the prompt, the session line and the send button. */
+.composer-box {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.composer-box:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--shadow-md), var(--ring);
+}
+
 .composer textarea {
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
-  line-height: 1.5;
+  display: block;
+  font-family: var(--font-prose);
+  font-size: var(--font-prose-size);
+  line-height: 1.55;
   width: 100%;
   min-height: 72px;
   height: var(--composer-input-height, 72px);
   max-height: 50vh;
   resize: none;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-1);
-  padding: 10px 12px;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: transparent;
+  padding: 14px var(--space-4) var(--space-1);
   outline: none;
 }
 
-.composer textarea:focus {
-  border-color: var(--accent);
+.composer textarea::placeholder {
+  color: var(--placeholder);
 }
 
 .composer textarea:disabled {
@@ -50,16 +69,16 @@
 
 .composer-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-4);
 }
 
 .composer-meta {
   flex: 1;
   min-width: 0;
-  padding-left: 13px; /* match textarea border (1px) + padding (12px) */
-  font-size: var(--font-mono-size);
-  color: var(--placeholder);
+  font-size: var(--font-mono-small-size);
+  color: var(--text-dim);
   text-align: left;
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
@@ -74,17 +93,23 @@
 }
 
 .composer-meta-pick:hover {
-  color: var(--text);
+  color: var(--accent-text);
 }
 
 .btn.composer-send {
-  background: var(--user-bg);
-  color: var(--text);
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn.composer-send:disabled {
+  background: var(--bg-3);
+  color: var(--text-dim);
+  box-shadow: none;
+  opacity: 1;
 }

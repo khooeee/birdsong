@@ -1,6 +1,6 @@
 package com.khooeee.birdsong.transcript
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,20 +9,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.ui.theme.Spacing
 
-/** A turn's prompt, in a shaded box, with Copy and Turn Details at the bottom right. */
+/**
+ * A turn's prompt, outlined in ink rather than shaded (a light fill washes out on reflective LCD), with Copy and
+ * Turn Details at the bottom right.
+ */
 @Composable
 fun PromptCard(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.large)
-            .padding(start = 16.dp, end = 4.dp, top = 12.dp),
+            .padding(horizontal = Spacing.l, vertical = Spacing.s)
+            .border(Spacing.ink, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.large)
+            .padding(start = Spacing.l, end = Spacing.xs, top = Spacing.l),
     ) {
-        SelectionContainer(Modifier.padding(end = 12.dp)) {
+        SelectionContainer(Modifier.padding(end = Spacing.m)) {
             Text(turn.user, style = MaterialTheme.typography.bodyLarge)
         }
         if (turn.queued == true) {

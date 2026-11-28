@@ -6,7 +6,7 @@ final class PairViewController: UIViewController {
     private let linkField = UITextField()
     private let errorLabel = UILabel()
     private lazy var connectButton = UIButton(
-        configuration: .filled(),
+        configuration: .accentFilled(),
         primaryAction: UIAction(title: "Connect") { [weak self] _ in self?.connect() }
     )
 
@@ -22,7 +22,7 @@ final class PairViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Pair with Birdsong"
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = UIColor(resource: .canvas)
 
         let steps = UILabel()
         steps.numberOfLines = 0
@@ -36,6 +36,7 @@ final class PairViewController: UIViewController {
 
         linkField.placeholder = "birdsong://…"
         linkField.borderStyle = .roundedRect
+        linkField.backgroundColor = UIColor(resource: .raised)
         linkField.font = .monospacedSystemFont(ofSize: 15, weight: .regular)
         linkField.autocapitalizationType = .none
         linkField.autocorrectionType = .no

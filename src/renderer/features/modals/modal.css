@@ -9,10 +9,11 @@
 
 .modal {
   width: min(420px, 90vw);
-  background: var(--bg-1);
+  background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -46,16 +47,25 @@
   padding: 0;
   border: none;
   background: transparent;
-  accent-color: var(--accent, #8a9299);
+  accent-color: var(--accent);
 }
 
 .modal select,
 .modal input,
 .modal textarea {
   border: 1px solid var(--border);
-  background: var(--bg-2);
-  border-radius: 8px;
+  background: var(--bg-1);
+  border-radius: var(--radius-md);
   padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.modal select:focus-visible,
+.modal input:not([type="checkbox"]):focus,
+.modal textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--ring);
 }
 
 .modal textarea {
@@ -65,7 +75,7 @@
 html[data-theme="light"] .modal select,
 html[data-theme="light"] .modal input:not([type="checkbox"]),
 html[data-theme="light"] .modal textarea {
-  background: #ffffff;
+  background: var(--bg-1);
 }
 
 .modal input:disabled,

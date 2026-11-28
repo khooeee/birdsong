@@ -31,17 +31,12 @@
 
 .modal.new-session-modal textarea.new-session-prompt {
   width: 100%;
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
-  line-height: 1.5;
+  font-family: var(--font-prose);
+  font-size: var(--font-prose-size);
+  line-height: 1.55;
   height: 180px;
   max-height: 50vh;
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: var(--bg-1);
   outline: none;
-}
-
-.modal.new-session-modal textarea.new-session-prompt:focus {
-  border-color: var(--accent);
 }

@@ -2,11 +2,11 @@ import UIKit
 
 /// Helpers for bottom-anchored feeds (transcript, turn details) that follow new rows as they arrive.
 extension UICollectionView {
-    /// Full-width plain list on the system background, without separators.
+    /// Full-width plain list on the warm canvas, without separators.
     static func plainFeedLayout() -> UICollectionViewLayout {
         var config = UICollectionLayoutListConfiguration(appearance: .plain)
         config.showsSeparators = false
-        config.backgroundColor = .systemBackground
+        config.backgroundColor = UIColor(resource: .canvas)
         return UICollectionViewCompositionalLayout.list(using: config)
     }
 

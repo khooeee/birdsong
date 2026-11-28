@@ -21,9 +21,20 @@ enum SessionCellConfigurator {
             content.secondaryTextProperties.numberOfLines = 2
         }
         cell.contentConfiguration = content
+        cell.configurationUpdateHandler = { cell, state in
+            cell.backgroundConfiguration = background(for: state)
+        }
         let accessories = [unreadAccessory(session), statusAccessory(session.status), .disclosureIndicator()]
         cell.accessories = accessories.compactMap(\.self)
         cell.accessibilityValue = session.unread == true ? "Unread" : nil
+    }
+
+    /// Raised clay at rest; a soft accent while pressed or selected.
+    private static func background(for state: UICellConfigurationState) -> UIBackgroundConfiguration {
+        var background = UIBackgroundConfiguration.listCell()
+        let active = state.isHighlighted || state.isSelected
+        background.backgroundColor = UIColor(resource: active ? .accentSoft : .raised)
+        return background
     }
 
     /// The spinner takes the dot's place while the agent works.

@@ -17,23 +17,30 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.Session
+import com.khooeee.birdsong.ui.theme.Spacing
 
-/** A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu. */
+/**
+ * A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu.
+ * The open session is inked in: a rounded, inverted block that reads at a glance on a paper screen.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SessionRow(
@@ -44,56 +51,61 @@ fun SessionRow(
     onRename: (Session) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val background = if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface
+    val colors = MaterialTheme.colorScheme
+    val ink = if (selected) colors.surface else colors.onSurface
+    val muted = if (selected) colors.surface.copy(alpha = 0.78f) else colors.onSurfaceVariant
     Box {
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(background)
+                .padding(horizontal = Spacing.s, vertical = 2.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(if (selected) colors.onSurface else colors.surface)
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics { if (session.isUnread) stateDescription = "Unread" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (session.isHome) {
-                Icon(Icons.Filled.Home, contentDescription = "Home", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(12.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    session.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (session.isUnread) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val notice = continuationNotice(session)
-                val detail = notice ?: session.error?.takeIf { session.status == Session.Status.Error }
-                detail?.let {
+            CompositionLocalProvider(LocalContentColor provides ink) {
+                if (session.isHome) {
+                    Icon(Icons.Filled.Home, contentDescription = "Home", tint = muted)
+                    Spacer(Modifier.width(Spacing.m))
+                }
+                Column(Modifier.weight(1f)) {
                     Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (notice != null) Int.MAX_VALUE else 2,
+                        session.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (session.isUnread) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val notice = continuationNotice(session)
+                    val detail = notice ?: session.error?.takeIf { session.status == Session.Status.Error }
+                    detail?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = muted,
+                            maxLines = if (notice != null) Int.MAX_VALUE else 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
+                Spacer(Modifier.width(Spacing.m))
+                StatusMark(session)
             }
-            Spacer(Modifier.width(12.dp))
-            StatusMark(session)
         }
         SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename)
     }
 }
 
-/** The spinner takes the dot's place while the agent works. */
+/** The spinner takes the dot's place while the agent works. All three draw in the row's ink, inverted when selected. */
 @Composable
 private fun StatusMark(session: Session) {
+    val ink = LocalContentColor.current
     when {
-        session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
         session.status == Session.Status.Error -> Icon(Icons.Filled.Warning, contentDescription = "Error")
-        session.isUnread -> Box(
-            Modifier.size(12.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape),
-        )
+        session.isUnread -> Box(Modifier.size(12.dp).background(ink, CircleShape))
     }
 }

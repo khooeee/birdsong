@@ -36,12 +36,14 @@ final class NewSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "New Session"
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .cancel,
             primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
         )
         createButton.style = .prominent
+        // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
+        createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         navigationItem.rightBarButtonItem = createButton
 
         agentButton.accessibilityLabel = "Agent"
@@ -52,6 +54,7 @@ final class NewSessionViewController: UIViewController {
         folderField.accessibilityLabel = "Session folder on Mac"
         folderField.placeholder = "/path/to/project"
         folderField.borderStyle = .roundedRect
+        folderField.backgroundColor = UIColor(resource: .raised)
         folderField.font = .preferredFont(forTextStyle: .body)
         folderField.adjustsFontForContentSizeCategory = true
         folderField.autocapitalizationType = .none

@@ -2,8 +2,10 @@ package com.khooeee.birdsong.sessions
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -15,20 +17,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
+import com.khooeee.birdsong.ui.theme.Spacing
 
 /** The desktop rail, live: pinned then recent, filtered by title. Home always shows. */
 @Composable
@@ -56,8 +62,13 @@ fun SessionListPane(
         OutlinedTextField(
             value = filter,
             onValueChange = onFilterChange,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(searchFocus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.s, end = Spacing.s, top = Spacing.m, bottom = Spacing.xs)
+                .focusRequester(searchFocus),
             singleLine = true,
+            shape = CircleShape,
+            colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),
             placeholder = { Text("Search") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
@@ -96,7 +107,7 @@ private fun SessionColumn(
     model: MainViewModel,
     onRename: (Session) -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxWidth()) {
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.l)) {
         if (pinned.isNotEmpty()) {
             item(key = "pinned-header", contentType = "header") { SectionHeader("Pinned") }
             items(pinned, key = { "pinned:${it.id}" }, contentType = { "session" }) {
@@ -112,12 +123,15 @@ private fun SessionColumn(
     }
 }
 
+/** A small-caps label, lined up with the row titles beneath it. */
 @Composable
 private fun SectionHeader(text: String, top: Dp = 16.dp) {
     Text(
-        text,
-        modifier = Modifier.padding(start = 16.dp, top = top, bottom = 4.dp),
-        style = MaterialTheme.typography.labelLarge,
+        text.uppercase(),
+        modifier = Modifier.padding(start = Spacing.xl, top = top, bottom = Spacing.s),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.4.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

@@ -24,7 +24,7 @@ final class TurnDetailsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Turn Details"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .close,
             primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }

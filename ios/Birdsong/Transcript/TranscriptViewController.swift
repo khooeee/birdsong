@@ -41,7 +41,7 @@ final class TranscriptViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.subtitle = session.agent
         navigationItem.rightBarButtonItem = VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
         collectionView.allowsSelection = false

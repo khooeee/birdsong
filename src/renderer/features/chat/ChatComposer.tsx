@@ -107,49 +107,6 @@ export function ChatComposer({
   return (
     <div className="composer">
       <ComposerResize />
-      <ComposerPrompt
-        draft={draft}
-        promptRef={promptRef}
-        commands={session.slashCommands ?? []}
-        onDraftChange={setDraftFromUser}
-        placeholder={
-          session.status === "connecting"
-            ? "Draft your message while the session is being created…"
-            : running
-              ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
-              : "Message the agent… (Enter to send, Shift+Enter for newline)"
-        }
-        onPaste={(e) => {
-          void applyPromptImagePaste({
-            event: e.nativeEvent,
-            sessionId: session.id,
-            draft,
-            textarea: e.currentTarget,
-            onDraftChange: setDraftFromUser,
-            onError: (message) => setSendError({ sessionId: session.id, message }),
-          });
-        }}
-        onKeyDown={(e) => {
-          if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey) {
-            const next = applyComposerHistoryKey(historyState, e.key, draft, history);
-            if (!next) return false;
-            setHistoryState(next.state);
-            setDraft(next.draft);
-            requestAnimationFrame(() => {
-              const el = promptRef.current;
-              if (!el) return;
-              const end = next.draft.length;
-              el.setSelectionRange(end, end);
-            });
-            return true;
-          }
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            send();
-            return true;
-          }
-          return false;
-        }}
-      />
       {(session.error || sendError?.sessionId === session.id) && (
         <div className="composer-error" role="alert">
           {session.error}
@@ -158,38 +115,83 @@ export function ChatComposer({
         </div>
       )}
       {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
-      <div className="composer-actions">
-        <div className="composer-meta">
-          {session.agent}
-          {configPick("model", model)}
-          {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
-          {" · "}{session.status === "connecting" ? "Creating" : session.status}
-          {usageLabel ? (
-            <>
-              {" · "}
-              <span className="composer-usage" data-tooltip={usageLabel.detail}>
-                {usageLabel.percent}
-              </span>
-            </>
-          ) : null}
+      <div className="composer-box">
+        <ComposerPrompt
+          draft={draft}
+          promptRef={promptRef}
+          commands={session.slashCommands ?? []}
+          onDraftChange={setDraftFromUser}
+          placeholder={
+            session.status === "connecting"
+              ? "Draft your message while the session is being created…"
+              : running
+                ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
+                : "Message the agent… (Enter to send, Shift+Enter for newline)"
+          }
+          onPaste={(e) => {
+            void applyPromptImagePaste({
+              event: e.nativeEvent,
+              sessionId: session.id,
+              draft,
+              textarea: e.currentTarget,
+              onDraftChange: setDraftFromUser,
+              onError: (message) => setSendError({ sessionId: session.id, message }),
+            });
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey) {
+              const next = applyComposerHistoryKey(historyState, e.key, draft, history);
+              if (!next) return false;
+              setHistoryState(next.state);
+              setDraft(next.draft);
+              requestAnimationFrame(() => {
+                const el = promptRef.current;
+                if (!el) return;
+                const end = next.draft.length;
+                el.setSelectionRange(end, end);
+              });
+              return true;
+            }
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              send();
+              return true;
+            }
+            return false;
+          }}
+        />
+        <div className="composer-actions">
+          <div className="composer-meta">
+            {session.agent}
+            {configPick("model", model)}
+            {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
+            {" · "}{session.status === "connecting" ? "Creating" : session.status}
+            {usageLabel ? (
+              <>
+                {" · "}
+                <span className="composer-usage" data-tooltip={usageLabel.detail}>
+                  {usageLabel.percent}
+                </span>
+              </>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="btn primary composer-send"
+            aria-label={sendLabel}
+            data-tooltip={sendLabel}
+            data-tooltip-align="center"
+            disabled={(!showStop && !draft.trim()) || session.status === "connecting"}
+            onClick={showStop ? onInterrupt : send}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              {showStop ? (
+                <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+              ) : (
+                <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+          </button>
         </div>
-        <button
-          type="button"
-          className="btn primary composer-send"
-          aria-label={sendLabel}
-          data-tooltip={sendLabel}
-          data-tooltip-align="center"
-          disabled={(!showStop && !draft.trim()) || session.status === "connecting"}
-          onClick={showStop ? onInterrupt : send}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            {showStop ? (
-              <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
-            ) : (
-              <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            )}
-          </svg>
-        </button>
       </div>
     </div>
   );

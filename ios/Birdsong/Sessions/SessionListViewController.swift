@@ -191,6 +191,7 @@ final class SessionListViewController: UIViewController {
     private func makeLayout() -> UICollectionViewLayout {
         var config = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         config.headerMode = .supplementary
+        config.backgroundColor = UIColor(resource: .canvas)
         return UICollectionViewCompositionalLayout.list(using: config)
     }
 

@@ -22,23 +22,33 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let resumeNoticeView = ResumeNoticeView()
     private let stack = UIStackView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
-    private lazy var sendButton = Self.roundButton("arrow.up", style: .filled()) { [weak self] in self?.send() }
-    private lazy var stopButton = Self.roundButton("stop.fill", style: .gray()) { [weak self] in self?.onStop?() }
+    private lazy var sendButton = Self.roundButton("arrow.up", style: .accentFilled()) { [weak self] in self?.send() }
+    private lazy var stopButton = Self.roundButton("stop.fill", style: Self.stopStyle) { [weak self] in self?.onStop?() }
+
+    /// Stop sits on the field's raised clay, not the system gray.
+    private static var stopStyle: UIButton.Configuration {
+        var config = UIButton.Configuration.filled()
+        config.baseBackgroundColor = UIColor(resource: .raised)
+        config.baseForegroundColor = .label
+        return config
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        let background = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
-        background.frame = bounds
-        background.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(background)
+        backgroundColor = UIColor(resource: .canvas)
 
         textView.font = .preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.isScrollEnabled = false
-        textView.backgroundColor = .secondarySystemBackground
-        textView.layer.cornerRadius = 18
+        textView.backgroundColor = UIColor(resource: .raised)
+        textView.layer.cornerRadius = 19
+        textView.layer.cornerCurve = .continuous
+        textView.layer.borderWidth = 1
         textView.textContainerInset = UIEdgeInsets(top: 9, left: 10, bottom: 9, right: 10)
         textView.delegate = self
+        updateBorder()
+        // A layer's CGColor doesn't follow light and dark by itself.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.updateBorder() }
 
         placeholder.font = textView.font
         placeholder.textColor = .placeholderText
@@ -61,7 +71,7 @@ final class ComposerView: UIView, UITextViewDelegate {
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 8),
             stack.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
-            // Above the keyboard when it shows, else above the home indicator; the blur still reaches the edge.
+            // Above the keyboard when it shows, else above the home indicator; the canvas still reaches the edge.
             stack.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -8),
             placeholder.leadingAnchor.constraint(equalTo: textView.leadingAnchor, constant: 15),
             placeholder.topAnchor.constraint(equalTo: textView.topAnchor, constant: 9),
@@ -91,6 +101,10 @@ final class ComposerView: UIView, UITextViewDelegate {
         guard overflows != textView.isScrollEnabled else { return }
         textView.isScrollEnabled = overflows
         textHeight.isActive = overflows
+    }
+
+    private func updateBorder() {
+        textView.layer.borderColor = UIColor(resource: .border).resolvedColor(with: traitCollection).cgColor
     }
 
     private func send() {

@@ -1,7 +1,7 @@
 package com.khooeee.birdsong.turndetails
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,18 +20,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.markdown.MarkdownText
 import com.khooeee.birdsong.model.RemoteTurnItem
+import com.khooeee.birdsong.ui.theme.Spacing
 
 /** One step: what it is, its state and time, then its text: markdown for messages and thoughts, monospace for tools. */
 @Composable
 fun TurnStepRow(item: RemoteTurnItem) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
-    val background = if (item.role == "user") colors.surfaceContainerHigh else Color.Transparent
+    // Prompts get the same ink outline as in the transcript; everything else sits on the page.
+    val outline = if (item.role == "user") colors.onSurface else Color.Transparent
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .background(background, MaterialTheme.shapes.large)
+            .border(Spacing.ink, outline, MaterialTheme.shapes.large)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

@@ -11,7 +11,7 @@ final class SelectableTextView: UITextView {
         textContainerInset = .zero
         textContainer.lineFragmentPadding = 0
         linkTextAttributes = [
-            .foregroundColor: UIColor.link,
+            .foregroundColor: UIColor(resource: .accent),
             .underlineStyle: NSUnderlineStyle.single.rawValue,
         ]
     }

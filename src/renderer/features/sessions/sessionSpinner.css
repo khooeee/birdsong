@@ -4,7 +4,7 @@
   box-sizing: border-box;
   flex-shrink: 0;
   margin-left: auto;
-  color: color-mix(in srgb, var(--text-dim) 50%, var(--rail-bg));
+  color: var(--accent);
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
@@ -16,7 +16,7 @@
   height: 10px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #9ed4b0;
+  background: var(--unread);
 }
 
 .rail-session-end .rail-spinner {
