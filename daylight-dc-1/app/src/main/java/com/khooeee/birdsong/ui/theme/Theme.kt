@@ -70,5 +70,5 @@ private val Night = darkColorScheme(
 
 @Composable
 fun BirdsongTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (darkTheme) Night else Paper, typography = Typography, content = content)
+    MaterialTheme(colorScheme = if (darkTheme) Night else Paper, typography = Typography, shapes = Shapes, content = content)
 }

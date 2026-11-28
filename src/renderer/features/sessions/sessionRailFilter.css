@@ -9,10 +9,10 @@
 .rail-filter input {
   flex: 1;
   min-width: 0;
-  height: 40px;
-  border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
-  border-radius: 8px;
-  background: var(--bg-1);
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
   color: var(--text);
   padding: 0 8px;
   font: inherit;
@@ -21,7 +21,8 @@
 }
 
 .rail-filter input:focus {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--ring);
 }
 
 .rail-filter input::placeholder {
@@ -30,10 +31,10 @@
 
 .rail-filter-clear {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-dim);
   font: inherit;

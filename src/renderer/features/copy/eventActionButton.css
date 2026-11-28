@@ -3,7 +3,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 2px;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .event-action {
@@ -11,17 +11,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 5px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--copy-icon);
   cursor: pointer;
 }
 
 .event-action:hover:not(:disabled) {
-  color: color-mix(in srgb, var(--copy-icon) 55%, var(--text));
-  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
 .event-action:disabled {

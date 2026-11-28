@@ -24,7 +24,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Rename Session"
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .cancel,
             primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
@@ -36,7 +36,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
         textView.accessibilityLabel = "Session title"
         textView.font = .preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
-        textView.backgroundColor = .secondarySystemGroupedBackground
+        textView.backgroundColor = UIColor(resource: .raised)
         textView.layer.cornerRadius = 10
         textView.textContainerInset = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
         textView.delegate = self

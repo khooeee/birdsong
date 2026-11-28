@@ -91,7 +91,7 @@ const createWindow = async () => {
     minHeight: 640,
     title: "Birdsong",
     // Matches --bg-1, so the window is already themed before the page paints.
-    backgroundColor: theme === "light" ? "#ffffff" : "#12161a",
+    backgroundColor: theme === "light" ? "#fbf9f7" : "#1c1917",
     icon: applyAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

@@ -1,5 +1,6 @@
 package com.khooeee.birdsong.transcript
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,11 +10,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,11 +33,13 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
+import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
  * The prompt field with Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
- * continuation shows above with Cancel; the model and effort pills below.
+ * continuation shows above with Cancel; the model and effort pills below. No band or rule: the inked, rounded field
+ * and the round ink Send button carry the edge on their own.
  */
 @Composable
 fun Composer(
@@ -61,42 +64,47 @@ fun Composer(
             onSend(prompt) { failed -> if (text.isEmpty()) setText(failed) }
         }
     }
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-        HorizontalDivider()
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            continuationNotice(session)?.let { notice ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        notice,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(onClick = onStop) { Text("Cancel") }
-                }
-            }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = setText,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(max = 200.dp)
-                        .focusRequester(promptFocus)
-                        .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
-                    placeholder = { Text(if (isRunning) "Steer…" else "Message") },
-                    shape = MaterialTheme.shapes.extraLarge,
+    val ink = MaterialTheme.colorScheme.onSurface
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s, bottom = Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        continuationNotice(session)?.let { notice ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    notice,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (isRunning) {
-                    FilledTonalIconButton(onClick = onStop, modifier = Modifier.padding(bottom = 4.dp)) {
-                        Icon(BirdsongIcons.Stop, contentDescription = "Stop", modifier = Modifier.size(20.dp))
-                    }
-                }
-                FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.padding(bottom = 4.dp)) {
-                    Icon(BirdsongIcons.ArrowUp, contentDescription = "Send")
+                TextButton(onClick = onStop) { Text("Cancel") }
+            }
+        }
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = setText,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(max = 200.dp)
+                    .focusRequester(promptFocus)
+                    .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
+                placeholder = { Text(if (isRunning) "Steer…" else "Message") },
+                shape = MaterialTheme.shapes.medium,
+                colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = ink, focusedBorderColor = ink),
+            )
+            if (isRunning) {
+                OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
+                    Icon(BirdsongIcons.Stop, contentDescription = "Stop", modifier = Modifier.size(22.dp))
                 }
             }
-            ModelConfigBar(client, session.id, session.modelConfig, onAlert)
+            FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(56.dp)) {
+                Icon(BirdsongIcons.ArrowUp, contentDescription = "Send", modifier = Modifier.size(28.dp))
+            }
         }
+        ModelConfigBar(client, session.id, session.modelConfig, onAlert)
     }
 }

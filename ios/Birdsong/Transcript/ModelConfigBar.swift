@@ -53,6 +53,7 @@ final class ModelConfigBar: UIView {
 
     private func pill(_ category: ConfigCategory) -> UIButton {
         var config = UIButton.Configuration.gray()
+        config.baseBackgroundColor = UIColor(resource: .raised)
         config.cornerStyle = .capsule
         config.buttonSize = .small
         config.titleLineBreakMode = .byTruncatingTail

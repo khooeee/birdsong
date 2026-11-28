@@ -26,7 +26,7 @@ final class UsageViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Usage"
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .close,
             primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }

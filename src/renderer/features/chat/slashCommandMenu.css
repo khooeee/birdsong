@@ -14,9 +14,9 @@
   max-height: 220px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-1);
-  box-shadow: 0 8px 24px var(--shadow);
+  border-radius: calc(var(--radius-md) + 2px);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
 }
 
 .slash-command-item {

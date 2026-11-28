@@ -15,6 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         self.coordinator = coordinator
         coordinator.start()
+        window.tintColor = UIColor(resource: .accent)
         window.makeKeyAndVisible()
         if let url = connectionOptions.urlContexts.first?.url { coordinator.openPairingLink(url) }
         if let notification = connectionOptions.notificationResponse?.notification {

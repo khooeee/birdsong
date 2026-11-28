@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
@@ -42,6 +43,7 @@ import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.SessionListPane
+import com.khooeee.birdsong.ui.theme.Spacing
 import com.khooeee.birdsong.usage.UsageDialog
 import kotlinx.coroutines.launch
 
@@ -137,7 +139,8 @@ fun MainScreen(
                 onRename = { renaming = it },
                 modifier = Modifier.width(railWidth).fillMaxHeight(),
             )
-            VerticalDivider()
+            // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
+            VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             DetailPane(model, promptFocus, transcriptListState, Modifier.weight(1f).fillMaxHeight())
         }
     }

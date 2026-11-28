@@ -3,11 +3,11 @@
 .context-flyout {
   z-index: 40;
   min-width: 168px;
-  background: var(--bg-1);
+  background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: calc(var(--radius-md) + 2px);
   padding: 4px;
-  box-shadow: 0 12px 32px var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 
 .settings-menu,
@@ -42,14 +42,15 @@
   text-align: left;
   border: none;
   background: transparent;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
   color: var(--text);
 }
 
 .settings-item:hover,
 .context-item:hover {
-  background: var(--bg-2);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .context-item:disabled {

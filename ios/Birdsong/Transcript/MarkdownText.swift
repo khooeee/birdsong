@@ -1,6 +1,6 @@
 import UIKit
 
-/// Light markdown for replies: inline styles and links, `#` headings as bold, fenced code in monospace.
+/// Light markdown for replies: airy prose, inline styles and links, `#` headings as bold, code in monospace on a recessed tone.
 enum MarkdownText {
     static func attributed(_ text: String) -> NSAttributedString {
         let result = NSMutableAttributedString()
@@ -25,19 +25,30 @@ enum MarkdownText {
 
     private static var body: UIFont { .preferredFont(forTextStyle: .body) }
 
+    /// About 1.45× line height for prose, so long replies read like a page rather than a log.
+    private static var prose: NSParagraphStyle {
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = (body.pointSize * 0.25).rounded()
+        return style
+    }
+
+    private static var recessed: UIColor { UIColor(resource: .recessed) }
+
     private static func inline(_ lines: [String]) -> NSAttributedString {
         guard !lines.isEmpty else { return NSAttributedString() }
         let source = lines.map(headingAsBold).joined(separator: "\n")
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         guard let parsed = try? AttributedString(markdown: source, options: options) else {
-            return NSAttributedString(string: source, attributes: [.font: body, .foregroundColor: UIColor.label])
+            return NSAttributedString(string: source, attributes: [.font: body, .foregroundColor: UIColor.label, .paragraphStyle: prose])
         }
         let string = NSMutableAttributedString(parsed)
         let whole = NSRange(location: 0, length: string.length)
-        string.addAttributes([.font: body, .foregroundColor: UIColor.label], range: whole)
+        string.addAttributes([.font: body, .foregroundColor: UIColor.label, .paragraphStyle: prose], range: whole)
         string.enumerateAttribute(.inlinePresentationIntent, in: whole) { value, range, _ in
             guard let raw = (value as? NSNumber)?.uintValue else { return }
-            string.addAttribute(.font, value: font(for: InlinePresentationIntent(rawValue: raw)), range: range)
+            let intent = InlinePresentationIntent(rawValue: raw)
+            string.addAttribute(.font, value: font(for: intent), range: range)
+            if intent.contains(.code) { string.addAttribute(.backgroundColor, value: recessed, range: range) }
         }
         string.enumerateAttribute(.link, in: whole) { value, range, _ in
             guard let value, !isOpenableLink(value as? URL) else { return }
@@ -77,10 +88,16 @@ enum MarkdownText {
         return "**\(match.1)**"
     }
 
+    /// The tone sits behind the code only, not the newlines around it.
     private static func codeBlock(_ lines: [String]) -> NSAttributedString {
-        NSAttributedString(string: "\n" + lines.joined(separator: "\n") + "\n", attributes: [
-            .font: UIFont.monospacedSystemFont(ofSize: body.pointSize * 0.85, weight: .regular),
-            .foregroundColor: UIColor.secondaryLabel,
-        ])
+        let font = UIFont.monospacedSystemFont(ofSize: body.pointSize * 0.85, weight: .regular)
+        let block = NSMutableAttributedString(string: "\n", attributes: [.font: font])
+        block.append(NSAttributedString(string: lines.joined(separator: "\n"), attributes: [
+            .font: font,
+            .foregroundColor: UIColor.label,
+            .backgroundColor: recessed,
+        ]))
+        block.append(NSAttributedString(string: "\n", attributes: [.font: font]))
+        return block
     }
 }

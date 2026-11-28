@@ -1,10 +1,10 @@
 .chat-thinking {
-  --thinking-color: color-mix(in srgb, var(--text-dim) 50%, var(--bg-0));
-  --thinking-highlight: var(--text);
-  padding: 8px 12px;
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
+  --thinking-color: color-mix(in srgb, var(--text-dim) 60%, var(--bg-1));
+  --thinking-highlight: var(--accent);
+  padding: var(--space-2) var(--space-1);
+  font-family: var(--font-prose);
+  font-size: var(--font-prose-size);
+  font-weight: 500;
   line-height: 1.5;
   color: var(--thinking-color);
 }

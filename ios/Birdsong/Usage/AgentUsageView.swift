@@ -8,7 +8,7 @@ final class AgentUsageView: UIStackView {
         spacing = 10
         isLayoutMarginsRelativeArrangement = true
         directionalLayoutMargins = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
-        backgroundColor = .secondarySystemGroupedBackground
+        backgroundColor = UIColor(resource: .raised)
         layer.cornerRadius = 10
 
         let title = UsageMeterView.label(name, style: .headline, color: .label)

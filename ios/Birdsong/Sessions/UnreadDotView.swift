@@ -1,6 +1,6 @@
 import UIKit
 
-/// The desktop rail's green dot.
+/// The desktop rail's unread dot, in the accent.
 final class UnreadDotView: UIView {
     private static let diameter: CGFloat = 10
 
