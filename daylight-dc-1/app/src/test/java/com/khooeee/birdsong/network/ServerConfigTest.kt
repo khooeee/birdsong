@@ -19,6 +19,15 @@ class ServerConfigTest {
     }
 
     @Test
+    fun serverNameIncludesOnlyNonDefaultPort() {
+        assertEquals("mac.tail1234.ts.net", ServerConfig.parse("birdsong://mac.tail1234.ts.net?token=t")!!.displayName)
+        assertEquals(
+            "mac.tail1234.ts.net:8443",
+            ServerConfig.parse("birdsong://mac.tail1234.ts.net:8443?token=t")!!.displayName,
+        )
+    }
+
+    @Test
     fun refusesOtherHostsSchemesAndMissingTokens() {
         assertNull(ServerConfig.parse("birdsong://example.com?token=t"))
         assertNull(ServerConfig.parse("https://mac.tail1234.ts.net?token=t"))

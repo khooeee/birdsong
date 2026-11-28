@@ -6,6 +6,11 @@ struct ServerConfig: Sendable, Equatable {
     let baseURL: URL
     let token: String
 
+    var displayName: String {
+        guard let host = baseURL.host else { return baseURL.absoluteString }
+        return baseURL.port.map { "\(host):\($0)" } ?? host
+    }
+
     init?(link raw: String) {
         let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: link),

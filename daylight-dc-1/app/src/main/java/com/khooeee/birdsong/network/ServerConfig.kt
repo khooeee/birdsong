@@ -6,6 +6,9 @@ import okhttp3.HttpUrl
 
 /** Where the desktop app is and the token it pairs with, from `birdsong://<mac>.ts.net[:port]?token=…`. */
 data class ServerConfig(val link: String, val baseUrl: HttpUrl, val token: String) {
+    val displayName: String
+        get() = baseUrl.host + if (baseUrl.port != if (baseUrl.isHttps) 443 else 80) ":${baseUrl.port}" else ""
+
     companion object {
         fun parse(raw: String): ServerConfig? {
             val link = raw.trim()

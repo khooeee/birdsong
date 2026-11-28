@@ -19,7 +19,13 @@ import com.khooeee.birdsong.network.ServerConfig
 
 /** Pair again, e.g. after rotating the token or to switch Macs; the current pairing stays until one works. */
 @Composable
-fun PairDialog(prefill: String, onPaired: (ServerConfig) -> Unit, onDismiss: () -> Unit) {
+fun PairDialog(
+    prefill: String,
+    savedServers: List<ServerConfig>,
+    current: ServerConfig?,
+    onPaired: (ServerConfig) -> Unit,
+    onDismiss: () -> Unit,
+) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 640.dp).padding(24.dp), shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(24.dp)) {
@@ -27,6 +33,12 @@ fun PairDialog(prefill: String, onPaired: (ServerConfig) -> Unit, onDismiss: () 
                     Text("Pair with Birdsong", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     TextButton(onClick = onDismiss) { Text("Cancel") }
                 }
+                SavedServers(
+                    servers = savedServers,
+                    current = current,
+                    onSelect = onPaired,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                )
                 PairForm(prefill, onPaired, Modifier.fillMaxWidth().padding(top = 16.dp))
             }
         }

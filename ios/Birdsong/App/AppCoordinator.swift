@@ -55,12 +55,14 @@ final class AppCoordinator {
     }
 
     private func showPairing(prefill: String?) {
-        let pair = PairViewController(prefill: prefill) { [weak self] config in self?.didPair(config) }
+        let pair = PairViewController(prefill: prefill, savedServers: store.loadAll()) { [weak self] config in
+            self?.didPair(config)
+        }
         window.rootViewController = UINavigationController(rootViewController: pair)
     }
 
     private func presentPairing(prefill: String?) {
-        let pair = PairViewController(prefill: prefill ?? store.load()?.link) { [weak self] config in
+        let pair = PairViewController(prefill: prefill ?? store.load()?.link, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
         pair.navigationItem.leftBarButtonItem = UIBarButtonItem(
