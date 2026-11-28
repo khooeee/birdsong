@@ -3,7 +3,9 @@ import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { WarmSessionPool } from "../acp/WarmSessionPool";
 import type { AcpSession } from "../acp/session";
+import { getAppSettings } from "../appSettings";
 import { isMissingFolder } from "../files/isMissingFolder";
+import { rememberAgentConfig } from "./rememberAgentConfig";
 
 type Draft = {
   id: string;
@@ -42,6 +44,9 @@ export class NewSessionDraft {
       const started = warm ? await warm.started : await acp.start({ quiet: true }).then(() => true);
       if (this.draft !== draft || acp.connectionClosed) throw new Error("Agent session closed");
       if (!started) throw new Error("Could not start the agent");
+      // Preselect the agent's last model and effort; a choice it no longer offers keeps its default.
+      await acp.config.restore(getAppSettings().lastAgentConfig?.[agent] ?? null).catch(() => undefined);
+      if (this.draft !== draft || acp.connectionClosed) throw new Error("Agent session closed");
       draft.ready = true;
       return configChoices(acp);
     } catch (error) {
@@ -71,6 +76,7 @@ export class NewSessionDraft {
     if (draft.acp.agent !== agent || draft.acp.cwd !== cwd) throw new Error("Agent or folder changed");
     this.stopWatchingCommands();
     this.draft = undefined;
+    rememberAgentConfig(agent, draft.acp.config.snapshot());
     return draft.acp;
   }
 

@@ -1,5 +1,6 @@
 import type { AgentKind } from "./agentKind";
 import type { RailMode } from "./railMode";
+import type { SessionModelConfig } from "./session";
 import type { VoiceReasoningEffort } from "./voiceReasoningEffort";
 
 export type Theme = "light" | "dark";
@@ -23,6 +24,8 @@ export interface AppSettings {
   /** Session Folders picked in the new session modal, most recent first. */
   recentCwds: string[];
   lastPin: boolean;
+  /** Model and effort each agent last created a session with from the new session modal. */
+  lastAgentConfig: Partial<Record<AgentKind, SessionModelConfig>>;
   /** Folder of the Home session at the top of the rail; empty turns Home off. */
   homeCwd: string;
   /** Agent the Home session runs. */
