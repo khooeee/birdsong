@@ -4,7 +4,7 @@ import { UsageIcon } from "./UsageIcon";
 import { UsageModal } from "./UsageModal";
 import "./usage.css";
 
-/** Rail footer button left of Settings: opens agent usage and limits. */
+/** Rail top-row button left of Settings: opens agent usage and limits. */
 export function UsageButton() {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);

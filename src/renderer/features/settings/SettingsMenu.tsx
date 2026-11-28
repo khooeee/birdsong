@@ -16,7 +16,7 @@ export function SettingsMenu() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [cronsOpen, setCronsOpen] = useState(false);
-  const [pos, setPos] = useState({ left: 0, bottom: 0 });
+  const [pos, setPos] = useState({ left: 0, top: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeCrons = useCallback(() => {
@@ -50,7 +50,7 @@ export function SettingsMenu() {
     const place = () => {
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect) return;
-      setPos({ left: rect.right + 8, bottom: window.innerHeight - rect.bottom });
+      setPos({ left: rect.right + 8, top: rect.top });
     };
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
@@ -79,7 +79,7 @@ export function SettingsMenu() {
             ref={menuRef}
             className="settings-menu"
             role="menu"
-            style={{ left: pos.left, bottom: pos.bottom }}
+            style={{ left: pos.left, top: pos.top }}
           >
             <button
               type="button"
@@ -144,7 +144,7 @@ export function SettingsMenu() {
           }
           const rect = rootRef.current?.getBoundingClientRect();
           if (rect) {
-            setPos({ left: rect.right + 8, bottom: window.innerHeight - rect.bottom });
+            setPos({ left: rect.right + 8, top: rect.top });
           }
           setOpen(true);
         }}

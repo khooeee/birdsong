@@ -1,7 +1,5 @@
-import { SettingsMenu } from "../settings/SettingsMenu";
-import { VoiceLogButton } from "../voiceLog/VoiceLogButton";
-import { UsageButton } from "../usage/UsageButton";
 import { RailModeBar } from "../explorer/RailModeBar";
+import { RailTopBar } from "./RailTopBar";
 import { SessionList, type SessionListProps } from "./SessionList";
 import { startRailResize } from "./startRailResize";
 import "./sessionRail.css";
@@ -9,8 +7,8 @@ import "./sessionRailRow.css";
 import "./sessionSpinner.css";
 import "./sessionRailPin.css";
 
-/** Left rail: mode icons, then the session list, then the footer. */
-export function SessionRail(props: SessionListProps) {
+/** Left rail: mode icons, then New Session with the action icons, then the session list. */
+export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () => void }) {
   return (
     <aside className="rail" aria-label="Tabs">
       <div
@@ -21,12 +19,8 @@ export function SessionRail(props: SessionListProps) {
         onPointerDown={startRailResize}
       />
       <RailModeBar hasSessions={props.pinned.length + props.unpinned.length > 0} />
+      <RailTopBar onAdd={onAdd} />
       <SessionList {...props} />
-      <div className="rail-footer">
-        <VoiceLogButton />
-        <UsageButton />
-        <SettingsMenu />
-      </div>
     </aside>
   );
 }
