@@ -5,7 +5,7 @@ final class TurnStepCell: UICollectionViewListCell {
     private let roleLabel = UILabel()
     private let statusLabel = UILabel()
     private let timeLabel = UILabel()
-    private let textView = SelectableTextView()
+    private let textView = MarkdownView()
     private let noteLabel = UILabel()
 
     override init(frame: CGRect) {
@@ -49,7 +49,7 @@ final class TurnStepCell: UICollectionViewListCell {
         let isToday = Calendar.current.isDateInToday(date)
         timeLabel.text = date.formatted(date: isToday ? .omitted : .abbreviated, time: .shortened)
 
-        textView.attributedText = TurnStepText.attributed(item)
+        TurnStepText.show(item, in: textView)
         textView.isHidden = item.text.isEmpty
         let images = item.images.map { $0 == 1 ? "1 image, on your Mac" : "\($0) images, on your Mac" }
         noteLabel.text = [item.task, images].compactMap { $0 }.joined(separator: "\n")

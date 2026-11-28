@@ -4,7 +4,7 @@ import UIKit
 final class TranscriptReplyCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
 
-    private let replyView = SelectableTextView()
+    private let replyView = MarkdownView()
     private let statusLabel = UILabel()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
@@ -39,8 +39,8 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     func configure(with turn: RemoteTurn) {
-        let reply = turn.assistant.flatMap { $0.isEmpty ? nil : MarkdownText.attributed($0) }
-        replyView.attributedText = reply
+        let reply = turn.assistant.flatMap { $0.isEmpty ? nil : $0 }
+        if let reply { replyView.show(markdown: reply) }
         replyView.isHidden = reply == nil
 
         let running = turn.status == .running

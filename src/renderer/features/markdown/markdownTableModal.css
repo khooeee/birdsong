@@ -1,0 +1,35 @@
+.modal.markdown-table-modal {
+  width: auto;
+  min-width: min(420px, 92vw);
+  max-width: 92vw;
+  max-height: 85vh;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.markdown-table-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-1);
+}
+
+.markdown-table-modal-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  font-family: var(--font-prose);
+  font-size: var(--font-prose-size);
+  line-height: var(--font-prose-line);
+  overflow-wrap: normal;
+}
+
+.markdown-table-modal-scroll > .markdown-table {
+  margin: 0;
+  overflow: visible;
+}

@@ -1,15 +1,16 @@
 import UIKit
 
 /// Light markdown for replies: airy prose, inline styles and links, `#` headings as bold, code in monospace on a recessed tone.
+/// Tables are split out first by `MarkdownBlock`; their cells come through `inline`.
 enum MarkdownText {
-    static func attributed(_ text: String) -> NSAttributedString {
+    static func attributed(_ text: String, color: UIColor = .label) -> NSAttributedString {
         let result = NSMutableAttributedString()
         var prose: [String] = []
         var code: [String] = []
         var inCode = false
         for line in text.components(separatedBy: "\n") {
             if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
-                if inCode { result.append(codeBlock(code)) } else { result.append(inline(prose)) }
+                if inCode { result.append(codeBlock(code, color: color)) } else { result.append(paragraphs(prose, color: color)) }
                 prose = []
                 code = []
                 inCode.toggle()
@@ -19,7 +20,7 @@ enum MarkdownText {
                 prose.append(line)
             }
         }
-        result.append(inCode ? codeBlock(code) : inline(prose))
+        result.append(inCode ? codeBlock(code, color: color) : paragraphs(prose, color: color))
         return result
     }
 
@@ -34,20 +35,26 @@ enum MarkdownText {
 
     private static var recessed: UIColor { UIColor(resource: .recessed) }
 
-    private static func inline(_ lines: [String]) -> NSAttributedString {
+    private static func paragraphs(_ lines: [String], color: UIColor) -> NSAttributedString {
         guard !lines.isEmpty else { return NSAttributedString() }
-        let source = lines.map(headingAsBold).joined(separator: "\n")
+        let string = inline(lines.map(headingAsBold).joined(separator: "\n"), font: body, color: color)
+        string.addAttribute(.paragraphStyle, value: prose, range: NSRange(location: 0, length: string.length))
+        return string
+    }
+
+    /// Inline styles and links only, in `font` and `color`, with no paragraph style; a table cell is one of these.
+    static func inline(_ source: String, font base: UIFont, color: UIColor) -> NSMutableAttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         guard let parsed = try? AttributedString(markdown: source, options: options) else {
-            return NSAttributedString(string: source, attributes: [.font: body, .foregroundColor: UIColor.label, .paragraphStyle: prose])
+            return NSMutableAttributedString(string: source, attributes: [.font: base, .foregroundColor: color])
         }
         let string = NSMutableAttributedString(parsed)
         let whole = NSRange(location: 0, length: string.length)
-        string.addAttributes([.font: body, .foregroundColor: UIColor.label, .paragraphStyle: prose], range: whole)
+        string.addAttributes([.font: base, .foregroundColor: color], range: whole)
         string.enumerateAttribute(.inlinePresentationIntent, in: whole) { value, range, _ in
             guard let raw = (value as? NSNumber)?.uintValue else { return }
             let intent = InlinePresentationIntent(rawValue: raw)
-            string.addAttribute(.font, value: font(for: intent), range: range)
+            string.addAttribute(.font, value: font(for: intent, base: base), range: range)
             if intent.contains(.code) { string.addAttribute(.backgroundColor, value: recessed, range: range) }
         }
         string.enumerateAttribute(.link, in: whole) { value, range, _ in
@@ -72,8 +79,8 @@ enum MarkdownText {
         }
     }
 
-    private static func font(for intent: InlinePresentationIntent) -> UIFont {
-        var font = intent.contains(.code) ? UIFont.monospacedSystemFont(ofSize: body.pointSize * 0.9, weight: .regular) : body
+    private static func font(for intent: InlinePresentationIntent, base: UIFont) -> UIFont {
+        var font = intent.contains(.code) ? UIFont.monospacedSystemFont(ofSize: base.pointSize * 0.9, weight: .regular) : base
         var traits: UIFontDescriptor.SymbolicTraits = []
         if intent.contains(.stronglyEmphasized) { traits.insert(.traitBold) }
         if intent.contains(.emphasized) { traits.insert(.traitItalic) }
@@ -89,12 +96,12 @@ enum MarkdownText {
     }
 
     /// The tone sits behind the code only, not the newlines around it.
-    private static func codeBlock(_ lines: [String]) -> NSAttributedString {
+    private static func codeBlock(_ lines: [String], color: UIColor) -> NSAttributedString {
         let font = UIFont.monospacedSystemFont(ofSize: body.pointSize * 0.85, weight: .regular)
         let block = NSMutableAttributedString(string: "\n", attributes: [.font: font])
         block.append(NSAttributedString(string: lines.joined(separator: "\n"), attributes: [
             .font: font,
-            .foregroundColor: UIColor.label,
+            .foregroundColor: color,
             .backgroundColor: recessed,
         ]))
         block.append(NSAttributedString(string: "\n", attributes: [.font: font]))
