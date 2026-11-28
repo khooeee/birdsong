@@ -53,11 +53,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* The open session lifts off the rail as a card, with a terracotta edge. */
-:is(.rail-home, .rail-scroll) .rail-session.active {
-  box-shadow: var(--shadow-sm), inset 3px 0 0 var(--accent);
-}
-
 .rail-session.creating {
   opacity: 0.45;
 }
