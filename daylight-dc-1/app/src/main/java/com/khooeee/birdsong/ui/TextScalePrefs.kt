@@ -3,6 +3,8 @@ package com.khooeee.birdsong.ui
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +18,8 @@ const val MIN_SCALE = 0.75f
 const val MAX_SCALE = 1.5f
 const val SCALE_STEP = 0.1f
 const val DEFAULT_SCALE = 1.0f
+
+private val LocalTextScale = compositionLocalOf<TextScaleState?> { null }
 
 class TextScalePrefs private constructor(private val prefs: SharedPreferences) {
     var scale: Float
@@ -51,6 +55,16 @@ class TextScalePrefs private constructor(private val prefs: SharedPreferences) {
 
 @Composable
 fun rememberTextScale(): TextScaleState {
+    return LocalTextScale.current ?: rememberPersistentTextScale()
+}
+
+@Composable
+fun ProvideTextScale(state: TextScaleState, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTextScale provides state, content = content)
+}
+
+@Composable
+private fun rememberPersistentTextScale(): TextScaleState {
     val context = LocalContext.current
     val prefs = remember { TextScalePrefs.create(context) }
     var scale by remember { mutableStateOf(prefs.scale) }
