@@ -5,13 +5,15 @@ struct ServerConfig: Sendable, Equatable {
     let link: String
     let baseURL: URL
     let token: String
+    let name: String?
 
     var displayName: String {
+        if let name { return name }
         guard let host = baseURL.host else { return baseURL.absoluteString }
         return baseURL.port.map { "\(host):\($0)" } ?? host
     }
 
-    init?(link raw: String) {
+    init?(link raw: String, name rawName: String? = nil) {
         let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: link),
               components.scheme?.lowercased() == "birdsong",
@@ -27,10 +29,15 @@ struct ServerConfig: Sendable, Equatable {
         self.link = link
         self.baseURL = baseURL
         self.token = token
+        self.name = rawName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
     /// Your tailnet, or this Mac for the simulator. A link to any other host would send your prompts there.
     private static func allowedHost(_ host: String) -> Bool {
         host == "localhost" || host == "127.0.0.1" || host.hasSuffix(".ts.net")
     }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }

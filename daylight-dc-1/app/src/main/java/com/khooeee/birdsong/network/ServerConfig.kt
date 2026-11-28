@@ -5,12 +5,12 @@ import java.net.URLDecoder
 import okhttp3.HttpUrl
 
 /** Where the desktop app is and the token it pairs with, from `birdsong://<mac>.ts.net[:port]?token=…`. */
-data class ServerConfig(val link: String, val baseUrl: HttpUrl, val token: String) {
+data class ServerConfig(val link: String, val baseUrl: HttpUrl, val token: String, val name: String? = null) {
     val displayName: String
-        get() = baseUrl.host + if (baseUrl.port != if (baseUrl.isHttps) 443 else 80) ":${baseUrl.port}" else ""
+        get() = name ?: baseUrl.host + if (baseUrl.port != if (baseUrl.isHttps) 443 else 80) ":${baseUrl.port}" else ""
 
     companion object {
-        fun parse(raw: String): ServerConfig? {
+        fun parse(raw: String, name: String? = null): ServerConfig? {
             val link = raw.trim()
             val uri = runCatching { URI(link) }.getOrNull() ?: return null
             if (uri.scheme?.lowercase() != "birdsong") return null
@@ -28,7 +28,7 @@ data class ServerConfig(val link: String, val baseUrl: HttpUrl, val token: Strin
                 .host(host)
                 .apply { if (uri.port != -1) port(uri.port) }
                 .build()
-            return ServerConfig(link, base, token)
+            return ServerConfig(link, base, token, name?.trim()?.takeIf(String::isNotEmpty))
         }
 
         /** Your tailnet, or loopback for an emulator. A link to any other host would send your prompts there. */

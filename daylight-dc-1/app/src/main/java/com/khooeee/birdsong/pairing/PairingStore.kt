@@ -17,16 +17,22 @@ class PairingStore(context: Context) {
 
     fun load(): ServerConfig? {
         val saved = read() ?: return null
-        return saved.currentLink?.let(ServerConfig::parse) ?: loadAll().firstOrNull()
+        val links = loadAll()
+        return links.firstOrNull { it.link == saved.currentLink } ?: links.firstOrNull()
     }
 
     fun loadAll(): List<ServerConfig> {
-        return read()?.links.orEmpty().mapNotNull(ServerConfig::parse)
+        val saved = read() ?: return emptyList()
+        return saved.links.mapIndexed { index, link ->
+            ServerConfig.parse(link, saved.names?.getOrNull(index))
+        }.filterNotNull()
     }
 
     fun save(config: ServerConfig) {
-        val links = (listOf(config) + loadAll()).distinctBy { it.baseUrl }
-        val saved = StoredPairings(links.map { it.link }, config.link)
+        val existing = loadAll()
+        val current = config.copy(name = config.name ?: existing.firstOrNull { it.baseUrl == config.baseUrl }?.name)
+        val links = listOf(current) + existing.filter { it.baseUrl != current.baseUrl }
+        val saved = StoredPairings(links.map { it.link }, current.link, links.map { it.name })
         prefs.edit {
             putString(KEY, cipher.encrypt(json.encodeToString(saved)))
             remove(LEGACY_KEY)
@@ -46,7 +52,7 @@ class PairingStore(context: Context) {
 
         val legacy = prefs.getString(LEGACY_KEY, null)?.let(cipher::decrypt) ?: return null
         val config = ServerConfig.parse(legacy) ?: return null
-        return StoredPairings(listOf(config.link), config.link)
+        return StoredPairings(listOf(config.link), config.link, null)
     }
 
     private companion object {
@@ -56,4 +62,4 @@ class PairingStore(context: Context) {
 }
 
 @Serializable
-private data class StoredPairings(val links: List<String>, val currentLink: String?)
+private data class StoredPairings(val links: List<String>, val currentLink: String?, val names: List<String?>? = null)

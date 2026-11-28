@@ -28,6 +28,13 @@ class ServerConfigTest {
     }
 
     @Test
+    fun customServerNameIsTrimmedAndOptional() {
+        val named = ServerConfig.parse("birdsong://mac.tail1234.ts.net?token=t", "  Work Mac  ")!!
+        assertEquals("Work Mac", named.displayName)
+        assertEquals("mac.tail1234.ts.net", ServerConfig.parse("birdsong://mac.tail1234.ts.net?token=t", " ")!!.displayName)
+    }
+
+    @Test
     fun refusesOtherHostsSchemesAndMissingTokens() {
         assertNull(ServerConfig.parse("birdsong://example.com?token=t"))
         assertNull(ServerConfig.parse("https://mac.tail1234.ts.net?token=t"))

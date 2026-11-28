@@ -39,7 +39,12 @@ fun PairDialog(
                     onSelect = onPaired,
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
-                PairForm(prefill, onPaired, Modifier.fillMaxWidth().padding(top = 16.dp))
+                PairForm(
+                    prefill,
+                    onPaired,
+                    Modifier.fillMaxWidth().padding(top = 16.dp),
+                    savedServers,
+                )
             }
         }
     }

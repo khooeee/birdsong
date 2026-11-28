@@ -5,6 +5,7 @@ final class PairViewController: UIViewController {
     private let onPaired: (ServerConfig) -> Void
     private let savedServers: [ServerConfig]
     private let linkField = UITextField()
+    private let nameField = UITextField()
     private let errorLabel = UILabel()
     private var savedServerButtons: [UIButton] = []
     private lazy var connectButton = UIButton(
@@ -17,6 +18,9 @@ final class PairViewController: UIViewController {
         self.savedServers = savedServers
         super.init(nibName: nil, bundle: nil)
         linkField.text = prefill
+        if let link = prefill, let config = ServerConfig(link: link) {
+            nameField.text = savedServers.first(where: { $0.baseURL == config.baseURL })?.name
+        }
     }
 
     @available(*, unavailable)
@@ -48,6 +52,12 @@ final class PairViewController: UIViewController {
         linkField.returnKeyType = .go
         linkField.addAction(UIAction { [weak self] _ in self?.connect() }, for: .editingDidEndOnExit)
 
+        nameField.placeholder = "Server name (optional)"
+        nameField.borderStyle = .roundedRect
+        nameField.backgroundColor = UIColor(resource: .raised)
+        nameField.autocorrectionType = .no
+        nameField.clearButtonMode = .whileEditing
+
         errorLabel.numberOfLines = 0
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
         errorLabel.textColor = .systemRed
@@ -73,6 +83,7 @@ final class PairViewController: UIViewController {
                 stack.addArrangedSubview(button)
             }
         }
+        stack.addArrangedSubview(nameField)
         stack.addArrangedSubview(linkField)
         stack.addArrangedSubview(connectButton)
         stack.addArrangedSubview(errorLabel)
@@ -95,7 +106,7 @@ final class PairViewController: UIViewController {
     }
 
     private func connect() {
-        guard let config = ServerConfig(link: linkField.text ?? "") else {
+        guard let config = ServerConfig(link: linkField.text ?? "", name: nameField.text) else {
             errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
             return
         }
@@ -120,6 +131,7 @@ final class PairViewController: UIViewController {
         connectButton.configuration?.showsActivityIndicator = busy
         connectButton.isEnabled = !busy
         linkField.isEnabled = !busy
+        nameField.isEnabled = !busy
         savedServerButtons.forEach { $0.isEnabled = !busy }
     }
 }
