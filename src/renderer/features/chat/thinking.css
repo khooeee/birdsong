@@ -1,6 +1,7 @@
 .chat-thinking {
   --thinking-color: color-mix(in srgb, var(--text-dim) 60%, var(--bg-1));
-  --thinking-highlight: var(--accent);
+  /* A muted clay tint: mostly text, a little accent, so the shimmer reads warm without glowing red. */
+  --thinking-highlight: color-mix(in srgb, var(--accent) 35%, var(--text));
   padding: var(--space-2) var(--space-1);
   font-family: var(--font-prose);
   font-size: var(--font-prose-size);
