@@ -15,6 +15,7 @@ export function defaultAppSettings(): AppSettings {
     lastCwd: "",
     recentCwds: [],
     lastPin: false,
+    lastAgentConfig: {},
     homeCwd: "",
     homeAgent: "claude",
     sessionListMax: 500,
