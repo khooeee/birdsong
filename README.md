@@ -155,7 +155,7 @@ Pending reminders live in `reminders.json`. Click the Settings button on the bot
 
 ## Usage
 
-Click the gauge button left of Settings on the bottom of the rail to see usage and limits for every installed agent. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
+Click the gauge button left of Settings on the bottom of the rail, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
 
 Birdsong only runs each agent's own commands. It never reads stored credentials or calls an agent's private web endpoints.
 
@@ -281,6 +281,8 @@ Niceties:
 **Cmd/Ctrl+Shift+E**: Select files mode
 
 **Cmd/Ctrl+Shift+D**: Select diff mode
+
+**Cmd/Ctrl+Shift+U**: Open Usage
 
 **Cmd/Ctrl+I**: Focus on prompt
 
