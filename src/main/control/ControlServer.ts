@@ -46,7 +46,7 @@ export class ControlServer {
   ) {
     this.hub = new RemoteEventHub(sessions);
     this.push = new PushSender(sessions);
-    new TurnPush(sessions, this.hub, this.push);
+    new TurnPush(sessions, this.push);
     new BadgePush(sessions, this.push);
   }
 
