@@ -3,17 +3,24 @@ import UIKit
 /// Paste the desktop's `birdsong://` link; Connect checks it before saving.
 final class PairViewController: UIViewController {
     private let onPaired: (ServerConfig) -> Void
+    private let savedServers: [ServerConfig]
     private let linkField = UITextField()
+    private let nameField = UITextField()
     private let errorLabel = UILabel()
+    private var savedServerButtons: [UIButton] = []
     private lazy var connectButton = UIButton(
         configuration: .accentFilled(),
         primaryAction: UIAction(title: "Connect") { [weak self] _ in self?.connect() }
     )
 
-    init(prefill: String?, onPaired: @escaping (ServerConfig) -> Void) {
+    init(prefill: String?, savedServers: [ServerConfig], onPaired: @escaping (ServerConfig) -> Void) {
         self.onPaired = onPaired
+        self.savedServers = savedServers
         super.init(nibName: nil, bundle: nil)
         linkField.text = prefill
+        if let link = prefill, let config = ServerConfig(link: link) {
+            nameField.text = savedServers.first(where: { $0.baseURL == config.baseURL })?.name
+        }
     }
 
     @available(*, unavailable)
@@ -45,27 +52,68 @@ final class PairViewController: UIViewController {
         linkField.returnKeyType = .go
         linkField.addAction(UIAction { [weak self] _ in self?.connect() }, for: .editingDidEndOnExit)
 
+        nameField.placeholder = "Server name (optional)"
+        nameField.borderStyle = .roundedRect
+        nameField.backgroundColor = UIColor(resource: .raised)
+        nameField.autocorrectionType = .no
+        nameField.clearButtonMode = .whileEditing
+
         errorLabel.numberOfLines = 0
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
         errorLabel.textColor = .systemRed
 
-        let stack = UIStackView(arrangedSubviews: [steps, linkField, connectButton, errorLabel])
+        let stack = UIStackView(arrangedSubviews: [steps])
         stack.axis = .vertical
         stack.spacing = 16
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+        if !savedServers.isEmpty {
+            let savedHeader = UILabel()
+            savedHeader.text = "Saved servers"
+            savedHeader.font = .preferredFont(forTextStyle: .headline)
+            stack.addArrangedSubview(savedHeader)
+            for config in savedServers {
+                let button = UIButton(
+                    configuration: .tinted(),
+                    primaryAction: UIAction(title: "Switch to \(config.displayName)") { [weak self] _ in
+                        self?.connect(config)
+                    }
+                )
+                button.contentHorizontalAlignment = .leading
+                savedServerButtons.append(button)
+                stack.addArrangedSubview(button)
+            }
+        }
+        stack.addArrangedSubview(nameField)
+        stack.addArrangedSubview(linkField)
+        stack.addArrangedSubview(connectButton)
+        stack.addArrangedSubview(errorLabel)
+
+        let scroll = UIScrollView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(stack)
+        view.addSubview(scroll)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
-            stack.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 24),
+            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
+            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
         ])
     }
 
     private func connect() {
-        guard let config = ServerConfig(link: linkField.text ?? "") else {
+        guard let config = ServerConfig(link: linkField.text ?? "", name: nameField.text) else {
             errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
             return
         }
+        connect(config)
+    }
+
+    private func connect(_ config: ServerConfig) {
         errorLabel.text = nil
         setBusy(true)
         Task {
@@ -83,5 +131,7 @@ final class PairViewController: UIViewController {
         connectButton.configuration?.showsActivityIndicator = busy
         connectButton.isEnabled = !busy
         linkField.isEnabled = !busy
+        nameField.isEnabled = !busy
+        savedServerButtons.forEach { $0.isEnabled = !busy }
     }
 }

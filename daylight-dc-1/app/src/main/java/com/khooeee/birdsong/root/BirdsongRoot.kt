@@ -66,6 +66,12 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
         }
     }
     repairPrefill?.let { prefill ->
-        PairDialog(prefill = prefill, onPaired = paired, onDismiss = { repairPrefill = null })
+        PairDialog(
+            prefill = prefill,
+            savedServers = app.pairing.loadAll(),
+            current = config,
+            onPaired = paired,
+            onDismiss = { repairPrefill = null },
+        )
     }
 }

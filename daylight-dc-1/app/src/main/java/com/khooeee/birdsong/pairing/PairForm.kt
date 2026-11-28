@@ -35,14 +35,25 @@ private const val STEPS = """1. On your Mac, open Birdsong Settings and tick All
 
 /** Paste the desktop's `birdsong://` link; Connect checks it before saving. */
 @Composable
-fun PairForm(prefill: String?, onPaired: (ServerConfig) -> Unit, modifier: Modifier = Modifier) {
+fun PairForm(
+    prefill: String?,
+    onPaired: (ServerConfig) -> Unit,
+    modifier: Modifier = Modifier,
+    savedServers: List<ServerConfig> = emptyList(),
+) {
     var link by remember(prefill) { mutableStateOf(prefill.orEmpty()) }
+    var name by remember(prefill, savedServers) {
+        val existing = prefill?.let(ServerConfig::parse)?.let { config ->
+            savedServers.firstOrNull { it.baseUrl == config.baseUrl }?.name
+        }
+        mutableStateOf(existing.orEmpty())
+    }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val connect = connect@{
-        val config = ServerConfig.parse(link)
+        val config = ServerConfig.parse(link, name)
         if (config == null) {
             error = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
             return@connect
@@ -64,6 +75,15 @@ fun PairForm(prefill: String?, onPaired: (ServerConfig) -> Unit, modifier: Modif
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(STEPS, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+            singleLine = true,
+            placeholder = { Text("Server name (optional)") },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        )
         OutlinedTextField(
             value = link,
             onValueChange = { link = it },
