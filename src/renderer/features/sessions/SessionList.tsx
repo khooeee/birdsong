@@ -4,7 +4,6 @@ import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { sessionMatchesFilter } from "../../../shared/tabNav/sessionMatchesFilter";
 import { flatRailSessions } from "./flatRailSessions";
-import { PlusIcon } from "./PlusIcon";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
@@ -18,7 +17,6 @@ export interface SessionListProps {
   filter: string;
   onFilter: (value: string) => void;
   onSelect: (id: string) => void;
-  onAdd: () => void;
   onCloseSession: (id: string) => void;
   onStop: (id: string) => void;
   onRenameSession: (id: string, title: string) => void;
@@ -27,7 +25,7 @@ export interface SessionListProps {
   onUnpin: (id: string) => void;
 }
 
-/** New Session, filter, and the pinned/unpinned session rows with their context menu. */
+/** Filter, and the pinned/unpinned session rows with their context menu. */
 export function SessionList({
   pinned,
   unpinned,
@@ -35,7 +33,6 @@ export function SessionList({
   filter,
   onFilter,
   onSelect,
-  onAdd,
   onCloseSession,
   onStop,
   onRenameSession,
@@ -85,10 +82,6 @@ export function SessionList({
 
   return (
     <div className="rail-session-list">
-      <button type="button" className="rail-session rail-new-session" onClick={onAdd}>
-        <PlusIcon />
-        <span className="rail-label">New Session</span>
-      </button>
       <SessionRailFilter value={filter} onChange={onFilter} />
       <div className="rail-sessions">
         {home ? (

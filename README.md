@@ -13,7 +13,7 @@ An agentic development environment that sparks joy in my everyday coding:
 
 There are also orchestration features:
 - Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe & Kilo.
-- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; when another session finishes, it just says so. It also answers general questions and searches the web. Voice is on one session at a time: clicking another session's mic moves it there and starts fresh. Add your Inworld API key first (bottom-left gear → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
+- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; when another session finishes, it just says so. It also answers general questions and searches the web. Voice is on one session at a time: clicking another session's mic moves it there and starts fresh. Add your Inworld API key first (gear right of **New Session** → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
 
 ## Install (macOS)
 
@@ -78,7 +78,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Click the Settings button on the bottom and select **Open Crons** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `crons.json` directly:
+Click the Settings button right of **New Session** and select **Open Crons** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `crons.json` directly:
 
 ```json
 {
@@ -133,7 +133,7 @@ The list is saved in `mcp.json`, readable only by you. You can also edit the fil
 
 Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
 
-Pending reminders live in `reminders.json`. Click the Settings button on the bottom and select **Open Reminders** to view, add, edit, or cancel reminders in the app. You can also edit the file directly; changes apply as soon as you save.
+Pending reminders live in `reminders.json`. Click the Settings button right of **New Session** and select **Open Reminders** to view, add, edit, or cancel reminders in the app. You can also edit the file directly; changes apply as soon as you save.
 
 ```json
 {
@@ -155,7 +155,7 @@ Pending reminders live in `reminders.json`. Click the Settings button on the bot
 
 ## Usage
 
-Click the gauge button left of Settings on the bottom of the rail, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
+Click the gauge button left of Settings, right of **New Session** at the top of the rail, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
 
 Birdsong only runs each agent's own commands. It never reads stored credentials or calls an agent's private web endpoints.
 
@@ -244,7 +244,7 @@ It's likely you don't have to read this section ever, but it's here in case your
 
 - If the session is slow due to a long transcript, you should just start a new session.
 - The session list is capped to 500 on app startup and whenever a session is created (can be edited via `settings.sessionListMax`).  The oldest sessions are removed from the list but are still on disk.  You can still find these sessions through "Find in History".
-- If you're running out of disk space, click on Settings button on the bottom, select "Open Sessions Folder" and then archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
+- If you're running out of disk space, click on the Settings button right of New Session, select "Open Sessions Folder" and then archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
 
 ## Inworld Model Research
 

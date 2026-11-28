@@ -39,20 +39,6 @@
   background: var(--accent);
 }
 
-.rail-new-session {
-  flex-shrink: 0;
-}
-
-.rail-session.rail-new-session {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.rail-session.rail-new-session:hover {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
 .rail-sessions {
   flex: 1;
   min-height: 0;
@@ -110,16 +96,6 @@
     transparent,
     color-mix(in srgb, var(--rail-bg) 80%, transparent)
   );
-}
-
-.rail-footer {
-  flex-shrink: 0;
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-  padding-right: 8px;
 }
 
 .rail-settings {
