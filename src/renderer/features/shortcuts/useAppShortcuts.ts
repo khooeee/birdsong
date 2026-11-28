@@ -132,6 +132,13 @@ export function useAppShortcuts({
       setFindQuery("");
       setShowFindInSessions(true);
     };
+    const onUsageShortcut = (event: KeyboardEvent) => {
+      if (!modKey(event, "u", true)) return;
+      if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) window.dispatchEvent(new CustomEvent("birdsong:open-usage"));
+    };
 
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
@@ -179,12 +186,6 @@ export function useAppShortcuts({
         event.preventDefault();
         if (event.repeat) return;
         forkActive();
-        return;
-      }
-      if (modKey(event, "u", true)) {
-        event.preventDefault();
-        if (event.repeat) return;
-        window.dispatchEvent(new CustomEvent("birdsong:open-usage"));
         return;
       }
       if (modKey(event, "r")) {
@@ -236,9 +237,11 @@ export function useAppShortcuts({
       ["birdsong:home-files", toggleHomeFiles],
     ];
     for (const [name, handler] of menuCommands) window.addEventListener(name, handler);
+    window.addEventListener("keydown", onUsageShortcut, true);
     window.addEventListener("keydown", onKey);
     return () => {
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
+      window.removeEventListener("keydown", onUsageShortcut, true);
       window.removeEventListener("keydown", onKey);
     };
   }, [setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
