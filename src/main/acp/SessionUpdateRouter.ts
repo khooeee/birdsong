@@ -65,6 +65,9 @@ export class SessionUpdateRouter {
       onUsage: (usage) => deps.callbacks().onUsage(usage),
       onConfigOptions: (options) => deps.onConfigOptions(options),
       onTitle: (title) => deps.callbacks().onTitle(title),
+      onPromptSuggestion: (text) => {
+        if (sessionId === deps.owner.sessionId && deps.mirroring()) deps.callbacks().onPromptSuggestion?.(text);
+      },
       onOutput: (output) => {
         if (!claude || (sessionId === deps.owner.sessionId && deps.mirroring())) {
           deps.output.handleUpdate(output);

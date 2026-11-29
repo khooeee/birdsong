@@ -11,6 +11,8 @@ export interface AppSettings {
   theme: Theme;
   zenMode: boolean;
   soundEnabled: boolean;
+  /** Fill an empty composer with the next prompt Claude or Codex predicts after a turn. */
+  promptSuggestions: boolean;
   railWidth: number;
   /** Main area shows the session's chat or its files. */
   railMode: RailMode;

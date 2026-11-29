@@ -52,6 +52,7 @@ final class TranscriptViewController: UIViewController {
         composer.onSend = { [weak self] text in self?.send(text) }
         composer.onStop = { [weak self] in self?.stop() }
         composer.resumeNotice = session.continuationNotice
+        composer.suggest(session.promptSuggestion)
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
         composer.addAccessory(modelConfigBar)
@@ -126,6 +127,7 @@ final class TranscriptViewController: UIViewController {
             AppBadge.show(list.pinned + list.unpinned)
             let current = (list.pinned + list.unpinned).first { $0.id == session.id }
             composer.resumeNotice = current?.continuationNotice
+            composer.suggest(current?.promptSuggestion)
             if let current { modelConfigBar.modelConfig = current.modelConfig }
             if current?.unread == true { markRead() }
         case .turnDetail, .turnGone:

@@ -5,6 +5,7 @@ export function defaultAppSettings(): AppSettings {
     theme: "dark",
     zenMode: true,
     soundEnabled: true,
+    promptSuggestions: true,
     railWidth: 160,
     railMode: "sessions",
     explorerWidth: 240,

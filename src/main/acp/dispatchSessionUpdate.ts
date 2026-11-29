@@ -1,6 +1,7 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionUsage, SlashCommand } from "../../shared/session";
 import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
+import { promptSuggestionFromMeta } from "./promptSuggestionFromMeta";
 
 type ThreadStatus = "active" | "idle" | "systemError";
 
@@ -9,6 +10,8 @@ type UpdateHandlers = {
   onUsage: (usage: SessionUsage) => void;
   onConfigOptions: (options: acp.SessionConfigOption[]) => void;
   onTitle: (title: string) => void;
+  /** The agent predicted the next prompt (`null`: it cleared the prediction). */
+  onPromptSuggestion: (text: string | null) => void;
   /** Transcript output (messages, thoughts, tool calls, ...). */
   onOutput: (update: acp.SessionUpdate) => void;
   onThreadStatus: (status: ThreadStatus) => void;
@@ -55,6 +58,8 @@ export function dispatchSessionUpdate(update: acp.SessionUpdate, handlers: Updat
   // Not returned: Codex also sends its thread status in session_info_update `_meta`.
   const title = update.sessionUpdate === "session_info_update" ? stripBirdsongContext(update.title ?? "") : "";
   if (title) handlers.onTitle(title);
+  const suggestion = update.sessionUpdate === "session_info_update" ? promptSuggestionFromMeta(update._meta) : undefined;
+  if (suggestion !== undefined) handlers.onPromptSuggestion(suggestion);
   handlers.onOutput(update);
   const status = codexThreadStatus(update);
   if (status) handlers.onThreadStatus(status);

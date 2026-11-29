@@ -18,6 +18,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,8 +41,8 @@ import com.khooeee.birdsong.ui.theme.Spacing
 /**
  * The prompt field with Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
- * continuation shows above with Cancel; the model and effort pills below. No band or rule: the inked, rounded field
- * and the round ink Send button carry the edge on their own.
+ * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
+ * empty field. No band or rule: the inked, rounded field and the round ink Send button carry the edge on their own.
  */
 @Composable
 fun Composer(
@@ -58,6 +59,9 @@ fun Composer(
     val setText = { value: String ->
         text = value
         drafts[session.id] = value
+    }
+    LaunchedEffect(session.id, session.promptSuggestion?.id) {
+        drafts.suggest(session.id, session.promptSuggestion)?.let { text = it }
     }
     val send = {
         val prompt = text.trim()

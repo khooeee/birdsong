@@ -1,7 +1,7 @@
 import type { Theme } from "../../../shared/appSettings";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
-/** Theme, completion sound, and rail size. */
+/** Theme, completion sound, prompt suggestions, and rail size. */
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
@@ -21,6 +21,15 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           onChange={(e) => onChange({ soundEnabled: e.target.checked })}
         />
         Play a sound when a turn finishes or a reminder is due
+      </label>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.promptSuggestions}
+          disabled={busy}
+          onChange={(e) => onChange({ promptSuggestions: e.target.checked })}
+        />
+        Suggest the next prompt after a turn (Claude and Codex)
       </label>
       <label>
         Max sessions in the list (0 = unlimited)

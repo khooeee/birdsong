@@ -5,6 +5,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
   return {
     theme: prefs.theme,
     soundEnabled: prefs.soundEnabled,
+    promptSuggestions: prefs.promptSuggestions,
     sessionListMax: String(prefs.sessionListMax),
     homeCwd: prefs.homeCwd,
     homeAgent: prefs.homeAgent,

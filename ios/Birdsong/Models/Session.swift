@@ -23,6 +23,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let home: Bool?
     /// False when the agent can't fork; absent until one of its kind connects, or from an older Mac app.
     let supportsFork: Bool?
+    /// The agent's predicted next prompt; absent when it has none, or from an older Mac app.
+    let promptSuggestion: PromptSuggestion?
 
     var continuationNotice: String? {
         guard let resumeAt else { return nil }
