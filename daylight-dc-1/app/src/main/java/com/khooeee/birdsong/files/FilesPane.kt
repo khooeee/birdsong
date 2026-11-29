@@ -17,7 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** Files mode, as on the desktop: the session's working folders beside the open file. The tree can be hidden. */
+/**
+ * Files mode, as on the desktop: the session's working folders beside the open file. Picking a file hides the tree
+ * so the editor gets the whole pane; the panel button brings it back.
+ */
 @Composable
 fun FilesPane(files: FileExplorerStore.SessionFiles, modifier: Modifier = Modifier) {
     val editor = files.editor
@@ -25,12 +28,12 @@ fun FilesPane(files: FileExplorerStore.SessionFiles, modifier: Modifier = Modifi
     /** A file picked while the open one has unsaved edits. */
     var pending by remember { mutableStateOf<String?>(null) }
 
+    val show: (String) -> Unit = { path ->
+        if (path != editor.path) editor.open(path)
+        showsTree = false
+    }
     val open: (String) -> Unit = { path ->
-        if (editor.hasChanges && path != editor.path) {
-            pending = path
-        } else if (path != editor.path) {
-            editor.open(path)
-        }
+        if (editor.hasChanges && path != editor.path) pending = path else show(path)
     }
 
     BoxWithConstraints(modifier) {
@@ -49,11 +52,11 @@ fun FilesPane(files: FileExplorerStore.SessionFiles, modifier: Modifier = Modifi
             fileName = editor.fileName.orEmpty(),
             onSave = {
                 pending = null
-                editor.save { editor.open(path) }
+                editor.save { show(path) }
             },
             onDiscard = {
                 pending = null
-                editor.open(path)
+                show(path)
             },
             onDismiss = { pending = null },
         )
