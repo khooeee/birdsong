@@ -8,6 +8,9 @@ final class BirdsongClient: Sendable {
         let cwd: String
         let pin: Bool
         let createFolder: Bool
+        let prompt: String?
+        let title: String?
+        let autoTitle: Bool
     }
 
     private struct ContinueBody: Encodable {
@@ -51,10 +54,16 @@ final class BirdsongClient: Sendable {
     }
 
     /// Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-    func createSession(agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false) async throws -> Session {
+    /// A `prompt` is sent as the first message. Without a `title`, agents that title sessions replace the placeholder one.
+    func createSession(
+        agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false, prompt: String? = nil, title: String? = nil
+    ) async throws -> Session {
         var request = request(["sessions"], method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let body = CreateSessionBody(agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder)
+        let body = CreateSessionBody(
+            agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
+            prompt: prompt, title: title, autoTitle: agent.generatesTitles && title == nil
+        )
         request.httpBody = try JSONEncoder().encode(body)
         return try JSONDecoder().decode(Session.self, from: await send(request))
     }

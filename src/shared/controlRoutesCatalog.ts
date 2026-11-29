@@ -78,6 +78,8 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         agent: AGENT_KINDS.join(" | "),
         cwd: "absolute workspace path",
         title: "optional string",
+        prompt: "optional string — sent as the first prompt once the session starts",
+        autoTitle: "optional boolean — replace the title with the agent's generated one",
         pin: "optional boolean — pin the session at the top of the rail",
         createFolder: "optional boolean — create cwd if it doesn't exist; otherwise a missing cwd is a 409",
       },

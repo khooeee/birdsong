@@ -15,4 +15,9 @@ enum SessionAgent: String, CaseIterable, Sendable {
         case .pi: "Pi"
         }
     }
+
+    /// Agents that title a session from its first prompt; Pi only names one on `/name`, and OpenCode and Kilo never send a title.
+    var generatesTitles: Bool {
+        ![.kilo, .opencode, .pi].contains(self)
+    }
 }

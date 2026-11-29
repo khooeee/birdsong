@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -40,6 +42,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var folders by remember { mutableStateOf(railFolders) }
     var agent by remember { mutableStateOf(recent.firstOrNull()?.let { SessionAgent.fromRaw(it.agent) } ?: SessionAgent.Claude) }
     var cwd by remember { mutableStateOf(railFolders.firstOrNull().orEmpty()) }
+    // The first prompt for agents that title sessions from it, otherwise the title.
+    var name by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf(prefs.getBoolean(LAST_PIN, false)) }
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -60,12 +64,15 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         if (!path.startsWith("/")) {
             error = "Enter the full folder path on your Mac, starting with /."
         } else {
+            val text = name.trim().ifEmpty { null }
+            val prompt = text?.takeIf { agent.generatesTitles }
+            val title = text?.takeUnless { agent.generatesTitles }?.let { folderTitle(path, it, agent) }
             prefs.edit { putBoolean(LAST_PIN, pin) }
             error = null
             creating = true
             scope.launch {
                 try {
-                    val session = client.createSession(agent, path, pin, createFolder)
+                    val session = client.createSession(agent, path, pin, createFolder, prompt, title)
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
                     } else {
@@ -112,6 +119,18 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         ChoiceButton("Recent", folders, enabled = !creating) { cwd = folders[it] }
                     }
                 }
+                // Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, OpenCode, Pi) a title.
+                Text(if (agent.generatesTitles) "Prompt" else "Title", style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
+                    enabled = !creating,
+                    placeholder = { Text("Optional") },
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = if (agent.generatesTitles) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                    ),
+                )
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Checkbox(checked = pin, onCheckedChange = { pin = it }, enabled = !creating)
                     Text("Pin")
@@ -143,3 +162,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 }
 
 private const val LAST_PIN = "lastPin"
+
+/** The name with its folder and agent on the next line, as the Mac titles sessions. */
+private fun folderTitle(cwd: String, name: String, agent: SessionAgent): String {
+    val folder = cwd.split('/').lastOrNull { it.isNotEmpty() } ?: cwd
+    return "$name\n$folder (${agent.raw})"
+}
