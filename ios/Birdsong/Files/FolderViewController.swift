@@ -89,13 +89,18 @@ final class FolderViewController: UIViewController {
                 failure = error.localizedDescription
             }
             loaded = true
-            collectionView.refreshControl?.endRefreshing()
-            var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
-            snapshot.appendSections([0])
-            snapshot.appendItems(failure == nil ? items : [])
-            dataSource.apply(snapshot, animatingDifferences: false)
-            setNeedsUpdateContentUnavailableConfiguration()
+            render()
         }
+    }
+
+    /// Outside the load task, so `apply` is the synchronous overload rather than the async one.
+    private func render() {
+        collectionView.refreshControl?.endRefreshing()
+        var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
+        snapshot.appendSections([0])
+        snapshot.appendItems(failure == nil ? items : [])
+        dataSource.apply(snapshot, animatingDifferences: false)
+        setNeedsUpdateContentUnavailableConfiguration()
     }
 
     private func fetch() async throws -> [Item] {
