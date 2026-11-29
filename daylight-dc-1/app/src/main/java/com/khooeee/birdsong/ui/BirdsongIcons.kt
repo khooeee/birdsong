@@ -74,10 +74,7 @@ object BirdsongIcons {
     }
     val ChevronRight: ImageVector by lazy { lineIcon("ChevronRight", "m9 18 6-6-6-6") }
     val ChevronDown: ImageVector by lazy { lineIcon("ChevronDown", "m6 9 6 6 6-6") }
-    /** A window with a left sidebar: shows or hides the file tree. */
-    val PanelLeft: ImageVector by lazy {
-        lineIcon("PanelLeft", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M9 3v18")
-    }
+    val ChevronLeft: ImageVector by lazy { lineIcon("ChevronLeft", "m15 18-6-6 6-6") }
 
     /**
      * A roomier lens than Material's (outer radius 7.5, inner 5.5, centered at 10,10) so a 7-wide, 2-thick sign fits

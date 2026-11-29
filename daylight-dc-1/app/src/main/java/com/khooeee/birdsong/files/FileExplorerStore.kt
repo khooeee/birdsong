@@ -10,8 +10,6 @@ class FileExplorerStore(
     private val scope: CoroutineScope,
     private val onAlert: (UserAlert) -> Unit,
 ) {
-    class SessionFiles(val tree: FileTreeState, val editor: OpenFileState)
-
     private val sessions = mutableMapOf<String, SessionFiles>()
 
     fun forSession(id: String): SessionFiles = sessions.getOrPut(id) {

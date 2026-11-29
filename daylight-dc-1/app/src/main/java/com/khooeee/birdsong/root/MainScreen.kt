@@ -109,6 +109,7 @@ fun MainScreen(
             MainShortcut.ShowFiles -> if (model.activeSession() != null) model.setRailMode(RailMode.Files)
             MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
             MainShortcut.SaveFile -> model.saveActiveFile()
+            MainShortcut.ShowFolders -> model.showActiveFolders()
         }
     }
     val currentShortcutAction by rememberUpdatedState(shortcutAction)
@@ -121,6 +122,7 @@ fun MainScreen(
                 event = event,
                 enabled = currentShortcutsEnabled,
                 allowStopAgent = model.activeSession()?.status == Session.Status.Running,
+                escapeShowsFolders = model.showsActiveFile(),
             ) { currentShortcutAction(it) }
         }
         keyDispatcher.handler = handler

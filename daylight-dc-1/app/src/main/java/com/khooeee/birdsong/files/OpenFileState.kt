@@ -51,6 +51,9 @@ class OpenFileState(
     /** Unsaved text kept while the editor isn't on screen; the editor starts from it when it comes back. */
     var draft: String? = null
         private set
+    /** Where the editor was when it last left the screen. */
+    var position: EditorPosition? = null
+        private set
     /** Reads the on-screen editor's text; null while no editor shows this file. */
     var liveText: (() -> String)? = null
 
@@ -72,6 +75,7 @@ class OpenFileState(
         hasChanges = false
         conflict = false
         draft = null
+        position = null
         display = Display.Loading
         readJob = scope.launch {
             display = try {
@@ -89,8 +93,9 @@ class OpenFileState(
     }
 
     /** Called as the editor leaves the screen. */
-    fun keepDraft(text: String) {
+    fun keepDraft(text: String, position: EditorPosition) {
         if (hasChanges) draft = text
+        this.position = position
     }
 
     /** `overwrite` saves over changes made on the Mac since this file was read. */

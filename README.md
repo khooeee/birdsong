@@ -229,7 +229,7 @@ Build and install
 
 ### Files on the Daylight
 
-The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**) and Files (**Ctrl+Shift+E**), as on the desktop. Files shows the open session's working folders beside the open file, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. Opening a file hides the folders so the editor gets the whole pane; the panel button brings them back. Unsaved edits stay while you switch sessions or modes, until the app closes.
+The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**) and Files (**Ctrl+Shift+E**), as on the desktop. Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
 
 ### Voice on the Daylight
 

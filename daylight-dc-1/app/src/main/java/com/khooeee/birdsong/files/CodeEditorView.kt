@@ -16,10 +16,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * Sora's code editor for the open file, with TextMate colours for its language and soft wrap. Starts from the kept
- * draft when there is one, and keeps the text as a draft again when it leaves the screen. Key it by file and read.
+ * draft and position when there are some, and keeps them again when it leaves the screen. Key it by file and read.
  */
 @Composable
-fun CodeEditorView(state: OpenFileState, modifier: Modifier = Modifier) {
+fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val ready by produceState(TextMate.isLoaded) {
         if (!value) {
@@ -39,6 +39,7 @@ fun CodeEditorView(state: OpenFileState, modifier: Modifier = Modifier) {
                 setColorScheme(TextMate.colorScheme())
                 TextMate.language(fileName)?.let(::setEditorLanguage)
                 setText(state.draft ?: state.savedText)
+                state.position?.takeIf { it.generation == generation }?.let { restorePosition(it) }
                 subscribeAlways<ContentChangeEvent> { event ->
                     if (event.action != ContentChangeEvent.ACTION_SET_NEW_TEXT) state.markChanged()
                 }
@@ -46,7 +47,7 @@ fun CodeEditorView(state: OpenFileState, modifier: Modifier = Modifier) {
             }
         },
         onRelease = { editor ->
-            state.keepDraft(editor.text.toString())
+            state.keepDraft(editor.text.toString(), editor.currentPosition(generation))
             state.liveText = null
             editor.release()
         },

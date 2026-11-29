@@ -18,19 +18,19 @@ import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** The open file: its name, the tree toggle and Save, then the editor, the image, or why it can't be shown. */
+/** The open file filling the pane: back to the folders, its name and Save, then the editor, the image, or why not. */
 @Composable
-fun FileEditorPane(editor: OpenFileState, showsTree: Boolean, onToggleTree: () -> Unit, modifier: Modifier = Modifier) {
+fun FileEditorPane(editor: OpenFileState, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val display = editor.display
     Column(modifier) {
         val subtitle = when {
             editor.hasChanges -> "Unsaved changes"
             else -> editor.path?.substringBeforeLast('/')
         }
-        PaneHeader(editor.fileName ?: "Files", subtitle) {
-            IconButton(onClick = onToggleTree) {
-                Icon(BirdsongIcons.PanelLeft, contentDescription = if (showsTree) "Hide folders" else "Show folders")
-            }
+        val back: @Composable () -> Unit = {
+            IconButton(onClick = onBack) { Icon(BirdsongIcons.ChevronLeft, contentDescription = "Folders") }
+        }
+        PaneHeader(editor.fileName ?: "Files", subtitle, navigation = back) {
             if (display is OpenFileState.Display.Text) {
                 TextButton(onClick = { editor.save() }, enabled = editor.hasChanges && !editor.saving) {
                     Text(if (editor.saving) "Saving…" else "Save")
@@ -40,10 +40,9 @@ fun FileEditorPane(editor: OpenFileState, showsTree: Boolean, onToggleTree: () -
         if (editor.conflict) ConflictBar(onReload = editor::reload, onOverwrite = { editor.save(overwrite = true) })
         Box(Modifier.weight(1f)) {
             when (display) {
-                null -> EmptyState("No file open", if (showsTree) "Pick a file in the folders." else "Show the folders to pick a file.")
-                OpenFileState.Display.Loading -> EmptyState(loading = true)
+                null, OpenFileState.Display.Loading -> EmptyState(loading = true)
                 is OpenFileState.Display.Text -> key(editor.path, display.generation) {
-                    CodeEditorView(editor, Modifier.fillMaxSize())
+                    CodeEditorView(editor, display.generation, Modifier.fillMaxSize())
                 }
                 is OpenFileState.Display.Image -> Image(
                     display.bitmap,

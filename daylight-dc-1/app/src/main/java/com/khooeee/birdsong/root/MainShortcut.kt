@@ -25,6 +25,8 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
     ShowFiles,
     ToggleHomeFiles,
     SaveFile,
+    /** Esc while a file fills Files mode: back to the folders instead of stopping the agent. */
+    ShowFolders,
     ;
 
     companion object {
@@ -32,10 +34,11 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
             event: KeyEvent,
             enabled: Boolean,
             allowStopAgent: Boolean = true,
+            escapeShowsFolders: Boolean = false,
             onShortcut: (MainShortcut) -> Unit,
         ): Boolean {
             if (!enabled) return false
-            val shortcut = match(
+            val matched = match(
                 keyCode = event.keyCode,
                 isCtrlPressed = event.isCtrlPressed,
                 isAltPressed = event.isAltPressed,
@@ -54,6 +57,7 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
                     },
                 ),
             ) ?: return false
+            val shortcut = if (matched == StopAgent && escapeShowsFolders) ShowFolders else matched
             if (shortcut == StopAgent && !allowStopAgent) return false
 
             return when (event.action) {

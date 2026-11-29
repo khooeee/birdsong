@@ -90,6 +90,17 @@ class MainViewModel(
     }
 
     /** Ctrl+S: saves the open file in Files mode. */
+    /** Files mode with the open file filling the pane, so Esc goes back to the folders. */
+    fun showsActiveFile(): Boolean {
+        if (mutableRailMode.value != RailMode.Files) return false
+        val session = activeSession() ?: return false
+        return files.forSession(session.id).let { it.showsFile && it.editor.path != null }
+    }
+
+    fun showActiveFolders() {
+        activeSession()?.let { files.forSession(it.id).showsFile = false }
+    }
+
     fun saveActiveFile() {
         if (mutableRailMode.value != RailMode.Files) return
         activeSession()?.let { files.forSession(it.id).editor.save() }
