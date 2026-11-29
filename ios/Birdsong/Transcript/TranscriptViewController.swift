@@ -51,8 +51,9 @@ final class TranscriptViewController: UIViewController {
         navigationItem.subtitle = session.agent
         let files = UIBarButtonItem(image: UIImage(systemName: "folder"), primaryAction: UIAction { [weak self] _ in self?.showFiles() })
         files.accessibilityLabel = "Files"
-        // Laid out right to left, so Files sits after the mic.
-        navigationItem.rightBarButtonItems = [files, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
+        let diff = UIBarButtonItem(image: UIImage(systemName: "plus.forwardslash.minus"), primaryAction: UIAction { [weak self] _ in self?.showDiff() })
+        diff.accessibilityLabel = "Diff"
+        navigationItem.rightBarButtonItems = [files, diff, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
@@ -207,6 +208,14 @@ final class TranscriptViewController: UIViewController {
     private func showFiles() {
         let files = FolderViewController(client: client, sessionId: session.id, location: .workingFolders, title: "Files")
         navigationController?.pushViewController(files, animated: true)
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand(title: "Show Diff", action: #selector(showDiff), input: "d", modifierFlags: [.command, .shift])]
+    }
+
+    @objc private func showDiff() {
+        navigationController?.pushViewController(DiffViewController(client: client, sessionId: session.id), animated: true)
     }
 
     /// A sheet, so this screen's streams stay open underneath and keep the session read.

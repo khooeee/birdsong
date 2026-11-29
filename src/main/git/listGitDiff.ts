@@ -1,12 +1,11 @@
 import * as fs from "node:fs/promises";
-import * as path from "node:path";
 import type { GitDiffFile, GitDiffRepository, GitDiffScope, GitDiffSnapshot } from "../../shared/gitDiff";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { errorMessage } from "../../shared/errorMessage";
 import { gitDiffArgs } from "./gitDiffArgs";
+import { gitWorkingFilePath } from "./gitWorkingFilePath";
+import { readGitWorkingFile } from "./readGitWorkingFile";
 import { runGit } from "./runGit";
-
-const MAX_TEXT = 2 * 1024 * 1024;
 
 function fileEntry(file: string, status: string, oldPath?: string): GitDiffFile {
   return { path: file, oldPath, status, additions: 0, deletions: 0, binary: false,
@@ -58,16 +57,11 @@ async function repositoryDiff(root: string, scope: GitDiffScope): Promise<GitDif
     files.set(name, { ...fileEntry(name, "A"), untracked: true });
   }
   for (const file of files.values()) {
-    const stat = await fs.lstat(path.join(root, file.path)).catch(() => null);
+    const stat = scope === "staged" ? null : await gitWorkingFilePath(root, file.path).then(fs.lstat).catch(() => null);
     if (!head && scope === "all" && !stat) { files.delete(file.path); continue; }
     file.revision = `${head.trim()}:${index.get(file.path) ?? ""}:${scope === "staged" ? "" : `${stat?.mtimeMs}:${stat?.size}:${stat?.mode}`}:${file.status}`;
     if ((file.untracked || (!head && scope === "all")) && stat) {
-      if (stat.size > MAX_TEXT || (!stat.isFile() && !stat.isSymbolicLink())) {
-        continue;
-      }
-      const bytes = stat.isSymbolicLink()
-        ? await fs.readlink(path.join(root, file.path)).then((target) => Buffer.from(target)).catch(() => null)
-        : await fs.readFile(path.join(root, file.path)).catch(() => null);
+      const bytes = await readGitWorkingFile(root, file.path).catch(() => null);
       if (!bytes) continue; // A file can disappear while its repository is being refreshed.
       file.binary = bytes.subarray(0, 8000).includes(0);
       if (!file.binary) file.additions = bytes.length ? bytes.toString("utf8").split("\n").length - (bytes.at(-1) === 10 ? 1 : 0) : 0;

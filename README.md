@@ -193,11 +193,15 @@ Birdsong desktop app
 
 ### Turn details
 
-Tap the chevron at the bottom right of a prompt or a reply, to see that turn's thoughts, tool calls, steers and subagents, live while it runs. File diffs, images and subagent transcripts are on the Mac only.
+Tap the chevron at the bottom right of a prompt or a reply, to see that turn's thoughts, tool calls, steers and subagents, live while it runs. The Mac also shows per-turn file diffs, images and subagent transcripts.
 
 ### Files on the iPhone
 
-Tap the folder icon after the mic in a session to browse its working folders on the Mac. Tap a folder to open it and a file to edit it in a syntax-highlighted editor. **Save** writes it back. If the file changed on the Mac since you opened it, choose **Overwrite** or **Reload**. Leaving with unsaved edits asks first. Images open read-only; binary files and text over 2 MB don't open. Only files inside the session's working folders are reachable.
+Tap the folder icon in a session to browse its working folders on the Mac. Tap a folder to open it and a file to edit it in a syntax-highlighted editor. **Save** writes it back. If the file changed on the Mac since you opened it, choose **Overwrite** or **Reload**. Leaving with unsaved edits asks first. Images open read-only; binary files and text over 2 MB don't open. Only files inside the session's working folders are reachable.
+
+### Diff on the iPhone
+
+Tap the plus/minus icon in a session or press **Cmd+Shift+D** to review Git changes in the session's working repositories. Choose **All**, **Staged**, or **Unstaged**, then tap a file to open its unified diff. Use the patch menu to show full context. Pull down on the changed-file list to refresh.
 
 ### Alerts when a turn finishes
 
@@ -232,7 +236,9 @@ Build and install
 
 ### Files on the Daylight
 
-The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**) and Files (**Ctrl+Shift+E**), as on the desktop. Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
+The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
+
+In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to review its patch. The refresh button reloads the changed-file list.
 
 ### Voice on the Daylight
 

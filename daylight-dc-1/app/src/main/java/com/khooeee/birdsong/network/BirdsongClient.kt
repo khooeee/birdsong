@@ -21,6 +21,8 @@ class BirdsongClient(val config: ServerConfig) {
     /** Lists, reads and saves files in a session's working folders. */
     val files = FileClient(http)
 
+    val diff = DiffClient(http)
+
     /** Fails unless the server answers and accepts the token. */
     suspend fun checkConnection() {
         http.send(listOf("sessions"))

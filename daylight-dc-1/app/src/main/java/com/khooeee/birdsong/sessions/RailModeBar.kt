@@ -12,10 +12,7 @@ import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/**
- * Icons at the top of the rail that switch the detail pane between the session's chat and its files. Both are off
- * until a session is open, since there is nothing to switch.
- */
+/** Icons at the top of the rail that switch how the open session is shown. */
 @Composable
 fun RailModeBar(mode: RailMode, enabled: Boolean, onMode: (RailMode) -> Unit) {
     Row(
@@ -27,6 +24,9 @@ fun RailModeBar(mode: RailMode, enabled: Boolean, onMode: (RailMode) -> Unit) {
         }
         ModeButton(BirdsongIcons.Files, "Files (Ctrl+Shift+E)", mode == RailMode.Files, enabled) {
             onMode(RailMode.Files)
+        }
+        ModeButton(BirdsongIcons.Diff, "Diff (Ctrl+Shift+D)", mode == RailMode.Diff, enabled) {
+            onMode(RailMode.Diff)
         }
     }
 }

@@ -48,7 +48,7 @@ class MainViewModel(
     val transcriptScrollPositions = TranscriptScrollPositions()
 
     private val mutableRailMode = MutableStateFlow(RailMode.Sessions)
-    /** Whether the detail pane shows the open session's chat or its files. */
+    /** What the detail pane shows for the open session. */
     val railMode: StateFlow<RailMode> = mutableRailMode.asStateFlow()
 
     /** Each session's folders and open file, kept across session and mode switches. */
@@ -120,10 +120,10 @@ class MainViewModel(
         }
     }
 
-    /** Ctrl+1: Home's chat, and from there back to the last session. From Files it always opens Home's chat. */
+    /** Ctrl+1: Home's chat, and from there back to the last session. */
     fun toggleHome() {
         val current = mutableList.value ?: return
-        if (mutableRailMode.value == RailMode.Files) {
+        if (mutableRailMode.value != RailMode.Sessions) {
             mutableRailMode.value = RailMode.Sessions
             current.all.firstOrNull { it.isHome }?.let { select(it.id) }
             return

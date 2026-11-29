@@ -23,6 +23,7 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
     StopAgent,
     ShowSessions,
     ShowFiles,
+    ShowDiff,
     ToggleHomeFiles,
     SaveFile,
     /** Esc while a file fills Files mode: back to the folders instead of stopping the agent. */
@@ -96,6 +97,7 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
                 return when (keyCode) {
                     KeyEvent.KEYCODE_S -> ShowSessions
                     KeyEvent.KEYCODE_E -> ShowFiles
+                    KeyEvent.KEYCODE_D -> ShowDiff
                     else -> null
                 }
             }

@@ -20,6 +20,8 @@ class MainShortcutTest {
         assertEquals(MainShortcut.PreviousSession, match(KeyEvent.KEYCODE_TAB, shift = true))
         assertEquals(MainShortcut.PageUp, match(KeyEvent.KEYCODE_DPAD_UP))
         assertEquals(MainShortcut.PageDown, match(KeyEvent.KEYCODE_DPAD_DOWN))
+        assertEquals(MainShortcut.ShowDiff, match(KeyEvent.KEYCODE_D, shift = true))
+        assertNull(match(KeyEvent.KEYCODE_D))
     }
 
     @Test

@@ -53,7 +53,7 @@ object BirdsongIcons {
     /** A magnifier with a bold minus, sized to read on the grayscale screen. */
     val ZoomOut: ImageVector by lazy { icon("ZoomOut", MAGNIFIER + "M6.5,9h7v2h-7z") }
 
-    /** The desktop's rail-mode glyphs, as 2-wide strokes: a speech bubble for Sessions, stacked pages for Files. */
+    /** The desktop's rail-mode glyphs, as 2-wide strokes. */
     val Sessions: ImageVector by lazy { lineIcon("Sessions", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z") }
     val Files: ImageVector by lazy {
         lineIcon(
@@ -61,6 +61,13 @@ object BirdsongIcons {
             "M20 7h-3a2 2 0 0 1-2-2V2",
             "M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z",
             "M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8",
+        )
+    }
+    val Diff: ImageVector by lazy {
+        lineIcon(
+            "Diff",
+            "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z",
+            "M14 2v6h6M8 12h6M11 9v6M8 18h6",
         )
     }
     val Folder: ImageVector by lazy {

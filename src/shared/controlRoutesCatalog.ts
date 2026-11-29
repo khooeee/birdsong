@@ -229,5 +229,29 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/transcript?last=1"`,
     },
     ...fileRoutesCatalog(b),
+    {
+      method: "GET",
+      path: "/sessions/:id/diff",
+      auth: true,
+      summary: "List changed files in the Git worktrees for the session's working folders",
+      query: { scope: "all (default) | staged | unstaged" },
+      response: "{ repositories: { root, branch, files: GitDiffFile[] }[], errors: string[] }",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/diff?scope=staged"`,
+    },
+    {
+      method: "GET",
+      path: "/sessions/:id/diff/patch",
+      auth: true,
+      summary: "Read the unified patch for a file in a listed worktree",
+      query: {
+        scope: "all (default) | staged | unstaged",
+        root: "absolute worktree root returned by /diff",
+        path: "repository-relative path returned by /diff",
+        oldPath: "optional previous path for a rename or copy",
+        fullContext: "true to expand unchanged lines, false by default",
+      },
+      response: "{ hunks: { heading, lines: { kind, text, oldLine?, newLine? }[] }[], note?: string }",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/diff/patch?root=/abs/repo&path=README.md"`,
+    },
   ];
 }
