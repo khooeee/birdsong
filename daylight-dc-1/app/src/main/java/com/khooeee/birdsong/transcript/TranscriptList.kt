@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +24,35 @@ import com.khooeee.birdsong.model.RemoteTurn
 @Composable
 fun TranscriptList(
     turns: List<RemoteTurn>,
-    listState: LazyListState,
+    sessionId: String,
+    positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
 ) {
-    var followsEnd by remember { mutableStateOf(true) }
+    val rows = remember(turns) {
+        buildList {
+            for (turn in turns.asReversed()) {
+                add(Row(turn, isReply = true))
+                if (turn.agentStarted != true) add(Row(turn, isReply = false))
+            }
+        }
+    }
+    val anchor = remember { positions[sessionId] }
+    val anchorIndex = remember { rows.indexOfFirst { it.key == anchor?.key } }
+    val listState = remember {
+        if (anchor != null && anchorIndex >= 0) LazyListState(anchorIndex, anchor.listOffset) else LazyListState()
+    }
+    var followsEnd by remember { mutableStateOf(anchorIndex < 0) }
+    var restored by remember { mutableStateOf(anchorIndex < 0) }
+    DisposableEffect(listState) {
+        positions.attach(listState)
+        onDispose {
+            if (restored) positions.save(sessionId, listState, followsEnd)
+            positions.detach(listState)
+        }
+    }
     LaunchedEffect(listState) {
+        if (anchorIndex >= 0) anchor?.restore(listState, anchorIndex)
+        restored = true
         snapshotFlow { listState.isScrollInProgress to (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) }
             .collect { (scrolling, atEnd) -> if (scrolling) followsEnd = atEnd }
     }
@@ -39,11 +65,12 @@ fun TranscriptList(
         reverseLayout = true,
         contentPadding = PaddingValues(vertical = 12.dp),
     ) {
-        for (turn in turns.asReversed()) {
-            item(key = "reply:${turn.id}", contentType = "reply") { ReplyBlock(turn, onDetails) }
-            if (turn.agentStarted != true) {
-                item(key = "prompt:${turn.id}", contentType = "prompt") { PromptCard(turn, onDetails) }
-            }
+        items(rows, key = Row::key, contentType = Row::isReply) { row ->
+            if (row.isReply) ReplyBlock(row.turn, onDetails) else PromptCard(row.turn, onDetails)
         }
     }
+}
+
+private data class Row(val turn: RemoteTurn, val isReply: Boolean) {
+    val key = if (isReply) "reply:${turn.id}" else "prompt:${turn.id}"
 }

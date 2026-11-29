@@ -2,7 +2,6 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +35,7 @@ fun TranscriptPane(
     drafts: Drafts,
     voice: VoiceController,
     promptFocus: FocusRequester,
-    transcriptListState: LazyListState,
+    scrollPositions: TranscriptScrollPositions,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -64,7 +63,8 @@ fun TranscriptPane(
                     current.isEmpty() -> EmptyState("No messages yet")
                     else -> TranscriptList(
                         current,
-                        transcriptListState,
+                        session.id,
+                        scrollPositions,
                         onDetails = { turnId, atEnd -> details = turnId to atEnd },
                     )
                 }

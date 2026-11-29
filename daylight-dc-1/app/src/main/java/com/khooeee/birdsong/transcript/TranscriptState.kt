@@ -55,7 +55,8 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
         when (event) {
             is RemoteEvent.Reset -> mutableTurns.value = event.turns
             is RemoteEvent.Turn -> mutableTurns.update { turns ->
-                val current = turns.orEmpty()
+                // The reset supplies the initial transcript, including rows older than this update.
+                val current = turns ?: return@update null
                 val index = current.indexOfFirst { it.id == event.turn.id }
                 when {
                     index < 0 -> current + event.turn

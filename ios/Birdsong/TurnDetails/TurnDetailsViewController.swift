@@ -61,7 +61,7 @@ final class TurnDetailsViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if followsEnd { scrollToEnd() }
+        if followsEnd { collectionView.scrollToFeedEnd() }
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
@@ -93,7 +93,7 @@ final class TurnDetailsViewController: UIViewController {
         snapshot.reconfigureItems(changed.filter { snapshot.indexOfItem($0) != nil })
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
             guard let self, followsEnd else { return }
-            scrollToEnd()
+            collectionView.scrollToFeedEnd()
         }
         updateSubtitle()
         setNeedsUpdateContentUnavailableConfiguration()
@@ -119,15 +119,6 @@ final class TurnDetailsViewController: UIViewController {
             case .complete: nil
             }
         }
-    }
-
-    /// Self-sizing rows settle after the first jump, so lay out and jump once more.
-    private func scrollToEnd() {
-        collectionView.layoutIfNeeded()
-        guard abs(collectionView.contentOffset.y - collectionView.endContentOffsetY) > 0.5 else { return }
-        collectionView.contentOffset.y = collectionView.endContentOffsetY
-        collectionView.layoutIfNeeded()
-        collectionView.contentOffset.y = collectionView.endContentOffsetY
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, String> {

@@ -11,6 +11,7 @@ import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.transcript.Drafts
+import com.khooeee.birdsong.transcript.TranscriptScrollPositions
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.voice.VoiceController
 import kotlinx.coroutines.CancellationException
@@ -44,6 +45,7 @@ class MainViewModel(
 
     /** Unsent prompts, kept across session switches. */
     val drafts = Drafts()
+    val transcriptScrollPositions = TranscriptScrollPositions()
 
     private val mutableRailMode = MutableStateFlow(RailMode.Sessions)
     /** Whether the detail pane shows the open session's chat or its files. */

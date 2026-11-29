@@ -16,6 +16,15 @@ extension UICollectionView {
         return max(-inset.top, contentSize.height - bounds.height + inset.bottom)
     }
 
+    /// Self-sizing rows settle after the first jump, so lay out and jump once more.
+    func scrollToFeedEnd() {
+        layoutIfNeeded()
+        guard abs(contentOffset.y - endContentOffsetY) > 0.5 else { return }
+        contentOffset.y = endContentOffsetY
+        layoutIfNeeded()
+        contentOffset.y = endContentOffsetY
+    }
+
     /// True when the bottom of the content is within 40 points of view.
     var isNearEnd: Bool {
         contentOffset.y + bounds.height - adjustedContentInset.bottom >= contentSize.height - 40

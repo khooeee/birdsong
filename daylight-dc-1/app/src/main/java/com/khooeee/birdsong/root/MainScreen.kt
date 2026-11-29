@@ -4,13 +4,11 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,7 +61,6 @@ fun MainScreen(
         onStopOrDispose { model.stop() }
     }
     val list by model.list.collectAsStateWithLifecycle()
-    val selectedId by model.selectedId.collectAsStateWithLifecycle()
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
@@ -73,21 +70,12 @@ fun MainScreen(
     val alert by model.alert.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
-    val transcriptListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(tappedSession) {
         tappedSession?.let(model::select)
         requests.sessionId.value = null
     }
-    LaunchedEffect(selectedId) { transcriptListState.scrollToItem(0) }
-
-    fun pageTranscript(towardOlder: Boolean) {
-        val direction = if (towardOlder) 1f else -1f
-        val distance = transcriptListState.layoutInfo.viewportSize.height * direction
-        if (distance != 0f) scope.launch { transcriptListState.animateScrollBy(distance) }
-    }
-
     val shortcutAction: (MainShortcut) -> Unit = { shortcut ->
         when (shortcut) {
             MainShortcut.FocusPrompt -> if (railMode == RailMode.Sessions && model.activeSession() != null) promptFocus.requestFocus()
@@ -101,8 +89,8 @@ fun MainScreen(
             MainShortcut.TogglePin -> model.togglePinActive()
             MainShortcut.NextSession -> model.stepSession(1, filter)
             MainShortcut.PreviousSession -> model.stepSession(-1, filter)
-            MainShortcut.PageUp -> pageTranscript(towardOlder = true)
-            MainShortcut.PageDown -> pageTranscript(towardOlder = false)
+            MainShortcut.PageUp -> scope.launch { model.transcriptScrollPositions.page(towardOlder = true) }
+            MainShortcut.PageDown -> scope.launch { model.transcriptScrollPositions.page(towardOlder = false) }
             MainShortcut.ToggleUnread -> model.toggleUnreadActive()
             MainShortcut.StopAgent -> model.stopActive()
             MainShortcut.ShowSessions -> if (model.activeSession() != null) model.setRailMode(RailMode.Sessions)
@@ -150,7 +138,7 @@ fun MainScreen(
             )
             // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
             VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
-            DetailPane(model, promptFocus, transcriptListState, Modifier.weight(1f).fillMaxHeight())
+            DetailPane(model, promptFocus, Modifier.weight(1f).fillMaxHeight())
         }
     }
 
