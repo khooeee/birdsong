@@ -2,10 +2,7 @@ import UIKit
 
 /// One session's prompts and replies, streaming, with a composer to send, steer or stop.
 final class TranscriptViewController: UIViewController {
-    private struct Row: Hashable {
-        let turnId: String
-        let isReply: Bool
-    }
+    private typealias Row = TranscriptScrollAnchor.Row
 
     private let client: BirdsongClient
     private let voice: VoiceController
@@ -16,16 +13,28 @@ final class TranscriptViewController: UIViewController {
     private var turns: [RemoteTurn] = []
     private var loaded = false
     /// Follow new output until the user scrolls up; scrolling back to the end resumes it.
-    private var followsEnd = true
+    private var followsEnd: Bool
+    private var scrollAnchor: TranscriptScrollAnchor?
+    private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
+    private var isVisible = false
     private let composer = ComposerView()
     private let modelConfigBar: ModelConfigBar
     private lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private lazy var dataSource = makeDataSource()
 
-    init(client: BirdsongClient, voice: VoiceController, session: Session) {
+    init(
+        client: BirdsongClient,
+        voice: VoiceController,
+        session: Session,
+        scrollAnchor: TranscriptScrollAnchor?,
+        saveScrollAnchor: @escaping (TranscriptScrollAnchor?) -> Void
+    ) {
         self.client = client
         self.voice = voice
         self.session = session
+        self.scrollAnchor = scrollAnchor
+        self.saveScrollAnchor = saveScrollAnchor
+        followsEnd = scrollAnchor == nil
         subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"])
         sessionSubscription = EventSubscription(client: client, path: ["events"])
         modelConfigBar = ModelConfigBar(client: client, sessionId: session.id)
@@ -84,6 +93,23 @@ final class TranscriptViewController: UIViewController {
         sessionSubscription.start()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        isVisible = true
+        updateScrollPosition()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isVisible = false
+        guard loaded, scrollAnchor == nil else { return }
+        if followsEnd {
+            saveScrollAnchor(nil)
+        } else if let anchor = TranscriptScrollAnchor.capture(in: collectionView, rowAt: dataSource.itemIdentifier(for:)) {
+            saveScrollAnchor(anchor)
+        }
+    }
+
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         subscription.stop()
@@ -93,7 +119,7 @@ final class TranscriptViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         // The keyboard or a growing composer shrinks the list; keep the newest reply in view.
-        if followsEnd { scrollToEnd() }
+        if followsEnd { collectionView.scrollToFeedEnd() }
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
@@ -153,14 +179,14 @@ final class TranscriptViewController: UIViewController {
         let changedRows = changed.flatMap { [Row(turnId: $0, isReply: false), Row(turnId: $0, isReply: true)] }
         snapshot.reconfigureItems(changedRows.filter { snapshot.indexOfItem($0) != nil })
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
-            guard let self, followsEnd else { return }
-            scrollToEnd()
+            self?.updateScrollPosition()
         }
         composer.isRunning = turns.contains { $0.status == .running && $0.queued != true }
         setNeedsUpdateContentUnavailableConfiguration()
     }
 
     private func send(_ text: String) {
+        scrollAnchor = nil
         followsEnd = true
         Task {
             do {
@@ -199,8 +225,16 @@ final class TranscriptViewController: UIViewController {
         present(alert, animated: true)
     }
 
-    private func scrollToEnd() {
-        collectionView.contentOffset.y = collectionView.endContentOffsetY
+    private func updateScrollPosition() {
+        if isVisible, loaded, let anchor = scrollAnchor {
+            scrollAnchor = nil
+            if let indexPath = dataSource.indexPath(for: anchor.row) {
+                anchor.restore(in: collectionView, at: indexPath)
+            } else {
+                followsEnd = true
+            }
+        }
+        if followsEnd { collectionView.scrollToFeedEnd() }
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Row> {
@@ -230,6 +264,7 @@ final class TranscriptViewController: UIViewController {
 extension TranscriptViewController: UICollectionViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard scrollView.isTracking || scrollView.isDecelerating else { return }
+        scrollAnchor = nil
         followsEnd = collectionView.isNearEnd
     }
 

@@ -18,6 +18,7 @@ final class SessionListViewController: UIViewController {
         self?.openIfOnRail(session)
     }
     private var filter = ""
+    private var transcriptAnchors: [String: TranscriptScrollAnchor] = [:]
     /// A notification tap that arrived before the rail did.
     private var pendingSessionId: String?
     private var connection: EventSubscription.State = .connecting(again: false)
@@ -124,7 +125,12 @@ final class SessionListViewController: UIViewController {
 
     private func openSession(_ session: Session) {
         clearUnread(session.id)
-        navigationController?.pushViewController(TranscriptViewController(client: client, voice: voice, session: session), animated: true)
+        let transcript = TranscriptViewController(
+            client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id]
+        ) { [weak self] anchor in
+            self?.transcriptAnchors[session.id] = anchor
+        }
+        navigationController?.pushViewController(transcript, animated: true)
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.
