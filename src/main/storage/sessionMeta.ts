@@ -3,6 +3,7 @@ import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
 import * as fs from "node:fs/promises";
 import { isAgentKind, type AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SessionUsage } from "../../shared/session";
+import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
 import { isMissingFile } from "./isMissingFile";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
@@ -55,7 +56,8 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
     // A session of an agent Birdsong no longer runs (e.g. Prime Agent) cannot reopen.
     if (!isAgentKind(parsed.agent)) return null;
     const meta: SessionMeta = {
-      title: parsed.title,
+      // Repair titles saved before agent titles were cleaned of Birdsong context.
+      title: parsed.autoTitle === true ? stripBirdsongContext(parsed.title) : parsed.title,
       agent: parsed.agent,
       cwd: parsed.cwd,
       workingFolders: await loadWorkingFolders(parsed.workingFolders, parsed.cwd),
