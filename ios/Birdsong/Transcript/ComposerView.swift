@@ -16,6 +16,8 @@ final class ComposerView: UIView, UITextViewDelegate {
         }
     }
 
+    /// The prediction last offered to the field, so an untouched one is replaced and an edited one kept.
+    private var suggestion: PromptSuggestion?
     private let maxTextHeight: CGFloat = 140
     private let textView = UITextView()
     private let placeholder = UILabel()
@@ -84,6 +86,19 @@ final class ComposerView: UIView, UITextViewDelegate {
     /// A row below the prompt field, such as the model and effort pills.
     func addAccessory(_ view: UIView) {
         stack.addArrangedSubview(view)
+    }
+
+    /// Fill an empty field with the agent's new prediction, or swap out an untouched older one. While typing,
+    /// the text is selected so the next keystroke replaces it.
+    func suggest(_ next: PromptSuggestion?) {
+        let previous = suggestion
+        suggestion = next
+        guard previous?.id != next?.id, textView.text.isEmpty || textView.text == previous?.text else { return }
+        let text = next?.text ?? ""
+        guard textView.text != text else { return }
+        textView.text = text
+        textViewDidChange(textView)
+        if textView.isFirstResponder { textView.selectedRange = NSRange(location: 0, length: (text as NSString).length) }
     }
 
     /// Put text back after a failed send.

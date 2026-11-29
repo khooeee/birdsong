@@ -13,6 +13,7 @@ import { applyComposerHistoryKey } from "./applyComposerHistoryKey";
 import { emptyComposerHistory, type ComposerHistoryState } from "./composerHistoryState";
 import { formatSessionUsage } from "./formatSessionUsage";
 import { useComposerDraft } from "./useComposerDraft";
+import { useSelectSuggestedDraft } from "./useSelectSuggestedDraft";
 import { userPromptHistory } from "./userPromptHistory";
 import "./composer.css";
 
@@ -44,6 +45,8 @@ export function ChatComposer({
     : "Send message";
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort } = session.modelConfig ?? {};
+  const suggestion = session.promptSuggestion;
+  useSelectSuggestedDraft(promptRef, session.id, draft, suggestion);
 
   const setDraftFromUser = (text: string) => {
     setHistoryState((state) => applyComposerHistoryEdit(state, text));
@@ -140,7 +143,9 @@ export function ChatComposer({
           }}
           onKeyDown={(e) => {
             if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey) {
-              const next = applyComposerHistoryKey(historyState, e.key, draft, history);
+              // An untouched suggestion is not the user's text: Up still opens their history.
+              const ownDraft = draft === suggestion?.text ? "" : draft;
+              const next = applyComposerHistoryKey(historyState, e.key, ownDraft, history);
               if (!next) return false;
               setHistoryState(next.state);
               setDraft(next.draft);

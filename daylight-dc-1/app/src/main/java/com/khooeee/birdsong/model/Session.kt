@@ -24,6 +24,8 @@ data class Session(
     val home: Boolean? = null,
     /** False when the agent can't fork; absent until one of its kind connects, or from an older Mac app. */
     val supportsFork: Boolean? = null,
+    /** The agent's predicted next prompt; absent when it has none, or from an older Mac app. */
+    val promptSuggestion: PromptSuggestion? = null,
 ) {
     @Serializable
     enum class Status {

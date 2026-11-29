@@ -1,6 +1,8 @@
 import type { Session, SessionStatus } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { folderTitle } from "../../shared/folderTitle";
+import { getAppSettings } from "../appSettings";
+import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionObserver } from "./SessionObserver";
@@ -61,6 +63,10 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       session.title = folderTitle(session.cwd, title, session.agent);
       deps.emitSessions();
       deps.queuePersist();
+    },
+    onPromptSuggestion: (text) => {
+      const enabled = getAppSettings().promptSuggestions;
+      if (notePromptSuggestion(session, enabled ? text : null)) deps.emitSessions();
     },
     onAvailableCommands: (commands) => {
       session.slashCommands = commands;

@@ -15,6 +15,8 @@ export interface SessionCallbacks {
   onModelConfig: (config: SessionModelConfig) => void;
   /** The agent named the session (ACP `session_info_update`). */
   onTitle: (title: string) => void;
+  /** The agent predicted the next prompt, or cleared its prediction (`null`). */
+  onPromptSuggestion?: (text: string | null) => void;
   onTurn: (turn: TranscriptTurn) => void;
   onTurnRemoved?: (turnId: string) => void;
   /** A turn in one of this session's subagent transcripts started or changed. */

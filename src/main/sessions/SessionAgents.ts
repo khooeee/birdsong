@@ -54,6 +54,7 @@ export class SessionAgents {
       return acp;
     }
     session.slashCommands = undefined;
+    session.promptSuggestion = undefined;
     state.emitSessions();
     const priorAgentSessionId = session.agentSessionId;
     if (session.agentSessionId) await acp.attachExisting(session.agentSessionId, options);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
+import { seedPromptSuggestions } from "../chat/seedPromptSuggestions";
 import { flatRailSessions } from "./flatRailSessions";
 import { shareSession } from "./shareSession";
 import { shareById } from "./shareById";
@@ -32,6 +33,7 @@ export function useAppSessionState() {
 
     void window.birdsong.listSessions().then((data) => {
       railModeStore.setHasSessions(data.pinned.length + data.unpinned.length > 0);
+      seedPromptSuggestions([...data.pinned, ...data.unpinned]);
       setPinnedSessions(data.pinned);
       setUnpinnedSessions(data.unpinned);
       updateActiveTabId(data.activeTabId);
@@ -40,6 +42,7 @@ export function useAppSessionState() {
     const unsubs = [
       window.birdsong.onSessionsChanged(({ pinned: p, unpinned: u, activeTabId: a }) => {
         railModeStore.setHasSessions(p.length + u.length > 0);
+        seedPromptSuggestions([...p, ...u]);
         setPinnedSessions((prev) => shareById(prev, p, shareSession));
         setUnpinnedSessions((prev) => shareById(prev, u, shareSession));
         updateActiveTabId(a);

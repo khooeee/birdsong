@@ -7,6 +7,7 @@ import { AGENT_PRESETS } from "./presets";
 import { spawnAgentProcess } from "./spawnAgentProcess";
 import { drainAgentStream } from "./drainAgentStream";
 import { piMcpEnv } from "./piMcpEnv";
+import { promptSuggestionEnv } from "./promptSuggestionEnv";
 import { shellEnv } from "../shellEnv/shellEnv";
 import { parseSubagentNotification } from "./subagents/parseSubagentNotification";
 import { rewriteExtensionUpdates } from "./rewriteExtensionUpdates";
@@ -56,7 +57,12 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
     // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
     const base = await shellEnv.get();
     if (handlers.isDisposed()) throw new Error("Session closed");
-    const env = { ...base, ...preset.env, ...piMcpEnv(handlers.agent, handlers.mcpServers) };
+    const env = {
+      ...base,
+      ...preset.env,
+      ...promptSuggestionEnv(),
+      ...piMcpEnv(handlers.agent, handlers.mcpServers),
+    };
     proc = await spawnAgentProcess(preset.command, preset.args, handlers.cwd, env);
   } catch (err) {
     const message = errorMessage(err);

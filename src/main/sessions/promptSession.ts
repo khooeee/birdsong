@@ -12,6 +12,8 @@ export async function promptSession(
   if (!session) throw new Error("No session");
   // Any prompt takes over from a pending usage-limit resume.
   session.resumeAt = undefined;
+  // The prompt answers whatever the agent predicted.
+  session.promptSuggestion = undefined;
   state.bumpSession(session.id);
   state.emitSessions();
   const acp = await agents.ensureSession(session);

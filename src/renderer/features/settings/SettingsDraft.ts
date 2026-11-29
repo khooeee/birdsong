@@ -6,6 +6,7 @@ import type { VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort"
 export type SettingsDraft = {
   theme: Theme;
   soundEnabled: boolean;
+  promptSuggestions: boolean;
   sessionListMax: string;
   homeCwd: string;
   homeAgent: AgentKind;

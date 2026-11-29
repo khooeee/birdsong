@@ -32,6 +32,7 @@ import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
 import { noteReminder } from "./noteReminder";
 import { promptSession } from "./promptSession";
+import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
@@ -95,11 +96,15 @@ export class SessionManager {
     return getAppSettings();
   }
 
-  /** A new Home folder or agent replaces the Home chat. */
+  /** A new Home folder or agent replaces the Home chat; toggling prompt suggestions restarts warm agents. */
   updateSettings(patch: Partial<AppSettings>): AppSettings {
+    const previous = getAppSettings();
     const next = patchAppSettings(patch);
     void this.persistence.persistStateFile();
     if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void this.home.sync().catch(console.error);
+    if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
+      promptSuggestionsChanged(this.state, this.agents);
+    }
     return next;
   }
 

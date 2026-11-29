@@ -19,6 +19,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
   return {
     theme: draft.theme,
     soundEnabled: draft.soundEnabled,
+    promptSuggestions: draft.promptSuggestions,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
     homeCwd: draft.homeCwd.trim(),
     homeAgent: isAgentKind(draft.homeAgent) ? draft.homeAgent : prefs.homeAgent,
