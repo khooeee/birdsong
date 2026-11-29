@@ -63,7 +63,11 @@ export class SessionUpdateRouter {
         deps.callbacks().onAvailableCommands(commands);
       },
       onUsage: (usage) => deps.callbacks().onUsage(usage),
-      onConfigOptions: (options) => deps.onConfigOptions(options),
+      // A subagent's update can land here when its session id isn't registered. Its model
+      // option lists only the subagent's model (e.g. Haiku), which would replace the session's.
+      onConfigOptions: (options) => {
+        if (sessionId === deps.owner.sessionId) deps.onConfigOptions(options);
+      },
       onTitle: (title) => deps.callbacks().onTitle(title),
       onPromptSuggestion: (text) => {
         if (sessionId === deps.owner.sessionId && deps.mirroring()) deps.callbacks().onPromptSuggestion?.(text);
