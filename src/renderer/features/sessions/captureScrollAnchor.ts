@@ -2,7 +2,9 @@
 export type ScrollAnchor = {
   /** `data-event-id` of the message. */
   id: string;
-  /** How far into the message the viewport starts (0 = its top edge, 1 = its bottom edge). */
+  /** Pixels from the message's top edge to the viewport's top edge. */
+  offset: number;
+  /** The same as a fraction of the message's height (0 = its top edge, 1 = its bottom edge). */
   ratio: number;
   /** Viewport width when captured; text wraps differently at other widths. */
   width: number;
@@ -27,6 +29,7 @@ export function captureScrollAnchor(element: HTMLElement): ScrollAnchor | undefi
   const rect = item.getBoundingClientRect();
   return {
     id,
+    offset: viewTop - rect.top,
     ratio: rect.height > 0 ? (viewTop - rect.top) / rect.height : 0,
     width: element.clientWidth,
   };

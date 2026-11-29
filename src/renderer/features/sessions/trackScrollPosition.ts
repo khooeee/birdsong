@@ -2,11 +2,12 @@ import { captureScrollAnchor, type ScrollAnchor } from "./captureScrollAnchor";
 import { isScrolledToBottom } from "./isScrolledToBottom";
 import { restoreScrollAnchor } from "./restoreScrollAnchor";
 
-/** Saved scroll intent for one transcript: offset, or stuck to the bottom. */
+/** Saved scroll intent for one transcript: a message to keep at the top, or stuck to the bottom. */
 export interface ScrollPosition {
+  /** Pixel offset; the fallback while the anchored message is not rendered. */
   top: number;
   pinned: boolean;
-  /** Message at the top of the viewport when scrolled up; used once the width (and so wrapping) changes. */
+  /** Message at the top of the viewport when scrolled up. */
   anchor?: ScrollAnchor;
 }
 
@@ -21,16 +22,22 @@ export function trackScrollPosition(element: HTMLElement, position: ScrollPositi
   };
 
   const restore = () => {
-    const anchor = position.anchor;
+    // Hidden (Files or Diff mode) there is no layout to restore into, and measuring a
+    // zero-size transcript would overwrite the saved position.
+    if (element.clientWidth === 0) return;
     if (position.pinned) {
       element.scrollTop = element.scrollHeight;
-    } else if (anchor && anchor.width !== element.clientWidth && restoreScrollAnchor(element, anchor)) {
-      // A new width (e.g. the right rail opening) re-wraps every message, so the same pixel
-      // offset would land somewhere else. Keep the same message at the top instead.
-      position.top = element.scrollTop;
-      position.anchor = captureScrollAnchor(element);
     } else {
-      element.scrollTop = position.top;
+      // Keep the same message at the top rather than the same pixel offset: everything above it
+      // may lay out differently than when it was saved (late images and diagrams, a re-fetched
+      // transcript, or a new width re-wrapping text).
+      const anchor = position.anchor && restoreScrollAnchor(element, position.anchor);
+      if (anchor) {
+        position.anchor = anchor;
+        position.top = element.scrollTop;
+      } else {
+        element.scrollTop = position.top;
+      }
     }
     appliedTop = element.scrollTop;
     noteLayout();
