@@ -14,6 +14,7 @@ import { availableAgents } from "../acp/availableAgents";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
 import { continueSession } from "../sessions/continueSession";
+import { handleFileRequest } from "./fileRoutes";
 
 /** Route one control API HTTP request to SessionManager; `authorized` says its bearer token was accepted. */
 export async function handleControlRequest(
@@ -68,6 +69,12 @@ export async function handleControlRequest(
       // Agents create children in the background; keep the user's current view.
       const session = await sessions.createSession(input, { focus: false });
       return sendJson(res, 200, session);
+    }
+
+    const fileMatch = /^\/sessions\/([^/]+)\/(files|file)$/.exec(pathname);
+    if (fileMatch) {
+      const target = fileMatch[2] as "files" | "file";
+      return await handleFileRequest(req, res, method, url, decodeURIComponent(fileMatch[1]!), target, sessions);
     }
 
     const sessionMatch =

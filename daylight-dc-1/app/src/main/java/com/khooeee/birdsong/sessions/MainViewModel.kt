@@ -2,12 +2,14 @@ package com.khooeee.birdsong.sessions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khooeee.birdsong.files.FileExplorerStore
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionList
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.notify.TurnNotifications
+import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.transcript.Drafts
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.voice.VoiceController
@@ -43,6 +45,13 @@ class MainViewModel(
     /** Unsent prompts, kept across session switches. */
     val drafts = Drafts()
 
+    private val mutableRailMode = MutableStateFlow(RailMode.Sessions)
+    /** Whether the detail pane shows the open session's chat or its files. */
+    val railMode: StateFlow<RailMode> = mutableRailMode.asStateFlow()
+
+    /** Each session's folders and open file, kept across session and mode switches. */
+    val files = FileExplorerStore(client.files, viewModelScope, ::showAlert)
+
     private val subscription = EventSubscription(client, listOf("events"), viewModelScope) { event ->
         if (event is RemoteEvent.Sessions) apply(event.list)
     }
@@ -76,8 +85,47 @@ class MainViewModel(
         mutableList.value?.let { mutableList.value = keptRead(it) }
     }
 
+    fun setRailMode(mode: RailMode) {
+        mutableRailMode.value = mode
+    }
+
+    /** Ctrl+S: saves the open file in Files mode. */
+    /** Files mode with the open file filling the pane, so Esc goes back to the folders. */
+    fun showsActiveFile(): Boolean {
+        if (mutableRailMode.value != RailMode.Files) return false
+        val session = activeSession() ?: return false
+        return files.forSession(session.id).let { it.showsFile && it.editor.path != null }
+    }
+
+    fun showActiveFolders() {
+        activeSession()?.let { files.forSession(it.id).showsFile = false }
+    }
+
+    fun saveActiveFile() {
+        if (mutableRailMode.value != RailMode.Files) return
+        activeSession()?.let { files.forSession(it.id).editor.save() }
+    }
+
+    /** Ctrl+2: Home's files, and from there back to the last session's files, as on the desktop. */
+    fun toggleHomeFiles() {
+        val current = mutableList.value ?: return
+        val onHomeFiles = mutableRailMode.value == RailMode.Files && activeSession()?.isHome == true
+        mutableRailMode.value = RailMode.Files
+        if (onHomeFiles) {
+            SessionNavigation.homeToggleTarget(current, mutableSelected.value, lastNonHomeId)?.let(::select)
+        } else {
+            current.all.firstOrNull { it.isHome }?.let { select(it.id) }
+        }
+    }
+
+    /** Ctrl+1: Home's chat, and from there back to the last session. From Files it always opens Home's chat. */
     fun toggleHome() {
         val current = mutableList.value ?: return
+        if (mutableRailMode.value == RailMode.Files) {
+            mutableRailMode.value = RailMode.Sessions
+            current.all.firstOrNull { it.isHome }?.let { select(it.id) }
+            return
+        }
         SessionNavigation.homeToggleTarget(current, mutableSelected.value, lastNonHomeId)?.let(::select)
     }
 

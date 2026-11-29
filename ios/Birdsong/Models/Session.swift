@@ -10,6 +10,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let title: String
     let agent: String
     let cwd: String
+    /// Roots of the session's Files view; absent from an older Mac app.
+    let workingFolders: [WorkingFolder]?
     let status: Status
     let error: String?
     let createdAt: Double

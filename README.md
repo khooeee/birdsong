@@ -192,6 +192,10 @@ Birdsong desktop app
 
 Tap the chevron at the bottom right of a prompt or a reply, to see that turn's thoughts, tool calls, steers and subagents, live while it runs. File diffs, images and subagent transcripts are on the Mac only.
 
+### Files on the iPhone
+
+Tap the folder icon after the mic in a session to browse its working folders on the Mac. Tap a folder to open it and a file to edit it in a syntax-highlighted editor. **Save** writes it back. If the file changed on the Mac since you opened it, choose **Overwrite** or **Reload**. Leaving with unsaved edits asks first. Images open read-only; binary files and text over 2 MB don't open. Only files inside the session's working folders are reachable.
+
 ### Alerts when a turn finishes
 
 A finished turn alerts the phone when the app is in the background or the screen is locked. With the app open, the session list updates and there is no banner. The green unread dot is the desktop's: reading a session on either one clears it on both. Tapping the banner opens that session. The simulator cannot receive these.
@@ -222,6 +226,10 @@ Build and install
 4. On the tablet, turn on USB debugging in Developer options and connect it by USB. Then run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 5. Install Tailscale on the tablet and sign in to the same tailnet as the Mac.
 6. Follow steps 3–7 of the iOS setup on the Mac, then paste the link into the app. Opening a `birdsong://` link on the tablet also opens the app with the link filled in.
+
+### Files on the Daylight
+
+The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**) and Files (**Ctrl+Shift+E**), as on the desktop. Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
 
 ### Voice on the Daylight
 

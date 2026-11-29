@@ -1,4 +1,5 @@
 import { AGENT_KINDS } from "./agentKind";
+import { fileRoutesCatalog } from "./fileRoutesCatalog";
 
 interface CatalogRoute {
   method: string;
@@ -217,5 +218,6 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       response: { sessionId: "string", turns: "TranscriptTurn[] — oldest first" },
       example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/transcript?last=1"`,
     },
+    ...fileRoutesCatalog(b),
   ];
 }

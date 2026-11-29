@@ -192,7 +192,8 @@ final class BirdsongClient: Sendable {
         }
     }
 
-    private func request(_ path: [String], method: String = "GET") -> URLRequest {
+    /// An authorized request for `path` under the Mac's base URL.
+    func request(_ path: [String], method: String = "GET") -> URLRequest {
         let url = path.reduce(config.baseURL) { $0.appending(component: $1) }
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -200,7 +201,8 @@ final class BirdsongClient: Sendable {
         return request
     }
 
-    private func send(_ request: URLRequest) async throws -> Data {
+    /// The reply body, or a `ServerError` for a non-2xx status.
+    func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await connection.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw ServerError(status: status, body: data) }

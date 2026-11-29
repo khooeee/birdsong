@@ -10,6 +10,8 @@ data class Session(
     val title: String,
     val agent: String,
     val cwd: String = "",
+    /** Roots of the session's Files view; absent from an older Mac app. */
+    val workingFolders: List<WorkingFolder>? = null,
     val status: Status = Status.Idle,
     val error: String? = null,
     val createdAt: Double = 0.0,

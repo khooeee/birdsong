@@ -5,14 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +30,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
-import com.khooeee.birdsong.ui.BirdsongIcons
+import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.ui.EmptyState
-import com.khooeee.birdsong.ui.PaneHeader
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /** The desktop rail, live: pinned then recent, filtered by title. Home always shows. */
@@ -47,6 +45,8 @@ fun SessionListPane(
     onNewSession: () -> Unit,
     onShowUsage: () -> Unit,
     onRename: (Session) -> Unit,
+    mode: RailMode,
+    onMode: (RailMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list by model.list.collectAsStateWithLifecycle()
@@ -54,11 +54,18 @@ fun SessionListPane(
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
 
     Column(modifier) {
-        PaneHeader("Sessions", subtitle = connection.notice?.takeIf { list != null }) {
-            IconButton(onClick = onNewSession) { Icon(Icons.Filled.Add, contentDescription = "New session") }
-            IconButton(onClick = onShowUsage) { Icon(BirdsongIcons.Usage, contentDescription = "Usage") }
-            IconButton(onClick = onPair) { Icon(Icons.Filled.Settings, contentDescription = "Pairing") }
+        val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
+        RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
+        RailTopBar(onNewSession = onNewSession, onShowUsage = onShowUsage, onSettings = onPair)
+        connection.notice?.takeIf { list != null }?.let {
+            Text(
+                it,
+                modifier = Modifier.padding(horizontal = Spacing.xl),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        HorizontalDivider()
         OutlinedTextField(
             value = filter,
             onValueChange = onFilterChange,
