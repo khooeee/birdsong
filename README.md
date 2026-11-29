@@ -166,13 +166,14 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Codex | `account/rateLimits/read` from `codex app-server` |
 | Antigravity | `agy -p /quota` (no model call) |
 | Kilo | `kilo profile --json` for the Kilo Gateway balance, and `kilo stats --models` for the last 7 days |
+| Muse Code | `muse usage --json` for the plan's 5-hour and weekly windows |
 | OpenCode | `opencode stats --json` for the last 7 days; its limits belong to the providers it signs in to |
 | Copilot | Link to [github.com/settings/copilot](https://github.com/settings/copilot) |
 | Cursor | Link to [cursor.com/dashboard/spending](https://cursor.com/dashboard/spending) |
 | Devin | Link to [app.devin.ai/settings/usage](https://app.devin.ai/settings/usage) |
 | Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
 
-Muse Code and Pi are not shown.
+Pi is not shown.
 
 ## iOS app
 
