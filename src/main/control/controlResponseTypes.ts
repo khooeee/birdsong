@@ -2,6 +2,7 @@ import { AGENT_KINDS } from "../../shared/agentKind";
 import type { AgentUsage } from "../../shared/agentUsage";
 import type { UsageAgent } from "../../shared/usageAgent";
 import type { UsageMeter } from "../../shared/usageMeter";
+import type { UsageResetCredit } from "../../shared/usageResetCredit";
 import type { UsagePage } from "../../shared/usagePage";
 import type { FileChange } from "../../shared/fileChange";
 import type { Session } from "../../shared/session";
@@ -84,9 +85,15 @@ export const controlResponseTypes = {
     plan: "optional string — e.g. Max, Plus",
     meters: "UsageMeter[] — limits, empty for agents that report none",
     notes: "string[] — usage that is not a limit, or where the limits live",
+    resetCredits: "optional UsageResetCredit[] — earned resets that can be spent now (Codex only)",
     page: "optional UsagePage — set instead of meters when the agent shows usage only on its website",
     error: "optional string — why the read failed",
   } satisfies Record<keyof AgentUsage, string>,
+  UsageResetCredit: {
+    id: "string",
+    title: "string — e.g. Full reset",
+    expiresAt: "number — epoch ms when the reset expires",
+  } satisfies Record<keyof UsageResetCredit, string>,
   UsageMeter: {
     label: "string — e.g. Session, Weekly",
     usedPercent: "number | null — 0–100, null when the agent reports no percentage",

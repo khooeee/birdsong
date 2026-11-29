@@ -8,6 +8,8 @@ struct AgentUsage: Decodable, Sendable, Hashable {
     let meters: [UsageMeter]
     /// Usage that is not a limit, or where the limits live instead.
     let notes: [String]
+    /// Earned resets that can be spent now. Only Codex reports them.
+    let resetCredits: [UsageResetCredit]?
     /// Set instead of meters for agents whose usage lives on their website.
     let page: UsagePage?
     let error: String?
@@ -18,6 +20,7 @@ struct AgentUsage: Decodable, Sendable, Hashable {
         plan = nil
         meters = []
         notes = []
+        resetCredits = nil
         page = nil
         self.error = error
     }

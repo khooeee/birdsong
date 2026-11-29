@@ -12,10 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.AgentUsage
+import com.khooeee.birdsong.model.UsageResetCredit
 
-/** One agent in the Usage dialog: its limits, notes and errors, or a link to its usage page. */
+/** One agent in the Usage dialog: its limits, reset credits, notes and errors, or a link to its usage page. */
 @Composable
-fun AgentUsageBlock(name: String, usage: AgentUsage?, now: Long) {
+fun AgentUsageBlock(
+    name: String,
+    usage: AgentUsage?,
+    now: Long,
+    resetBusy: Boolean,
+    onUseReset: (UsageResetCredit) -> Unit,
+) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
@@ -28,6 +35,10 @@ fun AgentUsageBlock(name: String, usage: AgentUsage?, now: Long) {
         }
         usage.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         usage.meters.forEach { UsageMeterRow(it, now) }
+        usage.resetCredits?.takeIf { it.isNotEmpty() }?.let { credits ->
+            Text("Usage limit resets", style = MaterialTheme.typography.titleSmall)
+            credits.forEach { UsageResetRow(it, resetBusy, onUseReset) }
+        }
         usage.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = dim) }
         usage.page?.let { page ->
             val uriHandler = LocalUriHandler.current

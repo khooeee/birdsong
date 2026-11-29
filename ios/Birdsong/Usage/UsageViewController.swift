@@ -7,6 +7,8 @@ final class UsageViewController: UIViewController {
     private var agents: [UsageAgent]?
     private var usage: [String: AgentUsage] = [:]
     private var failure: String?
+    private var notice: String?
+    private var resetting = false
     private var readTask: Task<Void, Never>?
     private lazy var refreshButton = UIBarButtonItem(
         image: UIImage(systemName: "arrow.clockwise"),
@@ -63,6 +65,7 @@ final class UsageViewController: UIViewController {
         agents = nil
         usage = [:]
         failure = nil
+        notice = nil
         render()
         readTask = Task { [weak self, client] in
             do {
@@ -91,9 +94,46 @@ final class UsageViewController: UIViewController {
         }
     }
 
+    /// Asks before spending a reset, since it cannot be undone.
+    private func confirmReset(agent: String, credit: UsageResetCredit) {
+        guard !resetting else { return }
+        let alert = UIAlertController(
+            title: "Use this reset?",
+            message: "\(credit.title) restores your usage limits and can't be undone.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Use reset", style: .destructive) { [weak self] _ in
+            self?.useReset(agent: agent, creditId: credit.id)
+        })
+        present(alert, animated: true)
+    }
+
+    /// Spends one reset on the Mac. Re-reads usage only when a credit was actually spent.
+    private func useReset(agent: String, creditId: String) {
+        resetting = true
+        notice = nil
+        render()
+        Task { [weak self, client] in
+            var message: String?
+            do {
+                message = ResetOutcomeText.message(for: try await client.useResetCredit(creditId, agent: agent))
+            } catch {
+                message = error.localizedDescription
+            }
+            guard let self else { return }
+            resetting = false
+            notice = message
+            if message == nil { read() } else { render() }
+        }
+    }
+
     private func render() {
-        refreshButton.isEnabled = failure != nil || agents.map { $0.count == usage.count } ?? false
+        refreshButton.isEnabled = !resetting && (failure != nil || agents.map { $0.count == usage.count } ?? false)
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        if let notice {
+            stack.addArrangedSubview(UsageMeterView.label(notice, style: .body, color: .systemRed))
+        }
         let now = Date.now
         if let failure {
             stack.addArrangedSubview(UsageMeterView.label(failure, style: .body, color: .systemRed))
@@ -102,7 +142,10 @@ final class UsageViewController: UIViewController {
                 stack.addArrangedSubview(UsageMeterView.label("No agents with usage are installed on the Mac.", style: .body, color: .secondaryLabel))
             }
             for agent in agents {
-                stack.addArrangedSubview(AgentUsageView(name: agent.name, usage: usage[agent.agent], now: now))
+                stack.addArrangedSubview(AgentUsageView(
+                    name: agent.name, usage: usage[agent.agent], now: now, resetBusy: resetting,
+                    onUseReset: { [weak self] credit in self?.confirmReset(agent: agent.agent, credit: credit) }
+                ))
             }
         } else {
             let spinner = UIActivityIndicatorView(style: .medium)
