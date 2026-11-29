@@ -48,9 +48,9 @@ object BirdsongIcons {
     val GraphicEq: ImageVector by lazy {
         icon("GraphicEq", "M7,18h2V6H7v12zM11,22h2V2h-2v20zM3,14h2v-4H3v4zM15,18h2V6h-2v12zM19,10v4h2v-4h-2z")
     }
-    /** A magnifier with a bold plus, sized to read on the paper screen. */
+    /** A magnifier with a bold plus, sized to read on the grayscale screen. */
     val ZoomIn: ImageVector by lazy { icon("ZoomIn", MAGNIFIER + "M9,6.5h2V9h2.5v2H11v2.5H9V11H6.5V9H9z") }
-    /** A magnifier with a bold minus, sized to read on the paper screen. */
+    /** A magnifier with a bold minus, sized to read on the grayscale screen. */
     val ZoomOut: ImageVector by lazy { icon("ZoomOut", MAGNIFIER + "M6.5,9h7v2h-7z") }
 
     /** The desktop's rail-mode glyphs, as 2-wide strokes: a speech bubble for Sessions, stacked pages for Files. */

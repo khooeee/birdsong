@@ -39,7 +39,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
  * A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu.
- * The open session is inked in: a rounded, inverted block that reads at a glance on a paper screen.
+ * The open session is inked in: a rounded, inverted block that reads at a glance without color.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.sp
 private val Default = Typography()
 
 /**
- * Material's type scale, larger and with more air for reading at arm's length on a paper-like screen: prose at 17sp
+ * Material's type scale, larger and with more air for reading at arm's length on the tablet: prose at 17sp
  * on a 1.5 line height, and medium or semibold weights wherever a label has to stand out without color.
  */
 val Typography = Typography(
