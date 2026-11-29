@@ -54,7 +54,8 @@ fun SessionListPane(
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
 
     Column(modifier) {
-        RailModeBar(mode, hasSessions = !list?.all.isNullOrEmpty(), onMode = onMode)
+        val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
+        RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
         RailTopBar(onNewSession = onNewSession, onShowUsage = onShowUsage, onSettings = onPair)
         connection.notice?.takeIf { list != null }?.let {
             Text(

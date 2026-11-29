@@ -105,7 +105,7 @@ fun MainScreen(
             MainShortcut.PageDown -> pageTranscript(towardOlder = false)
             MainShortcut.ToggleUnread -> model.toggleUnreadActive()
             MainShortcut.StopAgent -> model.stopActive()
-            MainShortcut.ShowSessions -> model.setRailMode(RailMode.Sessions)
+            MainShortcut.ShowSessions -> if (model.activeSession() != null) model.setRailMode(RailMode.Sessions)
             MainShortcut.ShowFiles -> if (model.activeSession() != null) model.setRailMode(RailMode.Files)
             MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
             MainShortcut.SaveFile -> model.saveActiveFile()
