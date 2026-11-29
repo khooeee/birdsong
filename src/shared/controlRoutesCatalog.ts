@@ -62,6 +62,14 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/usage/claude`,
     },
     {
+      method: "POST",
+      path: "/usage/codex/reset-credits/:creditId",
+      auth: true,
+      summary: "Spend one earned Codex limit reset from AgentUsage.resetCredits; re-read GET /usage/codex afterwards. Spends at most one credit per request",
+      response: `{ outcome: "reset" | "nothingToReset" | "noCredit" | "alreadyRedeemed" } — only "reset" spends a credit`,
+      example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/usage/codex/reset-credits/CREDIT_ID`,
+    },
+    {
       method: "GET",
       path: "/recent-folders",
       auth: true,

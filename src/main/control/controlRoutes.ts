@@ -13,6 +13,7 @@ import { orList } from "../../shared/orList";
 import { availableAgents } from "../acp/availableAgents";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
+import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit";
 import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 
@@ -52,6 +53,14 @@ export async function handleControlRequest(
       const agent = decodeURIComponent(usageMatch[1]!);
       const usage = isAgentKind(agent) ? await readAgentUsage(agent) : undefined;
       return usage ? sendJson(res, 200, usage) : sendJson(res, 404, { error: `No usage for ${agent}` });
+    }
+
+    const resetMatch = /^\/usage\/([^/]+)\/reset-credits\/([^/]+)$/.exec(pathname);
+    if (method === "POST" && resetMatch) {
+      const agent = decodeURIComponent(resetMatch[1]!);
+      if (agent !== "codex") return sendJson(res, 404, { error: `No reset credits for ${agent}` });
+      const outcome = await consumeCodexResetCredit(decodeURIComponent(resetMatch[2]!));
+      return sendJson(res, 200, { outcome });
     }
 
     if (method === "GET" && pathname === "/recent-folders") {

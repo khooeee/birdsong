@@ -1,6 +1,7 @@
 package com.khooeee.birdsong.network
 
 import com.khooeee.birdsong.model.AgentUsage
+import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
@@ -59,6 +60,10 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** Runs the agent's own usage command on the Mac now; a failed read comes back with `error` set. */
     suspend fun usage(agent: String): AgentUsage = BirdsongJson.decodeFromString(http.send(listOf("usage", agent)))
+
+    /** Spends one earned Codex reset on the Mac and returns its outcome. Call only after the user confirms. */
+    suspend fun useResetCredit(agent: String, creditId: String): String =
+        BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
 
     /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {

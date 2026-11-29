@@ -11,6 +11,8 @@ data class AgentUsage(
     val meters: List<UsageMeter> = emptyList(),
     /** Usage that is not a limit, or where the limits live instead. */
     val notes: List<String> = emptyList(),
+    /** Earned resets that can be spent now. Only Codex reports them. */
+    val resetCredits: List<UsageResetCredit>? = null,
     /** Set instead of meters for agents whose usage lives on their website. */
     val page: UsagePage? = null,
     val error: String? = null,
