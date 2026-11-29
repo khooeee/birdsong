@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog } from "electron";
+import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { applyAppIcon } from "./main/lifecycle/applyAppIcon";
@@ -30,6 +30,8 @@ import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
 import { errorMessage } from "./shared/errorMessage";
 import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
+import { resolveTheme } from "./shared/resolveTheme";
+import type { AppliedTheme } from "./shared/appliedTheme";
 
 installStdioGuards((error) => {
   if (app.isReady()) {
@@ -79,10 +81,17 @@ sessions.subscribe((channel) => {
   if (channel === "sessions:changed") refreshMenus();
 });
 
+const WINDOW_BACKGROUND: Record<AppliedTheme, string> = { light: "#fbf9f7", dark: "#1c1917" };
+
+/** Concrete light/dark for the window, resolving "auto" against the OS setting. */
+function appliedWindowTheme(): AppliedTheme {
+  return resolveTheme(sessions.getSettings().theme, nativeTheme.shouldUseDarkColors);
+}
+
 const createWindow = async () => {
   await sessions.init();
   refreshMenus();
-  const { theme } = sessions.getSettings();
+  const applied = appliedWindowTheme();
 
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -91,11 +100,11 @@ const createWindow = async () => {
     minHeight: 640,
     title: "Birdsong",
     // Matches --bg-1, so the window is already themed before the page paints.
-    backgroundColor: theme === "light" ? "#fbf9f7" : "#1c1917",
+    backgroundColor: WINDOW_BACKGROUND[applied],
     icon: applyAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
-      additionalArguments: [`${INITIAL_THEME_ARG}${theme}`],
+      additionalArguments: [`${INITIAL_THEME_ARG}${applied}`],
       contextIsolation: true,
       autoplayPolicy: "no-user-gesture-required",
       // Voice keeps talking and hearing while the window is hidden.
@@ -123,6 +132,11 @@ const createWindow = async () => {
   });
 };
 
+/** Keep the pre-paint window background in sync when the OS dark/light setting changes. */
+function applyWindowTheme(): void {
+  mainWindow?.setBackgroundColor(WINDOW_BACKGROUND[appliedWindowTheme()]);
+}
+
 if (installSingleInstanceLock(() => mainWindow)) {
   // Agents start from the user's shell environment; read it while the window loads.
   void shellEnv.get();
@@ -146,6 +160,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       getEditorWordWrap: () => sessions.getSettings().editorWordWrap,
     };
     buildAppMenu(menuOptions);
+    nativeTheme.on("updated", applyWindowTheme);
     void createWindow().then(() => {
       crons.start();
       reminders.start();

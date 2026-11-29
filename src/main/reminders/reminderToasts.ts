@@ -1,5 +1,7 @@
-import { BrowserWindow, screen, type Rectangle } from "electron";
+import { BrowserWindow, nativeTheme, screen, type Rectangle } from "electron";
 import type { Theme } from "../../shared/appSettings";
+import type { AppliedTheme } from "../../shared/appliedTheme";
+import { resolveTheme } from "../../shared/resolveTheme";
 import type { ReminderAlert } from "./ReminderAlert";
 import { reminderToastHtml } from "./reminderToastHtml";
 
@@ -24,6 +26,7 @@ function layout(): void {
  */
 export const reminderToasts = {
   show(alert: ReminderAlert, theme: Theme): void {
+    const applied: AppliedTheme = resolveTheme(theme, nativeTheme.shouldUseDarkColors);
     const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
     const win = new BrowserWindow({
       width: WIDTH,
@@ -60,6 +63,6 @@ export const reminderToasts = {
     });
     open.push({ win, area });
     layout();
-    void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(reminderToastHtml(alert, theme))}`);
+    void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(reminderToastHtml(alert, applied))}`);
   },
 };

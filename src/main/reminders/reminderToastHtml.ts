@@ -1,7 +1,7 @@
 import tokensCss from "../../renderer/features/theme/tokens.css?raw";
 import themeCss from "../../renderer/features/theme/theme.css?raw";
 import themeLightCss from "../../renderer/features/theme/themeLight.css?raw";
-import type { Theme } from "../../shared/appSettings";
+import type { AppliedTheme } from "../../shared/appliedTheme";
 import type { ReminderAlert } from "./ReminderAlert";
 
 function escapeHtml(text: string): string {
@@ -12,7 +12,7 @@ function escapeHtml(text: string): string {
  * The toast page, styled with the app's own theme tokens. Clicks report back by setting the title to
  * `open` or `dismiss`; there is no preload.
  */
-export function reminderToastHtml(alert: ReminderAlert, theme: Theme): string {
+export function reminderToastHtml(alert: ReminderAlert, theme: AppliedTheme): string {
   const head = [alert.title, alert.subtitle].filter(Boolean).map((part) => escapeHtml(part!)).join(" · ");
   return `<!doctype html>
 <html data-theme="${theme}">
