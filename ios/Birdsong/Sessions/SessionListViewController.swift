@@ -48,7 +48,7 @@ final class SessionListViewController: UIViewController {
         )
         newSession.accessibilityLabel = "New session"
         let usage = UIBarButtonItem(
-            image: UIImage(systemName: "gauge.with.dots.needle.50percent"),
+            image: UIImage(resource: .usage),
             primaryAction: UIAction { [weak self] _ in self?.showUsage() }
         )
         usage.accessibilityLabel = "Usage"

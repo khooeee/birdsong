@@ -18,14 +18,9 @@ object BirdsongIcons {
         )
     }
     val Stop: ImageVector by lazy { icon("Stop", "M6,6h12v12H6z") }
-    /** Material "Speed": the Usage button. */
+    /** The desktop's gauge (arc, needle, hub), so the Usage button looks the same on every platform. */
     val Usage: ImageVector by lazy {
-        icon(
-            "Usage",
-            "M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58H5.07A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19" +
-                "a2,2 0,0 0,1.72 1h13.85a2,2 0,0 0,1.74 -1,10 10,0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0,0 0,2.83 0" +
-                "l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z",
-        )
+        lineIcon("Usage", "M4.5 18a9 9 0 1 1 15 0", "m12 14 4-5", "M10.75 14a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0")
     }
     val ArrowUp: ImageVector by lazy { icon("ArrowUp", "M4,12l1.41,1.41L11,7.83V20h2V7.83l5.58,5.59L20,12l-8,-8 -8,8z") }
     val MicNone: ImageVector by lazy {
