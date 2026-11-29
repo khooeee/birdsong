@@ -3,6 +3,7 @@ import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
 import * as fs from "node:fs/promises";
 import { isAgentKind, type AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SessionUsage } from "../../shared/session";
+import { folderTitle } from "../../shared/folderTitle";
 import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
 import { isMissingFile } from "./isMissingFile";
 import { sessionMetaPath } from "./userDataPaths";
@@ -48,6 +49,13 @@ function readModelConfig(value: unknown): SessionModelConfig | undefined {
   };
 }
 
+/** Repair auto titles saved before agent titles were cleaned of Birdsong context. */
+function savedTitle(parsed: SessionMeta): string {
+  if (parsed.autoTitle !== true || typeof parsed.title !== "string") return parsed.title;
+  // A title that was only context falls back to the folder line a new session starts with.
+  return stripBirdsongContext(parsed.title) || folderTitle(parsed.cwd ?? "", "", parsed.agent);
+}
+
 export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | null> {
   try {
     const raw = await fs.readFile(sessionMetaPath(sessionId), "utf8");
@@ -56,8 +64,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
     // A session of an agent Birdsong no longer runs (e.g. Prime Agent) cannot reopen.
     if (!isAgentKind(parsed.agent)) return null;
     const meta: SessionMeta = {
-      // Repair titles saved before agent titles were cleaned of Birdsong context.
-      title: parsed.autoTitle === true ? stripBirdsongContext(parsed.title) : parsed.title,
+      title: savedTitle(parsed),
       agent: parsed.agent,
       cwd: parsed.cwd,
       workingFolders: await loadWorkingFolders(parsed.workingFolders, parsed.cwd),
