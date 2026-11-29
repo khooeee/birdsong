@@ -6,6 +6,8 @@ type ConfigDeps = {
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   onModelConfig: (config: SessionModelConfig) => void;
+  /** Values the agent's preset sets on every session, by option id. */
+  pinned?: Record<string, string>;
 };
 
 /** The agent's session config options (model, effort, ...): latest reported set, and changing one. */
@@ -51,11 +53,20 @@ export class SessionConfigOptions {
     this.reported = parent.reported;
   }
 
-  /** Restore model first: changing it can replace the available effort options. */
+  /** Restore model first: changing it can replace the available effort options. Then reapply pinned values. */
   async restore(config: SessionModelConfig | null): Promise<void> {
-    if (!config) return;
-    await this.restoreOption("model", config.modelValue, config.model);
-    await this.restoreOption("thought_level", config.effortValue, config.effort);
+    if (config) {
+      await this.restoreOption("model", config.modelValue, config.model);
+      await this.restoreOption("thought_level", config.effortValue, config.effort);
+    }
+    await this.applyPinned();
+  }
+
+  private async applyPinned(): Promise<void> {
+    for (const [configId, value] of Object.entries(this.deps.pinned ?? {})) {
+      const option = this.options.find((entry) => entry.id === configId);
+      if (option?.type === "select" && option.currentValue !== value) await this.set(configId, value);
+    }
   }
 
   private async restoreOption(category: string, value?: string, name?: string): Promise<void> {

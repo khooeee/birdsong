@@ -5,14 +5,14 @@ An agentic development environment that sparks joy in my everyday coding:
 - Each session on the left sidebar shows the title, nothing else.  Details such as coding agent, directory you're in, date/time, etc. add clutter and are not useful most of the time.  Renaming the title is very easy to do and it can be multiline as well.  If you supply URLs, they will be linked as well so you can stuff things into it like issue/PR URLs, etc.
 - Pinning sessions will put them at the top of the list, and once you're done, unpin and they will eventually float down.  You can find them later on through find in history.
 - [Home](#home) is one session that stays above the pinned ones, pointed at a folder you choose in Settings. I use it for a personal repo: todos, notes, and the rest of life that isn't a coding project. Command/Control + 1 opens Home's chat and Command/Control + 2 opens Home's file explorer. Press the same shortcut again to go back to the session you were on.
-- Sending new messages while the agent is already in progress should always steer where available, otherwise queue.  Claude Code, Codex, Devin & OpenCode steer.  Antigravity, Copilot, Cursor, Kilo, Mistral Vibe & Pi queue (due to lack of support for steering in their ACP implementation).  But in general, I think the concept of queueing should just go away and every coding agent should always steer.
+- Sending new messages while the agent is already in progress should always steer where available, otherwise queue.  Claude Code, Codex, Devin & OpenCode steer.  Antigravity, Copilot, Cursor, Kilo, Mistral Vibe, Muse Code & Pi queue (due to lack of support for steering in their ACP implementation).  But in general, I think the concept of queueing should just go away and every coding agent should always steer.
 - All agents are started in bypass permissions/YOLO mode.
 - Zen mode hides the message type & timestamps.  It's on by default.  You can always turn it off to see those details as needed with Command/Control + /.
 - You can control your sessions through an iOS app, or an Android app built for the Daylight DC-1 tablet.
 - Best paired with [beaver](https://github.com/khooeee/beaver/)
 
 There are also orchestration features:
-- Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe & Kilo.
+- Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
 - A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; when another session finishes, it just says so. It also answers general questions and searches the web. Voice is on one session at a time: clicking another session's mic moves it there and starts fresh. Add your Inworld API key first (gear right of **New Session** → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
 
 ## Install (macOS)
@@ -37,7 +37,7 @@ sudo apt install ./birdsong_*_amd64.deb
 
 ## Prerequisites
 
-At least one agent CLI installed and authenticated. The Claude Code, Codex, and Pi ACP adapters ship with the app, but every agent runs on your own installed CLI. Those bundled adapters need **Node.js 22.12+** on `PATH` (Pi needs 22.19+); Cursor, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe and Kilo do not.
+At least one agent CLI installed and authenticated. The Claude Code, Codex, and Pi ACP adapters ship with the app, but every agent runs on your own installed CLI. Those bundled adapters need **Node.js 22.12+** on `PATH` (Pi needs 22.19+); Cursor, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code do not.
 
 - **Claude Code**: `claude` on `PATH` (e.g. `brew install --cask claude-code`) and Claude login or `ANTHROPIC_API_KEY`
 - **Codex**: `codex` on `PATH` (e.g. `brew install --cask codex`) and Codex/ChatGPT login or `OPENAI_API_KEY` / `CODEX_API_KEY`
@@ -49,6 +49,7 @@ At least one agent CLI installed and authenticated. The Claude Code, Codex, and 
 - **OpenCode**: OpenCode CLI `opencode` on `PATH` (e.g. `brew install opencode`) and `opencode auth login` for any provider beyond its free models
 - **Mistral Vibe**: `vibe-acp` on `PATH`, installed with Vibe (e.g. `uv tool install mistral-vibe`), and a sign-in from running `vibe` once, or `MISTRAL_API_KEY`
 - **Kilo**: Kilo CLI `kilo` on `PATH` (e.g. `npm install -g @kilocode/cli`) and `kilo auth login` for anything beyond Kilo Gateway's free models
+- **Muse Code**: Meta's `muse` on `PATH` (typically `~/.local/bin/muse`) and `muse login`. Birdsong runs it with its shell sandbox off and every session in its **Allow all** approval mode
 
 `PATH` here means your terminal's `PATH`. On startup Birdsong runs your login shell once (`$SHELL -i -l`), so agents get the same environment as a new terminal window, even when you open the app from the Dock. While it runs, `BIRDSONG_RESOLVING_SHELL_ENV=1` is set, so your rc files can skip slow steps. If the shell fails or takes more than 10 seconds, agents use Birdsong's own environment plus common bin dirs. After editing rc files, restart Birdsong.
 
@@ -96,7 +97,7 @@ Click the Settings button right of **New Session** and select **Open Crons** to 
 ```
 
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe` or `kilo`.
+- `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
@@ -171,7 +172,7 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Devin | Link to [app.devin.ai/settings/usage](https://app.devin.ai/settings/usage) |
 | Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
 
-Pi is not shown.
+Muse Code and Pi are not shown.
 
 ## iOS app
 

@@ -119,7 +119,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         ChoiceButton("Recent", folders, enabled = !creating) { cwd = folders[it] }
                     }
                 }
-                // Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, OpenCode, Pi) a title.
+                // Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
                 Text(if (agent.generatesTitles) "Prompt" else "Title", style = MaterialTheme.typography.titleSmall)
                 OutlinedTextField(
                     value = name,

@@ -10,6 +10,7 @@ export const AGENT_LABELS: Record<AgentKind, string> = {
   devin: "Devin",
   kilo: "Kilo",
   vibe: "Mistral Vibe",
+  muse: "Muse Code",
   opencode: "OpenCode",
   pi: "Pi",
 };
