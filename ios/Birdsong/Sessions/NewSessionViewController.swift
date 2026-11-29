@@ -164,7 +164,7 @@ final class NewSessionViewController: UIViewController {
         })
     }
 
-    /// Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, OpenCode, Pi) a title.
+    /// Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
     private func updateNameField() {
         let asksPrompt = agent.generatesTitles
         nameLabel.text = asksPrompt ? "Prompt" : "Title"

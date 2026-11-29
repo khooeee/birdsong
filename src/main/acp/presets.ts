@@ -22,6 +22,8 @@ interface AgentPreset {
   clientCapabilityMeta?: Record<string, unknown>;
   /** Shown instead of the agent's "Authentication required" error. */
   loginHint?: string;
+  /** Config option values set on every session, by option id; for settings with no CLI flag. */
+  pinnedConfig?: Record<string, string>;
 }
 
 function resolveCursorAgent(): string {
@@ -127,6 +129,18 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     },
     args: [],
     loginHint: "Mistral Vibe is not signed in. Run `vibe` in a terminal to sign in, or set `MISTRAL_API_KEY`, then try again.",
+  },
+  muse: {
+    kind: "muse",
+    get command() {
+      return resolvePathCommand("muse");
+    },
+    args: ["acp", "--disable-sandbox"],
+    // Muse's ACP server is still experimental; the ACP registry entry sets this too.
+    env: { MUSE_EXPERIMENTAL_ACP: "on" },
+    // `muse acp` has no approval flag: the approval mode is a per-session config option.
+    pinnedConfig: { mode: "allowAll" },
+    loginHint: "Muse Code is not signed in. Run `muse login` in a terminal, then try again.",
   },
   opencode: {
     kind: "opencode",

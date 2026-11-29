@@ -5,6 +5,7 @@ import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import { PendingQuestions } from "./PendingQuestions";
+import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
 import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
@@ -68,6 +69,7 @@ export function sessionPipeline(deps: Deps) {
     connection: deps.connection,
     sessionId: deps.sessionId,
     onModelConfig: (config) => sessionCallbacks().onModelConfig(config),
+    pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
   }, deps.modelConfig);
   const updates = new SessionUpdateRouter({
     agent: deps.agent,
