@@ -12,6 +12,16 @@ function sendManifest(res: ServerResponse, manifest: string): void {
   res.end(body);
 }
 
+function sendPage(res: ServerResponse, page: string): void {
+  const body = Buffer.from(page, "utf8");
+  res.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": body.length,
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
 async function sendIpa(res: ServerResponse, ipaPath: string, ipaName: string): Promise<void> {
   const info = await fs.stat(ipaPath);
   res.writeHead(200, {
@@ -29,7 +39,7 @@ async function sendIpa(res: ServerResponse, ipaPath: string, ipaName: string): P
   });
 }
 
-/** Serve one job's manifest and IPA under its unguessable token; the token is the auth. */
+/** Serve one job's install page, manifest, and IPA under its unguessable token; the token is the auth. */
 export async function handleIosInstallRequest(
   _req: IncomingMessage,
   res: ServerResponse,
@@ -42,6 +52,7 @@ export async function handleIosInstallRequest(
     res.end(JSON.stringify({ error: "Install link expired or already installed." }));
     return;
   }
+  if (file === "install") return sendPage(res, deploy.page);
   if (file === "manifest.plist") return sendManifest(res, deploy.manifest);
   if (file === deploy.ipaName) return sendIpa(res, deploy.ipaPath, deploy.ipaName);
   res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });

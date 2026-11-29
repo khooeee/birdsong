@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { liveControlEndpoint } from "../control/liveControlEndpoint";
 import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { buildInstallManifest } from "./installManifest";
+import { buildInstallPage } from "./installPage";
 
 const execFileAsync = promisify(execFile);
 const LOG_LIMIT = 200_000;
@@ -29,8 +30,10 @@ interface Job {
   ipaPath: string | null;
   token: string | null;
   manifest: string | null;
+  page: string | null;
   manifestUrl: string | null;
   installUrl: string | null;
+  installPageUrl: string | null;
   serveNote: string | null;
 }
 
@@ -160,6 +163,7 @@ function publicView(job: Job): Record<string, unknown> {
   if (job.ipaPath) view.ipaPath = job.ipaPath;
   if (job.manifestUrl) view.manifestUrl = job.manifestUrl;
   if (job.installUrl) view.installUrl = job.installUrl;
+  if (job.installPageUrl) view.installPageUrl = job.installPageUrl;
   if (job.serveNote) view.serveNote = job.serveNote;
   return view;
 }
@@ -197,12 +201,15 @@ async function finish(job: Job): Promise<void> {
   const ipaName = basename(ipaPath);
   const manifestUrl = `${serve.url}/ios/${token}/manifest.plist`;
   const ipaUrl = `${serve.url}/ios/${token}/${encodeURIComponent(ipaName)}`;
+  const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`;
   job.token = token;
   job.manifest = buildInstallManifest({ ipaUrl, bundleId: meta.bundleId, version: meta.version, title: meta.title });
+  job.page = buildInstallPage({ installUrl, title: meta.title, version: meta.version });
   job.manifestUrl = manifestUrl;
-  job.installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`;
+  job.installUrl = installUrl;
+  job.installPageUrl = `${serve.url}/ios/${token}/install`;
   job.state = "done";
-  appendLog(job, `\nIPA: ${ipaPath}\nInstall: ${job.installUrl}\n`);
+  appendLog(job, `\nIPA: ${ipaPath}\nInstall: ${job.installPageUrl}\n`);
 }
 
 async function start(input: {
@@ -225,8 +232,10 @@ async function start(input: {
     ipaPath: null,
     token: null,
     manifest: null,
+    page: null,
     manifestUrl: null,
     installUrl: null,
+    installPageUrl: null,
     serveNote: null,
   };
   jobs.set(job.id, job);
@@ -274,13 +283,14 @@ function stop(jobId: string | undefined): Record<string, unknown> {
   job.token = null;
   job.manifestUrl = null;
   job.installUrl = null;
+  job.installPageUrl = null;
   return { stopped: job.id };
 }
 
-function getDeploy(token: string): { manifest: string; ipaPath: string; ipaName: string } | null {
+function getDeploy(token: string): { manifest: string; page: string; ipaPath: string; ipaName: string } | null {
   for (const job of jobs.values()) {
-    if (job.state === "done" && job.token === token && job.manifest && job.ipaPath) {
-      return { manifest: job.manifest, ipaPath: job.ipaPath, ipaName: basename(job.ipaPath) };
+    if (job.state === "done" && job.token === token && job.manifest && job.page && job.ipaPath) {
+      return { manifest: job.manifest, page: job.page, ipaPath: job.ipaPath, ipaName: basename(job.ipaPath) };
     }
   }
   return null;

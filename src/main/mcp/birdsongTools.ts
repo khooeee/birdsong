@@ -89,7 +89,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "get_ios_ota_install_status",
-    "Get an iOS OTA install job's state and recent build output. When the link is ready, returns the manifest URL and the itms-services install link to give the user.",
+    "Get an iOS OTA install job's state and recent build output. When the link is ready, returns an install page URL to give the user (open it on the iPhone and tap Install), plus the manifest URL and raw itms-services link.",
     { jobId: { type: "string" } },
     ["jobId"],
   ),
