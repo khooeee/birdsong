@@ -1,8 +1,15 @@
 import type { AgentUsage } from "../../../shared/agentUsage";
 import { UsageMeterRow } from "./UsageMeterRow";
+import { UsageResetCredits } from "./UsageResetCredits";
 
-/** One agent in the Usage window: its limits, notes and errors, or a link to its usage page. */
-export function AgentUsageCard({ name, usage, now }: { name: string; usage: AgentUsage | undefined; now: number }) {
+/** One agent in the Usage window: its limits, reset credits, notes and errors, or a link to its usage page. */
+export function AgentUsageCard({ name, usage, now, resetBusy, onUseReset }: {
+  name: string;
+  usage: AgentUsage | undefined;
+  now: number;
+  resetBusy: boolean;
+  onUseReset: (creditId: string) => void;
+}) {
   return (
     <li className="usage-agent">
       <div className="usage-agent-header">
@@ -17,6 +24,9 @@ export function AgentUsageCard({ name, usage, now }: { name: string; usage: Agen
               {usage.meters.map((meter) => <UsageMeterRow key={meter.label} meter={meter} now={now} />)}
             </div>
           )}
+          {usage.resetCredits?.length ? (
+            <UsageResetCredits credits={usage.resetCredits} busy={resetBusy} onUse={onUseReset} />
+          ) : null}
           {usage.notes.map((note) => <p key={note} className="usage-dim">{note}</p>)}
           {usage.page && (
             <>

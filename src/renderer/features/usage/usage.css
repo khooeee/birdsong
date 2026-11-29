@@ -114,3 +114,29 @@
 .usage-bar.high .usage-bar-fill {
   background: var(--danger);
 }
+
+.usage-resets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.usage-resets h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usage-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.usage-reset-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

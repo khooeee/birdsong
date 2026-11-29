@@ -1,6 +1,7 @@
 import { isRecord } from "../../../shared/isRecord";
 import type { UsageMeter } from "../../../shared/usageMeter";
 import type { UsageReading } from "../UsageReading";
+import { parseResetCredits } from "./parseResetCredits";
 import { titleCase } from "./titleCase";
 import { windowLabel } from "./windowLabel";
 
@@ -23,8 +24,11 @@ export function parseCodexRateLimits(result: unknown): UsageReading {
   if (isRecord(credits) && credits.hasCredits) {
     notes.push(credits.unlimited ? "Credits: unlimited" : `Credits: ${String(credits.balance)}`);
   }
-  const resets = isRecord(result.rateLimitResetCredits) ? result.rateLimitResetCredits.availableCount : 0;
-  if (typeof resets === "number" && resets > 0) notes.push(`${resets} free limit reset${resets === 1 ? "" : "s"} available`);
   const planType = limits[0]?.planType;
-  return { plan: typeof planType === "string" ? titleCase(planType) : undefined, meters: limits.flatMap(limitMeters), notes };
+  return {
+    plan: typeof planType === "string" ? titleCase(planType) : undefined,
+    meters: limits.flatMap(limitMeters),
+    notes,
+    resetCredits: parseResetCredits(result.rateLimitResetCredits),
+  };
 }

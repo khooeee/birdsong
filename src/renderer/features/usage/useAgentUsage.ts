@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { AgentUsage } from "../../../shared/agentUsage";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { UsageAgent } from "../../../shared/usageAgent";
+import { resetOutcomeMessage } from "./resetOutcomeMessage";
 
 type UsageByAgent = Partial<Record<AgentKind, AgentUsage>>;
 
@@ -16,6 +17,8 @@ export function useAgentUsage() {
   const [usage, setUsage] = useState<UsageByAgent>({});
   const [pending, setPending] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+  const resetting = useRef(false);
 
   useEffect(() => {
     let stopped = false;
@@ -43,6 +46,29 @@ export function useAgentUsage() {
     return () => { stopped = true; };
   }, [revision]);
 
+  /** Spends one Codex reset, then re-reads that agent. Ignores a second call until the first settles. */
+  const consumeReset = useCallback(async (kind: AgentKind, creditId: string) => {
+    if (resetting.current) return;
+    resetting.current = true;
+    setResetBusy(true);
+    const fail = (message: string) =>
+      setUsage((prev) => (prev[kind] ? { ...prev, [kind]: { ...prev[kind], error: message } } : prev));
+    try {
+      const message = resetOutcomeMessage(await window.birdsong.consumeCodexResetCredit(creditId));
+      if (message) {
+        fail(message);
+        return;
+      }
+      const fresh = await window.birdsong.readAgentUsage(kind);
+      if (fresh) setUsage((prev) => ({ ...prev, [kind]: fresh }));
+    } catch (err) {
+      fail(ipcErrorMessage(err));
+    } finally {
+      resetting.current = false;
+      setResetBusy(false);
+    }
+  }, []);
+
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
-  return { agents, usage, error, reading: agents === null ? error === null : pending > 0, refresh };
+  return { agents, usage, error, reading: agents === null ? error === null : pending > 0, refresh, consumeReset, resetBusy };
 }

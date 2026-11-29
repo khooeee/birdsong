@@ -7,7 +7,7 @@ import "./usage.css";
 
 /** Usage and limits for every installed agent, read fresh each time it opens. */
 export function UsageModal({ onClose }: { onClose: () => void }) {
-  const { agents, usage, error, reading, refresh } = useAgentUsage();
+  const { agents, usage, error, reading, refresh, consumeReset, resetBusy } = useAgentUsage();
   const dialogRef = useRef<HTMLDivElement>(null);
   const now = Date.now();
   useModalKeyboard(dialogRef, onClose, true);
@@ -30,7 +30,8 @@ export function UsageModal({ onClose }: { onClose: () => void }) {
           {agents?.length === 0 && <p className="usage-dim">No agents with usage are installed.</p>}
           <ul className="usage-list">
             {agents?.map(({ agent, name }) => (
-              <AgentUsageCard key={agent} name={name} usage={usage[agent]} now={now} />
+              <AgentUsageCard key={agent} name={name} usage={usage[agent]} now={now} resetBusy={resetBusy}
+                onUseReset={(creditId) => consumeReset(agent, creditId)} />
             ))}
           </ul>
         </div>
