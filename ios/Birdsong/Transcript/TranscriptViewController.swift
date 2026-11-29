@@ -53,7 +53,8 @@ final class TranscriptViewController: UIViewController {
         files.accessibilityLabel = "Files"
         let diff = UIBarButtonItem(image: UIImage(systemName: "plus.forwardslash.minus"), primaryAction: UIAction { [weak self] _ in self?.showDiff() })
         diff.accessibilityLabel = "Diff"
-        navigationItem.rightBarButtonItems = [files, diff, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
+        // UIKit lays these out from the right edge inward.
+        navigationItem.rightBarButtonItems = [diff, files, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
