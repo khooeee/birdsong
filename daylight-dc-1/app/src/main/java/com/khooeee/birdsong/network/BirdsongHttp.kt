@@ -39,9 +39,14 @@ class BirdsongHttp(private val config: ServerConfig) {
         .build()
 
     /** The reply body; throws `ServerError` for a non-2xx reply. */
-    suspend fun send(path: List<String>, method: String = "GET", json: String? = null): String {
+    suspend fun send(
+        path: List<String>,
+        method: String = "GET",
+        json: String? = null,
+        query: Map<String, String> = emptyMap(),
+    ): String {
         val body = json?.toRequestBody(JSON)
-        val request = request(path).method(method, body ?: if (method == "GET") null else EMPTY).build()
+        val request = request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build()
         return withContext(Dispatchers.IO) {
             client.newCall(request).executeAsync().use { response ->
                 val text = response.body.string()
@@ -99,8 +104,11 @@ class BirdsongHttp(private val config: ServerConfig) {
         withContext(Dispatchers.IO + NonCancellable) { old.connectionPool.evictAll() }
     }
 
-    private fun request(path: List<String>): Request.Builder {
-        val url = config.baseUrl.newBuilder().apply { path.forEach(::addPathSegment) }.build()
+    private fun request(path: List<String>, query: Map<String, String> = emptyMap()): Request.Builder {
+        val url = config.baseUrl.newBuilder().apply {
+            path.forEach(::addPathSegment)
+            query.forEach { (name, value) -> addQueryParameter(name, value) }
+        }.build()
         return Request.Builder().url(url).header("Authorization", "Bearer ${config.token}")
     }
 

@@ -17,6 +17,9 @@ class BirdsongClient(val config: ServerConfig) {
     /** Starts, answers and stops voice calls on this Mac. */
     val voice = VoiceClient(http)
 
+    /** Lists, reads and saves files in a session's working folders. */
+    val files = FileClient(http)
+
     /** Fails unless the server answers and accepts the token. */
     suspend fun checkConnection() {
         http.send(listOf("sessions"))

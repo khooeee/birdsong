@@ -11,10 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.khooeee.birdsong.files.FilesPane
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.transcript.TranscriptPane
 
-/** The open session's transcript, or a hint until one is picked. */
+/** The open session's transcript or, in Files mode, its files; a hint until one is picked. */
 @Composable
 fun DetailPane(
     model: MainViewModel,
@@ -33,6 +34,11 @@ fun DetailPane(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        return
+    }
+    val railMode by model.railMode.collectAsStateWithLifecycle()
+    if (railMode == RailMode.Files) {
+        key(session.id) { FilesPane(model.files.forSession(session.id), modifier) }
         return
     }
     key(session.id) {

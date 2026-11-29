@@ -64,6 +64,7 @@ fun MainScreen(
     }
     val list by model.list.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
+    val railMode by model.railMode.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
@@ -89,7 +90,7 @@ fun MainScreen(
 
     val shortcutAction: (MainShortcut) -> Unit = { shortcut ->
         when (shortcut) {
-            MainShortcut.FocusPrompt -> if (model.activeSession() != null) promptFocus.requestFocus()
+            MainShortcut.FocusPrompt -> if (railMode == RailMode.Sessions && model.activeSession() != null) promptFocus.requestFocus()
             MainShortcut.FocusSearch -> searchFocus.requestFocus()
             MainShortcut.NewSession -> creating = true
             MainShortcut.ForkSession -> model.forkActive()
@@ -104,6 +105,10 @@ fun MainScreen(
             MainShortcut.PageDown -> pageTranscript(towardOlder = false)
             MainShortcut.ToggleUnread -> model.toggleUnreadActive()
             MainShortcut.StopAgent -> model.stopActive()
+            MainShortcut.ShowSessions -> model.setRailMode(RailMode.Sessions)
+            MainShortcut.ShowFiles -> if (model.activeSession() != null) model.setRailMode(RailMode.Files)
+            MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
+            MainShortcut.SaveFile -> model.saveActiveFile()
         }
     }
     val currentShortcutAction by rememberUpdatedState(shortcutAction)
@@ -137,6 +142,8 @@ fun MainScreen(
                 onNewSession = { creating = true },
                 onShowUsage = { showingUsage = true },
                 onRename = { renaming = it },
+                mode = railMode,
+                onMode = model::setRailMode,
                 modifier = Modifier.width(railWidth).fillMaxHeight(),
             )
             // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.

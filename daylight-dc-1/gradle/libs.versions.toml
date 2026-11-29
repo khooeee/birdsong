@@ -14,6 +14,8 @@ firebaseBom = "35.2.0"
 googleServices = "4.6.0"
 # Google's libwebrtc, prebuilt: voice audio goes from the tablet straight to Inworld.
 webrtc = "150.7871.09"
+# The file editor: a code editor view with TextMate highlighting.
+sora = "0.24.7"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -38,6 +40,9 @@ commonmark-tables = { group = "org.commonmark", name = "commonmark-ext-gfm-table
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 webrtc = { group = "io.github.webrtc-sdk", name = "android", version.ref = "webrtc" }
+sora-bom = { group = "io.github.rosemoe", name = "editor-bom", version.ref = "sora" }
+sora-editor = { group = "io.github.rosemoe", name = "editor" }
+sora-language-textmate = { group = "io.github.rosemoe", name = "language-textmate" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

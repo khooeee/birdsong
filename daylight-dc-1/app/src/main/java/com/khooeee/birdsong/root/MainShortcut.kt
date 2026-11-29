@@ -21,6 +21,10 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
     PageDown(allowsRepeat = true),
     ToggleUnread,
     StopAgent,
+    ShowSessions,
+    ShowFiles,
+    ToggleHomeFiles,
+    SaveFile,
     ;
 
     companion object {
@@ -84,12 +88,20 @@ enum class MainShortcut(val allowsRepeat: Boolean = false) {
             if (keyCode == KeyEvent.KEYCODE_N && isShiftPressed) return ForkSession
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return if (!isShiftPressed) PageUp else null
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return if (!isShiftPressed) PageDown else null
-            if (isShiftPressed) return null
+            if (isShiftPressed) {
+                return when (keyCode) {
+                    KeyEvent.KEYCODE_S -> ShowSessions
+                    KeyEvent.KEYCODE_E -> ShowFiles
+                    else -> null
+                }
+            }
             return when (keyCode) {
                 KeyEvent.KEYCODE_I -> FocusPrompt
                 KeyEvent.KEYCODE_P -> FocusSearch
                 KeyEvent.KEYCODE_N -> NewSession
                 KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_NUMPAD_1 -> ToggleHome
+                KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_NUMPAD_2 -> ToggleHomeFiles
+                KeyEvent.KEYCODE_S -> SaveFile
                 KeyEvent.KEYCODE_R -> RenameSession
                 KeyEvent.KEYCODE_U -> ToggleUnread
                 else -> null
