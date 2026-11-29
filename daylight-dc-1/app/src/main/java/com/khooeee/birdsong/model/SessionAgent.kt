@@ -13,6 +13,9 @@ enum class SessionAgent(val raw: String, val label: String) {
     OpenCode("opencode", "OpenCode"),
     Pi("pi", "Pi");
 
+    /** Agents that title a session from its first prompt; Pi only names one on `/name`, and OpenCode and Kilo never send a title. */
+    val generatesTitles: Boolean get() = this != Kilo && this != OpenCode && this != Pi
+
     companion object {
         /** null for agents this build doesn't know. */
         fun fromRaw(raw: String): SessionAgent? = entries.firstOrNull { it.raw == raw }

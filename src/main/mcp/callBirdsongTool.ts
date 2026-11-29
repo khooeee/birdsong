@@ -72,9 +72,8 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       };
     }
     case "create_session": {
-      const prompt = typeof args.prompt === "string" && args.prompt.trim() ? args.prompt : undefined;
       // Agents create children in the background; keep the user's current view.
-      const session = await sessions.createSession({ ...parseCreateSession(args), prompt }, { focus: false });
+      const session = await sessions.createSession(parseCreateSession(args), { focus: false });
       return summary(session.id);
     }
     case "send_prompt": {

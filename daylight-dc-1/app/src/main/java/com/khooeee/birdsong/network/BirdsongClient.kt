@@ -26,12 +26,23 @@ class BirdsongClient(val config: ServerConfig) {
     }
 
     /** Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set. */
-    suspend fun createSession(agent: SessionAgent, cwd: String, pin: Boolean, createFolder: Boolean = false): Session {
+    /** A [prompt] is sent as the first message. Without a [title], agents that title sessions replace the placeholder one. */
+    suspend fun createSession(
+        agent: SessionAgent,
+        cwd: String,
+        pin: Boolean,
+        createFolder: Boolean = false,
+        prompt: String? = null,
+        title: String? = null,
+    ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
             put("cwd", cwd)
             put("pin", pin)
             put("createFolder", createFolder)
+            prompt?.let { put("prompt", it) }
+            title?.let { put("title", it) }
+            put("autoTitle", agent.generatesTitles && title == null)
         }
         return BirdsongJson.decodeFromString(http.send(listOf("sessions"), "POST", body.toString()))
     }

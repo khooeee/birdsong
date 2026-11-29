@@ -12,5 +12,7 @@ export function parseCreateSession(body: Record<string, unknown>): CreateSession
   if (typeof cwd !== "string" || !cwd.trim()) throw new Error("cwd is required");
   const title = typeof body.title === "string" ? body.title : undefined;
   const pin = body.pin === true;
-  return { agent, cwd, title, pin };
+  const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt : undefined;
+  const autoTitle = body.autoTitle === true || undefined;
+  return { agent, cwd, title, pin, prompt, autoTitle };
 }

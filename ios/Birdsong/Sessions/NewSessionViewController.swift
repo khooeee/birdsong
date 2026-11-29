@@ -11,6 +11,9 @@ final class NewSessionViewController: UIViewController {
     private let agentButton = UIButton(configuration: .gray())
     private let folderField = UITextField()
     private let recentButton = UIButton(configuration: .gray())
+    /// The first prompt for agents that title sessions from it, otherwise the title.
+    private let nameField = PlaceholderTextView()
+    private lazy var nameLabel = fieldLabel("")
     private let pinCheckbox = UIButton(configuration: .plain())
     private let errorLabel = UILabel()
     private var isCreating = false
@@ -75,6 +78,7 @@ final class NewSessionViewController: UIViewController {
         recentButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
         folderRow.spacing = 8
+        updateNameField()
 
         pinCheckbox.configuration?.title = "Pin"
         pinCheckbox.configuration?.baseForegroundColor = .label
@@ -99,10 +103,13 @@ final class NewSessionViewController: UIViewController {
 
         let agentLabel = fieldLabel("Agent")
         let folderLabel = fieldLabel("Session Folder on Mac")
-        let stack = UIStackView(arrangedSubviews: [agentLabel, agentButton, folderLabel, folderRow, pinCheckbox, errorLabel])
+        let stack = UIStackView(arrangedSubviews: [
+            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, pinCheckbox, errorLabel,
+        ])
         stack.axis = .vertical
         stack.spacing = 8
         stack.setCustomSpacing(20, after: agentButton)
+        stack.setCustomSpacing(20, after: folderRow)
         let scrollView = UIScrollView()
         scrollView.keyboardDismissMode = .interactive
         scrollView.translatesAutoresizingMaskIntoConstraints = false
@@ -121,6 +128,7 @@ final class NewSessionViewController: UIViewController {
             stack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40),
             agentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             folderRow.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            nameField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
             pinCheckbox.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
         clearError()
@@ -150,9 +158,21 @@ final class NewSessionViewController: UIViewController {
             UIAction(title: choice.label, state: choice == agent ? .on : .off) { [weak self] _ in
                 self?.agent = choice
                 self?.updateAgentMenu()
+                self?.updateNameField()
                 self?.clearError()
             }
         })
+    }
+
+    /// Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, OpenCode, Pi) a title.
+    private func updateNameField() {
+        let asksPrompt = agent.generatesTitles
+        nameLabel.text = asksPrompt ? "Prompt" : "Title"
+        nameField.accessibilityLabel = nameLabel.text
+        nameField.placeholder = "Optional"
+        nameField.autocapitalizationType = asksPrompt ? .sentences : .none
+        nameField.autocorrectionType = asksPrompt ? .default : .no
+        nameField.reloadInputViews()
     }
 
     private func updateRecentMenu() {
@@ -199,6 +219,10 @@ final class NewSessionViewController: UIViewController {
             showError("Enter the full folder path on your Mac, starting with /.")
             return
         }
+        let name = nameField.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let asksPrompt = agent.generatesTitles
+        let prompt = asksPrompt && !name.isEmpty ? name : nil
+        let title = asksPrompt || name.isEmpty ? nil : Self.folderTitle(cwd: cwd, name: name, agent: agent)
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
         clearError()
@@ -206,7 +230,8 @@ final class NewSessionViewController: UIViewController {
         Task {
             do {
                 let session = try await client.createSession(
-                    agent: agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder
+                    agent: agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
+                    prompt: prompt, title: title
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -222,6 +247,12 @@ final class NewSessionViewController: UIViewController {
                 showError(error.localizedDescription)
             }
         }
+    }
+
+    /// The name with its folder and agent on the next line, as the Mac titles sessions.
+    private static func folderTitle(cwd: String, name: String, agent: SessionAgent) -> String {
+        let folder = cwd.split(separator: "/").last.map(String.init) ?? cwd
+        return "\(name)\n\(folder) (\(agent.rawValue))"
     }
 
     private func confirmCreateFolder(_ cwd: String) {
@@ -248,6 +279,7 @@ final class NewSessionViewController: UIViewController {
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating
         recentButton.isEnabled = !creating
+        nameField.isEditable = !creating
         pinCheckbox.isEnabled = !creating
     }
 }
