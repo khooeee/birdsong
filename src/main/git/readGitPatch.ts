@@ -1,10 +1,10 @@
-import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { GitDiffScope, GitFilePatch } from "../../shared/gitDiff";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { gitDiffArgs } from "./gitDiffArgs";
 import { runGit } from "./runGit";
 import { parseGitPatch } from "./parseGitPatch";
+import { readGitWorkingFile } from "./readGitWorkingFile";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -18,7 +18,8 @@ export async function readGitPatch(
   if (!roots.includes(root)) throw new Error("This repository is outside the session's working folders.");
   for (const name of [file, oldPath].filter((value): value is string => value !== undefined)) {
     const relative = path.relative(root, path.resolve(root, name));
-    if (!name || path.isAbsolute(name) || relative === ".." || relative.startsWith(`..${path.sep}`)) {
+    if (!relative || path.isAbsolute(name) || name.split("/").some((part) => !part || part === "." || part === "..")
+      || relative === ".." || relative.startsWith(`..${path.sep}`)) {
       throw new Error("Invalid diff path.");
     }
   }
@@ -26,13 +27,11 @@ export async function readGitPatch(
   const args = gitDiffArgs(scope, !!head);
   const untracked = scope !== "staged" && (await runGit(root,
     ["ls-files", "--others", "--exclude-standard", "-z", "--", file])).split("\0").includes(file);
-  if (untracked || (!head && scope === "all")) {
-    const absolute = path.join(root, file);
-    const stat = await fs.lstat(absolute);
-    if (stat.size > MAX_BYTES || (!stat.isFile() && !stat.isSymbolicLink())) {
-      return { hunks: [], note: "This file is too large to display." };
-    }
-    const bytes = stat.isSymbolicLink() ? Buffer.from(await fs.readlink(absolute)) : await fs.readFile(absolute);
+  const addedBeforeFirstCommit = !untracked && !head && scope === "all" && (await runGit(root,
+    ["ls-files", "--cached", "-z", "--", file])).split("\0").includes(file);
+  if (untracked || addedBeforeFirstCommit) {
+    const bytes = await readGitWorkingFile(root, file);
+    if (!bytes) return { hunks: [], note: "This file is too large to display." };
     if (bytes.subarray(0, 8000).includes(0)) return { hunks: [], note: "Binary file added." };
     const text = bytes.toString("utf8");
     const lines = text.split("\n");

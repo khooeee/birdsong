@@ -5,6 +5,7 @@ import type { UsageMeter } from "../../shared/usageMeter";
 import type { UsageResetCredit } from "../../shared/usageResetCredit";
 import type { UsagePage } from "../../shared/usagePage";
 import type { FileChange } from "../../shared/fileChange";
+import type { GitDiffFile } from "../../shared/gitDiff";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
@@ -111,4 +112,14 @@ export const controlResponseTypes = {
     newText: "optional string | null",
     fromPath: "optional string — previous path of a moved file",
   } satisfies Record<keyof FileChange, string>,
+  GitDiffFile: {
+    path: "string — path relative to the worktree",
+    oldPath: "optional string — previous path for renames or copies",
+    status: "string — Git status letter",
+    additions: "number",
+    deletions: "number",
+    binary: "boolean",
+    untracked: "boolean",
+    revision: "string — changes when the file's diff may have changed",
+  } satisfies Record<keyof GitDiffFile, string>,
 };

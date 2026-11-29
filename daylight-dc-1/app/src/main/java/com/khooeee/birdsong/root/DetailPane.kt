@@ -10,11 +10,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.khooeee.birdsong.diff.DiffPane
 import com.khooeee.birdsong.files.FilesPane
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.transcript.TranscriptPane
 
-/** The open session's transcript or, in Files mode, its files; a hint until one is picked. */
+/** The open session's transcript, files, or Git changes; a hint until one is picked. */
 @Composable
 fun DetailPane(
     model: MainViewModel,
@@ -35,20 +36,20 @@ fun DetailPane(
         return
     }
     val railMode by model.railMode.collectAsStateWithLifecycle()
-    if (railMode == RailMode.Files) {
-        key(session.id) { FilesPane(model.files.forSession(session.id), modifier) }
-        return
-    }
     key(session.id) {
-        TranscriptPane(
-            model.client,
-            session,
-            onAlert = model::showAlert,
-            drafts = model.drafts,
-            voice = model.voice,
-            promptFocus = promptFocus,
-            scrollPositions = model.transcriptScrollPositions,
-            modifier = modifier,
-        )
+        when (railMode) {
+            RailMode.Files -> FilesPane(model.files.forSession(session.id), modifier)
+            RailMode.Diff -> DiffPane(model.client.diff, session.id, modifier)
+            RailMode.Sessions -> TranscriptPane(
+                model.client,
+                session,
+                onAlert = model::showAlert,
+                drafts = model.drafts,
+                voice = model.voice,
+                promptFocus = promptFocus,
+                scrollPositions = model.transcriptScrollPositions,
+                modifier = modifier,
+            )
+        }
     }
 }

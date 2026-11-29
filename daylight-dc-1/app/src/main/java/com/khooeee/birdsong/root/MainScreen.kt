@@ -95,6 +95,7 @@ fun MainScreen(
             MainShortcut.StopAgent -> model.stopActive()
             MainShortcut.ShowSessions -> if (model.activeSession() != null) model.setRailMode(RailMode.Sessions)
             MainShortcut.ShowFiles -> if (model.activeSession() != null) model.setRailMode(RailMode.Files)
+            MainShortcut.ShowDiff -> if (model.activeSession() != null) model.setRailMode(RailMode.Diff)
             MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
             MainShortcut.SaveFile -> model.saveActiveFile()
             MainShortcut.ShowFolders -> model.showActiveFolders()
