@@ -2,7 +2,7 @@ package com.khooeee.birdsong.ui.theme
 
 import androidx.compose.ui.unit.dp
 
-/** A 4dp rhythm for padding and gaps, plus the ink stroke that outlines cards and the composer on a paper screen. */
+/** A 4dp rhythm for padding and gaps, plus the stroke that sets cards and the composer apart without color. */
 object Spacing {
     val xs = 4.dp
     val s = 8.dp

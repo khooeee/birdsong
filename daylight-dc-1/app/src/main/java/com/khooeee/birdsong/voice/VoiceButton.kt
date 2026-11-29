@@ -20,7 +20,7 @@ import com.khooeee.birdsong.ui.BirdsongIcons
 
 /**
  * A session's mic in its header: starts or stops voice on that session, shows what the agent is doing while voice is
- * on it, and explains failures. No animation, for the paper screen: filled while live, gray while connecting.
+ * on it, and explains failures. States read without color: filled while live, gray while connecting.
  */
 @Composable
 fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) {

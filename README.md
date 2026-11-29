@@ -233,7 +233,7 @@ The icons at the top of the rail switch the right pane between Sessions (**Ctrl+
 
 ### Voice on the Daylight
 
-Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks; nothing animates, for the paper screen. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
+Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
 To try it in the emulator, run `adb reverse tcp:7389 tcp:7389` and pair with `birdsong://localhost:7389?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 
