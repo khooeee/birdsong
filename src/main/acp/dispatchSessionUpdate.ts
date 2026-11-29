@@ -1,5 +1,6 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionUsage, SlashCommand } from "../../shared/session";
+import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
 
 type ThreadStatus = "active" | "idle" | "systemError";
 
@@ -52,9 +53,8 @@ export function dispatchSessionUpdate(update: acp.SessionUpdate, handlers: Updat
     return;
   }
   // Not returned: Codex also sends its thread status in session_info_update `_meta`.
-  if (update.sessionUpdate === "session_info_update" && update.title?.trim()) {
-    handlers.onTitle(update.title);
-  }
+  const title = update.sessionUpdate === "session_info_update" ? stripBirdsongContext(update.title ?? "") : "";
+  if (title) handlers.onTitle(title);
   handlers.onOutput(update);
   const status = codexThreadStatus(update);
   if (status) handlers.onThreadStatus(status);
