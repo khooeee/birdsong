@@ -8,6 +8,7 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
       <label>
         Theme
         <select value={draft.theme} disabled={busy} onChange={(e) => onChange({ theme: e.target.value as Theme })}>
+          <option value="auto">Auto (system)</option>
           <option value="dark">Dark</option>
           <option value="light">Light</option>
         </select>
