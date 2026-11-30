@@ -101,7 +101,10 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
-              onClick={closeThen(async () => setSettingsOpen(true))}
+              onClick={closeThen(async () => {
+                rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                setSettingsOpen(true);
+              })}
             >
               Open Settings
             </button>

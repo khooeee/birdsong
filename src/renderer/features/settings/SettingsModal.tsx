@@ -1,6 +1,5 @@
-import { useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import { useModalKeyboard } from "../modals/useModalKeyboard";
 import { applyStoredTheme } from "../theme/theme";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
@@ -21,10 +20,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
-  useModalKeyboard(dialogRef, busy ? null : onClose);
+  useLayoutEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const close = () => dialogRef.current?.close();
 
   const save = async () => {
     setBusy(true);
@@ -49,7 +53,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       }
       await patchAppSettings(patch);
       applyStoredTheme();
-      onClose();
+      close();
     } catch (err) {
       setError(ipcErrorMessage(err));
       setBusy(false);
@@ -57,10 +61,16 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={() => !busy && onClose()}>
-      <div ref={dialogRef} className="modal settings-modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Settings</h2>
-        <div className="settings-body">
+    <dialog
+      ref={dialogRef}
+      className="modal settings-modal"
+      aria-labelledby={titleId}
+      closedby={busy ? "none" : undefined}
+      onClose={onClose}
+    >
+      <h2 id={titleId}>Settings</h2>
+      <div className="settings-body">
+        <div className="settings-fields">
           <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
           <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
@@ -68,16 +78,16 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
           <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
         </div>
-        {error && <div style={{ color: "var(--danger)" }}>{error}</div>}
-        <div className="composer-actions" style={{ justifyContent: "flex-end" }}>
-          <button type="button" className="btn" disabled={busy} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
-            Save
-          </button>
-        </div>
       </div>
-    </div>
+      <footer className="settings-footer">
+        {error && <div className="settings-warning" role="alert">{error}</div>}
+        <button type="button" className="btn" disabled={busy} onClick={close}>
+          Cancel
+        </button>
+        <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
+          Save
+        </button>
+      </footer>
+    </dialog>
   );
 }
