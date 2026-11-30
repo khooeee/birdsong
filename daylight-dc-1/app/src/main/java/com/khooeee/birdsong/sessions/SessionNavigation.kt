@@ -18,6 +18,18 @@ object SessionNavigation {
         return order[(index + delta).mod(order.size)].id
     }
 
+    /**
+     * Flat `LazyColumn` index of [selectedId] in the session list, counting the pinned/recent header rows;
+     * null when [selectedId] isn't shown. `pinned`/`recent` are the already-filtered lists.
+     */
+    fun selectedListIndex(pinned: List<Session>, recent: List<Session>, selectedId: String?): Int? {
+        if (selectedId == null) return null
+        val pinnedHeader = if (pinned.isNotEmpty()) 1 else 0
+        pinned.indexOfFirst { it.id == selectedId }.takeIf { it >= 0 }?.let { return pinnedHeader + it }
+        recent.indexOfFirst { it.id == selectedId }.takeIf { it >= 0 }?.let { return pinnedHeader + pinned.size + 1 + it }
+        return null
+    }
+
     fun homeToggleTarget(list: SessionList, selectedId: String?, lastNonHomeId: String?): String? {
         val home = list.all.firstOrNull { it.isHome } ?: return null
         if (selectedId != home.id) return home.id

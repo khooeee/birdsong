@@ -31,4 +31,18 @@ class SessionNavigationTest {
         assertEquals("beta", SessionNavigation.homeToggleTarget(list, "home", "beta"))
         assertNull(SessionNavigation.homeToggleTarget(list, "home", "closed"))
     }
+
+    @Test
+    fun selectedListIndexCountsHeaderRowsAndMissesHiddenSelections() {
+        val pinned = listOf(home, alpha)
+        val recent = listOf(beta)
+        // pinned-header + home + alpha + recent-header
+        assertEquals(1, SessionNavigation.selectedListIndex(pinned, recent, "home"))
+        assertEquals(2, SessionNavigation.selectedListIndex(pinned, recent, "alpha"))
+        assertEquals(4, SessionNavigation.selectedListIndex(pinned, recent, "beta"))
+        assertNull(SessionNavigation.selectedListIndex(pinned, recent, "missing"))
+        assertNull(SessionNavigation.selectedListIndex(pinned, recent, null))
+        // No pinned section: no pinned header, recent starts after its own header.
+        assertEquals(1, SessionNavigation.selectedListIndex(emptyList(), recent, "beta"))
+    }
 }
