@@ -1,9 +1,3 @@
-.reminders-modal {
-  width: min(640px, 90vw);
-  max-height: 85vh;
-}
-
-.reminders-header,
 .reminder-row {
   display: flex;
   align-items: center;
@@ -11,15 +5,9 @@
   gap: 12px;
 }
 
-.reminders-header h2,
 .reminder-form h3,
 .reminder-details p {
   margin: 0;
-}
-
-.reminders-body {
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .reminders-list {

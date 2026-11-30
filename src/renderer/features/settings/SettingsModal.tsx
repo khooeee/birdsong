@@ -1,5 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+import { CronsSettings } from "../crons/CronsSettings";
+import { RemindersSettings } from "../reminders/RemindersSettings";
 import { applyStoredTheme } from "../theme/theme";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
@@ -15,14 +17,13 @@ import type { SettingsDraft } from "./SettingsDraft";
 import "../modals/modal.css";
 import "./settingsModal.css";
 
-const settingsSections = [
-  ["general", "General"],
-  ["mcp", "MCP servers"],
+const settingsGroups = [
+  { id: "general", label: null, sections: [["general", "General"], ["mcp", "MCP servers"]] },
+  { id: "schedule", label: "Schedule", sections: [["crons", "CRONs"], ["reminders", "Reminders"]] },
 ] as const;
 
-type SettingsSection = (typeof settingsSections)[number][0];
+type SettingsSection = (typeof settingsGroups)[number]["sections"][number][0];
 
-/** General, MCP, voice and remote settings; nothing saves until Save except the remote access checkbox. */
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<SettingsSection>("general");
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
@@ -30,6 +31,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const isScheduleSection = section === "crons" || section === "reminders";
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   useLayoutEffect(() => {
@@ -85,17 +87,28 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       <h2 id={titleId}>Settings</h2>
       <div className="settings-body">
         <nav className="settings-sidebar" aria-label="Settings sections">
-          {settingsSections.map(([id, label]) => (
-            <button
-              key={id}
-              id={`${titleId}-${id}`}
-              type="button"
-              aria-current={section === id ? "true" : undefined}
-              aria-controls={`${titleId}-${id}-panel`}
-              onClick={() => setSection(id)}
+          {settingsGroups.map((group) => (
+            <div
+              key={group.id}
+              className="settings-nav-group"
+              role="group"
+              aria-labelledby={group.label ? `${titleId}-${group.id}-group` : undefined}
             >
-              {label}
-            </button>
+              {group.label && <h3 id={`${titleId}-${group.id}-group`}>{group.label}</h3>}
+              {group.sections.map(([id, label]) => (
+                <button
+                  key={id}
+                  id={`${titleId}-${id}`}
+                  type="button"
+                  aria-current={section === id ? "true" : undefined}
+                  aria-controls={`${titleId}-${id}-panel`}
+                  disabled={busy}
+                  onClick={() => setSection(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <section
@@ -122,15 +135,33 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
+        <section
+          id={`${titleId}-crons-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-crons`}
+          hidden={section !== "crons"}
+        >
+          <CronsSettings active={section === "crons"} busy={busy} setBusy={setBusy} />
+        </section>
+        <section
+          id={`${titleId}-reminders-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-reminders`}
+          hidden={section !== "reminders"}
+        >
+          <RemindersSettings active={section === "reminders"} busy={busy} setBusy={setBusy} />
+        </section>
       </div>
       <footer className="settings-footer">
-        {error && <div className="settings-warning" role="alert">{error}</div>}
+        {!isScheduleSection && error && <div className="settings-warning" role="alert">{error}</div>}
         <button type="button" className="btn" disabled={busy} onClick={close}>
-          Cancel
+          {isScheduleSection ? "Close" : "Cancel"}
         </button>
-        <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
-          Save
-        </button>
+        {!isScheduleSection && (
+          <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
+            Save
+          </button>
+        )}
       </footer>
     </dialog>
   );
