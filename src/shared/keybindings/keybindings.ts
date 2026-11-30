@@ -13,7 +13,7 @@ type Binding = {
 export const keybindings = {
   selectSessions: { label: "Show Sessions", keys: ["Primary+Shift+S"], desktop: "all", daylight: "all" },
   selectFiles: { label: "Show Files", keys: ["Primary+Shift+E"], desktop: "all", daylight: "all" },
-  selectDiff: { label: "Show Diff", keys: ["Primary+Shift+D"], desktop: "all", daylight: "all", ios: "sessions" },
+  selectDiff: { label: "Show Diff", keys: ["Primary+Shift+D"], desktop: "all", daylight: "all", ios: "all" },
   openHome: { label: "Go to Home", keys: ["Primary+1"], desktop: "all", daylight: "all" },
   openHomeFiles: { label: "Go to Home Files", keys: ["Primary+2"], desktop: "all", daylight: "all" },
   openSettings: { label: "Open Settings", keys: ["Primary+Comma"], desktop: "all" },

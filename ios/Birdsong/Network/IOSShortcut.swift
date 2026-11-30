@@ -26,9 +26,9 @@ final class IOSShortcut {
         self.action = action
     }
 
-    func update(on controller: UIViewController, using bindings: [String: [String]]) {
+    func update(on controller: UIViewController, using bindings: [String: [String]], enabled: Bool = true) {
         // An empty list clears the command. An older desktop leaves it at the built-in shortcut.
-        let chords = bindings[command.rawValue] ?? [command.defaultChord]
+        let chords = enabled ? bindings[command.rawValue] ?? [command.defaultChord] : []
         guard current != chords else { return }
         current = chords
         installed.forEach(controller.removeKeyCommand)

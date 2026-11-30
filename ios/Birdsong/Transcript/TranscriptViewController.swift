@@ -10,7 +10,6 @@ final class TranscriptViewController: UIViewController {
     var sessionId: String { session.id }
     private let subscription: EventSubscription
     private let sessionSubscription: EventSubscription
-    private let diffShortcut = IOSShortcut(.selectDiff, title: "Show Diff", action: #selector(showDiff))
     private var turns: [RemoteTurn] = []
     private var loaded = false
     /// Follow new output until the user scrolls up; scrolling back to the end resumes it.
@@ -92,7 +91,6 @@ final class TranscriptViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        diffShortcut.update(on: self, using: client.keybindings)
         subscription.start()
         sessionSubscription.start()
     }
@@ -161,7 +159,7 @@ final class TranscriptViewController: UIViewController {
             if let current { modelConfigBar.modelConfig = current.modelConfig }
             if current?.unread == true { markRead() }
         case .iosKeybindings:
-            diffShortcut.update(on: self, using: client.keybindings)
+            (navigationController as? SessionNavigationController)?.refreshKeybindings()
         case .turnDetail, .turnGone:
             break
         }
@@ -215,8 +213,8 @@ final class TranscriptViewController: UIViewController {
         navigationController?.pushViewController(files, animated: true)
     }
 
-    @objc private func showDiff() {
-        navigationController?.pushViewController(DiffViewController(client: client, sessionId: session.id), animated: true)
+    private func showDiff() {
+        (navigationController as? SessionNavigationController)?.showDiff()
     }
 
     /// A sheet, so this screen's streams stay open underneath and keep the session read.

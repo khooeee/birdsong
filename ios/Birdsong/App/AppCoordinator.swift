@@ -57,7 +57,7 @@ final class AppCoordinator {
         let list = SessionListViewController(client: next, voice: voice) { [weak self] in
             self?.presentPairing(prefill: nil)
         }
-        window.rootViewController = UINavigationController(rootViewController: list)
+        window.rootViewController = SessionNavigationController(client: next, root: list)
     }
 
     private func showPairing(prefill: String?) {
