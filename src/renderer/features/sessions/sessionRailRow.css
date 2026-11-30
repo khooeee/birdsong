@@ -43,7 +43,7 @@
 }
 
 .rail-session:hover {
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+  background: var(--sidebar-item-hover);
   color: var(--text);
 }
 
