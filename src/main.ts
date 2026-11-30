@@ -28,6 +28,7 @@ import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
+import { migrateSettings } from "./main/storage/migrateSettings";
 import { errorMessage } from "./shared/errorMessage";
 import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
 import { resolveTheme } from "./shared/resolveTheme";
@@ -141,6 +142,13 @@ if (installSingleInstanceLock(() => mainWindow)) {
   // Agents start from the user's shell environment; read it while the window loads.
   void shellEnv.get();
   app.on("ready", () => {
+    try {
+      migrateSettings();
+    } catch (error) {
+      dialog.showErrorBox("Could not move Birdsong settings", errorMessage(error));
+      app.exit(1);
+      return;
+    }
     applyAppIcon();
     installAboutPanel();
     registerIpc({
