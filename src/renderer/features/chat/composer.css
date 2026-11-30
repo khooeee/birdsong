@@ -29,7 +29,7 @@
 .composer-box {
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--surface-raised);
+  background: var(--composer-bg-override, var(--surface-raised));
   box-shadow: var(--shadow-md);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }

@@ -1,7 +1,9 @@
 import type { AppliedTheme } from "./appliedTheme";
 import type { ThemeColor, ThemePreset } from "./themeSettings";
 
-export const themePresets: Record<ThemePreset, { label: string } & Record<AppliedTheme, Record<ThemeColor, string>>> = {
+type PresetColors = Record<Exclude<ThemeColor, "userMessageBackground" | "composerBackground">, string>;
+
+export const themePresets: Record<ThemePreset, { label: string } & Record<AppliedTheme, PresetColors>> = {
   birdsong: {
     label: "Birdsong",
     light: {

@@ -115,7 +115,7 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
 }
 
 .message.user {
-  background: var(--user-bg);
+  background: var(--user-message-bg, var(--user-bg));
 }
 
 .message.user .kind-pill {

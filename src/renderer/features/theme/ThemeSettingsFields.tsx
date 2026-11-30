@@ -19,16 +19,17 @@ type Props = {
 export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewAppearance, onChange, onPreset }: Props) {
   const applied = useAppliedTheme();
   const appearance = previewAppearance ?? applied;
-  const colors = themeColorsFor(draft, appearance);
+  const { colors } = themeColorsFor(draft, appearance);
   const custom = draft.preset === "custom" ? draft.custom : null;
 
   const changeColor = (field: ThemeColor, color: string) => {
     if (color === colors[field]) return;
     const palette = custom ?? { base: draft.preset === "custom" ? "birdsong" : draft.preset, light: {}, dark: {} };
     const overrides = { ...palette[appearance] };
-    if (color === themePresets[palette.base][appearance][field]) delete overrides[field];
-    else overrides[field] = color;
-    onChange({ ...draft, preset: "custom", custom: { ...palette, [appearance]: overrides } });
+    delete overrides[field];
+    const next: ThemeSettings = { ...draft, preset: "custom", custom: { ...palette, [appearance]: overrides } };
+    if (color !== themeColorsFor(next, appearance).colors[field]) overrides[field] = color;
+    onChange(next);
   };
 
   const variantLabel = appearance === "light" ? "Light" : "Dark";
