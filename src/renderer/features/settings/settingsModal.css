@@ -36,11 +36,25 @@
   display: flex;
   flex: 0 0 clamp(112px, 22%, 200px);
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-4);
   overflow: auto;
   padding: var(--space-4) var(--space-2);
   border-inline-end: 1px solid var(--border);
   background: var(--bg-1);
+}
+
+.settings-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.settings-nav-group h3 {
+  margin: 0;
+  padding-inline: var(--space-2);
+  color: var(--text-dim);
+  font-size: var(--font-ui-size);
+  font-weight: 600;
 }
 
 .settings-sidebar button {
@@ -80,6 +94,10 @@
   max-width: 760px;
   margin-inline: auto;
   padding: var(--space-4) var(--space-5);
+}
+
+.settings-fields > .btn {
+  align-self: flex-start;
 }
 
 .settings-footer {

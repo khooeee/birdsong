@@ -82,7 +82,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Click the Settings button right of **New Session** and select **Open Crons** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -137,7 +137,7 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
 
-Pending reminders live in `settings/reminders.json`. Click the Settings button right of **New Session** and select **Open Reminders** to view, add, edit, or cancel reminders in the app. You can also edit the file directly. Changes apply as soon as you save.
+Pending reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel reminders in the app. You can also edit the file directly. Changes apply as soon as you save.
 
 ```json
 {

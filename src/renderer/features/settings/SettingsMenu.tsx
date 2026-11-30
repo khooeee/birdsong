@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
 import { modLabel } from "../shortcuts/modLabel";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { GearIcon } from "./GearIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
-import { RemindersModal } from "../reminders/RemindersModal";
-import { CronsModal } from "../crons/CronsModal";
 import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
@@ -14,31 +12,20 @@ import "./settingsShortcuts.css";
 export function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [remindersOpen, setRemindersOpen] = useState(false);
-  const [cronsOpen, setCronsOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const closeCrons = useCallback(() => {
-    setCronsOpen(false);
-    rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-  }, []);
-  const closeReminders = useCallback(() => {
-    setRemindersOpen(false);
-    rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-  }, []);
   const closeThen = (action: () => Promise<void>) => () => {
     setOpen(false);
     void action();
   };
 
   useEffect(() => {
-    const show = (setVisible: (visible: boolean) => void) => () => {
+    const openSettings = () => {
       if (dialogOpen()) return;
       setOpen(false);
-      setVisible(true);
+      setSettingsOpen(true);
     };
-    const openSettings = show(setSettingsOpen);
     window.addEventListener(OPEN_SETTINGS_EVENT, openSettings);
     return () => {
       window.removeEventListener(OPEN_SETTINGS_EVENT, openSettings);
@@ -85,22 +72,6 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
-              onClick={closeThen(async () => setCronsOpen(true))}
-            >
-              Open Crons
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              className="settings-item"
-              onClick={closeThen(async () => setRemindersOpen(true))}
-            >
-              Open Reminders
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              className="settings-item"
               onClick={closeThen(async () => {
                 rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
                 setSettingsOpen(true);
@@ -129,8 +100,6 @@ export function SettingsMenu() {
           </div>,
           document.body,
         )}
-      {remindersOpen && createPortal(<RemindersModal onClose={closeReminders} />, document.body)}
-      {cronsOpen && createPortal(<CronsModal onClose={closeCrons} />, document.body)}
       {settingsOpen && createPortal(<SettingsModal onClose={() => setSettingsOpen(false)} />, document.body)}
       <button
         type="button"
