@@ -40,7 +40,7 @@
   overflow: auto;
   padding: var(--space-4) var(--space-2);
   border-inline-end: 1px solid var(--border);
-  background: var(--bg-1);
+  background: var(--rail-bg);
 }
 
 .settings-nav-group {
