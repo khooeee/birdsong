@@ -28,7 +28,8 @@ type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tail
  */
 export class ControlServer {
   private hub: RemoteEventHub;
-  private push: PushSender;
+  /** Shared push sender; reminders and turn alerts both go through it. */
+  readonly push: PushSender;
   private keepAwake = new KeepAwake();
   private server: Server | null = null;
   /** Local scripts' token is `endpoint.token`; this one is the iOS app's. */

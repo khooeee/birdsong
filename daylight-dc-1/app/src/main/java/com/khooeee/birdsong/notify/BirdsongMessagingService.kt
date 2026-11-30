@@ -7,8 +7,9 @@ import com.google.firebase.messaging.RemoteMessage
 import com.khooeee.birdsong.app.BirdsongApplication
 
 /**
- * The Mac's data messages: `turn` shows a finished turn's alert; both kinds carry the sessions still unread, so
- * alerts read elsewhere come down. The live list already shows the turn while this app is on screen.
+ * The Mac's data messages: `turn` shows a finished turn's alert, `reminder` a reminder that came due. Turns stay
+ * off screen while the live list is showing; a reminder always alerts, because the list does not show it. Every
+ * kind carries the sessions still unread, so turn alerts read elsewhere come down.
  */
 class BirdsongMessagingService : FirebaseMessagingService() {
     /** Deprecated with registration tokens; see `PushRegistration.token`. */
@@ -23,6 +24,11 @@ class BirdsongMessagingService : FirebaseMessagingService() {
         val sessionId = data["sessionId"]?.takeIf { it.isNotEmpty() }
         if (data["kind"] == "turn" && sessionId != null && !onScreen()) {
             notifications.show(sessionId, data["title"] ?: "Birdsong", data["body"] ?: "Finished")
+        }
+        if (data["kind"] == "reminder") {
+            ReminderNotifications(this).show(
+                sessionId, data["reminderId"], data["title"] ?: "Reminder", data["body"] ?: "",
+            )
         }
         val unreadIds = data["unreadIds"] ?: return
         notifications.keepOnly(unreadIds.split(",").filter { it.isNotEmpty() }.toSet(), keep = sessionId)
