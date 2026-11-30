@@ -11,6 +11,8 @@ final class FileEditorViewController: UIViewController {
     }
 
     private let client: BirdsongClient
+    private let subscription: EventSubscription
+    private let saveShortcut = IOSShortcut(.saveFile, title: "Save", action: #selector(saveCommand))
     private let sessionId: String
     private let path: String
     private var display = Display.loading {
@@ -44,6 +46,7 @@ final class FileEditorViewController: UIViewController {
         self.client = client
         self.sessionId = sessionId
         self.path = path
+        subscription = EventSubscription(client: client, path: ["events"])
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -59,7 +62,17 @@ final class FileEditorViewController: UIViewController {
         view.backgroundColor = UIColor(resource: .canvas)
         backButton.accessibilityLabel = "Back"
         configureTextView()
+        subscription.onEvent = { [weak self] event in
+            guard let self, case .iosKeybindings = event else { return }
+            saveShortcut.update(on: self, using: client.keybindings)
+        }
         load()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        saveShortcut.update(on: self, using: client.keybindings)
+        subscription.start()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -72,8 +85,9 @@ final class FileEditorViewController: UIViewController {
         navigationController?.interactivePopGestureRecognizer?.isEnabled = true
     }
 
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(title: "Save", action: #selector(saveCommand), input: "s", modifierFlags: .command)]
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        subscription.stop()
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {

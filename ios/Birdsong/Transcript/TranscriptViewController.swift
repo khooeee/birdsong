@@ -10,6 +10,7 @@ final class TranscriptViewController: UIViewController {
     var sessionId: String { session.id }
     private let subscription: EventSubscription
     private let sessionSubscription: EventSubscription
+    private let diffShortcut = IOSShortcut(.selectDiff, title: "Show Diff", action: #selector(showDiff))
     private var turns: [RemoteTurn] = []
     private var loaded = false
     /// Follow new output until the user scrolls up; scrolling back to the end resumes it.
@@ -91,6 +92,7 @@ final class TranscriptViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        diffShortcut.update(on: self, using: client.keybindings)
         subscription.start()
         sessionSubscription.start()
     }
@@ -158,6 +160,8 @@ final class TranscriptViewController: UIViewController {
             composer.suggest(current?.promptSuggestion)
             if let current { modelConfigBar.modelConfig = current.modelConfig }
             if current?.unread == true { markRead() }
+        case .iosKeybindings:
+            diffShortcut.update(on: self, using: client.keybindings)
         case .turnDetail, .turnGone:
             break
         }
@@ -209,10 +213,6 @@ final class TranscriptViewController: UIViewController {
     private func showFiles() {
         let files = FolderViewController(client: client, sessionId: session.id, location: .workingFolders, title: "Files")
         navigationController?.pushViewController(files, animated: true)
-    }
-
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(title: "Show Diff", action: #selector(showDiff), input: "d", modifierFlags: [.command, .shift])]
     }
 
     @objc private func showDiff() {

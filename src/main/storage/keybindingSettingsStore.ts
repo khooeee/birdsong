@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { KeybindingOverrides } from "../../shared/keybindings/keybindings";
-import { keybindingError, readKeybindingOverrides } from "../../shared/keybindings/validateKeybindings";
+import { parseKeybindingOverrides } from "../../shared/keybindings/parseKeybindingOverrides";
 import { isMissingFile } from "./isMissingFile";
 import { keybindingsPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
@@ -10,14 +10,12 @@ let unmigrated: KeybindingOverrides | undefined;
 export const keybindingSettingsStore = {
   async load(legacy: KeybindingOverrides | undefined): Promise<KeybindingOverrides> {
     unmigrated = legacy;
-    const fallback = readKeybindingOverrides(legacy);
+    const fallback = parseKeybindingOverrides(legacy) ?? {};
     try {
-      const parsed = JSON.parse(await readFile(keybindingsPath(), "utf8")) as KeybindingOverrides;
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || keybindingError(parsed)) {
-        throw new Error("Invalid keybindings.");
-      }
+      const parsed = parseKeybindingOverrides(JSON.parse(await readFile(keybindingsPath(), "utf8")));
+      if (!parsed) throw new Error("Invalid keybindings.");
       unmigrated = undefined;
-      return readKeybindingOverrides(parsed);
+      return parsed;
     } catch (error) {
       if (!isMissingFile(error)) {
         console.warn("[keybindings] Could not read keybindings.json. Preserving the existing file:", error);

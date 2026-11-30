@@ -1,3 +1,7 @@
+.keybinding-fields {
+  max-width: 1080px;
+}
+
 .keybinding-toolbar {
   display: flex;
   align-items: center;
@@ -13,11 +17,6 @@
   margin: 0;
 }
 
-.keybinding-toolbar .btn,
-.keybinding-row .btn {
-  white-space: nowrap;
-}
-
 .keybinding-error {
   position: sticky;
   top: 0;
@@ -26,21 +25,55 @@
   padding-block: var(--space-2);
 }
 
-.keybinding-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.keybinding-table-wrap {
+  max-height: min(65vh, 660px);
+  overflow: auto;
 }
 
-.keybinding-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(110px, auto) auto auto;
-  align-items: center;
-  gap: var(--space-2);
-  padding-block: var(--space-2);
+.keybinding-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.keybinding-table th,
+.keybinding-table td {
+  padding: var(--space-2);
   border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.keybinding-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-1);
+}
+
+.keybinding-table th:first-child {
+  width: 25%;
+  padding-inline-start: 0;
+}
+
+.keybinding-table [scope="row"] {
+  font-weight: 500;
 }
 
 .keybinding-record {
+  max-width: 100%;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.keybinding-scope,
+.keybinding-actions {
+  margin-top: var(--space-1);
+}
+
+.keybinding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }

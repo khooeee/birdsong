@@ -1,25 +1,18 @@
 import { useLayoutEffect, useState, type KeyboardEvent } from "react";
 import {
-  bindingDefinition, bindingScope, keybindingIds,
-  type KeybindingId, type KeybindingOverrides,
+  bindingDefinition, bindingScope, keybindingIds, keybindingPlatforms, platformLabels,
+  type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
 } from "../../../shared/keybindings/keybindings";
 import { keybindingLabel } from "../../../shared/keybindings/keybindingLabel";
 import { resolveKeybinding } from "../../../shared/keybindings/resolveKeybinding";
 import { keybindingError, validKeybindingChord } from "../../../shared/keybindings/validateKeybindings";
-import { chordFromEvent, desktopPlatform } from "../shortcuts/desktopKeybindings";
+import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { matchesKeybindingFilter } from "./matchesKeybindingFilter";
 import "./keybindingFields.css";
 
-const scopes = { all: "", sessions: "Sessions", files: "Files", diff: "Diff", "session-or-diff": "Sessions and Diff" };
+const scopeLabels = { all: "", files: "Files", sessions: "Sessions", diff: "Diff", "session-or-diff": "Sessions and Diff" };
 
-function assignedChord(id: KeybindingId, chord: string): string {
-  const primary = desktopPlatform === "mac" ? "Meta" : "Control";
-  const tokens = chord.split("+");
-  if (!tokens.slice(0, -1).includes(primary)) return chord;
-  const portable = ["Primary", ...tokens.filter((token) => token !== primary)].join("+");
-  // Ctrl+Tab is usable on Linux and Daylight even though Cmd+Tab is reserved on Mac.
-  return primary === "Control" && !validKeybindingChord(id, portable) ? chord : portable;
-}
+type Cell = { id: KeybindingId; platform: KeybindingPlatform };
 
 export function KeybindingFields({ bindings, busy, onChange }: {
   bindings: KeybindingOverrides;
@@ -27,7 +20,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
   onChange: (bindings: KeybindingOverrides) => void;
 }) {
   const [filter, setFilter] = useState("");
-  const [recording, setRecording] = useState<KeybindingId | null>(null);
+  const [recording, setRecording] = useState<Cell | null>(null);
   const [error, setError] = useState<string>();
   const isRecording = recording !== null;
   useLayoutEffect(() => {
@@ -36,54 +29,65 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     return () => window.birdsong.setKeybindingRecording(false);
   }, [isRecording]);
 
-  const record = (event: KeyboardEvent<HTMLButtonElement>, id: KeybindingId) => {
-    if (recording !== id) return;
-    event.stopPropagation();
-    event.preventDefault();
-    const chord = chordFromEvent(event.nativeEvent);
-    if (chord === "Escape") {
-      setRecording(null);
-      setError(undefined);
-      return;
-    }
-    if (event.repeat || event.nativeEvent.isComposing || ["Alt", "AltGraph", "Control", "Meta", "Shift"].includes(event.key)) return;
-    const binding = chord && assignedChord(id, chord);
-    if (!binding || !validKeybindingChord(id, binding)) {
-      setError("This combination is reserved or unsupported. Try another shortcut or press Escape.");
-      return;
-    }
-    onChange({ ...bindings, [id]: binding });
+  const stopRecording = () => {
     setRecording(null);
     setError(undefined);
   };
 
-  const reset = (id: KeybindingId) => {
+  const change = ({ id, platform }: Cell, value: string | null | undefined) => {
     const next = { ...bindings };
-    delete next[id];
+    const overrides = { ...next[platform] };
+    if (value === undefined) delete overrides[id];
+    else overrides[id] = value;
+    if (Object.keys(overrides).length) next[platform] = overrides;
+    else delete next[platform];
     onChange(next);
+    stopRecording();
   };
+
+  const record = (event: KeyboardEvent, cell: Cell) => {
+    const chord = chordFromEvent(event.nativeEvent);
+    if (chord === "Tab" || chord === "Shift+Tab") return;
+    event.stopPropagation();
+    event.preventDefault();
+    if (chord === "Escape") {
+      stopRecording();
+      return;
+    }
+    if (event.repeat || event.nativeEvent.isComposing || ["Alt", "AltGraph", "Control", "Meta", "Shift"].includes(event.key)) return;
+    if (!chord || !validKeybindingChord(cell.id, cell.platform, chord)) {
+      setError(`This combination is reserved or unsupported on ${platformLabels[cell.platform]}. Try another shortcut or press Escape.`);
+      return;
+    }
+    change(cell, chord);
+  };
+
   const conflict = keybindingError(bindings);
   const rows = keybindingIds.map((id) => {
     const { label } = bindingDefinition(id);
-    const desktop = bindingScope(id, desktopPlatform);
-    const daylight = bindingScope(id, "daylight");
-    const desktopContext = desktop && scopes[desktop];
-    const daylightContext = daylight && scopes[daylight];
-    const desktopKeys = desktop ? keybindingLabel(resolveKeybinding(id, bindings, desktopPlatform), desktopPlatform) : "";
-    const daylightKeys = daylight ? keybindingLabel(resolveKeybinding(id, bindings, "daylight"), "daylight") : "";
-    const displayed = desktop ? desktopKeys : daylightKeys;
-    const devices = [
-      desktop && (desktopContext ? `Desktop (${desktopContext})` : "Desktop"),
-      daylight && (daylightContext ? `Daylight (${daylightContext})` : "Daylight"),
-    ].filter(Boolean).join(" · ");
-    return { id, label, displayed, devices, desktopKeys, daylightKeys, shared: !!desktop && !!daylight };
-  }).filter(({ label, devices, displayed, desktopKeys, daylightKeys }) =>
-    matchesKeybindingFilter(filter, `${label} ${devices} ${displayed ? "" : "Unassigned"}`, [desktopKeys, daylightKeys]),
-  );
+    const cells = keybindingPlatforms.map((platform) => {
+      const scope = bindingScope(id, platform);
+      return {
+        platform,
+        supported: scope !== undefined,
+        view: scope ? scopeLabels[scope] : "",
+        keys: keybindingLabel(resolveKeybinding(id, bindings, platform), platform),
+      };
+    });
+    return { id, label, cells };
+  }).filter(({ label, cells }) => {
+    const supported = cells.filter((cell) => cell.supported);
+    const details = supported.map(({ platform, view, keys }) =>
+      `${platformLabels[platform]} ${view} ${keys ? "" : "Unassigned"}`,
+    ).join(" ");
+    return matchesKeybindingFilter(filter, `${label} ${details}`, supported.map(({ keys }) => keys));
+  });
 
   return (
-    <div className="settings-fields">
-      <p className="settings-note keybinding-note">Select a shortcut to record a new one. Shared shortcuts sync to paired Daylight devices when you save.</p>
+    <div className="settings-fields keybinding-fields">
+      <p className="settings-note keybinding-note">
+        Select a cell and press the shortcut for that platform. Android and iOS bindings sync to paired devices on save.
+      </p>
       <div className="keybinding-toolbar">
         <input
           type="search"
@@ -97,39 +101,60 @@ export function KeybindingFields({ bindings, busy, onChange }: {
         </button>
       </div>
       {(error || conflict) && <div className="keybinding-error settings-warning" role="alert">{error ?? conflict}</div>}
-      {rows.length === 0 && <p className="settings-note keybinding-note" role="status">No keybindings match your search.</p>}
-      <ul className="keybinding-list">
-        {rows.map(({ id, label, displayed, devices, daylightKeys, shared }) => (
-          <li key={id} className="keybinding-row">
-            <div>
-              <div>{label}</div>
-              <div className="settings-note">
-                {devices}
-                {shared && ` ${daylightKeys || "Unassigned"}`}
-              </div>
-            </div>
-            <button type="button" className="btn keybinding-record" disabled={busy}
-              aria-label={`${label} shortcut, ${recording === id ? "recording" : displayed || "unassigned"}`}
-              onClick={(event) => {
-                event.currentTarget.focus();
-                setRecording(id);
-                setError(undefined);
-              }}
-              onBlur={() => { setRecording(null); setError(undefined); }}
-              onKeyDown={(event) => record(event, id)}>
-              {recording === id ? "Press keys…" : displayed || "Unassigned"}
-            </button>
-            <button type="button" className="btn" aria-label={`Clear ${label} shortcut`}
-              disabled={busy || bindings[id] === null} onClick={() => onChange({ ...bindings, [id]: null })}>
-              Clear
-            </button>
-            <button type="button" className="btn" aria-label={`Reset ${label} to default`}
-              disabled={busy || bindings[id] === undefined} onClick={() => reset(id)}>
-              Reset to Default
-            </button>
-          </li>
-        ))}
-      </ul>
+      {rows.length === 0 ? <p className="settings-note keybinding-note" role="status">No keybindings match your search.</p> : (
+        <div className="keybinding-table-wrap">
+          <table className="keybinding-table" aria-label="Keyboard shortcuts by platform">
+            <thead>
+              <tr>
+                <th scope="col">Command</th>
+                {keybindingPlatforms.map((platform) => <th key={platform} scope="col">{platformLabels[platform]}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ id, label, cells }) => (
+                <tr key={id} className="keybinding-row">
+                  <th scope="row">{label}</th>
+                  {cells.map(({ platform, supported, view, keys }) => {
+                    if (!supported) return <td key={platform} className="settings-note">N/A</td>;
+                    const cell = { id, platform };
+                    const active = recording?.id === id && recording.platform === platform;
+                    const platformLabel = platformLabels[platform];
+                    return (
+                      <td key={platform} onBlur={(event) => {
+                        if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
+                      }}>
+                        <button
+                          type="button"
+                          className="btn keybinding-record"
+                          disabled={busy}
+                          aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
+                          onClick={(event) => {
+                            event.currentTarget.focus();
+                            setRecording(cell);
+                            setError(undefined);
+                          }}
+                          onKeyDown={(event) => { if (active) record(event, cell); }}
+                        >
+                          {active ? "Press keys…" : keys || "Unassigned"}
+                        </button>
+                        {view && <div className="keybinding-scope settings-note">{view}</div>}
+                        {active && (
+                          <div className="keybinding-actions">
+                            <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === null}
+                              onClick={() => change(cell, null)}>Clear</button>
+                            <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === undefined}
+                              onClick={() => change(cell, undefined)}>Reset</button>
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
