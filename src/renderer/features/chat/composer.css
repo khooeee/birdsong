@@ -49,7 +49,7 @@
   line-height: 1.55;
   width: 100%;
   field-sizing: content;
-  min-height: calc(1lh + var(--composer-prompt-padding-block));
+  min-height: calc(2lh + var(--composer-prompt-padding-block));
   max-height: min(calc(8lh + var(--composer-prompt-padding-block)), 50vh);
   overflow-y: auto;
   resize: none;
