@@ -1,0 +1,26 @@
+.theme-preset-note {
+  margin: 0;
+}
+
+.theme-color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: var(--space-4);
+}
+
+.theme-color-field > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.modal .theme-color-field input[type="color"] {
+  inline-size: 40px;
+  block-size: 32px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.theme-color-field code {
+  font-size: var(--font-mono-small-size);
+}

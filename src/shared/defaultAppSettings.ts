@@ -2,7 +2,6 @@ import type { AppSettings } from "./appSettings";
 
 export function defaultAppSettings(): AppSettings {
   return {
-    theme: "dark",
     zenMode: true,
     soundEnabled: true,
     promptSuggestions: true,

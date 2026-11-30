@@ -3,6 +3,7 @@ import type { AppSettings } from "../../shared/appSettings";
 import type { PersistedState } from "../../shared/persistedState";
 import { isMissingFile } from "./isMissingFile";
 import { splitAppSettings } from "./splitAppSettings";
+import { themeSettingsStore } from "./themeSettingsStore";
 import { ephemeralPath, statePath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 
@@ -85,7 +86,10 @@ export async function loadState(): Promise<PersistedState | null> {
   const savedLocal = localFile === unreadable ? undefined : localFile;
   const legacy = saved?.version === 1 ? saved : undefined;
   const local = savedLocal ?? legacy;
-  const { portable } = splitAppSettings(saved?.settings);
+  const legacySettings = saved?.settings as Partial<AppSettings> & { theme?: unknown } | undefined;
+  const { theme: legacyTheme, ...settings } = legacySettings ?? {};
+  const themeLoaded = await themeSettingsStore.load(legacyTheme);
+  const { portable } = splitAppSettings(themeLoaded ? settings : legacySettings);
   const { ephemeral } = splitAppSettings(local?.settings);
 
   if (legacy) {
@@ -102,6 +106,13 @@ export async function loadState(): Promise<PersistedState | null> {
     }
   } else if (saved) {
     portableWrite = { body: serializePortable(saved.settings ?? {}), done: Promise.resolve() };
+    if (themeLoaded && legacyTheme !== undefined) {
+      try {
+        await savePortable(settings);
+      } catch (error) {
+        console.warn("[storage] Could not remove the migrated theme from birdsong.json:", error);
+      }
+    }
   }
 
   if (!local && !saved) return null;

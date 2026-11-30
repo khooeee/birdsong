@@ -3,7 +3,6 @@ import type { SettingsDraft } from "./SettingsDraft";
 
 export function draftFromSettings(prefs: AppSettings): SettingsDraft {
   return {
-    theme: prefs.theme,
     soundEnabled: prefs.soundEnabled,
     promptSuggestions: prefs.promptSuggestions,
     sessionListMax: String(prefs.sessionListMax),

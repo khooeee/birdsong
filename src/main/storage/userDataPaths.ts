@@ -13,6 +13,10 @@ export function statePath(): string {
   return path.join(settingsDir(), "birdsong.json");
 }
 
+export function themePath(): string {
+  return path.join(settingsDir(), "theme.json");
+}
+
 export function ephemeralPath(): string {
   return path.join(userDataDir(), "ephemeral.json");
 }

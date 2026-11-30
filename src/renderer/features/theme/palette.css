@@ -1,0 +1,25 @@
+:root[data-theme-palette] {
+  --bg-0: color-mix(in srgb, var(--bg-1), var(--text) 4%);
+  --bg-2: color-mix(in srgb, var(--bg-1), var(--text) 7%);
+  --bg-3: color-mix(in srgb, var(--bg-1), var(--text) 14%);
+  --surface-raised: var(--bg-2);
+  --chip-bg: var(--bg-3);
+  --bg-selected-tab: var(--bg-2);
+  --header-bg: color-mix(in srgb, var(--bg-1) 88%, transparent);
+  --user-bg: color-mix(in srgb, var(--bg-1), var(--accent) 12%);
+  --code-bg: var(--bg-0);
+  --find-history-bg: var(--bg-0);
+  --find-expand-icon: var(--text);
+  --accent-text: color-mix(in srgb, var(--accent), var(--text) 25%);
+  --accent-2: var(--accent-text);
+  --mark: color-mix(in srgb, var(--accent) 24%, transparent);
+  --editor-selection: color-mix(in srgb, var(--accent) 24%, transparent);
+  --editor-selection-match: color-mix(in srgb, var(--accent) 12%, transparent);
+  --editor-active-line: color-mix(in srgb, var(--text) 4%, transparent);
+  --placeholder: var(--text-dim);
+  --codex: var(--text-dim);
+  --copy-icon: var(--text-dim);
+  --scrollbar: var(--border);
+  --syntax-comment: var(--text-dim);
+  --syntax-meta: var(--text-dim);
+}

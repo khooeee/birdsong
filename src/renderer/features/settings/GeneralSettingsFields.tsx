@@ -1,18 +1,9 @@
-import type { Theme } from "../../../shared/appSettings";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
-/** Theme, completion sound, prompt suggestions, and rail size. */
+/** Completion sound, prompt suggestions, and session limit. */
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
-      <label>
-        Theme
-        <select value={draft.theme} disabled={busy} onChange={(e) => onChange({ theme: e.target.value as Theme })}>
-          <option value="auto">Auto (system)</option>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select>
-      </label>
       <label className="modal-check">
         <input
           type="checkbox"

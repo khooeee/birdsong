@@ -1,7 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./renderer/App";
-import { applyStoredTheme } from "./renderer/features/theme/theme";
+import { themePreferences } from "./renderer/features/theme/themePreferences";
 import { applyStoredDetails } from "./renderer/features/settings/details";
 import { getAppSettingsCache, loadAppSettings } from "./renderer/features/settings/appSettingsCache";
 import { railModeStore } from "./renderer/features/explorer/railModeStore";
@@ -13,12 +13,12 @@ import { installInstantTooltips } from "./renderer/features/tooltip/installInsta
 import "./renderer/features/theme/tokens.css";
 import "./renderer/features/theme/theme.css";
 import "./renderer/features/theme/themeLight.css";
+import "./renderer/features/theme/palette.css";
 import "./renderer/features/tooltip/tooltip.css";
 import "./renderer/styles.css";
 
 async function boot(): Promise<void> {
-  await loadAppSettings();
-  applyStoredTheme();
+  await Promise.all([loadAppSettings(), themePreferences.load()]);
   applyStoredDetails();
   applyRailWidth(readRailWidth());
   explorerWidth.apply(explorerWidth.read());

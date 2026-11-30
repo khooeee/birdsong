@@ -2,6 +2,8 @@ import { BrowserWindow, ipcMain } from "electron";
 import { openTranscriptsFolder } from "./files/openTranscriptsFolder";
 import { CronsStore } from "./crons/CronsStore";
 import { cronsPath } from "./storage/userDataPaths";
+import { themeSettingsStore } from "./storage/themeSettingsStore";
+import type { ThemeSettings } from "../shared/themeSettings";
 import type { CronInput } from "../shared/cronInput";
 import { listReminders } from "./reminders/listReminders";
 import { saveReminder } from "./reminders/saveReminder";
@@ -43,6 +45,7 @@ type IpcContext = {
   voice: VoiceAgent;
   getMainWindow: () => BrowserWindow | null;
   refreshMenus: () => void;
+  applyWindowTheme: () => void;
 };
 
 /** Register every renderer → main `ipcMain.handle` channel. */
@@ -52,6 +55,7 @@ export function registerIpc({
   voice,
   getMainWindow,
   refreshMenus,
+  applyWindowTheme,
 }: IpcContext): void {
   const crons = new CronsStore(cronsPath());
   ipcMain.handle("agents:available", () => availableAgents());
@@ -143,6 +147,12 @@ export function registerIpc({
   ipcMain.handle("reminders:save", (_e, input: ReminderInput) => saveReminder(input));
   ipcMain.handle("reminders:cancel", (_e, id: string) => cancelReminder(id));
   ipcMain.handle("settings:get", () => sessions.getSettings());
+  ipcMain.handle("theme:get", () => themeSettingsStore.get());
+  ipcMain.handle("theme:update", async (_event, patch: Partial<ThemeSettings>) => {
+    const theme = await themeSettingsStore.update(patch);
+    applyWindowTheme();
+    return theme;
+  });
   ipcMain.handle("settings:update", async (_e, patch: Partial<AppSettings>) => {
     const prev = sessions.getSettings();
     const next = sessions.updateSettings(patch);

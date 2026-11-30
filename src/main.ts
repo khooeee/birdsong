@@ -29,10 +29,10 @@ import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
 import { migrateSettings } from "./main/storage/migrateSettings";
+import { themeSettingsStore } from "./main/storage/themeSettingsStore";
 import { errorMessage } from "./shared/errorMessage";
 import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
-import { resolveTheme } from "./shared/resolveTheme";
-import type { AppliedTheme } from "./shared/appliedTheme";
+import { resolveThemeStyle } from "./shared/resolveThemeStyle";
 
 installStdioGuards((error) => {
   if (app.isReady()) {
@@ -82,17 +82,11 @@ sessions.subscribe((channel) => {
   if (channel === "sessions:changed") refreshMenus();
 });
 
-const WINDOW_BACKGROUND: Record<AppliedTheme, string> = { light: "#fbf9f7", dark: "#1c1917" };
-
-/** Concrete light/dark for the window, resolving "auto" against the OS setting. */
-function appliedWindowTheme(): AppliedTheme {
-  return resolveTheme(sessions.getSettings().theme, nativeTheme.shouldUseDarkColors);
-}
-
 const createWindow = async () => {
   await sessions.init();
   refreshMenus();
-  const applied = appliedWindowTheme();
+  const theme = themeSettingsStore.get();
+  const applied = resolveThemeStyle(theme, nativeTheme.shouldUseDarkColors);
 
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -101,11 +95,11 @@ const createWindow = async () => {
     minHeight: 640,
     title: "Birdsong",
     // Matches --bg-1, so the window is already themed before the page paints.
-    backgroundColor: WINDOW_BACKGROUND[applied],
+    backgroundColor: applied.colors.background,
     icon: applyAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
-      additionalArguments: [`${INITIAL_THEME_ARG}${applied}`],
+      additionalArguments: [INITIAL_THEME_ARG + JSON.stringify({ ...theme, mode: applied.appearance })],
       contextIsolation: true,
       autoplayPolicy: "no-user-gesture-required",
       // Voice keeps talking and hearing while the window is hidden.
@@ -133,9 +127,10 @@ const createWindow = async () => {
   });
 };
 
-/** Keep the pre-paint window background in sync when the OS dark/light setting changes. */
+/** Keep the native background in sync with the saved or system appearance. */
 function applyWindowTheme(): void {
-  mainWindow?.setBackgroundColor(WINDOW_BACKGROUND[appliedWindowTheme()]);
+  const theme = resolveThemeStyle(themeSettingsStore.get(), nativeTheme.shouldUseDarkColors);
+  mainWindow?.setBackgroundColor(theme.colors.background);
 }
 
 if (installSingleInstanceLock(() => mainWindow)) {
@@ -157,6 +152,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       voice,
       getMainWindow: () => mainWindow,
       refreshMenus,
+      applyWindowTheme,
     });
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
