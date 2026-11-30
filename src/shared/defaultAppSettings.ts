@@ -19,7 +19,7 @@ export function defaultAppSettings(): AppSettings {
     lastAgentConfig: {},
     homeCwd: "",
     homeAgent: "claude",
-    sessionListMax: 500,
+    sessionListMax: 200,
     voiceModel: "inworld/models/mimo-v2.6-pro",
     voiceReasoning: "NONE",
     voiceName: "Sarah",

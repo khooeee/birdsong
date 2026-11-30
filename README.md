@@ -262,7 +262,7 @@ A finished turn alerts the tablet when the app is in the background or the scree
 It's likely you don't have to read this section ever, but it's here in case your app gets slow.
 
 - If the session is slow due to a long transcript, you should just start a new session.
-- The session list is capped to 500 on app startup and whenever a session is created (can be edited via `settings.sessionListMax`).  The oldest sessions are removed from the list but are still on disk.  You can still find these sessions through "Find in History".
+- By default, the session list is capped at 200 on app startup and whenever a session is created. You can change the cap via `settings.sessionListMax`. The oldest sessions are removed from the list but are still on disk. You can still find these sessions through "Find in History".
 - If you're running out of disk space, click on the Settings button right of New Session, select "Open Sessions Folder" and then archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
 
 ## Inworld Model Research
