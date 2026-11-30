@@ -117,10 +117,11 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       return reminderSummary(reminder, callerId);
     }
     case "list_reminders": {
-      const { reminders, errors } = await listReminders();
+      const { reminders, done, errors } = await listReminders();
       return {
         now: localIsoTime(new Date()),
         reminders: reminders.map((reminder) => reminderSummary(reminder, callerId)),
+        done: done.map((reminder) => reminderSummary(reminder, callerId)),
         ...(errors.length ? { errors } : {}),
       };
     }

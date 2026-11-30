@@ -3,6 +3,7 @@ import { powerMonitor } from "electron";
 import { errorMessage } from "../../shared/errorMessage";
 import { remindersPath } from "../storage/userDataPaths";
 import type { Reminder } from "../../shared/reminder";
+import { localIsoTime } from "./localIsoTime";
 import { updateReminders } from "./updateReminders";
 
 /** Longest single wait, so sleep, clock changes and a stuck timer are noticed within a minute. */
@@ -11,9 +12,9 @@ const MAX_WAIT_MS = 60_000;
 const SLACK_MS = 50;
 
 /**
- * Fires each reminder once when it comes due, then drops it from reminders.json. Reminders that came due
- * while the app was closed or the computer slept fire late rather than never. Rechecks whenever the
- * file changes, so new reminders from agents and hand edits apply within a second.
+ * Fires each pending reminder once when it comes due, then marks it done in reminders.json. Reminders that
+ * came due while the app was closed or the computer slept fire late rather than never. Rechecks whenever
+ * the file changes, so new reminders from agents and hand edits apply within a second.
  */
 export class ReminderScheduler {
   private timer: NodeJS.Timeout | null = null;
@@ -47,17 +48,24 @@ export class ReminderScheduler {
     void this.fireDue().then((nextDueMs) => this.schedule(nextDueMs));
   };
 
-  /** Removes and fires due reminders; returns when the next one is due (Infinity when none). */
+  /** Marks due reminders done, fires them, and returns when the next pending one is due (Infinity when none). */
   private async fireDue(): Promise<number> {
     const now = Date.now();
     let due: Reminder[];
     let nextDueMs: number;
     try {
       [due, nextDueMs] = await updateReminders((reminders) => {
-        const due = reminders.filter((reminder) => Date.parse(reminder.dueAt) <= now);
-        const rest = reminders.filter((reminder) => !due.includes(reminder));
+        const pending = reminders.filter((reminder) => !reminder.done);
+        const due = pending.filter((reminder) => Date.parse(reminder.dueAt) <= now);
+        const rest = pending.filter((reminder) => !due.includes(reminder));
         const next = Math.min(...rest.map((reminder) => Date.parse(reminder.dueAt)));
-        return [due.length ? rest : reminders, [due, next] as const];
+        if (!due.length) return [reminders, [due, next] as const];
+        const triggeredAt = localIsoTime(new Date(now));
+        const dueIds = new Set(due.map((reminder) => reminder.id));
+        const marked = reminders.map((reminder) =>
+          dueIds.has(reminder.id) && !reminder.done ? { ...reminder, done: true as const, triggeredAt } : reminder,
+        );
+        return [marked, [due, next] as const];
       });
       this.lastError = null;
     } catch (error) {

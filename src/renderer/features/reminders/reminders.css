@@ -10,6 +10,11 @@
   margin: 0;
 }
 
+.reminders-heading {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
 .reminders-list {
   list-style: none;
   padding: 0;
