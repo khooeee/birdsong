@@ -18,22 +18,18 @@ import com.khooeee.birdsong.ui.rememberTextScale
 fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
     val running = turn.status == RemoteTurn.Status.Running
-    val status = when {
-        reply != null -> if (running) turn.activity else null
-        running -> turn.activity ?: "Working…"
-        turn.status == RemoteTurn.Status.Stopped -> "Stopped"
-        else -> "No reply"
-    }
     val textScale = rememberTextScale()
     Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 12.dp)) {
         reply?.let {
             SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge, scale = textScale.scale) }
         }
-        status?.let {
+        if (running) {
+            ThinkingLabel(prominent = reply == null, modifier = Modifier.padding(top = 4.dp))
+        } else if (reply == null) {
             Text(
-                it,
+                if (turn.status == RemoteTurn.Status.Stopped) "Stopped" else "No reply",
                 modifier = Modifier.padding(top = 4.dp),
-                style = if (reply == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

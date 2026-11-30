@@ -15,6 +15,6 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let assistant: String?
     /// Mid-turn steering messages, in order. Absent when the turn has none.
     let steers: [String]?
-    /// Latest tool title (or "Thinking") while the turn runs.
+    /// "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles.
     let activity: String?
 }

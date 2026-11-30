@@ -9,6 +9,6 @@ export interface RemoteTurn {
   assistant: string | null;
   /** Mid-turn steering messages, in order. Omitted when the turn has none. */
   steers?: string[];
-  /** Latest tool title (or "Thinking") while the turn runs. */
+  /** "Thinking" for the whole running turn. Phones shimmer it instead of showing tool titles. */
   activity?: string;
 }

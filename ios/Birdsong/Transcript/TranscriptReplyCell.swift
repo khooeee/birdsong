@@ -5,6 +5,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
 
     private let replyView = MarkdownView()
+    private let thinkingLabel = ThinkingLabel()
     private let statusLabel = UILabel()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
@@ -15,12 +16,13 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         statusLabel.numberOfLines = 0
         statusLabel.textColor = .secondaryLabel
         statusLabel.adjustsFontForContentSizeCategory = true
+        thinkingLabel.isHidden = true
 
         let actions = UIStackView(arrangedSubviews: [UIView(), detailsButton])
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
-        let stack = UIStackView(arrangedSubviews: [replyView, statusLabel, actions])
+        let stack = UIStackView(arrangedSubviews: [replyView, thinkingLabel, statusLabel, actions])
         stack.axis = .vertical
         stack.spacing = 3
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -44,12 +46,12 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         replyView.isHidden = reply == nil
 
         let running = turn.status == .running
-        statusLabel.font = .preferredFont(forTextStyle: reply == nil ? .body : .subheadline)
-        if reply != nil {
-            statusLabel.text = running ? turn.activity : nil
-        } else {
-            statusLabel.text = running ? turn.activity ?? "Working…" : turn.status == .stopped ? "Stopped" : "No reply"
+        thinkingLabel.isHidden = !running
+        thinkingLabel.useBodyStyle(reply == nil)
+        statusLabel.isHidden = running || reply != nil
+        if !statusLabel.isHidden {
+            statusLabel.font = .preferredFont(forTextStyle: .body)
+            statusLabel.text = turn.status == .stopped ? "Stopped" : "No reply"
         }
-        statusLabel.isHidden = statusLabel.text == nil
     }
 }

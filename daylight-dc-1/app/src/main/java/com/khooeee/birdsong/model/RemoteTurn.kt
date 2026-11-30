@@ -16,7 +16,7 @@ data class RemoteTurn(
     val assistant: String? = null,
     /** Mid-turn steering messages, in order. Empty when the turn has none. */
     val steers: List<String> = emptyList(),
-    /** Latest tool title (or "Thinking") while the turn runs. */
+    /** "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles. */
     val activity: String? = null,
 ) {
     @Serializable
