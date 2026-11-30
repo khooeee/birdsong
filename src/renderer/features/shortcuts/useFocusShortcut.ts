@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { dialogOpen } from "./dialogOpen";
 import { matchesKeybinding } from "./desktopKeybindings";
+import { listenForShortcutKey } from "./shortcutKeyListeners";
 import type { KeybindingId } from "../../../shared/keybindings/keybindings";
 
 /** Focus while enabled, unless a dialog or menu is open. onFocus must be stable. */
@@ -20,7 +21,6 @@ export function useFocusShortcut(key: KeybindingId, enabled: boolean, onFocus: (
       event.stopPropagation();
       onFocus();
     };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    return listenForShortcutKey(onKey, true);
   }, [key, onFocus]);
 }

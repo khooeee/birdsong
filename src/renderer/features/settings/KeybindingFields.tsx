@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useState, type KeyboardEvent } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   bindingDefinition, bindingScope, keybindingIds, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
@@ -6,6 +6,7 @@ import {
 import { keybindingLabel } from "../../../shared/keybindings/keybindingLabel";
 import { resolveKeybinding } from "../../../shared/keybindings/resolveKeybinding";
 import { keybindingError, validKeybindingChord } from "../../../shared/keybindings/validateKeybindings";
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { matchesKeybindingFilter } from "./matchesKeybindingFilter";
 import "./keybindingFields.css";
@@ -24,6 +25,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
   const [filter, setFilter] = useState("");
   const [recording, setRecording] = useState<Cell | null>(null);
   const [error, setError] = useState<string>();
+  const recordButton = useRef<HTMLButtonElement>(null);
   const isRecording = recording !== null;
   useLayoutEffect(() => {
     if (!isRecording) return;
@@ -52,15 +54,12 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     if (chord === "Tab" || chord === "Shift+Tab") return;
     event.stopPropagation();
     event.preventDefault();
-    if (chord === "Escape") {
-      stopRecording();
-      return;
-    }
     if (event.repeat || event.nativeEvent.isComposing || ["Alt", "AltGraph", "Control", "Meta", "Shift"].includes(event.key)) return;
     if (!chord || !validKeybindingChord(cell.id, cell.platform, chord)) {
-      setError(`This combination is reserved or unsupported on ${platformLabels[cell.platform]}. Try another shortcut or press Escape.`);
+      setError(`This combination is reserved or unsupported on ${platformLabels[cell.platform]}. Try another shortcut or choose Cancel.`);
       return;
     }
+    recordButton.current?.focus();
     change(cell, chord);
   };
 
@@ -140,12 +139,21 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                       const active = recording?.id === id && recording.platform === platform;
                       const platformLabel = platformLabels[platform];
                       return (
-                        <td key={platform} onBlur={(event) => {
-                          if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
-                        }}>
+                        <td
+                          key={platform}
+                          onBlur={(event) => {
+                            if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
+                          }}
+                          onKeyDown={(event) => {
+                            if (active && (event.target === recordButton.current || event.key === "Escape")) {
+                              record(event, cell);
+                            }
+                          }}
+                        >
                           <button
                             type="button"
                             className="btn keybinding-record"
+                            ref={active ? recordButton : undefined}
                             disabled={busy}
                             title={view || "All views"}
                             aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
@@ -154,7 +162,9 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                               setRecording(cell);
                               setError(undefined);
                             }}
-                            onKeyDown={(event) => { if (active) record(event, cell); }}
+                            onKeyDown={(event) => {
+                              if (!active && event.repeat && isBareEscape(event)) event.preventDefault();
+                            }}
                           >
                             {(active ? "Press keys…" : keys || "Unassigned").split(/(?<=\+)/).map((part, index) => (
                               <Fragment key={index}>
@@ -168,6 +178,11 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                                 onClick={() => change(cell, null)}>Clear</button>
                               <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === undefined}
                                 onClick={() => change(cell, undefined)}>Reset</button>
+                              <button type="button" className="btn" aria-label="Cancel recording" disabled={busy}
+                                onClick={() => {
+                                  recordButton.current?.focus();
+                                  stopRecording();
+                                }}>Cancel</button>
                             </div>
                           )}
                         </td>

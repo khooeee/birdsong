@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
@@ -47,7 +48,10 @@ export function SettingsMenu() {
       setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (isBareEscape(event)) {
+        event.preventDefault();
+        setOpen(false);
+      }
     };
     place();
     window.addEventListener("resize", place);
