@@ -3,8 +3,34 @@ import UIKit
 /// The prompt or reply at the top of the transcript and how far into it the reader was.
 struct TranscriptScrollAnchor {
     struct Row: Hashable {
+        enum Kind: Hashable {
+            case prompt
+            case steer(Int)
+            case reply
+        }
+
         let turnId: String
-        let isReply: Bool
+        let kind: Kind
+
+        var opensDetailsAtEnd: Bool {
+            if case .reply = kind { return true }
+            return false
+        }
+
+        /// Prompt, then each steer, then the reply. An agent-started turn has no prompt.
+        static func rows(for turns: [RemoteTurn]) -> [Row] {
+            turns.flatMap { turn in
+                var rows: [Row] = []
+                if turn.agentStarted != true {
+                    rows.append(Row(turnId: turn.id, kind: .prompt))
+                }
+                for (index, text) in (turn.steers ?? []).enumerated() where !text.isEmpty {
+                    rows.append(Row(turnId: turn.id, kind: .steer(index)))
+                }
+                rows.append(Row(turnId: turn.id, kind: .reply))
+                return rows
+            }
+        }
     }
 
     let row: Row

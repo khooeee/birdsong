@@ -3,7 +3,7 @@ package com.khooeee.birdsong.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** One prompt and its reply, trimmed by the desktop to what a phone or tablet shows. */
+/** One prompt, any mid-turn steering messages, and its reply, trimmed by the desktop for a phone or tablet. */
 @Serializable
 data class RemoteTurn(
     val id: String,
@@ -14,6 +14,8 @@ data class RemoteTurn(
     val agentStarted: Boolean? = null,
     val queued: Boolean? = null,
     val assistant: String? = null,
+    /** Mid-turn steering messages, in order. Empty when the turn has none. */
+    val steers: List<String> = emptyList(),
     /** Latest tool title (or "Thinking") while the turn runs. */
     val activity: String? = null,
 ) {

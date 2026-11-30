@@ -1,6 +1,6 @@
 import UIKit
 
-/// One session's prompts and replies, streaming, with a composer to send, steer or stop.
+/// One session's prompts, steering messages and replies, streaming, with a composer to send, steer or stop.
 final class TranscriptViewController: UIViewController {
     private typealias Row = TranscriptScrollAnchor.Row
 
@@ -175,13 +175,12 @@ final class TranscriptViewController: UIViewController {
     private func apply(changed: [String]) {
         var snapshot = NSDiffableDataSourceSnapshot<Int, Row>()
         snapshot.appendSections([0])
-        snapshot.appendItems(turns.flatMap { turn -> [Row] in
-            let reply = Row(turnId: turn.id, isReply: true)
-            if turn.agentStarted == true { return [reply] }
-            return [Row(turnId: turn.id, isReply: false), reply]
-        })
-        let changedRows = changed.flatMap { [Row(turnId: $0, isReply: false), Row(turnId: $0, isReply: true)] }
-        snapshot.reconfigureItems(changedRows.filter { snapshot.indexOfItem($0) != nil })
+        let rows = Row.rows(for: turns)
+        snapshot.appendItems(rows)
+        let previous = dataSource.snapshot()
+        let changedIds = Set(changed)
+        let stale = rows.filter { changedIds.contains($0.turnId) && previous.indexOfItem($0) != nil }
+        if !stale.isEmpty { snapshot.reconfigureItems(stale) }
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
             self?.updateScrollPosition()
         }
@@ -248,7 +247,7 @@ final class TranscriptViewController: UIViewController {
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Row> {
         let prompt = UICollectionView.CellRegistration<TranscriptPromptCell, Row> { [weak self] cell, _, row in
             guard let turn = self?.turn(row.turnId) else { return }
-            cell.configure(with: turn)
+            TurnCellConfigurator.configure(cell, turn: turn, kind: row.kind)
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: false) }
         }
         let reply = UICollectionView.CellRegistration<TranscriptReplyCell, Row> { [weak self] cell, _, row in
@@ -257,7 +256,7 @@ final class TranscriptViewController: UIViewController {
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
         }
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, row in
-            if row.isReply {
+            if case .reply = row.kind {
                 return collectionView.dequeueConfiguredReusableCell(using: reply, for: indexPath, item: row)
             }
             return collectionView.dequeueConfiguredReusableCell(using: prompt, for: indexPath, item: row)
@@ -285,9 +284,9 @@ extension TranscriptViewController: UICollectionViewDelegate {
               let turn = turn(row.turnId)
         else { return nil }
         let details = UIAction(title: "Turn Details", image: UIImage(systemName: "info.circle")) { [weak self] _ in
-            self?.showDetails(row.turnId, openAtEnd: row.isReply)
+            self?.showDetails(row.turnId, openAtEnd: row.opensDetailsAtEnd)
         }
-        let copy = TurnCellConfigurator.copyText(turn, isReply: row.isReply).map { text in
+        let copy = TurnCellConfigurator.copyText(turn, kind: row.kind).map { text in
             UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { _ in UIPasteboard.general.string = text }
         }
         return UIContextMenuConfiguration(actionProvider: { _ in
