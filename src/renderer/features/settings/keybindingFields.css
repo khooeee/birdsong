@@ -54,7 +54,6 @@
 
 .keybinding-table th:first-child {
   width: 25%;
-  padding-inline-start: 0;
 }
 
 .keybinding-table [scope="row"] {

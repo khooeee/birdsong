@@ -295,7 +295,7 @@ Niceties:
 
 ## Shortcuts
 
-Open **Settings → Keybindings** to find, change, clear, or reset shortcuts for Mac, Windows/Linux, Android (Daylight), and iOS. Each platform has its own column. **N/A** marks commands that the platform does not support. Android and iOS bindings update on paired devices when you save or when they reconnect. The combinations below are the Desktop defaults.
+Open **Settings → Keybindings** to find, change, clear, or reset shortcuts for Mac, iOS, Windows/Linux, and Android (Daylight). Each platform has its own column. **N/A** marks commands that the platform does not support. Android and iOS bindings update on paired devices when you save or when they reconnect. The combinations below are the Desktop defaults.
 
 Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `desktop` (Windows/Linux), `daylight` (Android), and `ios`. Within each group, `null` clears a command and an omitted command uses its default. Birdsong expands older shared overrides into the supported Mac, Windows/Linux, and Daylight columns. The iOS defaults are **⌘S** in the file editor and **⌘⇧D** in a session transcript.
 

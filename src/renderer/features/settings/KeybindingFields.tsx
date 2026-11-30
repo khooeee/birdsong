@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type KeyboardEvent } from "react";
 import {
-  bindingDefinition, bindingScope, keybindingIds, keybindingPlatforms, platformLabels,
+  bindingDefinition, bindingScope, keybindingIds, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
 } from "../../../shared/keybindings/keybindings";
 import { keybindingLabel } from "../../../shared/keybindings/keybindingLabel";
@@ -10,6 +10,7 @@ import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { matchesKeybindingFilter } from "./matchesKeybindingFilter";
 import "./keybindingFields.css";
 
+const columns = ["mac", "ios", "desktop", "daylight"] as const;
 const scopeLabels = { all: "", files: "Files", sessions: "Sessions", diff: "Diff", "session-or-diff": "Sessions and Diff" };
 
 type Cell = { id: KeybindingId; platform: KeybindingPlatform };
@@ -65,7 +66,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
   const conflict = keybindingError(bindings);
   const rows = keybindingIds.map((id) => {
     const { label } = bindingDefinition(id);
-    const cells = keybindingPlatforms.map((platform) => {
+    const cells = columns.map((platform) => {
       const scope = bindingScope(id, platform);
       return {
         platform,
@@ -107,7 +108,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
             <thead>
               <tr>
                 <th scope="col">Command</th>
-                {keybindingPlatforms.map((platform) => <th key={platform} scope="col">{platformLabels[platform]}</th>)}
+                {columns.map((platform) => <th key={platform} scope="col">{platformLabels[platform]}</th>)}
               </tr>
             </thead>
             <tbody>
