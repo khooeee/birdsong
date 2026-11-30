@@ -9,7 +9,6 @@ import { explorerWidth } from "./renderer/features/explorer/explorerWidth";
 import { applyRailWidth, readRailWidth } from "./renderer/features/sessions/railWidth";
 import { reclampRailWidth } from "./renderer/features/sessions/reclampRailWidth";
 import { reclampRightRailWidth } from "./renderer/features/chat/reclampRightRailWidth";
-import { composerHeight } from "./renderer/features/chat/composerHeight";
 import { installInstantTooltips } from "./renderer/features/tooltip/installInstantTooltips";
 import "./renderer/features/theme/tokens.css";
 import "./renderer/features/theme/theme.css";
@@ -24,7 +23,6 @@ async function boot(): Promise<void> {
   applyRailWidth(readRailWidth());
   explorerWidth.apply(explorerWidth.read());
   railModeStore.restore(getAppSettingsCache().railMode);
-  composerHeight.apply(composerHeight.read());
   installInstantTooltips();
   window.addEventListener("resize", () => {
     reclampRailWidth();

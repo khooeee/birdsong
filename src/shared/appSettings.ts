@@ -21,7 +21,6 @@ export interface AppSettings {
   /** Wrap long lines to the Files editor's width. */
   editorWordWrap: boolean;
   rightRailWidth: number;
-  composerHeight: number;
   lastAgent: AgentKind;
   lastCwd: string;
   /** Session Folders picked in the new session modal, most recent first. */

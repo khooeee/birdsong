@@ -4,7 +4,6 @@ import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatAgentError } from "../../../shared/formatAgentError";
 import { findBarHasFocus } from "../find/findBarHasFocus";
-import { ComposerResize } from "./ComposerResize";
 import { ComposerPrompt } from "./ComposerPrompt";
 import { ComposerResumeNotice } from "./ComposerResumeNotice";
 import { applyPromptImagePaste } from "./applyPromptImagePaste";
@@ -109,7 +108,6 @@ export function ChatComposer({
 
   return (
     <div className="composer">
-      <ComposerResize />
       {(session.error || sendError?.sessionId === session.id) && (
         <div className="composer-error" role="alert">
           {session.error}
