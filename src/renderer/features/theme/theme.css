@@ -29,7 +29,7 @@
   --header-bg: rgba(28, 25, 23, 0.8);
   --card-bg: var(--bg-1);
   --user-bg: #33261f;
-  --composer-bg: var(--composer-bg-override, var(--bg-1));
+  --composer-bg: var(--bg-1);
   --mark: rgba(232, 176, 75, 0.35);
   --shadow: rgba(0, 0, 0, 0.4);
   --backdrop: rgba(0, 0, 0, 0.6);

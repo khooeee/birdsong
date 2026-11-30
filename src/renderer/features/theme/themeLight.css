@@ -29,7 +29,7 @@ html[data-theme="light"] {
   --header-bg: rgba(251, 249, 247, 0.88);
   --card-bg: var(--bg-1);
   --user-bg: #f6e8df;
-  --composer-bg: var(--composer-bg-override, var(--bg-1));
+  --composer-bg: var(--bg-1);
   --mark: rgba(201, 138, 27, 0.3);
   --shadow: rgba(60, 38, 26, 0.1);
   --backdrop: rgba(30, 20, 15, 0.35);

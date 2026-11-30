@@ -8,5 +8,5 @@ export const themeColorFields: Record<ThemeColor, { label: string; property: str
   border: { label: "Borders", property: "--border" },
   accent: { label: "Accent", property: "--accent" },
   userMessageBackground: { label: "User Message Background", property: "--user-message-bg", overrideOnly: true },
-  composerBackground: { label: "Composer Background", property: "--composer-bg-override", overrideOnly: true },
+  composerBackground: { label: "Composer Background", property: "--composer-box-bg", overrideOnly: true },
 };
