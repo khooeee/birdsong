@@ -165,10 +165,14 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                             className="btn keybinding-record"
                             ref={active ? recordButton : undefined}
                             disabled={busy}
-                            title={`${view || "All views"}${hasConflict ? " · Conflicting shortcut" : ""}`}
+                            title={active ? "Cancel recording" : `${view || "All views"}${hasConflict ? " · Conflicting shortcut" : ""}`}
                             aria-invalid={hasConflict || undefined}
                             aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
                             onClick={(event) => {
+                              if (active) {
+                                finishRecording();
+                                return;
+                              }
                               event.currentTarget.focus();
                               setRecording(cell);
                               setError(undefined);
