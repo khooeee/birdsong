@@ -55,8 +55,10 @@ const settingsGroups = [
 
 type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
 
+let lastSettingsSection: SettingsSection = "general";
+
 export function SettingsModal({ onClose }: { onClose: () => void }) {
-  const [section, setSection] = useState<SettingsSection>("general");
+  const [section, setSection] = useState(lastSettingsSection);
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [theme, setTheme] = useState(() => themePreferences.get());
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
@@ -150,6 +152,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       aria-labelledby={titleId}
       closedby={busy ? "none" : "any"}
       onClose={() => {
+        lastSettingsSection = section;
         themePreferences.restore();
         onClose();
       }}
