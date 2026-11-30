@@ -10,6 +10,7 @@ import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { loadState } from "../storage/persist";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
+import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
 import { getAppSettings, hydrateAppSettings, patchAppSettings } from "../appSettings";
 import { SessionState } from "./SessionState";
 import { SessionPersistence } from "./SessionPersistence";
@@ -103,19 +104,11 @@ export class SessionManager {
       const error = !bindings || typeof bindings !== "object" || Array.isArray(bindings)
         ? "Invalid keybindings." : keybindingError(bindings);
       if (error) throw new Error(error);
+      await keybindingSettingsStore.save(bindings);
     }
     const next = patchAppSettings(patch);
-    if (bindings === undefined) {
-      void this.persistence.persistStateFile();
-    } else {
-      try {
-        await this.persistence.persistStateFile();
-      } catch (error) {
-        if (getAppSettings().keybindings === bindings) patchAppSettings({ keybindings: previous.keybindings });
-        throw error;
-      }
-      if (getAppSettings().keybindings === bindings) this.state.send("keybindings:changed", bindings);
-    }
+    void this.persistence.persistStateFile();
+    if (bindings !== undefined) this.state.send("keybindings:changed", bindings);
     if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void this.home.sync().catch(console.error);
     if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
       promptSuggestionsChanged(this.state, this.agents);

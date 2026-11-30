@@ -61,7 +61,7 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Appearance → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
@@ -296,6 +296,8 @@ Niceties:
 ## Shortcuts
 
 Open **Settings → Keybindings** to change, clear, or reset shortcuts. Shared bindings update on the paired Daylight when you save, or when it reconnects. Command on Mac maps to Control on Daylight for shared shortcuts. The combinations below are the defaults.
+
+Birdsong saves overrides in `settings/keybindings.json`. The file maps command IDs to key combinations, with `null` for cleared bindings. Commands with no entry use their defaults. Birdsong moves overrides from `birdsong.json` on startup.
 
 ### Global Shortcuts
 
