@@ -119,9 +119,12 @@
 }
 
 .keybinding-actions .btn {
-  inline-size: min(100%, 5rem);
+  inline-size: min(100%, 6rem);
+  padding-inline: var(--space-2);
+  text-align: center;
 }
 
 .keybinding-cancel {
   flex-basis: 100%;
+  text-align: center;
 }
