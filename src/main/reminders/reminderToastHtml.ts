@@ -1,7 +1,8 @@
 import tokensCss from "../../renderer/features/theme/tokens.css?raw";
 import themeCss from "../../renderer/features/theme/theme.css?raw";
 import themeLightCss from "../../renderer/features/theme/themeLight.css?raw";
-import type { AppliedTheme } from "../../shared/appliedTheme";
+import paletteCss from "../../renderer/features/theme/palette.css?raw";
+import type { resolveThemeStyle } from "../../shared/resolveThemeStyle";
 import type { ReminderAlert } from "./ReminderAlert";
 
 function escapeHtml(text: string): string {
@@ -12,10 +13,12 @@ function escapeHtml(text: string): string {
  * The toast page, styled with the app's own theme tokens. Clicks report back by setting the title to
  * `open` or `dismiss`; there is no preload.
  */
-export function reminderToastHtml(alert: ReminderAlert, theme: AppliedTheme): string {
+export function reminderToastHtml(alert: ReminderAlert, theme: ReturnType<typeof resolveThemeStyle>): string {
   const head = [alert.title, alert.subtitle].filter(Boolean).map((part) => escapeHtml(part!)).join(" · ");
+  const colors = Object.entries(theme.properties).filter(([, value]) => value)
+    .map(([property, value]) => `${property}: ${value}`).join("; ");
   return `<!doctype html>
-<html data-theme="${theme}">
+<html data-theme="${theme.appearance}"${theme.personalized ? " data-theme-palette" : ""} style="${escapeHtml(colors)}">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(alert.title)}</title>
@@ -23,6 +26,7 @@ export function reminderToastHtml(alert: ReminderAlert, theme: AppliedTheme): st
 ${tokensCss}
 ${themeCss}
 ${themeLightCss}
+${paletteCss}
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
 body { color: var(--text); cursor: pointer; user-select: none; }
 .toast { box-sizing: border-box; position: relative; height: 100%; padding: 11px 34px 11px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-1); overflow: hidden; }

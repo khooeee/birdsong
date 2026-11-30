@@ -33,7 +33,7 @@ export function fireReminder(reminder: Reminder, { sessions, voice, getWindow }:
       if (reminder.sessionId) void sessions.setActiveTab(reminder.sessionId);
     },
   };
-  showNotification(alert, () => reminderToasts.show(alert, sessions.getSettings().theme));
+  showNotification(alert, () => reminderToasts.show(alert));
   if (reminder.sessionId) void sessions.noteReminder(reminder.sessionId, reminder.message);
   app.dock?.bounce("informational");
   // Voice reading it out stands in for the chime, as it does for the turn-finished sound.

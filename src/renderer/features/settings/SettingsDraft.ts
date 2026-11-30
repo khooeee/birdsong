@@ -1,10 +1,8 @@
-import type { Theme } from "../../../shared/appSettings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 
 /** Settings modal form state; number fields stay text while typing. */
 export type SettingsDraft = {
-  theme: Theme;
   soundEnabled: boolean;
   promptSuggestions: boolean;
   sessionListMax: string;

@@ -2,7 +2,10 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { CronsSettings } from "../crons/CronsSettings";
 import { RemindersSettings } from "../reminders/RemindersSettings";
-import { applyStoredTheme } from "../theme/theme";
+import type { AppliedTheme } from "../../../shared/appliedTheme";
+import type { ThemeSettings } from "../../../shared/themeSettings";
+import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
+import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
@@ -17,6 +20,7 @@ import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
 import { ServerIcon } from "./ServerIcon";
+import { ThemeIcon } from "./ThemeIcon";
 import type { SettingsDraft } from "./SettingsDraft";
 import "../modals/modal.css";
 import "./settingsModal.css";
@@ -29,6 +33,11 @@ const settingsGroups = [
       { id: "general", label: "General", Icon: GearIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
     ],
+  },
+  {
+    id: "appearance",
+    label: "Appearance",
+    sections: [{ id: "theme", label: "Theme", Icon: ThemeIcon }],
   },
   {
     id: "schedule",
@@ -45,6 +54,8 @@ type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"]
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<SettingsSection>("general");
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
+  const [theme, setTheme] = useState(() => themePreferences.get());
+  const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -54,9 +65,35 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
   useLayoutEffect(() => {
     dialogRef.current?.showModal();
+    return () => themePreferences.restore();
   }, []);
 
-  const close = () => dialogRef.current?.close();
+  useLayoutEffect(() => {
+    themePreferences.preview(theme, section === "theme" ? previewAppearance : undefined);
+  }, [theme, section, previewAppearance]);
+
+  const close = () => {
+    themePreferences.restore();
+    dialogRef.current?.close();
+  };
+
+  const selectPreset = async (preset: ThemeSettings["preset"]) => {
+    setError(null);
+    const previousAppearance = previewAppearance;
+    setPreviewAppearance(undefined);
+    setTheme({ ...theme, preset });
+    if (preset === "custom" && !themePreferences.get().custom) return;
+    setBusy(true);
+    try {
+      await themePreferences.save({ preset });
+    } catch (err) {
+      setTheme(theme);
+      setPreviewAppearance(previousAppearance);
+      setError(ipcErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async () => {
     setBusy(true);
@@ -85,7 +122,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         patch.homeCwd = check.cwd;
       }
       await patchAppSettings(patch);
-      applyStoredTheme();
+      if (JSON.stringify(theme) !== JSON.stringify(themePreferences.get())) {
+        savingSection = "theme";
+        await themePreferences.save(theme);
+      }
       close();
     } catch (err) {
       setSection(savingSection);
@@ -100,7 +140,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       className="modal settings-modal"
       aria-labelledby={titleId}
       closedby={busy ? "none" : "any"}
-      onClose={onClose}
+      onClose={() => {
+        themePreferences.restore();
+        onClose();
+      }}
     >
       <h2 id={titleId}>Settings</h2>
       <div className="settings-body">
@@ -153,6 +196,28 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           <div className="settings-fields">
             <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
+        </section>
+        <section
+          id={`${titleId}-theme-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-theme`}
+          hidden={section !== "theme"}
+        >
+          {section === "theme" && (
+            <div className="settings-fields">
+              <ThemeSettingsFields
+                draft={theme}
+                busy={busy}
+                previewAppearance={previewAppearance}
+                onPreviewAppearance={setPreviewAppearance}
+                onChange={(next) => {
+                  if (next.mode !== theme.mode) setPreviewAppearance(undefined);
+                  setTheme(next);
+                }}
+                onPreset={(preset) => void selectPreset(preset)}
+              />
+            </div>
+          )}
         </section>
         <section
           id={`${titleId}-crons-panel`}

@@ -3,12 +3,8 @@ import type { RailMode } from "./railMode";
 import type { SessionModelConfig } from "./session";
 import type { VoiceReasoningEffort } from "./voiceReasoningEffort";
 
-/** Persisted theme choice; "auto" follows the OS light/dark setting. */
-export type Theme = "light" | "dark" | "auto";
-
 /** UI preferences persisted across portable settings and machine-local state. */
 export interface AppSettings {
-  theme: Theme;
   zenMode: boolean;
   soundEnabled: boolean;
   /** Fill an empty composer with the next prompt Claude or Codex predicts after a turn. */

@@ -7,6 +7,7 @@ import type { AgentUsage } from "./agentUsage";
 import type { ResetCreditOutcome } from "./resetCreditOutcome";
 import type { UsageAgent } from "./usageAgent";
 import type { AppSettings } from "./appSettings";
+import type { ThemeSettings } from "./themeSettings";
 import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
@@ -100,6 +101,8 @@ export interface BirdsongApi {
   cancelReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
+  getThemeSettings: () => Promise<ThemeSettings>;
+  updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;
   /** Custom MCP servers as mcp.json text; empty when there are none. */
   getMcpServers: () => Promise<string>;
   /** Problems with `text`: errors that block saving it, and servers sessions would leave out. */
