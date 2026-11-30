@@ -1,11 +1,11 @@
 import {
-  bindingDefinition, bindingInMode, bindingScope, keybindingIds, keybindingPlatforms, platformLabels,
+  bindingDefinition, bindingScope, keybindingIds, keybindingPlatforms, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
 } from "./keybindings";
 import { isBindingKey } from "./keyChord";
-import { modifierOrder, resolveChord, resolveKeybinding } from "./resolveKeybinding";
+import { keybindingConflicts } from "./keybindingConflicts";
+import { modifierOrder, resolveChord } from "./resolveKeybinding";
 
-const modes = ["sessions", "files", "diff"] as const;
 const reservedCommon = [
   "Primary+A", "Primary+C", "Primary+V", "Primary+X", "Primary+Z", "Primary+Shift+Z",
   "Primary+Insert", "Shift+Insert", "Primary+0", "Primary+Minus", "Primary+Equal",
@@ -57,18 +57,8 @@ export function keybindingError(overrides: KeybindingOverrides): string | undefi
         : typeof value === "string" && validKeybindingChord(id, platform, value);
       if (!valid) return `Choose a different shortcut for ${bindingDefinition(id).label} on ${device}. This combination is reserved or unsupported.`;
     }
-    for (const mode of modes) {
-      const seen = new Map<string, KeybindingId>();
-      for (const id of keybindingIds) {
-        if (!bindingInMode(id, platform, mode)) continue;
-        for (const chord of resolveKeybinding(id, overrides, platform)) {
-          const other = seen.get(chord);
-          if (other) {
-            return `${bindingDefinition(other).label} and ${bindingDefinition(id).label} use the same shortcut in ${mode} on ${device}.`;
-          }
-          seen.set(chord, id);
-        }
-      }
+    for (const { first, second, mode } of keybindingConflicts(overrides, platform)) {
+      return `${bindingDefinition(first).label} and ${bindingDefinition(second).label} use the same shortcut in ${mode} on ${device}.`;
     }
   }
 }
