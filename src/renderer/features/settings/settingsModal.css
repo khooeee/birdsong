@@ -1,8 +1,8 @@
 .modal.settings-modal {
   position: fixed;
   inset: 0;
-  width: 92%;
-  height: 92%;
+  width: 96%;
+  height: 96%;
   max-width: none;
   max-height: none;
   margin: auto;
