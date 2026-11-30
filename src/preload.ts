@@ -61,6 +61,7 @@ const api: BirdsongApi = {
   saveReminder: (input) => ipcRenderer.invoke("reminders:save", input),
   cancelReminder: (id) => ipcRenderer.invoke("reminders:cancel", id),
   getSettings: () => ipcRenderer.invoke("settings:get"),
+  setKeybindingRecording: (recording: boolean) => ipcRenderer.send("settings:keybinding-recording", recording),
   updateSettings: (patch: Partial<AppSettings>) => ipcRenderer.invoke("settings:update", patch),
   getMcpServers: () => ipcRenderer.invoke("mcp:get"),
   checkMcpServers: (text) => ipcRenderer.invoke("mcp:check", text),

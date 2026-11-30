@@ -2,7 +2,7 @@ import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
 import { useEffect } from "react";
-import { pinShortcut } from "./pinShortcut";
+import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 
 function toggleActivePin(pinned: Session[], unpinned: Session[], activeTabId: ActiveTabId) {
@@ -42,15 +42,17 @@ export function useSessionShortcuts(
 
     const onKey = (event: KeyboardEvent) => {
       if (disabled || event.defaultPrevented || event.isComposing || dialogOpen()) return;
-      if (pinShortcut.matches(event)) {
+      if (matchesKeybinding(event, "togglePin")) {
         event.preventDefault();
-        toggleActivePin(pinned, unpinned, activeTabId);
+        if (!event.repeat) toggleActivePin(pinned, unpinned, activeTabId);
         return;
       }
 
-      if (stepDisabled || event.key !== "Tab" || !event.ctrlKey || event.metaKey || event.altKey) return;
+      if (stepDisabled) return;
+      const delta = matchesKeybinding(event, "nextSession") ? 1 : matchesKeybinding(event, "previousSession") ? -1 : 0;
+      if (!delta) return;
       event.preventDefault();
-      step(event.shiftKey ? -1 : 1);
+      step(delta);
     };
     // Session menu clicks (see useMenuCommands).
     const menuCommands: Array<[string, () => void]> = [

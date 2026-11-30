@@ -18,6 +18,7 @@ function port(text: string, fallback: number): number {
 export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partial<AppSettings> {
   return {
     theme: draft.theme,
+    ...(draft.keybindings === null ? {} : { keybindings: draft.keybindings }),
     soundEnabled: draft.soundEnabled,
     promptSuggestions: draft.promptSuggestions,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),

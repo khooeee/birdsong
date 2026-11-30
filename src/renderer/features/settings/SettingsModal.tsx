@@ -12,6 +12,9 @@ import { CalendarIcon } from "./CalendarIcon";
 import { draftFromSettings } from "./draftFromSettings";
 import { GearIcon } from "./GearIcon";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
+import { KeyboardIcon } from "./KeyboardIcon";
+import { KeybindingFields } from "./KeybindingFields";
+import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
@@ -27,6 +30,7 @@ const settingsGroups = [
     label: null,
     sections: [
       { id: "general", label: "General", Icon: GearIcon },
+      { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
     ],
   },
@@ -59,6 +63,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const close = () => dialogRef.current?.close();
 
   const save = async () => {
+    if (draft.keybindings && keybindingError(draft.keybindings)) {
+      setSection("keybindings");
+      return;
+    }
     setBusy(true);
     setError(null);
     let savingSection: SettingsSection = "mcp";
@@ -84,6 +92,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         }
         patch.homeCwd = check.cwd;
       }
+      if (patch.keybindings !== undefined) savingSection = "keybindings";
       await patchAppSettings(patch);
       applyStoredTheme();
       close();
@@ -143,6 +152,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
+        </section>
+        <section
+          id={`${titleId}-keybindings-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-keybindings`}
+          hidden={section !== "keybindings"}
+        >
+          {section === "keybindings" && (
+            <KeybindingFields
+              bindings={draft.keybindings ?? getAppSettingsCache().keybindings}
+              busy={busy}
+              onChange={(keybindings) => onChange({ keybindings })}
+            />
+          )}
         </section>
         <section
           id={`${titleId}-mcp-panel`}

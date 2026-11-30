@@ -99,6 +99,7 @@ export interface BirdsongApi {
   saveReminder: (input: ReminderInput) => Promise<Reminder>;
   cancelReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
+  setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
   /** Custom MCP servers as mcp.json text; empty when there are none. */
   getMcpServers: () => Promise<string>;

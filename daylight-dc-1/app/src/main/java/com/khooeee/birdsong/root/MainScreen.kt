@@ -62,6 +62,7 @@ fun MainScreen(
     }
     val list by model.list.collectAsStateWithLifecycle()
     val railMode by model.railMode.collectAsStateWithLifecycle()
+    val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
@@ -102,6 +103,8 @@ fun MainScreen(
         }
     }
     val currentShortcutAction by rememberUpdatedState(shortcutAction)
+    val currentKeybindings by rememberUpdatedState(keybindings)
+    val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
         shortcutsEnabled && !creating && !showingUsage && renaming == null && alert == null,
     )
@@ -110,6 +113,8 @@ fun MainScreen(
             MainShortcut.dispatch(
                 event = event,
                 enabled = currentShortcutsEnabled,
+                bindings = currentKeybindings,
+                mode = currentMode,
                 allowStopAgent = model.activeSession()?.status == Session.Status.Running,
                 escapeShowsFolders = model.showsActiveFile(),
             ) { currentShortcutAction(it) }

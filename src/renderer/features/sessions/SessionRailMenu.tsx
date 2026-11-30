@@ -3,8 +3,7 @@ import type { Session } from "../../../shared/session";
 import { SAVE_MARKDOWN_VIEW_LABELS } from "../../../shared/saveMarkdownViewLabels";
 import "../settings/menus.css";
 import "../settings/settingsShortcuts.css";
-import { modLabel } from "../shortcuts/modLabel";
-import { pinShortcut } from "./pinShortcut";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { ResumeElsewhereItem } from "./ResumeElsewhereItem";
 import { SessionRailMenuItem } from "./SessionRailMenuItem";
 import { saveSessionMarkdown } from "./saveSessionMarkdown";
@@ -37,26 +36,24 @@ export function SessionRailMenu({
   onClose: (id: string) => void;
   onDismiss: () => void;
 }) {
+  const hint = useKeybindingHints();
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
       <SessionRailMenuItem
         label="Rename..."
-        shortcut={modLabel("R")}
-        keys="Meta+R Control+R"
+        {...hint("renameSession")}
         onSelect={() => onRename(session)}
         onDismiss={onDismiss}
       />
       <SessionRailMenuItem
         label={session.unread ? "Mark as Read" : "Mark as Unread"}
-        shortcut={modLabel("U")}
-        keys="Meta+U Control+U"
+        {...hint("toggleUnread")}
         onSelect={() => toggleSessionUnread(session)}
         onDismiss={onDismiss}
       />
       <SessionRailMenuItem
         label="Fork"
-        shortcut={modLabel("N", true)}
-        keys="Meta+Shift+N Control+Shift+N"
+        {...hint("forkSession")}
         disabled={!session.supportsFork}
         onSelect={() => onFork(session.id)}
         onDismiss={onDismiss}
@@ -70,8 +67,7 @@ export function SessionRailMenu({
       ) : (
         <SessionRailMenuItem
           label={pinned ? "Unpin" : "Pin"}
-          shortcut={pinShortcut.label}
-          keys={pinShortcut.keys}
+          {...hint("togglePin")}
           onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
           onDismiss={onDismiss}
         />
@@ -85,8 +81,7 @@ export function SessionRailMenu({
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem
         label="Stop"
-        shortcut="Esc"
-        keys="Escape"
+        {...hint("stopAgent")}
         disabled={session.status !== "running"}
         onSelect={() => onStop(session.id)}
         onDismiss={onDismiss}
@@ -94,8 +89,7 @@ export function SessionRailMenu({
       {session.home ? null : (
         <SessionRailMenuItem
           label="Close"
-          shortcut={modLabel("W")}
-          keys="Meta+W"
+          {...hint("closeSession")}
           onSelect={() => onClose(session.id)}
           onDismiss={onDismiss}
         />

@@ -3,6 +3,7 @@ import type { AppSettings } from "./appSettings";
 export function defaultAppSettings(): AppSettings {
   return {
     theme: "dark",
+    keybindings: {},
     zenMode: true,
     soundEnabled: true,
     promptSuggestions: true,

@@ -293,6 +293,8 @@ Niceties:
 
 ## Shortcuts
 
+Open **Settings → Keybindings** to change, clear, or reset shortcuts. Shared bindings update on the paired Daylight when you save, or when it reconnects. Command on Mac maps to Control on Daylight for shared shortcuts. The combinations below are the defaults.
+
 ### Global Shortcuts
 
 **Cmd/Ctrl+Shift+S**: Select sessions mode

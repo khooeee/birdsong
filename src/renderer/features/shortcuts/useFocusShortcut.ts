@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
 import { dialogOpen } from "./dialogOpen";
-import { modKey } from "./modKey";
+import { matchesKeybinding } from "./desktopKeybindings";
+import type { KeybindingId } from "../../../shared/keybindings/keybindings";
 
-/** Cmd/Ctrl+`key` runs `onFocus` while `enabled`, unless a dialog or menu is open. `onFocus` must be stable. */
-export function useFocusShortcut(key: string, enabled: boolean, onFocus: () => void): void {
+/** Focus while enabled, unless a dialog or menu is open. onFocus must be stable. */
+export function useFocusShortcut(key: KeybindingId, enabled: boolean, onFocus: () => void): void {
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!modKey(event, key) || event.repeat) return;
+      if (!matchesKeybinding(event, key) || event.repeat) return;
       if (event.defaultPrevented || event.isComposing) return;
       if (!enabledRef.current) return;
       if (dialogOpen()) return;

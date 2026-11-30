@@ -22,6 +22,7 @@ import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
 import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
 import { confirmRendererUnsaved } from "./main/files/confirmRendererUnsaved";
+import { installKeybindingDispatch } from "./main/appMenu/installKeybindingDispatch";
 import { buildAppMenu } from "./main/appMenu/buildAppMenu";
 import { refreshSessionMenuItems } from "./main/appMenu/refreshSessionMenuItems";
 import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
@@ -74,12 +75,21 @@ const hasSessions = () => {
   return pinned.length + unpinned.length > 0;
 };
 
+const menuOptions: AppMenuOptions = {
+  getMainWindow: () => mainWindow,
+  getRailMode: railMode,
+  getHasSessions: hasSessions,
+  getEditorWordWrap: () => sessions.getSettings().editorWordWrap,
+  getKeybindings: () => sessions.getSettings().keybindings,
+};
+
 function refreshMenus() {
   refreshSessionMenuItems(railMode(), hasSessions(), sessions.getSettings().editorWordWrap);
 }
 
 sessions.subscribe((channel) => {
   if (channel === "sessions:changed") refreshMenus();
+  if (channel === "keybindings:changed") buildAppMenu(menuOptions);
 });
 
 const WINDOW_BACKGROUND: Record<AppliedTheme, string> = { light: "#fbf9f7", dark: "#1c1917" };
@@ -91,7 +101,7 @@ function appliedWindowTheme(): AppliedTheme {
 
 const createWindow = async () => {
   await sessions.init();
-  refreshMenus();
+  buildAppMenu(menuOptions);
   const applied = appliedWindowTheme();
 
   mainWindow = new BrowserWindow({
@@ -115,6 +125,7 @@ const createWindow = async () => {
     },
   });
 
+  installKeybindingDispatch(mainWindow.webContents, menuOptions.getKeybindings);
   installExternalLinks(mainWindow.webContents);
   installNavigationGuard(mainWindow.webContents);
   installPermissionGuard(mainWindow.webContents.session);
@@ -161,13 +172,6 @@ if (installSingleInstanceLock(() => mainWindow)) {
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
     fileWatcher = registerFileIpc(sessions);
-    const menuOptions: AppMenuOptions = {
-      getMainWindow: () => mainWindow,
-      getRailMode: railMode,
-      getHasSessions: hasSessions,
-      getEditorWordWrap: () => sessions.getSettings().editorWordWrap,
-    };
-    buildAppMenu(menuOptions);
     nativeTheme.on("updated", applyWindowTheme);
     void createWindow().then(() => {
       crons.start();
