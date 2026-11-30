@@ -158,6 +158,8 @@ final class TranscriptViewController: UIViewController {
             composer.suggest(current?.promptSuggestion)
             if let current { modelConfigBar.modelConfig = current.modelConfig }
             if current?.unread == true { markRead() }
+        case .iosKeybindings:
+            (navigationController as? SessionNavigationController)?.refreshKeybindings()
         case .turnDetail, .turnGone:
             break
         }
@@ -211,12 +213,8 @@ final class TranscriptViewController: UIViewController {
         navigationController?.pushViewController(files, animated: true)
     }
 
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(title: "Show Diff", action: #selector(showDiff), input: "d", modifierFlags: [.command, .shift])]
-    }
-
-    @objc private func showDiff() {
-        navigationController?.pushViewController(DiffViewController(client: client, sessionId: session.id), animated: true)
+    private func showDiff() {
+        (navigationController as? SessionNavigationController)?.showDiff()
     }
 
     /// A sheet, so this screen's streams stay open underneath and keep the session read.

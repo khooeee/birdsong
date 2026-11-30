@@ -11,6 +11,7 @@ final class FileEditorViewController: UIViewController {
     }
 
     private let client: BirdsongClient
+    private let saveShortcut = IOSShortcut(.saveFile, title: "Save", action: #selector(saveCommand))
     private let sessionId: String
     private let path: String
     private var display = Display.loading {
@@ -62,6 +63,15 @@ final class FileEditorViewController: UIViewController {
         load()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        refreshKeybindings()
+    }
+
+    func refreshKeybindings() {
+        saveShortcut.update(on: self, using: client.keybindings)
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         updateBarItems()
@@ -70,10 +80,6 @@ final class FileEditorViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.interactivePopGestureRecognizer?.isEnabled = true
-    }
-
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(title: "Save", action: #selector(saveCommand), input: "s", modifierFlags: .command)]
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {

@@ -7,12 +7,13 @@ type Binding = {
   macKeys?: readonly string[];
   desktop?: Scope;
   daylight?: Scope;
+  ios?: Scope;
 };
 
 export const keybindings = {
   selectSessions: { label: "Show Sessions", keys: ["Primary+Shift+S"], desktop: "all", daylight: "all" },
   selectFiles: { label: "Show Files", keys: ["Primary+Shift+E"], desktop: "all", daylight: "all" },
-  selectDiff: { label: "Show Diff", keys: ["Primary+Shift+D"], desktop: "all", daylight: "all" },
+  selectDiff: { label: "Show Diff", keys: ["Primary+Shift+D"], desktop: "all", daylight: "all", ios: "all" },
   openHome: { label: "Go to Home", keys: ["Primary+1"], desktop: "all", daylight: "all" },
   openHomeFiles: { label: "Go to Home Files", keys: ["Primary+2"], desktop: "all", daylight: "all" },
   openSettings: { label: "Open Settings", keys: ["Primary+Comma"], desktop: "all" },
@@ -54,7 +55,7 @@ export const keybindings = {
   openFile: { label: "Open File", keys: ["Primary+O"], desktop: "files" },
   goToFile: { label: "Go to File", keys: ["Primary+P"], desktop: "files" },
   findInFiles: { label: "Find in Files", keys: ["Primary+Shift+F"], desktop: "files" },
-  saveFile: { label: "Save File", keys: ["Primary+S"], desktop: "files", daylight: "files" },
+  saveFile: { label: "Save File", keys: ["Primary+S"], desktop: "files", daylight: "files", ios: "files" },
   closeFile: { label: "Close File", keys: ["Primary+W"], desktop: "files" },
   nextFile: { label: "Next File", keys: ["Control+Tab"], desktop: "files" },
   previousFile: { label: "Previous File", keys: ["Control+Shift+Tab"], desktop: "files" },
@@ -64,8 +65,17 @@ export const keybindings = {
 } as const satisfies Record<string, Binding>;
 
 export type KeybindingId = keyof typeof keybindings;
-export type KeybindingOverrides = Partial<Record<KeybindingId, string | null>>;
-export type KeybindingPlatform = "mac" | "desktop" | "daylight";
+export const keybindingPlatforms = ["mac", "desktop", "daylight", "ios"] as const;
+export type KeybindingPlatform = (typeof keybindingPlatforms)[number];
+export type PlatformKeybindings = Partial<Record<KeybindingId, string | null>>;
+export type KeybindingOverrides = Partial<Record<KeybindingPlatform, PlatformKeybindings>>;
+
+export const platformLabels: Record<KeybindingPlatform, string> = {
+  mac: "Mac",
+  desktop: "Windows/Linux",
+  daylight: "Android",
+  ios: "iOS",
+};
 export const keybindingIds = Object.keys(keybindings) as KeybindingId[];
 
 export function bindingDefinition(id: KeybindingId): Binding {
@@ -74,7 +84,7 @@ export function bindingDefinition(id: KeybindingId): Binding {
 
 export function bindingScope(id: KeybindingId, platform: KeybindingPlatform): Scope | undefined {
   const definition = bindingDefinition(id);
-  return platform === "daylight" ? definition.daylight : definition.desktop;
+  return platform === "mac" ? definition.desktop : definition[platform];
 }
 
 export function bindingInMode(id: KeybindingId, platform: KeybindingPlatform, mode: RailMode): boolean {

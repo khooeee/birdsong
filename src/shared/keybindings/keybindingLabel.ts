@@ -12,7 +12,8 @@ const macNames: Record<string, string> = {
 };
 
 export function keybindingLabel(chords: readonly string[], platform: KeybindingPlatform): string {
+  const apple = platform === "mac" || platform === "ios";
   return chords.map((chord) => chord.split("+").map((part) =>
-    (platform === "mac" ? macNames[part] : undefined) ?? names[part] ?? part,
-  ).join(platform === "mac" ? "" : "+")).join(" / ");
+    (apple ? macNames[part] : undefined) ?? names[part] ?? part,
+  ).join(apple ? "" : "+")).join(" / ");
 }

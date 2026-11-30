@@ -85,6 +85,8 @@ final class EventSubscription {
                     delay = .seconds(1)
                     timeout = Self.firstEventTimeout
                     set(.live)
+                    if Task.isCancelled { return }
+                    if case .iosKeybindings(let bindings) = event { client.updateKeybindings(bindings) }
                     onEvent?(event)
                 }
             } catch {

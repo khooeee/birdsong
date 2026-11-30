@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
-import { daylightKeybindings } from "./daylightKeybindings";
+import { remoteKeybindings } from "./remoteKeybindings";
 import { remoteSessionList } from "./remoteSessionList";
 import { toRemoteTurn } from "./toRemoteTurn";
 import { SseStream } from "./SseStream";
@@ -33,7 +33,7 @@ export class RemoteEventHub {
     const stream = new SseStream(req, res, () => this.listStreams.delete(stream));
     this.listStreams.add(stream);
     stream.send("sessions", remoteSessionList(this.sessions.list()));
-    stream.send("keybindings", daylightKeybindings(this.sessions.getSettings().keybindings));
+    this.sendKeybindings([stream]);
   }
 
   /** `GET /sessions/:id/events`: recent turns now, then each turn as it streams. */
@@ -64,8 +64,7 @@ export class RemoteEventHub {
   private onEvent(channel: string, payload: unknown): void {
     if (channel === "sessions:changed") this.queueList();
     if (channel === "keybindings:changed" && this.listStreams.size) {
-      const bindings = daylightKeybindings(this.sessions.getSettings().keybindings);
-      for (const stream of this.listStreams) stream.send("keybindings", bindings);
+      this.sendKeybindings(this.listStreams);
     }
     if (channel === "transcript") {
       const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };
@@ -75,6 +74,16 @@ export class RemoteEventHub {
       const { sessionId, turns } = payload as { sessionId: string; turns: TranscriptTurn[] };
       this.pendingTurns.delete(sessionId);
       this.broadcast(sessionId, "reset", { sessionId, turns: turns.slice(-RESET_TURNS).map(toRemoteTurn) });
+    }
+  }
+
+  private sendKeybindings(streams: Iterable<SseStream>): void {
+    const overrides = this.sessions.getSettings().keybindings;
+    const android = remoteKeybindings(overrides, "daylight");
+    const ios = remoteKeybindings(overrides, "ios");
+    for (const stream of streams) {
+      stream.send("keybindings", android);
+      stream.send("iosKeybindings", ios);
     }
   }
 

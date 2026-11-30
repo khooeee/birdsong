@@ -31,6 +31,13 @@ final class BirdsongClient: Sendable {
 
     let config: ServerConfig
     private let current = Mutex(HTTPConnection())
+    private let shortcuts = Mutex<[String: [String]]>([:])
+
+    var keybindings: [String: [String]] { shortcuts.withLock { $0 } }
+
+    func updateKeybindings(_ bindings: [String: [String]]) {
+        shortcuts.withLock { $0 = bindings }
+    }
 
     init(config: ServerConfig) {
         self.config = config
