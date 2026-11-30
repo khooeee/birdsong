@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
@@ -19,14 +19,10 @@ const REASONING_LABELS: Record<VoiceReasoningEffort, string> = {
 /** Inworld key (write-only; stored encrypted in main; clear the field to remove it), model, reasoning, voice, language, idle timeout. */
 export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [keyInfo, setKeyInfo] = useState<SecretKeyInfo | null>(null);
-  const keyRef = useRef<HTMLInputElement>(null);
   const key = draft.voiceKey;
 
   useEffect(() => {
-    void window.birdsong.getVoiceKeyInfo().then((info) => {
-      setKeyInfo(info);
-      if (!info.hasKey) keyRef.current?.focus();
-    });
+    void window.birdsong.getVoiceKeyInfo().then(setKeyInfo);
   }, []);
 
   return (
@@ -35,7 +31,6 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
       <label>
         Inworld API key
         <input
-          ref={keyRef}
           type="password"
           value={key ?? (keyInfo?.hasKey ? KEY_MASK : "")}
           disabled={busy}

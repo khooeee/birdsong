@@ -21,24 +21,65 @@
 }
 
 .settings-modal > h2,
-.settings-fields,
 .settings-footer {
-  width: min(100%, 760px);
-  margin-inline: auto;
   padding: var(--space-4) var(--space-5);
 }
 
 .settings-body {
+  display: flex;
   flex: 1;
   min-height: 0;
-  overflow: auto;
   border-block: 1px solid var(--border);
+}
+
+.settings-sidebar {
+  display: flex;
+  flex: 0 0 clamp(112px, 22%, 200px);
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow: auto;
+  padding: var(--space-4) var(--space-2);
+  border-inline-end: 1px solid var(--border);
+  background: var(--bg-1);
+}
+
+.settings-sidebar button {
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-dim);
+  text-align: start;
+}
+
+.settings-sidebar button:hover,
+.settings-sidebar button[aria-current="true"] {
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.settings-sidebar button[aria-current="true"] {
+  font-weight: 600;
+}
+
+.settings-sidebar button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+
+.settings-panel {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
 }
 
 .settings-fields {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-5);
 }
 
 .settings-footer {
