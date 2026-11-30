@@ -3,6 +3,7 @@ import { themeColorFields } from "../../../shared/themeColorFields";
 import { themeColorsFor } from "../../../shared/themeColorsFor";
 import { themePresets } from "../../../shared/themePresets";
 import type { ThemeColor, ThemeSettings } from "../../../shared/themeSettings";
+import { ModalSelect } from "../modals/ModalSelect";
 import { useAppliedTheme } from "./useAppliedTheme";
 import "./themeSettings.css";
 
@@ -36,7 +37,7 @@ export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewA
       <h3 className="settings-section">Theme</h3>
       <label>
         Mode
-        <select
+        <ModalSelect
           value={draft.mode}
           disabled={busy}
           onChange={(event) => onChange({ ...draft, mode: event.target.value as ThemeSettings["mode"] })}
@@ -44,30 +45,30 @@ export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewA
           <option value="auto">Auto (system)</option>
           <option value="dark">Dark</option>
           <option value="light">Light</option>
-        </select>
+        </ModalSelect>
       </label>
       <label>
         Preset
-        <select
+        <ModalSelect
           value={draft.preset}
           disabled={busy}
           onChange={(event) => onPreset(event.target.value as ThemeSettings["preset"])}
         >
           {Object.entries(themePresets).map(([id, preset]) => <option key={id} value={id}>{preset.label}</option>)}
           {draft.custom && <option value="custom">Custom</option>}
-        </select>
+        </ModalSelect>
       </label>
       <p className="theme-preset-note settings-note">Preset selections save immediately.</p>
       <label>
         Edit palette
-        <select
+        <ModalSelect
           value={appearance}
           disabled={busy}
           onChange={(event) => onPreviewAppearance(event.target.value as AppliedTheme)}
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
-        </select>
+        </ModalSelect>
       </label>
       <div className="theme-color-grid">
         {(Object.keys(themeColorFields) as ThemeColor[]).map((field) => (

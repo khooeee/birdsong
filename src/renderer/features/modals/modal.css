@@ -61,14 +61,34 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.modal-select {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.modal-select > svg {
+  display: none;
+}
+
 @media (forced-colors: none) {
-  .modal select {
+  .modal .modal-select > select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' style='color-scheme:light dark'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='CanvasText' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 12px;
     padding-right: 32px;
+  }
+
+  .modal-select > svg {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    color: var(--text-dim);
+    pointer-events: none;
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  .modal-select > select:disabled + svg {
+    opacity: 0.7;
   }
 }
 

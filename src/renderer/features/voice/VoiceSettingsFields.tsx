@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
+import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
 
@@ -57,7 +58,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
       </div>
       <label>
         Reasoning
-        <select
+        <ModalSelect
           value={draft.voiceReasoning}
           disabled={busy}
           onChange={(e) => onChange({ voiceReasoning: e.target.value as VoiceReasoningEffort })}
@@ -67,7 +68,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
               {REASONING_LABELS[effort]}
             </option>
           ))}
-        </select>
+        </ModalSelect>
       </label>
       <div className="settings-note">Reasoning delays spoken replies. Some models reject some levels.</div>
       <VoiceNameField

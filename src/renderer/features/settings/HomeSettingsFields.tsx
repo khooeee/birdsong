@@ -1,5 +1,6 @@
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
+import { ModalSelect } from "../modals/ModalSelect";
 import { useAvailableAgents } from "../sessions/useAvailableAgents";
 import { modLabel } from "../shortcuts/modLabel";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
@@ -16,7 +17,7 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
       <h3 className="settings-section">Home</h3>
       <label>
         Agent
-        <select
+        <ModalSelect
           value={selected ?? ""}
           disabled={busy || !selected}
           onChange={(e) => onChange({ homeAgent: e.target.value as AgentKind })}
@@ -25,7 +26,7 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
             <option key={kind} value={kind}>{AGENT_LABELS[kind]}</option>
           ))}
           {!selected && <option value="">No ACP agents installed</option>}
-        </select>
+        </ModalSelect>
       </label>
       <label>
         Folder
