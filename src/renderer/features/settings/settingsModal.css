@@ -46,23 +46,21 @@
 .settings-nav-group {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
 }
 
-.settings-nav-group > h3 {
+.settings-nav-group h3 {
   margin: 0;
   padding-inline: var(--space-2);
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: var(--font-ui-size);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.settings-nav-group > button + button {
-  margin-block-start: var(--space-1);
 }
 
 .settings-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
@@ -70,6 +68,12 @@
   color: var(--text-dim);
   text-align: start;
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.settings-sidebar button > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
 .settings-sidebar button:hover:where(:enabled) {
