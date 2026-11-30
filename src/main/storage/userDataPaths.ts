@@ -5,23 +5,27 @@ function userDataDir(): string {
   return app.getPath("userData");
 }
 
+export function settingsDir(): string {
+  return path.join(userDataDir(), "settings");
+}
+
 export function statePath(): string {
-  return path.join(userDataDir(), "birdsong.json");
+  return path.join(settingsDir(), "birdsong.json");
 }
 
 /** Cron list shared by the in-app editor and scheduler; also editable by hand. */
 export function cronsPath(): string {
-  return path.join(userDataDir(), "crons.json");
+  return path.join(settingsDir(), "crons.json");
 }
 
 /** Pending reminders; agents add them over MCP and the user may edit them by hand. */
 export function remindersPath(): string {
-  return path.join(userDataDir(), "reminders.json");
+  return path.join(settingsDir(), "reminders.json");
 }
 
 /** Custom MCP servers for every session, in the common `mcpServers` format; also editable by hand. */
 export function mcpServersPath(): string {
-  return path.join(userDataDir(), "mcp.json");
+  return path.join(settingsDir(), "mcp.json");
 }
 
 export function sessionsDir(): string {

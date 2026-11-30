@@ -61,7 +61,7 @@ npm install
 npm start
 ```
 
-On macOS, settings and session data live in `~/Library/Application Support/Birdsong/`; on Ubuntu, in `~/.config/Birdsong/`. App settings are saved in `birdsong.json`. The local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves any existing copies from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 ## Home
 
@@ -80,7 +80,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Click the Settings button right of **New Session** and select **Open Crons** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `crons.json` directly:
+Click the Settings button right of **New Session** and select **Open Crons** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -129,13 +129,13 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
 - Servers that need OAuth don't work in every agent. Use a token header, or a stdio bridge such as `npx -y mcp-remote <url>`.
 - A server that hangs while starting delays new Cursor sessions by up to a minute.
 
-The list is saved in `mcp.json`, readable only by you. You can also edit the file directly; restart Birdsong to apply it.
+The list is saved in `settings/mcp.json`, readable only by you. You can also edit the file directly and restart Birdsong to apply it.
 
 ## Reminders
 
 Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
 
-Pending reminders live in `reminders.json`. Click the Settings button right of **New Session** and select **Open Reminders** to view, add, edit, or cancel reminders in the app. You can also edit the file directly; changes apply as soon as you save.
+Pending reminders live in `settings/reminders.json`. Click the Settings button right of **New Session** and select **Open Reminders** to view, add, edit, or cancel reminders in the app. You can also edit the file directly. Changes apply as soon as you save.
 
 ```json
 {
