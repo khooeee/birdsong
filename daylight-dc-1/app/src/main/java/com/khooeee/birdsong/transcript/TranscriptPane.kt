@@ -47,6 +47,7 @@ fun TranscriptPane(
     val turns by state.turns.collectAsStateWithLifecycle()
     val connection by state.connection.collectAsStateWithLifecycle()
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var scrollToBottomRequest by remember { mutableStateOf(0) }
     val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
     val textScale = rememberTextScale()
 
@@ -66,6 +67,7 @@ fun TranscriptPane(
                         session.id,
                         scrollPositions,
                         onDetails = { turnId, atEnd -> details = turnId to atEnd },
+                        scrollToBottomRequest = scrollToBottomRequest,
                     )
                 }
             }
@@ -76,6 +78,7 @@ fun TranscriptPane(
                 promptFocus = promptFocus,
                 isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
                 onSend = { text, restore ->
+                    scrollToBottomRequest++
                     state.send(text) { failed, e ->
                         restore(failed)
                         showError(e)
