@@ -21,7 +21,8 @@ export function getAppSettingsCache(): AppSettings {
 }
 
 export async function patchAppSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-  cache = { ...cache, ...patch };
+  // Publish bindings only once the main process confirms they were saved.
+  cache = { ...cache, ...patch, keybindings: cache.keybindings };
   emitChange();
   cache = await window.birdsong.updateSettings(patch);
   emitChange();

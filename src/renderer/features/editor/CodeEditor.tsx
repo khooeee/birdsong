@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { openSearchPanel } from "@codemirror/search";
+import { findNext, findPrevious, openSearchPanel } from "@codemirror/search";
 import { EditorView } from "@codemirror/view";
 import { explorerStore } from "../explorer/explorerStore";
 import type { LiveText } from "./FileBuffer";
@@ -90,8 +90,16 @@ export function CodeEditor({ sessionId, path, live }: Props) {
       view.focus();
       openSearchPanel(view);
     };
+    const onNext = () => { if (viewRef.current) findNext(viewRef.current); };
+    const onPrevious = () => { if (viewRef.current) findPrevious(viewRef.current); };
     window.addEventListener("birdsong:find-in-file", onFind);
-    return () => window.removeEventListener("birdsong:find-in-file", onFind);
+    window.addEventListener("birdsong:find-next-in-file", onNext);
+    window.addEventListener("birdsong:find-previous-in-file", onPrevious);
+    return () => {
+      window.removeEventListener("birdsong:find-in-file", onFind);
+      window.removeEventListener("birdsong:find-next-in-file", onNext);
+      window.removeEventListener("birdsong:find-previous-in-file", onPrevious);
+    };
   }, []);
 
   useLayoutEffect(() => {

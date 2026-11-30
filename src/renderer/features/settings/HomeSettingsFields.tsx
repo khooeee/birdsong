@@ -1,11 +1,14 @@
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import { useAvailableAgents } from "../sessions/useAvailableAgents";
-import { modLabel } from "../shortcuts/modLabel";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 /** Home folder and agent. A blank folder turns Home off. */
 export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
+  const hint = useKeybindingHints();
+  const home = hint("openHome").shortcut;
+  const files = hint("openHomeFiles").shortcut;
   const available = useAvailableAgents();
   const options = AGENT_KINDS.filter((kind) =>
     available === null || available.includes(kind) || kind === draft.homeAgent);
@@ -52,9 +55,9 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
         </div>
       </label>
       <div className="settings-note">
-        A session pinned above the others. {modLabel("1")} switches between Home and the session you were on, in whatever view you're in.
-        {modLabel("2")} switches Home's file explorer with that session.
-        Leave the folder blank to turn Home off. Birdsong does not create the folder.
+        A session pinned above the others. Leave the folder blank to turn Home off. Birdsong does not create the folder.
+        {home && <> Press {home} to switch between Home and the previous session.</>}
+        {files && <> Press {files} to switch between their files.</>}
       </div>
     </>
   );

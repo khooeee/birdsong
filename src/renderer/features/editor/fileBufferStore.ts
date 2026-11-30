@@ -27,16 +27,13 @@ function textAt(key: string): TextBuffer | null {
   return buffer?.kind === "text" ? buffer : null;
 }
 
-/** Cmd+S inside the editor saves the active tab, whatever path its buffer has by then (see FilePane). */
-const saveActiveFile = () => void window.dispatchEvent(new CustomEvent("birdsong:save-file"));
-
 function fromContent(content: FileContent, language: Extension): FileBuffer {
   switch (content.kind) {
     case "text": {
       const crlf = content.text.includes("\r\n");
       const state = EditorState.create({
         doc: content.text,
-        extensions: editorExtensions(language, crlf, saveActiveFile),
+        extensions: editorExtensions(language, crlf),
       });
       return { kind: "text", live: { state, saved: state.doc }, mtimeMs: content.mtimeMs, dirty: false, conflictMtimeMs: null };
     }

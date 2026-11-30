@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { UsageIcon } from "./UsageIcon";
 import { UsageModal } from "./UsageModal";
 import "./usage.css";
 
 /** Rail top-row button left of Settings: opens agent usage and limits. */
 export function UsageButton() {
+  const hint = useKeybindingHints()("openUsage", "Usage");
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -25,7 +27,8 @@ export function UsageButton() {
         ref={buttonRef}
         type="button"
         className={`rail-session ${open ? "active" : ""}`}
-        data-tooltip="Usage"
+        data-tooltip={hint.tooltip}
+        aria-keyshortcuts={hint.keys}
         data-tooltip-align="center"
         aria-label="Usage"
         aria-haspopup="dialog"

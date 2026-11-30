@@ -9,12 +9,16 @@ import { editorTheme } from "./editorTheme";
 import { editorWordWrap } from "./editorWordWrap";
 import { wordWrapPreference } from "./wordWrapPreference";
 
-/** Everything one file's editor state carries: basic setup, its language, theme, and Cmd+S. */
-export function editorExtensions(language: Extension, crlf: boolean, onSave: () => void): Extension[] {
+/** Everything one file's editor state carries, including the workspace-owned Find shortcuts. */
+export function editorExtensions(language: Extension, crlf: boolean): Extension[] {
   return [
     basicSetup,
     keymap.of([indentWithTab]),
-    Prec.high(keymap.of([{ key: "Mod-s", preventDefault: true, run: () => (onSave(), true) }])),
+    // Birdsong dispatches Find/Next/Previous above the editor. Suppress the built-in aliases
+    // in both scopes so a cleared or reassigned binding cannot still run the old command.
+    Prec.highest(keymap.of(["Mod-f", "Mod-g", "Shift-Mod-g", "F3", "Shift-F3"].map((key) => ({
+      key, run: () => true, scope: "editor search-panel",
+    })))),
     editorLanguage.of(language),
     editorTheme,
     editorWordWrap.of(wordWrapPreference.getSnapshot() ? EditorView.lineWrapping : []),

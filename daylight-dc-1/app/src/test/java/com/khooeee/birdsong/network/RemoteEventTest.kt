@@ -21,6 +21,14 @@ class RemoteEventTest {
     }
 
     @Test
+    fun decodesKeybindingsAndClearedCommands() {
+        val event = RemoteEvent.decode("keybindings", """{"focusPrompt":["Control+Shift+B"],"stopAgent":[]}""")
+        val bindings = (event as RemoteEvent.Keybindings).chords
+        assertEquals(listOf("Control+Shift+B"), bindings["focusPrompt"])
+        assertEquals(emptyList<String>(), bindings["stopAgent"])
+    }
+
+    @Test
     fun decodesTurnsAndResets() {
         val turn = RemoteEvent.decode("turn", """{"turn":{"id":"t","at":5,"status":"running","user":"hi","assistant":null}}""")
         assertEquals(RemoteTurn.Status.Running, (turn as RemoteEvent.Turn).turn.status)

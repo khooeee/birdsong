@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "../../../shared/session";
 import { FindInFiles } from "../findInFiles/FindInFiles";
-import { modLabel } from "../shortcuts/modLabel";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { FileTree } from "./FileTree";
 import { useExplorerRestored } from "./useExplorerRestored";
@@ -23,13 +23,14 @@ export function FileExplorer({ session }: { session: Session }) {
     window.addEventListener("birdsong:find-in-files", openSearch);
     return () => window.removeEventListener("birdsong:find-in-files", openSearch);
   }, [openSearch]);
+  const find = useKeybindingHints()("findInFiles", "Find in Files");
   if (searching) return <FindInFiles sessionId={session.id} folders={session.workingFolders} onClose={closeSearch} />;
   return (
     <div className="explorer">
       <div className="explorer-header working-folders-header">
         <span>Working Folders</span>
         <div className="explorer-header-actions">
-          <button type="button" onClick={openSearch} title={`Find in Files (${modLabel("F", true)})`} aria-label="Find in Files">Find</button>
+          <button type="button" onClick={openSearch} title={find.tooltip} aria-keyshortcuts={find.keys} aria-label="Find in Files">Find</button>
           <button type="button" onClick={add} disabled={picking} title="Add Working Folder" aria-label="Add Working Folder">+</button>
         </div>
       </div>

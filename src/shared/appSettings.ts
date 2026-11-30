@@ -1,3 +1,4 @@
+import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { AgentKind } from "./agentKind";
 import type { RailMode } from "./railMode";
 import type { SessionModelConfig } from "./session";
@@ -5,6 +6,7 @@ import type { VoiceReasoningEffort } from "./voiceReasoningEffort";
 
 /** UI preferences persisted across portable settings and machine-local state. */
 export interface AppSettings {
+  keybindings: KeybindingOverrides;
   zenMode: boolean;
   soundEnabled: boolean;
   /** Fill an empty composer with the next prompt Claude or Codex predicts after a turn. */

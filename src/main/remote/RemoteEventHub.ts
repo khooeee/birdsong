@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
+import { daylightKeybindings } from "./daylightKeybindings";
 import { remoteSessionList } from "./remoteSessionList";
 import { toRemoteTurn } from "./toRemoteTurn";
 import { SseStream } from "./SseStream";
@@ -32,6 +33,7 @@ export class RemoteEventHub {
     const stream = new SseStream(req, res, () => this.listStreams.delete(stream));
     this.listStreams.add(stream);
     stream.send("sessions", remoteSessionList(this.sessions.list()));
+    stream.send("keybindings", daylightKeybindings(this.sessions.getSettings().keybindings));
   }
 
   /** `GET /sessions/:id/events`: recent turns now, then each turn as it streams. */
@@ -61,6 +63,10 @@ export class RemoteEventHub {
 
   private onEvent(channel: string, payload: unknown): void {
     if (channel === "sessions:changed") this.queueList();
+    if (channel === "keybindings:changed" && this.listStreams.size) {
+      const bindings = daylightKeybindings(this.sessions.getSettings().keybindings);
+      for (const stream of this.listStreams) stream.send("keybindings", bindings);
+    }
     if (channel === "transcript") {
       const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };
       this.queueTurn(sessionId, turn);

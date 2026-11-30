@@ -11,9 +11,9 @@ import { inFilesMode } from "../explorer/inFilesMode";
 import { railModeStore } from "../explorer/railModeStore";
 import { useRailMode } from "../explorer/useRailMode";
 import { toggleDetailsVisible } from "../settings/details";
-import { ctrlOnlyKey } from "./ctrlOnlyKey";
 import { dialogOpen } from "./dialogOpen";
-import { modKey } from "./modKey";
+import { matchesKeybinding } from "./desktopKeybindings";
+import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
 import { requestPromptFocus } from "./paneFocus";
 import { useEscapeShortcut } from "./useEscapeShortcut";
 import { useFocusShortcut } from "./useFocusShortcut";
@@ -78,9 +78,9 @@ export function useAppShortcuts({
   const filesMode = mode === "files";
   const promptFocus = useSessionFocusShortcuts(activeTabId, blocked);
   // Not gated on an active session: from File Explorer mode Cmd+I also switches back to Sessions.
-  useFocusShortcut("i", !blocked, requestPromptFocus);
+  useFocusShortcut("focusPrompt", !blocked, requestPromptFocus);
   // In File Explorer mode Cmd+P is Go to File.
-  useFocusShortcut("p", !blocked && mode === "sessions", focusFilter);
+  useFocusShortcut("filterSessions", !blocked && mode === "sessions", focusFilter);
   // Files mode keeps pin, fork (which goes back to Sessions), rename and tab history. Tab stepping stays off there: Ctrl+Tab steps files.
   useSessionShortcuts(pinned, unpinned, activeTabId, selectTab, blocked, filesMode, sessionFilter);
   useTabHistory(pinned, unpinned, activeTabId, selectTab, blocked, sessionFilter);
@@ -133,7 +133,7 @@ export function useAppShortcuts({
       setShowFindInSessions(true);
     };
     const onUsageShortcut = (event: KeyboardEvent) => {
-      if (!modKey(event, "u", true)) return;
+      if (!matchesKeybinding(event, "openUsage")) return;
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
       event.preventDefault();
       event.stopPropagation();
@@ -143,21 +143,27 @@ export function useAppShortcuts({
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
 
-      if (modKey(event, "1")) {
+      if (matchesKeybinding(event, "openSettings")) {
+        event.preventDefault();
+        if (!event.repeat) window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT));
+        return;
+      }
+
+      if (matchesKeybinding(event, "openHome")) {
         event.preventDefault();
         if (event.repeat) return;
         toggleHome();
         return;
       }
 
-      if (modKey(event, "2")) {
+      if (matchesKeybinding(event, "openHomeFiles")) {
         event.preventDefault();
         if (event.repeat) return;
         toggleHomeFiles();
         return;
       }
 
-      if (modKey(event, "/")) {
+      if (matchesKeybinding(event, "zenMode")) {
         if (event.repeat) return;
         event.preventDefault();
         toggleDetailsVisible();
@@ -165,8 +171,8 @@ export function useAppShortcuts({
       }
 
       // Ctrl+D closes a chat session on empty draft (not from File Explorer mode, where the chat is hidden).
-      if (ctrlOnlyKey(event, "d")) {
-        if (dialogOpen() || blockedRef.current || railModeStore.getSnapshot() !== "sessions") return;
+      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "closeEmptySession")) {
+        if (blockedRef.current) return;
         if (!activeId.current) return;
         if (!isComposerDraftEmpty(activeId.current)) return;
         event.preventDefault();
@@ -174,7 +180,7 @@ export function useAppShortcuts({
         return;
       }
 
-      if (modKey(event, "w")) {
+      if (!inFilesMode() && matchesKeybinding(event, "closeSession")) {
         if (!activeId.current) return;
         event.preventDefault();
         if (event.repeat) return;
@@ -182,20 +188,20 @@ export function useAppShortcuts({
         return;
       }
 
-      if (modKey(event, "n", true)) {
+      if (matchesKeybinding(event, "forkSession")) {
         event.preventDefault();
         if (event.repeat) return;
         forkActive();
         return;
       }
-      if (modKey(event, "r")) {
+      if (matchesKeybinding(event, "renameSession")) {
         event.preventDefault();
         if (event.repeat) return;
         window.dispatchEvent(new CustomEvent("birdsong:rename-session"));
         return;
       }
       // Not in File Explorer mode, where the editor keeps Cmd/Ctrl+U (undo selection).
-      if (modKey(event, "u") && !inFilesMode()) {
+      if (matchesKeybinding(event, "toggleUnread") && !inFilesMode()) {
         event.preventDefault();
         if (event.repeat) return;
         window.dispatchEvent(new CustomEvent("birdsong:mark-unread"));
@@ -205,20 +211,20 @@ export function useAppShortcuts({
       // The rest are Sessions mode commands; File Explorer mode leaves these keys alone.
       if (railModeStore.getSnapshot() !== "sessions") return;
 
-      if (modKey(event, "f", true)) {
+      if (matchesKeybinding(event, "findHistory")) {
         event.preventDefault();
-        openFindSessions();
+        if (!event.repeat) openFindSessions();
         return;
       }
-      if (modKey(event, "f")) {
+      if (matchesKeybinding(event, "find")) {
         if (findInSessionsOpen.current) return;
         event.preventDefault();
-        setFindOpen(true);
+        if (!event.repeat) window.dispatchEvent(new CustomEvent("birdsong:find"));
         return;
       }
-      if (modKey(event, "n")) {
+      if (matchesKeybinding(event, "newSession")) {
         event.preventDefault();
-        setShowNewSession(true);
+        if (!event.repeat) setShowNewSession(true);
       }
     };
 
@@ -237,12 +243,23 @@ export function useAppShortcuts({
       ["birdsong:home-files", toggleHomeFiles],
     ];
     for (const [name, handler] of menuCommands) window.addEventListener(name, handler);
+    // In Files mode, app commands take precedence over CodeMirror's widget keymaps.
+    const beforeEditor = (event: KeyboardEvent) => {
+      if (!inFilesMode() || event.defaultPrevented) return;
+      onKey(event);
+      if (event.defaultPrevented) event.stopPropagation();
+    };
+    const afterTarget = (event: KeyboardEvent) => {
+      if (!inFilesMode()) onKey(event);
+    };
     window.addEventListener("keydown", onUsageShortcut, true);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", beforeEditor, true);
+    window.addEventListener("keydown", afterTarget);
     return () => {
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
       window.removeEventListener("keydown", onUsageShortcut, true);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", beforeEditor, true);
+      window.removeEventListener("keydown", afterTarget);
     };
   }, [setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
 

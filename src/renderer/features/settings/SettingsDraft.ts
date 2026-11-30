@@ -1,8 +1,10 @@
+import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 
 /** Settings modal form state; number fields stay text while typing. */
 export type SettingsDraft = {
+  keybindings: KeybindingOverrides | null;
   soundEnabled: boolean;
   promptSuggestions: boolean;
   sessionListMax: string;

@@ -9,6 +9,7 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.notify.TurnNotifications
+import com.khooeee.birdsong.root.MainShortcutBindings
 import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.transcript.Drafts
 import com.khooeee.birdsong.transcript.TranscriptScrollPositions
@@ -54,8 +55,15 @@ class MainViewModel(
     /** Each session's folders and open file, kept across session and mode switches. */
     val files = FileExplorerStore(client.files, viewModelScope, ::showAlert)
 
+    private val mutableKeybindings = MutableStateFlow<MainShortcutBindings?>(null)
+    val keybindings = mutableKeybindings.asStateFlow()
+
     private val subscription = EventSubscription(client, listOf("events"), viewModelScope) { event ->
-        if (event is RemoteEvent.Sessions) apply(event.list)
+        when (event) {
+            is RemoteEvent.Sessions -> apply(event.list)
+            is RemoteEvent.Keybindings -> mutableKeybindings.value = MainShortcutBindings(event.chords)
+            else -> Unit
+        }
     }
     val connection = subscription.state
 

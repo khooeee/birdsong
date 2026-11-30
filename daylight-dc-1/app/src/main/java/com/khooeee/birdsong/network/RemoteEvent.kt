@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 /** One server-sent event from `/events`, `/sessions/:id/events` or `/sessions/:id/turns/:turnId/events`. */
 sealed interface RemoteEvent {
     data class Sessions(val list: SessionList) : RemoteEvent
+    data class Keybindings(val chords: Map<String, List<String>>) : RemoteEvent
     data class Reset(val turns: List<RemoteTurn>) : RemoteEvent
     data class Turn(val turn: RemoteTurn) : RemoteEvent
     data class TurnDetail(val detail: RemoteTurnDetail) : RemoteEvent
@@ -25,6 +26,7 @@ sealed interface RemoteEvent {
         /** null for event names this app does not know yet. */
         fun decode(name: String, data: String): RemoteEvent? = when (name) {
             "sessions" -> Sessions(BirdsongJson.decodeFromString<SessionList>(data))
+            "keybindings" -> Keybindings(BirdsongJson.decodeFromString<Map<String, List<String>>>(data))
             "reset" -> Reset(BirdsongJson.decodeFromString<ResetBody>(data).turns)
             "turn" -> Turn(BirdsongJson.decodeFromString<TurnBody>(data).turn)
             "turnDetail" -> TurnDetail(BirdsongJson.decodeFromString<RemoteTurnDetail>(data))
