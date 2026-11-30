@@ -25,12 +25,12 @@
   border: none;
   background: none;
   padding: 0;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
 }
 
 .mcp-link-btn:hover:not(:disabled) {
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .mcp-link-btn:disabled {
@@ -101,7 +101,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-dim);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--font-mono-small-size);
 }
@@ -110,7 +110,7 @@
   flex: none;
   align-self: center;
   display: flex;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .mcp-card-chevron svg {
@@ -164,12 +164,12 @@
   border-radius: 6px;
   background: none;
   padding: 4px 12px;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .mcp-kind button[aria-checked="true"] {
   background: var(--bg-3);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .mcp-group {
@@ -179,7 +179,7 @@
 }
 
 .mcp-group-label {
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .mcp-row {
@@ -204,12 +204,12 @@
   border: none;
   background: none;
   padding: 0;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: 15px;
 }
 
 .mcp-icon-btn:hover:not(:disabled) {
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .mcp-form-actions {

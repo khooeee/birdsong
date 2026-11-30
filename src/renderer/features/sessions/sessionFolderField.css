@@ -27,12 +27,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   cursor: pointer;
 }
 
 .session-folder-toggle:hover:not(:disabled) {
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .session-folder-toggle svg {
@@ -66,7 +66,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text);
+  color: var(--emphasized-text);
   font-family: var(--font-ui);
   font-size: var(--font-ui-size);
   font-weight: 300;

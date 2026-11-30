@@ -25,7 +25,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   opacity: 0;
   cursor: pointer;
   z-index: 1;
@@ -42,6 +42,6 @@
 }
 
 .rail-pin-btn:hover {
-  color: var(--text);
+  color: var(--emphasized-text);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }

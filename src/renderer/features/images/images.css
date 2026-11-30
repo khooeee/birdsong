@@ -24,7 +24,7 @@
 }
 
 .transcript-image-missing {
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-mono-small-size);
 }
 
@@ -55,7 +55,7 @@
   flex: none;
   background: var(--image-bg);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--emphasized-text) 35%, transparent),
     0 8px 24px var(--shadow);
 }
 
@@ -73,7 +73,7 @@
 
 .image-viewer-missing {
   margin: auto;
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .image-viewer-bar {

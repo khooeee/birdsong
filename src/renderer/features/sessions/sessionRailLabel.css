@@ -13,5 +13,5 @@
 }
 
 .rail-label-link:hover {
-  color: var(--text);
+  color: var(--emphasized-text);
 }

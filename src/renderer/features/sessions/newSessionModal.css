@@ -20,7 +20,7 @@
 
 .new-session-config-note {
   grid-column: 1 / -1;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
 }
 

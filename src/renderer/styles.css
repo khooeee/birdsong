@@ -24,7 +24,7 @@ body,
   height: 100%;
   margin: 0;
   background: var(--bg-1);
-  color: var(--text);
+  color: var(--emphasized-text);
   font-family: var(--font-ui);
   font-size: var(--font-ui-size);
   overflow: hidden;
@@ -112,7 +112,7 @@ a {
 }
 
 .panel-header .meta {
-  color: color-mix(in srgb, var(--text-dim) 65%, transparent);
+  color: color-mix(in srgb, var(--text) 65%, transparent);
   font-family: var(--font-mono);
   font-weight: var(--font-mono-weight);
   font-size: var(--font-mono-size);
@@ -123,7 +123,7 @@ a {
   background: var(--bg-2);
   border-radius: var(--radius-md);
   padding: 7px 14px;
-  color: var(--text);
+  color: var(--emphasized-text);
   font-weight: 500;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -150,11 +150,11 @@ a {
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  background: color-mix(in srgb, var(--accent) 88%, var(--emphasized-text));
 }
 
 .empty {
-  color: var(--text-dim);
+  color: var(--text);
   padding: 32px 16px;
   text-align: center;
   line-height: 1.6;

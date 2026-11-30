@@ -7,7 +7,7 @@
   max-height: none;
   margin: auto;
   padding: 0;
-  color: var(--text);
+  color: var(--emphasized-text);
   gap: 0;
   overflow: hidden;
 }
@@ -52,7 +52,7 @@
 .settings-nav-group h3 {
   margin: var(--space-1) 0 var(--space-2);
   padding-inline: var(--space-2);
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
   font-weight: 400;
   line-height: 16px;
@@ -66,7 +66,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   text-align: start;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -79,12 +79,12 @@
 
 .settings-sidebar button:hover:where(:enabled) {
   background: var(--sidebar-item-hover);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .settings-sidebar button[aria-current="true"] {
   background: var(--surface-raised);
-  color: var(--text);
+  color: var(--emphasized-text);
   box-shadow: var(--shadow-sm);
   font-weight: 600;
 }
@@ -131,7 +131,7 @@
 }
 
 .settings-note {
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
 }
 

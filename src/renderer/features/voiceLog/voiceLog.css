@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-dim);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--font-mono-small-size);
 }
@@ -40,18 +40,18 @@ html[data-details="hidden"] .voice-log-divider {
 
 .voice-log-day {
   margin-top: 8px;
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .voice-log-detail summary {
   margin-top: 6px;
   cursor: pointer;
-  color: var(--text-dim);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--font-mono-small-size);
 }
 
 .voice-log-detail .body {
   margin-top: 4px;
-  color: var(--text-dim);
+  color: var(--text);
 }

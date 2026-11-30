@@ -13,7 +13,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
-  color: var(--text);
+  color: var(--emphasized-text);
   padding: 0 8px;
   font: inherit;
   font-size: var(--font-ui-size);
@@ -26,7 +26,7 @@
 }
 
 .rail-filter input::placeholder {
-  color: color-mix(in srgb, var(--text-dim) 45%, transparent);
+  color: color-mix(in srgb, var(--text) 45%, transparent);
 }
 
 .rail-filter-clear {
@@ -36,7 +36,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   font: inherit;
   font-size: 14px;
   line-height: 1;
@@ -44,7 +44,7 @@
 }
 
 .rail-filter-clear:hover {
-  color: var(--text);
+  color: var(--emphasized-text);
   background: var(--bg-2);
 }
 
@@ -53,5 +53,5 @@
   padding: 12px 8px;
   text-align: center;
   font-size: var(--font-ui-size);
-  color: var(--text-dim);
+  color: var(--text);
 }
