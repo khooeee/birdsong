@@ -1,5 +1,4 @@
 import * as fs from "node:fs/promises";
-import { getAppSettings, patchAppSettings } from "../appSettings";
 import { encryptedSecretFile } from "../storage/encryptedSecretFile";
 import { apnsKeyEncPath } from "../storage/userDataPaths";
 
@@ -22,27 +21,5 @@ export const apnsKeyStore = {
   /** Import the picked .p8 into encrypted app storage. */
   async importFromPath(sourcePath: string): Promise<void> {
     await secret.write(checkPem(await fs.readFile(sourcePath, "utf8")));
-  },
-
-  /** One-time move from the old `apnsKeyPath` setting into encrypted storage. True when settings changed. */
-  async migrateLegacy(): Promise<boolean> {
-    const legacyPath = getAppSettings().apnsKeyPath?.trim();
-    if (!legacyPath) return false;
-    if (!(await secret.exists())) {
-      let pem: string;
-      try {
-        pem = checkPem(await fs.readFile(legacyPath, "utf8"));
-      } catch {
-        return false;
-      }
-      try {
-        await secret.write(pem);
-      } catch {
-        console.warn("[push] could not migrate the APNs key");
-        return false;
-      }
-    }
-    patchAppSettings({ apnsKeyPath: "" });
-    return true;
   },
 };

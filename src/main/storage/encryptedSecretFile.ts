@@ -47,16 +47,6 @@ export function encryptedSecretFile(filePath: () => string, tag: string, name: s
       cached = null;
     },
 
-    /** True when the encrypted file is on disk, without decrypting it. */
-    async exists(): Promise<boolean> {
-      try {
-        await fs.access(filePath());
-        return true;
-      } catch {
-        return false;
-      }
-    },
-
     async info(): Promise<SecretKeyInfo> {
       return { hasKey: !!(await read()), secure: await isSafeStorageSecure() };
     },
