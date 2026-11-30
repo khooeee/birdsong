@@ -7,22 +7,40 @@ import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
+import { BellIcon } from "./BellIcon";
+import { CalendarIcon } from "./CalendarIcon";
 import { draftFromSettings } from "./draftFromSettings";
+import { GearIcon } from "./GearIcon";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
+import { ServerIcon } from "./ServerIcon";
 import type { SettingsDraft } from "./SettingsDraft";
 import "../modals/modal.css";
 import "./settingsModal.css";
 
 const settingsGroups = [
-  { id: "general", label: null, sections: [["general", "General"], ["mcp", "MCP servers"]] },
-  { id: "schedule", label: "Schedule", sections: [["crons", "CRONs"], ["reminders", "Reminders"]] },
+  {
+    id: "general",
+    label: null,
+    sections: [
+      { id: "general", label: "General", Icon: GearIcon },
+      { id: "mcp", label: "MCP servers", Icon: ServerIcon },
+    ],
+  },
+  {
+    id: "schedule",
+    label: "Schedule",
+    sections: [
+      { id: "crons", label: "CRONs", Icon: CalendarIcon },
+      { id: "reminders", label: "Reminders", Icon: BellIcon },
+    ],
+  },
 ] as const;
 
-type SettingsSection = (typeof settingsGroups)[number]["sections"][number][0];
+type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<SettingsSection>("general");
@@ -95,7 +113,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               aria-labelledby={group.label ? `${titleId}-${group.id}-group` : undefined}
             >
               {group.label && <h3 id={`${titleId}-${group.id}-group`}>{group.label}</h3>}
-              {group.sections.map(([id, label]) => (
+              {group.sections.map(({ id, label, Icon }) => (
                 <button
                   key={id}
                   id={`${titleId}-${id}`}
@@ -105,6 +123,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   disabled={busy}
                   onClick={() => setSection(id)}
                 >
+                  <Icon />
                   {label}
                 </button>
               ))}
