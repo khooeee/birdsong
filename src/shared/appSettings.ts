@@ -6,7 +6,7 @@ import type { VoiceReasoningEffort } from "./voiceReasoningEffort";
 /** Persisted theme choice; "auto" follows the OS light/dark setting. */
 export type Theme = "light" | "dark" | "auto";
 
-/** UI preferences persisted in birdsong.json. */
+/** UI preferences persisted across portable settings and machine-local state. */
 export interface AppSettings {
   theme: Theme;
   zenMode: boolean;
@@ -55,6 +55,4 @@ export interface AppSettings {
   apnsKeyId: string;
   /** Apple Developer team id that owns the APNs key. */
   apnsTeamId: string;
-  /** @deprecated Legacy path to the .p8. Migrated into encrypted storage; new saves leave this empty. */
-  apnsKeyPath: string;
 }

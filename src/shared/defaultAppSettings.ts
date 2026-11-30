@@ -30,6 +30,5 @@ export function defaultAppSettings(): AppSettings {
     tailscaleServePort: 8443,
     apnsKeyId: "",
     apnsTeamId: "",
-    apnsKeyPath: "",
   };
 }

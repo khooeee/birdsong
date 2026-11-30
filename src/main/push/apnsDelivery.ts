@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { errorMessage } from "../../shared/errorMessage";
 import { getAppSettings } from "../appSettings";
 import { apnsJwt } from "./apnsJwt";
@@ -11,9 +10,9 @@ import { sendApnsPush } from "./sendApnsPush";
 /** Sends to the iPhones among `devices`; null when there are none or APNs isn't set up. */
 export async function apnsDelivery(devices: PushDevice[], drop: (token: string) => Promise<void>): Promise<PushDelivery | null> {
   const phones = devices.flatMap((device) => (device.platform === "apns" ? [device] : []));
-  const { apnsKeyId, apnsTeamId, apnsKeyPath } = getAppSettings();
+  const { apnsKeyId, apnsTeamId } = getAppSettings();
   if (phones.length === 0 || !apnsKeyId || !apnsTeamId) return null;
-  const pem = (await apnsKeyStore.read()) ?? (apnsKeyPath ? await readFile(apnsKeyPath, "utf8") : null);
+  const pem = await apnsKeyStore.read();
   if (!pem) return null;
   return async ({ alert, sessionId, badge }) => {
     const jwt = apnsJwt(pem, apnsKeyId, apnsTeamId);

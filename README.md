@@ -63,6 +63,8 @@ npm start
 
 On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves any existing copies from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
+Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders and reminder session links can still refer to the original computer. Imported credentials live in separate encrypted files.
+
 ## Home
 
 Set the folder and agent in **Settings**. A blank folder turns Home off. Birdsong never creates the folder or writes into it, so whatever you keep there (a git repo or not) is yours to edit.

@@ -13,6 +13,10 @@ export function statePath(): string {
   return path.join(settingsDir(), "birdsong.json");
 }
 
+export function ephemeralPath(): string {
+  return path.join(userDataDir(), "ephemeral.json");
+}
+
 /** Cron list shared by the in-app editor and scheduler; also editable by hand. */
 export function cronsPath(): string {
   return path.join(settingsDir(), "crons.json");
