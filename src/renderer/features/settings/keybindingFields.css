@@ -81,6 +81,10 @@
   overflow-wrap: normal;
 }
 
+.keybinding-record[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 .keybinding-actions {
   display: flex;
   margin-top: var(--space-1);

@@ -3,6 +3,7 @@ import {
   bindingDefinition, bindingScope, keybindingIds, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
 } from "../../../shared/keybindings/keybindings";
+import { keybindingConflicts } from "../../../shared/keybindings/keybindingConflicts";
 import { keybindingLabel } from "../../../shared/keybindings/keybindingLabel";
 import { resolveKeybinding } from "../../../shared/keybindings/resolveKeybinding";
 import { keybindingError, validKeybindingChord } from "../../../shared/keybindings/validateKeybindings";
@@ -65,6 +66,10 @@ export function KeybindingFields({ bindings, busy, onChange }: {
   };
 
   const conflict = keybindingError(bindings);
+  const conflicting = new Map(columns.map((platform) => [
+    platform,
+    new Set([...keybindingConflicts(bindings, platform)].flatMap(({ first, second }) => [first, second])),
+  ]));
   const rows = keybindingIds.map((id) => {
     const { label } = bindingDefinition(id);
     const cells = columns.map((platform) => {
@@ -139,6 +144,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                       const cell = { id, platform };
                       const active = recording?.id === id && recording.platform === platform;
                       const platformLabel = platformLabels[platform];
+                      const hasConflict = conflicting.get(platform)?.has(id);
                       return (
                         <td key={platform} onBlur={(event) => {
                           if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
@@ -147,7 +153,8 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                             type="button"
                             className="btn keybinding-record"
                             disabled={busy}
-                            title={view || "All views"}
+                            title={`${view || "All views"}${hasConflict ? " · Conflicting shortcut" : ""}`}
+                            aria-invalid={hasConflict || undefined}
                             aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
                             onClick={(event) => {
                               event.currentTarget.focus();
