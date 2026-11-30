@@ -11,6 +11,7 @@ import { matchesKeybindingFilter } from "./matchesKeybindingFilter";
 import "./keybindingFields.css";
 
 const columns = ["mac", "ios", "desktop", "daylight"] as const;
+const sections = ["Global", "Sessions", "Files"] as const;
 const scopeLabels = { all: "", files: "Files", sessions: "Sessions", diff: "Diff", "session-or-diff": "Sessions and Diff" };
 
 type Cell = { id: KeybindingId; platform: KeybindingPlatform };
@@ -70,19 +71,25 @@ export function KeybindingFields({ bindings, busy, onChange }: {
       const scope = bindingScope(id, platform);
       return {
         platform,
-        supported: scope !== undefined,
+        scope,
         view: scope ? scopeLabels[scope] : "",
         keys: keybindingLabel(resolveKeybinding(id, bindings, platform), platform),
       };
     });
-    return { id, label, cells };
-  }).filter(({ label, cells }) => {
-    const supported = cells.filter((cell) => cell.supported);
+    const supported = cells.filter(({ scope }) => scope !== undefined);
+    const section = supported.some(({ scope }) => scope === "files") ? "Files"
+      : supported.some(({ scope }) => scope !== "all") ? "Sessions" : "Global";
     const details = supported.map(({ platform, view, keys }) =>
       `${platformLabels[platform]} ${view} ${keys ? "" : "Unassigned"}`,
     ).join(" ");
-    return matchesKeybindingFilter(filter, `${label} ${details}`, supported.map(({ keys }) => keys));
-  });
+    return { id, label, cells, section, details, keys: supported.map(({ keys }) => keys) };
+  }).filter(({ label, section, details, keys }) =>
+    matchesKeybindingFilter(filter, `${label} ${section} ${details}`, keys),
+  );
+  const groups = sections.map((section) => ({
+    section,
+    rows: rows.filter((row) => row.section === section),
+  })).filter((group) => group.rows.length > 0);
 
   return (
     <div className="settings-fields keybinding-fields">
@@ -105,58 +112,71 @@ export function KeybindingFields({ bindings, busy, onChange }: {
       {rows.length === 0 ? <p className="settings-note keybinding-note" role="status">No keybindings match your search.</p> : (
         <div className="keybinding-table-wrap">
           <table className="keybinding-table" aria-label="Keyboard shortcuts by platform">
+            <colgroup>
+              <col className="keybinding-section-column" />
+              <col className="keybinding-command-column" />
+              <col span={columns.length} />
+            </colgroup>
             <thead>
               <tr>
+                <th scope="col">Section</th>
                 <th scope="col">Command</th>
                 {columns.map((platform) => <th key={platform} scope="col">{platformLabels[platform]}</th>)}
               </tr>
             </thead>
-            <tbody>
-              {rows.map(({ id, label, cells }) => (
-                <tr key={id} className="keybinding-row">
-                  <th scope="row">{label}</th>
-                  {cells.map(({ platform, supported, view, keys }) => {
-                    if (!supported) return <td key={platform} className="settings-note">N/A</td>;
-                    const cell = { id, platform };
-                    const active = recording?.id === id && recording.platform === platform;
-                    const platformLabel = platformLabels[platform];
-                    return (
-                      <td key={platform} onBlur={(event) => {
-                        if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
-                      }}>
-                        <button
-                          type="button"
-                          className="btn keybinding-record"
-                          disabled={busy}
-                          aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
-                          onClick={(event) => {
-                            event.currentTarget.focus();
-                            setRecording(cell);
-                            setError(undefined);
-                          }}
-                          onKeyDown={(event) => { if (active) record(event, cell); }}
-                        >
-                          {(active ? "Press keys…" : keys || "Unassigned").split(/(?<=\+)/).map((part, index) => (
-                            <Fragment key={index}>
-                              {part}{part.endsWith("+") && <wbr />}
-                            </Fragment>
-                          ))}
-                        </button>
-                        {view && <div className="keybinding-scope settings-note">{view}</div>}
-                        {active && (
-                          <div className="keybinding-actions">
-                            <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === null}
-                              onClick={() => change(cell, null)}>Clear</button>
-                            <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === undefined}
-                              onClick={() => change(cell, undefined)}>Reset</button>
-                          </div>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
+            {groups.map(({ section, rows }) => (
+              <tbody key={section}>
+                {rows.map(({ id, label, cells }, index) => (
+                  <tr key={id} className="keybinding-row">
+                    {index === 0 && (
+                      <th scope="rowgroup" rowSpan={rows.length}>
+                        <span className="keybinding-section-label">{section}</span>
+                      </th>
+                    )}
+                    <th scope="row">{label}</th>
+                    {cells.map(({ platform, scope, view, keys }) => {
+                      if (!scope) return <td key={platform} className="settings-note">N/A</td>;
+                      const cell = { id, platform };
+                      const active = recording?.id === id && recording.platform === platform;
+                      const platformLabel = platformLabels[platform];
+                      return (
+                        <td key={platform} onBlur={(event) => {
+                          if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
+                        }}>
+                          <button
+                            type="button"
+                            className="btn keybinding-record"
+                            disabled={busy}
+                            title={view || "All views"}
+                            aria-label={`${label} on ${platformLabel}, ${active ? "recording" : keys || "unassigned"}`}
+                            onClick={(event) => {
+                              event.currentTarget.focus();
+                              setRecording(cell);
+                              setError(undefined);
+                            }}
+                            onKeyDown={(event) => { if (active) record(event, cell); }}
+                          >
+                            {(active ? "Press keys…" : keys || "Unassigned").split(/(?<=\+)/).map((part, index) => (
+                              <Fragment key={index}>
+                                {part}{part.endsWith("+") && <wbr />}
+                              </Fragment>
+                            ))}
+                          </button>
+                          {active && (
+                            <div className="keybinding-actions">
+                              <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === null}
+                                onClick={() => change(cell, null)}>Clear</button>
+                              <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === undefined}
+                                onClick={() => change(cell, undefined)}>Reset</button>
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       )}

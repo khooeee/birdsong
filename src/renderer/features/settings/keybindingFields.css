@@ -31,9 +31,12 @@
 }
 
 .keybinding-table {
+  --keybinding-header-line-height: 1.25rem;
+  --keybinding-header-height: calc(var(--keybinding-header-line-height) + 2 * var(--space-2) + 1px);
   width: 100%;
-  min-width: 600px;
-  border-collapse: collapse;
+  min-width: 660px;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
 }
 
@@ -49,11 +52,23 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  line-height: var(--keybinding-header-line-height);
+  white-space: nowrap;
   background: var(--bg-1);
 }
 
-.keybinding-table th:first-child {
+.keybinding-section-column {
+  width: 100px;
+}
+
+.keybinding-command-column {
   width: 25%;
+}
+
+.keybinding-section-label {
+  position: sticky;
+  top: calc(var(--keybinding-header-height) + var(--space-2));
+  display: block;
 }
 
 .keybinding-table [scope="row"] {
@@ -66,13 +81,9 @@
   overflow-wrap: normal;
 }
 
-.keybinding-scope,
-.keybinding-actions {
-  margin-top: var(--space-1);
-}
-
 .keybinding-actions {
   display: flex;
+  margin-top: var(--space-1);
   flex-wrap: wrap;
   gap: var(--space-1);
 }
