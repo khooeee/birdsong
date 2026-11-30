@@ -1,6 +1,6 @@
 import Foundation
 
-/// One prompt and its reply, trimmed by the desktop to what a phone shows.
+/// One prompt, any mid-turn steering messages, and its reply, trimmed by the desktop to what a phone shows.
 struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     enum Status: String, Decodable, Sendable {
         case running, complete, stopped
@@ -13,6 +13,8 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let agentStarted: Bool?
     let queued: Bool?
     let assistant: String?
+    /// Mid-turn steering messages, in order. Absent when the turn has none.
+    let steers: [String]?
     /// Latest tool title (or "Thinking") while the turn runs.
     let activity: String?
 }

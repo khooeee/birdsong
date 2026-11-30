@@ -30,10 +30,12 @@ class RemoteEventTest {
 
     @Test
     fun decodesTurnsAndResets() {
-        val turn = RemoteEvent.decode("turn", """{"turn":{"id":"t","at":5,"status":"running","user":"hi","assistant":null}}""")
-        assertEquals(RemoteTurn.Status.Running, (turn as RemoteEvent.Turn).turn.status)
-        val reset = RemoteEvent.decode("reset", """{"turns":[{"id":"t","at":5,"status":"complete","user":"hi","assistant":"yo"}]}""")
-        assertEquals("yo", (reset as RemoteEvent.Reset).turns.single().assistant)
+        val turn = RemoteEvent.decode("turn", """{"turn":{"id":"t","at":5,"status":"running","user":"hi","assistant":null,"steers":["wait"]}}""") as RemoteEvent.Turn
+        assertEquals(RemoteTurn.Status.Running, turn.turn.status)
+        assertEquals(listOf("wait"), turn.turn.steers)
+        val reset = RemoteEvent.decode("reset", """{"turns":[{"id":"t","at":5,"status":"complete","user":"hi","assistant":"yo"}]}""") as RemoteEvent.Reset
+        assertEquals("yo", reset.turns.single().assistant)
+        assertEquals(emptyList<String>(), reset.turns.single().steers)
         assertEquals(RemoteEvent.TurnGone, RemoteEvent.decode("turnGone", "{}"))
         assertNull(RemoteEvent.decode("somethingNew", "{}"))
     }

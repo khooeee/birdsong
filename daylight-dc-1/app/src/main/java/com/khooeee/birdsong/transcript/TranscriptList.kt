@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.RemoteTurn
 
 /**
- * Prompts and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply grows upward and
- * the end stays in view; a new turn scrolls into view unless the user has scrolled up.
+ * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
+ * grows upward and the end stays in view; a new turn scrolls into view unless the user has scrolled up.
  */
 @Composable
 fun TranscriptList(
@@ -28,14 +28,7 @@ fun TranscriptList(
     positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
 ) {
-    val rows = remember(turns) {
-        buildList {
-            for (turn in turns.asReversed()) {
-                add(Row(turn, isReply = true))
-                if (turn.agentStarted != true) add(Row(turn, isReply = false))
-            }
-        }
-    }
+    val rows = remember(turns) { transcriptRows(turns) }
     val anchor = remember { positions[sessionId] }
     val anchorIndex = remember { rows.indexOfFirst { it.key == anchor?.key } }
     val listState = remember {
@@ -65,12 +58,14 @@ fun TranscriptList(
         reverseLayout = true,
         contentPadding = PaddingValues(vertical = 12.dp),
     ) {
-        items(rows, key = Row::key, contentType = Row::isReply) { row ->
-            if (row.isReply) ReplyBlock(row.turn, onDetails) else PromptCard(row.turn, onDetails)
+        items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
+            when (row) {
+                is TranscriptRow.Reply -> ReplyBlock(row.turn, onDetails)
+                is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
+                    onDetails(row.turn.id, false)
+                }
+                is TranscriptRow.Steer -> PromptCard(row.text) { onDetails(row.turnId, false) }
+            }
         }
     }
-}
-
-private data class Row(val turn: RemoteTurn, val isReply: Boolean) {
-    val key = if (isReply) "reply:${turn.id}" else "prompt:${turn.id}"
 }

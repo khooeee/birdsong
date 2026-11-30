@@ -1,6 +1,6 @@
 import UIKit
 
-/// A turn's prompt, in a rounded box, with the Turn Details chevron at the bottom right.
+/// A prompt or mid-turn steering message, in a rounded box, with the Turn Details chevron at the bottom right.
 final class TranscriptPromptCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
 
@@ -48,8 +48,8 @@ final class TranscriptPromptCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func configure(with turn: RemoteTurn) {
-        promptLabel.text = turn.user
-        queuedLabel.isHidden = turn.queued != true
+    func configure(text: String, queued: Bool) {
+        promptLabel.text = text
+        queuedLabel.isHidden = !queued
     }
 }
