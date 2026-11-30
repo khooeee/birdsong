@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.ui.submitOnEnter
 import kotlinx.coroutines.launch
 
 /** Edits a session's title, which may span several lines. */
@@ -34,6 +35,19 @@ fun RenameDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit
     val focus = remember { FocusRequester() }
     // The server trims too; an unchanged title would needlessly stop the agent naming the session.
     val title = text.trim()
+    val canSave = !saving && title.isNotEmpty() && title != session.title
+    val save: () -> Unit = {
+        saving = true
+        scope.launch {
+            try {
+                client.rename(session.id, title)
+                onDismiss()
+            } catch (e: Exception) {
+                saving = false
+                error = e.message
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -47,7 +61,11 @@ fun RenameDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit
                         text = it
                         error = null
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp).focusRequester(focus),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 120.dp)
+                        .focusRequester(focus)
+                        .submitOnEnter(enabled = canSave, onSubmit = save),
                     enabled = !saving,
                     label = { Text("Session title") },
                 )
@@ -55,21 +73,7 @@ fun RenameDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !saving && title.isNotEmpty() && title != session.title,
-                onClick = {
-                    saving = true
-                    scope.launch {
-                        try {
-                            client.rename(session.id, title)
-                            onDismiss()
-                        } catch (e: Exception) {
-                            saving = false
-                            error = e.message
-                        }
-                    }
-                },
-            ) { Text(if (saving) "Saving…" else "Save") }
+            TextButton(enabled = canSave, onClick = save) { Text(if (saving) "Saving…" else "Save") }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )

@@ -32,6 +32,7 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
+import com.khooeee.birdsong.ui.submitOnEnter
 import kotlinx.coroutines.launch
 
 /** Starts a session in a folder on the paired Mac. The agent and Pin choices carry over to the next new session. */
@@ -56,6 +57,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var error by remember { mutableStateOf<String?>(null) }
     var missingFolder by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val canCreate = !creating && cwd.isNotBlank()
 
     // Swaps the rail's folders for the Mac's list; replaces the prefilled folder only while untouched.
     LaunchedEffect(Unit) {
@@ -135,7 +137,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 96.dp)
+                        .submitOnEnter(enabled = canCreate) { create(cwd, false) },
                     enabled = !creating,
                     placeholder = { Text("Optional") },
                     keyboardOptions = KeyboardOptions(
@@ -150,7 +155,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             }
         },
         confirmButton = {
-            TextButton(enabled = !creating && cwd.isNotBlank(), onClick = { create(cwd, false) }) {
+            TextButton(enabled = canCreate, onClick = { create(cwd, false) }) {
                 Text(if (creating) "Starting…" else "Create")
             }
         },
