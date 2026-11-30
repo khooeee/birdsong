@@ -27,6 +27,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
   const [recording, setRecording] = useState<Cell | null>(null);
   const [error, setError] = useState<string>();
   const recordButton = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
   const isRecording = recording !== null;
   useLayoutEffect(() => {
     if (!isRecording) return;
@@ -39,6 +40,11 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     setError(undefined);
   };
 
+  const finishRecording = () => {
+    recordButton.current?.focus();
+    stopRecording();
+  };
+
   const change = ({ id, platform }: Cell, value: string | null | undefined) => {
     const next = { ...bindings };
     const overrides = { ...next[platform] };
@@ -47,7 +53,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     if (Object.keys(overrides).length) next[platform] = overrides;
     else delete next[platform];
     onChange(next);
-    stopRecording();
+    finishRecording();
   };
 
   const record = (event: KeyboardEvent, cell: Cell) => {
@@ -57,10 +63,9 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     event.preventDefault();
     if (event.repeat || event.nativeEvent.isComposing || ["Alt", "AltGraph", "Control", "Meta", "Shift"].includes(event.key)) return;
     if (!chord || !validKeybindingChord(cell.id, cell.platform, chord)) {
-      setError(`This combination is reserved or unsupported on ${platformLabels[cell.platform]}. Try another shortcut or choose Cancel.`);
+      setError(`This combination is reserved or unsupported on ${platformLabels[cell.platform]}. Try another shortcut or choose Cancel Recording.`);
       return;
     }
-    recordButton.current?.focus();
     change(cell, chord);
   };
 
@@ -111,6 +116,28 @@ export function KeybindingFields({ bindings, busy, onChange }: {
         <button type="button" className="btn" disabled={busy || !Object.keys(bindings).length} onClick={() => onChange({})}>
           Reset All
         </button>
+        {recording && (
+          <button
+            ref={cancelButton}
+            type="button"
+            className="btn"
+            aria-label="Cancel recording"
+            disabled={busy}
+            onClick={finishRecording}
+            onBlur={(event) => {
+              if (!recordButton.current?.closest("td")?.contains(event.relatedTarget)) stopRecording();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") record(event, recording);
+              if (chordFromEvent(event.nativeEvent) === "Tab") {
+                event.preventDefault();
+                recordButton.current?.focus();
+              }
+            }}
+          >
+            Cancel Recording
+          </button>
+        )}
       </div>
       {(error || conflict) && <div className="keybinding-error settings-warning" role="alert">{error ?? conflict}</div>}
       {rows.length === 0 ? <p className="settings-note keybinding-note" role="status">No keybindings match your search.</p> : (
@@ -148,7 +175,8 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                         <td
                           key={platform}
                           onBlur={(event) => {
-                            if (active && !event.currentTarget.contains(event.relatedTarget)) stopRecording();
+                            if (active && event.relatedTarget !== cancelButton.current &&
+                                !event.currentTarget.contains(event.relatedTarget)) stopRecording();
                           }}
                           onKeyDown={(event) => {
                             if (active && (event.target === recordButton.current || event.key === "Escape")) {
@@ -170,7 +198,13 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                               setError(undefined);
                             }}
                             onKeyDown={(event) => {
-                              if (!active && event.repeat && isBareEscape(event)) event.preventDefault();
+                              if (active && chordFromEvent(event.nativeEvent) === "Shift+Tab") {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                cancelButton.current?.focus();
+                              } else if (!active && event.repeat && isBareEscape(event)) {
+                                event.preventDefault();
+                              }
                             }}
                           >
                             {(active ? "Press keys…" : keys || "Unassigned").split(/(?<=\+)/).map((part, index) => (
@@ -185,11 +219,6 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                                 onClick={() => change(cell, null)}>Clear</button>
                               <button type="button" className="btn" disabled={busy || bindings[platform]?.[id] === undefined}
                                 onClick={() => change(cell, undefined)}>Reset</button>
-                              <button type="button" className="btn" aria-label="Cancel recording" disabled={busy}
-                                onClick={() => {
-                                  recordButton.current?.focus();
-                                  stopRecording();
-                                }}>Cancel</button>
                             </div>
                           )}
                         </td>
