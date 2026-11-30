@@ -40,24 +40,31 @@
 }
 
 .composer textarea {
+  --composer-prompt-padding-top: 14px;
+  --composer-prompt-padding-block: calc(var(--composer-prompt-padding-top) + var(--space-1));
+
   display: block;
   font-family: var(--font-prose);
   font-size: var(--font-prose-size);
   line-height: 1.55;
   width: 100%;
-  min-height: 72px;
-  height: var(--composer-input-height, 72px);
-  max-height: 50vh;
+  field-sizing: content;
+  min-height: calc(1lh + var(--composer-prompt-padding-block));
+  max-height: min(calc(8lh + var(--composer-prompt-padding-block)), 50vh);
+  overflow-y: auto;
   resize: none;
   border: 0;
   border-radius: 18px 18px 0 0;
   background: transparent;
-  padding: 14px var(--space-4) var(--space-1);
+  padding: var(--composer-prompt-padding-top) var(--space-4) var(--space-1);
   outline: none;
 }
 
 .composer textarea::placeholder {
   color: var(--placeholder);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .composer textarea:disabled {

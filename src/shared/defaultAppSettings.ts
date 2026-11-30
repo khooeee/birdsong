@@ -11,7 +11,6 @@ export function defaultAppSettings(): AppSettings {
     explorerWidth: 240,
     editorWordWrap: false,
     rightRailWidth: 320,
-    composerHeight: 72,
     lastAgent: "claude",
     lastCwd: "",
     recentCwds: [],
