@@ -100,6 +100,7 @@ export interface BirdsongApi {
   saveReminder: (input: ReminderInput) => Promise<Reminder>;
   cancelReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
+  setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
   getThemeSettings: () => Promise<ThemeSettings>;
   updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;

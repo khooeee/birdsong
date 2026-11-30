@@ -8,7 +8,7 @@ import { nextUntitledPath } from "../editor/nextUntitledPath";
 import { saveFileAs } from "../editor/saveFileAs";
 import { saveFileTab } from "../editor/saveFileTab";
 import { GoToFile } from "../goToFile/GoToFile";
-import { modLabel } from "../shortcuts/modLabel";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { explorerStore } from "./explorerStore";
 import { useExplorerRestored } from "./useExplorerRestored";
 import { useExplorerState } from "./useExplorerState";
@@ -17,6 +17,9 @@ import "../editor/editor.css";
 
 /** Files mode's editor pane: the session's editor tabs and the open file. */
 export function FilePane({ session }: { session: Session }) {
+  const hint = useKeybindingHints();
+  const search = hint("goToFile").shortcut;
+  const newFile = hint("newFile").shortcut;
   const sessionId = session.id;
   useOpenFileDialog(sessionId);
   const restored = useExplorerRestored(sessionId);
@@ -59,7 +62,9 @@ export function FilePane({ session }: { session: Session }) {
         </>
       ) : (
         <div className="empty">
-          Click a file to open it, press {modLabel("P")} to search, or {modLabel("N")} for a new one.
+          Click a file to open it.
+          {search && <> Press {search} to search.</>}
+          {newFile && <> Press {newFile} for a new file.</>}
         </div>
       )}
       <GoToFile key={sessionId} sessionId={sessionId} folders={session.workingFolders} />

@@ -2,6 +2,7 @@ import type { AppSettings } from "./appSettings";
 
 export function defaultAppSettings(): AppSettings {
   return {
+    keybindings: {},
     zenMode: true,
     soundEnabled: true,
     promptSuggestions: true,

@@ -17,6 +17,7 @@ function port(text: string, fallback: number): number {
 /** Settings to save from the form; blank or invalid fields keep `prefs`. The key and MCP servers save separately. */
 export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partial<AppSettings> {
   return {
+    ...(draft.keybindings === null ? {} : { keybindings: draft.keybindings }),
     soundEnabled: draft.soundEnabled,
     promptSuggestions: draft.promptSuggestions,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),

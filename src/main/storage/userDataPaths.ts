@@ -13,6 +13,10 @@ export function statePath(): string {
   return path.join(settingsDir(), "birdsong.json");
 }
 
+export function keybindingsPath(): string {
+  return path.join(settingsDir(), "keybindings.json");
+}
+
 export function themePath(): string {
   return path.join(settingsDir(), "theme.json");
 }

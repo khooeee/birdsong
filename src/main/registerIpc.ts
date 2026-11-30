@@ -24,6 +24,7 @@ import { saveMarkdownFile } from "./files/saveMarkdownFile";
 import type { SessionManager } from "./sessions/SessionManager";
 import { continueSession } from "./sessions/continueSession";
 import type { ControlServer } from "./control/ControlServer";
+import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
 import type { AppSettings } from "../shared/appSettings";
 import type { AgentKind } from "../shared/agentKind";
 import type { ConfigMenuCategory } from "../shared/configMenuCategory";
@@ -146,6 +147,9 @@ export function registerIpc({
   ipcMain.handle("reminders:list", () => listReminders());
   ipcMain.handle("reminders:save", (_e, input: ReminderInput) => saveReminder(input));
   ipcMain.handle("reminders:cancel", (_e, id: string) => cancelReminder(id));
+  ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
+    if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
+  });
   ipcMain.handle("settings:get", () => sessions.getSettings());
   ipcMain.handle("theme:get", () => themeSettingsStore.get());
   ipcMain.handle("theme:update", async (_event, patch: Partial<ThemeSettings>) => {
@@ -155,7 +159,7 @@ export function registerIpc({
   });
   ipcMain.handle("settings:update", async (_e, patch: Partial<AppSettings>) => {
     const prev = sessions.getSettings();
-    const next = sessions.updateSettings(patch);
+    const next = await sessions.updateSettings(patch);
     // A live call (on this Mac or the phone) switches voice at once; everything else waits for the next connect.
     if (next.voiceName !== prev.voiceName) voice.voiceChanged();
     // Keep command availability and the Word Wrap checkmark in sync with settings.

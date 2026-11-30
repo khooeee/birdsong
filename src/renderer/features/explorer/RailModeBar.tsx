@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
+import type { KeybindingId } from "../../../shared/keybindings/keybindings";
 import type { RailMode } from "../../../shared/railMode";
-import { modLabel } from "../shortcuts/modLabel";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { FilesIcon } from "./FilesIcon";
 import { railModeStore } from "./railModeStore";
 import { SessionsIcon } from "./SessionsIcon";
@@ -8,15 +9,16 @@ import { useRailMode } from "./useRailMode";
 import "./railModes.css";
 import { DiffIcon } from "../diff/DiffIcon";
 
-const MODES: Array<{ mode: RailMode; label: string; shortcut: string; Icon: ComponentType }> = [
-  { mode: "sessions", label: "Sessions", shortcut: "S", Icon: SessionsIcon },
-  { mode: "files", label: "Files", shortcut: "E", Icon: FilesIcon },
-  { mode: "diff", label: "Diff", shortcut: "D", Icon: DiffIcon },
+const MODES: Array<{ mode: RailMode; label: string; shortcut: KeybindingId; Icon: ComponentType }> = [
+  { mode: "sessions", label: "Sessions", shortcut: "selectSessions", Icon: SessionsIcon },
+  { mode: "files", label: "Files", shortcut: "selectFiles", Icon: FilesIcon },
+  { mode: "diff", label: "Diff", shortcut: "selectDiff", Icon: DiffIcon },
 ];
 
 /** Icons at the top of the rail that switch the main area between the session's chat and its files. */
 export function RailModeBar({ hasSessions }: { hasSessions: boolean }) {
   const current = useRailMode();
+  const hint = useKeybindingHints();
   return (
     <div className="rail-modes" role="tablist" aria-label="Rail view">
       {MODES.map(({ mode, label, shortcut, Icon }) => (
@@ -28,7 +30,8 @@ export function RailModeBar({ hasSessions }: { hasSessions: boolean }) {
           aria-selected={current === mode}
           aria-label={label}
           disabled={mode !== "sessions" && !hasSessions}
-          data-tooltip={`${label} (${modLabel(shortcut, true)})`}
+          data-tooltip={hint(shortcut, label).tooltip}
+          aria-keyshortcuts={hint(shortcut).keys}
           data-tooltip-align="center"
           onClick={() => railModeStore.set(mode)}
         >

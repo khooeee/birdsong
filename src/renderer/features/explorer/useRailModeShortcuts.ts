@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { inFilesMode } from "./inFilesMode";
 import { railModeStore } from "./railModeStore";
 import { dialogOpen } from "../shortcuts/dialogOpen";
-import { modKey } from "../shortcuts/modKey";
+import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { voiceLogView } from "../voiceLog/voiceLogView";
 
 const selectSessions = () => railModeStore.set("sessions");
@@ -13,7 +13,7 @@ const selectDiff = () => {
 };
 
 /**
- * Cmd/Ctrl+Shift+S/E/D select Sessions/Files/Diff directly.
+ * The mode shortcuts select Sessions, Files, or Diff directly.
  * Going to the prompt switches back to Sessions and repeats the command once shown.
  */
 export function useRailModeShortcuts(): void {
@@ -30,9 +30,9 @@ export function useRailModeShortcuts(): void {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat || dialogOpen()) return;
-      const select = modKey(event, "s", true) ? selectSessions
-        : modKey(event, "e", true) ? selectFiles
-        : modKey(event, "d", true) ? selectDiff : undefined;
+      const select = matchesKeybinding(event, "selectSessions") ? selectSessions
+        : matchesKeybinding(event, "selectFiles") ? selectFiles
+        : matchesKeybinding(event, "selectDiff") ? selectDiff : undefined;
       if (!select || document.querySelector('[role="menu"]')) return;
       event.preventDefault();
       event.stopPropagation();

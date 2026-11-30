@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { GitDiffScope } from "../../../shared/gitDiff";
 import type { WorkingFolder } from "../../../shared/workingFolder";
 import { dialogOpen } from "../shortcuts/dialogOpen";
-import { modKey } from "../shortcuts/modKey";
+import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { diffFileId } from "./diffFileId";
 import { DiffFileTree } from "./DiffFileTree";
 import { DiffStats } from "./DiffStats";
@@ -47,7 +47,7 @@ export function DiffReview({ sessionId, folders, scope, onScope }: {
     const focusFilter = () => { setShowTree(true); requestAnimationFrame(() => filterRef.current?.focus()); };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
-      if (modKey(event, "f") || modKey(event, "p")) { event.preventDefault(); focusFilter(); }
+      if (matchesKeybinding(event, "find") || matchesKeybinding(event, "filterDiff")) { event.preventDefault(); focusFilter(); }
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("birdsong:find-diff", focusFilter);

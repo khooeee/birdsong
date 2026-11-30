@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
-import { modLabel } from "../shortcuts/modLabel";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { GearIcon } from "./GearIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
@@ -10,6 +10,8 @@ import "./menus.css";
 import "./settingsShortcuts.css";
 
 export function SettingsMenu() {
+  const hint = useKeybindingHints();
+  const zen = hint("zenMode");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
@@ -91,11 +93,11 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
-              aria-keyshortcuts="Meta+/ Control+/"
+              aria-keyshortcuts={zen.keys}
               onClick={() => toggleDetailsVisible()}
             >
               Toggle Zen Mode
-              <kbd className="settings-shortcut">{modLabel("/")}</kbd>
+              {zen.shortcut && <kbd className="settings-shortcut">{zen.shortcut}</kbd>}
             </button>
           </div>,
           document.body,
@@ -104,7 +106,7 @@ export function SettingsMenu() {
       <button
         type="button"
         className={`rail-session ${open ? "active" : ""}`}
-        data-tooltip="Settings"
+        data-tooltip={hint("openSettings", "Settings").tooltip}
         data-tooltip-align="center"
         aria-label="Settings"
         aria-haspopup="menu"

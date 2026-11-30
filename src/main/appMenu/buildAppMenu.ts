@@ -4,6 +4,8 @@ import { fileMenu } from "./fileMenu";
 import { refreshSessionMenuItems } from "./refreshSessionMenuItems";
 import { sessionMenu } from "./sessionMenu";
 import { SESSION_MENU_IDS } from "./sessionMenuIds";
+import type { KeybindingId } from "../../shared/keybindings/keybindings";
+import { menuKeybinding } from "./menuKeybinding";
 import { commandMenuItem } from "./commandMenuItem";
 
 /** Build the application menu; session item state comes from getters. */
@@ -11,6 +13,8 @@ export function buildAppMenu(opts: AppMenuOptions): void {
   const win = () => opts.getMainWindow();
   const isMac = process.platform === "darwin";
   const sessionsMode = opts.getRailMode() === "sessions";
+  const bindings = opts.getKeybindings();
+  const accelerator = (id: KeybindingId) => menuKeybinding(id, bindings);
   const template: Electron.MenuItemConstructorOptions[] = [
     ...(isMac
       ? [
@@ -21,7 +25,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
               { type: "separator" as const },
               {
                 label: "Settings…",
-                accelerator: "Cmd+,",
+                accelerator: accelerator("openSettings"),
                 click: () => {
                   win()?.webContents.send("settings:open");
                 },
@@ -38,8 +42,8 @@ export function buildAppMenu(opts: AppMenuOptions): void {
           },
         ]
       : []),
-    sessionMenu(win),
-    fileMenu(win),
+    sessionMenu(win, bindings),
+    fileMenu(win, bindings),
     {
       label: "Edit",
       submenu: [
@@ -53,7 +57,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
         { type: "separator" },
         {
           label: "Find",
-          accelerator: "CmdOrCtrl+F",
+          accelerator: accelerator("find"),
           click: () => {
             win()?.webContents.send("find:open");
           },
@@ -62,7 +66,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
           id: SESSION_MENU_IDS.findInHistory,
           label: "Find in History",
           enabled: sessionsMode,
-          accelerator: "CmdOrCtrl+Shift+F",
+          accelerator: accelerator("findHistory"),
           click: () => {
             win()?.webContents.send("find-sessions:open");
           },
@@ -74,7 +78,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
               { type: "separator" as const },
               {
                 label: "Settings…",
-                accelerator: "Ctrl+,",
+                accelerator: accelerator("openSettings"),
                 click: () => {
                   win()?.webContents.send("settings:open");
                 },
@@ -85,20 +89,20 @@ export function buildAppMenu(opts: AppMenuOptions): void {
     {
       label: "View",
       submenu: [
-        commandMenuItem(win, "Select Sessions Mode", "CmdOrCtrl+Shift+S", "birdsong:select-sessions"),
-        { ...commandMenuItem(win, "Select Files Mode", "CmdOrCtrl+Shift+E", "birdsong:select-files"),
+        commandMenuItem(win, "Select Sessions Mode", accelerator("selectSessions"), "birdsong:select-sessions"),
+        { ...commandMenuItem(win, "Select Files Mode", accelerator("selectFiles"), "birdsong:select-files"),
           id: "select-files-mode", enabled: opts.getHasSessions() },
-        { ...commandMenuItem(win, "Select Diff Mode", "CmdOrCtrl+Shift+D", "birdsong:select-diff"),
+        { ...commandMenuItem(win, "Select Diff Mode", accelerator("selectDiff"), "birdsong:select-diff"),
           id: "select-diff-mode", enabled: opts.getHasSessions() },
         { type: "separator" },
-        commandMenuItem(win, "Usage", "CmdOrCtrl+Shift+U", "birdsong:open-usage"),
+        commandMenuItem(win, "Usage", accelerator("openUsage"), "birdsong:open-usage"),
         { type: "separator" },
         {
           id: "editor-word-wrap",
           label: "Word Wrap",
           type: "checkbox",
           checked: opts.getEditorWordWrap(),
-          accelerator: "Alt+Z",
+          accelerator: accelerator("wordWrap"),
           click: () => {
             win()?.webContents.send("editor:toggle-word-wrap");
           },

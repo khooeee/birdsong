@@ -3,6 +3,7 @@ import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatAgentError } from "../../../shared/formatAgentError";
+import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
 import { ComposerPrompt } from "./ComposerPrompt";
 import { ComposerResumeNotice } from "./ComposerResumeNotice";
@@ -39,7 +40,8 @@ export function ChatComposer({
   const activeTurn = running ? turns.findLast((turn) => turn.status === "running" && !turn.user?.queued) : undefined;
   const canSteer = session.supportsSteering && activeTurn?.user !== null;
   const showStop = running && !draft.trim();
-  const sendLabel = showStop ? "Stop agent (Escape)" : running
+  const stopHint = useKeybindingHints()("stopAgent", "Stop agent");
+  const sendLabel = showStop ? stopHint.tooltip : running
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;

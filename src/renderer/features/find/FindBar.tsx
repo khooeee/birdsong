@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from "react";
-import { modKey } from "../shortcuts/modKey";
 import { FindOptionToggles } from "./FindOptionToggles";
 import { findFocusMemory } from "./findFocusMemory";
 import { findOptions } from "./findOptions";
@@ -52,19 +51,11 @@ export function FindBar({
       inputRef.current?.focus();
       inputRef.current?.select();
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (modKey(event, "f")) {
-        event.preventDefault();
-        focus();
-      }
-    };
     // Mount-only: a tab switch keeps whatever had focus when the tab was left.
     if (!fromTabSwitch || findFocusMemory.has(focusKey)) focus();
     window.addEventListener("birdsong:find", focus);
-    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("birdsong:find", focus);
-      window.removeEventListener("keydown", onKey);
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, []);
@@ -82,7 +73,8 @@ export function FindBar({
         const option = findOptionShortcut(event.nativeEvent);
         if (option) {
           event.preventDefault();
-          findOptions.toggle(option);
+          event.stopPropagation();
+          if (!event.repeat) findOptions.toggle(option);
           return;
         }
         if (event.key === "Escape") {

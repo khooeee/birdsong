@@ -5,18 +5,8 @@ import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { isMac } from "../shortcuts/isMac";
 import { isTextEntry } from "../shortcuts/isTextEntry";
-import { modKey } from "../shortcuts/modKey";
+import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { TabHistory } from "./TabHistory";
-
-/**
- * Back (-1) or forward (1) for Cmd+Left / Cmd+Right on macOS and Alt+Left / Alt+Right elsewhere.
- * Text fields keep these keys for caret movement, so the caller skips them while typing.
- */
-function historyKeyStep(event: KeyboardEvent): 1 | -1 | null {
-  if (isMac) return modKey(event, "arrowleft") ? -1 : modKey(event, "arrowright") ? 1 : null;
-  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
-  return event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : null;
-}
 
 /**
  * Back/forward shortcuts and menu commands through previously selected tabs, skipping closed or filtered-out sessions.
@@ -44,8 +34,9 @@ export function useTabHistory(
     };
     const onKey = (event: KeyboardEvent) => {
       if (disabled || event.defaultPrevented || event.isComposing || dialogOpen()) return;
-      const delta = historyKeyStep(event);
-      if (!delta || (isMac && isTextEntry(event.target))) return;
+      const delta = matchesKeybinding(event, "sessionBack") ? -1 : matchesKeybinding(event, "sessionForward") ? 1 : 0;
+      const caretMovement = isMac && event.metaKey && ["ArrowLeft", "ArrowRight"].includes(event.key);
+      if (!delta || (caretMovement && isTextEntry(event.target))) return;
       event.preventDefault();
       event.stopPropagation();
       go(delta);

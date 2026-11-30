@@ -7,58 +7,57 @@ import com.khooeee.birdsong.transcript.ComposerKeyHandler
 /**
  * Physical-keyboard Ctrl shortcuts for the main two-pane workspace, matching Birdsong's desktop session shortcuts.
  */
-enum class MainShortcut(val allowsRepeat: Boolean = false) {
-    FocusPrompt,
-    FocusSearch,
-    NewSession,
-    ForkSession,
-    ToggleHome,
-    RenameSession,
-    TogglePin,
-    NextSession(allowsRepeat = true),
-    PreviousSession(allowsRepeat = true),
-    PageUp(allowsRepeat = true),
-    PageDown(allowsRepeat = true),
-    ToggleUnread,
-    StopAgent,
-    ShowSessions,
-    ShowFiles,
-    ShowDiff,
-    ToggleHomeFiles,
-    SaveFile,
+enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = false) {
+    FocusPrompt("focusPrompt"),
+    FocusSearch("filterSessions"),
+    NewSession("newSession"),
+    ForkSession("forkSession"),
+    ToggleHome("openHome"),
+    RenameSession("renameSession"),
+    TogglePin("togglePin"),
+    NextSession("nextSession", allowsRepeat = true),
+    PreviousSession("previousSession", allowsRepeat = true),
+    PageUp("pageUp", allowsRepeat = true),
+    PageDown("pageDown", allowsRepeat = true),
+    ToggleUnread("toggleUnread"),
+    StopAgent("stopAgent"),
+    ShowSessions("selectSessions"),
+    ShowFiles("selectFiles"),
+    ShowDiff("selectDiff"),
+    ToggleHomeFiles("openHomeFiles"),
+    SaveFile("saveFile"),
     /** Esc while a file fills Files mode: back to the folders instead of stopping the agent. */
-    ShowFolders,
+    ShowFolders(null),
     ;
 
     companion object {
         fun dispatch(
             event: KeyEvent,
             enabled: Boolean,
+            bindings: MainShortcutBindings?,
+            mode: RailMode,
             allowStopAgent: Boolean = true,
             escapeShowsFolders: Boolean = false,
             onShortcut: (MainShortcut) -> Unit,
         ): Boolean {
             if (!enabled) return false
-            val matched = match(
-                keyCode = event.keyCode,
-                isCtrlPressed = event.isCtrlPressed,
-                isAltPressed = event.isAltPressed,
-                isShiftPressed = event.isShiftPressed,
-                isMetaPressed = event.isMetaPressed,
-                isPhysicalKeyboard = ComposerKeyHandler.isPhysicalKeyboard(
-                    deviceId = event.deviceId,
-                    flags = event.flags,
-                    deviceLookup = { deviceId ->
-                        InputDevice.getDevice(deviceId)?.let {
-                            ComposerKeyHandler.DeviceInfo(
-                                isVirtual = it.isVirtual,
-                                supportsKeyboard = it.supportsSource(InputDevice.SOURCE_KEYBOARD),
-                            )
-                        }
-                    },
-                ),
-            ) ?: return false
-            val shortcut = if (matched == StopAgent && escapeShowsFolders) ShowFolders else matched
+            if (!ComposerKeyHandler.isPhysicalKeyboard(event.deviceId, event.flags) { deviceId ->
+                InputDevice.getDevice(deviceId)?.let {
+                    ComposerKeyHandler.DeviceInfo(
+                        isVirtual = it.isVirtual,
+                        supportsKeyboard = it.supportsSource(InputDevice.SOURCE_KEYBOARD),
+                    )
+                }
+            }) return false
+            val chord = androidKeyChord(event)
+            val shortcut = when {
+                escapeShowsFolders && chord == "Escape" -> ShowFolders
+                bindings != null -> bindings.match(chord, mode)
+                else -> match(
+                    event.keyCode, event.isCtrlPressed, event.isAltPressed,
+                    event.isShiftPressed, event.isMetaPressed, isPhysicalKeyboard = true,
+                )
+            } ?: return false
             if (shortcut == StopAgent && !allowStopAgent) return false
 
             return when (event.action) {

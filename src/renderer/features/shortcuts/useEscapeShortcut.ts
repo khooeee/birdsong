@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
 import { dialogOpen } from "./dialogOpen";
+import { chordFromEvent, matchesKeybinding } from "./desktopKeybindings";
 
 /**
  * Escape closes Find, else stops the running agent, else closes the right rail, else stops an idle agent.
@@ -27,28 +28,30 @@ export function useEscapeShortcut({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (dialogOpen()) return;
-      if (event.key !== "Escape") return;
+      const escape = chordFromEvent(event) === "Escape";
+      const stop = matchesKeybinding(event, "stopAgent");
+      if (!escape && !stop) return;
       if (event.defaultPrevented || event.repeat || event.isComposing || blocked) return;
       // The chat is hidden in File Explorer mode; Escape there belongs to the editor.
       if (railModeStore.getSnapshot() !== "sessions") return;
       if (document.querySelector('[role="menu"]')) return;
-      if (findOpen) {
+      if (escape && findOpen) {
         setFindOpen(false);
         setFindQuery("");
         return;
       }
-      if (activeSession?.status === "running") {
+      if (stop && activeSession?.status === "running") {
         event.preventDefault();
         void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
         return;
       }
-      if (rightRailOpen) {
+      if (escape && rightRailOpen) {
         event.preventDefault();
         onCloseRightRail();
         return;
       }
       // Like Claude Code's Esc: also stops work the agent started on its own, which ACP v1 does not report as running.
-      if (activeSession?.status === "ready") {
+      if (stop && activeSession?.status === "ready") {
         event.preventDefault();
         void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
       }
