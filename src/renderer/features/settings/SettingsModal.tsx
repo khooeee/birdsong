@@ -65,7 +65,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
       className="modal settings-modal"
       aria-labelledby={titleId}
-      closedby={busy ? "none" : undefined}
+      closedby={busy ? "none" : "any"}
       onClose={onClose}
     >
       <h2 id={titleId}>Settings</h2>
