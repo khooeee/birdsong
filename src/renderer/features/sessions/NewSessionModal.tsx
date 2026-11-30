@@ -7,6 +7,7 @@ import { folderTitle } from "../../../shared/folderTitle";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
+import { ModalSelect } from "../modals/ModalSelect";
 import { useModalKeyboard } from "../modals/useModalKeyboard";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { randomSessionTitle } from "./sessionTitle";
@@ -94,7 +95,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         <h2>New agent session</h2>
         <label>
           Agent
-          <select
+          <ModalSelect
             value={selectedAgent ?? ""}
             disabled={busy || !selectedAgent}
             onChange={(e) => setAgent(e.target.value as AgentKind)}
@@ -106,7 +107,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
               </option>
             ))}
             {!selectedAgent && <option value="">No ACP agents installed</option>}
-          </select>
+          </ModalSelect>
         </label>
         <div className="new-session-config">
           <NewSessionConfigSelect

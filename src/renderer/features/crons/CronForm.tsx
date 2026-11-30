@@ -3,6 +3,7 @@ import type { AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import { errorMessage } from "../../../shared/errorMessage";
+import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 
 export function CronForm({ cron, busy, onSave, onCancel }: {
@@ -48,10 +49,10 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
       <div className="cron-fields">
         <label>
           Agent
-          <select value={draft.agent} disabled={blocked}
+          <ModalSelect value={draft.agent} disabled={blocked}
             onChange={(event) => patch({ agent: event.target.value as AgentKind })}>
             {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-          </select>
+          </ModalSelect>
         </label>
         <label>
           Schedule (local time)

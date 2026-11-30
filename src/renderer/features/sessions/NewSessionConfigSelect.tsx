@@ -1,4 +1,5 @@
 import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
+import { ModalSelect } from "../modals/ModalSelect";
 
 interface Props {
   label: string;
@@ -17,7 +18,7 @@ export function NewSessionConfigSelect({ label, config, loading, disabled, onCha
   return (
     <label>
       {label}
-      <select value={current} disabled={disabled || !choices.length} onChange={(event) => onChange(event.target.value)}>
+      <ModalSelect value={current} disabled={disabled || !choices.length} onChange={(event) => onChange(event.target.value)}>
         {!includesCurrent && <option value={current}>{current || (loading ? "Loading…" : "Agent default")}</option>}
         {choices.map((entry) =>
           "group" in entry ? (
@@ -28,7 +29,7 @@ export function NewSessionConfigSelect({ label, config, loading, disabled, onCha
             </optgroup>
           ) : <option key={entry.value} value={entry.value}>{entry.name}</option>,
         )}
-      </select>
+      </ModalSelect>
     </label>
   );
 }
