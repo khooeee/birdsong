@@ -59,7 +59,7 @@ export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewA
           {draft.custom && <option value="custom">Custom</option>}
         </ModalSelect>
       </label>
-      <p className="theme-preset-note settings-note">Preset selections save immediately.</p>
+      <p className="theme-preset-note settings-note">Selecting a preset saves immediately.</p>
       <label>
         Edit palette
         <ModalSelect
