@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { memo, useEffect, useRef, useState } from "react";
 import type { WorkingFolder } from "../../../shared/workingFolder";
 import { editorNavigation } from "../editor/editorNavigation";
@@ -46,7 +47,7 @@ export const FindInFiles = memo(function FindInFiles({ sessionId, folders, onClo
         <input ref={inputRef} type="search" value={query} placeholder="Find in files…" aria-label="Find in files"
           spellCheck={false} onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Escape") {
+            if (isBareEscape(event)) {
               event.preventDefault();
               event.stopPropagation();
               onClose();

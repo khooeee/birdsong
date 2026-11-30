@@ -2,12 +2,11 @@ import { useEffect } from "react";
 import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
 import { dialogOpen } from "./dialogOpen";
-import { chordFromEvent, matchesKeybinding } from "./desktopKeybindings";
+import { matchesKeybinding } from "./desktopKeybindings";
+import { isBareEscape } from "./isBareEscape";
+import { dispatchEscapeShortcuts } from "./shortcutKeyListeners";
 
-/**
- * Escape closes Find, else stops the running agent, else closes the right rail, else stops an idle agent.
- * Does nothing in File Explorer mode.
- */
+/** Handles Escape after focused controls, then gives unhandled presses to workspace shortcuts. */
 export function useEscapeShortcut({
   activeSession,
   blocked,
@@ -27,34 +26,30 @@ export function useEscapeShortcut({
 }): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (dialogOpen()) return;
-      const escape = chordFromEvent(event) === "Escape";
-      const stop = matchesKeybinding(event, "stopAgent");
-      if (!escape && !stop) return;
-      if (event.defaultPrevented || event.repeat || event.isComposing || blocked) return;
-      // The chat is hidden in File Explorer mode; Escape there belongs to the editor.
-      if (railModeStore.getSnapshot() !== "sessions") return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || blocked || dialogOpen()) return;
       if (document.querySelector('[role="menu"]')) return;
-      if (escape && findOpen) {
-        setFindOpen(false);
-        setFindQuery("");
-        return;
+      const escape = isBareEscape(event);
+      if (railModeStore.getSnapshot() === "sessions") {
+        if (escape && findOpen) {
+          event.preventDefault();
+          setFindOpen(false);
+          setFindQuery("");
+          return;
+        }
+        if (escape && rightRailOpen) {
+          event.preventDefault();
+          onCloseRightRail();
+          return;
+        }
+        // ACP v1 can leave a session marked ready while the agent does work it started on its own.
+        if (activeSession && (activeSession.status === "running" || activeSession.status === "ready") &&
+            matchesKeybinding(event, "stopAgent")) {
+          event.preventDefault();
+          void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
+          return;
+        }
       }
-      if (stop && activeSession?.status === "running") {
-        event.preventDefault();
-        void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
-        return;
-      }
-      if (escape && rightRailOpen) {
-        event.preventDefault();
-        onCloseRightRail();
-        return;
-      }
-      // Like Claude Code's Esc: also stops work the agent started on its own, which ACP v1 does not report as running.
-      if (stop && activeSession?.status === "ready") {
-        event.preventDefault();
-        void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
-      }
+      if (escape) dispatchEscapeShortcuts(event);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

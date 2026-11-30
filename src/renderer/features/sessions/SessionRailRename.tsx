@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useRef, useState } from "react";
 import "./sessionRailRename.css";
 
@@ -39,6 +40,7 @@ export function SessionRailRename({
         }}
         onBlur={onCancel}
         onKeyDown={(e) => {
+          if (e.key === "Escape" && !isBareEscape(e)) return;
           e.stopPropagation();
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
@@ -46,7 +48,7 @@ export function SessionRailRename({
             if (next) onSave(next);
             else onCancel();
           }
-          if (e.key === "Escape") {
+          if (isBareEscape(e)) {
             e.preventDefault();
             onCancel();
           }

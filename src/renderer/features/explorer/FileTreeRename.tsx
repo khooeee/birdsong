@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useRef } from "react";
 
 type Props = {
@@ -28,9 +29,10 @@ export function FileTreeRename({ name, onDone }: Props) {
       spellCheck={false}
       onBlur={() => onDone(null)}
       onKeyDown={(event) => {
-        // Arrows, Home, End and Enter belong to the field, not the tree.
+        // A modified Escape can be a workspace shortcut. Navigation keys stay with the field.
+        if (event.key === "Escape" && !isBareEscape(event)) return;
         event.stopPropagation();
-        if (event.key !== "Enter" && event.key !== "Escape") return;
+        if (event.key !== "Enter" && !isBareEscape(event)) return;
         event.preventDefault();
         const tree = event.currentTarget.closest<HTMLElement>(".explorer-tree");
         onDone(event.key === "Enter" ? event.currentTarget.value.trim() || null : null);

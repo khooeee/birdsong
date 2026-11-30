@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useRef, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
@@ -17,7 +18,10 @@ export function useSessionRailMenus(activeTabId: ActiveTabId, sessions: Session[
       setMenu(null);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenu(null);
+      if (isBareEscape(event)) {
+        event.preventDefault();
+        setMenu(null);
+      }
     };
     window.addEventListener("mousedown", onPointerDown);
     window.addEventListener("keydown", onKey);

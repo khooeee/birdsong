@@ -13,6 +13,10 @@
   min-width: 0;
 }
 
+.keybinding-toolbar .btn {
+  flex-shrink: 0;
+}
+
 .keybinding-note {
   margin: 0;
 }

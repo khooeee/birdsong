@@ -1,3 +1,4 @@
+import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import { useEffect } from "react";
 import { inFilesMode } from "./inFilesMode";
 import { railModeStore } from "./railModeStore";
@@ -43,14 +44,14 @@ export function useRailModeShortcuts(): void {
     window.addEventListener("birdsong:select-sessions", selectSessions);
     window.addEventListener("birdsong:select-files", selectFiles);
     window.addEventListener("birdsong:select-diff", selectDiff);
-    window.addEventListener("keydown", onKey, true);
+    const stopListening = listenForShortcutKey(onKey, true);
     return () => {
       window.removeEventListener("birdsong:toggle-explorer", toggle);
       window.removeEventListener("birdsong:focus-prompt", backToSessions);
       window.removeEventListener("birdsong:select-sessions", selectSessions);
       window.removeEventListener("birdsong:select-files", selectFiles);
       window.removeEventListener("birdsong:select-diff", selectDiff);
-      window.removeEventListener("keydown", onKey, true);
+      stopListening();
     };
   }, []);
 }

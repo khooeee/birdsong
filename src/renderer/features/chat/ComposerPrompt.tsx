@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from "react";
 import type { SlashCommand } from "../../../shared/session";
 import { filterSlashCommands } from "./filterSlashCommands";
@@ -92,7 +93,7 @@ export function ComposerPrompt({
               if (command) pick(command);
               return;
             }
-            if (e.key === "Escape") {
+            if (isBareEscape(e)) {
               e.preventDefault();
               e.stopPropagation();
               setDismissed(true);

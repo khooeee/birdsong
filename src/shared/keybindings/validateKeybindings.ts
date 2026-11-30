@@ -31,11 +31,12 @@ export function validKeybindingChord(id: KeybindingId, platform: KeybindingPlatf
   const key = tokens.pop()!;
   const modifiers = ["Primary", ...modifierOrder];
   if (!isBindingKey(key) || modifiers.filter((name) => tokens.includes(name)).join("+") !== tokens.join("+")) return false;
-  if (key === "Escape") return id === "stopAgent" && tokens.length === 0;
-  if (!tokens.some((name) => name !== "Shift") && !/^F\d+$/.test(key)) return false;
+  if (key !== "Escape" && !tokens.some((name) => name !== "Shift") && !/^F\d+$/.test(key)) return false;
   const primary = platform === "mac" || platform === "ios" ? "Meta" : "Control";
   if (tokens.includes("Primary") && tokens.includes(primary)) return false;
   const resolved = resolveChord(chord, platform);
+  // These commands are only available inside UI that uses bare Escape to close itself.
+  if (resolved === "Escape" && (id === "matchCase" || id === "wholeWord" || (platform === "daylight" && id === "saveFile"))) return false;
   if (platform === "mac") {
     if (resolved === "Meta+ArrowLeft" && id !== "sessionBack") return false;
     if (resolved === "Meta+ArrowRight" && id !== "sessionForward") return false;

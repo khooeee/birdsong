@@ -1,3 +1,4 @@
+import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
@@ -63,10 +64,10 @@ export function useSessionShortcuts(
       ["birdsong:prev-session", () => step(-1)],
     ];
     for (const [name, handler] of menuCommands) window.addEventListener(name, handler);
-    window.addEventListener("keydown", onKey, true);
+    const stopListening = listenForShortcutKey(onKey, true);
     return () => {
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
-      window.removeEventListener("keydown", onKey, true);
+      stopListening();
     };
   }, [pinned, unpinned, activeTabId, selectTab, disabled, stepDisabled, filterQuery]);
 }
