@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -114,7 +116,13 @@ private fun SessionColumn(
     model: MainViewModel,
     onRename: (Session) -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Spacing.l)) {
+    val listState = rememberLazyListState()
+    val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
+    // Keep the selected row visible when selection moves (e.g. Ctrl+Tab next session).
+    LaunchedEffect(selectedId, selectedIndex) {
+        if (selectedIndex != null) listState.scrollIntoViewIfNeeded(selectedIndex)
+    }
+    LazyColumn(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = Spacing.l)) {
         if (pinned.isNotEmpty()) {
             item(key = "pinned-header", contentType = "header") { SectionHeader("Pinned") }
             items(pinned, key = { "pinned:${it.id}" }, contentType = { "session" }) {
