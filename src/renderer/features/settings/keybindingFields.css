@@ -56,7 +56,7 @@
 .keybinding-table td:has(> .keybinding-record) {
   /* A definite cell height lets the buttons stretch to the computed row height. */
   height: 1px;
-  padding: 0;
+  padding: 2px;
 }
 
 .keybinding-table thead th {
