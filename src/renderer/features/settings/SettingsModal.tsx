@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { CronsSettings } from "../crons/CronsSettings";
 import { RemindersSettings } from "../reminders/RemindersSettings";
@@ -9,6 +9,7 @@ import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
+import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
 import { BellIcon } from "./BellIcon";
 import { CalendarIcon } from "./CalendarIcon";
@@ -54,6 +55,7 @@ const settingsGroups = [
 ] as const;
 
 type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
+const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id }) => id));
 
 let lastSettingsSection: SettingsSection = "general";
 
@@ -68,6 +70,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const titleId = useId();
   const isScheduleSection = section === "crons" || section === "reminders";
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.defaultPrevented) return;
+    const chord = chordFromEvent(event.nativeEvent);
+    if (chord !== "Control+Tab" && chord !== "Control+Shift+Tab") return;
+    event.preventDefault();
+    if (busy) return;
+
+    const step = chord === "Control+Tab" ? 1 : -1;
+    const next = sectionOrder[(sectionOrder.indexOf(section) + step + sectionOrder.length) % sectionOrder.length];
+    setSection(next);
+    document.getElementById(`${titleId}-${next}`)?.focus();
+  };
 
   useLayoutEffect(() => {
     dialogRef.current?.showModal();
@@ -151,6 +166,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       className="modal settings-modal"
       aria-labelledby={titleId}
       closedby={busy ? "none" : "any"}
+      onKeyDown={onKeyDown}
       onClose={() => {
         lastSettingsSection = section;
         themePreferences.restore();
