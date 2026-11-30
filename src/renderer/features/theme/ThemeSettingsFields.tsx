@@ -93,7 +93,7 @@ export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewA
         disabled={busy || !custom || !Object.keys(custom[appearance]).length}
         onClick={() => custom && onChange({ ...draft, custom: { ...custom, [appearance]: {} } })}
       >
-        Reset {variantLabel} colors
+        Reset {variantLabel} Colors
       </button>
     </>
   );
