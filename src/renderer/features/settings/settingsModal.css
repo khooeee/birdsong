@@ -64,15 +64,18 @@
   background: transparent;
   color: var(--text-dim);
   text-align: start;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.settings-sidebar button:hover,
-.settings-sidebar button[aria-current="true"] {
-  background: var(--bg-3);
+.settings-sidebar button:hover:where(:enabled) {
+  background: var(--sidebar-item-hover);
   color: var(--text);
 }
 
 .settings-sidebar button[aria-current="true"] {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
   font-weight: 600;
 }
 
