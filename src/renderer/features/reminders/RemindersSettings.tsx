@@ -12,6 +12,7 @@ export function RemindersSettings({ active, busy, setBusy }: {
   setBusy: (busy: boolean) => void;
 }) {
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [done, setDone] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [readErrors, setReadErrors] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +31,7 @@ export function RemindersSettings({ active, busy, setBusy }: {
         const result = await window.birdsong.listReminders();
         if (stopped) return;
         setReminders(result.reminders);
+        setDone(result.done);
         setReadErrors(result.errors);
       } catch (err) {
         if (!stopped) setReadErrors([errorMessage(err)]);
@@ -69,7 +71,7 @@ export function RemindersSettings({ active, busy, setBusy }: {
     }}>
       {readErrors.length > 0 && <div className="reminders-error" role="alert">{readErrors.join("; ")}</div>}
       {error && <div className="reminders-error" role="alert">{error}</div>}
-      {loading && reminders.length === 0 ? <p>Loading reminders…</p> : (
+      {loading && reminders.length === 0 && done.length === 0 ? <p>Loading reminders…</p> : (
         reminders.length === 0 && readErrors.length === 0 && <p className="reminders-empty">No pending reminders.</p>
       )}
       <ul className="reminders-list">
@@ -90,6 +92,24 @@ export function RemindersSettings({ active, busy, setBusy }: {
           </li>
         ))}
       </ul>
+      {done.length > 0 && (
+        <>
+          <p className="reminders-heading">Triggered</p>
+          <ul className="reminders-list">
+            {done.map((reminder) => {
+              const when = reminder.triggeredAt ?? reminder.dueAt;
+              return (
+                <li key={reminder.id} className="reminder-row">
+                  <div className="reminder-details">
+                    <p>{reminder.message}</p>
+                    <time dateTime={when}>Triggered {new Date(when).toLocaleString()}</time>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       {editing !== undefined ? (
         <ReminderForm key={editing?.id ?? "new"} reminder={editing} busy={blocked} onSave={save}
           onCancel={() => setEditing(undefined)} />

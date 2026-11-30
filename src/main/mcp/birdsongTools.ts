@@ -77,7 +77,7 @@ export const BIRDSONG_TOOLS = [
     },
     ["message"],
   ),
-  tool("list_reminders", "List pending reminders from every session, soonest first, and the current local time."),
+  tool("list_reminders", "List pending reminders from every session, soonest first, and the current local time. Also returns `done`: reminders that already fired, newest first. Those stay on record and do not fire again."),
   tool("cancel_reminder", "Cancel a pending reminder by id.", { id: { type: "string" } }, ["id"]),
   tool(
     "start_ios_ota_install",

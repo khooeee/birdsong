@@ -6,6 +6,7 @@ export function reminderSummary(reminder: Reminder, callerId: string) {
     id: reminder.id,
     dueAt: reminder.dueAt,
     message: reminder.message,
+    ...(reminder.done ? { done: true, ...(reminder.triggeredAt ? { triggeredAt: reminder.triggeredAt } : {}) } : {}),
     ...(reminder.sessionId === callerId ? { mine: true } : reminder.sessionId ? { sessionId: reminder.sessionId } : {}),
   };
 }

@@ -11,7 +11,7 @@ export function saveReminder(input: ReminderInput) {
   if (!message) throw new Error("message is required");
   const dueAt = localIsoTime(resolveDueAt(input.dueAt, undefined));
   return updateReminders((reminders) => {
-    const index = reminders.findIndex((reminder) => reminder.id === input.id);
+    const index = reminders.findIndex((reminder) => reminder.id === input.id && !reminder.done);
     if (index < 0) throw new Error("This reminder has already fired or been cancelled.");
     const updated = { ...reminders[index], message, dueAt };
     return [reminders.map((reminder, i) => i === index ? updated : reminder), updated];

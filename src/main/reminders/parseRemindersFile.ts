@@ -22,9 +22,24 @@ function parseEntry(entry: unknown): Reminder {
   const raw = entry as Record<string, unknown>;
   if (typeof raw.id !== "string" || !raw.id.trim()) throw new Error("id is required");
   if (typeof raw.message !== "string" || !raw.message.trim()) throw new Error("message is required");
-  if (typeof raw.dueAt !== "string" || Number.isNaN(Date.parse(raw.dueAt))) {
-    throw new Error(`dueAt is not a valid time: ${JSON.stringify(raw.dueAt)}`);
-  }
+  const dueAt = parseTime(raw.dueAt, "dueAt");
   const sessionId = typeof raw.sessionId === "string" && raw.sessionId ? raw.sessionId : undefined;
-  return { id: raw.id, dueAt: raw.dueAt, message: raw.message, ...(sessionId ? { sessionId } : {}) };
+  if (raw.done !== undefined && raw.done !== true && raw.done !== false) throw new Error("done must be true or false");
+  const triggeredAt = raw.triggeredAt === undefined ? undefined : parseTime(raw.triggeredAt, "triggeredAt");
+  const done = raw.done === true;
+  return {
+    id: raw.id,
+    dueAt,
+    message: raw.message,
+    ...(sessionId ? { sessionId } : {}),
+    ...(done ? { done: true as const } : {}),
+    ...(triggeredAt ? { triggeredAt } : {}),
+  };
+}
+
+function parseTime(value: unknown, field: string): string {
+  if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
+    throw new Error(`${field} is not a valid time: ${JSON.stringify(value)}`);
+  }
+  return value;
 }

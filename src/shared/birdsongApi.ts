@@ -96,7 +96,7 @@ export interface BirdsongApi {
   openTranscriptsFolder: () => Promise<void>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
-  listReminders: () => Promise<{ reminders: Reminder[]; errors: string[] }>;
+  listReminders: () => Promise<{ reminders: Reminder[]; done: Reminder[]; errors: string[] }>;
   saveReminder: (input: ReminderInput) => Promise<Reminder>;
   cancelReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;

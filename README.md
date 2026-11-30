@@ -139,7 +139,7 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
 
-Pending reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel reminders in the app. You can also edit the file directly. Changes apply as soon as you save.
+Reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel pending reminders, and to see ones that already fired. You can also edit the file directly. Changes apply as soon as you save.
 
 ```json
 {
@@ -156,7 +156,7 @@ Pending reminders live in `settings/reminders.json`. Open **Settings** and selec
 
 - `dueAt` is ISO 8601; without an offset it is local time.
 - `sessionId` is optional; without it, the notification just brings Birdsong to the front.
-- Each reminder fires once and is then removed. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
+- Each reminder fires once. Birdsong then sets `done` to true and `triggeredAt` to when it fired, and leaves it in the file. Pending reminders are the ones without `done`. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
 - macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## Usage
