@@ -66,7 +66,7 @@ const voice = new VoiceAgent({
 const control = new ControlServer(sessions, voice);
 sessions.setObserver(voice.observer);
 const reminders = new ReminderScheduler((reminder) =>
-  fireReminder(reminder, { sessions, voice, getWindow: () => mainWindow }),
+  fireReminder(reminder, { sessions, voice, push: control.push, getWindow: () => mainWindow }),
 );
 
 const railMode = () => sessions.getSettings().railMode;

@@ -63,13 +63,14 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
         onSession?(id)
     }
 
-    /// The event stream is already updating the screen, so a foreground push only sets the badge.
+    /// A finished turn is already on screen, so a foreground push only sets the badge. A reminder is the alert.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.badge])
+        let kind = notification.request.content.userInfo["kind"] as? String
+        completionHandler(kind == "reminder" ? [.banner, .list, .sound, .badge] : [.badge])
     }
 
     nonisolated func userNotificationCenter(

@@ -2,6 +2,7 @@ package com.khooeee.birdsong.app
 
 import android.app.Application
 import com.khooeee.birdsong.notify.PushRegistration
+import com.khooeee.birdsong.notify.ReminderNotifications
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.pairing.PairingStore
 import com.khooeee.birdsong.voice.VoiceController
@@ -25,5 +26,6 @@ class BirdsongApplication : Application() {
         push = PushRegistration(this, scope, pairing)
         voice = VoiceController(this)
         TurnNotifications(this).createChannel()
+        ReminderNotifications(this).createChannel()
     }
 }

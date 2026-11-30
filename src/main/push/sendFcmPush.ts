@@ -17,12 +17,13 @@ export type FcmResult = { status: number; errorCode?: string };
  */
 export async function sendFcmPush(input: FcmPush): Promise<FcmResult> {
   const { alert, sessionId, unreadIds } = input;
-  const data: Record<string, string> = { kind: alert ? "turn" : "unread" };
+  const data: Record<string, string> = { kind: input.kind ?? (alert ? "turn" : "unread") };
   if (alert) {
     data.title = alert.title;
     data.body = alert.body;
   }
   if (sessionId) data.sessionId = sessionId;
+  if (input.reminderId) data.reminderId = input.reminderId;
   if (unreadIds) data.unreadIds = unreadIds.join(",");
   const android = alert ? { priority: "HIGH" } : { priority: "NORMAL", collapse_key: "unread" };
   const response = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(input.projectId)}/messages:send`, {

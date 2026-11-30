@@ -14,12 +14,12 @@ export async function apnsDelivery(devices: PushDevice[], drop: (token: string) 
   if (phones.length === 0 || !apnsKeyId || !apnsTeamId) return null;
   const pem = await apnsKeyStore.read();
   if (!pem) return null;
-  return async ({ alert, sessionId, badge }) => {
+  return async ({ alert, sessionId, badge, kind, reminderId }) => {
     const jwt = apnsJwt(pem, apnsKeyId, apnsTeamId);
     return Promise.all(
       phones.map(async (device) => {
         try {
-          const result = await sendApnsPush({ ...device, alert, sessionId, badge, jwt });
+          const result = await sendApnsPush({ ...device, alert, sessionId, badge, jwt, kind, reminderId });
           if (isDeadToken(result)) await drop(device.token);
           return result.status !== 429 && result.status < 500;
         } catch (error) {

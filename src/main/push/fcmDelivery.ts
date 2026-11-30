@@ -12,7 +12,7 @@ export async function fcmDelivery(devices: PushDevice[], drop: (token: string) =
   if (tablets.length === 0) return null;
   const account = await fcmKeyStore.read();
   if (!account) return null;
-  return async ({ alert, sessionId, unreadIds }) => {
+  return async ({ alert, sessionId, unreadIds, kind, reminderId }) => {
     let accessToken: string;
     try {
       accessToken = await fcmAccessToken(account);
@@ -23,7 +23,9 @@ export async function fcmDelivery(devices: PushDevice[], drop: (token: string) =
     return Promise.all(
       tablets.map(async ({ token }) => {
         try {
-          const result = await sendFcmPush({ token, projectId: account.projectId, accessToken, alert, sessionId, unreadIds });
+          const result = await sendFcmPush({
+            token, projectId: account.projectId, accessToken, alert, sessionId, unreadIds, kind, reminderId,
+          });
           if (isDeadFcmToken(result)) await drop(token);
           return result.status !== 429 && result.status < 500;
         } catch (error) {
