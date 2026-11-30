@@ -15,11 +15,12 @@ function onAccent(hex: string): string {
 
 export function resolveThemeStyle(settings: ThemeSettings, prefersDark: boolean) {
   const appearance = resolveTheme(settings.mode, prefersDark);
-  const colors = themeColorsFor(settings, appearance);
+  const { colors, personalized, overrides } = themeColorsFor(settings, appearance);
   const defaults = themePresets.birdsong[appearance];
-  const fields = Object.keys(themeColorFields) as ThemeColor[];
-  const personalized = fields.some((field) => colors[field] !== defaults[field]);
   const properties: Record<string, string> = { "--on-accent": colors.accent === defaults.accent ? "" : onAccent(colors.accent) };
-  for (const field of fields) properties[themeColorFields[field].property] = colors[field];
+  for (const field of Object.keys(themeColorFields) as ThemeColor[]) {
+    const { property, overrideOnly } = themeColorFields[field];
+    properties[property] = overrideOnly ? overrides[field] ?? "" : colors[field];
+  }
   return { appearance, colors, personalized, properties };
 }
