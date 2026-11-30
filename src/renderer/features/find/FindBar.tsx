@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { FindOptionToggles } from "./FindOptionToggles";
 import { findFocusMemory } from "./findFocusMemory";
@@ -70,17 +71,17 @@ export function FindBar({
     <div ref={barRef} className="find-bar" role="search" aria-label={label}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing) return;
+        if (isBareEscape(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+          return;
+        }
         const option = findOptionShortcut(event.nativeEvent);
         if (option) {
           event.preventDefault();
           event.stopPropagation();
           if (!event.repeat) findOptions.toggle(option);
-          return;
-        }
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
         }
       }}>
       <div className="find-field">

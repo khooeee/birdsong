@@ -13,6 +13,7 @@ import { useRailMode } from "../explorer/useRailMode";
 import { toggleDetailsVisible } from "../settings/details";
 import { dialogOpen } from "./dialogOpen";
 import { matchesKeybinding } from "./desktopKeybindings";
+import { listenForShortcutKey } from "./shortcutKeyListeners";
 import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
 import { requestPromptFocus } from "./paneFocus";
 import { useEscapeShortcut } from "./useEscapeShortcut";
@@ -252,14 +253,14 @@ export function useAppShortcuts({
     const afterTarget = (event: KeyboardEvent) => {
       if (!inFilesMode()) onKey(event);
     };
-    window.addEventListener("keydown", onUsageShortcut, true);
-    window.addEventListener("keydown", beforeEditor, true);
-    window.addEventListener("keydown", afterTarget);
+    const stopUsage = listenForShortcutKey(onUsageShortcut, true);
+    const stopBeforeEditor = listenForShortcutKey(beforeEditor, true);
+    const stopAfterTarget = listenForShortcutKey(afterTarget);
     return () => {
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
-      window.removeEventListener("keydown", onUsageShortcut, true);
-      window.removeEventListener("keydown", beforeEditor, true);
-      window.removeEventListener("keydown", afterTarget);
+      stopUsage();
+      stopBeforeEditor();
+      stopAfterTarget();
     };
   }, [setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
 

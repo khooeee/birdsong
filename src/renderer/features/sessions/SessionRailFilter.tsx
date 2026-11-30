@@ -1,3 +1,4 @@
+import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, useRef } from "react";
 import "./sessionRailFilter.css";
 
@@ -32,10 +33,12 @@ export function SessionRailFilter({
         autoComplete="off"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key === "Escape" && value) {
+          if (isBareEscape(event) && value) {
             event.preventDefault();
+            event.stopPropagation();
             onChange("");
+          } else if (event.key !== "Escape") {
+            event.stopPropagation();
           }
         }}
       />

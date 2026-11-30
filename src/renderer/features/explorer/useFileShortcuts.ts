@@ -1,3 +1,4 @@
+import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import { useEffect } from "react";
 import { goToFileOpen } from "../goToFile/goToFileOpen";
 import { dialogOpen } from "../shortcuts/dialogOpen";
@@ -22,10 +23,10 @@ export function useFileShortcuts(): void {
       if (picking && command.id !== "goToFile") return;
       if (!event.repeat || command.repeats) window.dispatchEvent(new CustomEvent(command.event));
     };
-    window.addEventListener("keydown", onKey, true);
+    const stopListening = listenForShortcutKey(onKey, true);
     window.addEventListener("birdsong:toggle-word-wrap", onWordWrap);
     return () => {
-      window.removeEventListener("keydown", onKey, true);
+      stopListening();
       window.removeEventListener("birdsong:toggle-word-wrap", onWordWrap);
     };
   }, []);

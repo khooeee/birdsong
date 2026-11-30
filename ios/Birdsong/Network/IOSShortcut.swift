@@ -58,7 +58,7 @@ final class IOSShortcut {
     private static let namedInputs = [
         "ArrowUp": UIKeyCommand.inputUpArrow, "ArrowDown": UIKeyCommand.inputDownArrow,
         "ArrowLeft": UIKeyCommand.inputLeftArrow, "ArrowRight": UIKeyCommand.inputRightArrow,
-        "Home": UIKeyCommand.inputHome, "End": UIKeyCommand.inputEnd,
+        "Home": UIKeyCommand.inputHome, "End": UIKeyCommand.inputEnd, "Escape": UIKeyCommand.inputEscape,
         "PageUp": UIKeyCommand.inputPageUp, "PageDown": UIKeyCommand.inputPageDown,
         "F1": UIKeyCommand.f1, "F2": UIKeyCommand.f2, "F3": UIKeyCommand.f3,
         "F4": UIKeyCommand.f4, "F5": UIKeyCommand.f5, "F6": UIKeyCommand.f6,
