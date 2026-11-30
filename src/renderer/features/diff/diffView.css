@@ -2,8 +2,8 @@
   --git-bg: var(--bg-1);
   --git-subtle: var(--bg-2);
   --git-border: var(--border);
-  --git-text: var(--text);
-  --git-muted: var(--text-dim);
+  --git-text: var(--emphasized-text);
+  --git-muted: var(--text);
   --git-accent: var(--accent);
   --git-green: oklch(from var(--syntax-string) l calc(c * 1.5) h);
   --git-red: oklch(from var(--danger) l calc(c * 1.25) h);

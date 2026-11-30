@@ -9,8 +9,8 @@ html[data-theme="light"] {
   --chip-bg: #ffffff;
   --bg-selected-tab: #ffffff;
   --border: #e5ded7;
-  --text: #1e1a19;
-  --text-dim: #786d67;
+  --emphasized-text: #1e1a19;
+  --text: #786d67;
   --accent: #c0532a;
   --accent-text: #a8461f;
   --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);

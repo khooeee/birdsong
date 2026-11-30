@@ -44,7 +44,7 @@
   background: transparent;
   border-radius: var(--radius-sm);
   padding: 7px 10px;
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .settings-item:hover,

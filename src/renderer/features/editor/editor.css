@@ -17,19 +17,19 @@
   height: 34px;
   padding: 0 6px 0 12px;
   border-right: 1px solid var(--border);
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
   cursor: pointer;
   user-select: none;
 }
 
 .editor-tab:hover {
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .editor-tab.active {
   background: var(--bg-1);
-  color: var(--text);
+  color: var(--emphasized-text);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
@@ -96,7 +96,7 @@
   gap: 12px;
   padding: 6px 16px;
   border-bottom: 1px solid var(--border);
-  color: var(--text-dim);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--font-mono-small-size);
 }
@@ -123,7 +123,7 @@
 
 .file-editor-note {
   padding: 32px 16px;
-  color: var(--text-dim);
+  color: var(--text);
   text-align: center;
 }
 

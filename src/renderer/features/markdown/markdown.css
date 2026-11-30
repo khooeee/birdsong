@@ -22,11 +22,11 @@
 .markdown-body :is(ul, ol) { padding-left: 1.8em; }
 /* Agents often emit blank lines between items → loose lists wrap each li in <p>. */
 .markdown-body li + li { margin-top: 0.25em; }
-.markdown-body li::marker { color: var(--text-dim); }
+.markdown-body li::marker { color: var(--text); }
 .markdown-body li > p { margin: 0; }
 .markdown-body li > p + p { margin-top: 0.35em; }
 .markdown-body li > :is(ul, ol) { margin: 0.25em 0; }
-.markdown-body blockquote { border-left: 3px solid var(--accent-soft); padding-left: 1em; color: var(--text-dim); }
+.markdown-body blockquote { border-left: 3px solid var(--accent-soft); padding-left: 1em; color: var(--text); }
 .markdown-body a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .markdown-body code { font-family: var(--font-mono); font-weight: var(--font-mono-weight); font-size: 0.88em; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.08em 0.35em; }
 .markdown-body pre { overflow-x: auto; white-space: pre; word-break: normal; overflow-wrap: normal; padding: 12px 14px; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-md); tab-size: 2; line-height: 1.5; }
@@ -37,8 +37,8 @@
    Backgrounds stay opaque so code scrolled underneath does not bleed through. */
 .markdown-code-actions { position: absolute; bottom: 5px; right: 5px; display: flex; gap: 2px; opacity: 0; transition: opacity 0.12s ease; }
 .markdown-code-actions .event-action { background: var(--code-bg); user-select: none; }
-.markdown-code-actions .event-action:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 10%, var(--code-bg)); }
-.markdown-code-actions .markdown-code-wrap.on { color: color-mix(in srgb, var(--copy-icon) 55%, var(--text)); background: color-mix(in srgb, var(--text) 14%, var(--code-bg)); }
+.markdown-code-actions .event-action:hover:not(:disabled) { background: color-mix(in srgb, var(--emphasized-text) 10%, var(--code-bg)); }
+.markdown-code-actions .markdown-code-wrap.on { color: color-mix(in srgb, var(--copy-icon) 55%, var(--emphasized-text)); background: color-mix(in srgb, var(--emphasized-text) 14%, var(--code-bg)); }
 .markdown-code-actions .markdown-code-copy.copied { background: color-mix(in srgb, var(--copy-done) 14%, var(--code-bg)); }
 .markdown-code-block:hover .markdown-code-actions,
 .markdown-code-block .markdown-code-actions:focus-within,
@@ -57,7 +57,7 @@
 /* The button spans the visible part of a sideways-scrolled table and stays put, so "More..." stays centered in view. */
 .markdown-table.clipped { container-type: inline-size; }
 .markdown-table-more > button { position: sticky; left: 0; display: block; width: min(100cqi, 100%); padding: 6px 10px; border: 0; background: transparent; color: var(--accent-text); }
-.markdown-table-more > button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.markdown-table-more > button:hover { background: color-mix(in srgb, var(--emphasized-text) 6%, transparent); }
 .markdown-table-more > button:focus-visible { outline: none; box-shadow: var(--ring); }
 .markdown-body hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
 .markdown-body .contains-task-list { list-style: none; padding-left: 0.4em; }

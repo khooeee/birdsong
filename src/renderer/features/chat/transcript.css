@@ -87,7 +87,7 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
   gap: 8px;
   align-items: center;
   margin-bottom: 6px;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-mono-size);
   font-family: var(--font-mono);
   font-weight: var(--font-mono-weight);
@@ -128,7 +128,7 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
 }
 
 .queued-status {
-  color: var(--text-dim);
+  color: var(--text);
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
 
 .message.stopped {
   background: transparent;
-  color: color-mix(in srgb, var(--text-dim) 50%, var(--bg-0));
+  color: color-mix(in srgb, var(--text) 50%, var(--bg-0));
 }
 
 .message.highlight {

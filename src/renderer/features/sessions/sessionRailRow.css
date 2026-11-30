@@ -6,7 +6,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -39,17 +39,17 @@
 .rail-session.rail-renaming {
   border-color: var(--accent);
   background: var(--bg-2);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .rail-session:hover {
   background: var(--sidebar-item-hover);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .rail-session.active {
   background: var(--surface-raised);
-  color: var(--text);
+  color: var(--emphasized-text);
   box-shadow: var(--shadow-sm);
 }
 

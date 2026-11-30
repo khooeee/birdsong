@@ -9,8 +9,8 @@
   --chip-bg: #3a3431;
   --bg-selected-tab: #2b2623;
   --border: #38312d;
-  --text: #f3ede8;
-  --text-dim: #a3978f;
+  --emphasized-text: #f3ede8;
+  --text: #a3978f;
   --accent: #e2794c;
   --accent-text: #ee8a5e;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);

@@ -63,7 +63,7 @@
 
 .usage-plan,
 .usage-dim {
-  color: var(--text-dim);
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -91,7 +91,7 @@
 }
 
 .usage-meter-detail {
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .usage-meter-wide {

@@ -9,7 +9,7 @@
 .explorer-header {
   flex-shrink: 0;
   padding: 4px 12px 6px;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-mono-small-size);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -21,7 +21,7 @@
 
 .explorer-empty {
   padding: 8px 12px;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
 }
 
@@ -39,7 +39,7 @@
   gap: 2px;
   height: 22px;
   padding: 0 8px 0 calc(6px + var(--depth, 0) * 12px);
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
   white-space: nowrap;
   cursor: pointer;
@@ -50,12 +50,12 @@
 
 .explorer-row:hover {
   background: color-mix(in srgb, var(--bg-2) 70%, transparent);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .explorer-row.selected {
   background: var(--bg-selected-tab);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .explorer-tree:focus-visible .explorer-row.selected {
@@ -98,7 +98,7 @@
   border: 1px solid var(--accent);
   border-radius: 3px;
   background: var(--bg-1);
-  color: var(--text);
+  color: var(--emphasized-text);
   font: inherit;
   cursor: text;
   outline: none;
@@ -117,7 +117,7 @@
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: var(--text-dim);
+  color: var(--text);
   cursor: pointer;
   font: inherit;
   padding: 1px 5px;
@@ -127,7 +127,7 @@
 .working-folder-actions button:hover:not(:disabled),
 .working-folder-recovery button:hover:not(:disabled) {
   background: var(--bg-2);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 .working-folder-actions button:disabled,

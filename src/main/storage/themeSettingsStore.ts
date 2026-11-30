@@ -17,7 +17,16 @@ export const themeSettingsStore = {
   async load(legacyMode: unknown): Promise<boolean> {
     current = normalizeThemeSettings({ mode: legacyMode });
     try {
-      current = normalizeThemeSettings(JSON.parse(await readFile(themePath(), "utf8")));
+      const saved: unknown = JSON.parse(await readFile(themePath(), "utf8"));
+      // The original theme file used "text" for emphasized text and had no version.
+      const legacyTextNames = saved !== null && typeof saved === "object" &&
+        !Array.isArray(saved) && !Object.hasOwn(saved, "version");
+      current = normalizeThemeSettings(saved, legacyTextNames);
+      if (legacyTextNames) {
+        await this.update(current).catch((error: unknown) => {
+          console.warn("[theme] Could not migrate the text color names in theme.json:", error);
+        });
+      }
       return true;
     } catch (error) {
       if (!isMissingFile(error)) {
@@ -37,7 +46,7 @@ export const themeSettingsStore = {
   update(patch: Partial<ThemeSettings>): Promise<ThemeSettings> {
     const write = pending.then(async () => {
       const next = normalizeThemeSettings({ ...current, ...patch });
-      await writeFileAtomic(themePath(), JSON.stringify(next, null, 2) + "\n");
+      await writeFileAtomic(themePath(), JSON.stringify({ version: 2, ...next }, null, 2) + "\n");
       current = next;
       return next;
     });

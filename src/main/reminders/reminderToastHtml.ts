@@ -28,13 +28,13 @@ ${themeCss}
 ${themeLightCss}
 ${paletteCss}
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
-body { color: var(--text); cursor: pointer; user-select: none; }
+body { color: var(--emphasized-text); cursor: pointer; user-select: none; }
 .toast { box-sizing: border-box; position: relative; height: 100%; padding: 11px 34px 11px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-1); overflow: hidden; }
 .toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
 .head { font: 600 var(--font-ui-size)/1.35 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .body { margin-top: 5px; font: 13px/1.45 var(--font-prose); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; }
-.close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-dim); font: 16px/22px var(--font-ui); cursor: pointer; }
-.close:hover { background: var(--bg-3); color: var(--text); }
+.close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: 16px/22px var(--font-ui); cursor: pointer; }
+.close:hover { background: var(--bg-3); color: var(--emphasized-text); }
 </style>
 </head>
 <body>

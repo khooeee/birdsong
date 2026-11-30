@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-ui-size);
 }
 
@@ -31,7 +31,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-2);
-  color: var(--text);
+  color: var(--emphasized-text);
 }
 
 html[data-theme="light"] .voice-picker-list {
@@ -70,7 +70,7 @@ html[data-theme="light"] .voice-picker-list {
 .voice-option-traits,
 .voice-option-description,
 .voice-picker-empty {
-  color: var(--text-dim);
+  color: var(--text);
   font-size: var(--font-mono-small-size);
 }
 

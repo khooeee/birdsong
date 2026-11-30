@@ -28,7 +28,7 @@
   --shadow-md: 0 4px 16px var(--shadow);
   --shadow-lg: 0 18px 48px var(--shadow);
   --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  --sidebar-item-hover: color-mix(in srgb, var(--text) 5%, transparent);
+  --sidebar-item-hover: color-mix(in srgb, var(--emphasized-text) 5%, transparent);
 
   --rail: 160px;
   --right-rail: 0px;
