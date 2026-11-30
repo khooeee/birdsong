@@ -15,8 +15,16 @@ import type { SettingsDraft } from "./SettingsDraft";
 import "../modals/modal.css";
 import "./settingsModal.css";
 
+const settingsSections = [
+  ["general", "General"],
+  ["mcp", "MCP servers"],
+] as const;
+
+type SettingsSection = (typeof settingsSections)[number][0];
+
 /** General, MCP, voice and remote settings; nothing saves until Save except the remote access checkbox. */
 export function SettingsModal({ onClose }: { onClose: () => void }) {
+  const [section, setSection] = useState<SettingsSection>("general");
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,9 +41,11 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const save = async () => {
     setBusy(true);
     setError(null);
+    let savingSection: SettingsSection = "mcp";
     try {
       // First, since invalid text keeps the modal open.
       if (draft.mcpServers !== null) await window.birdsong.saveMcpServers(draft.mcpServers);
+      savingSection = "general";
       if (draft.voiceKey !== null) {
         await window.birdsong.setVoiceKey(draft.voiceKey);
         voiceKeyPresence.refresh();
@@ -45,7 +55,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       if (patch.homeCwd !== prefs.homeCwd || patch.homeAgent !== prefs.homeAgent) {
         const check = await window.birdsong.checkHomeChange(patch.homeCwd ?? "", patch.homeAgent ?? prefs.homeAgent);
         if (!check.ok) {
-          if (check.error) setError(check.error);
+          if (check.error) {
+            setSection("general");
+            setError(check.error);
+          }
           setBusy(false);
           return;
         }
@@ -55,6 +68,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       applyStoredTheme();
       close();
     } catch (err) {
+      setSection(savingSection);
       setError(ipcErrorMessage(err));
       setBusy(false);
     }
@@ -70,14 +84,44 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     >
       <h2 id={titleId}>Settings</h2>
       <div className="settings-body">
-        <div className="settings-fields">
-          <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
-        </div>
+        <nav className="settings-sidebar" aria-label="Settings sections">
+          {settingsSections.map(([id, label]) => (
+            <button
+              key={id}
+              id={`${titleId}-${id}`}
+              type="button"
+              aria-current={section === id ? "true" : undefined}
+              aria-controls={`${titleId}-${id}-panel`}
+              onClick={() => setSection(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <section
+          id={`${titleId}-general-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-general`}
+          hidden={section !== "general"}
+        >
+          <div className="settings-fields">
+            <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
+            <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
+            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
+            <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
+            <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-mcp-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-mcp`}
+          hidden={section !== "mcp"}
+        >
+          <div className="settings-fields">
+            <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
       </div>
       <footer className="settings-footer">
         {error && <div className="settings-warning" role="alert">{error}</div>}
