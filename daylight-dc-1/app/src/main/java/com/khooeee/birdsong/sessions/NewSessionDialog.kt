@@ -34,13 +34,20 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
 import kotlinx.coroutines.launch
 
-/** Starts a session in a folder on the paired Mac. The Pin choice carries over to the next new session. */
+/** Starts a session in a folder on the paired Mac. The agent and Pin choices carry over to the next new session. */
 @Composable
 fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (Session) -> Unit, onDismiss: () -> Unit) {
     val prefs = LocalContext.current.getSharedPreferences("newSession", Context.MODE_PRIVATE)
     val railFolders = remember { recent.map { it.cwd }.filter { it.startsWith("/") }.distinct().take(8) }
     var folders by remember { mutableStateOf(railFolders) }
-    var agent by remember { mutableStateOf(recent.firstOrNull()?.let { SessionAgent.fromRaw(it.agent) } ?: SessionAgent.Claude) }
+    // Last agent picked in this dialog wins; fall back to the newest session's agent, then Claude.
+    var agent by remember {
+        mutableStateOf(
+            prefs.getString(LAST_AGENT, null)?.let(SessionAgent::fromRaw)
+                ?: recent.firstOrNull()?.let { SessionAgent.fromRaw(it.agent) }
+                ?: SessionAgent.Claude
+        )
+    }
     var cwd by remember { mutableStateOf(railFolders.firstOrNull().orEmpty()) }
     // The first prompt for agents that title sessions from it, otherwise the title.
     var name by remember { mutableStateOf("") }
@@ -67,7 +74,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             val text = name.trim().ifEmpty { null }
             val prompt = text?.takeIf { agent.generatesTitles }
             val title = text?.takeUnless { agent.generatesTitles }?.let { folderTitle(path, it, agent) }
-            prefs.edit { putBoolean(LAST_PIN, pin) }
+            prefs.edit {
+                putBoolean(LAST_PIN, pin)
+                putString(LAST_AGENT, agent.raw)
+            }
             error = null
             creating = true
             scope.launch {
@@ -97,8 +107,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Agent", style = MaterialTheme.typography.titleSmall)
-                ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !creating) {
-                    agent = SessionAgent.entries[it]
+                ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !creating) { index ->
+                    agent = SessionAgent.entries[index]
+                    prefs.edit { putString(LAST_AGENT, agent.raw) }
                     error = null
                 }
                 Text("Session Folder on Mac", style = MaterialTheme.typography.titleSmall)
@@ -162,6 +173,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 }
 
 private const val LAST_PIN = "lastPin"
+private const val LAST_AGENT = "lastAgent"
 
 /** The name with its folder and agent on the next line, as the Mac titles sessions. */
 private fun folderTitle(cwd: String, name: String, agent: SessionAgent): String {
