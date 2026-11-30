@@ -20,6 +20,7 @@ import com.khooeee.birdsong.model.RemoteTurn
 /**
  * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
  * grows upward and the end stays in view; a new turn scrolls into view unless the user has scrolled up.
+ * [scrollToBottomRequest] bumped on send scrolls to the end at once and resumes following it.
  */
 @Composable
 fun TranscriptList(
@@ -27,6 +28,7 @@ fun TranscriptList(
     sessionId: String,
     positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
+    scrollToBottomRequest: Int = 0,
 ) {
     val rows = remember(turns) { transcriptRows(turns) }
     val anchor = remember { positions[sessionId] }
@@ -51,6 +53,12 @@ fun TranscriptList(
     }
     LaunchedEffect(turns.lastOrNull()?.id) {
         if (followsEnd) listState.scrollToItem(0)
+    }
+    LaunchedEffect(scrollToBottomRequest) {
+        if (scrollToBottomRequest > 0) {
+            followsEnd = true
+            listState.scrollToItem(0)
+        }
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
