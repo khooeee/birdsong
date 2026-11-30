@@ -295,7 +295,7 @@ Niceties:
 
 ## Shortcuts
 
-Open **Settings → Keybindings** to change, clear, or reset shortcuts. Shared bindings update on the paired Daylight when you save, or when it reconnects. Command on Mac maps to Control on Daylight for shared shortcuts. The combinations below are the defaults.
+Open **Settings → Keybindings** to find, change, clear, or reset shortcuts. Shared bindings update on the paired Daylight when you save, or when it reconnects. Command on Mac maps to Control on Daylight for shared shortcuts. The combinations below are the defaults.
 
 Birdsong saves overrides in `settings/keybindings.json`. The file maps command IDs to key combinations, with `null` for cleared bindings. Commands with no entry use their defaults. Birdsong moves overrides from `birdsong.json` on startup.
 

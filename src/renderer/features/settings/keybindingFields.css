@@ -1,15 +1,19 @@
-.keybinding-heading {
+.keybinding-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
 }
 
-.keybinding-heading p {
+.keybinding-toolbar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.keybinding-note {
   margin: 0;
 }
 
-.keybinding-heading .btn,
+.keybinding-toolbar .btn,
 .keybinding-row .btn {
   white-space: nowrap;
 }
