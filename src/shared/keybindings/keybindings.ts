@@ -59,8 +59,8 @@ export const keybindings = {
   closeFile: { label: "Close File", keys: ["Primary+W"], desktop: "files" },
   nextFile: { label: "Next File", keys: ["Control+Tab"], desktop: "files" },
   previousFile: { label: "Previous File", keys: ["Control+Shift+Tab"], desktop: "files" },
-  findNext: { label: "Find Next in File", keys: ["Primary+G", "F3"], desktop: "files" },
-  findPrevious: { label: "Find Previous in File", keys: ["Primary+Shift+G", "Shift+F3"], desktop: "files" },
+  findNext: { label: "Find Next in File", keys: ["Primary+G"], desktop: "files" },
+  findPrevious: { label: "Find Previous in File", keys: ["Primary+Shift+G"], desktop: "files" },
   wordWrap: { label: "Toggle Word Wrap", keys: ["Alt+Z"], desktop: "files" },
 } as const satisfies Record<string, Binding>;
 

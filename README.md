@@ -359,6 +359,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+G**: Find next
 
+**Cmd/Ctrl+Shift+G**: Find previous
+
 **Cmd/Ctrl+N**: New untitled file (saving it asks where)
 
 **Cmd/Ctrl+O**: Open File
