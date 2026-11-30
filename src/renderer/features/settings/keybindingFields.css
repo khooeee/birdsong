@@ -63,7 +63,7 @@
 .keybinding-record {
   max-width: 100%;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .keybinding-scope,
