@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type KeyboardEvent } from "react";
+import { Fragment, useLayoutEffect, useState, type KeyboardEvent } from "react";
 import {
   bindingDefinition, bindingScope, keybindingIds, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
@@ -136,7 +136,11 @@ export function KeybindingFields({ bindings, busy, onChange }: {
                           }}
                           onKeyDown={(event) => { if (active) record(event, cell); }}
                         >
-                          {active ? "Press keys…" : keys || "Unassigned"}
+                          {(active ? "Press keys…" : keys || "Unassigned").split(/(?<=\+)/).map((part, index) => (
+                            <Fragment key={index}>
+                              {part}{part.endsWith("+") && <wbr />}
+                            </Fragment>
+                          ))}
                         </button>
                         {view && <div className="keybinding-scope settings-note">{view}</div>}
                         {active && (
