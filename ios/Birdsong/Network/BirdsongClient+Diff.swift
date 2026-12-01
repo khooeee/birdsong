@@ -8,7 +8,7 @@ extension BirdsongClient {
     func gitDiff(sessionId: String, scope: GitDiffScope) async throws -> GitDiffSnapshot {
         let request = diffRequest(["sessions", sessionId, "diff"], query: [URLQueryItem(name: "scope", value: scope.rawValue)])
         do {
-            return try JSONDecoder().decode(GitDiffSnapshot.self, from: await send(request))
+            return try await sendJSON(request, as: GitDiffSnapshot.self)
         } catch let error as ServerError where error.status == 404 && error.message == "Not found" {
             throw DiffUnavailable()
         }
@@ -25,11 +25,11 @@ extension BirdsongClient {
         ]
         if let oldPath = file.oldPath { query.append(URLQueryItem(name: "oldPath", value: oldPath)) }
         let request = diffRequest(["sessions", sessionId, "diff", "patch"], query: query)
-        return try JSONDecoder().decode(GitFilePatch.self, from: await send(request))
+        return try await sendJSON(request, as: GitFilePatch.self)
     }
 
     private func diffRequest(_ path: [String], query: [URLQueryItem]) -> URLRequest {
-        var request = request(path)
+        var request = config.request(path)
         guard let url = request.url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return request }
         components.queryItems = query
         // URLSearchParams interprets a bare plus as a space.

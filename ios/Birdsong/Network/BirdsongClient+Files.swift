@@ -27,27 +27,26 @@ extension BirdsongClient {
 
     /// One session as the Mac has it now, with its current working folders.
     func session(id: String) async throws -> Session {
-        try JSONDecoder().decode(Session.self, from: await send(request(["sessions", id])))
+        try await sendJSON(config.request(["sessions", id]), as: Session.self)
     }
 
     func listFolder(_ path: String, sessionId: String) async throws -> DirListing {
-        try JSONDecoder().decode(DirListing.self, from: await send(fileRequest(["sessions", sessionId, "files"], path: path)))
+        try await sendJSON(fileRequest(["sessions", sessionId, "files"], path: path), as: DirListing.self)
     }
 
     func readFile(_ path: String, sessionId: String) async throws -> FileContent {
-        try JSONDecoder().decode(FileContent.self, from: await send(fileRequest(["sessions", sessionId, "file"], path: path)))
+        try await sendJSON(fileRequest(["sessions", sessionId, "file"], path: path), as: FileContent.self)
     }
 
     /// Saves `text`; refused with `conflict` if the file changed since `baseMtimeMs`. Nil overwrites.
     func writeFile(_ path: String, text: String, baseMtimeMs: Double?, sessionId: String) async throws -> FileWriteResult {
-        var request = request(["sessions", sessionId, "file"], method: "PUT")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(WriteFileBody(path: path, text: text, baseMtimeMs: baseMtimeMs))
-        return try JSONDecoder().decode(FileWriteResult.self, from: await send(request))
+        let body = WriteFileBody(path: path, text: text, baseMtimeMs: baseMtimeMs)
+        let request = try config.jsonRequest(["sessions", sessionId, "file"], method: "PUT", body: body)
+        return try await sendJSON(request, as: FileWriteResult.self)
     }
 
     private func fileRequest(_ route: [String], path: String) -> URLRequest {
-        var request = request(route)
+        var request = config.request(route)
         guard let url = request.url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return request }
         components.percentEncodedQuery = "path=" + (path.addingPercentEncoding(withAllowedCharacters: Self.queryValueAllowed) ?? "")
         request.url = components.url

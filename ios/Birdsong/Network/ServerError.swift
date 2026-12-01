@@ -14,4 +14,9 @@ struct ServerError: LocalizedError {
         let decoded = try? JSONDecoder().decode([String: String].self, from: body)
         message = decoded?["error"] ?? HTTPURLResponse.localizedString(forStatusCode: status)
     }
+
+    static func requireSuccess(_ response: URLResponse, body: Data) throws {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw ServerError(status: status, body: body) }
+    }
 }

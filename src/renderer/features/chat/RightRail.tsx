@@ -1,19 +1,17 @@
 import { memo, useMemo, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
-import { onEditContextMenu } from "../copy/onEditContextMenu";
 import { SaveViewMarkdownButton } from "../copy/SaveViewMarkdownButton";
 import { turnsMarkdown } from "../copy/turnsMarkdown";
 import { SubagentRailHeading } from "../subagents/SubagentRailHeading";
 import { subagentRailTitle } from "../subagents/subagentRailTitle";
+import { RightRailLayout } from "./RightRailLayout";
 import type { RightRailView } from "./RightRailView";
 import { TurnDetail } from "./TurnDetail";
 import { useMessageSession } from "./useMessageSession";
-import { startRightRailResize } from "./startRightRailResize";
 import { useFlashRightRailFocus } from "./useFlashRightRailFocus";
 import { useRightRailScroll } from "./useRightRailScroll";
 import { useShowRightRail } from "./useShowRightRail";
-import "./rightRail.css";
 
 const NO_TURNS: TranscriptTurn[] = [];
 
@@ -53,52 +51,35 @@ export const RightRail = memo(function RightRail({
   useFlashRightRailFocus(session.id, focusEventId, focusKey, firstTurnId, scrollRef);
 
   return (
-    <aside className="right-rail" aria-label={label} data-save-view={turns.length ? saveView : undefined}>
-      <div
-        className="right-rail-resize"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize right rail"
-        onPointerDown={startRightRailResize}
-      />
-      <div className="right-rail-header">
-        {subagent ? <SubagentRailHeading subagent={subagent} /> : <h2>Turn Details</h2>}
-        <div className="right-rail-header-actions">
-          {turns.length ? (
-            <SaveViewMarkdownButton
-              view={saveView}
-              getMarkdown={() =>
-                turnsMarkdown(turns, { agent: session.agent, title: subagentTitle, userLabel })}
-              nameHint={subagentTitle ?? turns[0].user?.text ?? session.title}
-            />
-          ) : null}
-          <button
-            type="button"
-            className="btn"
-            aria-label="Close right rail"
-            data-tooltip="Close"
-            onClick={onClose}
-          >
-            ✕
-          </button>
+    <RightRailLayout
+      label={label}
+      heading={subagent ? <SubagentRailHeading subagent={subagent} /> : undefined}
+      saveView={turns.length ? saveView : undefined}
+      scrollRef={scrollRef}
+      onClose={onClose}
+      actions={turns.length ? (
+        <SaveViewMarkdownButton
+          view={saveView}
+          getMarkdown={() =>
+            turnsMarkdown(turns, { agent: session.agent, title: subagentTitle, userLabel })}
+          nameHint={subagentTitle ?? turns[0].user?.text ?? session.title}
+        />
+      ) : null}
+    >
+      {subagent && turns.length === 0 ? (
+        <div className="subagent-rail-empty">
+          {subagent.loading ? "Loading…" : "No transcript was saved for this subagent."}
         </div>
-      </div>
-      <div className="right-rail-scroll" ref={scrollRef} onContextMenu={onEditContextMenu}>
-        {subagent && turns.length === 0 ? (
-          <div className="subagent-rail-empty">
-            {subagent.loading ? "Loading…" : "No transcript was saved for this subagent."}
-          </div>
-        ) : null}
-        {turns.map((entry) => (
-          <TurnDetail
-            key={entry.id}
-            session={messageSession}
-            turn={entry}
-            userLabel={userLabel}
-            forkable={!subagent}
-          />
-        ))}
-      </div>
-    </aside>
+      ) : null}
+      {turns.map((entry) => (
+        <TurnDetail
+          key={entry.id}
+          session={messageSession}
+          turn={entry}
+          userLabel={userLabel}
+          forkable={!subagent}
+        />
+      ))}
+    </RightRailLayout>
   );
 });
