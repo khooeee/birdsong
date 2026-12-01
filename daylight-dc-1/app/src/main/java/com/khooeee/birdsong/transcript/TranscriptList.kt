@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -72,7 +73,11 @@ fun TranscriptList(
                 is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
                     onDetails(row.turn.id, false)
                 }
-                is TranscriptRow.Steer -> PromptCard(row.text) { onDetails(row.turnId, false) }
+                is TranscriptRow.Steer -> PromptCard(
+                    row.text,
+                    // Mid-grey: the desktop's soft accent would wash out on the reflective screen.
+                    modifier = Modifier.steerRail(MaterialTheme.colorScheme.outline, row.joinsAbove, row.joinsBelow),
+                ) { onDetails(row.turnId, false) }
             }
         }
     }

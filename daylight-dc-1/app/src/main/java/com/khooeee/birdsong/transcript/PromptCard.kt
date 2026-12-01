@@ -18,10 +18,10 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * LCD), with Copy and Turn Details at the bottom right.
  */
 @Composable
-fun PromptCard(text: String, queued: Boolean = false, onDetails: () -> Unit) {
+fun PromptCard(text: String, queued: Boolean = false, modifier: Modifier = Modifier, onDetails: () -> Unit) {
     val textScale = rememberTextScale()
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.s)
             .border(Spacing.ink, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.large)

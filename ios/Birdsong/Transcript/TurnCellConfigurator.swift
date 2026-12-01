@@ -8,7 +8,13 @@ enum TurnCellConfigurator {
         case .prompt:
             cell.configure(text: turn.user, queued: turn.queued == true)
         case .steer(let index):
-            cell.configure(text: turn.steers?[index] ?? "", queued: false)
+            let steers = turn.steers ?? []
+            // Blank steers get no row, so only non-empty neighbors join the line.
+            let rail = TranscriptPromptCell.Rail(
+                joinsAbove: steers.prefix(index).contains { !$0.isEmpty },
+                joinsBelow: steers.dropFirst(index + 1).contains { !$0.isEmpty }
+            )
+            cell.configure(text: turn.steers?[index] ?? "", queued: false, rail: rail)
         case .reply:
             break
         }

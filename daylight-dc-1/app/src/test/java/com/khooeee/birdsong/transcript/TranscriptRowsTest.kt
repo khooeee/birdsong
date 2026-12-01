@@ -19,6 +19,21 @@ class TranscriptRowsTest {
     }
 
     @Test
+    fun consecutiveSteersShareOneLine() {
+        val turn = RemoteTurn(id = "t", user = "go", steers = listOf("wait", "", "also", "more"))
+        val steers = transcriptRows(listOf(turn)).filterIsInstance<TranscriptRow.Steer>().sortedBy { it.index }
+        assertEquals(listOf(false, true, true), steers.map { it.joinsAbove })
+        assertEquals(listOf(true, true, false), steers.map { it.joinsBelow })
+    }
+
+    @Test
+    fun aLoneSteerSpansOnlyItsCard() {
+        val turn = RemoteTurn(id = "t", user = "go", steers = listOf("wait"))
+        val steer = transcriptRows(listOf(turn)).filterIsInstance<TranscriptRow.Steer>().single()
+        assertEquals(false to false, steer.joinsAbove to steer.joinsBelow)
+    }
+
+    @Test
     fun aBlankSteerIsOmitted() {
         val turn = RemoteTurn(id = "t", user = "go", steers = listOf(""))
         assertEquals(listOf("reply:t", "prompt:t"), transcriptRows(listOf(turn)).map { it.key })
