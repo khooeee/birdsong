@@ -30,7 +30,12 @@ export function ReminderForm({ reminder, busy, onSave, onCancel }: {
       <label>
         Message
         <textarea autoFocus required rows={3} value={message} disabled={busy}
-          onChange={(event) => setMessage(event.target.value)} />
+          onChange={(event) => setMessage(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (message.trim()) event.currentTarget.form?.requestSubmit();
+          }} />
       </label>
       <label>
         Due at (local time)
