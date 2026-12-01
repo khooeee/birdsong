@@ -1,6 +1,6 @@
 import UIKit
 
-/// A rail row's long-press menu: Rename, Mark as Unread or Read, Fork, Pin or Unpin, and Continue with.
+/// A rail row's long-press menu: Pin or Unpin, Rename, Mark as Unread or Read, Fork, and Continue with.
 @MainActor
 final class SessionContextMenu {
     private let client: BirdsongClient
@@ -21,12 +21,19 @@ final class SessionContextMenu {
     }
 
     func configuration(for session: Session, pinned: Bool) -> UIContextMenuConfiguration {
-        var actions: [UIMenuElement] = [renameAction(session), unreadAction(session), forkAction(session)]
+        var actions: [UIMenuElement] = []
         if session.home != true, !pendingPinUpdates.contains(session.id) {
             actions.append(pinAction(session.id, pin: !pinned))
         }
-        actions.append(continueWith.element(for: session, pinned: pinned))
-        return UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
+        actions += [
+            renameAction(session),
+            unreadAction(session),
+            forkAction(session),
+            continueWith.element(for: session, pinned: pinned),
+        ]
+        let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
+        configuration.preferredMenuElementOrder = .fixed
+        return configuration
     }
 
     private func pinAction(_ id: String, pin: Bool) -> UIAction {

@@ -39,6 +39,14 @@ export function SessionRailMenu({
   const hint = useKeybindingHints();
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
+      {!session.home && (
+        <SessionRailMenuItem
+          label={pinned ? "Unpin" : "Pin"}
+          {...hint("togglePin")}
+          onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
+          onDismiss={onDismiss}
+        />
+      )}
       <SessionRailMenuItem
         label="Rename..."
         {...hint("renameSession")}
@@ -58,17 +66,10 @@ export function SessionRailMenu({
         onSelect={() => onFork(session.id)}
         onDismiss={onDismiss}
       />
-      {session.home ? (
+      {session.home && (
         <SessionRailMenuItem
           label="Start Fresh"
           onSelect={() => void window.birdsong.startFreshHome()}
-          onDismiss={onDismiss}
-        />
-      ) : (
-        <SessionRailMenuItem
-          label={pinned ? "Unpin" : "Pin"}
-          {...hint("togglePin")}
-          onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
           onDismiss={onDismiss}
         />
       )}
