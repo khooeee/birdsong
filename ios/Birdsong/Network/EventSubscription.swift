@@ -60,6 +60,12 @@ final class EventSubscription {
         connection = nil
     }
 
+    /// Pull to refresh: reconnects now, skipping any backoff wait. The Mac opens every stream with what it has now.
+    func refresh() {
+        guard task != nil else { return }
+        reconnect()
+    }
+
     private func reconnect() {
         if let connection { client.retire(connection) }
         connect()

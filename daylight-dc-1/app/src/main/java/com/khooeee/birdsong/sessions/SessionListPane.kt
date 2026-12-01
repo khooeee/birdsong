@@ -1,6 +1,5 @@
 package com.khooeee.birdsong.sessions
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,10 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.root.RailMode
-import com.khooeee.birdsong.ui.EmptyState
+import com.khooeee.birdsong.ui.PullableEmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** The desktop rail, live: pinned then recent, filtered by title. Home always shows. */
+/** The desktop rail, live: pinned then recent, filtered by title. Home always shows. Pull down to reconnect. */
 @Composable
 fun SessionListPane(
     model: MainViewModel,
@@ -88,14 +88,17 @@ fun SessionListPane(
                 }
             },
         )
-        Box(Modifier.weight(1f)) {
+        val refreshing by model.refreshing.collectAsStateWithLifecycle()
+        PullToRefreshBox(refreshing, onRefresh = model::refresh, modifier = Modifier.weight(1f)) {
             val current = list
             val state = connection
             when {
-                current == null && state is StreamState.Offline ->
-                    EmptyState("Can't reach Birdsong", "${state.message}\nCheck Tailscale is on and Birdsong is open.")
-                current == null -> EmptyState(loading = true)
-                current.all.isEmpty() -> EmptyState("No sessions")
+                current == null && state is StreamState.Offline -> PullableEmptyState(
+                    "Can't reach Birdsong",
+                    "${state.message}\nCheck Tailscale is on and Birdsong is open.",
+                )
+                current == null -> PullableEmptyState(loading = true)
+                current.all.isEmpty() -> PullableEmptyState("No sessions")
                 else -> SessionColumn(
                     SessionNavigation.visible(current.pinned, filter),
                     SessionNavigation.visible(current.unpinned, filter),
