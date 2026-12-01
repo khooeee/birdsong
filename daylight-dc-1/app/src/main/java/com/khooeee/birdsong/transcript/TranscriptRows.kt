@@ -12,7 +12,14 @@ internal sealed interface TranscriptRow {
         override val contentType = "reply"
     }
 
-    data class Steer(val turnId: String, val index: Int, val text: String) : TranscriptRow {
+    /** [joinsAbove] and [joinsBelow] say whether an earlier or later steer shares its left line. */
+    data class Steer(
+        val turnId: String,
+        val index: Int,
+        val text: String,
+        val joinsAbove: Boolean = false,
+        val joinsBelow: Boolean = false,
+    ) : TranscriptRow {
         override val key = "steer:$turnId:$index"
         override val contentType = "steer"
     }
@@ -26,9 +33,11 @@ internal sealed interface TranscriptRow {
 internal fun transcriptRows(turns: List<RemoteTurn>): List<TranscriptRow> = buildList {
     for (turn in turns.asReversed()) {
         add(TranscriptRow.Reply(turn))
-        for (index in turn.steers.indices.reversed()) {
-            val text = turn.steers[index]
-            if (text.isNotEmpty()) add(TranscriptRow.Steer(turn.id, index, text))
+        val shown = turn.steers.indices.filter { turn.steers[it].isNotEmpty() }
+        for (index in shown.reversed()) {
+            val joinsAbove = index != shown.first()
+            val joinsBelow = index != shown.last()
+            add(TranscriptRow.Steer(turn.id, index, turn.steers[index], joinsAbove, joinsBelow))
         }
         if (turn.agentStarted != true) add(TranscriptRow.Prompt(turn))
     }
