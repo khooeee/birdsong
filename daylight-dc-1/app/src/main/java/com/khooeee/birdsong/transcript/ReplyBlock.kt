@@ -1,5 +1,7 @@
 package com.khooeee.birdsong.transcript
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,22 +16,31 @@ import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.scaledBy
 
-/** A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop. */
+/**
+ * A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop.
+ * While the turn runs, the chevron gives way to a tappable Thinking line.
+ */
 @Composable
 fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
     val running = turn.status == RemoteTurn.Status.Running
     val textScale = rememberTextScale()
+    val openDetails = { onDetails(turn.id, true) }
     Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 12.dp)) {
         reply?.let {
             SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge, scale = textScale.scale) }
         }
         if (running) {
             // In the reply's place, or under it as its next paragraph, at MarkdownText's paragraph gap.
-            ThinkingLabel(
-                style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale),
-                modifier = Modifier.padding(top = if (reply == null) 0.dp else 12.dp),
-            )
+            // The whole row opens Turn Details, like the desktop's Thinking.
+            Box(
+                Modifier
+                    .padding(top = if (reply == null) 0.dp else 12.dp)
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = "Turn Details", onClick = openDetails),
+            ) {
+                ThinkingLabel(style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale))
+            }
         } else if (reply == null) {
             Text(
                 if (turn.status == RemoteTurn.Status.Stopped) "Stopped" else "No reply",
@@ -38,6 +49,6 @@ fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TurnActions(reply) { onDetails(turn.id, true) }
+        TurnActions(reply, onDetails = openDetails.takeUnless { running })
     }
 }

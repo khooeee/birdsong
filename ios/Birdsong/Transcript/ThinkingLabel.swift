@@ -2,6 +2,9 @@ import UIKit
 
 /// The desktop "Thinking" word: muted text in the reply's font, with a highlight sweeping left to right across it.
 final class ThinkingLabel: UIView {
+    /// A tap opens the turn's details, as the desktop's Thinking does.
+    var onTap: (() -> Void)?
+
     private let label = UILabel()
     private let gradient = CAGradientLayer()
     private var maskKey = ""
@@ -10,6 +13,9 @@ final class ThinkingLabel: UIView {
         super.init(frame: frame)
         isAccessibilityElement = true
         accessibilityLabel = "Thinking"
+        accessibilityTraits = .button
+        accessibilityHint = "Shows turn details"
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
         label.text = "Thinking"
         label.isAccessibilityElement = false
         translatesAutoresizingMaskIntoConstraints = false
@@ -56,6 +62,15 @@ final class ThinkingLabel: UIView {
         didSet {
             if isHidden != oldValue { applyAppearance() }
         }
+    }
+
+    @objc private func tapped() {
+        onTap?()
+    }
+
+    override func accessibilityActivate() -> Bool {
+        onTap?()
+        return onTap != nil
     }
 
     @objc private func motionChanged() {
