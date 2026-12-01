@@ -33,10 +33,7 @@ import type { EditContextMenuOptions } from "../shared/editContextMenuOptions";
 import { checkMcpServers } from "./mcp/custom/checkMcpServers";
 import { readMcpServersFile } from "./mcp/custom/readMcpServersFile";
 import { saveMcpServersFile } from "./mcp/custom/saveMcpServersFile";
-import { apnsKeyStore } from "./push/apnsKeyStore";
-import { pickApnsKey } from "./push/pickApnsKey";
-import { fcmKeyStore } from "./push/fcmKeyStore";
-import { pickFcmKey } from "./push/pickFcmKey";
+import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
 import type { VoiceAgent } from "./voice/VoiceAgent";
 
@@ -129,11 +126,10 @@ export function registerIpc({
   });
   ipcMain.handle("fs:pickFolder", async (_e, startPath?: string) => {
     const defaultPath = await resolveFolderPickerStart(startPath);
-    const result = await windowDialog.open(getMainWindow(), {
+    return windowDialog.pickOne(getMainWindow(), {
       properties: ["openDirectory", "createDirectory"],
       ...(defaultPath ? { defaultPath } : {}),
     });
-    return result.canceled ? null : result.filePaths[0] ?? null;
   });
   ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
     confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
@@ -174,26 +170,7 @@ export function registerIpc({
     sessions.mcpServersChanged();
   });
   ipcMain.handle("remote:status", () => control.status());
-  ipcMain.handle("apns:keyInfo", () => apnsKeyStore.info());
-  ipcMain.handle("apns:pickKey", async () => {
-    const picked = await pickApnsKey(getMainWindow());
-    if (picked) await apnsKeyStore.importFromPath(picked);
-    return apnsKeyStore.info();
-  });
-  ipcMain.handle("apns:removeKey", async () => {
-    await apnsKeyStore.remove();
-    return apnsKeyStore.info();
-  });
-  ipcMain.handle("fcm:keyInfo", () => fcmKeyStore.info());
-  ipcMain.handle("fcm:pickKey", async () => {
-    const picked = await pickFcmKey(getMainWindow());
-    if (picked) await fcmKeyStore.importFromPath(picked);
-    return fcmKeyStore.info();
-  });
-  ipcMain.handle("fcm:removeKey", async () => {
-    await fcmKeyStore.remove();
-    return fcmKeyStore.info();
-  });
+  registerPushKeyIpc(getMainWindow);
   ipcMain.handle("control:rotateToken", async () => {
     await control.rotateToken();
     return control.status();

@@ -9,8 +9,6 @@ export async function pickSessionFile(win: BrowserWindow | null, cwd: string): P
     properties: ["openFile"],
     ...(cwd ? { defaultPath: cwd } : {}),
   };
-  const result = await windowDialog.open(win, options);
-  const file = result.filePaths[0];
-  if (result.canceled || !file) return null;
-  return toEditorPath(cwd, file);
+  const file = await windowDialog.pickOne(win, options);
+  return file ? toEditorPath(cwd, file) : null;
 }

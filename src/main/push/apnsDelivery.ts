@@ -1,4 +1,3 @@
-import { errorMessage } from "../../shared/errorMessage";
 import { getAppSettings } from "../appSettings";
 import { apnsJwt } from "./apnsJwt";
 import { apnsKeyStore } from "./apnsKeyStore";
@@ -6,6 +5,7 @@ import { isDeadToken } from "./isDeadToken";
 import type { PushDevice } from "./PushDevice";
 import type { PushDelivery } from "./PushPayload";
 import { sendApnsPush } from "./sendApnsPush";
+import { sendToEach } from "./sendToEach";
 
 /** Sends to the iPhones among `devices`; null when there are none or APNs isn't set up. */
 export async function apnsDelivery(devices: PushDevice[], drop: (token: string) => Promise<void>): Promise<PushDelivery | null> {
@@ -16,17 +16,8 @@ export async function apnsDelivery(devices: PushDevice[], drop: (token: string) 
   if (!pem) return null;
   return async ({ alert, sessionId, badge, kind, reminderId }) => {
     const jwt = apnsJwt(pem, apnsKeyId, apnsTeamId);
-    return Promise.all(
-      phones.map(async (device) => {
-        try {
-          const result = await sendApnsPush({ ...device, alert, sessionId, badge, jwt, kind, reminderId });
-          if (isDeadToken(result)) await drop(device.token);
-          return result.status !== 429 && result.status < 500;
-        } catch (error) {
-          console.warn(`[push] ${errorMessage(error)}`);
-          return false;
-        }
-      }),
-    );
+    const send = (device: (typeof phones)[number]) =>
+      sendApnsPush({ ...device, alert, sessionId, badge, jwt, kind, reminderId });
+    return sendToEach(phones, send, isDeadToken, drop);
   };
 }
