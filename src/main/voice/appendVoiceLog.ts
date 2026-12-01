@@ -13,7 +13,7 @@ let writes: Promise<void> = Promise.resolve();
 export function appendVoiceLog(kind: VoiceLogEntry["kind"], data: Record<string, unknown>): void {
   const at = Date.now();
   const entry: VoiceLogEntry = { at, kind, ...voiceLogSession.get(), ...data };
-  voiceLogFeed.emit(entry);
+  voiceLogFeed.notify(entry);
   writes = writes
     .then(async () => {
       const file = voiceLogPath(localDateStamp(new Date(at)));

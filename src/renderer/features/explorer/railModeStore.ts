@@ -1,23 +1,21 @@
 import type { RailMode } from "../../../shared/railMode";
 import { patchAppSettings } from "../settings/appSettingsCache";
+import { listenerSet } from "../../../shared/listenerSet";
 
 let mode: RailMode = "sessions";
 let hasSessions = false;
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 function apply(next: RailMode): boolean {
   if (next === mode) return false;
   mode = next;
-  listeners.forEach((listener) => listener());
+  listeners.notify();
   return true;
 }
 
 /** One mode for the whole window, saved in settings. */
 export const railModeStore = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   getSnapshot(): RailMode {
     return hasSessions ? mode : "sessions";
@@ -36,7 +34,7 @@ export const railModeStore = {
       mode = "sessions";
       void patchAppSettings({ railMode: "sessions" });
     }
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   },
 
   /** Take the saved mode at startup without writing it back. */

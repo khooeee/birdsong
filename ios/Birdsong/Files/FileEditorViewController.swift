@@ -169,12 +169,7 @@ final class FileEditorViewController: UIViewController {
         imageView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(imageView)
         let safe = view.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: safe.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
-            imageView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-        ])
+        NSLayoutConstraint.activate(imageView.edgeConstraints(to: safe))
         self.imageView = imageView
     }
 

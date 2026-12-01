@@ -1,3 +1,5 @@
+import { listenerSet } from "../../../shared/listenerSet";
+
 interface Location {
   sessionId: string;
   path: string;
@@ -7,22 +9,19 @@ interface Location {
 }
 
 let pending: Location | null = null;
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 /** A location to select once its file's CodeMirror view is ready. */
 export const editorNavigation = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
   getSnapshot: () => pending,
   request(location: Location): void {
     pending = location;
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   },
   clear(location: Location): void {
     if (pending !== location) return;
     pending = null;
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   },
 };

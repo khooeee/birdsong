@@ -3,11 +3,12 @@ import { ancestorPaths } from "./ancestorPaths";
 import { explorerChanges } from "./explorerChanges";
 import type { ExplorerState } from "./ExplorerState";
 import { movedPath } from "./movedPath";
+import { listenerSet } from "../../../shared/listenerSet";
 
 const EMPTY: ExplorerState = { expanded: [], collapsedRoots: [], selected: null, openFiles: [], activeFile: null, previewFile: null };
 
 let states: Record<string, ExplorerState> = {};
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 /** Replace one session's state; other sessions keep their identity. */
 function update(sessionId: string, change: (prev: ExplorerState) => ExplorerState): void {
@@ -15,7 +16,7 @@ function update(sessionId: string, change: (prev: ExplorerState) => ExplorerStat
   const next = change(prev);
   if (next === prev) return;
   states = { ...states, [sessionId]: next };
-  listeners.forEach((listener) => listener());
+  listeners.notify();
   explorerChanges.notify(sessionId);
 }
 
@@ -38,10 +39,7 @@ function neighborTab(openFiles: readonly string[], path: string): string | null 
 
 /** Each session's explorer tree and editor tabs, kept while the app runs. */
 export const explorerStore = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   get(sessionId: string): ExplorerState {
     return states[sessionId] ?? EMPTY;

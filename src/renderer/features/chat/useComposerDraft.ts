@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { composerDraftStore } from "./composerDraftStore";
 
-const { drafts, seedListeners } = composerDraftStore;
+const { drafts, seeds } = composerDraftStore;
 
 /** Per-session composer text that does not lift into App (avoids transcript re-renders while typing). */
 export function useComposerDraft(sessionId: string): [string, (text: string) => void] {
@@ -9,13 +9,9 @@ export function useComposerDraft(sessionId: string): [string, (text: string) => 
 
   useEffect(() => {
     setDraft(drafts.get(sessionId) ?? "");
-    const onSeed = (id: string) => {
+    return seeds.subscribe((id) => {
       if (id === sessionId) setDraft(drafts.get(id) ?? "");
-    };
-    seedListeners.add(onSeed);
-    return () => {
-      seedListeners.delete(onSeed);
-    };
+    });
   }, [sessionId]);
 
   return [

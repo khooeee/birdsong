@@ -18,6 +18,12 @@ export const windowDialog = {
     return parent ? dialog.showOpenDialog(parent, options) : dialog.showOpenDialog(options);
   },
 
+  /** The first path the open dialog returns, or null when canceled. */
+  async pickOne(win: Parent, options: Electron.OpenDialogOptions): Promise<string | null> {
+    const result = await windowDialog.open(win, options);
+    return result.canceled ? null : result.filePaths[0] ?? null;
+  },
+
   save(win: Parent, options: Electron.SaveDialogOptions): Promise<Electron.SaveDialogReturnValue> {
     const parent = live(win);
     return parent ? dialog.showSaveDialog(parent, options) : dialog.showSaveDialog(options);

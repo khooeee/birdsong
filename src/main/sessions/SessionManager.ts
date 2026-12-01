@@ -74,8 +74,7 @@ export class SessionManager {
 
   /** Receive every event sent to the renderer; returns an unsubscribe. */
   subscribe(listener: SessionEventListener): () => void {
-    this.state.listeners.add(listener);
-    return () => this.state.listeners.delete(listener);
+    return this.state.listeners.subscribe(listener);
   }
 
   async init(): Promise<void> {

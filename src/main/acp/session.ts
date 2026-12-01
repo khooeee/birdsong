@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
+import { listenerSet } from "../../shared/listenerSet";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionOutput } from "./SessionOutput";
 import type { SessionCallbacks } from "./SessionCallbacks";
@@ -39,7 +40,7 @@ export class AcpSession extends SharedAgentConnection {
   private updates: SessionUpdateRouter;
   private runner: PromptRunner;
   private disposed = false;
-  private commandListeners = new Set<(commands: readonly SlashCommand[]) => void>();
+  private commandListeners = listenerSet<[commands: readonly SlashCommand[]]>();
   /** When false, session updates are not mirrored to the transcript (load/resume replay). */
   private mirrorUpdates = true;
   private starting: Promise<void> | null = null;
@@ -85,9 +86,9 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Current slash commands, plus later `available_commands_update`s. Replays immediately. */
   watchSlashCommands(listener: (commands: readonly SlashCommand[]) => void): () => void {
-    this.commandListeners.add(listener);
+    const unsubscribe = this.commandListeners.subscribe(listener);
     listener([...this.updates.availableCommands]);
-    return () => { this.commandListeners.delete(listener); };
+    return unsubscribe;
   }
 
   /** Replace in-memory turns after hydrate/fork (does not emit). */
@@ -207,7 +208,7 @@ export class AcpSession extends SharedAgentConnection {
       ...this.cb,
       onAvailableCommands: (commands) => {
         this.cb.onAvailableCommands(commands);
-        for (const listener of this.commandListeners) listener(commands);
+        this.commandListeners.notify(commands);
       },
     };
   }

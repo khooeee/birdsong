@@ -1,6 +1,8 @@
+import { listenerSet } from "../../../shared/listenerSet";
+
 let name: string | null = null;
 let names: string[] = [];
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 function sameList(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index]);
@@ -11,15 +13,12 @@ function set(next: string | null, nextNames?: string[]): void {
   if (next === name && (resolved === names || sameList(resolved, names))) return;
   name = next;
   if (resolved !== names && !sameList(resolved, names)) names = resolved;
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 /** Which stored transcript image is open in the center-column viewer. */
 export const imageViewer = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   getSnapshot(): string | null {
     return name;

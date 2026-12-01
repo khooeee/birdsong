@@ -56,11 +56,8 @@ final class TranscriptPromptCell: UICollectionViewListCell {
         rail.isHidden = true
         contentView.addSubview(rail)
 
+        NSLayoutConstraint.activate(stack.edgeConstraints(to: margins))
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: margins.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
-            stack.bottomAnchor.constraint(equalTo: margins.bottomAnchor),
             rail.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Self.bubbleInset),
             rail.widthAnchor.constraint(equalToConstant: Self.railWidth),
             railTop,

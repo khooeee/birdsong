@@ -1,11 +1,13 @@
+import { listenerSet } from "../../../shared/listenerSet";
+
 let hasKey = false;
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 let loaded = false;
 
 function refresh(): void {
   void window.birdsong.getVoiceKeyInfo().then((info) => {
     hasKey = info.hasKey;
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   });
 }
 
@@ -16,8 +18,7 @@ export const voiceKeyPresence = {
       loaded = true;
       refresh();
     }
-    listeners.add(listener);
-    return () => listeners.delete(listener);
+    return listeners.subscribe(listener);
   },
 
   getSnapshot(): boolean {

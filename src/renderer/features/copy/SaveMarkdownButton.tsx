@@ -1,6 +1,4 @@
-import { CheckIcon } from "./CheckIcon";
-import { useFlash } from "./useFlash";
-import "./eventActionButton.css";
+import { FlashActionButton } from "./FlashActionButton";
 import { LineIcon } from "../icons/LineIcon";
 
 /** Opens a save dialog and writes markdown to a `.md` file. `text` may be a function so callers build it only on click. */
@@ -16,31 +14,14 @@ export function SaveMarkdownButton({
   label?: string;
 }) {
   // No "saving" state: the dialog is window-modal, so the button cannot be clicked again meanwhile.
-  const [result, flash] = useFlash<"saved" | "error">();
-  const tooltip = result === "saved" ? "Saved" : result === "error" ? "Save failed" : label;
-
   return (
-    <button
-      type="button"
-      className={`event-action${result === "saved" ? " copied" : ""}${result === "error" ? " error" : ""}`}
-      aria-label={tooltip}
-      data-tooltip={tooltip}
-      data-tooltip-align="center"
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        void window.birdsong.saveMarkdown(typeof text === "function" ? text() : text, nameHint)
-          .then((saved) => {
-            if (saved) flash("saved");
-          })
-          .catch((err) => {
-            console.error(err);
-            flash("error");
-          });
-      }}
-    >
-      {result === "saved" ? <CheckIcon /> : <SaveIcon />}
-    </button>
+    <FlashActionButton
+      label={label}
+      doneLabel="Saved"
+      errorLabel="Save failed"
+      icon={<SaveIcon />}
+      run={() => window.birdsong.saveMarkdown(typeof text === "function" ? text() : text, nameHint)}
+    />
   );
 }
 

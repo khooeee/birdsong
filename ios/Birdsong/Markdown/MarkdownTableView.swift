@@ -56,11 +56,8 @@ final class MarkdownTableView: UIView {
         let frame = scrollView.frameLayoutGuide
         let hug = frame.widthAnchor.constraint(equalTo: grid.widthAnchor)
         hug.priority = .defaultHigh
+        NSLayoutConstraint.activate(grid.edgeConstraints(to: content))
         NSLayoutConstraint.activate([
-            grid.topAnchor.constraint(equalTo: content.topAnchor),
-            grid.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            grid.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            grid.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             frame.heightAnchor.constraint(equalTo: grid.heightAnchor),
             hug,
         ])

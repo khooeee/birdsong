@@ -1,7 +1,6 @@
-import * as fs from "node:fs";
-import { powerMonitor } from "electron";
 import { errorMessage } from "../../shared/errorMessage";
 import { remindersPath } from "../storage/userDataPaths";
+import { watchScheduleFile } from "../storage/watchScheduleFile";
 import type { Reminder } from "../../shared/reminder";
 import { localIsoTime } from "./localIsoTime";
 import { updateReminders } from "./updateReminders";
@@ -20,14 +19,13 @@ export class ReminderScheduler {
   private timer: NodeJS.Timeout | null = null;
   private running = false;
   private lastError: string | null = null;
+  private unwatch: (() => void) | null = null;
 
   constructor(private readonly fire: (reminder: Reminder) => void) {}
 
   start(): void {
     this.running = true;
-    // Polling stat survives editors that save by replacing the file.
-    fs.watchFile(remindersPath(), { interval: 1000 }, this.onFileChange);
-    powerMonitor.on("resume", this.check);
+    this.unwatch = watchScheduleFile(remindersPath(), this.check, this.check);
     this.check();
   }
 
@@ -35,13 +33,9 @@ export class ReminderScheduler {
     this.running = false;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    fs.unwatchFile(remindersPath(), this.onFileChange);
-    powerMonitor.off("resume", this.check);
+    this.unwatch?.();
+    this.unwatch = null;
   }
-
-  private onFileChange = (curr: fs.Stats, prev: fs.Stats): void => {
-    if (curr.mtimeMs !== prev.mtimeMs) this.check();
-  };
 
   /** Fire what is due, then wait for the next one. */
   private check = (): void => {
