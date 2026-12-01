@@ -164,7 +164,11 @@ final class SessionListViewController: UIViewController {
         let previous = sessionsById
         list = next
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        applySnapshot(changed: sessionsById.keys.filter { previous[$0] != nil && previous[$0] != sessionsById[$0] })
+        // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
+        applySnapshot(changed: sessionsById.compactMap { id, session in
+            guard let old = previous[id], SessionRow(old) != SessionRow(session) else { return nil }
+            return id
+        })
         setNeedsUpdateContentUnavailableConfiguration()
         if let id = pendingSessionId {
             pendingSessionId = nil
@@ -185,13 +189,22 @@ final class SessionListViewController: UIViewController {
         }
         snapshot.appendSections([.recent])
         snapshot.appendItems(recent, toSection: .recent)
-        snapshot.reconfigureItems(changed.filter { snapshot.indexOfItem($0) != nil })
+        let reconfigured = changed.filter { snapshot.indexOfItem($0) != nil }
+        snapshot.reconfigureItems(reconfigured)
 
-        // UIKit can draw the moving row over the section header during an animated unpin.
         let previous = dataSource.snapshot()
+        if reconfigured.isEmpty, Self.sameRows(previous, snapshot) { return }
+        // UIKit can draw the moving row over the section header during an animated unpin.
         let previouslyPinned = previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : []
         let movedToRecent = !Set(previouslyPinned).isDisjoint(with: recent)
         dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedToRecent)
+    }
+
+    private static func sameRows(
+        _ a: NSDiffableDataSourceSnapshot<Section, String>, _ b: NSDiffableDataSourceSnapshot<Section, String>
+    ) -> Bool {
+        a.sectionIdentifiers == b.sectionIdentifiers
+            && a.sectionIdentifiers.allSatisfy { a.itemIdentifiers(inSection: $0) == b.itemIdentifiers(inSection: $0) }
     }
 
     private func makeLayout() -> UICollectionViewLayout {
@@ -202,9 +215,9 @@ final class SessionListViewController: UIViewController {
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, String> {
-        let cell = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
+        let cell = UICollectionView.CellRegistration<SessionCell, String> { [weak self] cell, _, id in
             guard let session = self?.sessionsById[id] else { return }
-            SessionCellConfigurator.configure(cell, with: session)
+            cell.configure(with: SessionRow(session))
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
             elementKind: UICollectionView.elementKindSectionHeader
