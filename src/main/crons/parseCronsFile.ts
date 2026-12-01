@@ -1,23 +1,13 @@
 import * as os from "node:os";
 import * as path from "node:path";
 import { isAgentKind } from "../../shared/agentKind";
-import { errorMessage } from "../../shared/errorMessage";
+import { parseJsonEntries } from "../storage/parseJsonEntries";
 import type { CronJob } from "./CronJob";
 import { parseCronExpression } from "./parseCronExpression";
 
 /** Validate parsed crons.json. Bad entries are skipped and described in `errors`. */
 export function parseCronsFile(parsed: unknown): { jobs: CronJob[]; errors: string[] } {
-  const crons = (parsed as { crons?: unknown } | null)?.crons;
-  if (!Array.isArray(crons)) return { jobs: [], errors: ['expected { "crons": [...] }'] };
-  const jobs: CronJob[] = [];
-  const errors: string[] = [];
-  crons.forEach((entry, index) => {
-    try {
-      jobs.push(parseEntry(entry));
-    } catch (error) {
-      errors.push(`crons[${index}]: ${errorMessage(error)}`);
-    }
-  });
+  const { entries: jobs, errors } = parseJsonEntries(parsed, "crons", parseEntry);
   return { jobs, errors };
 }
 

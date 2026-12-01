@@ -32,6 +32,22 @@ struct ServerConfig: Sendable, Equatable {
         self.name = rawName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
+    /// An authorized request for a path under the Mac's base URL.
+    func request(_ path: [String], method: String = "GET") -> URLRequest {
+        let url = path.reduce(baseURL) { $0.appending(component: $1) }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return request
+    }
+
+    func jsonRequest(_ path: [String], method: String = "POST", body: some Encodable) throws -> URLRequest {
+        var request = request(path, method: method)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+        return request
+    }
+
     /// Your tailnet, or this Mac for the simulator. A link to any other host would send your prompts there.
     private static func allowedHost(_ host: String) -> Bool {
         host == "localhost" || host == "127.0.0.1" || host.hasSuffix(".ts.net")

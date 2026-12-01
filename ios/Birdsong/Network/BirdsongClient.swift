@@ -57,7 +57,7 @@ final class BirdsongClient: Sendable {
 
     /// Fails unless the server answers and accepts the token.
     func checkConnection() async throws {
-        _ = try await send(request(["sessions"]))
+        _ = try await send(config.request(["sessions"]))
     }
 
     /// Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
@@ -65,107 +65,89 @@ final class BirdsongClient: Sendable {
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false, prompt: String? = nil, title: String? = nil
     ) async throws -> Session {
-        var request = request(["sessions"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body = CreateSessionBody(
             agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
             prompt: prompt, title: title, autoTitle: agent.generatesTitles && title == nil
         )
-        request.httpBody = try JSONEncoder().encode(body)
-        return try JSONDecoder().decode(Session.self, from: await send(request))
+        return try await sendJSON(config.jsonRequest(["sessions"], body: body), as: Session.self)
     }
 
     /// Session Folders the Mac suggests for new sessions, most recent first, including ones picked on the Mac.
     func recentFolders() async throws -> [String] {
-        try JSONDecoder().decode([String].self, from: await send(request(["recent-folders"])))
+        try await sendJSON(config.request(["recent-folders"]), as: [String].self)
     }
 
     /// Agents installed on the Mac; ones this build doesn't know are dropped.
     func availableAgents() async throws -> [SessionAgent] {
-        let kinds = try JSONDecoder().decode([String].self, from: await send(request(["agents"])))
+        let kinds = try await sendJSON(config.request(["agents"]), as: [String].self)
         return kinds.compactMap(SessionAgent.init(rawValue:))
     }
 
     /// Installed agents with usage to show, in display order.
     func usageAgents() async throws -> [UsageAgent] {
-        try JSONDecoder().decode([UsageAgent].self, from: await send(request(["usage"])))
+        try await sendJSON(config.request(["usage"]), as: [UsageAgent].self)
     }
 
     /// Runs the agent's own usage command on the Mac now; a failed read comes back with `error` set.
     func usage(agent: String) async throws -> AgentUsage {
-        try JSONDecoder().decode(AgentUsage.self, from: await send(request(["usage", agent])))
+        try await sendJSON(config.request(["usage", agent]), as: AgentUsage.self)
     }
 
     /// A new session with `agent` in this one's folders, prompted to read its transcript and carry on.
     func continueSession(_ sessionId: String, with agent: SessionAgent, pin: Bool) async throws -> Session {
-        var request = request(["sessions", sessionId, "continue"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(ContinueBody(agent: agent.rawValue, pin: pin))
-        return try JSONDecoder().decode(Session.self, from: await send(request))
+        let body = ContinueBody(agent: agent.rawValue, pin: pin)
+        return try await sendJSON(config.jsonRequest(["sessions", sessionId, "continue"], body: body), as: Session.self)
     }
 
     func setPinned(_ pinned: Bool, sessionId: String) async throws {
-        _ = try await send(request(["sessions", sessionId, pinned ? "pin" : "unpin"], method: "POST"))
+        _ = try await send(config.request(["sessions", sessionId, pinned ? "pin" : "unpin"], method: "POST"))
     }
 
     /// Shows or clears the unread dot, here and on the Mac.
     func setUnread(_ unread: Bool, sessionId: String) async throws {
-        _ = try await send(request(["sessions", sessionId, unread ? "unread" : "read"], method: "POST"))
+        _ = try await send(config.request(["sessions", sessionId, unread ? "unread" : "read"], method: "POST"))
     }
 
     /// A copy of the session with the same agent, folders and history, pinned if the source is.
     func forkSession(_ sessionId: String) async throws -> Session {
-        let data = try await send(request(["sessions", sessionId, "fork"], method: "POST"))
-        return try JSONDecoder().decode(Session.self, from: data)
+        try await sendJSON(config.request(["sessions", sessionId, "fork"], method: "POST"), as: Session.self)
     }
 
     /// Replaces the title; the agent stops naming the session.
     func rename(sessionId: String, title: String) async throws {
-        var request = request(["sessions", sessionId, "rename"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["title": title])
-        _ = try await send(request)
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "rename"], body: ["title": title]))
     }
 
     /// Sends, or steers into the running turn where the agent supports it.
     func sendPrompt(_ text: String, sessionId: String) async throws {
-        var request = request(["sessions", sessionId, "prompt"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["text": text])
-        _ = try await send(request)
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "prompt"], body: ["text": text]))
     }
 
     /// The model, effort and per-model choices; the Mac connects the session's agent first if needed.
     func configPickers(sessionId: String) async throws -> ConfigPickers {
-        try JSONDecoder().decode(ConfigPickers.self, from: await send(request(["sessions", sessionId, "config"])))
+        try await sendJSON(config.request(["sessions", sessionId, "config"]), as: ConfigPickers.self)
     }
 
     /// Picks a model, effort or per-model setting and returns the updated choices.
     func setConfigOption(configId: String, value: String, sessionId: String) async throws -> ConfigPickers {
-        var request = request(["sessions", sessionId, "config"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(ConfigBody(configId: configId, value: value))
-        return try JSONDecoder().decode(ConfigPickers.self, from: await send(request))
+        let body = ConfigBody(configId: configId, value: value)
+        return try await sendJSON(config.jsonRequest(["sessions", sessionId, "config"], body: body), as: ConfigPickers.self)
     }
 
     /// Registers this phone for an alert when a turn finishes. `sandbox` is true for an Xcode install.
     func registerDevice(token: String, sandbox: Bool, topic: String) async throws {
-        var request = request(["devices"], method: "POST")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(DeviceBody(token: token, sandbox: sandbox, topic: topic))
-        _ = try await send(request)
+        let body = DeviceBody(token: token, sandbox: sandbox, topic: topic)
+        _ = try await send(config.jsonRequest(["devices"], body: body))
     }
 
     /// Stops alerts from a Mac this phone no longer pairs with.
     func unregisterDevice(token: String, sandbox: Bool, topic: String) async throws {
-        var request = request(["devices"], method: "DELETE")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(DeviceBody(token: token, sandbox: sandbox, topic: topic))
-        _ = try await send(request)
+        let body = DeviceBody(token: token, sandbox: sandbox, topic: topic)
+        _ = try await send(config.jsonRequest(["devices"], method: "DELETE", body: body))
     }
 
     func cancel(sessionId: String) async throws {
-        _ = try await send(request(["sessions", sessionId, "cancel"], method: "POST"))
+        _ = try await send(config.request(["sessions", sessionId, "cancel"], method: "POST"))
     }
 
     /// `path` is `["events"]` for the rail, `["sessions", id, "events"]` for one transcript, or
@@ -176,7 +158,7 @@ final class BirdsongClient: Sendable {
         over connection: HTTPConnection,
         firstWithin timeout: Duration
     ) -> AsyncThrowingStream<RemoteEvent, any Error> {
-        let request = request(path)
+        let request = config.request(path)
         return AsyncThrowingStream { continuation in
             let deadline = Task {
                 try await Task.sleep(for: timeout)
@@ -208,20 +190,14 @@ final class BirdsongClient: Sendable {
         }
     }
 
-    /// An authorized request for `path` under the Mac's base URL.
-    func request(_ path: [String], method: String = "GET") -> URLRequest {
-        let url = path.reduce(config.baseURL) { $0.appending(component: $1) }
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue("Bearer \(config.token)", forHTTPHeaderField: "Authorization")
-        return request
+    /// The reply body, or a `ServerError` for a non-2xx status.
+    private func send(_ request: URLRequest) async throws -> Data {
+        let (data, response) = try await connection.data(for: request)
+        try ServerError.requireSuccess(response, body: data)
+        return data
     }
 
-    /// The reply body, or a `ServerError` for a non-2xx status.
-    func send(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await connection.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else { throw ServerError(status: status, body: data) }
-        return data
+    func sendJSON<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
+        try JSONDecoder().decode(type, from: await send(request))
     }
 }

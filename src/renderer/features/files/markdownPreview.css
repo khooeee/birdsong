@@ -1,20 +1,6 @@
 .modal.markdown-preview-modal {
   width: min(980px, 92vw);
   height: min(85vh, 900px);
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-}
-
-.markdown-preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-1);
 }
 
 .markdown-preview-title {

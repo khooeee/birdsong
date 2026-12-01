@@ -1,20 +1,10 @@
-import { errorMessage } from "../../shared/errorMessage";
 import type { Reminder } from "../../shared/reminder";
+import { parseJsonEntries } from "../storage/parseJsonEntries";
 
 /** Validate parsed reminders.json. Bad entries are skipped and described in `errors`. */
 export function parseRemindersFile(parsed: unknown): { reminders: Reminder[]; errors: string[] } {
-  const reminders = (parsed as { reminders?: unknown } | null)?.reminders;
-  if (!Array.isArray(reminders)) return { reminders: [], errors: ['expected { "reminders": [...] }'] };
-  const valid: Reminder[] = [];
-  const errors: string[] = [];
-  reminders.forEach((entry, index) => {
-    try {
-      valid.push(parseEntry(entry));
-    } catch (error) {
-      errors.push(`reminders[${index}]: ${errorMessage(error)}`);
-    }
-  });
-  return { reminders: valid, errors };
+  const { entries: reminders, errors } = parseJsonEntries(parsed, "reminders", parseEntry);
+  return { reminders, errors };
 }
 
 function parseEntry(entry: unknown): Reminder {
