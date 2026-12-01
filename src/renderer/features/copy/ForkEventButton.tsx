@@ -1,42 +1,36 @@
 import { useState } from "react";
-import "./eventActionButton.css";
 import { LineIcon } from "../icons/LineIcon";
+import { EventActionButton } from "./EventActionButton";
 
 /** Fork icon control for agent transcripts; creates a session branched at this event. */
 export function ForkEventButton({ sessionId, eventId }: { sessionId: string; eventId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const label = error ? "Fork failed" : busy ? "Forking…" : "Fork";
+
+  const fork = async () => {
+    setBusy(true);
+    setError(false);
+    let forked = false;
+    try {
+      forked = !(await window.birdsong.forkSession(sessionId, eventId)).error;
+    } catch (err) {
+      console.error(err);
+    }
+    setBusy(false);
+    if (forked) return;
+    setError(true);
+    window.setTimeout(() => setError(false), 2000);
+  };
 
   return (
-    <button
-      type="button"
-      className={`event-action${error ? " error" : ""}`}
-      aria-label={label}
-      data-tooltip={label}
-      data-tooltip-align="center"
+    <EventActionButton
+      label={error ? "Fork failed" : busy ? "Forking…" : "Fork"}
+      className={error ? "error" : undefined}
       disabled={busy}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        setBusy(true);
-        setError(false);
-        void window.birdsong.forkSession(sessionId, eventId)
-          .then((session) => {
-            if (!session.error) return;
-            setError(true);
-            window.setTimeout(() => setError(false), 2000);
-          })
-          .catch((err) => {
-            console.error(err);
-            setError(true);
-            window.setTimeout(() => setError(false), 2000);
-          })
-          .finally(() => setBusy(false));
-      }}
+      onAction={() => void fork()}
     >
       <ForkIcon />
-    </button>
+    </EventActionButton>
   );
 }
 

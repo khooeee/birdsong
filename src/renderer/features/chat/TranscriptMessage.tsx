@@ -6,7 +6,7 @@ import { MarkdownBody } from "../markdown/MarkdownBody";
 import { FileChanges } from "../files/FileChanges";
 import { TranscriptImages } from "../images/TranscriptImages";
 import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
-import { CopyEventButton } from "../copy/CopyEventButton";
+import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
 import { ForkEventButton } from "../copy/ForkEventButton";
 import { SaveMarkdownButton } from "../copy/SaveMarkdownButton";
 import { TurnDetailsButton } from "../copy/TurnDetailsButton";
@@ -91,7 +91,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
           {canFork ? (
             <ForkEventButton sessionId={session.id} eventId={item.id} />
           ) : null}
-          {text ? <CopyEventButton text={text} /> : null}
+          {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}
           {copyMarkdown ? <SaveMarkdownButton text={copyMarkdown} /> : null}
           {item.subagentId ? (
             <OpenSubagentButton sessionId={session.id} subagentId={item.subagentId} />
