@@ -11,6 +11,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -39,6 +40,20 @@ class EventSubscription(
     fun stop() {
         job?.cancel()
         job = null
+    }
+
+    /**
+     * Pull to refresh: reconnects now on a fresh connection, skipping any backoff wait, and returns once the new
+     * stream is live or has failed. The Mac opens every stream with what it has now. Does nothing while stopped.
+     */
+    suspend fun refresh() {
+        if (job == null) return
+        client.dropConnections()
+        val old = job ?: return
+        old.cancel()
+        set(StreamState.Connecting(hasBeenLive))
+        job = scope.launch { run() }
+        state.first { it !is StreamState.Connecting }
     }
 
     private suspend fun run() {

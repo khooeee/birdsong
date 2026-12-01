@@ -67,6 +67,10 @@ class MainViewModel(
     }
     val connection = subscription.state
 
+    private val mutableRefreshing = MutableStateFlow(false)
+    /** While a pull to refresh waits on the Mac. */
+    val refreshing: StateFlow<Boolean> = mutableRefreshing.asStateFlow()
+
     /** Marked unread while open: left unread until another session is picked. */
     private var keepUnread: String? = null
 
@@ -80,6 +84,19 @@ class MainViewModel(
     fun start() = subscription.start()
 
     fun stop() = subscription.stop()
+
+    /** Pull to refresh: reconnects the rail's stream, which opens with the rail as it is now. */
+    fun refresh() {
+        if (mutableRefreshing.value) return
+        mutableRefreshing.value = true
+        viewModelScope.launch {
+            try {
+                subscription.refresh()
+            } finally {
+                mutableRefreshing.value = false
+            }
+        }
+    }
 
     fun activeSession(): Session? {
         val id = mutableSelected.value ?: return null

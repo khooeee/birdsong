@@ -1,6 +1,7 @@
 import UIKit
 
 /// The desktop rail, live: pinned then recent, with a spinner on running sessions and a dot on unread ones.
+/// Pull to reconnect, which brings the rail fresh.
 final class SessionListViewController: UIViewController {
     private enum Section: Hashable {
         case pinned, recent
@@ -24,6 +25,7 @@ final class SessionListViewController: UIViewController {
     private var connection: EventSubscription.State = .connecting(again: false)
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
     private lazy var dataSource = makeDataSource()
+    private let emptyState = UIContentUnavailableView(configuration: .loading())
 
     init(client: BirdsongClient, voice: VoiceController, onPairTapped: @escaping () -> Void) {
         self.client = client
@@ -60,17 +62,30 @@ final class SessionListViewController: UIViewController {
         search.obscuresBackgroundDuringPresentation = false
         navigationItem.searchController = search
 
+        view.backgroundColor = UIColor(resource: .canvas)
+        // Behind the clear list rather than over it, so the offline screen can be pulled to reconnect.
+        emptyState.frame = view.bounds
+        emptyState.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(emptyState)
         collectionView.frame = view.bounds
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        collectionView.backgroundColor = .clear
         collectionView.delegate = self
+        // Bounces when the rail is short or empty, so the offline screen can be pulled too.
+        collectionView.alwaysBounceVertical = true
+        collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak self] _ in
+            self?.subscription.refresh()
+        })
         view.addSubview(collectionView)
+        updateEmptyState()
 
         subscription.onEvent = { [weak self] event in
             if case .sessions(let list) = event { self?.apply(list) }
         }
         subscription.onState = { [weak self] state in
             self?.connection = state
-            self?.setNeedsUpdateContentUnavailableConfiguration()
+            if case .offline = state { self?.collectionView.refreshControl?.endRefreshing() }
+            self?.updateEmptyState()
         }
     }
 
@@ -140,36 +155,35 @@ final class SessionListViewController: UIViewController {
         applySnapshot(changed: [id])
     }
 
-    override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
-        guard sessionsById.isEmpty else {
-            contentUnavailableConfiguration = nil
-            return
-        }
+    private func updateEmptyState() {
+        emptyState.isHidden = !sessionsById.isEmpty
+        guard sessionsById.isEmpty else { return }
         if case .offline(let message) = connection {
             var config = UIContentUnavailableConfiguration.empty()
             config.image = UIImage(systemName: "wifi.exclamationmark")
             config.text = "Can't reach Birdsong"
             config.secondaryText = "\(message)\nCheck Tailscale is on and Birdsong is open."
-            contentUnavailableConfiguration = config
+            emptyState.configuration = config
         } else if list == nil {
-            contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
+            emptyState.configuration = UIContentUnavailableConfiguration.loading()
         } else {
             var config = UIContentUnavailableConfiguration.empty()
             config.text = "No sessions"
-            contentUnavailableConfiguration = config
+            emptyState.configuration = config
         }
     }
 
     private func apply(_ next: SessionList) {
         let previous = sessionsById
         list = next
+        collectionView.refreshControl?.endRefreshing()
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
         applySnapshot(changed: sessionsById.compactMap { id, session in
             guard let old = previous[id], SessionRow(old) != SessionRow(session) else { return nil }
             return id
         })
-        setNeedsUpdateContentUnavailableConfiguration()
+        updateEmptyState()
         if let id = pendingSessionId {
             pendingSessionId = nil
             if let session = sessionsById[id] { present(session) }
@@ -210,7 +224,7 @@ final class SessionListViewController: UIViewController {
     private func makeLayout() -> UICollectionViewLayout {
         var config = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         config.headerMode = .supplementary
-        config.backgroundColor = UIColor(resource: .canvas)
+        config.backgroundColor = .clear
         return UICollectionViewCompositionalLayout.list(using: config)
     }
 
