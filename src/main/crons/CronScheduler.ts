@@ -1,6 +1,5 @@
-import * as fs from "node:fs";
-import { powerMonitor } from "electron";
 import { cronsPath } from "../storage/userDataPaths";
+import { watchScheduleFile } from "../storage/watchScheduleFile";
 import type { CronJob } from "./CronJob";
 import { cronMatches } from "./cronMatches";
 import { loadCrons } from "./loadCrons";
@@ -17,6 +16,7 @@ export class CronScheduler {
   private timer: NodeJS.Timeout | null = null;
   private lastMinute = 0;
   private loadSeq = 0;
+  private unwatch: (() => void) | null = null;
 
   constructor(private readonly run: (job: CronJob, at: Date) => void) {}
 
@@ -24,22 +24,16 @@ export class CronScheduler {
     await this.reload();
     // Only minutes that begin after launch fire, so a restart doesn't repeat this minute's runs.
     this.lastMinute = Math.floor(Date.now() / MINUTE_MS);
-    // Polling stat survives editors that save by replacing the file.
-    fs.watchFile(cronsPath(), { interval: 1000 }, this.onFileChange);
-    powerMonitor.on("resume", this.schedule);
+    this.unwatch = watchScheduleFile(cronsPath(), () => void this.reload(), this.schedule);
     this.schedule();
   }
 
   stop(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    fs.unwatchFile(cronsPath(), this.onFileChange);
-    powerMonitor.off("resume", this.schedule);
+    this.unwatch?.();
+    this.unwatch = null;
   }
-
-  private onFileChange = (curr: fs.Stats, prev: fs.Stats): void => {
-    if (curr.mtimeMs !== prev.mtimeMs) void this.reload();
-  };
 
   private async reload(): Promise<void> {
     const seq = ++this.loadSeq;
