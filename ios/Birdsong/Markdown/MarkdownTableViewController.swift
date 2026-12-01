@@ -32,15 +32,6 @@ final class MarkdownTableViewController: UIViewController {
         grid.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(grid)
         let content = scrollView.contentLayoutGuide
-        NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            grid.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
-            grid.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
-            grid.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
-            grid.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
-        ])
+        NSLayoutConstraint.activate(scrollView.edgeConstraints(to: view) + grid.edgeConstraints(to: content, inset: 16))
     }
 }

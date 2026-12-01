@@ -33,12 +33,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         contentView.addSubview(stack)
         contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24)
         let margins = contentView.layoutMarginsGuide
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: margins.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
-            stack.bottomAnchor.constraint(equalTo: margins.bottomAnchor),
-        ])
+        NSLayoutConstraint.activate(stack.edgeConstraints(to: margins))
     }
 
     @available(*, unavailable)
