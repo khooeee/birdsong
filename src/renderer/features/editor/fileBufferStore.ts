@@ -7,19 +7,20 @@ import type { FileBuffer } from "./FileBuffer";
 import { isUntitledPath } from "./isUntitledPath";
 import { languageFor } from "./languageFor";
 import { docReplacement } from "./docReplacement";
+import { listenerSet } from "../../../shared/listenerSet";
 
 type TextBuffer = Extract<FileBuffer, { kind: "text" }>;
 
 const LOADING: FileBuffer = { kind: "loading" };
 const buffers = new Map<string, FileBuffer>();
 const saving = new Set<string>();
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 const keyOf = (sessionId: string, path: string) => `${sessionId}\0${path}`;
 
 function put(key: string, buffer: FileBuffer): void {
   buffers.set(key, buffer);
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 function textAt(key: string): TextBuffer | null {
@@ -49,10 +50,7 @@ function fromContent(content: FileContent, language: Extension): FileBuffer {
 
 /** Open files' contents and editor states, per session and path. */
 export const fileBufferStore = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   get(sessionId: string, path: string): FileBuffer | undefined {
     return buffers.get(keyOf(sessionId, path));
@@ -176,7 +174,7 @@ export const fileBufferStore = {
     } else if (buffer.kind === "text") {
       buffers.set(keyOf(sessionId, to), buffer);
     }
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   },
 
   /** Keep the unsaved edits; the next save overwrites the disk version that caused the conflict. */
@@ -189,7 +187,7 @@ export const fileBufferStore = {
 
   /** Forget a closed tab's buffer. */
   drop(sessionId: string, path: string): void {
-    if (buffers.delete(keyOf(sessionId, path))) listeners.forEach((listener) => listener());
+    if (buffers.delete(keyOf(sessionId, path))) listeners.notify();
   },
 
   isDirty(sessionId: string, path: string): boolean {

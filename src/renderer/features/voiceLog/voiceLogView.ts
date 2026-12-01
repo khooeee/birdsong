@@ -1,18 +1,17 @@
+import { listenerSet } from "../../../shared/listenerSet";
+
 let open = false;
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 function set(next: boolean): void {
   if (next === open) return;
   open = next;
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 /** Whether the main pane shows the Voice Log instead of the active session. */
 export const voiceLogView = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   getSnapshot(): boolean {
     return open;

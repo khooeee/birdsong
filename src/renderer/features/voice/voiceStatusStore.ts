@@ -1,12 +1,13 @@
 import type { VoiceStatus } from "../../../shared/voiceStatus";
+import { listenerSet } from "../../../shared/listenerSet";
 
 let status: VoiceStatus = { state: "off", activity: "idle", error: null, peer: "desktop", sessionId: null };
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 let installed = false;
 
 function set(next: VoiceStatus): void {
   status = next;
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 /** Main's voice status for `useSyncExternalStore` (button, completion sound). */
@@ -17,8 +18,7 @@ export const voiceStatusStore = {
       window.birdsong.onVoiceStatus(set);
       void window.birdsong.getVoiceStatus().then(set);
     }
-    listeners.add(listener);
-    return () => listeners.delete(listener);
+    return listeners.subscribe(listener);
   },
 
   getSnapshot(): VoiceStatus {

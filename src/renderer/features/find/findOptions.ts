@@ -1,17 +1,16 @@
+import { listenerSet } from "../../../shared/listenerSet";
+
 export interface FindOptions {
   matchCase: boolean;
   wholeWord: boolean;
 }
 
 let options: FindOptions = { matchCase: false, wholeWord: false };
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 /** Find-bar toggles; kept for the app's lifetime so they survive closing the bar. */
 export const findOptions = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   getSnapshot(): FindOptions {
     return options;
@@ -19,6 +18,6 @@ export const findOptions = {
 
   toggle(key: keyof FindOptions): void {
     options = { ...options, [key]: !options[key] };
-    listeners.forEach((listener) => listener());
+    listeners.notify();
   },
 };

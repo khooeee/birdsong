@@ -6,13 +6,14 @@ import { explorerChanges } from "./explorerChanges";
 import { explorerStore } from "./explorerStore";
 import type { ExplorerState } from "./ExplorerState";
 import { treeScrollMemory } from "./treeScrollMemory";
+import { listenerSet } from "../../../shared/listenerSet";
 
 const SAVE_DELAY_MS = 400;
 
 const restored = new Set<string>();
 const restoring = new Map<string, Promise<void>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 /** The tab to save as active: an untitled one gives way to the nearest saved tab, right first (as closing it picks). */
 function savedActiveFile({ openFiles, activeFile }: ExplorerState): string | null {
@@ -55,10 +56,7 @@ explorerChanges.subscribe((sessionId) => {
 
 /** Loads each session's explorer.json on first use and writes changes back shortly after. */
 export const explorerPersistence = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   isRestored(sessionId: string): boolean {
     return restored.has(sessionId);
@@ -87,7 +85,7 @@ export const explorerPersistence = {
       .finally(() => {
         restoring.delete(sessionId);
         restored.add(sessionId);
-        listeners.forEach((listener) => listener());
+        listeners.notify();
       });
     restoring.set(sessionId, loading);
     return loading;

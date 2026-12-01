@@ -1,6 +1,7 @@
 import { errorMessage } from "../../../shared/errorMessage";
 import { isSameJson } from "../sessions/isSameJson";
 import type { DirListing } from "../../../shared/dirListing";
+import { listenerSet } from "../../../shared/listenerSet";
 
 type SessionListings = Record<string, DirListing>;
 
@@ -8,13 +9,13 @@ const NONE: SessionListings = {};
 let listings: Record<string, SessionListings> = {};
 /** Fetches in flight; `true` once another refresh was asked for meanwhile. */
 const inflight = new Map<string, boolean>();
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 function set(sessionId: string, relPath: string, listing: DirListing): void {
   const session = listings[sessionId] ?? NONE;
   if (session[relPath] && isSameJson(session[relPath], listing)) return;
   listings = { ...listings, [sessionId]: { ...session, [relPath]: listing } };
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 async function fetchListing(sessionId: string, relPath: string): Promise<void> {
@@ -37,10 +38,7 @@ async function fetchListing(sessionId: string, relPath: string): Promise<void> {
 
 /** Folder listings per session, loaded on first expand and refreshed when files change. */
 export const dirListingStore = {
-  subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: listeners.subscribe,
 
   forSession(sessionId: string): SessionListings {
     return listings[sessionId] ?? NONE;

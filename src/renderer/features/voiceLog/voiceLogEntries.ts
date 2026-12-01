@@ -1,15 +1,16 @@
 import type { VoiceLogEntry } from "../../../shared/voiceLogEntry";
+import { listenerSet } from "../../../shared/listenerSet";
 
 /** Keep the list bounded during a long live session. */
 const MAX_ENTRIES = 1000;
 
 let entries: VoiceLogEntry[] | null = null;
 let stop: (() => void) | null = null;
-const listeners = new Set<() => void>();
+const listeners = listenerSet();
 
 function set(next: VoiceLogEntry[]): void {
   entries = next;
-  listeners.forEach((listener) => listener());
+  listeners.notify();
 }
 
 /** Load the saved log, then append each new entry as it is written; returns the teardown. */
@@ -41,10 +42,10 @@ function start(): () => void {
 /** Voice log entries shared by the Voice Log and its Turn Details rail; loaded while anything subscribes (null while loading). */
 export const voiceLogEntries = {
   subscribe(listener: () => void): () => void {
-    listeners.add(listener);
+    const unsubscribe = listeners.subscribe(listener);
     stop ??= start();
     return () => {
-      listeners.delete(listener);
+      unsubscribe();
       if (listeners.size) return;
       stop?.();
       stop = null;
