@@ -1,6 +1,7 @@
 import UIKit
 
 /// A turn's reply (or what the agent is doing), with the Turn Details chevron at the bottom right, as on the desktop.
+/// While the turn runs, the chevron gives way to a tappable Thinking line.
 final class TranscriptReplyCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
 
@@ -8,6 +9,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     private let thinkingLabel = ThinkingLabel()
     private let statusLabel = UILabel()
     private let stack = UIStackView()
+    private let actions = UIStackView()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
     override init(frame: CGRect) {
@@ -18,8 +20,9 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         statusLabel.textColor = .secondaryLabel
         statusLabel.adjustsFontForContentSizeCategory = true
         thinkingLabel.isHidden = true
+        thinkingLabel.onTap = { [weak self] in self?.onDetails?() }
 
-        let actions = UIStackView(arrangedSubviews: [UIView(), detailsButton])
+        [UIView(), detailsButton].forEach(actions.addArrangedSubview)
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
@@ -48,6 +51,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
 
         let running = turn.status == .running
         thinkingLabel.isHidden = !running
+        actions.isHidden = running
         // Under a streaming reply, Thinking reads as its next paragraph.
         stack.setCustomSpacing(running ? MarkdownView.blockSpacing : stack.spacing, after: replyView)
         statusLabel.isHidden = running || reply != nil

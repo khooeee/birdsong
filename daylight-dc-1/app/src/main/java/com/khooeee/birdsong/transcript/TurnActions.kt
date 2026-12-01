@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.ui.BirdsongIcons
 import kotlinx.coroutines.launch
 
-/** Copy and Turn Details, at the bottom right of a prompt or reply. */
+/** Copy and Turn Details, at the bottom right of a prompt or reply. No [onDetails], no chevron. */
 @Composable
-fun TurnActions(copyText: String?, onDetails: () -> Unit) {
+fun TurnActions(copyText: String?, onDetails: (() -> Unit)?) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -33,8 +33,10 @@ fun TurnActions(copyText: String?, onDetails: () -> Unit) {
                 Icon(BirdsongIcons.Copy, contentDescription = "Copy", tint = tint, modifier = Modifier.size(18.dp))
             }
         }
-        IconButton(onClick = onDetails) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Turn Details", tint = tint)
+        if (onDetails != null) {
+            IconButton(onClick = onDetails) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Turn Details", tint = tint)
+            }
         }
     }
 }
