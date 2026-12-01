@@ -7,6 +7,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     private let replyView = MarkdownView()
     private let thinkingLabel = ThinkingLabel()
     private let statusLabel = UILabel()
+    private let stack = UIStackView()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
     override init(frame: CGRect) {
@@ -22,7 +23,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
-        let stack = UIStackView(arrangedSubviews: [replyView, thinkingLabel, statusLabel, actions])
+        [replyView, thinkingLabel, statusLabel, actions].forEach(stack.addArrangedSubview)
         stack.axis = .vertical
         stack.spacing = 3
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -47,7 +48,8 @@ final class TranscriptReplyCell: UICollectionViewListCell {
 
         let running = turn.status == .running
         thinkingLabel.isHidden = !running
-        thinkingLabel.useBodyStyle(reply == nil)
+        // Under a streaming reply, Thinking reads as its next paragraph.
+        stack.setCustomSpacing(running ? MarkdownView.blockSpacing : stack.spacing, after: replyView)
         statusLabel.isHidden = running || reply != nil
         if !statusLabel.isHidden {
             statusLabel.font = .preferredFont(forTextStyle: .body)

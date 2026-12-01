@@ -12,6 +12,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.ui.scaledBy
 
 /** A reply or step rendered from markdown, with tables as grids; links open in the browser. */
 @Composable
@@ -22,14 +23,7 @@ fun MarkdownText(
     scale: Float = 1f,
 ) {
     val colors = MaterialTheme.colorScheme
-    val baseFontSize = style.fontSize
-    val baseLineHeight = style.lineHeight
-    val baseLetterSpacing = style.letterSpacing
-    val scaledStyle = if (scale == 1f) style else style.copy(
-        fontSize = baseFontSize * scale,
-        lineHeight = baseLineHeight * scale,
-        letterSpacing = baseLetterSpacing * scale,
-    )
+    val scaledStyle = style.scaledBy(scale)
     val blocks = remember(markdown, colors) {
         val links = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
         MarkdownRenderer(colors.onSurfaceVariant, colors.surfaceContainerHighest, links).render(markdown)

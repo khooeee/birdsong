@@ -18,21 +18,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 
-/// The desktop "Thinking" word. The DC-1 shows no color, so the sweep is ink on the muted gray.
+/// The desktop "Thinking" word in the reply's [style]. The DC-1 shows no color, so the sweep is ink on the muted gray.
 @Composable
-fun ThinkingLabel(prominent: Boolean, modifier: Modifier = Modifier) {
-    val style = if (prominent) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium
+fun ThinkingLabel(style: TextStyle, modifier: Modifier = Modifier) {
     val base = MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = style.copy(fontWeight = FontWeight.Medium)
     if (animationsRemoved()) {
         Text("Thinking", modifier = modifier, style = textStyle, color = base)
         return
     }
+    // thinking.css: a gradient 2.5 words wide slides right by 1.5 words, so its highlight crosses left to right.
     val shift by rememberInfiniteTransition().animateFloat(
-        initialValue = 0.7f,
-        targetValue = -0.7f,
+        initialValue = -1.5f,
+        targetValue = 0f,
         animationSpec = infiniteRepeatable(tween(durationMillis = 1800, easing = LinearEasing)),
     )
     var width by remember { mutableFloatStateOf(0f) }
@@ -42,7 +43,7 @@ fun ThinkingLabel(prominent: Boolean, modifier: Modifier = Modifier) {
             0.5f to MaterialTheme.colorScheme.onSurface,
             0.65f to base,
             start = Offset(width * shift, 0f),
-            end = Offset(width * (shift + 1f), 0f),
+            end = Offset(width * (shift + 2.5f), 0f),
         )
     } else {
         SolidColor(base)
