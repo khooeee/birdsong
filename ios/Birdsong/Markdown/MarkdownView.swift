@@ -2,13 +2,16 @@ import UIKit
 
 /// A reply's markdown as a column of selectable prose and table grids, reusing views as a streamed reply grows.
 final class MarkdownView: UIStackView {
+    /// The gap between paragraphs, code blocks and tables.
+    static let blockSpacing: CGFloat = 12
+
     private var shown: [MarkdownBlock] = []
     private var color: UIColor = .label
 
     init() {
         super.init(frame: .zero)
         axis = .vertical
-        spacing = 12
+        spacing = Self.blockSpacing
     }
 
     @available(*, unavailable)

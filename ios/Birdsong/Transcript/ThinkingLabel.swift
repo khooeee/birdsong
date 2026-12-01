@@ -1,10 +1,9 @@
 import UIKit
 
-/// The desktop "Thinking" word: muted text, with a highlight sweeping across it.
+/// The desktop "Thinking" word: muted text in the reply's font, with a highlight sweeping left to right across it.
 final class ThinkingLabel: UIView {
     private let label = UILabel()
     private let gradient = CAGradientLayer()
-    private var textStyle: UIFont.TextStyle = .body
     private var maskKey = ""
 
     override init(frame: CGRect) {
@@ -41,16 +40,6 @@ final class ThinkingLabel: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Body while it stands in for the reply; subheadline once the reply is on screen.
-    func useBodyStyle(_ body: Bool) {
-        let style: UIFont.TextStyle = body ? .body : .subheadline
-        guard style != textStyle else { return }
-        textStyle = style
-        applyFont()
-        maskKey = ""
-        setNeedsLayout()
-    }
-
     override func layoutSubviews() {
         super.layoutSubviews()
         gradient.frame = label.frame
@@ -78,7 +67,7 @@ final class ThinkingLabel: UIView {
     }
 
     private func applyFont() {
-        let base = UIFont.preferredFont(forTextStyle: textStyle)
+        let base = UIFont.preferredFont(forTextStyle: .body)
         let traits = [UIFontDescriptor.TraitKey.weight: UIFont.Weight.medium]
         let descriptor = base.fontDescriptor.addingAttributes([.traits: traits])
         label.font = UIFont(descriptor: descriptor, size: base.pointSize)
@@ -99,13 +88,16 @@ final class ThinkingLabel: UIView {
             return
         }
         guard gradient.animation(forKey: "shimmer") == nil else { return }
+        // thinking.css: a band 0.75 of the word wide, centered a quarter-width before the word, ending a quarter-width past it.
         let animation = CABasicAnimation(keyPath: "locations")
-        animation.fromValue = [1, 1.15, 1.3]
-        animation.toValue = [-0.3, -0.15, 0]
+        animation.fromValue = [-0.625, -0.25, 0.125]
+        animation.toValue = [0.875, 1.25, 1.625]
         animation.duration = 1.8
         animation.repeatCount = .infinity
         animation.timingFunction = CAMediaTimingFunction(name: .linear)
-        gradient.locations = [1, 1.15, 1.3]
+        // Otherwise Core Animation drops it when the app goes to the background, and the word stops moving on return.
+        animation.isRemovedOnCompletion = false
+        gradient.locations = [-0.625, -0.25, 0.125]
         gradient.add(animation, forKey: "shimmer")
     }
 
