@@ -1,0 +1,70 @@
+import UIKit
+
+/// A rail row with activity, unread, pending continuation, or error details.
+/// It keeps its accessory views, so a live update doesn't restart the spinner or fade the dot back in.
+final class SessionCell: UICollectionViewListCell {
+    private var badges: [SessionRow.Badge]?
+    private lazy var dot = UnreadDotView()
+    private lazy var spinner: UIActivityIndicatorView = {
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.startAnimating()
+        return spinner
+    }()
+    private lazy var errorIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "exclamationmark.triangle.fill"))
+        icon.tintColor = .systemRed
+        return icon
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        configurationUpdateHandler = { cell, state in
+            cell.backgroundConfiguration = SessionCell.background(for: state)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    func configure(with row: SessionRow) {
+        var content = defaultContentConfiguration()
+        content.text = row.title
+        content.textProperties.numberOfLines = 3
+        if row.home {
+            content.image = UIImage(systemName: "house.fill")
+            content.imageProperties.tintColor = .secondaryLabel
+        }
+        if let notice = row.notice {
+            content.secondaryText = notice
+            content.secondaryTextProperties.color = .secondaryLabel
+            content.secondaryTextProperties.numberOfLines = 0
+        } else if let error = row.error {
+            content.secondaryText = error
+            content.secondaryTextProperties.color = .systemRed
+            content.secondaryTextProperties.numberOfLines = 2
+        }
+        contentConfiguration = content
+        accessibilityValue = row.unread ? "Unread" : nil
+        // Replacing accessories, even with equal ones, re-lays them out with a fade.
+        guard row.badges != badges else { return }
+        badges = row.badges
+        accessories = row.badges.map(accessory) + [.disclosureIndicator()]
+    }
+
+    private func accessory(_ badge: SessionRow.Badge) -> UICellAccessory {
+        let view: UIView = switch badge {
+        case .unread: dot
+        case .spinner: spinner
+        case .error: errorIcon
+        }
+        return .customView(configuration: .init(customView: view, placement: .trailing()))
+    }
+
+    /// Raised clay at rest; a soft accent while pressed or selected.
+    private static func background(for state: UICellConfigurationState) -> UIBackgroundConfiguration {
+        var background = UIBackgroundConfiguration.listCell()
+        let active = state.isHighlighted || state.isSelected
+        background.backgroundColor = UIColor(resource: active ? .accentSoft : .raised)
+        return background
+    }
+}
