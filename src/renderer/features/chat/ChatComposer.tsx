@@ -70,6 +70,12 @@ export function ChatComposer({
     );
   };
 
+  const continueElsewhere = () => {
+    void window.birdsong.showContinueMenu(session.id).catch((error: unknown) => {
+      setSendError({ sessionId: session.id, message: `Could not continue with another agent: ${formatAgentError(error)}` });
+    });
+  };
+
   const send = () => {
     if (!draft.trim() || session.status === "connecting") return;
     const text = draft;
@@ -117,7 +123,9 @@ export function ChatComposer({
           {sendError?.sessionId === session.id ? sendError.message : ""}
         </div>
       )}
-      {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
+      {session.resumeAt !== undefined && (
+        <ComposerResumeNotice resumeAt={session.resumeAt} onContinue={continueElsewhere} onCancel={onInterrupt} />
+      )}
       <div className="composer-box">
         <ComposerPrompt
           draft={draft}

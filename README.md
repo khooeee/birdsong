@@ -180,6 +180,8 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 
 Pi is not shown.
 
+When Claude Code hits its usage limit mid-turn, Birdsong continues the session by itself once the limit resets, and the composer says when, with **Cancel**. To keep going sooner, click **Continue with…** in that notice (on the Mac, iPhone or Daylight) and pick another installed agent. A new session opens in the same folders, reads the stopped session's transcript and finishes its work. The stopped session then no longer resumes on its own.
+
 ## iOS app
 
 `ios/` is an iOS client that lets you interact with your sessions over [Tailscale](https://tailscale.com). Birdsong only listens on localhost; `tailscale serve` publishes it to your tailnet over HTTPS.
