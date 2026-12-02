@@ -17,4 +17,6 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let steers: [String]?
     /// "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles.
     let activity: String?
+    /// Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes with `BirdsongClient.imageData`.
+    let imageNames: [String]?
 }

@@ -68,7 +68,7 @@ fun TurnDetailsDialog(client: BirdsongClient, sessionId: String, turnId: String,
                     val offline = connection as? StreamState.Offline
                     when {
                         snapshot.gone -> EmptyState("This turn was removed")
-                        snapshot.status != null -> Steps(snapshot, openAtEnd)
+                        snapshot.status != null -> Steps(client, snapshot, openAtEnd)
                         offline != null -> EmptyState("Can't load this turn", offline.message)
                         else -> EmptyState(loading = true)
                     }
@@ -79,7 +79,7 @@ fun TurnDetailsDialog(client: BirdsongClient, sessionId: String, turnId: String,
 }
 
 @Composable
-private fun Steps(snapshot: TurnDetailsState.Snapshot, openAtEnd: Boolean) {
+private fun Steps(client: BirdsongClient, snapshot: TurnDetailsState.Snapshot, openAtEnd: Boolean) {
     val listState = rememberLazyListState()
     var followsEnd by remember { mutableStateOf(openAtEnd) }
     LaunchedEffect(listState) {
@@ -93,6 +93,6 @@ private fun Steps(snapshot: TurnDetailsState.Snapshot, openAtEnd: Boolean) {
         listState.scrollBy(1_000_000f)
     }
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 8.dp)) {
-        items(snapshot.steps, key = { it.id }) { TurnStepRow(it) }
+        items(snapshot.steps, key = { it.id }) { TurnStepRow(client, it) }
     }
 }

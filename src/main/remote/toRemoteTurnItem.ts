@@ -34,5 +34,6 @@ export function toRemoteTurnItem(item: TranscriptItem, session: ItemSession): Re
     status: item.toolStatus,
     task: item.subagentId ? item.toolTitle : undefined,
     images: item.images?.length || undefined,
+    imageNames: item.images?.length ? item.images : undefined,
   };
 }

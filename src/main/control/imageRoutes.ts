@@ -1,6 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import type { SessionManager } from "../sessions/SessionManager";
 import { imageExtension } from "../images/imageExtension";
+import { imageMimeType } from "../images/imageMimeType";
+import { isStoredImageName } from "../images/isStoredImageName";
+import { imagesDir } from "../storage/userDataPaths";
 import { MAX_IMAGE_BYTES } from "../images/maxImageBytes";
 import { savePastedImage } from "../images/savePastedImage";
 import { readBody } from "./readBody";
@@ -26,4 +31,20 @@ export async function handleImageUpload(
   if (!bytes) return sendJson(res, 413, { error: "The image is larger than 20 MB." });
   if (!bytes.byteLength) return sendJson(res, 400, { error: "The image was empty." });
   return sendJson(res, 200, { path: await savePastedImage(bytes, mimeType) });
+}
+
+/**
+ * Serve a saved transcript image's raw bytes (GET /images/:name). Only names storeImage wrote are served,
+ * so a name can never reach outside the images dir.
+ */
+export async function handleImageDownload(res: ServerResponse, name: string): Promise<void> {
+  if (!isStoredImageName(name)) return sendJson(res, 404, { error: "Not found" });
+  const contentType = imageMimeType(name);
+  try {
+    const bytes = await readFile(path.join(imagesDir(), name));
+    res.writeHead(200, { "Content-Type": contentType ?? "application/octet-stream", "Content-Length": bytes.byteLength });
+    res.end(bytes);
+  } catch {
+    return sendJson(res, 404, { error: "Not found" });
+  }
 }

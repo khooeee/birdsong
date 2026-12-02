@@ -11,4 +11,6 @@ export interface RemoteTurn {
   steers?: string[];
   /** "Thinking" for the whole running turn. Phones shimmer it instead of showing tool titles. */
   activity?: string;
+  /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */
+  imageNames?: string[];
 }

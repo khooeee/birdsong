@@ -1,4 +1,5 @@
 import { isReminderTurn } from "../../shared/isReminderTurn";
+import { turnImages } from "../../shared/turnImages";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { RemoteTurn } from "./RemoteTurn";
 
@@ -21,5 +22,11 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     assistant: turn.assistant?.text ?? null,
     steers: steerTexts(turn),
     activity: turn.status === "running" ? "Thinking" : undefined,
+    imageNames: imageNamesOrUndefined(turn),
   };
+}
+
+function imageNamesOrUndefined(turn: TranscriptTurn): string[] | undefined {
+  const images = turnImages(turn.events);
+  return images.length ? images : undefined;
 }

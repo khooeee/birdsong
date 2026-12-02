@@ -271,9 +271,10 @@ final class TranscriptViewController: UIViewController {
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: false) }
         }
         let reply = UICollectionView.CellRegistration<TranscriptReplyCell, Row> { [weak self] cell, _, row in
-            guard let turn = self?.turn(row.turnId) else { return }
-            cell.configure(with: turn)
+            guard let turn = self?.turn(row.turnId), let self else { return }
+            cell.configure(with: turn, client: self.client)
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
+            cell.onOpenImage = { [weak self] name, siblings in self?.presentImage(name, siblings: siblings) }
         }
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, row in
             if case .reply = row.kind {
@@ -285,6 +286,10 @@ final class TranscriptViewController: UIViewController {
 
     private func turn(_ id: String) -> RemoteTurn? {
         turns.last { $0.id == id }
+    }
+
+    private func presentImage(_ name: String, siblings: [String]) {
+        ImageViewerPresenter.present(names: siblings, startIndex: siblings.firstIndex(of: name) ?? 0, client: client, from: self)
     }
 }
 

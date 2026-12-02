@@ -11,4 +11,7 @@ class ImageClient(private val http: BirdsongHttp) {
         val reply = http.sendBytes(listOf("sessions", sessionId, "images"), image.bytes, image.mimeType)
         return BirdsongJson.parseToJsonElement(reply).jsonObject.getValue("path").jsonPrimitive.content
     }
+
+    /** A saved transcript image's bytes (`GET /images/:name`), from a name in a turn's or step's image list. */
+    suspend fun image(name: String): ByteArray = http.sendRaw(listOf("images", name))
 }

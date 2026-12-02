@@ -71,6 +71,14 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
+      path: "/images/:name",
+      auth: true,
+      summary: "Raw bytes of a saved transcript image; `name` comes from transcript image lists (e.g. TranscriptItem.images, RemoteTurn.imageNames, RemoteTurnItem.imageNames). Content-Type is the image type; 404 if unknown",
+      response: "image/png | image/jpeg | image/gif | image/webp bytes",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/images/NAME -o image`,
+    },
+    {
+      method: "GET",
       path: "/recent-folders",
       auth: true,
       summary: "Session Folders to suggest for POST /sessions: recent picks first, then rail sessions' folders",

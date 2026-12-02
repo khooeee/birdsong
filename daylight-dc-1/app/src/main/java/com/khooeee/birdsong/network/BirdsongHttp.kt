@@ -53,6 +53,16 @@ class BirdsongHttp(private val config: ServerConfig) {
     suspend fun sendBytes(path: List<String>, bytes: ByteArray, contentType: String): String =
         execute(request(path).post(bytes.toRequestBody(contentType.toMediaType())).build())
 
+    /** Returns the raw reply body; throws `ServerError` for a non-2xx reply. */
+    suspend fun sendRaw(path: List<String>): ByteArray =
+        withContext(Dispatchers.IO) {
+            client.newCall(request(path).build()).executeAsync().use { response ->
+                val bytes = response.body.bytes()
+                if (!response.isSuccessful) throw ServerError.from(response.code, bytes.decodeToString())
+                bytes
+            }
+        }
+
     private suspend fun execute(request: Request): String =
         withContext(Dispatchers.IO) {
             client.newCall(request).executeAsync().use { response ->

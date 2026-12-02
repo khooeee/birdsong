@@ -18,6 +18,8 @@ data class RemoteTurn(
     val steers: List<String> = emptyList(),
     /** "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles. */
     val activity: String? = null,
+    /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */
+    val imageNames: List<String>? = null,
 ) {
     @Serializable
     enum class Status {

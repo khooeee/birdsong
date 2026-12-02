@@ -4,10 +4,13 @@ import UIKit
 /// While the turn runs, the chevron gives way to a tappable Thinking line.
 final class TranscriptReplyCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
+    /// Tapping an image opens the viewer; called with its name and siblings.
+    var onOpenImage: ((_ name: String, _ siblings: [String]) -> Void)?
 
     private let replyView = MarkdownView()
     private let thinkingLabel = ThinkingLabel()
     private let statusLabel = UILabel()
+    private let imagesView = TranscriptImagesView()
     private let stack = UIStackView()
     private let actions = UIStackView()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
@@ -26,7 +29,9 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
-        [replyView, thinkingLabel, statusLabel, actions].forEach(stack.addArrangedSubview)
+        imagesView.isHidden = true
+        imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
+        [replyView, thinkingLabel, imagesView, statusLabel, actions].forEach(stack.addArrangedSubview)
         stack.axis = .vertical
         stack.spacing = 3
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -39,7 +44,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func configure(with turn: RemoteTurn) {
+    func configure(with turn: RemoteTurn, client: BirdsongClient) {
         let reply = turn.assistant.flatMap { $0.isEmpty ? nil : $0 }
         if let reply { replyView.show(markdown: reply) }
         replyView.isHidden = reply == nil
@@ -49,6 +54,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         actions.isHidden = running
         // Under a streaming reply, Thinking reads as its next paragraph.
         stack.setCustomSpacing(running ? MarkdownView.blockSpacing : stack.spacing, after: replyView)
+        imagesView.configure(names: running ? [] : (turn.imageNames ?? []), client: client)
         statusLabel.isHidden = running || reply != nil
         if !statusLabel.isHidden {
             statusLabel.font = .preferredFont(forTextStyle: .body)

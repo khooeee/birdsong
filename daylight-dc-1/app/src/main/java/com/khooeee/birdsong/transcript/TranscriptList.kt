@@ -17,6 +17,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.network.BirdsongClient
 
 /**
  * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
@@ -25,6 +26,7 @@ import com.khooeee.birdsong.model.RemoteTurn
  */
 @Composable
 fun TranscriptList(
+    client: BirdsongClient,
     turns: List<RemoteTurn>,
     sessionId: String,
     positions: TranscriptScrollPositions,
@@ -80,7 +82,7 @@ fun TranscriptList(
     ) {
         items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
             when (row) {
-                is TranscriptRow.Reply -> ReplyBlock(row.turn, onDetails)
+                is TranscriptRow.Reply -> ReplyBlock(client, row.turn, onDetails)
                 is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
                     onDetails(row.turn.id, false)
                 }
