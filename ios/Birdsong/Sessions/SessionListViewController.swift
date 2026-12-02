@@ -41,10 +41,22 @@ final class SessionListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Sessions"
+        // Pull-down menu: schedules and connection live here instead of on the bar.
         let settings = UIBarButtonItem(
             image: UIImage(systemName: "gearshape"),
-            primaryAction: UIAction { [weak self] _ in self?.onPairTapped() }
+            menu: UIMenu(children: [
+                UIAction(title: "Reminders", image: UIImage(systemName: "bell")) { [weak self] _ in
+                    self?.showSchedules(.reminders)
+                },
+                UIAction(title: "CRONs", image: UIImage(systemName: "clock")) { [weak self] _ in
+                    self?.showSchedules(.crons)
+                },
+                UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { [weak self] _ in
+                    self?.onPairTapped()
+                },
+            ])
         )
+        settings.accessibilityLabel = "Settings"
         let newSession = UIBarButtonItem(
             systemItem: .add,
             primaryAction: UIAction { [weak self] _ in self?.showNewSession() }
@@ -55,19 +67,13 @@ final class SessionListViewController: UIViewController {
             primaryAction: UIAction { [weak self] _ in self?.showUsage() }
         )
         usage.accessibilityLabel = "Usage"
-        let schedules = UIBarButtonItem(
-            image: UIImage(systemName: "calendar.badge.clock"),
-            primaryAction: UIAction { [weak self] _ in self?.showSchedules() }
-        )
-        schedules.accessibilityLabel = "Crons and reminders"
-        // Laid out right to left: Settings, then Usage, then Crons & Reminders, then New Session.
-        navigationItem.rightBarButtonItems = [settings, usage, schedules, newSession]
         let findHistory = UIBarButtonItem(
             image: UIImage(systemName: "doc.text.magnifyingglass"),
             primaryAction: UIAction { [weak self] _ in self?.showFindInHistory() }
         )
         findHistory.accessibilityLabel = "Find in History"
-        navigationItem.leftBarButtonItem = findHistory
+        // Laid out right to left: Settings, then Usage, then Find in History, then New Session.
+        navigationItem.rightBarButtonItems = [settings, usage, findHistory, newSession]
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
@@ -147,8 +153,8 @@ final class SessionListViewController: UIViewController {
         }
     }
 
-    private func showSchedules() {
-        present(UINavigationController(rootViewController: SchedulesViewController(client: client)), animated: true)
+    private func showSchedules(_ kind: SchedulesViewController.Kind) {
+        present(UINavigationController(rootViewController: SchedulesViewController(client: client, kind: kind)), animated: true)
     }
 
     /// Opens the session a push named, once the rail knows it.

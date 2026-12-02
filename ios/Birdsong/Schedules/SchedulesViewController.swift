@@ -1,8 +1,20 @@
 import UIKit
 
-/// Crons and reminders on the Mac: view both, add either. Editing stays in the Mac's Settings.
+/// One schedule kind on the Mac: crons or reminders. Editing stays in the Mac's Settings.
 final class SchedulesViewController: UIViewController {
+    enum Kind {
+        case crons, reminders
+
+        var title: String {
+            switch self {
+            case .crons: return "CRONs"
+            case .reminders: return "Reminders"
+            }
+        }
+    }
+
     private let client: BirdsongClient
+    private let kind: Kind
     private let stack = UIStackView()
     private var crons: CronsSnapshot?
     private var reminders: RemindersSnapshot?
@@ -13,8 +25,9 @@ final class SchedulesViewController: UIViewController {
         primaryAction: UIAction { [weak self] _ in self?.read() }
     )
 
-    init(client: BirdsongClient) {
+    init(client: BirdsongClient, kind: Kind) {
         self.client = client
+        self.kind = kind
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -25,7 +38,7 @@ final class SchedulesViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Crons & Reminders"
+        title = kind.title
         view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .close,
@@ -64,50 +77,40 @@ final class SchedulesViewController: UIViewController {
         failure = nil
         render()
         readTask = Task { [weak self, client] in
+            guard let self else { return }
             do {
-                async let cronRead = client.crons()
-                async let reminderRead = client.reminders()
-                let (cronResult, reminderResult) = try await (cronRead, reminderRead)
-                guard let self, !Task.isCancelled else { return }
-                crons = cronResult
-                reminders = reminderResult
+                switch kind {
+                case .crons: crons = try await client.crons()
+                case .reminders: reminders = try await client.reminders()
+                }
+                guard !Task.isCancelled else { return }
                 render()
             } catch {
-                guard let self, !Task.isCancelled else { return }
+                guard !Task.isCancelled else { return }
                 failure = error.localizedDescription
                 render()
             }
         }
     }
 
-    private func showAddCron() {
-        let form = NewCronViewController(client: client, recentFolders: []) { [weak self] in self?.read() }
-        present(UINavigationController(rootViewController: form), animated: true)
-    }
-
-    private func showAddReminder() {
-        let form = NewReminderViewController(client: client) { [weak self] in self?.read() }
-        present(UINavigationController(rootViewController: form), animated: true)
-    }
-
     private func render() {
-        refreshButton.isEnabled = failure != nil || (crons != nil && reminders != nil)
+        refreshButton.isEnabled = failure != nil || (kind == .crons ? crons != nil : reminders != nil)
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if let failure {
             stack.addArrangedSubview(UsageMeterView.label(failure, style: .body, color: .systemRed))
             return
         }
-        guard let crons, let reminders else {
-            let spinner = UIActivityIndicatorView(style: .medium)
-            spinner.startAnimating()
-            stack.addArrangedSubview(spinner)
-            return
+        switch kind {
+        case .crons: renderCrons()
+        case .reminders: renderReminders()
         }
-        for error in crons.errors + reminders.errors {
+    }
+
+    private func renderCrons() {
+        guard let crons else { stack.addArrangedSubview(Self.spinner()); return }
+        for error in crons.errors {
             stack.addArrangedSubview(UsageMeterView.label(error, style: .footnote, color: .systemRed))
         }
-
-        stack.addArrangedSubview(Self.header("Crons"))
         if crons.crons.isEmpty {
             stack.addArrangedSubview(UsageMeterView.label("No crons yet.", style: .body, color: .secondaryLabel))
         }
@@ -118,8 +121,13 @@ final class SchedulesViewController: UIViewController {
             ))
         }
         stack.addArrangedSubview(Self.addButton("Add cron") { [weak self] in self?.showAddCron() })
+    }
 
-        stack.addArrangedSubview(Self.header("Reminders"))
+    private func renderReminders() {
+        guard let reminders else { stack.addArrangedSubview(Self.spinner()); return }
+        for error in reminders.errors {
+            stack.addArrangedSubview(UsageMeterView.label(error, style: .footnote, color: .systemRed))
+        }
         if reminders.reminders.isEmpty {
             stack.addArrangedSubview(UsageMeterView.label("No pending reminders.", style: .body, color: .secondaryLabel))
         }
@@ -143,6 +151,22 @@ final class SchedulesViewController: UIViewController {
         stack.addArrangedSubview(UsageMeterView.label(
             "Edit, enable or delete them in Birdsong's Settings on the Mac.", style: .footnote, color: .secondaryLabel
         ))
+    }
+
+    private func showAddCron() {
+        let form = NewCronViewController(client: client, recentFolders: []) { [weak self] in self?.read() }
+        present(UINavigationController(rootViewController: form), animated: true)
+    }
+
+    private func showAddReminder() {
+        let form = NewReminderViewController(client: client) { [weak self] in self?.read() }
+        present(UINavigationController(rootViewController: form), animated: true)
+    }
+
+    private static func spinner() -> UIActivityIndicatorView {
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.startAnimating()
+        return spinner
     }
 
     private static func header(_ text: String) -> UILabel {
