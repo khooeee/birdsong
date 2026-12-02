@@ -1,11 +1,15 @@
 import { emptyComposerHistory, type ComposerHistoryState } from "./composerHistoryState";
 
-/** Apply Up/Down on an empty (or already browsing) composer. Returns null if ignored. */
+/**
+ * Apply Up/Down on an empty (or already browsing) composer. Returns null if ignored.
+ * `restore` is what Down puts back when leaving the newest entry: the live suggestion, or blank.
+ */
 export function applyComposerHistoryKey(
   state: ComposerHistoryState,
   key: "ArrowUp" | "ArrowDown",
   draft: string,
   history: string[],
+  restore = "",
 ): { state: ComposerHistoryState; draft: string } | null {
   if (state.locked || history.length === 0) return null;
 
@@ -20,7 +24,7 @@ export function applyComposerHistoryKey(
     return { state: { index: next, locked: false }, draft: history[next]! };
   }
 
-  if (state.index === 0) return { state: emptyComposerHistory, draft: "" };
+  if (state.index === 0) return { state: emptyComposerHistory, draft: restore };
   const next = state.index - 1;
   return { state: { index: next, locked: false }, draft: history[next]! };
 }
