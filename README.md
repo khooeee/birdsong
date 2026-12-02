@@ -209,6 +209,10 @@ Tap the folder icon in a session to browse its working folders on the Mac. Tap a
 
 Tap the plus/minus icon in a session or press **Cmd+Shift+D** to review Git changes in the session's working repositories. Choose **All**, **Staged**, or **Unstaged**, then tap a file to open its unified diff. Use the patch menu to show full context. Pull down on the changed-file list to refresh.
 
+### Images on the iPhone
+
+Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or **Take Photo**. Each image is saved on the Mac like a desktop paste, and its path there goes into the prompt at the cursor, for the agent to read. Images are shrunk to 2048 pixels on the long edge; screenshots stay PNG and photos (including HEIC) become JPEG.
+
 ### Alerts when a turn finishes
 
 A finished turn alerts the phone when the app is in the background or the screen is locked. With the app open, the session list updates and there is no banner. The green unread dot is the desktop's: reading a session on either one clears it on both. Tapping the banner opens that session. The simulator cannot receive these.
@@ -245,6 +249,10 @@ Build and install
 The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
 
 In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to review its patch. The refresh button reloads the changed-file list.
+
+### Images on the Daylight
+
+Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 images, or **Sketch…** to draw with the stylus or a finger. Once the stylus touches the page, fingers stop drawing, so a resting palm leaves no marks. **Attach** sends the drawing, cropped to what you drew, as a PNG. Each image is saved on the Mac like a desktop paste, and its path there is added to the end of the prompt, for the agent to read.
 
 ### Voice on the Daylight
 

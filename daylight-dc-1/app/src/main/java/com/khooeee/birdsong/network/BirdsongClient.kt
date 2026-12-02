@@ -23,6 +23,9 @@ class BirdsongClient(val config: ServerConfig) {
 
     val diff = DiffClient(http)
 
+    /** Saves photos and sketches on the Mac for the prompt. */
+    val images = ImageClient(http)
+
     /** Fails unless the server answers and accepts the token. */
     suspend fun checkConnection() {
         http.send(listOf("sessions"))

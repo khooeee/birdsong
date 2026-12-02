@@ -17,6 +17,7 @@ import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit"
 import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiffRequest } from "./diffRoutes";
+import { handleImageUpload } from "./imageRoutes";
 
 /** Route one control API HTTP request to SessionManager; `authorized` says its bearer token was accepted. */
 export async function handleControlRequest(
@@ -85,6 +86,11 @@ export async function handleControlRequest(
     if (fileMatch) {
       const target = fileMatch[2] as "files" | "file";
       return await handleFileRequest(req, res, method, url, decodeURIComponent(fileMatch[1]!), target, sessions);
+    }
+
+    const imageMatch = /^\/sessions\/([^/]+)\/images$/.exec(pathname);
+    if (method === "POST" && imageMatch) {
+      return await handleImageUpload(req, res, decodeURIComponent(imageMatch[1]!), sessions);
     }
 
     const diffMatch = /^\/sessions\/([^/]+)\/diff(\/patch)?$/.exec(pathname);

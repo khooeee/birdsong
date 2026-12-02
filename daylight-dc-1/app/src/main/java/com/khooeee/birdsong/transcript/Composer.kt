@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.ContinueWithButton
@@ -41,7 +42,7 @@ import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
- * The prompt field with Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
+ * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
  * continuation shows above with Continue with (another agent, now) and Cancel; the model and effort pills below. The
  * agent's predicted next prompt fills an empty field. No band or rule: the inked, rounded field and the round ink Send
@@ -97,6 +98,7 @@ fun Composer(
             }
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            AttachButton(client, session.id, onAttached = { paths -> setText(appendPromptPaths(text, paths)) }, onAlert)
             OutlinedTextField(
                 value = text,
                 onValueChange = setText,

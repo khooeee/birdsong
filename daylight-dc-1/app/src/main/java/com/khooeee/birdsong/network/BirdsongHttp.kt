@@ -46,15 +46,21 @@ class BirdsongHttp(private val config: ServerConfig) {
         query: Map<String, String> = emptyMap(),
     ): String {
         val body = json?.toRequestBody(JSON)
-        val request = request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build()
-        return withContext(Dispatchers.IO) {
+        return execute(request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build())
+    }
+
+    /** POSTs raw bytes, such as an image, and returns the reply body; throws `ServerError` for a non-2xx reply. */
+    suspend fun sendBytes(path: List<String>, bytes: ByteArray, contentType: String): String =
+        execute(request(path).post(bytes.toRequestBody(contentType.toMediaType())).build())
+
+    private suspend fun execute(request: Request): String =
+        withContext(Dispatchers.IO) {
             client.newCall(request).executeAsync().use { response ->
                 val text = response.body.string()
                 if (!response.isSuccessful) throw ServerError.from(response.code, text)
                 text
             }
         }
-    }
 
     /** Fails unless an event arrives within `firstWithin`; the desktop always sends one on opening. */
     fun events(path: List<String>, firstWithin: Duration): Flow<RemoteEvent> = callbackFlow {

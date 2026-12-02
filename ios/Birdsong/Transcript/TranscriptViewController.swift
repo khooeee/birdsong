@@ -75,6 +75,7 @@ final class TranscriptViewController: UIViewController {
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.onError = { [weak self] message in self?.showAlert(title: "Couldn't change the setting", message: message) }
         composer.addAccessory(modelConfigBar)
+        PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
         for subview in [collectionView, composer] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
