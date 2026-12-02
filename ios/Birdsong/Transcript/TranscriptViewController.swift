@@ -52,7 +52,7 @@ final class TranscriptViewController: UIViewController {
         super.viewDidLoad()
         title = session.title.components(separatedBy: "\n").first
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.subtitle = session.agent
+        navigationItem.subtitle = Self.subtitle(agent: session.agent, folder: session.cwd)
         let files = UIBarButtonItem(image: UIImage(systemName: "folder"), primaryAction: UIAction { [weak self] _ in self?.showFiles() })
         files.accessibilityLabel = "Files"
         let diff = UIBarButtonItem(image: UIImage(systemName: "plus.forwardslash.minus"), primaryAction: UIAction { [weak self] _ in self?.showDiff() })
@@ -90,7 +90,7 @@ final class TranscriptViewController: UIViewController {
         sessionSubscription.onEvent = { [weak self] event in self?.handle(event) }
         subscription.onState = { [weak self] state in
             guard let self else { return }
-            navigationItem.subtitle = state.notice ?? session.agent
+            navigationItem.subtitle = state.notice ?? Self.subtitle(agent: session.agent, folder: session.cwd)
         }
     }
 
@@ -215,6 +215,12 @@ final class TranscriptViewController: UIViewController {
     private func showFiles() {
         let files = FolderViewController(client: client, sessionId: session.id, location: .workingFolders, title: "Files")
         navigationController?.pushViewController(files, animated: true)
+    }
+
+    /// "agent · folder" so sessions with similar titles are tellable apart; the agent alone when `folder` has no name.
+    private static func subtitle(agent: String, folder: String) -> String {
+        let name = folder.split(separator: "/").last.map(String.init) ?? ""
+        return name.isEmpty ? agent : "\(agent) · \(name)"
     }
 
     private func showDiff() {
