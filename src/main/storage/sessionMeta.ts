@@ -20,6 +20,7 @@ export interface SessionMeta {
   cron?: boolean;
   autoTitle?: boolean;
   resumeAt?: number;
+  stopped?: boolean;
 }
 
 function readUsage(value: unknown): SessionUsage | undefined {
@@ -74,6 +75,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,
+      stopped: parsed.stopped === true || undefined,
     };
     // Pin the first resolved root on disk before returning it to startup/hydration.
     if (!Array.isArray(parsed.workingFolders)) await saveSessionMeta(sessionId, meta);

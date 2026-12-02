@@ -1,0 +1,22 @@
+.rail-resume-stopped {
+  flex-shrink: 0;
+  width: calc(100% - 16px);
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--font-ui-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rail-resume-stopped:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.rail-resume-stopped:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -34,6 +34,8 @@ import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
 import { noteReminder } from "./noteReminder";
 import { promptSession } from "./promptSession";
+import { resumeStoppedSessions } from "./resumeStoppedSessions";
+import { stopSessionsForQuit } from "./stopSessionsForQuit";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
@@ -233,6 +235,11 @@ export class SessionManager {
     await promptSession(this.deps, sessionId, text, true);
   }
 
+  /** Send `resume` to every session quitting left stopped. */
+  resumeStopped(): Promise<void> {
+    return resumeStoppedSessions(this.deps);
+  }
+
   /** Accept a prompt and return its turn id without waiting for the turn to finish. */
   enqueuePrompt(sessionId: string, text: string): Promise<string> {
     return promptSession(this.deps, sessionId, text, false);
@@ -284,6 +291,7 @@ export class SessionManager {
 
   async disposeAll(): Promise<void> {
     this.resumer.stop();
+    await stopSessionsForQuit(this.deps);
     await this.persist();
     await this.newSessionDraft.discard();
     await this.state.warm.dispose();

@@ -17,6 +17,8 @@ data class Session(
     val createdAt: Double = 0.0,
     /** When a quota retry continues the session, in epoch milliseconds. */
     val resumeAt: Double? = null,
+    /** Quitting stopped this session mid-turn; a prompt clears it. Absent from an older Mac app. */
+    val stopped: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
     /** A turn finished while the session was off screen; absent from an older Mac app. */
     val unread: Boolean? = null,

@@ -19,6 +19,10 @@ export async function promptSession(
   const acp = await agents.ensureSession(session);
   try {
     const turnId = await acp.prompt(text, { wait });
+    if (session.stopped) {
+      session.stopped = undefined;
+      state.emitSessions();
+    }
     if (session.agentSessionId !== acp.sessionId) {
       session.agentSessionId = acp.sessionId;
       state.emitSessions();
