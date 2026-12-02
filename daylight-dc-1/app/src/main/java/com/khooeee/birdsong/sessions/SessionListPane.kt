@@ -45,6 +45,7 @@ fun SessionListPane(
     onFilterChange: (String) -> Unit,
     searchFocus: FocusRequester,
     onNewSession: () -> Unit,
+    onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
     onRename: (Session) -> Unit,
     mode: RailMode,
@@ -58,7 +59,12 @@ fun SessionListPane(
     Column(modifier) {
         val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
         RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
-        RailTopBar(onNewSession = onNewSession, onShowUsage = onShowUsage, onSettings = onPair)
+        RailTopBar(
+            onNewSession = onNewSession,
+            onFindHistory = onFindHistory,
+            onShowUsage = onShowUsage,
+            onSettings = onPair,
+        )
         connection.notice?.takeIf { list != null }?.let {
             Text(
                 it,

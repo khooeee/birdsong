@@ -36,8 +36,13 @@ export class RemoteEventHub {
     this.sendKeybindings([stream]);
   }
 
-  /** `GET /sessions/:id/events`: recent turns now, then each turn as it streams. */
-  async openTranscript(sessionId: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  /** `GET /sessions/:id/events`: recent turns now (or from `aroundTurnId` if older), then each turn as it streams. */
+  async openTranscript(
+    sessionId: string,
+    req: IncomingMessage,
+    res: ServerResponse,
+    aroundTurnId?: string,
+  ): Promise<void> {
     const streams = this.transcriptStreams.get(sessionId) ?? new Set<SseStream>();
     const stream = new SseStream(req, res, () => {
       streams.delete(stream);
@@ -48,7 +53,8 @@ export class RemoteEventHub {
     this.transcriptStreams.set(sessionId, streams);
     try {
       const turns = await this.sessions.getTranscript(sessionId);
-      stream.send("reset", { sessionId, turns: turns.slice(-RESET_TURNS).map(toRemoteTurn) });
+      const visible = sliceTurnsForReset(turns, aroundTurnId);
+      stream.send("reset", { sessionId, turns: visible.map(toRemoteTurn) });
     } catch (error) {
       console.warn(`[remote] transcript ${sessionId} failed:`, error);
       stream.close();
@@ -120,4 +126,15 @@ export class RemoteEventHub {
   private broadcast(sessionId: string, event: string, payload: unknown): void {
     for (const stream of this.transcriptStreams.get(sessionId) ?? []) stream.send(event, payload);
   }
+}
+
+/** Include at least the last RESET_TURNS turns, or back to just before `aroundTurnId` if older. */
+function sliceTurnsForReset(turns: TranscriptTurn[], aroundTurnId?: string): TranscriptTurn[] {
+  if (aroundTurnId) {
+    const index = turns.findIndex((turn) => turn.id === aroundTurnId);
+    if (index >= 0 && index < turns.length - RESET_TURNS) {
+      return turns.slice(Math.max(0, index - 10));
+    }
+  }
+  return turns.slice(-RESET_TURNS);
 }

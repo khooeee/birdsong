@@ -5,6 +5,7 @@ import type { UsageMeter } from "../../shared/usageMeter";
 import type { UsageResetCredit } from "../../shared/usageResetCredit";
 import type { UsagePage } from "../../shared/usagePage";
 import type { FileChange } from "../../shared/fileChange";
+import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
@@ -122,4 +123,14 @@ export const controlResponseTypes = {
     untracked: "boolean",
     revision: "string — changes when the file's diff may have changed",
   } satisfies Record<keyof GitDiffFile, string>,
+  FindInSessionsHit: {
+    sessionId: "string",
+    turnId: "string",
+    eventId: "string",
+    title: "string",
+    agent: AGENT_KINDS.join(" | "),
+    role: "user | assistant | thought | tool | system | stopped | subagent",
+    snippet: "string — matched excerpt",
+    at: "number — epoch ms",
+  } satisfies Record<keyof FindInSessionsHit, string>,
 };

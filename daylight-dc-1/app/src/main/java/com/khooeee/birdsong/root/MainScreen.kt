@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
+import com.khooeee.birdsong.find.FindInHistoryDialog
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
@@ -66,6 +67,7 @@ fun MainScreen(
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
+    var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
@@ -106,7 +108,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !showingUsage && renaming == null && alert == null,
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && renaming == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -136,6 +138,7 @@ fun MainScreen(
                 onFilterChange = { filter = it },
                 searchFocus = searchFocus,
                 onNewSession = { creating = true },
+                onFindHistory = { findingHistory = true },
                 onShowUsage = { showingUsage = true },
                 onRename = { renaming = it },
                 mode = railMode,
@@ -154,6 +157,17 @@ fun MainScreen(
             recent = list?.let { it.unpinned + it.pinned }.orEmpty(),
             onCreated = { model.select(it.id) },
             onDismiss = { creating = false },
+        )
+    }
+    if (findingHistory) {
+        FindInHistoryDialog(
+            client = model.client,
+            initialQuery = filter,
+            onSelect = { hit ->
+                findingHistory = false
+                model.openHistoryHit(hit)
+            },
+            onDismiss = { findingHistory = false },
         )
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })

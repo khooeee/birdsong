@@ -29,6 +29,7 @@ final class EventSubscription {
 
     private let client: BirdsongClient
     private let path: [String]
+    private let query: [URLQueryItem]
     private var task: Task<Void, Never>?
     private var foregroundObserver: (any NSObjectProtocol)?
     private var state: State?
@@ -36,9 +37,10 @@ final class EventSubscription {
     /// What the latest attempt uses.
     private var connection: HTTPConnection?
 
-    init(client: BirdsongClient, path: [String]) {
+    init(client: BirdsongClient, path: [String], query: [URLQueryItem] = []) {
         self.client = client
         self.path = path
+        self.query = query
     }
 
     func start() {
@@ -87,7 +89,7 @@ final class EventSubscription {
             var failure = "Disconnected"
             var connectionFailed = false
             do {
-                for try await event in client.events(path, over: connection, firstWithin: timeout) {
+                for try await event in client.events(path, query: query, over: connection, firstWithin: timeout) {
                     delay = .seconds(1)
                     timeout = Self.firstEventTimeout
                     set(.live)

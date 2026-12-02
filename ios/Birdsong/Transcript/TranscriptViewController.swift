@@ -15,6 +15,7 @@ final class TranscriptViewController: UIViewController {
     /// Follow new output until the user scrolls up; scrolling back to the end resumes it.
     private var followsEnd: Bool
     private var scrollAnchor: TranscriptScrollAnchor?
+    private var pendingTargetHit: FindInSessionsHit?
     private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
     private var isVisible = false
     private let composer = ComposerView()
@@ -32,17 +33,20 @@ final class TranscriptViewController: UIViewController {
         voice: VoiceController,
         session: Session,
         scrollAnchor: TranscriptScrollAnchor?,
+        targetHit: FindInSessionsHit? = nil,
         saveScrollAnchor: @escaping (TranscriptScrollAnchor?) -> Void,
         onContinued: @escaping (Session) -> Void
     ) {
         self.client = client
         self.voice = voice
         self.session = session
-        self.scrollAnchor = scrollAnchor
+        self.scrollAnchor = targetHit == nil ? scrollAnchor : nil
+        self.pendingTargetHit = targetHit
         self.saveScrollAnchor = saveScrollAnchor
         self.onContinued = onContinued
-        followsEnd = scrollAnchor == nil
-        subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"])
+        followsEnd = scrollAnchor == nil && targetHit == nil
+        let query = targetHit.map { [URLQueryItem(name: "aroundTurnId", value: $0.turnId)] } ?? []
+        subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"], query: query)
         sessionSubscription = EventSubscription(client: client, path: ["events"])
         modelConfigBar = ModelConfigBar(client: client, sessionId: session.id)
         super.init(nibName: nil, bundle: nil)
@@ -170,7 +174,7 @@ final class TranscriptViewController: UIViewController {
             if current?.unread == true { markRead() }
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()
-        case .turnDetail, .turnGone:
+        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone:
             break
         }
     }
@@ -237,6 +241,21 @@ final class TranscriptViewController: UIViewController {
     }
 
     private func updateScrollPosition() {
+        if isVisible, loaded, let hit = pendingTargetHit {
+            pendingTargetHit = nil
+            let items = dataSource.snapshot().itemIdentifiers
+            let preferredKind: Row.Kind = hit.role == "user" ? .prompt : .reply
+            let target = items.first { $0.turnId == hit.turnId && $0.kind == preferredKind }
+                ?? items.first { $0.turnId == hit.turnId }
+            if let target, let indexPath = dataSource.indexPath(for: target) {
+                collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+                if hit.role != "user", hit.role != "assistant" {
+                    showDetails(hit.turnId, openAtEnd: false)
+                }
+            } else {
+                followsEnd = true
+            }
+        }
         if isVisible, loaded, let anchor = scrollAnchor {
             scrollAnchor = nil
             if let indexPath = dataSource.indexPath(for: anchor.row) {

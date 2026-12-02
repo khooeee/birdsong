@@ -24,6 +24,7 @@ class EventSubscription(
     private val client: BirdsongClient,
     private val path: List<String>,
     private val scope: CoroutineScope,
+    private val query: Map<String, String> = emptyMap(),
     private val onEvent: (RemoteEvent) -> Unit,
 ) {
     private val mutableState = MutableStateFlow<StreamState>(StreamState.Connecting(again = false))
@@ -63,7 +64,7 @@ class EventSubscription(
         while (scope.isActive) {
             var failure = "Disconnected"
             try {
-                client.events(path, timeout).collect { event ->
+                client.events(path, timeout, query).collect { event ->
                     wait = 1.seconds
                     timeout = FIRST_EVENT_TIMEOUT
                     set(StreamState.Live)

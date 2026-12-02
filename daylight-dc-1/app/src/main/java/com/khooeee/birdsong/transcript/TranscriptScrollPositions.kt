@@ -38,6 +38,10 @@ class TranscriptScrollPositions {
 
     operator fun get(sessionId: String): Anchor? = anchors[sessionId]
 
+    fun clear(sessionId: String) {
+        anchors.remove(sessionId)
+    }
+
     fun attach(list: LazyListState) {
         visibleList = list
     }

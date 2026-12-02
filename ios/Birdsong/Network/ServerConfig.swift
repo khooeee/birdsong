@@ -33,8 +33,14 @@ struct ServerConfig: Sendable, Equatable {
     }
 
     /// An authorized request for a path under the Mac's base URL.
-    func request(_ path: [String], method: String = "GET") -> URLRequest {
-        let url = path.reduce(baseURL) { $0.appending(component: $1) }
+    func request(_ path: [String], query: [URLQueryItem] = [], method: String = "GET") -> URLRequest {
+        var url = path.reduce(baseURL) { $0.appending(component: $1) }
+        if !query.isEmpty, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            components.queryItems = query
+            // URLSearchParams interprets a bare plus as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+            if let built = components.url { url = built }
+        }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

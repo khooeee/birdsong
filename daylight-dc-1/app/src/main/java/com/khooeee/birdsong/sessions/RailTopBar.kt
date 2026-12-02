@@ -18,9 +18,14 @@ import androidx.compose.ui.Modifier
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** New Session on the left, Usage and Settings on the right, as on the desktop rail. */
+/** New Session on the left, Find in History, Usage and Settings on the right, as on the desktop rail. */
 @Composable
-fun RailTopBar(onNewSession: () -> Unit, onShowUsage: () -> Unit, onSettings: () -> Unit) {
+fun RailTopBar(
+    onNewSession: () -> Unit,
+    onFindHistory: () -> Unit,
+    onShowUsage: () -> Unit,
+    onSettings: () -> Unit,
+) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = onNewSession) {
             Icon(Icons.Filled.Add, contentDescription = null)
@@ -28,6 +33,7 @@ fun RailTopBar(onNewSession: () -> Unit, onShowUsage: () -> Unit, onSettings: ()
             Text("New Session")
         }
         Spacer(Modifier.weight(1f))
+        IconButton(onClick = onFindHistory) { Icon(BirdsongIcons.FindHistory, contentDescription = "Find in History") }
         IconButton(onClick = onShowUsage) { Icon(BirdsongIcons.Usage, contentDescription = "Usage") }
         IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
     }

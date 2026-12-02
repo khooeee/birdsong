@@ -30,6 +30,8 @@ fun TranscriptList(
     positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
     scrollToBottomRequest: Int = 0,
+    targetRowKey: String? = null,
+    onTargetScrolled: () -> Unit = {},
 ) {
     val rows = remember(turns) { transcriptRows(turns) }
     val anchor = remember { positions[sessionId] }
@@ -37,7 +39,7 @@ fun TranscriptList(
     val listState = remember {
         if (anchor != null && anchorIndex >= 0) LazyListState(anchorIndex, anchor.listOffset) else LazyListState()
     }
-    var followsEnd by remember { mutableStateOf(anchorIndex < 0) }
+    var followsEnd by remember { mutableStateOf(anchorIndex < 0 && targetRowKey == null) }
     var restored by remember { mutableStateOf(anchorIndex < 0) }
     DisposableEffect(listState) {
         positions.attach(listState)
@@ -52,8 +54,17 @@ fun TranscriptList(
         snapshotFlow { listState.isScrollInProgress to (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) }
             .collect { (scrolling, atEnd) -> if (scrolling) followsEnd = atEnd }
     }
+    LaunchedEffect(targetRowKey, rows) {
+        val key = targetRowKey ?: return@LaunchedEffect
+        val index = rows.indexOfFirst { it.key == key }
+        if (index >= 0) {
+            followsEnd = false
+            listState.scrollToItem(index)
+            onTargetScrolled()
+        }
+    }
     LaunchedEffect(turns.lastOrNull()?.id) {
-        if (followsEnd) listState.scrollToItem(0)
+        if (followsEnd && targetRowKey == null) listState.scrollToItem(0)
     }
     LaunchedEffect(scrollToBottomRequest) {
         if (scrollToBottomRequest > 0) {

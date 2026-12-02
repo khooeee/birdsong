@@ -3,6 +3,7 @@ package com.khooeee.birdsong.transcript
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
@@ -39,10 +41,15 @@ fun TranscriptPane(
     scrollPositions: TranscriptScrollPositions,
     actions: SessionActions,
     pinned: Boolean,
+    targetHit: FindInSessionsHit? = null,
+    onTargetHitConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val state = remember(session.id) { TranscriptState(client, session.id, scope) }
+    LaunchedEffect(targetHit?.turnId) {
+        targetHit?.let { state.ensureTurnLoaded(it.turnId) }
+    }
     LifecycleStartEffect(state) {
         state.start()
         onStopOrDispose { state.stop() }
@@ -53,6 +60,11 @@ fun TranscriptPane(
     var scrollToBottomRequest by remember { mutableStateOf(0) }
     val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
     val textScale = rememberTextScale()
+    val targetRowKey = remember(targetHit, turns) {
+        val hit = targetHit ?: return@remember null
+        val turn = turns?.firstOrNull { it.id == hit.turnId } ?: return@remember null
+        if (hit.role == "user" && turn.agentStarted != true) "prompt:${hit.turnId}" else "reply:${hit.turnId}"
+    }
 
     ProvideTextScale(textScale) {
         Column(modifier) {
@@ -71,6 +83,14 @@ fun TranscriptPane(
                         scrollPositions,
                         onDetails = { turnId, atEnd -> details = turnId to atEnd },
                         scrollToBottomRequest = scrollToBottomRequest,
+                        targetRowKey = targetRowKey,
+                        onTargetScrolled = {
+                            val hit = targetHit
+                            if (hit != null && hit.role != "user" && hit.role != "assistant") {
+                                details = hit.turnId to false
+                            }
+                            onTargetHitConsumed()
+                        },
                     )
                 }
             }

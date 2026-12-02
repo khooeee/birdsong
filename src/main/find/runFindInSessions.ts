@@ -6,7 +6,7 @@ import { listSessionIdsOnDisk } from "../storage/listSessionIdsOnDisk";
 import { loadSessionMeta } from "../storage/sessionMeta";
 import { loadTranscript } from "../storage/sessionTranscripts";
 
-type FindHost = {
+export type FindHost = {
   isCurrent: (token: number) => boolean;
   sessionIds: () => Iterable<string>;
   hydratedSource: (sessionId: string) => FindSource | null;

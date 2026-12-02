@@ -99,7 +99,7 @@ export async function handleControlRequest(
     }
 
     const sessionMatch =
-      /^\/sessions\/([^/]+)(?:\/(prompt|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue))?$/.exec(pathname);
+      /^\/sessions\/([^/]+)(?:\/(prompt|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
     if (!sessionMatch) return sendJson(res, 404, { error: "Not found" });
     const sessionId = decodeURIComponent(sessionMatch[1]!);
     const action = sessionMatch[2];
@@ -175,6 +175,11 @@ export async function handleControlRequest(
     if (method === "POST" && action === "close") {
       await sessions.closeSession(sessionId);
       return sendJson(res, 200, { sessionId, ok: true });
+    }
+    if (method === "POST" && action === "reopen") {
+      const session = await sessions.reopenSession(sessionId);
+      if (!session) return sendJson(res, 404, { error: "Session not found" });
+      return sendJson(res, 200, session);
     }
 
     return sendJson(res, 404, { error: "Not found" });

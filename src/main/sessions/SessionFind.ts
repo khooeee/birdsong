@@ -1,3 +1,4 @@
+import type { FindHost } from "../find/runFindInSessions";
 import { runFindInSessions } from "../find/runFindInSessions";
 import type { SessionState } from "./SessionState";
 
@@ -9,34 +10,49 @@ export class SessionFind {
 
   /** Start uncapped history search; progress arrives via find:progress / find:done. */
   start(query: string, searchId: number): { searchId: number } {
-    const { state } = this;
     const token = ++this.generation;
-    const needle = query.trim();
     void runFindInSessions(
-      {
-        isCurrent: (t) => t === this.generation,
-        sessionIds: () => state.sessions.keys(),
-        hydratedSource: (sessionId) => {
-          if (!state.hydrated.has(sessionId)) return null;
-          const session = state.sessions.get(sessionId);
-          if (!session) return null;
-          return {
-            sessionId,
-            title: session.title,
-            agent: session.agent,
-            turns: state.transcripts.get(sessionId) ?? [],
-          };
-        },
-        send: (channel, payload) => state.send(channel, payload),
-      },
+      this.host((t) => t === this.generation, (channel, payload) => this.state.send(channel, payload)),
       searchId,
       token,
-      needle,
+      query.trim(),
     );
     return { searchId };
   }
 
+  /** Run an independent streaming search without cancelling desktop searches. */
+  stream(
+    query: string,
+    isCurrent: () => boolean,
+    send: (channel: string, payload: unknown) => void,
+  ): Promise<void> {
+    return runFindInSessions(this.host(isCurrent, send), 0, 0, query.trim());
+  }
+
   stop(): void {
     this.generation += 1;
+  }
+
+  private host(
+    isCurrent: (token: number) => boolean,
+    send: (channel: string, payload: unknown) => void,
+  ): FindHost {
+    const { state } = this;
+    return {
+      isCurrent,
+      sessionIds: () => state.sessions.keys(),
+      hydratedSource: (sessionId) => {
+        if (!state.hydrated.has(sessionId)) return null;
+        const session = state.sessions.get(sessionId);
+        if (!session) return null;
+        return {
+          sessionId,
+          title: session.title,
+          agent: session.agent,
+          turns: state.transcripts.get(sessionId) ?? [],
+        };
+      },
+      send,
+    };
   }
 }

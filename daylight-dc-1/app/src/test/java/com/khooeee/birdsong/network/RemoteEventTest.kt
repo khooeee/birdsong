@@ -39,4 +39,26 @@ class RemoteEventTest {
         assertEquals(RemoteEvent.TurnGone, RemoteEvent.decode("turnGone", "{}"))
         assertNull(RemoteEvent.decode("somethingNew", "{}"))
     }
+
+    @Test
+    fun decodesFindInHistoryEvents() {
+        val progress = RemoteEvent.decode(
+            "findProgress",
+            """{"scanned":12,"total":50,"matchCount":3}""",
+        ) as RemoteEvent.FindProgress
+        assertEquals(12, progress.scanned)
+        assertEquals(50, progress.total)
+        assertEquals(3, progress.matchCount)
+
+        val chunk = RemoteEvent.decode(
+            "findChunk",
+            """{"added":[{"sessionId":"s1","turnId":"t1","eventId":"e1","title":"Fix bug","agent":"claude","role":"assistant","snippet":"found it","at":1234}]}""",
+        ) as RemoteEvent.FindChunk
+        assertEquals(1, chunk.added.size)
+        assertEquals("s1", chunk.added.single().sessionId)
+        assertEquals("found it", chunk.added.single().snippet)
+
+        val done = RemoteEvent.decode("findDone", """{"stopped":true}""") as RemoteEvent.FindDone
+        assertTrue(done.stopped)
+    }
 }
