@@ -67,14 +67,13 @@ final class SessionListViewController: UIViewController {
             primaryAction: UIAction { [weak self] _ in self?.showUsage() }
         )
         usage.accessibilityLabel = "Usage"
-        // Laid out right to left: Settings, then Usage, then New Session.
-        navigationItem.rightBarButtonItems = [settings, usage, newSession]
         let findHistory = UIBarButtonItem(
             image: UIImage(systemName: "doc.text.magnifyingglass"),
             primaryAction: UIAction { [weak self] _ in self?.showFindInHistory() }
         )
         findHistory.accessibilityLabel = "Find in History"
-        navigationItem.leftBarButtonItem = findHistory
+        // Laid out right to left: Settings, then Usage, then Find in History, then New Session.
+        navigationItem.rightBarButtonItems = [settings, usage, findHistory, newSession]
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
