@@ -2,12 +2,14 @@
 export type ScrollAnchor = {
   /** `data-event-id` of the message. */
   id: string;
-  /** Pixels from the message's top edge to the viewport's top edge. */
+  /** Pixels from the message's top edge to the viewport's top edge when captured. */
   offset: number;
   /** The same as a fraction of the message's height (0 = its top edge, 1 = its bottom edge). */
   ratio: number;
   /** Viewport width when captured; text wraps differently at other widths. */
   width: number;
+  /** Offset already applied at another width. Reuse it if the message changes height there. */
+  reflow?: { width: number; offset: number };
 };
 
 /** The first message still visible at the top of `element`'s viewport. */

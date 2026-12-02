@@ -78,6 +78,51 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/recent-folders`,
     },
     {
+      method: "GET",
+      path: "/crons",
+      auth: true,
+      summary: "List crons from crons.json, with a revision for POST /crons and any file errors",
+      response: { crons: "Cron[]", revision: "string", errors: "string[]" },
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/crons`,
+    },
+    {
+      method: "POST",
+      path: "/crons",
+      auth: true,
+      summary: "Add one cron; edit, enable or delete existing ones in Birdsong's Settings on the Mac",
+      body: {
+        agent: AGENT_KINDS.join(" | "),
+        cron: "five-field schedule in local time, e.g. 0 9 * * 1-5",
+        cwd: "absolute workspace path",
+        prompt: "first prompt of the cron session",
+        title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+        enabled: "optional boolean — default false",
+      },
+      response: "{ crons: Cron[], revision: string, errors: string[] } — the full list after adding",
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"agent":"claude","cron":"0 9 * * 1-5","cwd":"/path","prompt":"Review"}' ${b}/crons`,
+    },
+    {
+      method: "GET",
+      path: "/reminders",
+      auth: true,
+      summary: "List reminders: pending soonest first, triggered newest first, plus any reminders.json errors",
+      response: { reminders: "Reminder[]", done: "Reminder[]", errors: "string[]" },
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/reminders`,
+    },
+    {
+      method: "POST",
+      path: "/reminders",
+      auth: true,
+      summary: "Add one reminder due at an ISO 8601 time in the future; edit or cancel it in Birdsong's Settings on the Mac",
+      body: { message: "string", dueAt: "ISO 8601 time, e.g. 2026-11-13T15:00:00-08:00" },
+      response: "Reminder — the one added",
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"message":"Call Sam","dueAt":"2026-11-13T15:00:00-08:00"}' ${b}/reminders`,
+    },
+    {
       method: "POST",
       path: "/sessions",
       auth: true,
@@ -123,9 +168,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/continue",
       auth: true,
-      summary:
-        "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and suggest next steps. " +
-        "If a usage limit stopped the session (resumeAt is set), the new one finishes the work instead and the source no longer resumes",
+      summary: "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and carry on",
       body: {
         agent: AGENT_KINDS.join(" | "),
         pin: "optional boolean — pin the new session at the top of the rail",

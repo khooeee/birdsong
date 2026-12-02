@@ -13,12 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.sessions.SessionActions
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
@@ -39,17 +38,12 @@ fun TranscriptPane(
     voice: VoiceController,
     promptFocus: FocusRequester,
     scrollPositions: TranscriptScrollPositions,
-    actions: SessionActions,
-    pinned: Boolean,
     targetHit: FindInSessionsHit? = null,
     onTargetHitConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val state = remember(session.id) { TranscriptState(client, session.id, scope) }
-    LaunchedEffect(targetHit?.turnId) {
-        targetHit?.let { state.ensureTurnLoaded(it.turnId) }
-    }
     LifecycleStartEffect(state) {
         state.start()
         onStopOrDispose { state.stop() }
@@ -58,13 +52,16 @@ fun TranscriptPane(
     val connection by state.connection.collectAsStateWithLifecycle()
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var scrollToBottomRequest by remember { mutableStateOf(0) }
-    val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
-    val textScale = rememberTextScale()
+    LaunchedEffect(targetHit?.turnId) {
+        targetHit?.let { state.ensureTurnLoaded(it.turnId) }
+    }
     val targetRowKey = remember(targetHit, turns) {
         val hit = targetHit ?: return@remember null
         val turn = turns?.firstOrNull { it.id == hit.turnId } ?: return@remember null
         if (hit.role == "user" && turn.agentStarted != true) "prompt:${hit.turnId}" else "reply:${hit.turnId}"
     }
+    val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
+    val textScale = rememberTextScale()
 
     ProvideTextScale(textScale) {
         Column(modifier) {
@@ -109,8 +106,6 @@ fun TranscriptPane(
                 },
                 onStop = { state.cancel(showError) },
                 onAlert = onAlert,
-                actions = actions,
-                pinned = pinned,
             )
         }
         details?.let { (turnId, atEnd) ->

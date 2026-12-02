@@ -55,8 +55,13 @@ final class SessionListViewController: UIViewController {
             primaryAction: UIAction { [weak self] _ in self?.showUsage() }
         )
         usage.accessibilityLabel = "Usage"
-        // Laid out right to left: Settings, then Usage, then New Session.
-        navigationItem.rightBarButtonItems = [settings, usage, newSession]
+        let schedules = UIBarButtonItem(
+            image: UIImage(systemName: "calendar.badge.clock"),
+            primaryAction: UIAction { [weak self] _ in self?.showSchedules() }
+        )
+        schedules.accessibilityLabel = "Crons and reminders"
+        // Laid out right to left: Settings, then Usage, then Crons & Reminders, then New Session.
+        navigationItem.rightBarButtonItems = [settings, usage, schedules, newSession]
         let findHistory = UIBarButtonItem(
             image: UIImage(systemName: "doc.text.magnifyingglass"),
             primaryAction: UIAction { [weak self] _ in self?.showFindInHistory() }
@@ -142,6 +147,10 @@ final class SessionListViewController: UIViewController {
         }
     }
 
+    private func showSchedules() {
+        present(UINavigationController(rootViewController: SchedulesViewController(client: client)), animated: true)
+    }
+
     /// Opens the session a push named, once the rail knows it.
     func reveal(sessionId: String) {
         guard let session = sessionsById[sessionId] else {
@@ -175,18 +184,11 @@ final class SessionListViewController: UIViewController {
         clearUnread(session.id)
         let transcript = TranscriptViewController(
             client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id],
-            targetHit: targetHit,
-            saveScrollAnchor: { [weak self] anchor in self?.transcriptAnchors[session.id] = anchor },
-            onContinued: { [weak self] in self?.replaceTranscript(session.id, with: $0) }
-        )
+            targetHit: targetHit
+        ) { [weak self] anchor in
+            self?.transcriptAnchors[session.id] = anchor
+        }
         navigationController?.pushViewController(transcript, animated: true)
-    }
-
-    /// Swaps the open transcript for the session that took its work over, unless the user has moved on.
-    private func replaceTranscript(_ sourceId: String, with session: Session) {
-        guard (navigationController?.topViewController as? TranscriptViewController)?.sessionId == sourceId else { return }
-        navigationController?.popToViewController(self, animated: false)
-        openSession(session)
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.

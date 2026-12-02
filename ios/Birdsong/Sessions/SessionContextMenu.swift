@@ -96,7 +96,10 @@ final class SessionContextMenu {
     }
 
     private func showError(title: String, message: String) {
-        availablePresenter()?.showAlert(title: title, message: message)
+        guard let presenter = availablePresenter() else { return }
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        presenter.present(alert, animated: true)
     }
 
     /// The rail, or its active search, when on screen and not already presenting something.

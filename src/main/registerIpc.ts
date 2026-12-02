@@ -23,7 +23,6 @@ import { confirmCreateFolder } from "./files/confirmCreateFolder";
 import { saveMarkdownFile } from "./files/saveMarkdownFile";
 import type { SessionManager } from "./sessions/SessionManager";
 import { continueSession } from "./sessions/continueSession";
-import { showContinueMenu } from "./sessions/showContinueMenu";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
 import type { AppSettings } from "../shared/appSettings";
@@ -120,9 +119,6 @@ export function registerIpc({
   );
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
-  );
-  ipcMain.handle("session:continueMenu", (event, sessionId: string) =>
-    showContinueMenu(sessions, BrowserWindow.fromWebContents(event.sender), sessionId),
   );
   ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.cancelPrompt(sessionId));
   ipcMain.handle("session:askQuestion", (_e, requestId: string, outcome: unknown) => {

@@ -1,6 +1,9 @@
 package com.khooeee.birdsong.network
 
 import com.khooeee.birdsong.model.AgentUsage
+import com.khooeee.birdsong.model.CronsSnapshot
+import com.khooeee.birdsong.model.ReminderItem
+import com.khooeee.birdsong.model.RemindersSnapshot
 import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
@@ -70,6 +73,34 @@ class BirdsongClient(val config: ServerConfig) {
     /** Spends one earned Codex reset on the Mac and returns its outcome. Call only after the user confirms. */
     suspend fun useResetCredit(agent: String, creditId: String): String =
         BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
+
+    /** Every cron in the Mac's crons.json, in file order. */
+    suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
+
+    /** Adds one cron on the Mac and returns the full list after adding. */
+    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean): CronsSnapshot {
+        val body = buildJsonObject {
+            put("agent", agent.raw)
+            put("cron", cron)
+            put("cwd", cwd)
+            put("prompt", prompt)
+            title?.let { put("title", it) }
+            put("enabled", enabled)
+        }
+        return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
+    }
+
+    /** Pending reminders soonest first, then the ones that already fired. */
+    suspend fun reminders(): RemindersSnapshot = BirdsongJson.decodeFromString(http.send(listOf("reminders")))
+
+    /** Adds one reminder on the Mac, due at an ISO 8601 time with an offset. */
+    suspend fun addReminder(message: String, dueAt: String): ReminderItem {
+        val body = buildJsonObject {
+            put("message", message)
+            put("dueAt", dueAt)
+        }
+        return BirdsongJson.decodeFromString(http.send(listOf("reminders"), "POST", body.toString()))
+    }
 
     /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {

@@ -70,12 +70,6 @@ export function ChatComposer({
     );
   };
 
-  const continueElsewhere = () => {
-    void window.birdsong.showContinueMenu(session.id).catch((error: unknown) => {
-      setSendError({ sessionId: session.id, message: `Could not continue with another agent: ${formatAgentError(error)}` });
-    });
-  };
-
   const send = () => {
     if (!draft.trim() || session.status === "connecting") return;
     const text = draft;
@@ -123,9 +117,7 @@ export function ChatComposer({
           {sendError?.sessionId === session.id ? sendError.message : ""}
         </div>
       )}
-      {session.resumeAt !== undefined && (
-        <ComposerResumeNotice resumeAt={session.resumeAt} onContinue={continueElsewhere} onCancel={onInterrupt} />
-      )}
+      {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
       <div className="composer-box">
         <ComposerPrompt
           draft={draft}
@@ -153,15 +145,17 @@ export function ChatComposer({
             if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey) {
               // An untouched suggestion is not the user's text: Up still opens their history.
               const ownDraft = draft === suggestion?.text ? "" : draft;
-              const next = applyComposerHistoryKey(historyState, e.key, ownDraft, history);
+              const next = applyComposerHistoryKey(historyState, e.key, ownDraft, history, suggestion?.text ?? "");
               if (!next) return false;
               setHistoryState(next.state);
               setDraft(next.draft);
+              // Back on the suggestion, select it all so Enter sends it and typing replaces it.
+              const selectSuggestion = next.state.index === null && next.draft !== "" && next.draft === suggestion?.text;
               requestAnimationFrame(() => {
                 const el = promptRef.current;
                 if (!el) return;
                 const end = next.draft.length;
-                el.setSelectionRange(end, end);
+                el.setSelectionRange(selectSuggestion ? 0 : end, end);
               });
               return true;
             }

@@ -17,6 +17,7 @@ import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit"
 import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiffRequest } from "./diffRoutes";
+import { handleScheduleRequest } from "./scheduleRoutes";
 import { handleImageUpload } from "./imageRoutes";
 
 /** Route one control API HTTP request to SessionManager; `authorized` says its bearer token was accepted. */
@@ -64,6 +65,8 @@ export async function handleControlRequest(
       const outcome = await consumeCodexResetCredit(decodeURIComponent(resetMatch[2]!));
       return sendJson(res, 200, { outcome });
     }
+
+    if (await handleScheduleRequest(req, res, method, pathname)) return;
 
     if (method === "GET" && pathname === "/recent-folders") {
       return sendJson(res, 200, sessions.recentFolders());

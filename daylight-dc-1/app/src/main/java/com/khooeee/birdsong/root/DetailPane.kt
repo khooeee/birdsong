@@ -49,8 +49,6 @@ fun DetailPane(
                 voice = model.voice,
                 promptFocus = promptFocus,
                 scrollPositions = model.transcriptScrollPositions,
-                actions = model.actions,
-                pinned = list?.pinned.orEmpty().any { it.id == session.id },
                 targetHit = targetHit?.takeIf { it.sessionId == session.id },
                 onTargetHitConsumed = { model.consumeTargetHit(session.id) },
                 modifier = modifier,
