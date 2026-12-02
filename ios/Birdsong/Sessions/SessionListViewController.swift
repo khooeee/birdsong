@@ -55,8 +55,13 @@ final class SessionListViewController: UIViewController {
             primaryAction: UIAction { [weak self] _ in self?.showUsage() }
         )
         usage.accessibilityLabel = "Usage"
-        // Laid out right to left: Settings, then Usage, then New Session.
-        navigationItem.rightBarButtonItems = [settings, usage, newSession]
+        let schedules = UIBarButtonItem(
+            image: UIImage(systemName: "calendar.badge.clock"),
+            primaryAction: UIAction { [weak self] _ in self?.showSchedules() }
+        )
+        schedules.accessibilityLabel = "Crons and reminders"
+        // Laid out right to left: Settings, then Usage, then Crons & Reminders, then New Session.
+        navigationItem.rightBarButtonItems = [settings, usage, schedules, newSession]
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
@@ -109,6 +114,10 @@ final class SessionListViewController: UIViewController {
 
     private func showUsage() {
         present(UINavigationController(rootViewController: UsageViewController(client: client)), animated: true)
+    }
+
+    private func showSchedules() {
+        present(UINavigationController(rootViewController: SchedulesViewController(client: client)), animated: true)
     }
 
     /// Opens the session a push named, once the rail knows it.

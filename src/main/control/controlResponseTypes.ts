@@ -6,6 +6,8 @@ import type { UsageResetCredit } from "../../shared/usageResetCredit";
 import type { UsagePage } from "../../shared/usagePage";
 import type { FileChange } from "../../shared/fileChange";
 import type { GitDiffFile } from "../../shared/gitDiff";
+import type { CronInput } from "../../shared/cronInput";
+import type { Reminder } from "../../shared/reminder";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
@@ -105,6 +107,22 @@ export const controlResponseTypes = {
     url: "string — the agent's usage page",
     hint: "optional string — how to reach the numbers on that page",
   } satisfies Record<keyof UsagePage, string>,
+  Cron: {
+    agent: AGENT_KINDS.join(" | "),
+    cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
+    cwd: "string — absolute folder the cron session starts in",
+    enabled: "optional boolean — only true runs",
+    prompt: "string — first prompt of the cron session",
+    title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+  } satisfies Record<keyof CronInput, string>,
+  Reminder: {
+    id: "string",
+    dueAt: "string — ISO 8601 with a UTC offset",
+    message: "string",
+    sessionId: "optional string — session opened by the notification, if any",
+    done: "optional boolean — set once fired",
+    triggeredAt: "optional string — ISO 8601 with a UTC offset; when it fired",
+  } satisfies Record<keyof Reminder, string>,
   FileChange: {
     path: "string",
     kind: "created | updated | deleted | moved",
