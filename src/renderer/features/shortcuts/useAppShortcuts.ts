@@ -171,13 +171,14 @@ export function useAppShortcuts({
         return;
       }
 
-      // Ctrl+D closes a chat session on empty draft (not from File Explorer mode, where the chat is hidden).
-      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "closeEmptySession")) {
-        if (blockedRef.current) return;
-        if (!activeId.current) return;
-        if (!isComposerDraftEmpty(activeId.current)) return;
+      // Ctrl+D unpins a pinned chat session on empty draft; unpinned sessions and Home ignore it.
+      // Not from File Explorer mode, where the chat is hidden.
+      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession")) {
+        const id = activeId.current;
+        if (blockedRef.current || !id || !isComposerDraftEmpty(id)) return;
         event.preventDefault();
-        closeActive();
+        if (event.repeat || sessionIsHome(id)) return;
+        if (pinnedRef.current.some((session) => session.id === id)) void window.birdsong.unpinSession(id);
         return;
       }
 
