@@ -121,6 +121,7 @@ export function registerIpc({
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
   ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.cancelPrompt(sessionId));
+  ipcMain.handle("sessions:resumeStopped", () => sessions.resumeStopped());
   ipcMain.handle("session:askQuestion", (_e, requestId: string, outcome: unknown) => {
     sessions.respondAskQuestion(requestId, outcome);
   });

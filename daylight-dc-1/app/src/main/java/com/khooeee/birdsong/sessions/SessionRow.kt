@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Warning
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +65,10 @@ fun SessionRow(
                 .background(if (selected) colors.onSurface else colors.surface)
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
-                .semantics { if (session.isUnread) stateDescription = "Unread" },
+                .semantics {
+                    if (session.stopped == true && !session.isWorking) stateDescription = "Stopped"
+                    else if (session.isUnread) stateDescription = "Unread"
+                },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides ink) {
@@ -99,12 +104,15 @@ fun SessionRow(
     }
 }
 
-/** The spinner takes the dot's place while the agent works. All three draw in the row's ink, inverted when selected. */
+/** Spinner while the agent works, then a square for quit-stopped, a warning, or the unread dot. */
 @Composable
 private fun StatusMark(session: Session) {
     val ink = LocalContentColor.current
     when {
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
+        session.stopped == true -> Box(
+            Modifier.size(9.dp).background(ink, RoundedCornerShape(2.dp)).semantics { contentDescription = "Stopped" },
+        )
         session.status == Session.Status.Error -> Icon(Icons.Filled.Warning, contentDescription = "Error")
         session.isUnread -> Box(Modifier.size(12.dp).background(ink, CircleShape))
     }

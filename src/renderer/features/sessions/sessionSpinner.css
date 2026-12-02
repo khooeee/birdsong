@@ -19,6 +19,14 @@
   background: var(--unread);
 }
 
+.rail-stopped {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
 .rail-session-end .rail-spinner {
   margin-left: 0;
 }

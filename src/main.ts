@@ -182,16 +182,19 @@ if (installSingleInstanceLock(() => mainWindow)) {
     if (BrowserWindow.getAllWindows().length === 0) void createWindow();
   });
 
+  let interrupted: string[] = [];
   installQuitHandler(
-    async () =>
-      (await confirmRendererUnsaved(mainWindow)) &&
-      confirmQuit(mainWindow, sessions.runningChatCount()),
+    async () => {
+      interrupted = sessions.runningSessionIds();
+      return (await confirmRendererUnsaved(mainWindow)) &&
+        confirmQuit(mainWindow, interrupted.length);
+    },
     async () => {
       voice.stop();
       fileWatcher?.dispose();
       crons.stop();
       reminders.stop();
-      await sessions.disposeAll();
+      await sessions.disposeAll(interrupted);
       await control.stop();
     },
   );
