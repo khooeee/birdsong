@@ -12,23 +12,25 @@ final class PromptImagePicker: NSObject {
     private weak var presenter: UIViewController?
     private static let maxPhotos = 5
 
-    init(client: BirdsongClient, sessionId: String, composer: ComposerView, presenter: UIViewController) {
+    /// Gives `composer` its paperclip menu. The menu holds the picker, so it lives as long as the composer.
+    static func install(client: BirdsongClient, sessionId: String, composer: ComposerView, presenter: UIViewController) {
+        let picker = PromptImagePicker(client: client, sessionId: sessionId, composer: composer, presenter: presenter)
+        composer.attachMenu = picker.menu()
+    }
+
+    private init(client: BirdsongClient, sessionId: String, composer: ComposerView, presenter: UIViewController) {
         self.client = client
         self.sessionId = sessionId
         self.composer = composer
         self.presenter = presenter
-        super.init()
-        composer.attachMenu = menu()
     }
 
     private func menu() -> UIMenu {
-        var actions = [UIAction(title: "Photo Library", image: UIImage(systemName: "photo.on.rectangle")) { [weak self] _ in
-            self?.showLibrary()
+        var actions = [UIAction(title: "Photo Library", image: UIImage(systemName: "photo.on.rectangle")) { _ in
+            self.showLibrary()
         }]
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            actions.append(UIAction(title: "Take Photo", image: UIImage(systemName: "camera")) { [weak self] _ in
-                self?.showCamera()
-            })
+            actions.append(UIAction(title: "Take Photo", image: UIImage(systemName: "camera")) { _ in self.showCamera() })
         }
         return UIMenu(children: actions)
     }
@@ -62,15 +64,9 @@ final class PromptImagePicker: NSObject {
                 }
                 composer?.insertPaths(paths)
             } catch {
-                showError(error)
+                presenter?.showAlert(title: "Couldn't attach the image", message: error.localizedDescription)
             }
         }
-    }
-
-    private func showError(_ error: any Error) {
-        let alert = UIAlertController(title: "Couldn't attach the image", message: error.localizedDescription, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        presenter?.present(alert, animated: true)
     }
 
     /// Screenshots arrive as PNG and stay PNG; photos (often HEIC) become JPEG.

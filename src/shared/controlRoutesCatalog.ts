@@ -123,7 +123,9 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/continue",
       auth: true,
-      summary: "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and carry on",
+      summary:
+        "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and suggest next steps. " +
+        "If a usage limit stopped the session (resumeAt is set), the new one finishes the work instead and the source no longer resumes",
       body: {
         agent: AGENT_KINDS.join(" | "),
         pin: "optional boolean — pin the new session at the top of the rail",

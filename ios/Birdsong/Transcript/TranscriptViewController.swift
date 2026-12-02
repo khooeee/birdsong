@@ -18,8 +18,12 @@ final class TranscriptViewController: UIViewController {
     private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
     private var isVisible = false
     private let composer = ComposerView()
-    private var imagePicker: PromptImagePicker?
     private let modelConfigBar: ModelConfigBar
+    private let onContinued: (Session) -> Void
+    private var pinned = false
+    /// Hands the work to another agent while a usage limit holds this one.
+    private lazy var continueWith = ContinueWithMenu(client: client, onStarted: { [weak self] in self?.onContinued($0) },
+        onFailed: { [weak self] title, message in self?.showAlert(title: title, message: message) })
     private lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private lazy var dataSource = makeDataSource()
 
@@ -28,13 +32,15 @@ final class TranscriptViewController: UIViewController {
         voice: VoiceController,
         session: Session,
         scrollAnchor: TranscriptScrollAnchor?,
-        saveScrollAnchor: @escaping (TranscriptScrollAnchor?) -> Void
+        saveScrollAnchor: @escaping (TranscriptScrollAnchor?) -> Void,
+        onContinued: @escaping (Session) -> Void
     ) {
         self.client = client
         self.voice = voice
         self.session = session
         self.scrollAnchor = scrollAnchor
         self.saveScrollAnchor = saveScrollAnchor
+        self.onContinued = onContinued
         followsEnd = scrollAnchor == nil
         subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"])
         sessionSubscription = EventSubscription(client: client, path: ["events"])
@@ -64,11 +70,12 @@ final class TranscriptViewController: UIViewController {
         composer.onSend = { [weak self] text in self?.send(text) }
         composer.onStop = { [weak self] in self?.stop() }
         composer.resumeNotice = session.continuationNotice
+        composer.resumeMenu = continueWith.otherAgents(for: session) { [weak self] in self?.pinned == true }
         composer.suggest(session.promptSuggestion)
         modelConfigBar.modelConfig = session.modelConfig
-        modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
+        modelConfigBar.onError = { [weak self] message in self?.showAlert(title: "Couldn't change the setting", message: message) }
         composer.addAccessory(modelConfigBar)
-        imagePicker = PromptImagePicker(client: client, sessionId: session.id, composer: composer, presenter: self)
+        PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
         for subview in [collectionView, composer] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
@@ -157,6 +164,7 @@ final class TranscriptViewController: UIViewController {
             AppBadge.show(list.pinned + list.unpinned)
             let current = (list.pinned + list.unpinned).first { $0.id == session.id }
             composer.resumeNotice = current?.continuationNotice
+            pinned = list.pinned.contains { $0.id == session.id }
             composer.suggest(current?.promptSuggestion)
             if let current { modelConfigBar.modelConfig = current.modelConfig }
             if current?.unread == true { markRead() }
@@ -225,13 +233,7 @@ final class TranscriptViewController: UIViewController {
     }
 
     private func showError(_ error: any Error) {
-        showError(error.localizedDescription)
-    }
-
-    private func showError(_ message: String, title: String = "Couldn't reach Birdsong") {
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
+        showAlert(title: "Couldn't reach Birdsong", message: error.localizedDescription)
     }
 
     private func updateScrollPosition() {
