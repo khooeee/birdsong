@@ -48,8 +48,6 @@ fun DetailPane(
                 voice = model.voice,
                 promptFocus = promptFocus,
                 scrollPositions = model.transcriptScrollPositions,
-                actions = model.actions,
-                pinned = list?.pinned.orEmpty().any { it.id == session.id },
                 modifier = modifier,
             )
         }

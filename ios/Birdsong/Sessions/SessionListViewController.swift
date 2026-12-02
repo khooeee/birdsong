@@ -141,18 +141,11 @@ final class SessionListViewController: UIViewController {
     private func openSession(_ session: Session) {
         clearUnread(session.id)
         let transcript = TranscriptViewController(
-            client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id],
-            saveScrollAnchor: { [weak self] anchor in self?.transcriptAnchors[session.id] = anchor },
-            onContinued: { [weak self] in self?.replaceTranscript(session.id, with: $0) }
-        )
+            client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id]
+        ) { [weak self] anchor in
+            self?.transcriptAnchors[session.id] = anchor
+        }
         navigationController?.pushViewController(transcript, animated: true)
-    }
-
-    /// Swaps the open transcript for the session that took its work over, unless the user has moved on.
-    private func replaceTranscript(_ sourceId: String, with session: Session) {
-        guard (navigationController?.topViewController as? TranscriptViewController)?.sessionId == sourceId else { return }
-        navigationController?.popToViewController(self, animated: false)
-        openSession(session)
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.

@@ -1,15 +1,11 @@
 import UIKit
 
-/// Growing prompt field with Attach, Send, Stop, and a scheduled continuation's handoff and cancellation.
+/// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations.
 final class ComposerView: UIView, UITextViewDelegate {
     var onSend: ((String) -> Void)?
     var onStop: (() -> Void)?
     var resumeNotice: String? {
         didSet { resumeNoticeView.message = resumeNotice }
-    }
-    /// Agents that can take over while the quota retry waits.
-    var resumeMenu: UIMenu? {
-        didSet { resumeNoticeView.continueMenu = resumeMenu }
     }
 
     /// The paperclip's choices; the paperclip hides without them.
