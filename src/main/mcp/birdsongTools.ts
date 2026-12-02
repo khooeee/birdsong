@@ -53,6 +53,12 @@ export const BIRDSONG_TOOLS = [
     ["sessionIds"],
   ),
   tool(
+    "stop_session",
+    "Stop another session's current turn and call off any pending usage-limit resume. The turn keeps what it did so far. Returns the session's summary; a session that was not running is unchanged.",
+    { sessionId },
+    ["sessionId"],
+  ),
+  tool(
     "read_transcript",
     "Read a session's latest turns: each prompt and the final assistant reply.",
     { sessionId, last: { type: "number", description: "How many recent turns; default 1" } },
