@@ -8,10 +8,10 @@ import { useImageZoom } from "./useImageZoom";
 import { usePinchZoom } from "./usePinchZoom";
 import "./images.css";
 
-/** Full-pane viewer for one stored transcript image. Scrolls both ways; zoom steps or fits. */
+/** Full-pane viewer for one stored transcript image. Scrolls both ways; zoom steps or fits. Clicking the canvas closes. */
 export function ImageViewer({ name }: { name: string }) {
   const zoom = useImageZoom();
-  const pan = useImagePan(zoom.stageRef);
+  const pan = useImagePan(zoom.stageRef, imageViewer.close);
   usePinchZoom(zoom.viewerRef, zoom.naturalRef, zoom.scaleRef, zoom.zoomTo);
   useImageViewerKeys(zoom.naturalRef, zoom.zoomFromCenter, zoom.actualSize);
   const [missing, setMissing] = useState(false);
@@ -31,8 +31,8 @@ export function ImageViewer({ name }: { name: string }) {
         className={pan.dragging ? "image-viewer-stage dragging" : "image-viewer-stage"}
         onPointerDown={pan.onPointerDown}
         onPointerMove={pan.onPointerMove}
-        onPointerUp={pan.endDrag}
-        onPointerCancel={pan.endDrag}
+        onPointerUp={pan.onPointerUp}
+        onPointerCancel={pan.onPointerCancel}
       >
         {missing ? (
           <div className="image-viewer-missing">Image unavailable</div>
