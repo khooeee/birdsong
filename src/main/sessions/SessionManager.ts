@@ -136,6 +136,10 @@ export class SessionManager {
     this.rail.unpin(sessionId);
   }
 
+  isPinned(sessionId: string): boolean {
+    return this.state.railLists.pinnedIds.includes(sessionId);
+  }
+
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */
   recentFolders(): string[] {
     return recentFolders(this.state);
@@ -228,6 +232,11 @@ export class SessionManager {
     this.resumer.cancel(sessionId);
     await this.state.agents.get(sessionId)?.cancel();
     await this.persist();
+  }
+
+  /** Calls off a pending usage-limit resume, leaving the agent alone. */
+  cancelResume(sessionId: string): void {
+    if (this.resumer.cancel(sessionId)) void this.persist();
   }
 
   /** Model or effort picker; choosing a value sets it on the agent. */

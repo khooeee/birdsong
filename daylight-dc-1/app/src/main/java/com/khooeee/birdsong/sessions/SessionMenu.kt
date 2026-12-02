@@ -9,7 +9,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,33 +63,14 @@ fun SessionMenu(
     }
 }
 
-/** The Mac's installed agents, alphabetically; picking one starts a session that takes over in the same folders. */
+/** Continue with's page: a way back, then the installed agents. */
 @Composable
 private fun ContinueWithItems(session: Session, pinned: Boolean, model: MainViewModel, onBack: () -> Unit, onPicked: () -> Unit) {
-    val agents by model.actions.agents.collectAsStateWithLifecycle()
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        failed = runCatching { model.actions.loadAgents() }.isFailure
-    }
     DropdownMenuItem(
         text = { Text("Continue with") },
         leadingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back") },
         onClick = onBack,
     )
     HorizontalDivider()
-    val known = agents
-    when {
-        known == null && failed -> DropdownMenuItem(text = { Text("Couldn't reach your Mac") }, enabled = false, onClick = {})
-        known == null -> DropdownMenuItem(text = { Text("Loading…") }, enabled = false, onClick = {})
-        known.isEmpty() -> DropdownMenuItem(text = { Text("No agents installed") }, enabled = false, onClick = {})
-        else -> known.forEach { agent ->
-            DropdownMenuItem(
-                text = { Text(agent.label) },
-                onClick = {
-                    onPicked()
-                    model.actions.continueWith(agent, session, pinned)
-                },
-            )
-        }
-    }
+    ContinueWithAgentItems(session, pinned, model.actions, onPicked)
 }
