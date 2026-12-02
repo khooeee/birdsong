@@ -18,6 +18,7 @@ final class TranscriptViewController: UIViewController {
     private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
     private var isVisible = false
     private let composer = ComposerView()
+    private var imagePicker: PromptImagePicker?
     private let modelConfigBar: ModelConfigBar
     private lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private lazy var dataSource = makeDataSource()
@@ -67,6 +68,7 @@ final class TranscriptViewController: UIViewController {
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
         composer.addAccessory(modelConfigBar)
+        imagePicker = PromptImagePicker(client: client, sessionId: session.id, composer: composer, presenter: self)
         for subview in [collectionView, composer] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)

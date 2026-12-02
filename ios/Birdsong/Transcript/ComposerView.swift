@@ -1,11 +1,27 @@
 import UIKit
 
-/// Growing prompt field with Send, Stop, and cancellation of scheduled continuations.
+/// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations.
 final class ComposerView: UIView, UITextViewDelegate {
     var onSend: ((String) -> Void)?
     var onStop: (() -> Void)?
     var resumeNotice: String? {
         didSet { resumeNoticeView.message = resumeNotice }
+    }
+
+    /// The paperclip's choices; the paperclip hides without them.
+    var attachMenu: UIMenu? {
+        didSet {
+            attachButton.menu = attachMenu
+            attachButton.isHidden = attachMenu == nil
+        }
+    }
+
+    /// While an image is on its way to the Mac, the paperclip spins and can't be pressed again.
+    var isAttaching = false {
+        didSet {
+            attachButton.configuration?.showsActivityIndicator = isAttaching
+            attachButton.isEnabled = !isAttaching
+        }
     }
 
     /// While running, sending steers (or queues) and Stop shows.
@@ -25,10 +41,11 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let stack = UIStackView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
     private lazy var sendButton = Self.roundButton("arrow.up", style: .accentFilled()) { [weak self] in self?.send() }
-    private lazy var stopButton = Self.roundButton("stop.fill", style: Self.stopStyle) { [weak self] in self?.onStop?() }
+    private lazy var stopButton = Self.roundButton("stop.fill", style: Self.raisedStyle) { [weak self] in self?.onStop?() }
+    private lazy var attachButton = Self.roundButton("paperclip", style: Self.raisedStyle, action: nil)
 
-    /// Stop sits on the field's raised clay, not the system gray.
-    private static var stopStyle: UIButton.Configuration {
+    /// Stop and the paperclip sit on the field's raised clay, not the system gray.
+    private static var raisedStyle: UIButton.Configuration {
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor(resource: .raised)
         config.baseForegroundColor = .label
@@ -59,9 +76,12 @@ final class ComposerView: UIView, UITextViewDelegate {
         textView.addSubview(placeholder)
 
         stopButton.isHidden = true
+        attachButton.isHidden = true
+        attachButton.showsMenuAsPrimaryAction = true
+        attachButton.accessibilityLabel = "Attach an image"
         sendButton.isEnabled = false
         resumeNoticeView.onCancel = { [weak self] in self?.onStop?() }
-        let row = UIStackView(arrangedSubviews: [textView, stopButton, sendButton])
+        let row = UIStackView(arrangedSubviews: [attachButton, textView, stopButton, sendButton])
         row.alignment = .bottom
         row.spacing = 8
         for view in [resumeNoticeView, row] { stack.addArrangedSubview(view) }
@@ -107,6 +127,16 @@ final class ComposerView: UIView, UITextViewDelegate {
         textViewDidChange(textView)
     }
 
+    /// Image paths on the Mac, put in at the cursor (or the end) as the desktop's paste does.
+    func insertPaths(_ paths: [String]) {
+        guard !paths.isEmpty else { return }
+        let range = textView.isFirstResponder ? textView.selectedRange : NSRange(location: (textView.text as NSString).length, length: 0)
+        let next = PromptPaths.insert(paths, into: textView.text, at: range)
+        textView.text = next.text
+        textView.selectedRange = NSRange(location: next.cursor, length: 0)
+        textViewDidChange(textView)
+    }
+
     func textViewDidChange(_ textView: UITextView) {
         let hasText = !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         placeholder.isHidden = !textView.text.isEmpty
@@ -133,12 +163,12 @@ final class ComposerView: UIView, UITextViewDelegate {
     private static func roundButton(
         _ symbol: String,
         style: UIButton.Configuration,
-        action: @escaping () -> Void
+        action: (() -> Void)?
     ) -> UIButton {
         var config = style
         config.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(weight: .semibold))
         config.cornerStyle = .capsule
-        let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
+        let button = UIButton(configuration: config, primaryAction: action.map { action in UIAction { _ in action() } })
         NSLayoutConstraint.activate([
             button.widthAnchor.constraint(equalToConstant: 38),
             button.heightAnchor.constraint(equalToConstant: 38),
