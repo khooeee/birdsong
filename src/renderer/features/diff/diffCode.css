@@ -7,6 +7,9 @@
 .git-diff-code .git-line-number { width: 44px; min-width: 44px; padding: 0 9px; text-align: right; color: var(--git-muted); user-select: none; font-size: 11px; }
 .git-diff-code .git-line-marker { width: 20px; min-width: 20px; padding-left: 6px; user-select: none; }
 .git-diff-code .git-line-text { padding: 0 12px 0 4px; }
+.git-diff-code .git-line-number { cursor: pointer; }
+.git-diff-code .git-line-selected td { background: color-mix(in srgb, var(--git-accent) 16%, transparent); }
+.git-diff-code .git-line-selected .git-line-number { box-shadow: inset 2px 0 var(--git-accent); }
 .git-line-text code { font: inherit; white-space: pre; overflow-wrap: normal; }
 .git-diff-code .added { background: var(--git-add); }
 .git-diff-code .removed { background: var(--git-remove); }
