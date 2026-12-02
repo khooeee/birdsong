@@ -35,6 +35,7 @@ import { navigateToEvent } from "./navigateToEvent";
 import { noteReminder } from "./noteReminder";
 import { promptSession } from "./promptSession";
 import { resumeStoppedSessions } from "./resumeStoppedSessions";
+import { interruptedSessionIds } from "./interruptedSessionIds";
 import { stopSessionsForQuit } from "./stopSessionsForQuit";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 import { showSessionConfigMenu } from "./showSessionConfigMenu";
@@ -281,17 +282,17 @@ export class SessionManager {
   }
 
   /** Chats mid-turn, which a quit would interrupt. */
-  runningChatCount(): number {
-    return [...this.state.sessions.values()].filter((session) => session.status === "running").length;
+  runningSessionIds(): string[] {
+    return interruptedSessionIds(this.state);
   }
 
   getSubagentTranscript(sessionId: string, subagentId: string): Promise<TranscriptTurn[]> {
     return this.state.subagentTranscripts.get(sessionId, subagentId);
   }
 
-  async disposeAll(): Promise<void> {
+  async disposeAll(interruptedIds: string[] = []): Promise<void> {
     this.resumer.stop();
-    await stopSessionsForQuit(this.deps);
+    await stopSessionsForQuit(this.deps, interruptedIds);
     await this.persist();
     await this.newSessionDraft.discard();
     await this.state.warm.dispose();

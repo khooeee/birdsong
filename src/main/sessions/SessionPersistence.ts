@@ -9,14 +9,22 @@ import type { SessionState } from "./SessionState";
 /** Writes app state, session meta and transcripts to disk. */
 export class SessionPersistence {
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** One save at a time, so an older in-flight save cannot overwrite a newer one. */
+  private writing: Promise<void> = Promise.resolve();
 
   constructor(private readonly state: SessionState) {}
 
-  async persist(): Promise<void> {
+  persist(): Promise<void> {
     if (this.timer) {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    const run = this.writing.then(() => this.write());
+    this.writing = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  private async write(): Promise<void> {
     const { state } = this;
     await this.persistStateFile();
     await state.subagentTranscripts.flush();
