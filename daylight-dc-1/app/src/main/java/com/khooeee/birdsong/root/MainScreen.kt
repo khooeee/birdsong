@@ -37,6 +37,7 @@ import com.khooeee.birdsong.app.LaunchRequests
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
+import com.khooeee.birdsong.schedules.SchedulesDialog
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RenameDialog
@@ -67,6 +68,7 @@ fun MainScreen(
     var filter by rememberSaveable { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
+    var showingSchedules by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
@@ -106,7 +108,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !showingUsage && renaming == null && alert == null,
+        shortcutsEnabled && !creating && !showingUsage && !showingSchedules && renaming == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -137,6 +139,7 @@ fun MainScreen(
                 searchFocus = searchFocus,
                 onNewSession = { creating = true },
                 onShowUsage = { showingUsage = true },
+                onShowSchedules = { showingSchedules = true },
                 onRename = { renaming = it },
                 mode = railMode,
                 onMode = model::setRailMode,
@@ -157,6 +160,7 @@ fun MainScreen(
         )
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
+    if (showingSchedules) SchedulesDialog(model.client, onDismiss = { showingSchedules = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     alert?.let {
         AlertDialog(

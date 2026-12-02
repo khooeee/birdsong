@@ -23,6 +23,10 @@ object BirdsongIcons {
         lineIcon("Usage", "M4.5 18a9 9 0 1 1 15 0", "m12 14 4-5", "M10.75 14a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0")
     }
     val ArrowUp: ImageVector by lazy { icon("ArrowUp", "M4,12l1.41,1.41L11,7.83V20h2V7.83l5.58,5.59L20,12l-8,-8 -8,8z") }
+    /** A calendar with clock hands, for Crons & Reminders. */
+    val Schedule: ImageVector by lazy {
+        lineIcon("Schedule", "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z", "M4 10h16M8 3v4M16 3v4", "M12 13v3l2 1")
+    }
     val MicNone: ImageVector by lazy {
         icon(
             "MicNone",
