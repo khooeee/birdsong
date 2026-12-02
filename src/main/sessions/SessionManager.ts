@@ -20,6 +20,7 @@ import { UsageLimitResumer } from "./UsageLimitResumer";
 import { SessionFind } from "./SessionFind";
 import { SessionRail } from "./SessionRail";
 import { HomeSession } from "../home/HomeSession";
+import { trackSessionPullRequests } from "./trackSessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionEventListener } from "./SessionEventListener";
@@ -61,6 +62,7 @@ export class SessionManager {
   };
   private rail = new SessionRail(this.deps);
   readonly home = new HomeSession(this.deps);
+  private pullRequests = trackSessionPullRequests(this.state, this.rail);
 
   setWindow(win: BrowserWindow): void {
     this.state.window = win;
@@ -85,6 +87,7 @@ export class SessionManager {
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
     this.resumer.start();
+    this.pullRequests.start();
   }
 
   persist(): Promise<void> {
@@ -176,6 +179,7 @@ export class SessionManager {
 
   renameSession(sessionId: string, title: string): void {
     this.rail.rename(sessionId, title);
+    this.pullRequests.discover([sessionId]);
   }
 
   setSessionUnread(sessionId: string, unread: boolean): void {
@@ -269,6 +273,7 @@ export class SessionManager {
 
   async disposeAll(): Promise<void> {
     this.resumer.stop();
+    this.pullRequests.stop();
     await this.persist();
     await this.newSessionDraft.discard();
     await this.state.warm.dispose();

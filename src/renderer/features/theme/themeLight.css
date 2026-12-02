@@ -23,6 +23,8 @@ html[data-theme="light"] {
   --danger-soft: rgba(201, 58, 58, 0.12);
   --danger-pastel: #fbe5e3;
   --danger-text: #8f2424;
+  --checks-passing: #2f8a55;
+  --pr-merged: var(--syntax-keyword);
   --diff-add: #e3f2e5;
   --codex: #786d67;
   --rail-bg: #f4f0ec;

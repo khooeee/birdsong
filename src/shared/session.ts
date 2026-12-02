@@ -1,6 +1,7 @@
 import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
 import type { PromptSuggestion } from "./promptSuggestion";
+import type { SessionPullRequest } from "./sessionPullRequest";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -53,6 +54,8 @@ export interface Session {
   autoTitle?: boolean;
   /** When to continue a turn its usage limit stopped (epoch ms, persisted); the next prompt or a stop clears it. */
   resumeAt?: number;
+  /** GitHub pull requests linked by the title or the folders' branches, with their state and CI (persisted). */
+  pullRequests?: SessionPullRequest[];
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */
   promptSuggestion?: PromptSuggestion;
   /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (not persisted). */

@@ -23,6 +23,8 @@
   --danger-soft: rgba(239, 107, 107, 0.2);
   --danger-pastel: #3a2426;
   --danger-text: #ffb4b4;
+  --checks-passing: #7fbf95;
+  --pr-merged: var(--syntax-keyword);
   --diff-add: color-mix(in srgb, #7fbf95 16%, transparent);
   --codex: #a3978f;
   --rail-bg: #161413;

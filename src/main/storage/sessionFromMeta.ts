@@ -17,5 +17,6 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): Session {
     cron: meta?.cron,
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,
+    pullRequests: meta?.pullRequests,
   };
 }

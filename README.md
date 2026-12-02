@@ -159,6 +159,16 @@ Reminders live in `settings/reminders.json`. Open **Settings** and select **Remi
 - Each reminder fires once. Birdsong then sets `done` to true and `triggeredAt` to when it fired, and leaves it in the file. Pending reminders are the ones without `done`. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
 - macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
+## Pull requests
+
+A session row shows an icon for each GitHub pull request linked to the session. The icon's shape gives the state: open, draft, merged or closed. While the PR is open, its color gives CI: green when checks pass, amber while they run, red when they fail. Hover for details, or click to open the pull request.
+
+- A pull request is linked when the branch checked out in one of the session's working folders is its head (as with a [beaver](https://github.com/khooeee/beaver/) worktree), or when its URL is in the session title. Branch links stay after the worktree is removed. Title links go when the URL leaves the title.
+- An old merged or closed pull request whose branch name you reuse is not linked: it must be open, or its head must be the commit checked out locally.
+- Birdsong looks for new pull requests on startup, after each turn and on rename. It checks open ones every minute.
+- When the last open pull request linked to a pinned session is merged or closed, the session is unpinned. Pin it again and it stays pinned.
+- Birdsong uses your `gh` sign-in (`gh auth login`). Without `gh`, rows show no pull requests.
+
 ## Usage
 
 Click the gauge button left of Settings, right of **New Session** at the top of the rail, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.

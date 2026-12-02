@@ -5,6 +5,7 @@ import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
+import { SessionPullRequests } from "./SessionPullRequests";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
 
 type Props = {
@@ -72,6 +73,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       {session.home ? <HouseIcon /> : null}
       <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
+      {session.pullRequests && <SessionPullRequests pullRequests={session.pullRequests} />}
       <span className="rail-session-end">
         {session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />

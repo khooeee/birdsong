@@ -1,0 +1,46 @@
+.rail-prs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.rail-pr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.rail-pr:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.rail-pr:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* CI colors only while open; merged and closed show the outcome instead. */
+.rail-pr:is(.open, .draft).passing {
+  color: var(--checks-passing);
+}
+
+.rail-pr:is(.open, .draft).pending {
+  color: var(--accent-2);
+}
+
+.rail-pr:is(.open, .draft).failing {
+  color: var(--danger);
+}
+
+.rail-pr.merged {
+  color: var(--pr-merged);
+}
+
+.rail-pr.closed {
+  opacity: 0.6;
+}

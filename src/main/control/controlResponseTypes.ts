@@ -37,6 +37,7 @@ export const controlResponseTypes = {
     cron: "optional boolean — started by a cron run",
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
+    pullRequests: "optional { url, number, state: open | draft | merged | closed, checks?: pending | passing | failing, fromTitle? }[] — GitHub pull requests linked by the title or the working folders' branches",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",
     unread: "optional boolean — a turn finished while the session was off screen",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
