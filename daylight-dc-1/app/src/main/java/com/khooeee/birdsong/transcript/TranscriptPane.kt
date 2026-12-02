@@ -16,7 +16,6 @@ import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.sessions.SessionActions
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
@@ -37,8 +36,6 @@ fun TranscriptPane(
     voice: VoiceController,
     promptFocus: FocusRequester,
     scrollPositions: TranscriptScrollPositions,
-    actions: SessionActions,
-    pinned: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -89,8 +86,6 @@ fun TranscriptPane(
                 },
                 onStop = { state.cancel(showError) },
                 onAlert = onAlert,
-                actions = actions,
-                pinned = pinned,
             )
         }
         details?.let { (turnId, atEnd) ->

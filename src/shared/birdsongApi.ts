@@ -147,8 +147,6 @@ export interface BirdsongApi {
   }) => Promise<void>;
   /** Popup the session's model or effort picker; choosing a value sets it on the agent. */
   showConfigMenu: (sessionId: string, category: ConfigMenuCategory) => Promise<void>;
-  /** Popup the other installed agents; picking one hands a usage-limited session's work to it. */
-  showContinueMenu: (sessionId: string) => Promise<void>;
   addWorkingFolder: (sessionId: string, path: string) => Promise<WorkingFolder[]>;
   replaceWorkingFolder: (sessionId: string, folderId: string, path: string) => Promise<WorkingFolder[]>;
   removeWorkingFolder: (sessionId: string, folderId: string) => Promise<WorkingFolder[]>;

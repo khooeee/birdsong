@@ -33,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.sessions.ContinueWithButton
-import com.khooeee.birdsong.sessions.SessionActions
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
@@ -44,9 +42,8 @@ import com.khooeee.birdsong.ui.theme.Spacing
 /**
  * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
- * continuation shows above with Continue with (another agent, now) and Cancel; the model and effort pills below. The
- * agent's predicted next prompt fills an empty field. No band or rule: the inked, rounded field and the round ink Send
- * button carry the edge on their own.
+ * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
+ * empty field. No band or rule: the inked, rounded field and the round ink Send button carry the edge on their own.
  */
 @Composable
 fun Composer(
@@ -58,8 +55,6 @@ fun Composer(
     onSend: (text: String, restore: (String) -> Unit) -> Unit,
     onStop: () -> Unit,
     onAlert: (UserAlert) -> Unit,
-    actions: SessionActions,
-    pinned: Boolean,
 ) {
     var text by remember(session.id) { mutableStateOf(drafts[session.id]) }
     val setText = { value: String ->
@@ -93,7 +88,6 @@ fun Composer(
                     style = scaledBodyMedium(textScale.scale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                ContinueWithButton(session, pinned, actions)
                 TextButton(onClick = onStop) { Text("Cancel") }
             }
         }
