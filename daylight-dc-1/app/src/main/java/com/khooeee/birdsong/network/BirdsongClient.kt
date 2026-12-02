@@ -10,6 +10,7 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -162,10 +163,27 @@ class BirdsongClient(val config: ServerConfig) {
     }
 
     /**
-     * `path` is `["events"]` for the rail, `["sessions", id, "events"]` for one transcript, or
-     * `["sessions", id, "turns", turnId, "events"]` for one turn in full.
+     * `path` is `["events"]` for the rail, `["sessions", id, "events"]` for one transcript,
+     * `["sessions", id, "turns", turnId, "events"]` for one turn in full, or `["sessions", "find"]`.
      */
-    fun events(path: List<String>, firstWithin: Duration): Flow<RemoteEvent> = http.events(path, firstWithin)
+    fun events(
+        path: List<String>,
+        firstWithin: Duration,
+        query: Map<String, String> = emptyMap(),
+    ): Flow<RemoteEvent> = http.events(path, firstWithin, query)
+
+    /** Streams Find in History hits across all sessions on disk until `findDone`. */
+    fun findInHistory(query: String, id: String): Flow<RemoteEvent> =
+        http.events(listOf("sessions", "find"), 15.seconds, mapOf("q" to query, "id" to id))
+
+    /** Asks the Mac to stop scanning and flush any matches already found. */
+    suspend fun stopFindInHistory(id: String) {
+        http.send(listOf("sessions", "find", "stop"), "POST", buildJsonObject { put("id", id) }.toString())
+    }
+
+    /** Reopens an archived on-disk session onto the rail without changing focus on the Mac. */
+    suspend fun reopenSession(sessionId: String): Session =
+        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "reopen"), "POST"))
 
     suspend fun dropConnections() = http.dropConnections()
 

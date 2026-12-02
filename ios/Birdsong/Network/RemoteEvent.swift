@@ -1,6 +1,6 @@
 import Foundation
 
-/// One server-sent event from `/events`, `/sessions/:id/events` or `/sessions/:id/turns/:turnId/events`.
+/// One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, or `/sessions/find`.
 enum RemoteEvent: Sendable {
     case sessions(SessionList)
     case iosKeybindings([String: [String]])
@@ -9,9 +9,15 @@ enum RemoteEvent: Sendable {
     case turnDetail(RemoteTurnDetail)
     /// The turn was removed, so there is nothing to reconnect to.
     case turnGone
+    case findProgress(scanned: Int, total: Int, matchCount: Int)
+    case findChunk([FindInSessionsHit])
+    case findDone(stopped: Bool)
 
     private struct Reset: Decodable { let turns: [RemoteTurn] }
     private struct Turn: Decodable { let turn: RemoteTurn }
+    private struct FindProgress: Decodable { let scanned: Int; let total: Int; let matchCount: Int }
+    private struct FindChunk: Decodable { let added: [FindInSessionsHit] }
+    private struct FindDone: Decodable { let stopped: Bool }
 
     /// nil for event names this app does not know yet.
     static func decode(name: String, data: String) throws -> RemoteEvent? {
@@ -24,6 +30,13 @@ enum RemoteEvent: Sendable {
         case "turn": return .turn(try decoder.decode(Turn.self, from: bytes).turn)
         case "turnDetail": return .turnDetail(try decoder.decode(RemoteTurnDetail.self, from: bytes))
         case "turnGone": return .turnGone
+        case "findProgress":
+            let progress = try decoder.decode(FindProgress.self, from: bytes)
+            return .findProgress(scanned: progress.scanned, total: progress.total, matchCount: progress.matchCount)
+        case "findChunk":
+            return .findChunk(try decoder.decode(FindChunk.self, from: bytes).added)
+        case "findDone":
+            return .findDone(stopped: try decoder.decode(FindDone.self, from: bytes).stopped)
         default: return nil
         }
     }

@@ -24,6 +24,7 @@ fun DetailPane(
 ) {
     val list by model.list.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
+    val targetHit by model.targetHit.collectAsStateWithLifecycle()
     val session = list?.all?.firstOrNull { it.id == selectedId }
     if (session == null) {
         Box(modifier, contentAlignment = Alignment.Center) {
@@ -48,6 +49,8 @@ fun DetailPane(
                 voice = model.voice,
                 promptFocus = promptFocus,
                 scrollPositions = model.transcriptScrollPositions,
+                targetHit = targetHit?.takeIf { it.sessionId == session.id },
+                onTargetHitConsumed = { model.consumeTargetHit(session.id) },
                 modifier = modifier,
             )
         }

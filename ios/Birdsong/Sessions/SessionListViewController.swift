@@ -62,6 +62,12 @@ final class SessionListViewController: UIViewController {
         schedules.accessibilityLabel = "Crons and reminders"
         // Laid out right to left: Settings, then Usage, then Crons & Reminders, then New Session.
         navigationItem.rightBarButtonItems = [settings, usage, schedules, newSession]
+        let findHistory = UIBarButtonItem(
+            image: UIImage(systemName: "doc.text.magnifyingglass"),
+            primaryAction: UIAction { [weak self] _ in self?.showFindInHistory() }
+        )
+        findHistory.accessibilityLabel = "Find in History"
+        navigationItem.leftBarButtonItem = findHistory
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
@@ -116,6 +122,31 @@ final class SessionListViewController: UIViewController {
         present(UINavigationController(rootViewController: UsageViewController(client: client)), animated: true)
     }
 
+    private func showFindInHistory() {
+        let modal = FindInHistoryViewController(client: client, initialQuery: filter) { [weak self] hit in
+            self?.openHistoryHit(hit)
+        }
+        present(UINavigationController(rootViewController: modal), animated: true)
+    }
+
+    private func openHistoryHit(_ hit: FindInSessionsHit) {
+        dismiss(animated: true)
+        if let session = sessionsById[hit.sessionId] {
+            present(session, targetHit: hit)
+            return
+        }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let session = try await client.reopenSession(hit.sessionId)
+                sessionsById[session.id] = session
+                present(session, targetHit: hit)
+            } catch {
+                showAlert(title: "Couldn't open session", message: error.localizedDescription)
+            }
+        }
+    }
+
     private func showSchedules() {
         present(UINavigationController(rootViewController: SchedulesViewController(client: client)), animated: true)
     }
@@ -130,15 +161,17 @@ final class SessionListViewController: UIViewController {
         present(session)
     }
 
-    private func present(_ session: Session) {
+    private func present(_ session: Session, targetHit: FindInSessionsHit? = nil) {
         guard let navigationController else { return }
-        if let transcript = navigationController.topViewController as? TranscriptViewController, transcript.sessionId == session.id {
+        if targetHit == nil,
+           let transcript = navigationController.topViewController as? TranscriptViewController,
+           transcript.sessionId == session.id {
             return
         }
         if navigationController.viewControllers.count > 1 {
             navigationController.popToRootViewController(animated: false)
         }
-        openSession(session)
+        openSession(session, targetHit: targetHit)
     }
 
     /// Opens a session started from the rail, unless the user has since moved on.
@@ -147,10 +180,11 @@ final class SessionListViewController: UIViewController {
         openSession(session)
     }
 
-    private func openSession(_ session: Session) {
+    private func openSession(_ session: Session, targetHit: FindInSessionsHit? = nil) {
         clearUnread(session.id)
         let transcript = TranscriptViewController(
-            client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id]
+            client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id],
+            targetHit: targetHit
         ) { [weak self] anchor in
             self?.transcriptAnchors[session.id] = anchor
         }

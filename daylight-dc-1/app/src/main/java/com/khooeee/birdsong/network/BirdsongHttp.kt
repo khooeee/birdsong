@@ -63,8 +63,12 @@ class BirdsongHttp(private val config: ServerConfig) {
         }
 
     /** Fails unless an event arrives within `firstWithin`; the desktop always sends one on opening. */
-    fun events(path: List<String>, firstWithin: Duration): Flow<RemoteEvent> = callbackFlow {
-        val call = client.newCall(request(path).build())
+    fun events(
+        path: List<String>,
+        firstWithin: Duration,
+        query: Map<String, String> = emptyMap(),
+    ): Flow<RemoteEvent> = callbackFlow {
+        val call = client.newCall(request(path, query).build())
         val deadline = launch {
             delay(firstWithin)
             close(NotAnswering())

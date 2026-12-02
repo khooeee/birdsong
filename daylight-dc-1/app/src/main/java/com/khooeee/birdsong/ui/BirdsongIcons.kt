@@ -92,6 +92,9 @@ object BirdsongIcons {
             "m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48",
         )
     }
+    val FindHistory: ImageVector by lazy {
+        lineIcon("FindHistory", "M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2")
+    }
 
     /**
      * A roomier lens than Material's (outer radius 7.5, inner 5.5, centered at 10,10) so a 7-wide, 2-thick sign fits

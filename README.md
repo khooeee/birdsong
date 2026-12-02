@@ -211,6 +211,10 @@ Tap the plus/minus icon in a session or press **Cmd+Shift+D** to review Git chan
 
 Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or **Take Photo**. Each image is saved on the Mac like a desktop paste, and its path there goes into the prompt at the cursor, for the agent to read. Images are shrunk to 2048 pixels on the long edge; screenshots stay PNG and photos (including HEIC) become JPEG.
 
+### Find in History on the iPhone
+
+Tap the search-document button at the top left of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; **Show results now** stops an in-progress scan and shows matches found so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
+
 ### Alerts when a turn finishes
 
 A finished turn alerts the phone when the app is in the background or the screen is locked. With the app open, the session list updates and there is no banner. The green unread dot is the desktop's: reading a session on either one clears it on both. Tapping the banner opens that session. The simulator cannot receive these.
@@ -251,6 +255,10 @@ In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to revie
 ### Images on the Daylight
 
 Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 images, or **Sketch…** to draw with the stylus or a finger. Once the stylus touches the page, fingers stop drawing, so a resting palm leaves no marks. **Attach** sends the drawing, cropped to what you drew, as a PNG. Each image is saved on the Mac like a desktop paste, and its path there is added to the end of the prompt, for the agent to read.
+
+### Find in History on the Daylight
+
+Tap the history icon in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; **Show results now** stops an in-progress scan early to inspect partial hits. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
 
 ### Voice on the Daylight
 

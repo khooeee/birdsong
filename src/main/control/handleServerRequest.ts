@@ -9,6 +9,7 @@ import { handleIosInstallRequest } from "../ios/handleIosInstallRequest";
 import { allowedHost } from "./allowedHost";
 import { bearerAuthorized } from "./bearerAuthorized";
 import { handleControlRequest } from "./controlRoutes";
+import { handleFindRequest } from "./findRoutes";
 import { requestAuthorized } from "./requestAuthorized";
 import { sendJson } from "./sendJson";
 import { viaTailscaleServe } from "./viaTailscaleServe";
@@ -64,6 +65,10 @@ export async function handleServerRequest(
     return handleVoiceRequest(req, res, pathname, voice);
   }
   const authorized = requestAuthorized(req, localToken, remoteToken);
+  if (pathname === "/sessions/find" || pathname === "/sessions/find/stop") {
+    if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
+    return handleFindRequest(req, res, url, sessions);
+  }
   const streamMatch = req.method === "GET" ? /^\/(?:sessions\/([^/]+)\/(?:turns\/([^/]+)\/)?)?events$/.exec(pathname) : null;
   if (!streamMatch) return handleControlRequest(req, res, authorized, baseUrl, sessions);
 
@@ -73,5 +78,5 @@ export async function handleServerRequest(
   if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
   const turnId = streamMatch[2] && decodeURIComponent(streamMatch[2]);
   if (turnId) return hub.turnDetails.open(sessionId, turnId, req, res);
-  return hub.openTranscript(sessionId, req, res);
+  return hub.openTranscript(sessionId, req, res, url.searchParams.get("aroundTurnId") ?? undefined);
 }

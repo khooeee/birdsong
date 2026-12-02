@@ -28,6 +28,7 @@ import { enforceSessionListMax } from "./enforceSessionListMax";
 import { createSession } from "./createSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
 import { recentFolders } from "./recentFolders";
+import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
 import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
@@ -205,9 +206,23 @@ export class SessionManager {
     return navigateToEvent(this.deps, sessionId, turnId, eventId);
   }
 
+  /** Reopen an archived on-disk session onto the rail without changing the desktop's active tab. */
+  reopenSession(sessionId: string): Promise<Session | null> {
+    return reopenArchivedSession(this.deps, sessionId);
+  }
+
   /** Start uncapped history search; progress arrives via find:progress / find:done. */
   startFindInSessions(query: string, searchId: number): { searchId: number } {
     return this.find.start(query, searchId);
+  }
+
+  /** Run an independent streaming history search for remote clients. */
+  streamFindInSessions(
+    query: string,
+    isCurrent: () => boolean,
+    send: (channel: string, payload: unknown) => void,
+  ): Promise<void> {
+    return this.find.stream(query, isCurrent, send);
   }
 
   stopFindInSessions(): void {

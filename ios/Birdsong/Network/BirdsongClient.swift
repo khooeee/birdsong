@@ -150,15 +150,16 @@ final class BirdsongClient: Sendable {
         _ = try await send(config.request(["sessions", sessionId, "cancel"], method: "POST"))
     }
 
-    /// `path` is `["events"]` for the rail, `["sessions", id, "events"]` for one transcript, or
-    /// `["sessions", id, "turns", turnId, "events"]` for one turn in full. Fails unless an event arrives within
-    /// `timeout`; the desktop always sends one on opening.
+    /// `path` is `["events"]` for the rail, `["sessions", id, "events"]` for one transcript,
+    /// `["sessions", id, "turns", turnId, "events"]` for one turn in full, or `["sessions", "find"]`.
+    /// Fails unless an event arrives within `timeout`; the desktop always sends one on opening.
     func events(
         _ path: [String],
+        query: [URLQueryItem] = [],
         over connection: HTTPConnection,
         firstWithin timeout: Duration
     ) -> AsyncThrowingStream<RemoteEvent, any Error> {
-        let request = config.request(path)
+        let request = config.request(path, query: query)
         return AsyncThrowingStream { continuation in
             let deadline = Task {
                 try await Task.sleep(for: timeout)

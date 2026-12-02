@@ -18,12 +18,47 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
     /** null until the first reset arrives. */
     val turns: StateFlow<List<RemoteTurn>?> = mutableTurns.asStateFlow()
 
-    private val subscription = EventSubscription(client, listOf("sessions", sessionId, "events"), scope, ::handle)
-    val connection = subscription.state
+    private var aroundTurnId: String? = null
+    private var started = false
+    private var subscription = makeSubscription(null)
+    private val mutableConnection = MutableStateFlow(subscription.state.value)
+    val connection: StateFlow<com.khooeee.birdsong.network.StreamState> = mutableConnection.asStateFlow()
+    private var connectionJob = forwardConnection(subscription)
 
-    fun start() = subscription.start()
+    fun start() {
+        started = true
+        subscription.start()
+    }
 
-    fun stop() = subscription.stop()
+    fun stop() {
+        started = false
+        subscription.stop()
+    }
+
+    /** Reconnects around [turnId] if the current transcript slice doesn't already include it. */
+    fun ensureTurnLoaded(turnId: String) {
+        if (mutableTurns.value?.any { it.id == turnId } == true) return
+        if (aroundTurnId == turnId) return
+        aroundTurnId = turnId
+        subscription.stop()
+        connectionJob.cancel()
+        mutableTurns.value = null
+        subscription = makeSubscription(turnId)
+        connectionJob = forwardConnection(subscription)
+        if (started) subscription.start()
+    }
+
+    private fun makeSubscription(turnId: String?) = EventSubscription(
+        client,
+        listOf("sessions", sessionId, "events"),
+        scope,
+        query = if (turnId != null) mapOf("aroundTurnId" to turnId) else emptyMap(),
+        onEvent = ::handle,
+    )
+
+    private fun forwardConnection(sub: EventSubscription) = scope.launch {
+        sub.state.collect { mutableConnection.value = it }
+    }
 
     /** Sends, or steers while running; `onFailed` gets the text back to restore. */
     fun send(text: String, onFailed: (String, Exception) -> Unit) {

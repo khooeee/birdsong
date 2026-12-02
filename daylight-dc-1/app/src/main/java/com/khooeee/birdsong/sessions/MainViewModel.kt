@@ -3,6 +3,7 @@ package com.khooeee.birdsong.sessions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khooeee.birdsong.files.FileExplorerStore
+import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionList
 import com.khooeee.birdsong.network.BirdsongClient
@@ -51,6 +52,10 @@ class MainViewModel(
     private val mutableRailMode = MutableStateFlow(RailMode.Sessions)
     /** What the detail pane shows for the open session. */
     val railMode: StateFlow<RailMode> = mutableRailMode.asStateFlow()
+
+    private val mutableTargetHit = MutableStateFlow<FindInSessionsHit?>(null)
+    /** Pending Find in History match to scroll to (and open details for if a step). */
+    val targetHit: StateFlow<FindInSessionsHit?> = mutableTargetHit.asStateFlow()
 
     /** Each session's folders and open file, kept across session and mode switches. */
     val files = FileExplorerStore(client.files, viewModelScope, ::showAlert)
@@ -114,6 +119,32 @@ class MainViewModel(
 
     fun setRailMode(mode: RailMode) {
         mutableRailMode.value = mode
+    }
+
+    /** Opens the session for a Find in History match (reopening archived ones first) and scrolls to it. */
+    fun openHistoryHit(hit: FindInSessionsHit) {
+        mutableRailMode.value = RailMode.Sessions
+        transcriptScrollPositions.clear(hit.sessionId)
+        mutableTargetHit.value = hit
+        if (mutableList.value?.all?.any { it.id == hit.sessionId } == true) {
+            select(hit.sessionId)
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val session = client.reopenSession(hit.sessionId)
+                select(session.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                mutableTargetHit.value = null
+                showAlert(UserAlert("Couldn't open session", e.message.orEmpty()))
+            }
+        }
+    }
+
+    fun consumeTargetHit(sessionId: String) {
+        if (mutableTargetHit.value?.sessionId == sessionId) mutableTargetHit.value = null
     }
 
     /** Ctrl+S: saves the open file in Files mode. */

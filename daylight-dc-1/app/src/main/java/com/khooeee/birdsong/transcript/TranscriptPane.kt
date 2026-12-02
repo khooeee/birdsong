@@ -3,6 +3,7 @@ package com.khooeee.birdsong.transcript
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +14,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
@@ -36,6 +38,8 @@ fun TranscriptPane(
     voice: VoiceController,
     promptFocus: FocusRequester,
     scrollPositions: TranscriptScrollPositions,
+    targetHit: FindInSessionsHit? = null,
+    onTargetHitConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -48,6 +52,14 @@ fun TranscriptPane(
     val connection by state.connection.collectAsStateWithLifecycle()
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var scrollToBottomRequest by remember { mutableStateOf(0) }
+    LaunchedEffect(targetHit?.turnId) {
+        targetHit?.let { state.ensureTurnLoaded(it.turnId) }
+    }
+    val targetRowKey = remember(targetHit, turns) {
+        val hit = targetHit ?: return@remember null
+        val turn = turns?.firstOrNull { it.id == hit.turnId } ?: return@remember null
+        if (hit.role == "user" && turn.agentStarted != true) "prompt:${hit.turnId}" else "reply:${hit.turnId}"
+    }
     val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
     val textScale = rememberTextScale()
 
@@ -68,6 +80,14 @@ fun TranscriptPane(
                         scrollPositions,
                         onDetails = { turnId, atEnd -> details = turnId to atEnd },
                         scrollToBottomRequest = scrollToBottomRequest,
+                        targetRowKey = targetRowKey,
+                        onTargetScrolled = {
+                            val hit = targetHit
+                            if (hit != null && hit.role != "user" && hit.role != "assistant") {
+                                details = hit.turnId to false
+                            }
+                            onTargetHitConsumed()
+                        },
                     )
                 }
             }
