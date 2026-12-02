@@ -333,7 +333,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 ### Sessions mode
 
-**Ctrl+D**: Close session on empty prompt
+**Ctrl+D**: Unpin session on empty prompt (does nothing if unpinned)
 
 **Cmd/Ctrl+F**: Find in current session
 
