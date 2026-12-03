@@ -52,6 +52,7 @@ export const SessionRailRow = memo(function SessionRailRow({
     <div
       role="button"
       tabIndex={0}
+      data-session-id={session.id}
       className={`rail-session ${active ? "active" : ""} ${session.status === "connecting" ? "creating" : ""}`}
       data-tooltip={`${session.title}\n${session.cwd}`}
       data-tooltip-side="right"

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { closeSessionSafely } from "../editor/closeSessionSafely";
 import { forkSession } from "./forkSession";
+import { setSessionPinned } from "./setSessionPinned";
 
 /** Stable SessionRail IPC callbacks (avoid inline lambdas if the rail is memoized later). */
 export function useSessionRailActions() {
@@ -14,10 +15,10 @@ export function useSessionRailActions() {
     void window.birdsong.renameSession(id, title);
   }, []);
   const onPin = useCallback((id: string) => {
-    void window.birdsong.pinSession(id);
+    setSessionPinned(id, true);
   }, []);
   const onUnpin = useCallback((id: string) => {
-    void window.birdsong.unpinSession(id);
+    setSessionPinned(id, false);
   }, []);
 
   return {
