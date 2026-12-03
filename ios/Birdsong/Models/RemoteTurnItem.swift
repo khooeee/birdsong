@@ -12,6 +12,8 @@ struct RemoteTurnItem: Decodable, Sendable, Hashable, Identifiable {
     let status: String?
     /// What a subagent was asked to do.
     let task: String?
-    /// How many images a tool returned; they stay on the Mac.
+    /// How many images a tool returned; `imageNames` lists them.
     let images: Int?
+    /// Saved image file names; fetch bytes with `BirdsongClient.imageData`.
+    let imageNames: [String]?
 }

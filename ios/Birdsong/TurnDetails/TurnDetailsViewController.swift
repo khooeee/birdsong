@@ -2,6 +2,7 @@ import UIKit
 
 /// One turn in full, live: the prompt, thoughts, tool calls, steers, subagents and the reply.
 final class TurnDetailsViewController: UIViewController {
+    private let client: BirdsongClient
     private let subscription: EventSubscription
     private var items: [String: RemoteTurnItem] = [:]
     private var status: RemoteTurn.Status?
@@ -13,6 +14,7 @@ final class TurnDetailsViewController: UIViewController {
     private lazy var dataSource = makeDataSource()
 
     init(client: BirdsongClient, sessionId: String, turnId: String, openAtEnd: Bool = false) {
+        self.client = client
         subscription = EventSubscription(client: client, path: ["sessions", sessionId, "turns", turnId, "events"])
         followsEnd = openAtEnd
         super.init(nibName: nil, bundle: nil)
@@ -123,8 +125,12 @@ final class TurnDetailsViewController: UIViewController {
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, String> {
         let step = UICollectionView.CellRegistration<TurnStepCell, String> { [weak self] cell, _, id in
-            guard let item = self?.items[id] else { return }
-            cell.configure(with: item)
+            guard let item = self?.items[id], let self else { return }
+            cell.configure(with: item, client: self.client)
+            cell.onOpenImage = { [weak self] name, siblings in
+                guard let self else { return }
+                ImageViewerPresenter.present(names: siblings, startIndex: siblings.firstIndex(of: name) ?? 0, client: self.client, from: self)
+            }
         }
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, id in
             collectionView.dequeueConfiguredReusableCell(using: step, for: indexPath, item: id)

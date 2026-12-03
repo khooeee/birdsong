@@ -2,11 +2,14 @@ import UIKit
 
 /// One step in Turn Details: what it is, its state and time, then its text.
 final class TurnStepCell: UICollectionViewListCell {
+    /// Tapping an image opens the viewer; called with its name and siblings.
+    var onOpenImage: ((_ name: String, _ siblings: [String]) -> Void)?
     private let roleLabel = UILabel()
     private let statusLabel = UILabel()
     private let timeLabel = UILabel()
     private let textView = MarkdownView()
     private let noteLabel = UILabel()
+    private let imagesView = TranscriptImagesView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -23,7 +26,9 @@ final class TurnStepCell: UICollectionViewListCell {
         let header = UIStackView(arrangedSubviews: [roleLabel, statusLabel, UIView(), timeLabel])
         header.spacing = 8
         header.alignment = .firstBaseline
-        let stack = UIStackView(arrangedSubviews: [header, textView, noteLabel])
+        imagesView.isHidden = true
+        imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
+        let stack = UIStackView(arrangedSubviews: [header, textView, noteLabel, imagesView])
         stack.axis = .vertical
         stack.spacing = 4
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -36,7 +41,7 @@ final class TurnStepCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func configure(with item: RemoteTurnItem) {
+    func configure(with item: RemoteTurnItem, client: BirdsongClient) {
         roleLabel.text = item.role.capitalized
         statusLabel.text = item.queued == true ? "Queued" : item.status?.replacingOccurrences(of: "_", with: " ")
         statusLabel.textColor = item.status == "failed" ? .systemRed : .secondaryLabel
@@ -46,9 +51,9 @@ final class TurnStepCell: UICollectionViewListCell {
 
         TurnStepText.show(item, in: textView)
         textView.isHidden = item.text.isEmpty
-        let images = item.images.map { $0 == 1 ? "1 image, on your Mac" : "\($0) images, on your Mac" }
-        noteLabel.text = [item.task, images].compactMap { $0 }.joined(separator: "\n")
+        noteLabel.text = item.task ?? ""
         noteLabel.isHidden = noteLabel.text?.isEmpty != false
+        imagesView.configure(names: item.imageNames ?? [], client: client)
 
         var background = UIBackgroundConfiguration.listCell()
         background.backgroundColor = item.role == "user" ? UIColor(resource: .userMessage) : .clear

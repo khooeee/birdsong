@@ -75,6 +75,7 @@ fun TranscriptPane(
                     current == null -> EmptyState(loading = true)
                     current.isEmpty() -> EmptyState("No messages yet")
                     else -> TranscriptList(
+                        client,
                         current,
                         session.id,
                         scrollPositions,

@@ -18,7 +18,7 @@ import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiffRequest } from "./diffRoutes";
 import { handleScheduleRequest } from "./scheduleRoutes";
-import { handleImageUpload } from "./imageRoutes";
+import { handleImageDownload, handleImageUpload } from "./imageRoutes";
 
 /** Route one control API HTTP request to SessionManager; `authorized` says its bearer token was accepted. */
 export async function handleControlRequest(
@@ -94,6 +94,12 @@ export async function handleControlRequest(
     const imageMatch = /^\/sessions\/([^/]+)\/images$/.exec(pathname);
     if (method === "POST" && imageMatch) {
       return await handleImageUpload(req, res, decodeURIComponent(imageMatch[1]!), sessions);
+    }
+
+    // Saved transcript image bytes; names are content hashes from `GET /sessions/:id/transcript`.
+    const imageNameMatch = /^\/images\/([^/]+)$/.exec(pathname);
+    if (method === "GET" && imageNameMatch) {
+      return await handleImageDownload(res, decodeURIComponent(imageNameMatch[1]!));
     }
 
     const diffMatch = /^\/sessions\/([^/]+)\/diff(\/patch)?$/.exec(pathname);

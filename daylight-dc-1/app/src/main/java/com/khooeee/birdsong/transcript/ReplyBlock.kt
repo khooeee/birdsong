@@ -9,10 +9,17 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.images.ImageViewerDialog
+import com.khooeee.birdsong.images.TranscriptImages
 import com.khooeee.birdsong.markdown.MarkdownText
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.scaledBy
 
@@ -21,7 +28,9 @@ import com.khooeee.birdsong.ui.scaledBy
  * While the turn runs, the chevron gives way to a tappable Thinking line.
  */
 @Composable
-fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
+fun ReplyBlock(client: BirdsongClient, turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
+    var viewer by remember(turn.id) { mutableStateOf<List<String>?>(null) }
+    var startIndex by remember(turn.id) { mutableStateOf(0) }
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
     val running = turn.status == RemoteTurn.Status.Running
     val textScale = rememberTextScale()
@@ -49,6 +58,13 @@ fun ReplyBlock(turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (!running) {
+            TranscriptImages(client, turn.imageNames.orEmpty()) { name, names ->
+                startIndex = names.indexOf(name).coerceAtLeast(0)
+                viewer = names
+            }
+        }
         TurnActions(reply, onDetails = openDetails.takeUnless { running })
     }
+    viewer?.let { names -> ImageViewerDialog(client, names, startIndex) { viewer = null } }
 }

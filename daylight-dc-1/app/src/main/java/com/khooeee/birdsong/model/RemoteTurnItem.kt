@@ -15,6 +15,8 @@ data class RemoteTurnItem(
     val status: String? = null,
     /** What a subagent was asked to do. */
     val task: String? = null,
-    /** How many images a tool returned; they stay on the Mac. */
+    /** How many images a tool returned; `imageNames` lists them. */
     val images: Int? = null,
+    /** Saved image file names; fetch bytes from `GET /images/:name`. */
+    val imageNames: List<String>? = null,
 )
