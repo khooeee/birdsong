@@ -38,6 +38,7 @@ import com.khooeee.birdsong.find.FindInHistoryDialog
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
+import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.schedules.SchedulesDialog
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
@@ -70,7 +71,7 @@ fun MainScreen(
     var creating by remember { mutableStateOf(false) }
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
-    var showingSchedules by remember { mutableStateOf(false) }
+    var showingSchedules by remember { mutableStateOf<ScheduleKind?>(null) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
@@ -110,7 +111,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingSchedules && renaming == null && alert == null,
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && showingSchedules == null && renaming == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -142,7 +143,7 @@ fun MainScreen(
                 onNewSession = { creating = true },
                 onFindHistory = { findingHistory = true },
                 onShowUsage = { showingUsage = true },
-                onShowSchedules = { showingSchedules = true },
+                onShowSchedules = { showingSchedules = it },
                 onRename = { renaming = it },
                 mode = railMode,
                 onMode = model::setRailMode,
@@ -174,7 +175,7 @@ fun MainScreen(
         )
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
-    if (showingSchedules) SchedulesDialog(model.client, onDismiss = { showingSchedules = false })
+    showingSchedules?.let { SchedulesDialog(model.client, it, onDismiss = { showingSchedules = null }) }
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     alert?.let {
         AlertDialog(

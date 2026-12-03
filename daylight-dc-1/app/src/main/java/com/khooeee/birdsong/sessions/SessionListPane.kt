@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.root.RailMode
+import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.PullableEmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
 
@@ -47,7 +48,7 @@ fun SessionListPane(
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
-    onShowSchedules: () -> Unit,
+    onShowSchedules: (ScheduleKind) -> Unit,
     onRename: (Session) -> Unit,
     mode: RailMode,
     onMode: (RailMode) -> Unit,
@@ -65,7 +66,7 @@ fun SessionListPane(
             onFindHistory = onFindHistory,
             onShowUsage = onShowUsage,
             onShowSchedules = onShowSchedules,
-            onSettings = onPair,
+            onConnection = onPair,
         )
         connection.notice?.takeIf { list != null }?.let {
             Text(

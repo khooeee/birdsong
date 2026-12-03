@@ -23,9 +23,24 @@ object BirdsongIcons {
         lineIcon("Usage", "M4.5 18a9 9 0 1 1 15 0", "m12 14 4-5", "M10.75 14a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0")
     }
     val ArrowUp: ImageVector by lazy { icon("ArrowUp", "M4,12l1.41,1.41L11,7.83V20h2V7.83l5.58,5.59L20,12l-8,-8 -8,8z") }
-    /** A calendar with clock hands, for Crons & Reminders. */
-    val Schedule: ImageVector by lazy {
-        lineIcon("Schedule", "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z", "M4 10h16M8 3v4M16 3v4", "M12 13v3l2 1")
+    /** The rail's More menu glyphs: Reminders (bell), CRONs (clock) and Connection (radio waves), as on iOS. */
+    val Reminders: ImageVector by lazy {
+        lineIcon(
+            "Reminders",
+            "M10.268 21a2 2 0 0 0 3.464 0",
+            "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+        )
+    }
+    val Crons: ImageVector by lazy { lineIcon("Crons", "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6v6l4 2") }
+    val Connection: ImageVector by lazy {
+        lineIcon(
+            "Connection",
+            "M4.9 19.1C1 15.2 1 8.8 4.9 4.9",
+            "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5",
+            "M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+            "M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5",
+            "M19.1 4.9C23 8.8 23 15.1 19.1 19",
+        )
     }
     val MicNone: ImageVector by lazy {
         icon(
@@ -92,6 +107,7 @@ object BirdsongIcons {
             "m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48",
         )
     }
+    /** A clock inside a counter-clockwise arrow, matching iOS's clock.arrow.circlepath for Find in History. */
     val FindHistory: ImageVector by lazy {
         lineIcon("FindHistory", "M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2")
     }
