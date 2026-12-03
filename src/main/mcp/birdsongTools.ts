@@ -28,11 +28,12 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "create_session",
-    "Start a new agent session in the background, optionally with a first prompt. Returns at once with the session; keep its id and track children by id, never by title.",
+    "Start a new agent session in the background, optionally with a first prompt. It is pinned at the top of the sidebar unless `pin` is false. Returns at once with the session; keep its id and track children by id, never by title.",
     {
       agent: { type: "string", enum: [...AGENT_KINDS] },
       cwd: { type: "string", description: "Absolute workspace path" },
       title: { type: "string" },
+      pin: { type: "boolean", description: "Pin it at the top of the sidebar; default true" },
       prompt: { type: "string", description: "First prompt; returns without waiting for the reply" },
     },
     ["agent", "cwd"],

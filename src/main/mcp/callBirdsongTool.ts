@@ -73,7 +73,9 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "create_session": {
       // Agents create children in the background; keep the user's current view.
-      const session = await sessions.createSession(parseCreateSession(args), { focus: false });
+      // Pin by default so children stay visible; POST /sessions keeps its unpinned default.
+      const input = parseCreateSession({ ...args, pin: args.pin !== false });
+      const session = await sessions.createSession(input, { focus: false });
       return summary(session.id);
     }
     case "send_prompt": {
