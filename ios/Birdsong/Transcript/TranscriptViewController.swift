@@ -217,10 +217,10 @@ final class TranscriptViewController: UIViewController {
         navigationController?.pushViewController(files, animated: true)
     }
 
-    /// "agent · folder" so sessions with similar titles are tellable apart; the agent alone when `folder` has no name.
+    /// "folder · agent" so sessions with similar titles are tellable apart; the agent alone when `folder` has no name.
     private static func subtitle(agent: String, folder: String) -> String {
         let name = folder.split(separator: "/").last.map(String.init) ?? ""
-        return name.isEmpty ? agent : "\(agent) · \(name)"
+        return name.isEmpty ? agent : "\(name) · \(agent)"
     }
 
     private func showDiff() {
