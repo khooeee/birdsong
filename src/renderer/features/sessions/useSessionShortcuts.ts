@@ -5,16 +5,13 @@ import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
 import { useEffect } from "react";
 import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { dialogOpen } from "../shortcuts/dialogOpen";
+import { setSessionPinned } from "./setSessionPinned";
 
 function toggleActivePin(pinned: Session[], unpinned: Session[], activeTabId: ActiveTabId) {
   if (!activeTabId) return;
   const active = [...pinned, ...unpinned].find((session) => session.id === activeTabId);
   if (!active || active.home) return;
-  if (pinned.some((session) => session.id === activeTabId)) {
-    void window.birdsong.unpinSession(activeTabId);
-    return;
-  }
-  void window.birdsong.pinSession(activeTabId);
+  setSessionPinned(activeTabId, !pinned.some((session) => session.id === activeTabId));
 }
 
 /** Pin toggle and Ctrl+Tab stepping. `stepDisabled` turns off stepping alone: in Files mode Ctrl+Tab steps files. */
