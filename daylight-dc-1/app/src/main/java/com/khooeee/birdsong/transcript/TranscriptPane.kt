@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.Session
-import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
@@ -65,7 +64,7 @@ fun TranscriptPane(
 
     ProvideTextScale(textScale) {
         Column(modifier) {
-            PaneHeader(session.firstLine, subtitle = connection.notice ?: SessionAgent.labelFor(session.agent)) {
+            PaneHeader(session.firstLine, subtitle = connection.notice ?: sessionSubtitle(session)) {
                 ZoomControls(textScale)
                 VoiceButton(voice, client.voice, session.id)
             }
