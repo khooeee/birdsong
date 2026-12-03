@@ -41,7 +41,7 @@ fun SessionMenu(
         if (!session.isHome && session.id !in pinUpdates) {
             DropdownMenuItem(
                 text = { Text(if (pinned) "Unpin" else "Pin") },
-                onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
+                onClick = { pick { model.setPinned(!pinned, session.id) } },
             )
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
