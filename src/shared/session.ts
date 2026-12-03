@@ -57,7 +57,7 @@ export interface Session {
   stopped?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */
   promptSuggestion?: PromptSuggestion;
-  /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (not persisted). */
+  /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (persisted). */
   unread?: boolean;
   /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
   home?: boolean;

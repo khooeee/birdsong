@@ -18,5 +18,6 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): Session {
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,
     stopped: meta?.stopped,
+    unread: meta?.unread,
   };
 }

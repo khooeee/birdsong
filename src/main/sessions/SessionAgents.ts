@@ -115,7 +115,7 @@ export class SessionAgents {
       removeTurn: (sessionId, turnId) => removeTurn(state, sessionId, turnId),
       setStatus: (sessionId, status, error) => setSessionStatus(state, sessionId, status, error),
       noteUnread: (sessionId) => {
-        if (sessionId !== state.activeTabId) setSessionUnread(state, sessionId, true);
+        if (sessionId !== state.activeTabId) setSessionUnread({ state, persistence }, sessionId, true);
       },
       emitSessions: () => state.emitSessions(),
       noteForkSupport: (agent, supported) => this.noteForkSupport(agent, supported),

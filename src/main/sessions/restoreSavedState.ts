@@ -24,6 +24,6 @@ export async function restoreSavedState(
     if (meta) state.sessions.set(id, sessionFromMeta(id, meta));
   });
   // Anything else (none saved, a closed session, older builds' "switchboard") opens the top of the rail.
-  state.activeTabId = openIds.includes(saved.activeTabId) ? saved.activeTabId : openIds[0] ?? null;
+  state.setActiveTabId(openIds.includes(saved.activeTabId) ? saved.activeTabId : openIds[0] ?? null);
   if (state.activeTabId) await hydration.ensure(state.activeTabId);
 }
