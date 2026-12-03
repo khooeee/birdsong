@@ -14,5 +14,6 @@ export function metaFromSession(session: Session): SessionMeta {
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,
     stopped: session.stopped || undefined,
+    unread: session.unread || undefined,
   };
 }

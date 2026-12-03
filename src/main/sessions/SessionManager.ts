@@ -183,7 +183,7 @@ export class SessionManager {
   }
 
   setSessionUnread(sessionId: string, unread: boolean): void {
-    setSessionUnread(this.state, sessionId, unread);
+    setSessionUnread(this.deps, sessionId, unread);
   }
 
   getSession(sessionId: string): Session | undefined {
