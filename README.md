@@ -213,7 +213,7 @@ Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or 
 
 ### Find in History on the iPhone
 
-Tap the search-document button at the top left of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; **Show results now** stops an in-progress scan and shows matches found so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
+Open **Find in History** from the **…** menu at the top right of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; **Show results now** stops an in-progress scan and shows matches found so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
 
 ### Alerts when a turn finishes
 
@@ -258,7 +258,7 @@ Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 im
 
 ### Find in History on the Daylight
 
-Tap the history icon in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; **Show results now** stops an in-progress scan early to inspect partial hits. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
+Open **Find in History** from the **…** menu in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; **Show results now** stops an in-progress scan early to inspect partial hits. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
 
 ### Voice on the Daylight
 
