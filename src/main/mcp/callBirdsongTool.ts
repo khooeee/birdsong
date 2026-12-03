@@ -88,6 +88,12 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       if (ids.includes(callerId)) throw new Error("sessionIds includes this session; wait on other ones.");
       return waitForSessions(sessions, ids, optionalNumber(args, "timeoutSeconds"), signal);
     }
+    case "stop_session": {
+      const sessionId = otherSession(callerId, args);
+      if (!sessions.getSession(sessionId)) throw new Error("Session not found");
+      await sessions.cancelPrompt(sessionId);
+      return summary(sessionId);
+    }
     case "read_transcript": {
       const sessionId = knownSession(sessions, args);
       const last = Math.max(1, Math.floor(optionalNumber(args, "last") ?? 1));
