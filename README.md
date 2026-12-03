@@ -139,7 +139,7 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
 
-Reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel pending reminders, and to see ones that already fired. You can also edit the file directly. Changes apply as soon as you save.
+Reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel pending reminders, and to see or delete ones that already fired. The iPhone and Daylight apps can add reminders and delete fired ones too. You can also edit the file directly. Changes apply as soon as you save.
 
 ```json
 {

@@ -36,4 +36,10 @@ extension BirdsongClient {
         let body = ReminderBody(message: message, dueAt: dueAt)
         return try await sendJSON(config.jsonRequest(["reminders"], method: "POST", body: body), as: ReminderItem.self)
     }
+
+    /// Deletes one reminder that already fired and returns it.
+    @discardableResult
+    func deleteTriggeredReminder(id: String) async throws -> ReminderItem {
+        try await sendJSON(config.request(["reminders", id], method: "DELETE"), as: ReminderItem.self)
+    }
 }

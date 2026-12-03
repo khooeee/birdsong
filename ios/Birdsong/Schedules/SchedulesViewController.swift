@@ -1,6 +1,6 @@
 import UIKit
 
-/// One schedule kind on the Mac: crons or reminders. Editing stays in the Mac's Settings.
+/// One schedule kind on the Mac: crons or reminders. Add one or delete a triggered reminder; other edits stay in the Mac's Settings.
 final class SchedulesViewController: UIViewController {
     enum Kind {
         case crons, reminders
@@ -141,16 +141,32 @@ final class SchedulesViewController: UIViewController {
             stack.addArrangedSubview(Self.header("Triggered"))
             for reminder in reminders.done {
                 let when = reminder.triggeredDate ?? reminder.dueDate
-                stack.addArrangedSubview(Self.row(
+                let row = Self.row(
                     title: reminder.message,
                     detail: "Triggered \(when.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? (reminder.triggeredAt ?? reminder.dueAt))"
-                ))
+                )
+                let label = "Delete triggered reminder: \(reminder.message)"
+                stack.addArrangedSubview(Self.withDeleteButton(row, label: label) { [weak self] in
+                    self?.deleteTriggered(reminder)
+                })
             }
         }
         stack.addArrangedSubview(Self.addButton("Add reminder") { [weak self] in self?.showAddReminder() })
         stack.addArrangedSubview(UsageMeterView.label(
-            "Edit, enable or delete them in Birdsong's Settings on the Mac.", style: .footnote, color: .secondaryLabel
+            "Edit or cancel pending reminders in Birdsong's Settings on the Mac.", style: .footnote, color: .secondaryLabel
         ))
+    }
+
+    private func deleteTriggered(_ reminder: ReminderItem) {
+        Task { [weak self, client] in
+            do {
+                try await client.deleteTriggeredReminder(id: reminder.id)
+                self?.read()
+            } catch {
+                self?.showAlert(title: "Couldn't delete reminder", message: error.localizedDescription)
+                self?.read()
+            }
+        }
     }
 
     private func showAddCron() {
@@ -182,6 +198,25 @@ final class SchedulesViewController: UIViewController {
         rows.axis = .vertical
         rows.spacing = 2
         return rows
+    }
+
+    /// `content` with a trash button after it; the button disables itself once tapped.
+    private static func withDeleteButton(_ content: UIView, label: String, action: @escaping () -> Void) -> UIStackView {
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: "trash")
+        let button = UIButton(configuration: config, primaryAction: UIAction { tap in
+            (tap.sender as? UIButton)?.isEnabled = false
+            action()
+        })
+        button.tintColor = .systemRed
+        button.accessibilityLabel = label
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let line = UIStackView(arrangedSubviews: [content, button])
+        line.axis = .horizontal
+        line.alignment = .center
+        line.spacing = 8
+        return line
     }
 
     private static func addButton(_ title: String, action: @escaping () -> Void) -> UIButton {

@@ -131,6 +131,14 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         `-d '{"message":"Call Sam","dueAt":"2026-11-13T15:00:00-08:00"}' ${b}/reminders`,
     },
     {
+      method: "DELETE",
+      path: "/reminders/:id",
+      auth: true,
+      summary: "Delete a reminder that already fired; 404 when no triggered reminder has that id",
+      response: "Reminder — the one deleted",
+      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/reminders/<id>`,
+    },
+    {
       method: "POST",
       path: "/sessions",
       auth: true,

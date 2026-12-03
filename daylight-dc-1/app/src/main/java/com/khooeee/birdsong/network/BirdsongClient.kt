@@ -102,6 +102,10 @@ class BirdsongClient(val config: ServerConfig) {
         return BirdsongJson.decodeFromString(http.send(listOf("reminders"), "POST", body.toString()))
     }
 
+    /** Deletes one reminder that already fired and returns it. */
+    suspend fun deleteTriggeredReminder(id: String): ReminderItem =
+        BirdsongJson.decodeFromString(http.send(listOf("reminders", id), "DELETE"))
+
     /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {
         val body = buildJsonObject {
