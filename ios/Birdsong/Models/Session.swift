@@ -16,8 +16,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let error: String?
     let createdAt: Double
     let resumeAt: Double?
-    /// Quitting stopped this session mid-turn; a prompt clears it. Absent from an older Mac app.
-    let stopped: Bool?
+    /// Quitting paused this session mid-turn; a prompt clears it. Absent from an older Mac app.
+    let paused: Bool?
     let modelConfig: SessionModelConfig?
     /// A turn finished while the session was off screen; absent from an older Mac app.
     var unread: Bool?

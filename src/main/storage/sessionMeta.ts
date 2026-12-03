@@ -20,7 +20,7 @@ export interface SessionMeta {
   cron?: boolean;
   autoTitle?: boolean;
   resumeAt?: number;
-  stopped?: boolean;
+  paused?: boolean;
   unread?: boolean;
 }
 
@@ -58,6 +58,16 @@ function savedTitle(parsed: SessionMeta): string {
   return stripBirdsongContext(parsed.title) || folderTitle(parsed.cwd ?? "", "", parsed.agent);
 }
 
+/** The mark, accepting the older `stopped` key in a saved file. */
+function readPaused(parsed: SessionMeta): true | undefined {
+  const saved = parsed as SessionMeta & { stopped?: boolean };
+  return saved.paused === true || saved.stopped === true || undefined;
+}
+
+function savedStopped(parsed: SessionMeta): boolean {
+  return (parsed as SessionMeta & { stopped?: boolean }).stopped === true;
+}
+
 export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | null> {
   try {
     const raw = await fs.readFile(sessionMetaPath(sessionId), "utf8");
@@ -76,11 +86,11 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,
-      stopped: parsed.stopped === true || undefined,
+      paused: readPaused(parsed),
       unread: parsed.unread === true || undefined,
     };
-    // Pin the first resolved root on disk before returning it to startup/hydration.
-    if (!Array.isArray(parsed.workingFolders)) await saveSessionMeta(sessionId, meta);
+    // Pin the first resolved root, and rewrite the older `stopped` key to `paused`.
+    if (!Array.isArray(parsed.workingFolders) || savedStopped(parsed)) await saveSessionMeta(sessionId, meta);
     return meta;
   } catch (err) {
     if (isMissingFile(err)) return null;

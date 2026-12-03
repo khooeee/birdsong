@@ -2,6 +2,7 @@ package com.khooeee.birdsong.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /** One desktop session as the rail lists it. */
 @Serializable
@@ -17,8 +18,9 @@ data class Session(
     val createdAt: Double = 0.0,
     /** When a quota retry continues the session, in epoch milliseconds. */
     val resumeAt: Double? = null,
-    /** Quitting stopped this session mid-turn; a prompt clears it. Absent from an older Mac app. */
-    val stopped: Boolean? = null,
+    /** Quitting paused this session mid-turn; a prompt clears it. Older Mac apps called this `stopped`. */
+    @JsonNames("stopped")
+    val paused: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
     /** A turn finished while the session was off screen; absent from an older Mac app. */
     val unread: Boolean? = null,

@@ -78,8 +78,8 @@ export interface BirdsongApi {
   listSessions: () => Promise<SessionListPayload>;
   sendPrompt: (sessionId: string, text: string) => Promise<void>;
   cancelPrompt: (sessionId: string) => Promise<void>;
-  /** Send `resume` to every session quitting left stopped. */
-  resumeStopped: () => Promise<void>;
+  /** Send `resume` to every session quitting left paused. */
+  resumePaused: () => Promise<void>;
   respondAskQuestion: (
     requestId: string,
     outcome:

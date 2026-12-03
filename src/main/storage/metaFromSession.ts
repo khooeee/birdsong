@@ -13,7 +13,7 @@ export function metaFromSession(session: Session): SessionMeta {
     cron: session.cron,
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,
-    stopped: session.stopped || undefined,
+    paused: session.paused || undefined,
     unread: session.unread || undefined,
   };
 }
