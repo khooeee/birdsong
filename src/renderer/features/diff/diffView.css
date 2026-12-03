@@ -33,13 +33,10 @@
 }
 .git-count { display: inline-flex; align-items: center; border-radius: 20px; padding: 2px 7px; font-size: 12px; font-weight: 500; background: var(--git-hover); white-space: nowrap; }
 .git-diff-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 60px; padding: 12px 24px; border-bottom: 1px solid var(--git-border); }
-.git-diff-toolbar button, .git-open-file, .git-add-to-prompt, .git-clear-selection, .git-file-message button {
+.git-diff-toolbar button, .git-open-file, .git-file-message button {
   border: 1px solid var(--git-border); background: var(--git-subtle); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 500; min-height: 29px;
 }
-.git-diff-toolbar button:hover, .git-open-file:hover, .git-clear-selection:hover { background: var(--git-hover); }
-.git-add-to-prompt { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
-.git-add-to-prompt:hover { background: color-mix(in srgb, var(--accent) 88%, var(--emphasized-text)); }
-.git-add-to-prompt, .git-clear-selection { flex-shrink: 0; }
+.git-diff-toolbar button:hover, .git-open-file:hover { background: var(--git-hover); }
 .git-scope-tabs, .git-layout-toggle { display: inline-flex; }
 .git-layout-toggle { margin-left: auto; }
 .git-scope-tabs button, .git-layout-toggle button { border-radius: 0; margin-left: -1px; }
