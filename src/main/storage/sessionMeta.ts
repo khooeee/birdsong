@@ -1,28 +1,29 @@
-import type { WorkingFolder } from "../../shared/workingFolder";
 import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
 import * as fs from "node:fs/promises";
-import { isAgentKind, type AgentKind } from "../../shared/agentKind";
-import type { SessionModelConfig, SessionUsage } from "../../shared/session";
+import { isAgentKind } from "../../shared/agentKind";
+import type { Session, SessionModelConfig, SessionUsage } from "../../shared/session";
 import { folderTitle } from "../../shared/folderTitle";
 import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
 import { isMissingFile } from "./isMissingFile";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 
-export interface SessionMeta {
-  title: string;
-  agent: AgentKind;
-  cwd: string;
-  workingFolders: WorkingFolder[];
-  agentSessionId: string | null;
-  usage?: SessionUsage;
-  modelConfig?: SessionModelConfig;
-  cron?: boolean;
-  autoTitle?: boolean;
-  resumeAt?: number;
-  paused?: boolean;
-  unread?: boolean;
-}
+/** The fields of a session saved in its folder's meta file. */
+export type SessionMeta = Pick<
+  Session,
+  | "title"
+  | "agent"
+  | "cwd"
+  | "workingFolders"
+  | "agentSessionId"
+  | "usage"
+  | "modelConfig"
+  | "cron"
+  | "autoTitle"
+  | "resumeAt"
+  | "paused"
+  | "unread"
+>;
 
 function readUsage(value: unknown): SessionUsage | undefined {
   if (!value || typeof value !== "object") return undefined;

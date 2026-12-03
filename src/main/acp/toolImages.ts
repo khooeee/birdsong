@@ -2,15 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
+import { imageMimeType } from "../images/imageMimeType";
 import { storeImage } from "../images/storeImage";
-
-const MIME_TYPES: Record<string, string> = {
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".webp": "image/webp",
-};
 
 /**
  * Save the images a tool returned or viewed, so the transcript can show what the agent saw.
@@ -36,7 +29,7 @@ export function toolImages(tool: ToolCallUpdate): string[] {
 function storeLinkedImage(uri: string): string | null {
   try {
     const file = uri.startsWith("file:") ? fileURLToPath(uri) : uri;
-    const mimeType = MIME_TYPES[path.extname(file).toLowerCase()];
+    const mimeType = imageMimeType(file);
     if (!mimeType || !path.isAbsolute(file)) return null;
     return storeImage(readFileSync(file), mimeType);
   } catch {

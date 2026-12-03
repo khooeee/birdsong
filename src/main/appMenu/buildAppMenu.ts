@@ -15,6 +15,13 @@ export function buildAppMenu(opts: AppMenuOptions): void {
   const sessionsMode = opts.getRailMode() === "sessions";
   const bindings = opts.getKeybindings();
   const accelerator = (id: KeybindingId) => menuKeybinding(id, bindings);
+  const settingsItem: Electron.MenuItemConstructorOptions = {
+    label: "Settings…",
+    accelerator: accelerator("openSettings"),
+    click: () => {
+      win()?.webContents.send("settings:open");
+    },
+  };
   const template: Electron.MenuItemConstructorOptions[] = [
     ...(isMac
       ? [
@@ -23,13 +30,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
             submenu: [
               { role: "about" as const },
               { type: "separator" as const },
-              {
-                label: "Settings…",
-                accelerator: accelerator("openSettings"),
-                click: () => {
-                  win()?.webContents.send("settings:open");
-                },
-              },
+              settingsItem,
               { type: "separator" as const },
               { role: "services" as const },
               { type: "separator" as const },
@@ -76,13 +77,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
           ? []
           : [
               { type: "separator" as const },
-              {
-                label: "Settings…",
-                accelerator: accelerator("openSettings"),
-                click: () => {
-                  win()?.webContents.send("settings:open");
-                },
-              },
+              settingsItem,
             ]),
       ],
     },

@@ -1,7 +1,7 @@
 import UIKit
 
 /// One schedule kind on the Mac: crons or reminders. Add one or delete a triggered reminder; other edits stay in the Mac's Settings.
-final class SchedulesViewController: UIViewController {
+final class SchedulesViewController: StackSheetViewController {
     enum Kind {
         case crons, reminders
 
@@ -15,62 +15,21 @@ final class SchedulesViewController: UIViewController {
 
     private let client: BirdsongClient
     private let kind: Kind
-    private let stack = UIStackView()
     private var crons: CronsSnapshot?
     private var reminders: RemindersSnapshot?
     private var failure: String?
-    private var readTask: Task<Void, Never>?
-    private lazy var refreshButton = UIBarButtonItem(
-        image: UIImage(systemName: "arrow.clockwise"),
-        primaryAction: UIAction { [weak self] _ in self?.read() }
-    )
 
     init(client: BirdsongClient, kind: Kind) {
         self.client = client
         self.kind = kind
         super.init(nibName: nil, bundle: nil)
+        title = kind.title
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    deinit { readTask?.cancel() }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        title = kind.title
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
-        refreshButton.accessibilityLabel = "Refresh"
-        navigationItem.rightBarButtonItem = refreshButton
-
-        let scroll = UIScrollView()
-        scroll.alwaysBounceVertical = true
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        stack.axis = .vertical
-        stack.spacing = 12
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scroll)
-        scroll.addSubview(stack)
-        let content = scroll.contentLayoutGuide
-        let frame = scroll.frameLayoutGuide
-        NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: view.topAnchor),
-            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
-            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
-            stack.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -16),
-        ])
-        read()
-    }
-
-    private func read() {
+    override func read() {
         readTask?.cancel()
         crons = nil
         reminders = nil
@@ -95,7 +54,7 @@ final class SchedulesViewController: UIViewController {
 
     private func render() {
         refreshButton.isEnabled = failure != nil || (kind == .crons ? crons != nil : reminders != nil)
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        clearStack()
         if let failure {
             stack.addArrangedSubview(UsageMeterView.label(failure, style: .body, color: .systemRed))
             return
@@ -107,7 +66,7 @@ final class SchedulesViewController: UIViewController {
     }
 
     private func renderCrons() {
-        guard let crons else { stack.addArrangedSubview(Self.spinner()); return }
+        guard let crons else { addSpinner(); return }
         for error in crons.errors {
             stack.addArrangedSubview(UsageMeterView.label(error, style: .footnote, color: .systemRed))
         }
@@ -124,7 +83,7 @@ final class SchedulesViewController: UIViewController {
     }
 
     private func renderReminders() {
-        guard let reminders else { stack.addArrangedSubview(Self.spinner()); return }
+        guard let reminders else { addSpinner(); return }
         for error in reminders.errors {
             stack.addArrangedSubview(UsageMeterView.label(error, style: .footnote, color: .systemRed))
         }
@@ -179,15 +138,8 @@ final class SchedulesViewController: UIViewController {
         present(UINavigationController(rootViewController: form), animated: true)
     }
 
-    private static func spinner() -> UIActivityIndicatorView {
-        let spinner = UIActivityIndicatorView(style: .medium)
-        spinner.startAnimating()
-        return spinner
-    }
-
     private static func header(_ text: String) -> UILabel {
-        let label = UsageMeterView.label(text, style: .headline, color: .label)
-        return label
+        UsageMeterView.label(text, style: .headline, color: .label)
     }
 
     private static func row(title: String, detail: String) -> UIStackView {

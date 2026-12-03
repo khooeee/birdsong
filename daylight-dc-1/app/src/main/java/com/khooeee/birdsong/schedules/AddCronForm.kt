@@ -7,21 +7,17 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.ChoiceButton
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 /** A form that adds one cron on the Mac. */
 @Composable
@@ -32,9 +28,8 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
     var cwd by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(false) }
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
+    val form = rememberScheduleFormState()
+    val saving = form.saving
 
     LaunchedEffect(Unit) {
         runCatching { client.availableAgents() }.getOrNull()?.let { agents ->
@@ -63,32 +58,20 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
             Checkbox(enabled, { enabled = it }, enabled = !saving)
             Text("Enabled")
         }
-        error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(enabled = !saving, onClick = onCancel) { Text("Cancel") }
-            TextButton(
-                enabled = !saving && cron.isNotBlank() && cwd.isNotBlank() && prompt.isNotBlank(),
-                onClick = {
-                    if (!cwd.trim().startsWith("/")) {
-                        error = "Enter the full folder path on your Mac, starting with /."
-                        return@TextButton
-                    }
-                    saving = true
-                    error = null
-                    scope.launch {
-                        try {
-                            client.addCron(agent, cron.trim(), cwd.trim(), prompt, title.trim().ifEmpty { null }, enabled)
-                            onSaved()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            error = e.message ?: "Couldn't add the cron."
-                        } finally {
-                            saving = false
-                        }
-                    }
-                },
-            ) { Text(if (saving) "Saving…" else "Save cron") }
+        ScheduleFormButtons(
+            form,
+            saveLabel = "Save cron",
+            canSave = cron.isNotBlank() && cwd.isNotBlank() && prompt.isNotBlank(),
+            onCancel = onCancel,
+        ) {
+            if (!cwd.trim().startsWith("/")) {
+                form.error = "Enter the full folder path on your Mac, starting with /."
+                return@ScheduleFormButtons
+            }
+            form.save("Couldn't add the cron.") {
+                client.addCron(agent, cron.trim(), cwd.trim(), prompt, title.trim().ifEmpty { null }, enabled)
+                onSaved()
+            }
         }
     }
 }

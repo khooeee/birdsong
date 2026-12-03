@@ -6,7 +6,7 @@ final class NewReminderViewController: UIViewController {
     private let onSaved: () -> Void
     private let messageField = PlaceholderTextView()
     private let duePicker = UIDatePicker()
-    private let errorLabel = UILabel()
+    private let errorLabel = FormErrorLabel()
     private var saving = false
     private lazy var saveButton = UIBarButtonItem(
         title: "Save", primaryAction: UIAction { [weak self] _ in self?.save() }
@@ -23,13 +23,7 @@ final class NewReminderViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "New Reminder"
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
-        saveButton.style = .prominent
-        navigationItem.rightBarButtonItem = saveButton
+        setUpFormSheet(title: "New Reminder", confirm: saveButton)
 
         messageField.accessibilityLabel = "Message"
         messageField.placeholder = "Remind me to…"
@@ -39,40 +33,14 @@ final class NewReminderViewController: UIViewController {
         duePicker.minimumDate = Date.now
         duePicker.accessibilityLabel = "Due at"
 
-        errorLabel.numberOfLines = 0
-        errorLabel.font = .preferredFont(forTextStyle: .footnote)
-        errorLabel.textColor = .systemRed
-        errorLabel.isHidden = true
-
         let stack = UIStackView(arrangedSubviews: [
-            Self.label("Message"), messageField, Self.label("Due at (local time)"), duePicker, errorLabel,
+            UILabel.formLabel("Message"), messageField, UILabel.formLabel("Due at (local time)"), duePicker, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
         stack.setCustomSpacing(20, after: messageField)
-        let scroll = UIScrollView()
-        scroll.keyboardDismissMode = .interactive
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scroll)
-        scroll.addSubview(stack)
-        NSLayoutConstraint.activate(stack.edgeConstraints(to: scroll.contentLayoutGuide, inset: 20))
-        NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scroll.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -40),
-            messageField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
-        ])
-    }
-
-    private static func label(_ text: String) -> UILabel {
-        let label = UILabel()
-        label.text = text
-        label.font = .preferredFont(forTextStyle: .headline)
-        label.adjustsFontForContentSizeCategory = true
-        return label
+        embedFormStack(stack)
+        messageField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88).isActive = true
     }
 
     private func save() {
@@ -91,8 +59,7 @@ final class NewReminderViewController: UIViewController {
                 guard let self else { return }
                 saving = false
                 saveButton.isEnabled = true
-                errorLabel.text = error.localizedDescription
-                errorLabel.isHidden = false
+                errorLabel.show(error.localizedDescription)
             }
         }
     }
