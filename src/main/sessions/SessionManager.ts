@@ -34,9 +34,9 @@ import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
 import { noteReminder } from "./noteReminder";
 import { promptSession } from "./promptSession";
-import { resumeStoppedSessions } from "./resumeStoppedSessions";
+import { resumePausedSessions } from "./resumePausedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
-import { stopSessionsForQuit } from "./stopSessionsForQuit";
+import { pauseSessionsForQuit } from "./pauseSessionsForQuit";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
@@ -236,9 +236,9 @@ export class SessionManager {
     await promptSession(this.deps, sessionId, text, true);
   }
 
-  /** Send `resume` to every session quitting left stopped. */
-  resumeStopped(): Promise<void> {
-    return resumeStoppedSessions(this.deps);
+  /** Send `resume` to every session quitting left paused. */
+  resumePaused(): Promise<void> {
+    return resumePausedSessions(this.deps);
   }
 
   /** Accept a prompt and return its turn id without waiting for the turn to finish. */
@@ -292,7 +292,7 @@ export class SessionManager {
 
   async disposeAll(interruptedIds: string[] = []): Promise<void> {
     this.resumer.stop();
-    await stopSessionsForQuit(this.deps, interruptedIds);
+    await pauseSessionsForQuit(this.deps, interruptedIds);
     await this.persist();
     await this.newSessionDraft.discard();
     await this.state.warm.dispose();

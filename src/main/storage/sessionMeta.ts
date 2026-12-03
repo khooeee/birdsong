@@ -20,7 +20,7 @@ export interface SessionMeta {
   cron?: boolean;
   autoTitle?: boolean;
   resumeAt?: number;
-  stopped?: boolean;
+  paused?: boolean;
   unread?: boolean;
 }
 
@@ -76,7 +76,8 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,
-      stopped: parsed.stopped === true || undefined,
+      // Older saves used `stopped` for this mark.
+      paused: parsed.paused === true || (parsed as { stopped?: boolean }).stopped === true || undefined,
       unread: parsed.unread === true || undefined,
     };
     // Pin the first resolved root on disk before returning it to startup/hydration.

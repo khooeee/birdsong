@@ -1,22 +1,22 @@
 import { useState } from "react";
 import type { Session } from "../../../shared/session";
-import "./resumeStoppedButton.css";
+import "./resumePausedButton.css";
 
-/** Sends `resume` to every session quitting left stopped. Hidden when none are. */
-export function ResumeStoppedButton({ sessions }: { sessions: Session[] }) {
-  const count = sessions.filter((session) => session.stopped).length;
+/** Sends `resume` to every session quitting left paused. Hidden when none are. */
+export function ResumePausedButton({ sessions }: { sessions: Session[] }) {
+  const count = sessions.filter((session) => session.paused).length;
   const [busy, setBusy] = useState(false);
   if (count === 0) return null;
   const label = busy ? "Resuming…" : "Resume paused";
   return (
     <button
       type="button"
-      className="rail-resume-stopped"
+      className="rail-resume-paused"
       disabled={busy}
       aria-label="Resume all paused sessions"
       onClick={() => {
         setBusy(true);
-        void window.birdsong.resumeStopped().catch(console.error).finally(() => setBusy(false));
+        void window.birdsong.resumePaused().catch(console.error).finally(() => setBusy(false));
       }}
     >
       {label}
