@@ -11,12 +11,19 @@ final class SessionContextMenu {
         onStarted: onStarted,
         onFailed: { [weak self] title, message in self?.showError(title: title, message: message) }
     )
+    private let onPinned: (String, Bool) -> Void
     private let onStarted: (Session) -> Void
 
-    /// `onStarted` gets the session Fork or Continue with started.
-    init(client: BirdsongClient, presenter: UIViewController, onStarted: @escaping (Session) -> Void) {
+    /// `onPinned` gets a session the Mac pinned or unpinned; `onStarted` gets the session Fork or Continue with started.
+    init(
+        client: BirdsongClient,
+        presenter: UIViewController,
+        onPinned: @escaping (String, Bool) -> Void,
+        onStarted: @escaping (Session) -> Void
+    ) {
         self.client = client
         self.presenter = presenter
+        self.onPinned = onPinned
         self.onStarted = onStarted
     }
 
@@ -43,6 +50,7 @@ final class SessionContextMenu {
                 defer { self.pendingPinUpdates.remove(id) }
                 do {
                     try await self.client.setPinned(pin, sessionId: id)
+                    self.onPinned(id, pin)
                 } catch {
                     self.showError(
                         title: pin ? "Couldn't pin session" : "Couldn't unpin session",

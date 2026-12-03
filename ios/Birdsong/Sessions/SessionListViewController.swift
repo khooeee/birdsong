@@ -15,9 +15,13 @@ final class SessionListViewController: UIViewController {
     private var sessionsById: [String: Session] = [:] {
         didSet { AppBadge.show(sessionsById.values) }
     }
-    private lazy var contextMenu = SessionContextMenu(client: client, presenter: self) { [weak self] session in
-        self?.openIfOnRail(session)
-    }
+    private lazy var contextMenu = SessionContextMenu(
+        client: client,
+        presenter: self,
+        onPinned: { [weak self] id, pinned in self?.revealPinnedRow(PinReveal(sessionId: id, pinned: pinned)) },
+        onStarted: { [weak self] session in self?.openIfOnRail(session) }
+    )
+    private var pinReveal: PinReveal?
     private var filter = ""
     private var transcriptAnchors: [String: TranscriptScrollAnchor] = [:]
     /// A notification tap that arrived before the rail did.
@@ -41,39 +45,14 @@ final class SessionListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Sessions"
-        // Pull-down menu: schedules and connection live here instead of on the bar.
-        let settings = UIBarButtonItem(
-            image: UIImage(systemName: "gearshape"),
-            menu: UIMenu(children: [
-                UIAction(title: "Reminders", image: UIImage(systemName: "bell")) { [weak self] _ in
-                    self?.showSchedules(.reminders)
-                },
-                UIAction(title: "CRONs", image: UIImage(systemName: "clock")) { [weak self] _ in
-                    self?.showSchedules(.crons)
-                },
-                UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { [weak self] _ in
-                    self?.onPairTapped()
-                },
-            ])
+        navigationItem.rightBarButtonItems = SessionListBarItems.make(
+            newSession: { [weak self] in self?.showNewSession() },
+            usage: { [weak self] in self?.showUsage() },
+            findHistory: { [weak self] in self?.showFindInHistory() },
+            reminders: { [weak self] in self?.showSchedules(.reminders) },
+            crons: { [weak self] in self?.showSchedules(.crons) },
+            connection: { [weak self] in self?.onPairTapped() }
         )
-        settings.accessibilityLabel = "Settings"
-        let newSession = UIBarButtonItem(
-            systemItem: .add,
-            primaryAction: UIAction { [weak self] _ in self?.showNewSession() }
-        )
-        newSession.accessibilityLabel = "New session"
-        let usage = UIBarButtonItem(
-            image: UIImage(resource: .usage),
-            primaryAction: UIAction { [weak self] _ in self?.showUsage() }
-        )
-        usage.accessibilityLabel = "Usage"
-        let findHistory = UIBarButtonItem(
-            image: UIImage(systemName: "doc.text.magnifyingglass"),
-            primaryAction: UIAction { [weak self] _ in self?.showFindInHistory() }
-        )
-        findHistory.accessibilityLabel = "Find in History"
-        // Laid out right to left: Settings, then Usage, then Find in History, then New Session.
-        navigationItem.rightBarButtonItems = [settings, usage, findHistory, newSession]
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
@@ -207,19 +186,15 @@ final class SessionListViewController: UIViewController {
     private func updateEmptyState() {
         emptyState.isHidden = !sessionsById.isEmpty
         guard sessionsById.isEmpty else { return }
-        if case .offline(let message) = connection {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "wifi.exclamationmark")
-            config.text = "Can't reach Birdsong"
-            config.secondaryText = "\(message)\nCheck Tailscale is on and Birdsong is open."
-            emptyState.configuration = config
-        } else if list == nil {
-            emptyState.configuration = UIContentUnavailableConfiguration.loading()
-        } else {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.text = "No sessions"
-            emptyState.configuration = config
-        }
+        emptyState.configuration = RailEmptyState.configuration(connection: connection, loaded: list != nil)
+    }
+
+    /// Scrolls a row the user pinned or unpinned to its new place, once the rail shows it there.
+    private func revealPinnedRow(_ next: PinReveal? = nil) {
+        if let next { pinReveal = next }
+        guard let pending = pinReveal, let list, pending.landed(in: list) else { return }
+        pinReveal = nil
+        pending.scroll(collectionView, to: dataSource.indexPath(for: pending.sessionId))
     }
 
     private func apply(_ next: SessionList) {
@@ -233,6 +208,7 @@ final class SessionListViewController: UIViewController {
             return id
         })
         updateEmptyState()
+        revealPinnedRow()
         if let id = pendingSessionId {
             pendingSessionId = nil
             if let session = sessionsById[id] { present(session) }
