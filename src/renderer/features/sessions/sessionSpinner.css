@@ -20,20 +20,11 @@
 }
 
 .rail-paused {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  color: var(--accent);
-}
-
-.rail-paused::before,
-.rail-paused::after {
-  content: "";
-  width: 3px;
-  border-radius: 1px;
-  background: currentColor;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .rail-session-end .rail-spinner {

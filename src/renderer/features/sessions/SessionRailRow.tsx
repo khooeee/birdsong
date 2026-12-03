@@ -76,7 +76,7 @@ export const SessionRailRow = memo(function SessionRailRow({
         {session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />
         ) : session.paused ? (
-          <span className="rail-paused" role="status" aria-label="Paused" data-tooltip="Paused" data-tooltip-side="right" />
+          <span className="rail-paused" role="status" aria-label="Stopped" data-tooltip="Stopped" data-tooltip-side="right" />
         ) : session.unread ? (
           <span className="rail-unread" role="status" aria-label="Unread" />
         ) : null}
