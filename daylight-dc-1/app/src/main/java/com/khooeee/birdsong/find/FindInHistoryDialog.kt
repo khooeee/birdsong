@@ -57,6 +57,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
 /** Searches all past and active sessions on the Mac and opens the chosen match. */
@@ -106,24 +107,21 @@ fun FindInHistoryDialog(
         val pending = mutableListOf<FindInSessionsHit>()
         searchJob = scope.launch {
             try {
-                client.findInHistory(needle, searchId).collect { event ->
-                    when (event) {
-                        is RemoteEvent.FindProgress -> {
-                            scanned = event.scanned
-                            totalSessions = event.total
+                // Stop at `findDone`: the Mac closes the stream next, and reading past it fails with an EOF.
+                client.findInHistory(needle, searchId)
+                    .takeWhile { it !is RemoteEvent.FindDone }
+                    .collect { event ->
+                        when (event) {
+                            is RemoteEvent.FindProgress -> {
+                                scanned = event.scanned
+                                totalSessions = event.total
+                            }
+                            is RemoteEvent.FindChunk -> pending.addAll(event.added)
+                            else -> Unit
                         }
-                        is RemoteEvent.FindChunk -> pending.addAll(event.added)
-                        is RemoteEvent.FindDone -> {
-                            searching = false
-                            publishHits(pending.toList())
-                        }
-                        else -> Unit
                     }
-                }
-                if (searching) {
-                    searching = false
-                    publishHits(pending.toList())
-                }
+                searching = false
+                publishHits(pending.toList())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
