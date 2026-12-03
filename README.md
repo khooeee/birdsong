@@ -186,7 +186,7 @@ Pi is not shown.
 
 Initial setup
 1. In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
-2. Build the app on iOS: `brew install xcodegen`, then `npm run ios` and open `ios/Birdsong.xcodeproj`. To run on a device, create `ios/Config/Local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM = <your team id>`. The default bundle id is `com.khooeee.birdsong`, which only that Apple team can sign. To use your own team, also set `PRODUCT_BUNDLE_IDENTIFIER = <your bundle id>` in that file.
+2. Build the app on iOS: `brew install xcodegen`, then `npm run ios` and open `ios/Birdsong.xcodeproj`. The project syncs its source folder, so new Swift files need no regeneration; `npm install` sets up git hooks that regenerate it whenever a pull, merge or checkout changes `ios/project.yml`. To run on a device, create `ios/Config/Local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM = <your team id>`. The default bundle id is `com.khooeee.birdsong`, which only that Apple team can sign. To use your own team, also set `PRODUCT_BUNDLE_IDENTIFIER = <your bundle id>` in that file.
 
 Birdsong desktop app
 3. If using a MacBook, plug it in.

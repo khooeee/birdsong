@@ -1,0 +1,3 @@
+#!/bin/sh
+# After a merge or pull, regenerate the Xcode project if its spec changed.
+exec "$(dirname "$0")/../regenerate-ios-project.sh" ORIG_HEAD HEAD
