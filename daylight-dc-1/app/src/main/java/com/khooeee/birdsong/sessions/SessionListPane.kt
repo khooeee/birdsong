@@ -129,8 +129,10 @@ private fun SessionColumn(
 ) {
     val listState = rememberLazyListState()
     val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
-    // Keep the selected row visible when selection moves (e.g. Ctrl+Tab next session).
-    LaunchedEffect(selectedId, selectedIndex) {
+    val selectedPinned = pinned.any { it.id == selectedId }
+    // Keep the selected row visible when selection moves (e.g. Ctrl+Tab next session), and when pinning
+    // or unpinning moves it to the other section. Other rows moving around it don't scroll the rail.
+    LaunchedEffect(selectedId, selectedPinned) {
         if (selectedIndex != null) listState.scrollIntoViewIfNeeded(selectedIndex)
     }
     LazyColumn(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = Spacing.l)) {

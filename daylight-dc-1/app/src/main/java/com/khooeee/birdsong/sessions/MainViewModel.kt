@@ -196,12 +196,6 @@ class MainViewModel(
         activeSession()?.takeIf { it.supportsFork != false }?.let(actions::fork)
     }
 
-    /** Pins or unpins a rail row and opens it; the rail then scrolls to where the row moves. */
-    fun setPinned(pin: Boolean, sessionId: String) {
-        actions.setPinned(pin, sessionId)
-        select(sessionId)
-    }
-
     fun togglePinActive() {
         val current = mutableList.value ?: return
         val session = activeSession() ?: return

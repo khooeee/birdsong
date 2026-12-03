@@ -61,6 +61,7 @@ export function App() {
     sessionNotice,
     setSessionNotice,
   } = useAppSessionState();
+  const railActions = useSessionRailActions();
   const voiceLogOpen = useSyncExternalStore(voiceLogView.subscribe, voiceLogView.getSnapshot);
   const voiceTurnId = useSyncExternalStore(voiceTurnDetails.subscribe, voiceTurnDetails.getSnapshot);
   const { subagentTranscripts, loadingSubagents, loadSubagentTranscript } = useSubagentTranscripts();
@@ -130,7 +131,6 @@ export function App() {
     void window.birdsong.setActiveTab(id);
     setFocusEvent(null);
   }, [setFocusEvent]);
-  const railActions = useSessionRailActions(selectTab);
 
   // Switching sessions any other way (shortcuts, new session, navigation) also leaves the Voice Log.
   useEffect(() => {

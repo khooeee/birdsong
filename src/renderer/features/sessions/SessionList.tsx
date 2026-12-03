@@ -7,7 +7,6 @@ import { flatRailSessions } from "./flatRailSessions";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
-import { useRevealPinnedRailSession } from "./useRevealPinnedRailSession";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
 
@@ -61,8 +60,7 @@ export function SessionList({
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
-  useScrollActiveRailSession(scrollRef, activeTabId);
-  useRevealPinnedRailSession(scrollRef, pinned, unpinned);
+  useScrollActiveRailSession(scrollRef, activeTabId, pinned.some((session) => session.id === activeTabId));
 
   const openSessionMenu = useCallback((e: ReactMouseEvent, s: Session, p: boolean) => {
     e.preventDefault();
