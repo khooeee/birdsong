@@ -86,23 +86,4 @@ export const BIRDSONG_TOOLS = [
   ),
   tool("list_reminders", "List pending reminders from every session, soonest first, and the current local time. Also returns `done`: reminders that already fired, newest first. Those stay on record and do not fire again."),
   tool("cancel_reminder", "Cancel a pending reminder by id.", { id: { type: "string" } }, ["id"]),
-  tool(
-    "start_ios_ota_install",
-    "Build a signed iOS IPA and serve it for over-the-air installation. Returns a job ID. Poll get_ios_ota_install_status for the install link. Requires macOS and Xcode.",
-    {
-      projectRoot: { type: "string", description: "Absolute project path. Defaults to this session's working folder." },
-      buildHint: { type: "string", description: "Optional make target (e.g. `make ipa`) or script path. Auto-detects otherwise." },
-    },
-  ),
-  tool(
-    "get_ios_ota_install_status",
-    "Get an iOS OTA install job's state and recent build output. When the link is ready, returns an install page URL to give the user (open it on the iPhone and tap Install), plus the manifest URL and raw itms-services link.",
-    { jobId: { type: "string" } },
-    ["jobId"],
-  ),
-  tool(
-    "stop_ios_ota_install",
-    "Cancel a running iOS OTA build or stop serving its install link. The IPA file stays on disk. Defaults to the latest job.",
-    { jobId: { type: "string" } },
-  ),
 ];
