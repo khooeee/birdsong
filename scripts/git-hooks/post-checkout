@@ -1,0 +1,5 @@
+#!/bin/sh
+# After a branch switch or rebase, regenerate the Xcode project if its spec changed.
+# $3 is 1 for a branch checkout and 0 for a file checkout.
+[ "$3" = 1 ] || exit 0
+exec "$(dirname "$0")/../regenerate-ios-project.sh" "$1" "$2"

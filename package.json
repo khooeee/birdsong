@@ -10,6 +10,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath scripts/git-hooks || true",
     "prestart": "node scripts/brand-dev-electron.mjs",
     "start": "electron-forge start",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
