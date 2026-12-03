@@ -7,13 +7,13 @@ export function ResumePausedButton({ sessions }: { sessions: Session[] }) {
   const count = sessions.filter((session) => session.paused).length;
   const [busy, setBusy] = useState(false);
   if (count === 0) return null;
-  const label = busy ? "Resuming…" : "Resume paused sessions";
+  const label = busy ? "Resuming…" : "Resume stopped sessions";
   return (
     <button
       type="button"
       className="rail-resume-paused"
       disabled={busy}
-      aria-label="Resume paused sessions"
+      aria-label="Resume stopped sessions"
       onClick={() => {
         setBusy(true);
         void window.birdsong.resumePaused().catch(console.error).finally(() => setBusy(false));

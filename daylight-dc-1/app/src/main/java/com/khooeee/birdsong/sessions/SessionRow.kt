@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,7 +66,7 @@ fun SessionRow(
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics {
-                    if (session.paused == true && !session.isWorking) stateDescription = "Paused"
+                    if (session.paused == true && !session.isWorking) stateDescription = "Stopped"
                     else if (session.isUnread) stateDescription = "Unread"
                 },
             verticalAlignment = Alignment.CenterVertically,
@@ -105,20 +104,15 @@ fun SessionRow(
     }
 }
 
-/** Spinner while the agent works, then a pause mark, a warning, or the unread dot. */
+/** Spinner while the agent works, then a square for a quit stop, a warning, or the unread dot. */
 @Composable
 private fun StatusMark(session: Session) {
     val ink = LocalContentColor.current
     when {
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
-        session.paused == true -> Row(
-            Modifier.semantics { contentDescription = "Paused" },
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            repeat(2) {
-                Box(Modifier.size(3.dp, 10.dp).background(ink, RoundedCornerShape(1.dp)))
-            }
-        }
+        session.paused == true -> Box(
+            Modifier.size(9.dp).background(ink, RoundedCornerShape(2.dp)).semantics { contentDescription = "Stopped" },
+        )
         session.status == Session.Status.Error -> Icon(Icons.Filled.Warning, contentDescription = "Error")
         session.isUnread -> Box(Modifier.size(12.dp).background(ink, CircleShape))
     }
