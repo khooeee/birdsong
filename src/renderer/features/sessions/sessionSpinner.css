@@ -19,12 +19,21 @@
   background: var(--unread);
 }
 
-.rail-stopped {
-  width: 9px;
-  height: 9px;
+.rail-paused {
+  width: 10px;
+  height: 10px;
   flex-shrink: 0;
-  border-radius: 2px;
-  background: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  color: var(--accent);
+}
+
+.rail-paused::before,
+.rail-paused::after {
+  content: "";
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
 }
 
 .rail-session-end .rail-spinner {
