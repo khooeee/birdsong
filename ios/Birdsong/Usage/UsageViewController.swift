@@ -1,66 +1,25 @@
 import UIKit
 
 /// Usage and limits for every agent installed on the Mac, read fresh each time it opens or refreshes.
-final class UsageViewController: UIViewController {
+final class UsageViewController: StackSheetViewController {
     private let client: BirdsongClient
-    private let stack = UIStackView()
     private var agents: [UsageAgent]?
     private var usage: [String: AgentUsage] = [:]
     private var failure: String?
     private var notice: String?
     private var resetting = false
-    private var readTask: Task<Void, Never>?
-    private lazy var refreshButton = UIBarButtonItem(
-        image: UIImage(systemName: "arrow.clockwise"),
-        primaryAction: UIAction { [weak self] _ in self?.read() }
-    )
 
     init(client: BirdsongClient) {
         self.client = client
         super.init(nibName: nil, bundle: nil)
+        title = "Usage"
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    deinit { readTask?.cancel() }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        title = "Usage"
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
-        refreshButton.accessibilityLabel = "Refresh"
-        navigationItem.rightBarButtonItem = refreshButton
-
-        let scroll = UIScrollView()
-        scroll.alwaysBounceVertical = true
-        scroll.translatesAutoresizingMaskIntoConstraints = false
-        stack.axis = .vertical
-        stack.spacing = 12
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scroll)
-        scroll.addSubview(stack)
-        let content = scroll.contentLayoutGuide
-        let frame = scroll.frameLayoutGuide
-        NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: view.topAnchor),
-            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
-            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
-            stack.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -16),
-        ])
-        read()
-    }
-
     /// Asks the Mac for each agent at once, so every agent fills in as soon as its own CLI answers.
-    private func read() {
+    override func read() {
         readTask?.cancel()
         agents = nil
         usage = [:]
@@ -130,7 +89,7 @@ final class UsageViewController: UIViewController {
 
     private func render() {
         refreshButton.isEnabled = !resetting && (failure != nil || agents.map { $0.count == usage.count } ?? false)
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        clearStack()
         if let notice {
             stack.addArrangedSubview(UsageMeterView.label(notice, style: .body, color: .systemRed))
         }
@@ -148,9 +107,7 @@ final class UsageViewController: UIViewController {
                 ))
             }
         } else {
-            let spinner = UIActivityIndicatorView(style: .medium)
-            spinner.startAnimating()
-            stack.addArrangedSubview(spinner)
+            addSpinner()
         }
     }
 }

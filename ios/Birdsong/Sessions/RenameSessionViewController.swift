@@ -5,7 +5,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
     private let client: BirdsongClient
     private let session: Session
     private let textView = UITextView()
-    private let errorLabel = UILabel()
+    private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private lazy var saveButton = UIBarButtonItem(
         title: "Save",
@@ -23,14 +23,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Rename Session"
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
-        saveButton.style = .prominent
-        navigationItem.rightBarButtonItem = saveButton
+        setUpFormSheet(title: "Rename Session", confirm: saveButton)
 
         textView.text = session.title
         textView.accessibilityLabel = "Session title"
@@ -40,12 +33,6 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
         textView.layer.cornerRadius = 10
         textView.textContainerInset = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
         textView.delegate = self
-
-        errorLabel.numberOfLines = 0
-        errorLabel.font = .preferredFont(forTextStyle: .footnote)
-        errorLabel.adjustsFontForContentSizeCategory = true
-        errorLabel.textColor = .systemRed
-        errorLabel.isHidden = true
 
         let stack = UIStackView(arrangedSubviews: [textView, errorLabel])
         stack.axis = .vertical
@@ -90,9 +77,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
                 dismiss(animated: true)
             } catch {
                 setSaving(false)
-                errorLabel.text = error.localizedDescription
-                errorLabel.isHidden = false
-                UIAccessibility.post(notification: .announcement, argument: error.localizedDescription)
+                errorLabel.show(error.localizedDescription)
             }
         }
     }
