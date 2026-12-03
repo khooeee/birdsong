@@ -104,6 +104,11 @@ export function RemindersSettings({ active, busy, setBusy }: {
                     <p>{reminder.message}</p>
                     <time dateTime={when}>Triggered {new Date(when).toLocaleString()}</time>
                   </div>
+                  <div className="reminder-actions">
+                    <button type="button" className="btn" disabled={blocked}
+                      aria-label={`Delete triggered reminder: ${reminder.message}`}
+                      onClick={() => void mutate(() => window.birdsong.deleteTriggeredReminder(reminder.id))}>Delete</button>
+                  </div>
                 </li>
               );
             })}

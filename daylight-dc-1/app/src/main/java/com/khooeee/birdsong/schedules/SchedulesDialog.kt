@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,8 +23,9 @@ import com.khooeee.birdsong.model.CronsSnapshot
 import com.khooeee.birdsong.model.RemindersSnapshot
 import com.khooeee.birdsong.network.BirdsongClient
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
-/** One schedule kind on the Mac, crons or reminders: view them, add one. Editing stays in the Mac's Settings. */
+/** One schedule kind on the Mac, crons or reminders: view them, add one, delete a triggered reminder. Other edits stay in the Mac's Settings. */
 @Composable
 fun SchedulesDialog(client: BirdsongClient, kind: ScheduleKind, onDismiss: () -> Unit) {
     var revision by remember { mutableIntStateOf(0) }
@@ -31,6 +33,8 @@ fun SchedulesDialog(client: BirdsongClient, kind: ScheduleKind, onDismiss: () ->
     var reminders by remember { mutableStateOf<RemindersSnapshot?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(kind, revision) {
         crons = null
@@ -53,6 +57,21 @@ fun SchedulesDialog(client: BirdsongClient, kind: ScheduleKind, onDismiss: () ->
         adding = false
         revision++
     }
+    fun deleteTriggered(id: String) {
+        deleting = true
+        scope.launch {
+            try {
+                client.deleteTriggeredReminder(id)
+                revision++
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: "Couldn't delete the reminder."
+            } finally {
+                deleting = false
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -66,7 +85,7 @@ fun SchedulesDialog(client: BirdsongClient, kind: ScheduleKind, onDismiss: () ->
                     adding -> AddReminderForm(client, onSaved = ::saved, onCancel = { adding = false })
                     else -> {
                         crons?.let { CronList(it, onAdd = { adding = true }) }
-                        reminders?.let { ReminderList(it, onAdd = { adding = true }) }
+                        reminders?.let { ReminderList(it, busy = deleting, onAdd = { adding = true }, onDelete = { r -> deleteTriggered(r.id) }) }
                     }
                 }
             }

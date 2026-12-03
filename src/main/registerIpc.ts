@@ -8,6 +8,7 @@ import type { CronInput } from "../shared/cronInput";
 import { listReminders } from "./reminders/listReminders";
 import { saveReminder } from "./reminders/saveReminder";
 import { cancelReminder } from "./reminders/cancelReminder";
+import { deleteTriggeredReminder } from "./reminders/deleteTriggeredReminder";
 import type { ReminderInput } from "../shared/reminderInput";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
@@ -144,6 +145,7 @@ export function registerIpc({
   ipcMain.handle("reminders:list", () => listReminders());
   ipcMain.handle("reminders:save", (_e, input: ReminderInput) => saveReminder(input));
   ipcMain.handle("reminders:cancel", (_e, id: string) => cancelReminder(id));
+  ipcMain.handle("reminders:delete", (_e, id: string) => deleteTriggeredReminder(id));
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });

@@ -101,6 +101,8 @@ export interface BirdsongApi {
   listReminders: () => Promise<{ reminders: Reminder[]; done: Reminder[]; errors: string[] }>;
   saveReminder: (input: ReminderInput) => Promise<Reminder>;
   cancelReminder: (id: string) => Promise<Reminder | undefined>;
+  /** Remove a reminder that already fired. */
+  deleteTriggeredReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;

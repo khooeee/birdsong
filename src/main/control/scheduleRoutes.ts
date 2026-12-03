@@ -2,13 +2,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAgentKind } from "../../shared/agentKind";
 import type { CronInput } from "../../shared/cronInput";
 import { CronsStore } from "../crons/CronsStore";
+import { deleteTriggeredReminder } from "../reminders/deleteTriggeredReminder";
 import { listReminders } from "../reminders/listReminders";
 import { saveReminder } from "../reminders/saveReminder";
 import { cronsPath } from "../storage/userDataPaths";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
-/** Crons and reminders for the mobile apps: list them, or add one. Edits and deletes stay in Mac Settings. */
+/** Crons and reminders for the mobile apps: list them, add one, or delete a triggered reminder. Other edits stay in Mac Settings. */
 export async function handleScheduleRequest(
   req: IncomingMessage,
   res: ServerResponse,
@@ -34,6 +35,13 @@ export async function handleScheduleRequest(
     if (!message.trim()) throw new Error("message is required");
     if (!dueAt) throw new Error("dueAt is required");
     sendJson(res, 200, await saveReminder({ message, dueAt }));
+    return true;
+  }
+  const reminderMatch = /^\/reminders\/([^/]+)$/.exec(pathname);
+  if (method === "DELETE" && reminderMatch) {
+    const removed = await deleteTriggeredReminder(decodeURIComponent(reminderMatch[1]!));
+    if (removed) sendJson(res, 200, removed);
+    else sendJson(res, 404, { error: "No triggered reminder with that id" });
     return true;
   }
   return false;
