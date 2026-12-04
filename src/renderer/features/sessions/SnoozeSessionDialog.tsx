@@ -7,7 +7,7 @@ import "./snoozeSessionDialog.css";
 export function SnoozeSessionDialog({ session, onDismiss }: { session: Session; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [initial] = useState(() => {
-    const date = new Date(session.snoozedUntil ?? Date.now() + 15 * 60_000);
+    const date = new Date(session.snoozedUntil ?? Date.now() + 24 * 60 * 60_000);
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return { date, input: local.toISOString().slice(0, 16) };
   });
@@ -20,7 +20,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: { session: Session; 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
-    const date = session.snoozedUntil !== undefined && due === initial.input ? initial.date : new Date(due);
+    const date = due === initial.input ? initial.date : new Date(due);
     if (!(date.getTime() > Date.now())) {
       setError("Choose a time in the future.");
       return;

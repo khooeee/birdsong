@@ -5,6 +5,7 @@ import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
+import { SessionSnoozeIndicator } from "./SessionSnoozeIndicator";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
 
 type Props = {
@@ -53,9 +54,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       role="button"
       tabIndex={0}
       className={`rail-session ${active ? "active" : ""} ${session.status === "connecting" ? "creating" : ""}`}
-      data-tooltip={session.snoozedUntil === undefined
-        ? `${session.title}\n${session.cwd}`
-        : `${session.title}\n${session.cwd}\nSnoozed until ${new Date(session.snoozedUntil).toLocaleString()}`}
+      data-tooltip={`${session.title}\n${session.cwd}`}
       data-tooltip-side="right"
       onClick={() => onSelect(session.id)}
       onKeyDown={(event) => {
@@ -74,6 +73,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       {session.home ? <HouseIcon /> : null}
       <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
+      {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}
       <span className="rail-session-end">
         {session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />

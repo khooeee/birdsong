@@ -34,7 +34,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     val scope = rememberCoroutineScope()
     var due by remember(session.id) {
         mutableStateOf(session.snoozedUntil?.let { Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()) }
-            ?: ZonedDateTime.now().plusMinutes(15).withSecond(0).withNano(0))
+            ?: ZonedDateTime.now().plusHours(24))
     }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }

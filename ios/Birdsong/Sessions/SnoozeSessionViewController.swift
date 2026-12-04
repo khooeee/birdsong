@@ -27,7 +27,7 @@ final class SnoozeSessionViewController: UIViewController {
         picker.preferredDatePickerStyle = .inline
         picker.minimumDate = .now
         picker.date = session.snoozedUntil.map { Date(timeIntervalSince1970: $0 / 1000) }
-            ?? .now.addingTimeInterval(15 * 60)
+            ?? .now.addingTimeInterval(24 * 60 * 60)
         picker.accessibilityLabel = "Re-pin at"
 
         let stack = UIStackView(arrangedSubviews: [UILabel.formLabel("Re-pin at (local time)"), picker, errorLabel])
