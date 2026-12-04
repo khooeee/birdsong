@@ -18,12 +18,7 @@ export function agentPrompt(
   const native = command !== undefined && commands.some((item) => item.name.replace(/^\//, "") === command);
   if (native) return [user];
   const shell = takeShellContext();
-  const tools = hasBirdsongTools
-    ? [
-      BIRDSONG_INSTRUCTIONS,
-      "Discover these tools on the birdsong MCP server. Register each worktree after creating it and before editing its files. These tools only update Files view.",
-    ]
-    : [];
+  const tools = hasBirdsongTools ? [BIRDSONG_INSTRUCTIONS] : [];
   const context = shell ? [...tools, shell] : tools;
   if (!context.length) return [user];
   // Some adapters inspect the first block for titles and other native prompt behavior.

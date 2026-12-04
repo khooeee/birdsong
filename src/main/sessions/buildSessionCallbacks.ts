@@ -1,3 +1,4 @@
+import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { Session, SessionStatus } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { folderTitle } from "../../shared/folderTitle";
@@ -22,6 +23,7 @@ type CallbackDeps = {
   askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
   takeShellContext: (sessionId: string) => string | null;
+  noteToolCall: (session: Session, tool: ToolCallUpdate) => void;
 };
 
 /** Wire AcpSession callbacks into SessionManager maps + IPC. */
@@ -41,6 +43,7 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.handleTurn(session.id, turn);
       if (!turn.user && turn.status !== "running") deps.queuePersist();
     },
+    onToolCall: (tool) => deps.noteToolCall(session, tool),
     onSubagentTurn: (subagentId, turn) => deps.handleSubagentTurn(session.id, subagentId, turn),
     onTurnRemoved: (turnId) => deps.removeTurn(session.id, turnId),
     onStatus: (status, error) => deps.setStatus(session.id, status, error ?? null),

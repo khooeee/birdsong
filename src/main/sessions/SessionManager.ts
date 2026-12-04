@@ -1,4 +1,5 @@
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
+import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { metaFromSession } from "../storage/metaFromSession";
 import type { BrowserWindow } from "electron";
@@ -50,14 +51,15 @@ export class SessionManager {
   private persistence = new SessionPersistence(this.state);
   private hydration = new SessionHydration(this.state, this.persistence);
   private resumer = new UsageLimitResumer(this.state, (sessionId, text) => this.enqueuePrompt(sessionId, text));
-  private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.resumer);
-  private find = new SessionFind(this.state);
   readonly workingFolders = new SessionWorkingFolders({
     getSession: (id) => this.state.sessions.get(id),
     ensure: (id) => this.hydration.ensure(id),
     save: (session) => saveSessionMeta(session.id, metaFromSession(session)),
     emit: () => this.state.emitSessions(),
   });
+  private worktrees = new AgentWorktrees(this.workingFolders);
+  private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.resumer, this.worktrees);
+  private find = new SessionFind(this.state);
   private deps: SessionDeps = {
     state: this.state,
     persistence: this.persistence,
