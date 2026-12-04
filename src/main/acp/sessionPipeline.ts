@@ -48,6 +48,8 @@ export function sessionPipeline(deps: Deps) {
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
+  }, (tool) => {
+    if (deps.mirroring()) sessionCallbacks().onToolCall?.(tool);
   });
   const runner = new PromptRunner({
     turns,

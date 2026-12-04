@@ -16,6 +16,7 @@ import { setSessionStatus } from "./setSessionStatus";
 import { setSessionUnread } from "./setSessionUnread";
 import { warmCallbacks } from "./warmCallbacks";
 import { NewSessionDraft } from "./NewSessionDraft";
+import type { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 
 /** Starts, attaches and pre-warms ACP agent connections for sessions. */
 export class SessionAgents {
@@ -27,6 +28,7 @@ export class SessionAgents {
     private readonly persistence: SessionPersistence,
     private readonly hydration: SessionHydration,
     private readonly resumer: UsageLimitResumer,
+    private readonly worktrees: AgentWorktrees,
   ) {
     this.draft = new NewSessionDraft(
       state.warm,
@@ -124,6 +126,7 @@ export class SessionAgents {
       askOwners: state.askOwners,
       observer: () => state.observer,
       takeShellContext: (sessionId) => state.shells.takeUnseen(sessionId),
+      noteToolCall: (session, tool) => this.worktrees.note(session, tool),
     });
   }
 

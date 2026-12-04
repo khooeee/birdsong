@@ -1,30 +1,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { FileChange } from "../../shared/fileChange";
-import { shellCommands, type ShellWord } from "./shellCommands";
-
-const SHELLS = new Set(["sh", "bash", "zsh"]);
-/** Words that can precede a command without changing what it runs. */
-const PREFIXES = new Set(["then", "do", "else", "{", "!"]);
+import type { ShellWord } from "./shellCommands";
+import { shellInvocations } from "./shellInvocations";
+import { gitInvocation } from "./gitInvocation";
 
 /** Renames a shell command makes with `mv` or `git mv`, as absolute paths resolved from `cwd`. */
 export function shellMoves(command: string, cwd: string): FileChange[] {
   const moves: FileChange[] = [];
-  let dir = cwd;
-  for (const words of shellCommands(command)) {
-    const args = withoutPrefixes(words);
-    if (args[0] === "cd") {
-      const to = args[1];
-      // Relative paths after an unknown `cd` cannot be resolved.
-      if (args.length !== 2 || to == null || to === "-") break;
-      dir = path.resolve(dir, to);
-      continue;
-    }
-    const script = inlineScript(args);
-    if (script != null) {
-      moves.push(...shellMoves(script, dir));
-      continue;
-    }
+  for (const { dir, args } of shellInvocations(command, cwd)) {
     const move = moveArgs(args, dir);
     if (!move) continue;
     const target = move.paths.at(-1)!;
@@ -38,41 +22,17 @@ export function shellMoves(command: string, cwd: string): FileChange[] {
   return moves;
 }
 
-function withoutPrefixes(words: ShellWord[]): ShellWord[] {
-  let i = 0;
-  while (i < words.length && (PREFIXES.has(words[i] ?? "") || /^\w+=/.test(words[i] ?? ""))) i++;
-  return words.slice(i);
-}
-
-/** The script of `bash -c '…'` / `/bin/zsh -lc '…'`. */
-function inlineScript(args: ShellWord[]): string | null {
-  if (args[0] == null || !SHELLS.has(path.basename(args[0]))) return null;
-  const flag = args.findIndex((arg, i) => i > 0 && /^-[a-z]*c[a-z]*$/.test(arg ?? ""));
-  return flag > 0 ? args[flag + 1] ?? null : null;
-}
-
 /** Operands of `mv` / `git mv` (sources then target) and the directory they are relative to. */
-function moveArgs(args: ShellWord[], dir: string): { dir: string; paths: string[] } | null {
-  let i = 1;
-  const git = args[0] === "git";
-  if (git) {
-    while (args[i]?.startsWith("-")) {
-      if (args[i] === "-C") {
-        const to = args[i + 1];
-        if (to == null) return null;
-        dir = path.resolve(dir, to);
-      }
-      i += args[i] === "-C" || args[i] === "-c" ? 2 : 1;
-    }
-    if (args[i++] !== "mv") return null;
-  } else if (args[0] !== "mv") {
-    return null;
-  }
+function moveArgs(words: ShellWord[], cwd: string): { dir: string; paths: string[] } | null {
+  const git = gitInvocation(words, cwd);
+  const args = git ? git.args : words;
+  const dir = git ? git.dir : cwd;
+  if (args[0] !== "mv") return null;
   // `git mv -n` is a dry run; `mv -t dir` puts the target first.
   const unsupported = git ? /^(-n|--dry-run)$/ : /^(-t|--target-directory)/;
   const paths: string[] = [];
   let options = true;
-  for (const arg of args.slice(i)) {
+  for (const arg of args.slice(1)) {
     if (arg == null) return null;
     if (options && arg === "--") options = false;
     else if (options && arg.startsWith("-")) {

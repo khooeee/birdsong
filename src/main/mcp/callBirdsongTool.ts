@@ -48,12 +48,6 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     return sessionSummary(session, callerId);
   };
   switch (name) {
-    case "list_working_folders":
-      return sessions.workingFolders.list(callerId);
-    case "add_working_folder":
-      return sessions.workingFolders.add(callerId, text(args, "path"));
-    case "remove_working_folder":
-      return sessions.workingFolders.remove(callerId, text(args, "folderId"));
     case "list_sessions": {
       const limit = Math.max(1, Math.floor(optionalNumber(args, "limit") ?? LIST_LIMIT));
       const { pinned, unpinned } = sessions.list();
