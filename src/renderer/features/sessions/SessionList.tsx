@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
@@ -7,6 +7,7 @@ import { flatRailSessions } from "./flatRailSessions";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
+import { SnoozeSessionDialog } from "./SnoozeSessionDialog";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
 
@@ -41,6 +42,7 @@ export function SessionList({
   onUnpin,
 }: SessionListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [snoozing, setSnoozing] = useState<Session | null>(null);
   const allSessions = useMemo(() => flatRailSessions(pinned, unpinned), [pinned, unpinned]);
   const home = useMemo(
     () => pinned.find((session) => session.home) ?? unpinned.find((session) => session.home),
@@ -62,9 +64,9 @@ export function SessionList({
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
   useScrollActiveRailSession(scrollRef, activeTabId, pinned.some((session) => session.id === activeTabId));
 
-  const openSessionMenu = useCallback((e: ReactMouseEvent, s: Session, p: boolean) => {
+  const openSessionMenu = useCallback((e: ReactMouseEvent, session: Session) => {
     e.preventDefault();
-    setMenu({ session: s, pinned: p, x: e.clientX, y: e.clientY });
+    setMenu({ session, x: e.clientX, y: e.clientY });
   }, [setMenu]);
 
   const rowProps = (session: Session, isPinned: boolean) => ({
@@ -108,19 +110,21 @@ export function SessionList({
           <SessionRailMenu
             menuRef={menuRef}
             session={menuSession}
-            pinned={menu.pinned}
+            pinned={pinned.some((session) => session.id === menuSession.id)}
             x={menu.x}
             y={menu.y}
             onRename={setRename}
             onFork={onFork}
             onPin={onPin}
             onUnpin={onUnpin}
+            onSnooze={setSnoozing}
             onStop={onStop}
             onClose={onCloseSession}
             onDismiss={() => setMenu(null)}
           />,
           document.body,
         )}
+      {snoozing && <SnoozeSessionDialog session={snoozing} onDismiss={() => setSnoozing(null)} />}
     </div>
   );
 }

@@ -38,7 +38,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 
 | Feature | Desktop main (`src/main/`) | Desktop UI (`src/renderer/features/`) | iOS (`ios/Birdsong/`) | Daylight (`<daylight>/`) |
 | --- | --- | --- | --- | --- |
-| Session list, pin, unread, rename | `sessions/`, `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
+| Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts`), `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |

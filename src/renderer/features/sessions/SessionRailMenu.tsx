@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
 import { SAVE_MARKDOWN_VIEW_LABELS } from "../../../shared/saveMarkdownViewLabels";
 import "../settings/menus.css";
@@ -19,6 +19,7 @@ export function SessionRailMenu({
   onFork,
   onPin,
   onUnpin,
+  onSnooze,
   onStop,
   onClose,
   onDismiss,
@@ -32,11 +33,19 @@ export function SessionRailMenu({
   onFork: (id: string) => void;
   onPin: (id: string) => void;
   onUnpin: (id: string) => void;
+  onSnooze: (session: Session) => void;
   onStop: (id: string) => void;
   onClose: (id: string) => void;
   onDismiss: () => void;
 }) {
   const hint = useKeybindingHints();
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth))}px`;
+    menu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight))}px`;
+  }, [menuRef, pinned, session.home, session.snoozedUntil, x, y]);
+
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
       {!session.home && (
@@ -44,6 +53,13 @@ export function SessionRailMenu({
           label={pinned ? "Unpin" : "Pin"}
           {...hint("togglePin")}
           onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
+          onDismiss={onDismiss}
+        />
+      )}
+      {!session.home && (pinned || session.snoozedUntil !== undefined) && (
+        <SessionRailMenuItem
+          label={session.snoozedUntil === undefined ? "Snooze…" : "Change Snooze…"}
+          onSelect={() => onSnooze(session)}
           onDismiss={onDismiss}
         />
       )}

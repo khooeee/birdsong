@@ -103,6 +103,10 @@ final class BirdsongClient: Sendable {
         _ = try await send(config.request(["sessions", sessionId, pinned ? "pin" : "unpin"], method: "POST"))
     }
 
+    func snoozeSession(_ sessionId: String, until: Date) async throws {
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "snooze"], body: ["at": until.ISO8601Format()]))
+    }
+
     /// Shows or clears the unread dot, here and on the Mac.
     func setUnread(_ unread: Bool, sessionId: String) async throws {
         _ = try await send(config.request(["sessions", sessionId, unread ? "unread" : "read"], method: "POST"))

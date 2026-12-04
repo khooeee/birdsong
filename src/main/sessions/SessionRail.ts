@@ -10,7 +10,9 @@ export class SessionRail {
 
   pin(sessionId: string): boolean {
     const { state, persistence } = this.deps;
-    if (!state.sessions.has(sessionId)) return false;
+    const session = state.sessions.get(sessionId);
+    if (!session) return false;
+    delete session.snoozedUntil;
     state.railLists = pinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     void persistence.persist();

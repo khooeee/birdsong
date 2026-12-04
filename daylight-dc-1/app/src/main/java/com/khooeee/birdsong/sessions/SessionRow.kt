@@ -49,6 +49,7 @@ fun SessionRow(
     selected: Boolean,
     model: MainViewModel,
     onRename: (Session) -> Unit,
+    onSnooze: (Session) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -98,7 +99,7 @@ fun SessionRow(
                 StatusMark(session)
             }
         }
-        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename)
+        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename, onSnooze)
     }
 }
 

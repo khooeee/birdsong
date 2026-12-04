@@ -261,6 +261,17 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "POST",
+      path: "/sessions/:id/snooze",
+      auth: true,
+      summary: "Unpin a pinned session until the chosen time, or change an existing snooze. Pinning manually ends the snooze.",
+      body: { at: "string — future ISO 8601 date and time (desktop local time if no offset)" },
+      response: { sessionId: "string", pinned: "false", snoozedUntil: "number — epoch ms", ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"at":"2026-12-04T15:00:00-08:00"}' ${b}/sessions/<id>/snooze`,
+    },
+    {
+      method: "POST",
       path: "/sessions/:id/read",
       auth: true,
       summary: "Clear a session's unread dot, as opening it does",

@@ -53,6 +53,8 @@ export interface Session {
   autoTitle?: boolean;
   /** When to continue a turn its usage limit stopped (epoch ms, persisted); the next prompt or a stop clears it. */
   resumeAt?: number;
+  /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
+  snoozedUntil?: number;
   /** Quitting paused this session mid-turn; a prompt clears it (persisted). */
   paused?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */

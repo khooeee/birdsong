@@ -100,6 +100,7 @@ export function registerIpc({
   ipcMain.handle("sessions:unpin", (_e, sessionId: string) => {
     sessions.unpinSession(sessionId);
   });
+  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozeSession(sessionId, at));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

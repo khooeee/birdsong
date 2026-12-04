@@ -62,6 +62,15 @@ export const BIRDSONG_TOOLS = [
     },
   ),
   tool(
+    "snooze_session",
+    "Unpin a pinned session now and re-pin it at the chosen time. Can also change a pending snooze. Give at or inMinutes. Pinning the session manually ends the snooze early. Home stays pinned.",
+    {
+      sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
+      at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
+      inMinutes: { type: "number", description: "Minutes from now" },
+    },
+  ),
+  tool(
     "set_reminder",
     "Remind the user at a time with a desktop notification, spoken too when voice is on this session; clicking it opens this session. It is for the user only: it never prompts any session, this one included. Give `at` or `inMinutes`. Returns the reminder with its due time in local time.",
     {
