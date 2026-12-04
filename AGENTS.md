@@ -84,3 +84,13 @@ There are no unit test suites. Run the checks for each app you touched:
 - **Desktop:** in a fresh worktree run `npm ci --ignore-scripts`, then `npm run typecheck`.
 - **iOS:** in a fresh worktree run `npm run ios` first to generate the project (needs `xcodegen`). Then run `xcodebuild -project ios/Birdsong.xcodeproj -scheme Birdsong -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/birdsong-dd CODE_SIGNING_ALLOWED=NO -quiet build`.
 - **Daylight:** in a fresh worktree, copy the gitignored `daylight-dc-1/local.properties` (it holds `sdk.dir`) from your main checkout. Then run `./gradlew -q :app:compileDebugKotlin` in `daylight-dc-1/`, or `assembleDebug` for an APK.
+
+## Cleanup
+
+When asked to clean up or DRY the codebase, start from `npm run audit:code` instead of writing your own checks. It reports:
+
+- unused files, exports and dependencies in TypeScript (knip),
+- duplicated and near-duplicate code within TypeScript, Swift and Kotlin (jscpd),
+- files over 300 lines or with more than one export.
+
+Treat the report as candidates. Confirm each one before removing or merging it, since the tools miss runtime-only uses. jscpd does not compare across languages, so compare each feature's desktop, iOS and Daylight folders from the table above yourself. When a finding is deliberate, record it with a reason in `knip.jsonc` or `.jscpd.json` so later cleanups skip it.
