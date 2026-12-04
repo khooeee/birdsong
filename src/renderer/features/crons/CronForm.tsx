@@ -60,7 +60,7 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
             onChange={(event) => patch({ cron: event.target.value })} placeholder="0 9 * * 1-5" />
         </label>
       </div>
-      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week. Example: 0 9 * * 1-5 runs weekdays at 9 AM.</p>
+      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.</p>
       <label>
         Folder
         <div className="cron-folder">

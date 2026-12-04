@@ -49,7 +49,7 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
         OutlinedTextField(title, { title = it }, label = { Text("Title (optional)") }, singleLine = true, enabled = !saving)
         OutlinedTextField(cron, { cron = it }, label = { Text("Schedule (local time)") }, singleLine = true, enabled = !saving)
         Text(
-            "Minute · hour · day of month · month · day of week. Example: 0 9 * * 1-5 runs weekdays at 9 AM.",
+            "Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.",
             style = MaterialTheme.typography.bodySmall,
         )
         OutlinedTextField(cwd, { cwd = it }, label = { Text("Folder on Mac") }, singleLine = true, enabled = !saving)
