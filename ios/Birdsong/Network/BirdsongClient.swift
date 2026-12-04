@@ -123,6 +123,11 @@ final class BirdsongClient: Sendable {
         _ = try await send(config.jsonRequest(["sessions", sessionId, "prompt"], body: ["text": text]))
     }
 
+    /// Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt.
+    func runShell(_ command: String, sessionId: String) async throws {
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "shell"], body: ["command": command]))
+    }
+
     /// The model, effort and per-model choices; the Mac connects the session's agent first if needed.
     func configPickers(sessionId: String) async throws -> ConfigPickers {
         try await sendJSON(config.request(["sessions", sessionId, "config"]), as: ConfigPickers.self)

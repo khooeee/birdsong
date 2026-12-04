@@ -41,6 +41,7 @@ export class SessionRail {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
     if (sessionId === state.homeId) throw new Error("Home can't be closed. Use Start Fresh for a new Home chat.");
+    state.shells.stop(sessionId);
     await softCloseSession(softCloseHost(this.deps), sessionId);
     state.emitSessions();
     void persistence.persist();

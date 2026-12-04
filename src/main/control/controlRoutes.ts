@@ -108,7 +108,7 @@ export async function handleControlRequest(
     }
 
     const sessionMatch =
-      /^\/sessions\/([^/]+)(?:\/(prompt|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
+      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
     if (!sessionMatch) return sendJson(res, 404, { error: "Not found" });
     const sessionId = decodeURIComponent(sessionMatch[1]!);
     const action = sessionMatch[2];
@@ -127,6 +127,14 @@ export async function handleControlRequest(
       const text = typeof body.text === "string" ? body.text : "";
       if (!text.trim()) return sendJson(res, 400, { error: "text is required" });
       const turnId = await sessions.enqueuePrompt(sessionId, text);
+      return sendJson(res, 200, { sessionId, turnId, ok: true });
+    }
+    if (method === "POST" && action === "shell") {
+      const body = await readJson(req);
+      const command = typeof body.command === "string" ? body.command : "";
+      if (!command.trim()) return sendJson(res, 400, { error: "command is required" });
+      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
+      const turnId = await sessions.shell.run(sessionId, command);
       return sendJson(res, 200, { sessionId, turnId, ok: true });
     }
     if (method === "POST" && action === "rename") {
@@ -178,7 +186,7 @@ export async function handleControlRequest(
       return sendJson(res, 200, await sessions.forkSession(sessionId, undefined, { focus: false }));
     }
     if (method === "POST" && action === "cancel") {
-      await sessions.cancelPrompt(sessionId);
+      await sessions.shell.stop(sessionId);
       return sendJson(res, 200, { sessionId, ok: true });
     }
     if (method === "POST" && action === "close") {

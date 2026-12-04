@@ -215,6 +215,7 @@ export function App() {
                     onForceOpenRightRail={forceRightRail}
                     openSubagentId={rightRailView?.subagent?.id ?? null}
                     onSend={chat.send}
+                    onRunShell={chat.runShell}
                     onInterrupt={chat.interrupt}
                     askQuestion={askQuestion}
                     onAsk={chat.answer}

@@ -138,6 +138,11 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "prompt"), "POST", buildJsonObject { put("text", text) }.toString())
     }
 
+    /** Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt. */
+    suspend fun runShell(command: String, sessionId: String) {
+        http.send(listOf("sessions", sessionId, "shell"), "POST", buildJsonObject { put("command", command) }.toString())
+    }
+
     suspend fun cancel(sessionId: String) {
         http.send(listOf("sessions", sessionId, "cancel"), "POST")
     }

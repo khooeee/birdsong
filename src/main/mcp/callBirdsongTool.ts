@@ -1,5 +1,6 @@
 import { errorMessage } from "../../shared/errorMessage";
 import { isReminderTurn } from "../../shared/isReminderTurn";
+import { isShellTurn } from "../../shared/isShellTurn";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parseCreateSession } from "../control/parseCreateSession";
 import { addReminder } from "../reminders/addReminder";
@@ -97,7 +98,9 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       return turns.map((turn) =>
         isReminderTurn(turn)
           ? { turnId: turn.id, reminder: turn.user.text }
-          : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
+          : isShellTurn(turn)
+            ? { turnId: turn.id, status: turn.status, shellCommand: turn.user.text, output: turn.assistant?.text ?? "" }
+            : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
       );
     }
     case "update_session": {

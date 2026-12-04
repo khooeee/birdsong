@@ -1,7 +1,9 @@
 import { memo, useMemo } from "react";
 import { isReminderTurn } from "../../../shared/isReminderTurn";
+import { isShellTurn } from "../../../shared/isShellTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { steerEvents } from "./steerEvents";
+import { ShellTurn } from "./ShellTurn";
 import { ThinkingIndicator } from "./ThinkingIndicator";
 import { TranscriptMessage } from "./TranscriptMessage";
 import { TurnEvents } from "./TurnEvents";
@@ -13,7 +15,7 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 
 /**
  * Compact session turn: user + steers + subagents + assistant. Other mid-turn events live in the right
- * rail. A reminder turn is just its marker.
+ * rail. A reminder turn is just its marker; a `!` command shows its own block.
  */
 export const SessionTurn = memo(function SessionTurn({
   session,
@@ -30,6 +32,8 @@ export const SessionTurn = memo(function SessionTurn({
   const subagents = useMemo(() => subagentRows(turn.events), [turn.events]);
   // The agent's reply often refers to an image a tool returned; show it with the reply.
   const images = useMemo(() => turnImages(turn.events), [turn.events]);
+
+  if (isShellTurn(turn)) return <ShellTurn session={session} turn={turn} />;
 
   if (isReminderTurn(turn)) {
     return (

@@ -12,7 +12,9 @@ export type TranscriptRole =
   /** A subagent the agent started; its own transcript is stored separately. */
   | "subagent"
   /** A due reminder, as its own turn's `user` item; the agent never sees it. */
-  | "reminder";
+  | "reminder"
+  /** A `!` command from the composer, run on the Mac: the command is its turn's `user`, the output its `assistant`. */
+  | "shell";
 
 export interface TranscriptItem {
   id: string;
@@ -29,6 +31,8 @@ export interface TranscriptItem {
   images?: string[];
   /** `subagent` rows: id of the subagent transcript this row opens. */
   subagentId?: string;
+  /** `shell` output: the command's exit status once it exits on its own. */
+  exitCode?: number;
 }
 
 /** One turn of work and its session updates. An agent-started turn has no user message. */

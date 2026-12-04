@@ -104,6 +104,13 @@ fun TranscriptPane(
                         showError(e)
                     }
                 },
+                onRunShell = { command, restore ->
+                    scrollToBottomRequest++
+                    state.runShell(command) { failed, e ->
+                        restore(failed)
+                        showError(e)
+                    }
+                },
                 onStop = { state.cancel(showError) },
                 onAlert = onAlert,
             )

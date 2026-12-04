@@ -1,13 +1,14 @@
 import { isReminderTurn } from "../../../shared/isReminderTurn";
+import { isShellTurn } from "../../../shared/isShellTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
 
-/** Newest-first non-empty user prompts from the session transcript. */
+/** Newest-first non-empty user prompts from the session transcript; `!` commands come back with their `!`. */
 export function userPromptHistory(turns: TranscriptTurn[]): string[] {
   const out: string[] = [];
   for (let i = turns.length - 1; i >= 0; i -= 1) {
     const turn = turns[i]!;
     if (!turn.user || isReminderTurn(turn)) continue;
-    const text = turn.user.text.trimEnd();
+    const text = `${isShellTurn(turn) ? "!" : ""}${turn.user.text.trimEnd()}`;
     if (text) out.push(text);
   }
   return out;

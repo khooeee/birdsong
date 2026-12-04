@@ -77,6 +77,9 @@ export interface BirdsongApi {
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
   sendPrompt: (sessionId: string, text: string) => Promise<void>;
+  /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
+  runShell: (sessionId: string, command: string) => Promise<void>;
+  /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
   cancelPrompt: (sessionId: string) => Promise<void>;
   /** Send `resume` to every session quitting left paused. */
   resumePaused: () => Promise<void>;

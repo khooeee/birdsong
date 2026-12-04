@@ -7,7 +7,7 @@ import { PromptCompletion } from "./PromptCompletion";
 import { PromptQueue } from "./PromptQueue";
 import type { PromptDelivery } from "./PromptDelivery";
 import { MidTurnPrompts } from "./MidTurnPrompts";
-import { agentPrompt } from "./agentPrompt";
+import { hostPrompt } from "./hostPrompt";
 import { createPromptDelivery } from "./createPromptDelivery";
 import { usageLimitResetAt } from "./usageLimitResetAt";
 
@@ -230,8 +230,10 @@ export class PromptRunner {
   /** Stale agent sessions after restart get one renewal and one retry. */
   private async requestWithRetry(text: string): Promise<void> {
     const { host } = this;
+    // Built once: the user's `!` command reports are handed over a single time.
+    const prompt = hostPrompt(host, text);
     try {
-      await this.requestPrompt(text);
+      await this.requestPrompt(prompt);
       return;
     } catch (error) {
       if (!/session not found/i.test(formatAgentError(error)) || host.isDisposed() || !host.connection()) {
@@ -241,17 +243,17 @@ export class PromptRunner {
     await host.renewSession();
     host.showUpdates();
     this.markRunning();
-    await this.requestPrompt(text);
+    await this.requestPrompt(prompt);
   }
 
-  private async requestPrompt(text: string): Promise<void> {
+  private async requestPrompt(prompt: acp.ContentBlock[]): Promise<void> {
     const { host } = this;
     const connection = host.connection();
     const sessionId = host.sessionId();
     if (!connection || !sessionId || host.isDisposed()) throw new Error("Session not ready");
     const response = await connection.agent.request(acp.methods.agent.session.prompt, {
       sessionId,
-      prompt: agentPrompt(text, host.hasBirdsongTools(), host.slashCommands()),
+      prompt,
     });
     const stopReason = (await this.midTurn.settled()) ?? response.stopReason;
     if (!this.autonomousTurnId && this.remoteTurnActive !== true) {
