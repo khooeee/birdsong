@@ -11,7 +11,7 @@ import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
 import { TurnBuilder } from "./TurnBuilder";
-import { claudeUsageLimitResume } from "./claudeUsageLimitResume";
+import { USAGE_LIMIT_RESOLVERS } from "./usageLimitResolvers";
 
 type Deps = {
   id: string;
@@ -66,7 +66,7 @@ export function sessionPipeline(deps: Deps) {
     renewSession: deps.renewSession,
     finishPending: deps.finishPending,
     noteSystem: deps.noteSystem,
-    usageLimitResume: deps.agent === "claude" ? claudeUsageLimitResume : undefined,
+    usageLimitResume: USAGE_LIMIT_RESOLVERS[deps.agent],
     worksUnprompted: deps.agent === "claude",
   });
   const config = new SessionConfigOptions({
