@@ -2,6 +2,7 @@ package com.khooeee.birdsong.sessions
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,14 +30,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.R
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.ui.theme.Spacing
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu.
@@ -49,6 +54,7 @@ fun SessionRow(
     selected: Boolean,
     model: MainViewModel,
     onRename: (Session) -> Unit,
+    onSnooze: (Session) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -95,10 +101,21 @@ fun SessionRow(
                     }
                 }
                 Spacer(Modifier.width(Spacing.m))
-                StatusMark(session)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                    session.snoozedUntil?.let { until ->
+                        val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(until.toLong()))
+                        Icon(
+                            painterResource(R.drawable.ic_session_snoozed),
+                            contentDescription = "Snoozed until $time",
+                            modifier = Modifier.size(18.dp),
+                            tint = muted,
+                        )
+                    }
+                    StatusMark(session)
+                }
             }
         }
-        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename)
+        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename, onSnooze)
     }
 }
 

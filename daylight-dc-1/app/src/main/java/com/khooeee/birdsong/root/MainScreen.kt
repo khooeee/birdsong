@@ -44,6 +44,7 @@ import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.SessionListPane
+import com.khooeee.birdsong.sessions.SnoozeSessionDialog
 import com.khooeee.birdsong.ui.theme.Spacing
 import com.khooeee.birdsong.usage.UsageDialog
 import kotlinx.coroutines.launch
@@ -73,6 +74,7 @@ fun MainScreen(
     var showingUsage by remember { mutableStateOf(false) }
     var showingSchedules by remember { mutableStateOf<ScheduleKind?>(null) }
     var renaming by remember { mutableStateOf<Session?>(null) }
+    var snoozing by remember { mutableStateOf<Session?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
@@ -111,7 +113,8 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !findingHistory && !showingUsage && showingSchedules == null && renaming == null && alert == null,
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && showingSchedules == null &&
+            renaming == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -145,6 +148,7 @@ fun MainScreen(
                 onShowUsage = { showingUsage = true },
                 onShowSchedules = { showingSchedules = it },
                 onRename = { renaming = it },
+                onSnooze = { snoozing = it },
                 mode = railMode,
                 onMode = model::setRailMode,
                 modifier = Modifier.width(railWidth).fillMaxHeight(),
@@ -177,6 +181,7 @@ fun MainScreen(
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     showingSchedules?.let { SchedulesDialog(model.client, it, onDismiss = { showingSchedules = null }) }
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
+    snoozing?.let { session -> SnoozeSessionDialog(model.client, session, onDismiss = { snoozing = null }) }
     alert?.let {
         AlertDialog(
             onDismissRequest = model::dismissAlert,

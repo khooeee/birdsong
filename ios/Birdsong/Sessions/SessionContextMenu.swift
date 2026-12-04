@@ -1,6 +1,6 @@
 import UIKit
 
-/// A rail row's long-press menu: Pin or Unpin, Rename, Mark as Unread or Read, Fork, and Continue with.
+/// A rail row's long-press menu.
 @MainActor
 final class SessionContextMenu {
     private let client: BirdsongClient
@@ -31,6 +31,9 @@ final class SessionContextMenu {
         var actions: [UIMenuElement] = []
         if session.home != true, !pendingPinUpdates.contains(session.id) {
             actions.append(pinAction(session.id, pin: !pinned))
+            if pinned || session.snoozedUntil != nil {
+                actions.append(snoozeAction(session))
+            }
         }
         actions += [
             renameAction(session),
@@ -41,6 +44,17 @@ final class SessionContextMenu {
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
         configuration.preferredMenuElementOrder = .fixed
         return configuration
+    }
+
+    private func snoozeAction(_ session: Session) -> UIAction {
+        let title = session.snoozedUntil == nil ? "Snooze…" : "Change Snooze…"
+        return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
+            guard let self, let presenter = availablePresenter() else { return }
+            let form = SnoozeSessionViewController(client: client, session: session) { [weak self] in
+                self?.onPinned(session.id, false)
+            }
+            presenter.present(UINavigationController(rootViewController: form), animated: true)
+        }
     }
 
     private func pinAction(_ id: String, pin: Bool) -> UIAction {

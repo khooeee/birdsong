@@ -20,6 +20,7 @@ import { SessionAgents } from "./SessionAgents";
 import { UsageLimitResumer } from "./UsageLimitResumer";
 import { SessionFind } from "./SessionFind";
 import { SessionRail } from "./SessionRail";
+import { SessionSnoozes } from "./SessionSnoozes";
 import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionObserver } from "./SessionObserver";
@@ -67,6 +68,7 @@ export class SessionManager {
     agents: this.agents,
   };
   private rail = new SessionRail(this.deps);
+  private snoozes = new SessionSnoozes(this.deps);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
 
@@ -89,6 +91,7 @@ export class SessionManager {
     const saved = await loadState();
     hydrateAppSettings(saved?.settings);
     if (saved) await restoreSavedState(this.deps, saved);
+    this.snoozes.start();
     if (await enforceSessionListMax(this.deps)) await this.persistence.persistStateFile();
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
@@ -142,6 +145,10 @@ export class SessionManager {
 
   unpinSession(sessionId: string): void {
     this.rail.unpin(sessionId);
+  }
+
+  snoozeSession(sessionId: string, at: unknown, inMinutes?: number): Promise<number> {
+    return this.snoozes.snooze(sessionId, at, inMinutes);
   }
 
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */
@@ -296,6 +303,7 @@ export class SessionManager {
 
   async disposeAll(interruptedIds: string[] = []): Promise<void> {
     this.resumer.stop();
+    this.snoozes.stop();
     this.state.shells.stopAll();
     await pauseSessionsForQuit(this.deps, interruptedIds);
     await this.persist();

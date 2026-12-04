@@ -21,6 +21,12 @@ final class SessionCell: UICollectionViewListCell {
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption2)
         return icon
     }()
+    private lazy var snoozeIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "alarm"))
+        icon.tintColor = .secondaryLabel
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
+        return icon
+    }()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -50,7 +56,9 @@ final class SessionCell: UICollectionViewListCell {
             content.secondaryTextProperties.numberOfLines = 2
         }
         contentConfiguration = content
-        accessibilityValue = row.badges.contains(.paused) ? "Stopped" : row.unread ? "Unread" : nil
+        let status = row.badges.contains(.paused) ? "Stopped" : row.unread ? "Unread" : nil
+        let spoken = [row.snoozeNotice, status].compactMap { $0 }
+        accessibilityValue = spoken.isEmpty ? nil : spoken.joined(separator: ", ")
         // Replacing accessories, even with equal ones, re-lays them out with a fade.
         guard row.badges != badges else { return }
         badges = row.badges
@@ -63,6 +71,7 @@ final class SessionCell: UICollectionViewListCell {
         case .spinner: spinner
         case .error: errorIcon
         case .paused: pausedIcon
+        case .snoozed: snoozeIcon
         }
         return .customView(configuration: .init(customView: view, placement: .trailing()))
     }

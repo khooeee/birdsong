@@ -17,7 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 
-/** A rail row's long-press menu: Pin or Unpin, Rename, Mark as Unread or Read, Fork, and Continue with. */
+/** A rail row's long-press menu. */
 @Composable
 fun SessionMenu(
     session: Session,
@@ -26,6 +26,7 @@ fun SessionMenu(
     onDismiss: () -> Unit,
     model: MainViewModel,
     onRename: (Session) -> Unit,
+    onSnooze: (Session) -> Unit,
 ) {
     var showAgents by remember(expanded) { mutableStateOf(false) }
     val pinUpdates by model.actions.pinUpdates.collectAsStateWithLifecycle()
@@ -43,6 +44,12 @@ fun SessionMenu(
                 text = { Text(if (pinned) "Unpin" else "Pin") },
                 onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
             )
+            if (pinned || session.snoozedUntil != null) {
+                DropdownMenuItem(
+                    text = { Text(if (session.snoozedUntil == null) "Snooze…" else "Change Snooze…") },
+                    onClick = { pick { onSnooze(session) } },
+                )
+            }
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
         val unread = !session.isUnread

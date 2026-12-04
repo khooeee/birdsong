@@ -5,6 +5,7 @@ import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
+import { SessionSnoozeIndicator } from "./SessionSnoozeIndicator";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
   onRenameSession: (id: string, title: string) => void;
   onPin: (id: string) => void;
   onUnpin: (id: string) => void;
-  onOpenSessionMenu: (event: ReactMouseEvent, session: Session, pinned: boolean) => void;
+  onOpenSessionMenu: (event: ReactMouseEvent, session: Session) => void;
 };
 
 /** Chat row in the session rail (or its inline rename field). */
@@ -67,11 +68,12 @@ export const SessionRailRow = memo(function SessionRailRow({
         event.preventDefault();
         setRename(session);
       }}
-      onContextMenu={(e) => onOpenSessionMenu(e, session, isPinned)}
+      onContextMenu={(e) => onOpenSessionMenu(e, session)}
     >
       {session.home ? <HouseIcon /> : null}
       <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
+      {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}
       <span className="rail-session-end">
         {session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />

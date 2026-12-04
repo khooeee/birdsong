@@ -47,12 +47,19 @@ export class SessionPersistence {
   }
 
   async persistStateFile(): Promise<void> {
+    const snoozedUntil = Object.fromEntries(
+      this.state.railLists.unpinnedIds.flatMap((id) => {
+        const until = this.state.sessions.get(id)?.snoozedUntil;
+        return until === undefined ? [] : [[id, until] as const];
+      }),
+    );
     const state: PersistedState = {
       version: 1,
       activeTabId: this.state.activeTabId ?? "",
       settings: getAppSettings(),
       pinned: [...this.state.railLists.pinnedIds],
       unpinned: [...this.state.railLists.unpinnedIds],
+      ...(Object.keys(snoozedUntil).length ? { snoozedUntil } : {}),
       ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);

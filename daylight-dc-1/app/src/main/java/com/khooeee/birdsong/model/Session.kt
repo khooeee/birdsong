@@ -18,6 +18,8 @@ data class Session(
     val createdAt: Double = 0.0,
     /** When a quota retry continues the session, in epoch milliseconds. */
     val resumeAt: Double? = null,
+    /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
+    val snoozedUntil: Double? = null,
     /** Quitting paused this session mid-turn; a prompt clears it. Older Mac apps called this `stopped`. */
     @JsonNames("stopped")
     val paused: Boolean? = null,

@@ -1,4 +1,5 @@
 import type { Session } from "../../shared/session";
+import { localIsoTime } from "../reminders/localIsoTime";
 
 /** What an agent needs to know about a session; `self` marks the caller's own, `home` the user's Home session. */
 export function sessionSummary(session: Session, callerId: string) {
@@ -12,5 +13,6 @@ export function sessionSummary(session: Session, callerId: string) {
     ...(session.error ? { error: session.error } : {}),
     ...(session.id === callerId ? { self: true } : {}),
     ...(session.home ? { home: true } : {}),
+    ...(session.snoozedUntil === undefined ? {} : { snoozedUntil: localIsoTime(new Date(session.snoozedUntil)) }),
   };
 }

@@ -106,6 +106,11 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       if (pinned === false) sessions.unpinSession(sessionId);
       return { ...summary(sessionId), ...(pinned === undefined ? {} : { pinned }) };
     }
+    case "snooze_session": {
+      const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
+      const until = await sessions.snoozeSession(sessionId, args.at, optionalNumber(args, "inMinutes"));
+      return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
+    }
     case "set_reminder": {
       const reminder = await addReminder({
         message: text(args, "message"),

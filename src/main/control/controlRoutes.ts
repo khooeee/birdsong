@@ -108,7 +108,7 @@ export async function handleControlRequest(
     }
 
     const sessionMatch =
-      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
+      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|snooze|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
     if (!sessionMatch) return sendJson(res, 404, { error: "Not found" });
     const sessionId = decodeURIComponent(sessionMatch[1]!);
     const action = sessionMatch[2];
@@ -174,6 +174,11 @@ export async function handleControlRequest(
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       sessions.unpinSession(sessionId);
       return sendJson(res, 200, { sessionId, pinned: false, ok: true });
+    }
+    if (method === "POST" && action === "snooze") {
+      const { at } = await readJson(req);
+      const snoozedUntil = await sessions.snoozeSession(sessionId, at);
+      return sendJson(res, 200, { sessionId, pinned: false, snoozedUntil, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
