@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Deliberate exceptions. Add one here, with a reason, when knip flags something that is used.
+  "entry": [
+    // Run by hand; documented in CONTRIBUTING.md and the scripts' own headers.
+    "scripts/*.mjs",
+    // Pi extension loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
+    "assets/pi-mcp/*.js"
+  ],
+  // ACP adapters are spawned as `node <bin>` at runtime, never imported.
+  "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp"],
+  // System tools, not npm packages.
+  "ignoreBinaries": ["xcodegen", "xattr"]
+}
