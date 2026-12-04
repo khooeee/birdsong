@@ -2,7 +2,9 @@
 
 ## Checks
 
-Run `npm run typecheck` to check types and unused locals and parameters.
+Run `npm run check` to check the apps your branch changed: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. Pass `desktop`, `ios`, `daylight` or `all` to choose. `npm run typecheck` checks desktop types and unused locals and parameters on their own.
+
+`scripts/shot-ios.sh` builds the iOS app, launches it in the Simulator and saves one screenshot once the screen settles. Arguments after the options go to the app as launch arguments.
 
 ## Releasing
 

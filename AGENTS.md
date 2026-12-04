@@ -16,3 +16,11 @@ Transcript lists rely on `React.memo` so streaming a turn does not re-render eve
 - When updating a turn, replace only what changed. Preserve object identity for unchanged turns, events, and transcript items (structural sharing). Do not deep-clone an entire turn/events array on every stream chunk.
 - Prefer `(id) => void` props from parents; let the memoized child close over its own id.
 - If you add a new memoized row/card, check its props on every stream update — a new function or array reference each time defeats memo for the whole list.
+
+# Checks
+
+Run `npm run check` before you open or update a PR. It checks only the apps the branch touched: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. On a fresh worktree it also installs packages, generates the Xcode project and copies Daylight's `local.properties`. Pass `desktop`, `ios`, `daylight` or `all` to choose.
+
+Don't launch the apps, drive a Simulator or take screenshots unless the user asks or you are reproducing a reported bug. The user tries every change after checkout. When a picture is needed, take one with `scripts/shot-ios.sh`, which passes launch arguments to the app. Never build a throwaway UI-test project, harness or fake server to drive an app.
+
+When you report the work, say which checks ran and that the change was not tried in a running app.

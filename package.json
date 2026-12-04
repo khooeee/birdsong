@@ -19,7 +19,8 @@
     "publish": "electron-forge publish",
     "upgrade": "npx npm-check-updates -u && npm install",
     "ios": "xcodegen generate --spec ios/project.yml",
-    "ios:ipa": "scripts/build-ios-ipa.sh"
+    "ios:ipa": "scripts/build-ios-ipa.sh",
+    "check": "scripts/check.sh"
   },
   "keywords": [],
   "author": {
