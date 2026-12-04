@@ -99,6 +99,8 @@ object BirdsongIcons {
         lineIcon("File", "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4")
     }
     val ChevronRight: ImageVector by lazy { lineIcon("ChevronRight", "m9 18 6-6-6-6") }
+    /** A prompt chevron over a cursor line: Send in the composer's shell mode. */
+    val Terminal: ImageVector by lazy { lineIcon("Terminal", "m4 17 6-6-6-6", "M12 19h8") }
     val ChevronDown: ImageVector by lazy { lineIcon("ChevronDown", "m6 9 6 6 6-6") }
     val ChevronLeft: ImageVector by lazy { lineIcon("ChevronLeft", "m15 18-6-6 6-6") }
     val Attach: ImageVector by lazy {

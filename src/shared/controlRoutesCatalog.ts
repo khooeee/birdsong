@@ -182,6 +182,17 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "POST",
+      path: "/sessions/:id/shell",
+      auth: true,
+      summary: "Run a shell command on the Mac in the session's folder as its own turn, like `!` in the composer; the agent sees it with its next prompt",
+      body: { command: "shell command string, without the leading !" },
+      response: { sessionId: "string", turnId: "string — the command's TranscriptTurn.id", ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"command":"git status"}' ${b}/sessions/<id>/shell`,
+    },
+    {
+      method: "POST",
       path: "/sessions/:id/continue",
       auth: true,
       summary: "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and carry on",
@@ -268,7 +279,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/cancel",
       auth: true,
-      summary: "Cancel the running prompt",
+      summary: "Stop, as the Stop button does: ends running shell commands first, else the running prompt",
       response: { sessionId: "string", ok: "true" },
       example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/cancel`,
     },

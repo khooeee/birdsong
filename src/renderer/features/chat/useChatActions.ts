@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
 import type { AskQuestionOutcome } from "../permissions/AskQuestionBar";
 
-/** Stable send / interrupt / answer handlers for the chat panel showing `sessionId`. */
+/** Stable send / run shell / interrupt / answer handlers for the chat panel showing `sessionId`. */
 export function useChatActions(
   sessionId: string | null,
   askQuestion: CursorAskQuestionRequest | null,
@@ -12,6 +12,12 @@ export function useChatActions(
     if (!sessionId) return;
     beforeSend();
     await window.birdsong.sendPrompt(sessionId, text);
+  }, [sessionId, beforeSend]);
+
+  const runShell = useCallback(async (command: string) => {
+    if (!sessionId) return;
+    beforeSend();
+    await window.birdsong.runShell(sessionId, command);
   }, [sessionId, beforeSend]);
 
   const interrupt = useCallback(() => {
@@ -24,5 +30,5 @@ export function useChatActions(
     void window.birdsong.respondAskQuestion(askQuestion.requestId, outcome).catch(console.error);
   }, [askQuestion]);
 
-  return { send, interrupt, answer };
+  return { send, runShell, interrupt, answer };
 }

@@ -69,7 +69,7 @@ export const controlResponseTypes = {
   } satisfies Record<keyof TranscriptTurn, string>,
   TranscriptItem: {
     id: "string",
-    role: "user | assistant | thought | tool | system | stopped | subagent",
+    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
     text: "string",
     at: "number — epoch ms",
     queued: "optional boolean — waiting behind an in-flight prompt",
@@ -79,6 +79,7 @@ export const controlResponseTypes = {
     fileChanges: "optional FileChange[]",
     images: "optional string[] — saved image file names (tool rows)",
     subagentId: "optional string — subagent rows",
+    exitCode: "optional number — a shell command's exit status (its output row)",
   } satisfies Record<keyof TranscriptItem, string>,
   UsageAgent: {
     agent: AGENT_KINDS.join(" | ") + " — for GET /usage/:agent",
@@ -148,7 +149,7 @@ export const controlResponseTypes = {
     eventId: "string",
     title: "string",
     agent: AGENT_KINDS.join(" | "),
-    role: "user | assistant | thought | tool | system | stopped | subagent",
+    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
     snippet: "string — matched excerpt",
     at: "number — epoch ms",
   } satisfies Record<keyof FindInSessionsHit, string>,

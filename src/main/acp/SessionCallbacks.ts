@@ -24,4 +24,6 @@ export interface SessionCallbacks {
   onStatus: (status: "connecting" | "ready" | "running" | "error" | "idle", error?: string | null) => void;
   onAskQuestion: (req: CursorAskQuestionRequest) => void;
   getSessionTitle: () => string;
+  /** Reports of the user's `!` commands since the last prompt, handed over once for the next prompt. */
+  takeShellContext?: () => string | null;
 }

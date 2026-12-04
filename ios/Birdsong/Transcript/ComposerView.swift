@@ -1,7 +1,9 @@
 import UIKit
 
-/// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations.
+/// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations. A `!` first switches
+/// it to the shell: monospace and no autocorrect.
 final class ComposerView: UIView, UITextViewDelegate {
+    /// The trimmed prompt, or a `!` command as typed so the leading `!` still marks it.
     var onSend: ((String) -> Void)?
     var onStop: (() -> Void)?
     var resumeNotice: String? {
@@ -34,6 +36,7 @@ final class ComposerView: UIView, UITextViewDelegate {
 
     /// The prediction last offered to the field, so an untouched one is replaced and an edited one kept.
     private var suggestion: PromptSuggestion?
+    private var isShellMode = false
     private let maxTextHeight: CGFloat = 140
     private let textView = UITextView()
     private let placeholder = UILabel()
@@ -138,9 +141,11 @@ final class ComposerView: UIView, UITextViewDelegate {
     }
 
     func textViewDidChange(_ textView: UITextView) {
+        let command = ShellCommand.from(textView.text)
         let hasText = !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         placeholder.isHidden = !textView.text.isEmpty
-        sendButton.isEnabled = hasText
+        sendButton.isEnabled = command.map { !$0.isEmpty } ?? hasText
+        if (command != nil) != isShellMode { setShellMode(command != nil) }
         let fitting = textView.sizeThatFits(CGSize(width: textView.bounds.width, height: .greatestFiniteMagnitude))
         let overflows = fitting.height > maxTextHeight
         guard overflows != textView.isScrollEnabled else { return }
@@ -149,12 +154,36 @@ final class ComposerView: UIView, UITextViewDelegate {
     }
 
     private func updateBorder() {
-        textView.layer.borderColor = UIColor(resource: .border).resolvedColor(with: traitCollection).cgColor
+        let color = isShellMode ? UIColor.tintColor : UIColor(resource: .border)
+        textView.layer.borderColor = color.resolvedColor(with: traitCollection).cgColor
+    }
+
+    /// Commands read in monospace, and the keyboard stops correcting, capitalizing and curling quotes in them.
+    private func setShellMode(_ on: Bool) {
+        isShellMode = on
+        let body = UIFont.preferredFont(forTextStyle: .body)
+        textView.font = on
+            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: .monospacedSystemFont(ofSize: 17, weight: .regular))
+            : body
+        textView.autocorrectionType = on ? .no : .default
+        textView.autocapitalizationType = on ? .none : .sentences
+        textView.spellCheckingType = on ? .no : .default
+        textView.smartQuotesType = on ? .no : .default
+        textView.smartDashesType = on ? .no : .default
+        textView.smartInsertDeleteType = on ? .no : .default
+        if textView.isFirstResponder { textView.reloadInputViews() }
+        sendButton.configuration?.image = UIImage(
+            systemName: on ? "terminal" : "arrow.up",
+            withConfiguration: UIImage.SymbolConfiguration(weight: .semibold)
+        )
+        sendButton.accessibilityLabel = on ? "Run command" : "Send"
+        updateBorder()
     }
 
     private func send() {
-        let text = textView.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        let command = ShellCommand.from(textView.text)
+        let text = command.map { "!\($0)" } ?? textView.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !(command ?? text).isEmpty else { return }
         textView.text = ""
         textViewDidChange(textView)
         onSend?(text)

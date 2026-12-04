@@ -1,8 +1,10 @@
 import type { AgentKind } from "../../../shared/agentKind";
 import type { TranscriptItem, TranscriptTurn } from "../../../shared/transcript";
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
+import { fencedCode } from "../../../shared/fencedCode";
+import { isShellTurn } from "../../../shared/isShellTurn";
 
-/** Roles written as-is; tool and system output goes in a code fence. */
+/** Roles written as-is; tool, system and shell output goes in a code fence. */
 const UNFENCED_ROLES = new Set(["user", "assistant", "thought", "subagent"]);
 
 /** One turn as markdown: each message under a `## Role · time` heading. */
@@ -10,9 +12,10 @@ export function turnMarkdown(
   turn: TranscriptTurn,
   { agent, userLabel = "user" }: { agent: AgentKind; userLabel?: string },
 ): string {
-  const sections = turn.user ? [itemSection(turn.user, agent, userLabel)] : [];
+  const shell = isShellTurn(turn);
+  const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : userLabel)] : [];
   for (const item of turn.events) sections.push(itemSection(item, agent, item.role));
-  if (turn.assistant) sections.push(itemSection(turn.assistant, agent, "assistant"));
+  if (turn.assistant) sections.push(itemSection(turn.assistant, agent, shell ? "output" : "assistant"));
   else if (turn.status === "stopped") sections.push("_Stopped_");
   return sections.filter(Boolean).join("\n\n");
 }
@@ -23,13 +26,6 @@ function itemSection(item: TranscriptItem, agent: AgentKind, label: string): str
   if (!text && !task) return "";
   const status = item.toolStatus ? ` (${item.toolStatus})` : "";
   const heading = `## ${label.charAt(0).toUpperCase()}${label.slice(1)}${status} · ${new Date(item.at).toLocaleString()}`;
-  const body = !text ? "" : UNFENCED_ROLES.has(item.role) ? text : fenced(text);
+  const body = !text ? "" : UNFENCED_ROLES.has(item.role) ? text : fencedCode(text);
   return [heading, body, task].filter(Boolean).join("\n\n");
-}
-
-/** Code fence one backtick longer than any run inside `text`, so the text cannot close it. */
-function fenced(text: string): string {
-  const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length));
-  const fence = "`".repeat(longest + 1);
-  return `${fence}\n${text}\n${fence}`;
 }

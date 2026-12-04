@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { isReminderTurn } from "../../shared/isReminderTurn";
+import { isShellTurn } from "../../shared/isShellTurn";
 
 /** What a running turn is doing right now: its latest tool call or assistant text. */
 function currentStep(turn: TranscriptTurn): string {
@@ -15,6 +16,7 @@ function currentStep(turn: TranscriptTurn): string {
 /** Speakable view of one turn, in full: its prompt, then its current step or its final message and changed files. */
 export function turnSnapshot(turn: TranscriptTurn) {
   if (isReminderTurn(turn)) return { reminder: turn.user.text };
+  if (isShellTurn(turn)) return { shellCommand: turn.user.text, status: turn.status, exitCode: turn.assistant?.exitCode };
   const prompt = turn.user?.text ?? null;
   const files = [...new Set(turn.fileChanges.map((change) => path.basename(change.path)))];
   if (turn.status === "running") {

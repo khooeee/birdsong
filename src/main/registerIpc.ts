@@ -121,7 +121,10 @@ export function registerIpc({
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
-  ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.cancelPrompt(sessionId));
+  ipcMain.handle("session:shell", async (_e, sessionId: string, command: string) => {
+    await sessions.shell.run(sessionId, command);
+  });
+  ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
   ipcMain.handle("sessions:resumePaused", () => sessions.resumePaused());
   ipcMain.handle("session:askQuestion", (_e, requestId: string, outcome: unknown) => {
     sessions.respondAskQuestion(requestId, outcome);

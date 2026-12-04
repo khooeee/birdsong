@@ -198,7 +198,11 @@ final class TranscriptViewController: UIViewController {
         followsEnd = true
         Task {
             do {
-                try await client.sendPrompt(text, sessionId: session.id)
+                if let command = ShellCommand.from(text) {
+                    try await client.runShell(command, sessionId: session.id)
+                } else {
+                    try await client.sendPrompt(text, sessionId: session.id)
+                }
             } catch {
                 composer.restore(text)
                 showError(error)

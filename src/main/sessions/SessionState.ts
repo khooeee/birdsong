@@ -13,6 +13,7 @@ import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionEventListener } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
+import { ShellRuns } from "../shell/ShellRuns";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
@@ -22,6 +23,8 @@ export class SessionState {
   agents = new Map<string, AcpSession>();
   transcripts = new Map<string, TranscriptTurn[]>();
   subagentTranscripts = new SubagentTranscriptStore();
+  /** Running `!` commands, and finished ones the agent has not heard about. */
+  shells = new ShellRuns();
   hydrated = new Set<string>();
   activeTabId: ActiveTabId = null;
   window: BrowserWindow | null = null;

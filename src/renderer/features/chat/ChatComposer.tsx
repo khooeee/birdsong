@@ -3,6 +3,8 @@ import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatAgentError } from "../../../shared/formatAgentError";
+import { isShellTurn } from "../../../shared/isShellTurn";
+import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
 import { ComposerPrompt } from "./ComposerPrompt";
@@ -22,12 +24,14 @@ export function ChatComposer({
   turns,
   promptFocus,
   onSend,
+  onRunShell,
   onInterrupt,
 }: {
   session: Session;
   turns: TranscriptTurn[];
   promptFocus: number;
   onSend: (text: string) => Promise<void>;
+  onRunShell: (command: string) => Promise<void>;
   onInterrupt: () => void;
 }) {
   const [draft, setDraft] = useComposerDraft(session.id);
@@ -37,13 +41,20 @@ export function ChatComposer({
   const previousSession = useRef({ id: session.id, status: session.status });
   const history = useMemo(() => userPromptHistory(turns), [turns]);
   const running = session.status === "running";
-  const activeTurn = running ? turns.findLast((turn) => turn.status === "running" && !turn.user?.queued) : undefined;
+  const activeTurn = running
+    ? turns.findLast((turn) => turn.status === "running" && !turn.user?.queued && !isShellTurn(turn))
+    : undefined;
   const canSteer = session.supportsSteering && activeTurn?.user !== null;
-  const showStop = running && !draft.trim();
-  const stopHint = useKeybindingHints()("stopAgent", "Stop agent");
-  const sendLabel = showStop ? stopHint.tooltip : running
+  // A `!` first switches the composer to the shell: it runs on the Mac and never prompts the agent.
+  const command = shellCommand(draft);
+  const shellRunning = useMemo(() => turns.some((turn) => isShellTurn(turn) && turn.status === "running"), [turns]);
+  const showStop = (running || shellRunning) && !draft.trim();
+  const stopHint = useKeybindingHints()("stopAgent", shellRunning ? "Stop command" : "Stop agent");
+  const sendLabel = showStop ? stopHint.tooltip : command !== null ? "Run command" : running
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
+  // Commands don't need the agent, so they run while it connects.
+  const canSend = command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting";
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
@@ -71,13 +82,14 @@ export function ChatComposer({
   };
 
   const send = () => {
-    if (!draft.trim() || session.status === "connecting") return;
+    if (!canSend) return;
     const text = draft;
     setDraft("");
     setHistoryState(emptyComposerHistory);
     setSendError(null);
-    void onSend(text).catch((error: unknown) => {
-      setSendError({ sessionId: session.id, message: `Could not send “${text}”: ${formatAgentError(error)}` });
+    const verb = command !== null ? "run" : "send";
+    void (command !== null ? onRunShell(command) : onSend(text)).catch((error: unknown) => {
+      setSendError({ sessionId: session.id, message: `Could not ${verb} “${text}”: ${formatAgentError(error)}` });
     });
   };
 
@@ -118,7 +130,7 @@ export function ChatComposer({
         </div>
       )}
       {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
-      <div className="composer-box">
+      <div className={command !== null ? "composer-box shell" : "composer-box"}>
         <ComposerPrompt
           draft={draft}
           promptRef={promptRef}
@@ -129,7 +141,7 @@ export function ChatComposer({
               ? "Draft your message while the session is being created…"
               : running
                 ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
-                : "Message the agent… (Enter to send, Shift+Enter for newline)"
+                : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
           }
           onPaste={(e) => {
             void applyPromptImagePaste({
@@ -167,27 +179,33 @@ export function ChatComposer({
           }}
         />
         <div className="composer-actions">
-          <div className="composer-meta">
-            {session.agent}
-            {configPick("model", model)}
-            {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
-            {" · "}{session.status === "connecting" ? "Creating" : session.status}
-            {usageLabel ? (
-              <>
-                {" · "}
-                <span className="composer-usage" data-tooltip={usageLabel.detail}>
-                  {usageLabel.percent}
-                </span>
-              </>
-            ) : null}
-          </div>
+          {command !== null ? (
+            <div className="composer-meta">
+              <span className="composer-shell-label">Shell</span>{" · "}{session.cwd}
+            </div>
+          ) : (
+            <div className="composer-meta">
+              {session.agent}
+              {configPick("model", model)}
+              {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
+              {" · "}{session.status === "connecting" ? "Creating" : session.status}
+              {usageLabel ? (
+                <>
+                  {" · "}
+                  <span className="composer-usage" data-tooltip={usageLabel.detail}>
+                    {usageLabel.percent}
+                  </span>
+                </>
+              ) : null}
+            </div>
+          )}
           <button
             type="button"
             className="btn primary composer-send"
             aria-label={sendLabel}
             data-tooltip={sendLabel}
             data-tooltip-align="center"
-            disabled={(!showStop && !draft.trim()) || session.status === "connecting"}
+            disabled={!showStop && !canSend}
             onClick={showStop ? onInterrupt : send}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">

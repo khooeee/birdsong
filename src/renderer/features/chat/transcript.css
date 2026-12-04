@@ -139,6 +139,21 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
   color: var(--accent-2);
 }
 
+/* A `!` command: the command on the prompt's card, its output on the page. */
+.message.shell .kind-pill {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.shell-turn > .message.shell:first-child {
+  background: var(--user-message-bg, var(--user-bg));
+}
+
+.shell-turn > .message.shell + .message.shell {
+  background: transparent;
+  padding-inline: var(--space-1);
+}
+
 .message.thought {
   opacity: 0.75;
   font-style: italic;

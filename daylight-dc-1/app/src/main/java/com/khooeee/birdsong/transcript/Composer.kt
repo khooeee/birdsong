@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
@@ -44,6 +47,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
  * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
  * empty field. No band or rule: the inked, rounded field and the round ink Send button carry the edge on their own.
+ * A `!` first switches to the shell: a Shell label, monospace, no autocorrect, and Send runs the command on the Mac.
  */
 @Composable
 fun Composer(
@@ -53,6 +57,7 @@ fun Composer(
     promptFocus: FocusRequester,
     isRunning: Boolean,
     onSend: (text: String, restore: (String) -> Unit) -> Unit,
+    onRunShell: (command: String, restore: (String) -> Unit) -> Unit,
     onStop: () -> Unit,
     onAlert: (UserAlert) -> Unit,
 ) {
@@ -64,11 +69,14 @@ fun Composer(
     LaunchedEffect(session.id, session.promptSuggestion?.id) {
         drafts.suggest(session.id, session.promptSuggestion)?.let { text = it }
     }
+    val command = shellCommand(text)
+    val canSend = command?.isNotEmpty() ?: text.isNotBlank()
     val send = {
         val prompt = text.trim()
-        if (prompt.isNotEmpty()) {
+        val restore = { failed: String -> if (text.isEmpty()) setText(failed) }
+        if (canSend) {
             setText("")
-            onSend(prompt) { failed -> if (text.isEmpty()) setText(failed) }
+            if (command != null) onRunShell(command, restore) else onSend(prompt, restore)
         }
     }
     val textScale = rememberTextScale()
@@ -107,22 +115,33 @@ fun Composer(
                         style = scaledBodyLarge(textScale.scale),
                     )
                 },
+                label = if (command != null) ({ Text("Shell") }) else null,
                 shape = MaterialTheme.shapes.medium,
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = ink, focusedBorderColor = ink),
-                textStyle = scaledBodyLarge(textScale.scale),
+                textStyle = scaledBodyLarge(textScale.scale).let {
+                    if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
+                },
+                keyboardOptions = if (command != null) SHELL_KEYBOARD else KeyboardOptions.Default,
             )
             if (isRunning) {
                 OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
                     Icon(BirdsongIcons.Stop, contentDescription = "Stop", modifier = Modifier.size(22.dp))
                 }
             }
-            FilledIconButton(onClick = send, enabled = text.isNotBlank(), modifier = Modifier.size(56.dp)) {
-                Icon(BirdsongIcons.ArrowUp, contentDescription = "Send", modifier = Modifier.size(28.dp))
+            FilledIconButton(onClick = send, enabled = canSend, modifier = Modifier.size(56.dp)) {
+                if (command != null) {
+                    Icon(BirdsongIcons.Terminal, contentDescription = "Run command", modifier = Modifier.size(28.dp))
+                } else {
+                    Icon(BirdsongIcons.ArrowUp, contentDescription = "Send", modifier = Modifier.size(28.dp))
+                }
             }
         }
         ModelConfigBar(client, session.id, session.modelConfig, onAlert)
     }
 }
+
+/** Commands are typed as written: no capitals, corrections or suggestions. */
+private val SHELL_KEYBOARD = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
 
 @Composable
 private fun scaledBodyLarge(scale: Float): TextStyle {

@@ -42,6 +42,7 @@ import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
 import { setSessionUnread } from "./setSessionUnread";
+import { SessionShell } from "./SessionShell";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
@@ -64,6 +65,7 @@ export class SessionManager {
     agents: this.agents,
   };
   private rail = new SessionRail(this.deps);
+  readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
 
   setWindow(win: BrowserWindow): void {
@@ -292,6 +294,7 @@ export class SessionManager {
 
   async disposeAll(interruptedIds: string[] = []): Promise<void> {
     this.resumer.stop();
+    this.state.shells.stopAll();
     await pauseSessionsForQuit(this.deps, interruptedIds);
     await this.persist();
     await this.newSessionDraft.discard();

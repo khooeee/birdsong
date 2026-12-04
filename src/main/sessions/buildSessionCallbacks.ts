@@ -21,6 +21,7 @@ type CallbackDeps = {
   scheduleResume: (session: Session, resetAt: number) => void;
   askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
+  takeShellContext: (sessionId: string) => string | null;
 };
 
 /** Wire AcpSession callbacks into SessionManager maps + IPC. */
@@ -83,5 +84,6 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.observer()?.askQuestion(req);
     },
     getSessionTitle: () => session.title,
+    takeShellContext: () => deps.takeShellContext(session.id),
   };
 }

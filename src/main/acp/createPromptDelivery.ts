@@ -4,7 +4,7 @@ import type { PromptHost } from "./PromptHost";
 import type { PromptQueue } from "./PromptQueue";
 import type { MidTurnPrompts } from "./MidTurnPrompts";
 import { PromptDelivery } from "./PromptDelivery";
-import { agentPrompt } from "./agentPrompt";
+import { hostPrompt } from "./hostPrompt";
 
 /** A session's delivery: steer the running turn where the agent can, else queue a prompt. */
 export function createPromptDelivery(
@@ -19,7 +19,7 @@ export function createPromptDelivery(
     if (!connection || !sessionId || host.isDisposed()) throw new Error("Session closed");
     return { connection, sessionId };
   };
-  const content = (text: string) => agentPrompt(text, host.hasBirdsongTools(), host.slashCommands());
+  const content = (text: string) => hostPrompt(host, text);
 
   return new PromptDelivery({
     isRunning,

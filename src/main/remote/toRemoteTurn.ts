@@ -1,7 +1,9 @@
 import { isReminderTurn } from "../../shared/isReminderTurn";
+import { isShellTurn } from "../../shared/isShellTurn";
 import { turnImages } from "../../shared/turnImages";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { RemoteTurn } from "./RemoteTurn";
+import { shellReplyMarkdown } from "./shellReplyMarkdown";
 
 /** User messages sent into a running turn. The opening prompt lives on `turn.user`, not here. */
 function steerTexts(turn: TranscriptTurn): string[] | undefined {
@@ -11,6 +13,10 @@ function steerTexts(turn: TranscriptTurn): string[] | undefined {
 
 /** Drop thoughts, tool calls and file diffs so streaming a turn to a phone stays small. */
 export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
+  // Phones show a `!` command as a prompt and its output as a fenced reply.
+  if (isShellTurn(turn)) {
+    return { id: turn.id, at: turn.at, status: turn.status, user: `$ ${turn.user.text}`, assistant: shellReplyMarkdown(turn) || null };
+  }
   return {
     id: turn.id,
     at: turn.at,

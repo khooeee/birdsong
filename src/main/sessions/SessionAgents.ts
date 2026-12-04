@@ -123,6 +123,7 @@ export class SessionAgents {
       scheduleResume: (session, resetAt) => this.resumer.schedule(session, resetAt),
       askOwners: state.askOwners,
       observer: () => state.observer,
+      takeShellContext: (sessionId) => state.shells.takeUnseen(sessionId),
     });
   }
 

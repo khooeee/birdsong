@@ -73,6 +73,19 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
         }
     }
 
+    /** Runs a `!` command on the Mac; a failure hands back the draft that ran it. */
+    fun runShell(command: String, onFailed: (String, Exception) -> Unit) {
+        scope.launch {
+            try {
+                client.runShell(command, sessionId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onFailed("!$command", e)
+            }
+        }
+    }
+
     /** Stops the running turn, or a scheduled quota continuation. */
     fun cancel(onFailed: (Exception) -> Unit) {
         scope.launch {

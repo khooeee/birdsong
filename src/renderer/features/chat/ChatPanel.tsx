@@ -28,6 +28,7 @@ interface Props {
   /** Subagent shown in the right rail; its chip in the transcript looks pressed. */
   openSubagentId: string | null;
   onSend: (text: string) => Promise<void>;
+  onRunShell: (command: string) => Promise<void>;
   onInterrupt: () => void;
   askQuestion: CursorAskQuestionRequest | null;
   onAsk: (outcome: AskQuestionOutcome) => void;
@@ -45,6 +46,7 @@ export function ChatPanel({
   onForceOpenRightRail,
   openSubagentId,
   onSend,
+  onRunShell,
   onInterrupt,
   askQuestion,
   onAsk,
@@ -97,6 +99,7 @@ export function ChatPanel({
         turns={turns}
         promptFocus={promptFocus}
         onSend={onSend}
+        onRunShell={onRunShell}
         onInterrupt={onInterrupt}
       />
     </section>
