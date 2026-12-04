@@ -4,12 +4,13 @@ import Foundation
 struct SessionRow: Equatable {
     /// The trailing marks, in order; the spinner takes the dot's place while the agent works.
     enum Badge: Equatable {
-        case unread, spinner, error, paused
+        case unread, spinner, error, paused, snoozed
     }
 
     let title: String
     let home: Bool
     let notice: String?
+    let snoozeNotice: String?
     let error: String?
     let unread: Bool
     let badges: [Badge]
@@ -18,11 +19,16 @@ struct SessionRow: Equatable {
         title = session.title
         home = session.home == true
         notice = session.continuationNotice
+        snoozeNotice = session.snoozedUntil.map { until in
+            let date = Date(timeIntervalSince1970: until / 1000)
+            return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"
+        }
         error = session.status == .error ? session.error : nil
         unread = session.unread == true
         let working = session.status == .running || session.status == .connecting
         let paused = session.paused == true && !working
-        badges = (unread && !working && !paused ? [.unread] : [])
+        badges = (snoozeNotice == nil ? [] : [.snoozed])
+            + (unread && !working && !paused ? [.unread] : [])
             + (working ? [.spinner] : paused ? [.paused] : session.status == .error ? [.error] : [])
     }
 }

@@ -21,7 +21,13 @@ export async function restoreSavedState(
   state.homeId = saved.homeId && openIds.includes(saved.homeId) ? saved.homeId : null;
   savedIds.forEach((id, i) => {
     const meta = metas[i];
-    if (meta) state.sessions.set(id, sessionFromMeta(id, meta));
+    if (!meta) return;
+    const session = sessionFromMeta(id, meta);
+    const until = saved.snoozedUntil?.[id];
+    if (typeof until === "number" && Number.isFinite(new Date(until).getTime()) && state.railLists.unpinnedIds.includes(id)) {
+      session.snoozedUntil = until;
+    }
+    state.sessions.set(id, session);
   });
   // Anything else (none saved, a closed session, older builds' "switchboard") opens the top of the rail.
   state.setActiveTabId(openIds.includes(saved.activeTabId) ? saved.activeTabId : openIds[0] ?? null);

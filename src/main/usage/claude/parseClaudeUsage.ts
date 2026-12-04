@@ -1,5 +1,5 @@
 import type { UsageMeter } from "../../../shared/usageMeter";
-import { parseZonedReset } from "./parseZonedReset";
+import { parseZonedReset } from "../parseZonedReset";
 
 const LINE = /^(.+?):\s*(\d+(?:\.\d+)?)%\s+used(?:\s*·\s*resets\s+(.+))?$/;
 

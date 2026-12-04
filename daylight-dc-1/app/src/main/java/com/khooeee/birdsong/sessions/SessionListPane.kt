@@ -50,6 +50,7 @@ fun SessionListPane(
     onShowUsage: () -> Unit,
     onShowSchedules: (ScheduleKind) -> Unit,
     onRename: (Session) -> Unit,
+    onSnooze: (Session) -> Unit,
     mode: RailMode,
     onMode: (RailMode) -> Unit,
     modifier: Modifier = Modifier,
@@ -114,6 +115,7 @@ fun SessionListPane(
                     selectedId,
                     model,
                     onRename,
+                    onSnooze,
                 )
             }
         }
@@ -127,6 +129,7 @@ private fun SessionColumn(
     selectedId: String?,
     model: MainViewModel,
     onRename: (Session) -> Unit,
+    onSnooze: (Session) -> Unit,
 ) {
     val listState = rememberLazyListState()
     val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
@@ -140,14 +143,14 @@ private fun SessionColumn(
         if (pinned.isNotEmpty()) {
             item(key = "pinned-header", contentType = "header") { SectionHeader("Pinned") }
             items(pinned, key = { "pinned:${it.id}" }, contentType = { "session" }) {
-                SessionRow(it, pinned = true, selected = it.id == selectedId, model, onRename)
+                SessionRow(it, pinned = true, selected = it.id == selectedId, model, onRename, onSnooze)
             }
         }
         item(key = "recent-header", contentType = "header") {
             SectionHeader("Recent", top = if (pinned.isEmpty()) 16.dp else 40.dp)
         }
         items(recent, key = { "recent:${it.id}" }, contentType = { "session" }) {
-            SessionRow(it, pinned = false, selected = it.id == selectedId, model, onRename)
+            SessionRow(it, pinned = false, selected = it.id == selectedId, model, onRename, onSnooze)
         }
     }
 }

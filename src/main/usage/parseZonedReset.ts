@@ -5,7 +5,7 @@ const PATTERN =
   /^(?:([a-z]{3})[a-z]*\s+(\d{1,2})(?:,\s*(\d{4}))?\s+at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*\(([^)]+)\)$/i;
 
 /**
- * Epoch ms for Claude's reset text, e.g. "Nov 27 at 3pm (America/Los_Angeles)" or "3:30pm (UTC)".
+ * Epoch ms for a reset expressed as a wall clock time with an explicit time zone.
  * Returns null for anything else, including an unknown time zone.
  */
 export function parseZonedReset(text: string, now = Date.now()): number | null {

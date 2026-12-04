@@ -40,6 +40,7 @@ export const controlResponseTypes = {
     cron: "optional boolean — started by a cron run",
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
+    snoozedUntil: "optional number — epoch ms when the session re-pins itself",
     paused: "optional boolean — quitting paused this session mid-turn; a prompt clears it",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",
     unread: "optional boolean — a turn finished while the session was off screen",

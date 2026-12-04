@@ -119,6 +119,10 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST")
     }
 
+    suspend fun snoozeSession(sessionId: String, at: String) {
+        http.send(listOf("sessions", sessionId, "snooze"), "POST", buildJsonObject { put("at", at) }.toString())
+    }
+
     /** Shows or clears the unread dot, here and on the Mac. */
     suspend fun setUnread(unread: Boolean, sessionId: String) {
         http.send(listOf("sessions", sessionId, if (unread) "unread" else "read"), "POST")

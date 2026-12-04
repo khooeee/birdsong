@@ -4,6 +4,7 @@ import type { SessionCallbacks } from "./SessionCallbacks";
 import type { SessionOutput } from "./SessionOutput";
 import type { TurnBuilder } from "./TurnBuilder";
 import type { PendingQuestions } from "./PendingQuestions";
+import type { UsageLimitResolver } from "./UsageLimitResolver";
 
 /** What PromptRunner needs from its AcpSession. */
 export type PromptHost = {
@@ -22,6 +23,7 @@ export type PromptHost = {
   renewSession: () => Promise<void>;
   finishPending: (status: string) => void;
   noteSystem: (text: string, turnId?: string) => void;
+  usageLimitResume?: UsageLimitResolver;
   /** The agent can work with no prompt in flight and report no turn for it (Claude Code on ACP v1). */
   worksUnprompted: boolean;
 };

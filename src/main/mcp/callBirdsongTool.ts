@@ -48,12 +48,6 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     return sessionSummary(session, callerId);
   };
   switch (name) {
-    case "list_working_folders":
-      return sessions.workingFolders.list(callerId);
-    case "add_working_folder":
-      return sessions.workingFolders.add(callerId, text(args, "path"));
-    case "remove_working_folder":
-      return sessions.workingFolders.remove(callerId, text(args, "folderId"));
     case "list_sessions": {
       const limit = Math.max(1, Math.floor(optionalNumber(args, "limit") ?? LIST_LIMIT));
       const { pinned, unpinned } = sessions.list();
@@ -111,6 +105,11 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       if (pinned === true) sessions.pinSession(sessionId);
       if (pinned === false) sessions.unpinSession(sessionId);
       return { ...summary(sessionId), ...(pinned === undefined ? {} : { pinned }) };
+    }
+    case "snooze_session": {
+      const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
+      const until = await sessions.snoozeSession(sessionId, args.at, optionalNumber(args, "inMinutes"));
+      return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
     }
     case "set_reminder": {
       const reminder = await addReminder({

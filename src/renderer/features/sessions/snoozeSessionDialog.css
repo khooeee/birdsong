@@ -1,0 +1,25 @@
+.snooze-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.snooze-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.snooze-dialog h2,
+.snooze-error {
+  margin: 0;
+}
+
+.snooze-error {
+  color: var(--danger);
+}
+
+.snooze-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

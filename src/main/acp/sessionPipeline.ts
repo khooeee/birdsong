@@ -11,6 +11,7 @@ import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
 import { TurnBuilder } from "./TurnBuilder";
+import { USAGE_LIMIT_RESOLVERS } from "./usageLimitResolvers";
 
 type Deps = {
   id: string;
@@ -48,6 +49,8 @@ export function sessionPipeline(deps: Deps) {
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
+  }, (tool) => {
+    if (deps.mirroring()) sessionCallbacks().onToolCall?.(tool);
   });
   const runner = new PromptRunner({
     turns,
@@ -63,6 +66,7 @@ export function sessionPipeline(deps: Deps) {
     renewSession: deps.renewSession,
     finishPending: deps.finishPending,
     noteSystem: deps.noteSystem,
+    usageLimitResume: USAGE_LIMIT_RESOLVERS[deps.agent],
     worksUnprompted: deps.agent === "claude",
   });
   const config = new SessionConfigOptions({

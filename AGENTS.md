@@ -17,10 +17,81 @@ Transcript lists rely on `React.memo` so streaming a turn does not re-render eve
 - Prefer `(id) => void` props from parents; let the memoized child close over its own id.
 - If you add a new memoized row/card, check its props on every stream update — a new function or array reference each time defeats memo for the whole list.
 
-# Checks
+# Code map
 
-Run `npm run check` before you open or update a PR. It checks only the apps the branch touched: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. On a fresh worktree it also installs packages, generates the Xcode project and copies Daylight's `local.properties`. Pass `desktop`, `ios`, `daylight` or `all` to choose.
+Read this before searching. When you add, move or rename a feature area, update this map in the same PR.
+
+## The three apps
+
+- **Desktop** (Electron, TypeScript). `src/main/` is the Node side: agents, sessions, storage and the control server. `src/renderer/` is the React UI, with one folder per feature in `src/renderer/features/`. `src/shared/` holds types and pure helpers used by both. The renderer calls main through `window.birdsong` (`src/preload.ts`, typed by `src/shared/birdsongApi.ts`); handlers live in `src/main/registerIpc.ts` and the `register*Ipc.ts` files.
+- **iOS** (UIKit, Swift) in `ios/Birdsong/`. The Xcode project is generated from `ios/project.yml` and gitignored.
+- **Daylight** (Android, Jetpack Compose, Kotlin) in `daylight-dc-1/app/src/main/java/com/khooeee/birdsong/`, written `<daylight>/` below.
+
+The phones are thin clients of the desktop's HTTP control server, reached over Tailscale:
+
+- **Requests:** `src/main/control/controlRoutes.ts` dispatches to the `*Routes.ts` handlers beside it. Response shapes are in `controlResponseTypes.ts`. The `GET /` catalog is `src/shared/controlRoutesCatalog.ts`.
+- **Live updates:** server-sent events from `src/main/remote/RemoteEventHub.ts`, parsed by `RemoteEvent` on each phone (iOS `Network/`, Daylight `network/`).
+- **Wire models:** desktop `src/main/remote/Remote*.ts` match iOS `ios/Birdsong/Models/` and Daylight `<daylight>/model/`. The two phone model folders mirror each other file for file; change them together.
+- **Clients:** iOS `Network/BirdsongClient.swift` plus `BirdsongClient+<Area>.swift`; Daylight `network/BirdsongClient.kt` plus `DiffClient.kt`, `FileClient.kt` and `ImageClient.kt`.
+
+## Where each feature lives
+
+| Feature | Desktop main (`src/main/`) | Desktop UI (`src/renderer/features/`) | iOS (`ios/Birdsong/`) | Daylight (`<daylight>/`) |
+| --- | --- | --- | --- | --- |
+| Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts`), `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
+| Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
+| Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
+| Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
+| Files: tree and editor | `files/`, `workingFolders/` | `explorer/`, `editor/`, `files/` | `Files/` | `files/` |
+| Diff | `git/` | `diff/` | `Diff/` | `diff/` |
+| Find in History | `find/` | `find/` | `Find/` | `find/` |
+| Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
+| Voice | `voice/` | `voice/`, `voiceLog/`, `voicePicker/` | `Voice/` | `voice/` |
+| Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
+| Reminders and crons | `reminders/`, `crons/` | `reminders/`, `crons/` | `Schedules/` | `schedules/` |
+| Settings | `appSettings.ts`, `storage/` | `settings/` | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
+| Push alerts and badge | `push/` (APNs, FCM) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
+| Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
+| Home session | `home/` | `settings/HomeSettingsFields.tsx` | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
+| Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
+| Agents (ACP) | `acp/` | `sessions/NewSessionModal.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
+| Custom MCP servers | `mcp/` | `mcp/` | — | — |
+
+## Recipes
+
+**Add an ACP agent** (see #94):
+1. `src/shared/agentKind.ts` (alphabetical by display name) and `src/shared/agentLabels.ts`.
+2. The launch command in `src/main/acp/presets.ts`. Touch `SessionConfigOptions.ts` or `sessionPipeline.ts` only if the agent needs special config handling.
+3. `src/shared/generatesSessionTitles.ts` if the agent titles its own sessions.
+4. The agent pickers: desktop `NewSessionModal.tsx`; iOS `Models/SessionAgent.swift` and `Sessions/NewSessionViewController.swift`; Daylight `model/SessionAgent.kt` and `sessions/NewSessionDialog.kt`.
+5. The agent lists in `README.md`, `docs/pi-mcp-servers.md` and `scripts/seed-find-history.mjs`.
+6. Usage, if the agent reports it: a reader in `src/main/usage/<agent>/`, registered in `usageReaders.ts` (see #95).
+7. Automatic retry after quota resets, if the adapter can identify the exhausted limit and its reset: register a resolver in `src/main/acp/usageLimitResolvers.ts`.
+
+**Add a phone-facing feature** (see #171):
+1. A handler in `src/main/control/<area>Routes.ts`, dispatched from `controlRoutes.ts`, with shapes in `controlResponseTypes.ts` and an entry in `src/shared/controlRoutesCatalog.ts`.
+2. An event in `RemoteEventHub.ts` if the phones must update without refetching.
+3. The same model in iOS `Models/` and Daylight `model/`, and the client call in iOS `BirdsongClient+<Area>.swift` and Daylight `network/`.
+4. The UI in each app's folder from the table.
+
+**Add or change a keyboard shortcut** (see #178): `src/shared/keybindings/keybindings.ts` is the one list for all three apps. Each entry's `desktop`, `daylight` and `ios` scope says where it applies. Handle it in desktop `shortcuts/useAppShortcuts.ts` or `src/main/appMenu/`, Daylight `root/MainShortcut*.kt`, or iOS `Network/IOSShortcut.swift`. Update the Shortcuts section of `README.md`.
+
+**Add a desktop setting:** the field in `src/shared/appSettings.ts` and its default in `defaultAppSettings.ts`, then `settings/SettingsDraft.ts`, `draftFromSettings.ts`, `patchFromDraft.ts` and a `*SettingsFields.tsx` form.
+
+## Checks
+
+There are no unit test suites. Run `npm run check` before you open or update a PR. It checks only the apps the branch touched: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. On a fresh worktree it also installs packages, generates the Xcode project and copies Daylight's `local.properties`. Pass `desktop`, `ios`, `daylight` or `all` to choose.
 
 Don't launch the apps, drive a Simulator or take screenshots unless the user asks or you are reproducing a reported bug. The user tries every change after checkout. When a picture is needed, take one with `scripts/shot-ios.sh`, which passes launch arguments to the app. Never build a throwaway UI-test project, harness or fake server to drive an app.
 
 When you report the work, say which checks ran and that the change was not tried in a running app.
+
+## Cleanup
+
+When asked to clean up or DRY the codebase, start from `npm run audit:code` instead of writing your own checks. It reports:
+
+- unused files, exports and dependencies in TypeScript (knip),
+- duplicated and near-duplicate code within TypeScript, Swift and Kotlin (jscpd),
+- files over 300 lines or with more than one export.
+
+Treat the report as candidates. Confirm each one before removing or merging it, since the tools miss runtime-only uses. jscpd does not compare across languages, so compare each feature's desktop, iOS and Daylight folders from the table above yourself. When a finding is deliberate, record it with a reason in `knip.jsonc` or `.jscpd.json` so later cleanups skip it.

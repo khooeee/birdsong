@@ -1,7 +1,7 @@
-import type { Session } from "../../shared/session";
+import type { ManagedSession } from "../sessions/ManagedSession";
 import type { SessionMeta } from "./sessionMeta";
 
-export function metaFromSession(session: Session): SessionMeta {
+export function metaFromSession(session: ManagedSession): SessionMeta {
   return {
     title: session.title,
     agent: session.agent,
@@ -13,6 +13,7 @@ export function metaFromSession(session: Session): SessionMeta {
     cron: session.cron,
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,
+    resumePrompt: session.resumePrompt,
     paused: session.paused || undefined,
     unread: session.unread || undefined,
   };

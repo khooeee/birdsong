@@ -18,6 +18,8 @@ export class ToolOutput {
   constructor(
     private cwd: string,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
+    /** Each tool call as it stands after an update, its partial fields merged. */
+    private onTool?: (tool: ToolCallUpdate) => void,
   ) {}
 
   handle(update: ToolCallUpdate, displayStatus?: string): void {
@@ -50,5 +52,6 @@ export class ToolOutput {
       images: images.length ? images : undefined,
     };
     this.onTranscript(item, previous ? id : undefined);
+    if (!displayStatus) this.onTool?.(tool);
   }
 }

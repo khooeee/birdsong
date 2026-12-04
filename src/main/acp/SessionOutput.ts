@@ -14,8 +14,9 @@ export class SessionOutput {
     private agent: AgentKind,
     cwd: string,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
+    onTool?: (tool: acp.ToolCallUpdate) => void,
   ) {
-    this.tools = new ToolOutput(cwd, onTranscript);
+    this.tools = new ToolOutput(cwd, onTranscript, onTool);
   }
 
   finish(status: string): void {

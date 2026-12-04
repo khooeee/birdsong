@@ -1,0 +1,11 @@
+{
+  "path": ["src", "scripts", "assets", "ios/Birdsong", "daylight-dc-1/app/src"],
+  "format": ["typescript", "tsx", "javascript", "swift", "kotlin", "css"],
+  "ignore": ["**/*.d.ts"],
+  "ignorePattern": ["import\\s+[\\w.*]+"],
+  "minTokens": 50,
+  "minLines": 6,
+  "similarity": 0.75,
+  "reporters": ["ai"],
+  "gitignore": true
+}
