@@ -12,7 +12,10 @@ if (file("google-services.json").exists()) {
 android {
     namespace = "com.khooeee.birdsong"
     compileSdk {
-        version = release(37)
+        // Compose 1.13 compiles against Android 37.1 or later.
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {

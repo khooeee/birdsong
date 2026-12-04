@@ -1,6 +1,5 @@
 package com.khooeee.birdsong.sessions
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -43,7 +42,6 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu.
  * The open session is inked in: a rounded, inverted block that reads at a glance without color.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SessionRow(
     session: Session,
