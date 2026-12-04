@@ -1,6 +1,7 @@
 import { errorMessage } from "../../shared/errorMessage";
-import type { Session } from "../../shared/session";
+import type { ManagedSession } from "./ManagedSession";
 import type { SessionState } from "./SessionState";
+import { clearUsageLimitResume } from "./clearUsageLimitResume";
 
 /** Longest single wait, so sleep and clock changes are noticed within a minute. */
 const MAX_WAIT_MS = 60_000;
@@ -34,8 +35,9 @@ export class UsageLimitResumer {
   }
 
   /** Continue `session` once its limit resets at `resetAt` (epoch ms). */
-  schedule(session: Session, resetAt: number): void {
+  schedule(session: ManagedSession, resetAt: number, retryPrompt?: string): void {
     session.resumeAt = Math.max(resetAt, Date.now()) + RESET_SLACK_MS;
+    session.resumePrompt = retryPrompt;
     this.state.emitSessions();
     this.check();
   }
@@ -44,7 +46,7 @@ export class UsageLimitResumer {
   cancel(sessionId: string): boolean {
     const session = this.state.sessions.get(sessionId);
     if (!session || session.resumeAt === undefined) return false;
-    session.resumeAt = undefined;
+    clearUsageLimitResume(session);
     this.state.emitSessions();
     return true;
   }
@@ -60,8 +62,9 @@ export class UsageLimitResumer {
         nextDueMs = Math.min(nextDueMs, session.resumeAt);
         continue;
       }
-      session.resumeAt = undefined;
-      void this.prompt(session.id, RESUME_PROMPT).catch((error) => {
+      const prompt = session.resumePrompt ?? RESUME_PROMPT;
+      clearUsageLimitResume(session);
+      void this.prompt(session.id, prompt).catch((error) => {
         console.warn(`[usage limit] resuming ${session.id} failed:`, errorMessage(error));
       });
     }

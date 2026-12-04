@@ -1,7 +1,7 @@
-import type { Session } from "../../shared/session";
+import type { ManagedSession } from "../sessions/ManagedSession";
 import type { SessionMeta } from "./sessionMeta";
 
-export function sessionFromMeta(id: string, meta: SessionMeta | null): Session {
+export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSession {
   return {
     id,
     title: meta?.title || id,
@@ -17,6 +17,7 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): Session {
     cron: meta?.cron,
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,
+    resumePrompt: meta?.resumePrompt,
     paused: meta?.paused,
     unread: meta?.unread,
   };

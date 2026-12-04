@@ -14,10 +14,11 @@ import type { SessionObserver } from "./SessionObserver";
 import type { SessionEventListener } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
+import type { ManagedSession } from "./ManagedSession";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
-  sessions = new Map<string, Session>();
+  sessions = new Map<string, ManagedSession>();
   private lists: SessionRailLists = { pinnedIds: [], unpinnedIds: [] };
   private home: string | null = null;
   agents = new Map<string, AcpSession>();
@@ -84,9 +85,10 @@ export class SessionState {
   }
 
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
-  sessionPayload(session: Session): Session {
+  sessionPayload(session: ManagedSession): Session {
+    const { resumePrompt: _resumePrompt, ...summary } = session;
     return {
-      ...session,
+      ...summary,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),
     };

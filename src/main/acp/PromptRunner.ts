@@ -9,7 +9,6 @@ import type { PromptDelivery } from "./PromptDelivery";
 import { MidTurnPrompts } from "./MidTurnPrompts";
 import { hostPrompt } from "./hostPrompt";
 import { createPromptDelivery } from "./createPromptDelivery";
-import { usageLimitResetAt } from "./usageLimitResetAt";
 
 /** Sends prompts (or steers), tracks whether a turn is running, and cancels it. */
 export class PromptRunner {
@@ -211,6 +210,7 @@ export class PromptRunner {
   private async runPrompt(text: string): Promise<void> {
     const { host } = this;
     if (!host.connection() || !host.sessionId() || host.isDisposed()) throw new Error("Session not ready");
+    host.callbacks().onPromptStart?.();
     this.promptTurnId = host.turns.activeTurnId();
     this.completion.start();
     this.stopping = false;
@@ -220,9 +220,18 @@ export class PromptRunner {
     try {
       await this.requestWithRetry(text);
     } catch (error) {
+      const resume = this.stopping || host.isDisposed() ? null : await host.usageLimitResume?.(error);
+      if (this.stopping || host.isDisposed()) {
+        this.completion.finish("cancelled");
+        this.markSettled("ready");
+        return;
+      }
       this.failPrompt(formatAgentError(error));
-      const resetAt = usageLimitResetAt(error);
-      if (resetAt !== null) host.callbacks().onUsageLimit?.(resetAt);
+      const schedule = host.callbacks().onUsageLimit;
+      if (resume && schedule) {
+        schedule(resume.resetAt, resume.retryPrompt ? text : undefined);
+        if (resume.retryPrompt) return;
+      }
       throw error;
     }
   }

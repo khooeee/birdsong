@@ -3,7 +3,7 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 
 /** Claude sometimes reports the session reset only as local clock time in its error text. */
 export function claudeSessionLimitResetAt(message: string, now: number): number | null {
-  const match = /^(?:Internal error:\s*)?You've hit your session limit\s*·\s*resets (\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*\(([^)]+)\)\s*$/iu.exec(message);
+  const match = /^(?:Internal error:\s*)?You've hit your (?:session|5-hour) limit\s*·\s*resets (\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*\(([^)]+)\)\s*$/iu.exec(message);
   if (!match) return null;
   const hour = Number(match[1]);
   const minute = Number(match[2] ?? 0);

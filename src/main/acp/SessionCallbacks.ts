@@ -5,9 +5,10 @@ import type { TranscriptTurn } from "../../shared/transcript";
 
 export interface SessionCallbacks {
   onQuestionSettled?: (requestId: string) => void;
+  onPromptStart?: () => void;
   onPromptComplete: () => void;
-  /** A prompt failed on a spent usage limit that resets at `resetAt` (epoch ms). */
-  onUsageLimit?: (resetAt: number) => void;
+  /** Continue after a usage reset (epoch ms), optionally resending the refused prompt. */
+  onUsageLimit?: (resetAt: number, retryPrompt?: string) => void;
   onSteeringSupport: (supported: boolean) => void;
   /** Agent advertised `sessionCapabilities.fork` in ACP initialize. */
   onForkSupport: (supported: boolean) => void;
