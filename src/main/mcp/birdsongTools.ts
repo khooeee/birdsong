@@ -8,19 +8,6 @@ function tool(name: string, description: string, properties: Record<string, unkn
 
 /** Tools every session gets from Birdsong's MCP server; `callBirdsongTool` runs them. */
 export const BIRDSONG_TOOLS = [
-  tool("list_working_folders", "List this session's working folders in Files view order, with their ids and resolved absolute paths."),
-  tool(
-    "add_working_folder",
-    "Add a folder to this session's Files view. Not needed for git worktrees: Birdsong adds the ones this session creates or edits files in. Relative paths resolve against the Session Folder; symlinks resolve to their targets. Duplicate paths return the existing entry in place. Does not create a directory or change your working directory. Returns the ordered list.",
-    { path: { type: "string", description: "Existing directory; absolute or relative to the Session Folder" } },
-    ["path"],
-  ),
-  tool(
-    "remove_working_folder",
-    "Remove a folder from this session's Files view when it is no longer part of this session's work. Not needed after `git worktree remove`: Birdsong drops that worktree itself. Use its id from list_working_folders; works after deletion too. Does not delete files. Returns the ordered list.",
-    { folderId: { type: "string" } },
-    ["folderId"],
-  ),
   tool(
     "list_sessions",
     "List the sessions in Birdsong's sidebar, pinned first, then newest. Returns up to `limit` of them and the total count. `home` marks the user's Home session, their personal space for todos and notes: send it things they want to keep, like \"add this to my todo\".",

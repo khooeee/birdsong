@@ -13,9 +13,9 @@ import { shellWorktreeCommands, type WorktreeCommand } from "./shellWorktreeComm
 const STALE_MS = 60 * 60_000;
 
 /**
- * Keeps each session's Files view in step with its agent's work, so agents need not call the
- * working-folder tools: worktrees it adds or edits files in appear, and worktrees it removes go.
- * Reads never add a folder, so inspecting another checkout leaves Files view alone.
+ * Keeps each session's Files view in step with its agent's work: worktrees it adds or edits files
+ * in appear, and worktrees it removes go. Reads never add a folder, so inspecting another checkout
+ * leaves Files view alone. The user adds or removes anything else in Files view.
  */
 export class AgentWorktrees {
   /** When each live tool call was first seen, keyed by session and tool call. */
