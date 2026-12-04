@@ -2,7 +2,6 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 coreKtx = "1.19.1"
-junit = "4.13.2"
 lifecycle = "2.11.1"
 activityCompose = "1.13.0"
 composeBom = "2026.12.00"
@@ -43,7 +42,6 @@ webrtc = { group = "io.github.webrtc-sdk", name = "android", version.ref = "webr
 sora-bom = { group = "io.github.rosemoe", name = "editor-bom", version.ref = "sora" }
 sora-editor = { group = "io.github.rosemoe", name = "editor" }
 sora-language-textmate = { group = "io.github.rosemoe", name = "language-textmate" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
