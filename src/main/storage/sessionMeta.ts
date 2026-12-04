@@ -1,7 +1,8 @@
 import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
 import * as fs from "node:fs/promises";
 import { isAgentKind } from "../../shared/agentKind";
-import type { Session, SessionModelConfig, SessionUsage } from "../../shared/session";
+import type { SessionModelConfig, SessionUsage } from "../../shared/session";
+import type { ManagedSession } from "../sessions/ManagedSession";
 import { folderTitle } from "../../shared/folderTitle";
 import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
 import { isMissingFile } from "./isMissingFile";
@@ -10,7 +11,7 @@ import { writeFileAtomic } from "./writeFileAtomic";
 
 /** The fields of a session saved in its folder's meta file. */
 export type SessionMeta = Pick<
-  Session,
+  ManagedSession,
   | "title"
   | "agent"
   | "cwd"
@@ -21,6 +22,7 @@ export type SessionMeta = Pick<
   | "cron"
   | "autoTitle"
   | "resumeAt"
+  | "resumePrompt"
   | "paused"
   | "unread"
 >;
@@ -87,6 +89,9 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,
+      resumePrompt: Number.isFinite(parsed.resumeAt) && typeof parsed.resumePrompt === "string"
+        ? parsed.resumePrompt
+        : undefined,
       paused: readPaused(parsed),
       unread: parsed.unread === true || undefined,
     };

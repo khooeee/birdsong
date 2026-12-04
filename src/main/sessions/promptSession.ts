@@ -1,5 +1,6 @@
 import { formatAgentError } from "../../shared/formatAgentError";
 import type { SessionDeps } from "./SessionDeps";
+import { clearUsageLimitResume } from "./clearUsageLimitResume";
 
 /** Send a prompt and return its turn id; `wait` blocks until the turn finishes. */
 export async function promptSession(
@@ -11,13 +12,13 @@ export async function promptSession(
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
   // Any prompt takes over from a pending usage-limit resume.
-  session.resumeAt = undefined;
+  clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
   session.promptSuggestion = undefined;
   state.bumpSession(session.id);
   state.emitSessions();
-  const acp = await agents.ensureSession(session);
   try {
+    const acp = await agents.ensureSession(session);
     const turnId = await acp.prompt(text, { wait });
     if (session.paused) {
       session.paused = undefined;

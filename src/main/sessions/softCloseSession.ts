@@ -8,6 +8,7 @@ import { metaFromSession } from "../storage/metaFromSession";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import type { AcpSession } from "../acp/session";
+import { clearUsageLimitResume } from "./clearUsageLimitResume";
 
 type SoftCloseHost = {
   sessions: Map<string, Session>;
@@ -29,7 +30,7 @@ export async function softCloseSession(
   const session = host.sessions.get(sessionId);
   if (!session) return;
   // A closed session must not prompt itself when it is reopened.
-  session.resumeAt = undefined;
+  clearUsageLimitResume(session);
   session.paused = undefined;
   await saveSessionMeta(sessionId, metaFromSession(session));
   if (host.hydrated.has(sessionId)) {

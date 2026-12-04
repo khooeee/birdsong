@@ -19,7 +19,8 @@ type CallbackDeps = {
   emitSessions: () => void;
   noteForkSupport: (agent: AgentKind, supported: boolean) => void;
   queuePersist: () => void;
-  scheduleResume: (session: Session, resetAt: number) => void;
+  scheduleResume: (session: Session, resetAt: number, retryPrompt?: string) => void;
+  cancelResume: (sessionId: string) => boolean;
   askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
   takeShellContext: (sessionId: string) => string | null;
@@ -30,13 +31,17 @@ type CallbackDeps = {
 export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
   const { session } = deps;
   return {
+    onPromptStart: () => {
+      // A follow-up queued while the previous prompt was running can supersede its resume.
+      if (deps.cancelResume(session.id)) deps.queuePersist();
+    },
     onPromptComplete: () => {
       deps.noteUnread(session.id);
       const announced = deps.observer()?.promptComplete(session.id) ?? false;
       deps.send("prompt:complete", { sessionId: session.id, announced });
     },
-    onUsageLimit: (resetAt) => {
-      deps.scheduleResume(session, resetAt);
+    onUsageLimit: (resetAt, retryPrompt) => {
+      deps.scheduleResume(session, resetAt, retryPrompt);
       deps.queuePersist();
     },
     onTurn: (turn) => {
