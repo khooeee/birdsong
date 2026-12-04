@@ -306,8 +306,7 @@ Speed optimizations:
 - Find in history is a streaming search that is performant even with a large history.
 
 Niceties:
-- Copy message or copy individual code blocks
-- Save message or session as Markdown
+- Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
 - [Reminders](#reminders) that agents or voice can set for you, with a popup, chime and transcript note when due
 

@@ -1,9 +1,7 @@
 import { BrowserWindow, clipboard, Menu } from "electron";
-import { saveMarkdownFile } from "../files/saveMarkdownFile";
 import type { EditContextMenuOptions } from "../../shared/editContextMenuOptions";
-import { SAVE_MARKDOWN_VIEW_LABELS } from "../../shared/saveMarkdownViewLabels";
 
-/** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Save Message as Markdown / Find / Turn Details / Save <view> as Markdown). */
+/** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Find / Turn Details). */
 export function showEditContextMenu(
   win: BrowserWindow | null,
   opts: EditContextMenuOptions = {},
@@ -27,15 +25,6 @@ export function showEditContextMenu(
     items.push({
       label: "Copy Message",
       click: () => void clipboard.writeText(opts.markdown!),
-    }, {
-      label: "Save Message as Markdown…",
-      click: () => void saveMarkdownFile(win, opts.markdown!).catch(console.error),
-    });
-  }
-  if (opts.saveView) {
-    items.push({
-      label: `${SAVE_MARKDOWN_VIEW_LABELS[opts.saveView]}…`,
-      click: () => win.webContents.send("markdown:save-view", opts.saveView),
     });
   }
   if (opts.canFind || opts.turnDetails) {

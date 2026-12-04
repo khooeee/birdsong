@@ -8,7 +8,6 @@ import { TranscriptImages } from "../images/TranscriptImages";
 import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
 import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
 import { ForkEventButton } from "../copy/ForkEventButton";
-import { SaveMarkdownButton } from "../copy/SaveMarkdownButton";
 import { TurnDetailsButton } from "../copy/TurnDetailsButton";
 import { OpenSubagentButton } from "../subagents/OpenSubagentButton";
 import { QueuedStatus } from "./QueuedStatus";
@@ -92,7 +91,6 @@ export const TranscriptMessage = memo(function TranscriptMessage({
             <ForkEventButton sessionId={session.id} eventId={item.id} />
           ) : null}
           {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}
-          {copyMarkdown ? <SaveMarkdownButton text={copyMarkdown} /> : null}
           {item.subagentId ? (
             <OpenSubagentButton sessionId={session.id} subagentId={item.subagentId} />
           ) : null}

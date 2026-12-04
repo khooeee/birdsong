@@ -1,10 +1,7 @@
 import { memo, useMemo, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
-import { SaveViewMarkdownButton } from "../copy/SaveViewMarkdownButton";
-import { turnsMarkdown } from "../copy/turnsMarkdown";
 import { SubagentRailHeading } from "../subagents/SubagentRailHeading";
-import { subagentRailTitle } from "../subagents/subagentRailTitle";
 import { RightRailLayout } from "./RightRailLayout";
 import type { RightRailView } from "./RightRailView";
 import { TurnDetail } from "./TurnDetail";
@@ -41,9 +38,7 @@ export const RightRail = memo(function RightRail({
   );
   const firstTurnId = turns[0]?.id;
   const label = subagent ? "Subagent" : "Turn Details";
-  const subagentTitle = subagent ? subagentRailTitle(subagent) : undefined;
   const userLabel = subagent ? "prompt" : undefined;
-  const saveView = subagent ? "subagent" : "turn-details";
 
   // Width first: restoring the scroll offset needs the tab's own width (and so its line wrapping).
   useShowRightRail(session.id);
@@ -54,17 +49,8 @@ export const RightRail = memo(function RightRail({
     <RightRailLayout
       label={label}
       heading={subagent ? <SubagentRailHeading subagent={subagent} /> : undefined}
-      saveView={turns.length ? saveView : undefined}
       scrollRef={scrollRef}
       onClose={onClose}
-      actions={turns.length ? (
-        <SaveViewMarkdownButton
-          view={saveView}
-          getMarkdown={() =>
-            turnsMarkdown(turns, { agent: session.agent, title: subagentTitle, userLabel })}
-          nameHint={subagentTitle ?? turns[0].user?.text ?? session.title}
-        />
-      ) : null}
     >
       {subagent && turns.length === 0 ? (
         <div className="subagent-rail-empty">

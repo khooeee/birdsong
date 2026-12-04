@@ -5,8 +5,8 @@ import { turnMarkdown } from "./turnMarkdown";
 /** Whole turns as one markdown document under an optional `# title`, with `---` between turns. */
 export function turnsMarkdown(
   turns: TranscriptTurn[],
-  { agent, title, userLabel }: { agent: AgentKind; title?: string; userLabel?: string },
+  { agent, title }: { agent: AgentKind; title?: string },
 ): string {
-  const body = turns.map((turn) => turnMarkdown(turn, { agent, userLabel })).join("\n\n---\n\n");
+  const body = turns.map((turn) => turnMarkdown(turn, agent)).join("\n\n---\n\n");
   return `${title ? `# ${title}\n\n` : ""}${body}\n`;
 }

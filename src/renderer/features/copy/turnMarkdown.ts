@@ -8,12 +8,9 @@ import { isShellTurn } from "../../../shared/isShellTurn";
 const UNFENCED_ROLES = new Set(["user", "assistant", "thought", "subagent"]);
 
 /** One turn as markdown: each message under a `## Role · time` heading. */
-export function turnMarkdown(
-  turn: TranscriptTurn,
-  { agent, userLabel = "user" }: { agent: AgentKind; userLabel?: string },
-): string {
+export function turnMarkdown(turn: TranscriptTurn, agent: AgentKind): string {
   const shell = isShellTurn(turn);
-  const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : userLabel)] : [];
+  const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : "user")] : [];
   for (const item of turn.events) sections.push(itemSection(item, agent, item.role));
   if (turn.assistant) sections.push(itemSection(turn.assistant, agent, shell ? "output" : "assistant"));
   else if (turn.status === "stopped") sections.push("_Stopped_");
