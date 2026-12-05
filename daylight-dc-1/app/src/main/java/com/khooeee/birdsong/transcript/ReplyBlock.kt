@@ -76,7 +76,7 @@ fun ReplyBlock(
             turn.plan?.let { plan ->
                 Button(
                     onClick = { onBuild(plan.eventId) },
-                    modifier = Modifier.padding(top = Spacing.s),
+                    modifier = Modifier.padding(top = Spacing.m),
                     enabled = plan.eventId == buildablePlanId,
                 ) {
                     Text("Build")
