@@ -93,7 +93,7 @@ fun Composer(
             .background(MaterialTheme.colorScheme.surface)
             .padding(start = Spacing.m, end = Spacing.m, top = Spacing.xs, bottom = Spacing.m)
             .then(outline)
-            .padding(Spacing.xs),
+            .padding(if (planning) Spacing.s else Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         continuationNotice(session)?.let { notice ->
