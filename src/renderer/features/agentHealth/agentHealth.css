@@ -1,5 +1,5 @@
 .health-modal {
-  width: min(720px, 90vw);
+  width: min(1080px, calc(100vw - 32px));
   max-height: 85vh;
 }
 
@@ -25,11 +25,12 @@
 
 .health-body {
   min-height: 0;
-  overflow-y: auto;
+  overflow: auto;
 }
 
 .health-table {
   width: 100%;
+  min-width: 840px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -59,16 +60,17 @@
   font-weight: 600;
 }
 
-.health-table th:first-child {
-  width: 22%;
+.health-table thead th:first-child {
+  width: 15%;
 }
 
-.health-table th:nth-child(2) {
-  width: 28%;
+.health-table thead th:nth-child(4),
+.health-table thead th:nth-child(6) {
+  width: 18%;
 }
 
-.health-table th:nth-child(3) {
-  width: 20%;
+.health-table thead th:last-child {
+  width: 14%;
 }
 
 .health-table tr.missing th,
@@ -77,7 +79,8 @@
 }
 
 .health-update {
-  margin-top: 6px;
+  padding-inline: 10px;
+  white-space: nowrap;
 }
 
 .health-note {

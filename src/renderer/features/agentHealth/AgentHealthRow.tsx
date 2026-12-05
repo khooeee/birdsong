@@ -1,10 +1,10 @@
 import type { AgentHealth } from "../../../shared/agentHealth";
 import type { AgentKind } from "../../../shared/agentKind";
 import { AgentSignInCell } from "./AgentSignInCell";
+import { AgentUpdateCell } from "./AgentUpdateCell";
 import type { AgentUpdateNote } from "./AgentUpdateNote";
-import { AgentVersionCell } from "./AgentVersionCell";
 
-/** One agent in the Agent Health table: name, version with its Update button, and sign-in. */
+/** One agent's install, versions, sign-in, and update action. */
 export function AgentHealthRow({ agent, name, health, note, updating, updateBusy, onUpdate }: {
   agent: AgentKind;
   name: string;
@@ -20,8 +20,13 @@ export function AgentHealthRow({ agent, name, health, note, updating, updateBusy
   return (
     <tr className={health && !installed ? "missing" : undefined}>
       <th scope="row">{name}</th>
-      <AgentVersionCell health={health} note={note} updating={updating} updateBusy={updateBusy}
-        onUpdate={() => onUpdate(agent)} />
+      <td>
+        {installed ? (
+          <span title={health.path}>{health.version ?? "Unknown version"}</span>
+        ) : (
+          <span className="health-dim">{health ? "Not installed" : !note && "Checking…"}</span>
+        )}
+      </td>
       <td>
         {installed && (
           <>
@@ -33,7 +38,11 @@ export function AgentHealthRow({ agent, name, health, note, updating, updateBusy
           </>
         )}
       </td>
+      <td>{installed && health.source}</td>
+      <td>{installed && health.adapterVersion}</td>
       {installed ? <AgentSignInCell signIn={health.signIn} loginCommand={health.loginCommand} /> : <td />}
+      <AgentUpdateCell name={name} command={installed && health.updateAvailable ? health.updateCommand : undefined}
+        note={note} updating={updating} updateBusy={updateBusy} onUpdate={() => onUpdate(agent)} />
     </tr>
   );
 }

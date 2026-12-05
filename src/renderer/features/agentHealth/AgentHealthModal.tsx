@@ -42,7 +42,10 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
                 <th scope="col">Agent</th>
                 <th scope="col">Installed version</th>
                 <th scope="col">Latest version</th>
+                <th scope="col">Install source</th>
+                <th scope="col">ACP adapter</th>
                 <th scope="col">Signed in</th>
+                <th scope="col">Update</th>
               </tr>
             </thead>
             <tbody>
