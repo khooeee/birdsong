@@ -21,7 +21,6 @@ import { showComposerContextMenu } from "./contextMenus/showComposerContextMenu"
 import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
 import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
-import { saveMarkdownFile } from "./files/saveMarkdownFile";
 import type { SessionManager } from "./sessions/SessionManager";
 import { continueSession } from "./sessions/continueSession";
 import type { ControlServer } from "./control/ControlServer";
@@ -139,9 +138,6 @@ export function registerIpc({
   });
   ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
     confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
-  );
-  ipcMain.handle("fs:saveMarkdown", (event, text: string, nameHint?: string) =>
-    saveMarkdownFile(BrowserWindow.fromWebContents(event.sender), text, nameHint),
   );
   ipcMain.handle("fs:openTranscriptsFolder", () => openTranscriptsFolder());
   ipcMain.handle("crons:get", () => crons.read());

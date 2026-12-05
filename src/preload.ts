@@ -55,8 +55,6 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("session:askQuestion", requestId, outcome),
   pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),
   confirmCreateFolder: (path: string) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
-  saveMarkdown: (text: string, nameHint?: string) =>
-    ipcRenderer.invoke("fs:saveMarkdown", text, nameHint),
   openTranscriptsFolder: () => ipcRenderer.invoke("fs:openTranscriptsFolder"),
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
@@ -172,7 +170,6 @@ const MENU_EVENTS: Record<string, string> = {
   "find:open": "birdsong:find",
   "find:open-scoped": "birdsong:find-scoped",
   "turn:details": "birdsong:turn-details",
-  "markdown:save-view": "birdsong:save-view-markdown",
   "find-sessions:open": "birdsong:find-sessions",
   "settings:open": "birdsong:open-settings",
   "explorer:toggle": "birdsong:toggle-explorer",

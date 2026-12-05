@@ -4,9 +4,7 @@ import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { SessionDiffStats } from "../diff/SessionDiffStats";
 import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
-import { SaveViewMarkdownButton } from "../copy/SaveViewMarkdownButton";
 import { AskQuestionBar, type AskQuestionOutcome } from "../permissions/AskQuestionBar";
-import { firstLine } from "../sessions/firstLine";
 import { sessionMarkdown } from "../sessions/sessionMarkdown";
 import { OpenSubagentIdContext } from "../subagents/OpenSubagentIdContext";
 import { VoiceButton } from "../voice/VoiceButton";
@@ -51,10 +49,8 @@ export function ChatPanel({
   askQuestion,
   onAsk,
 }: Props) {
-  const title = firstLine(session.title);
-
   return (
-    <section className="panel relative" data-save-view={turns.length ? "session" : undefined}>
+    <section className="panel relative">
       <div className="panel-header">
         <div className="session-header-heading">
           <SessionTitle sessionId={session.id} cwd={session.cwd} title={session.title} />
@@ -62,17 +58,10 @@ export function ChatPanel({
         </div>
         <div className="session-header-actions">
           {turns.length ? (
-            <>
-              <CopyMarkdownButton
-                text={() => sessionMarkdown(session, turns)}
-                label="Copy Session as Markdown"
-              />
-              <SaveViewMarkdownButton
-                view="session"
-                getMarkdown={() => sessionMarkdown(session, turns)}
-                nameHint={title}
-              />
-            </>
+            <CopyMarkdownButton
+              text={() => sessionMarkdown(session, turns)}
+              label="Copy Session as Markdown"
+            />
           ) : null}
           <VoiceButton sessionId={session.id} />
           <SessionDiffStats sessionId={session.id} folders={session.workingFolders} />

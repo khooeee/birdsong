@@ -1,12 +1,10 @@
 import { useLayoutEffect, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
-import { SAVE_MARKDOWN_VIEW_LABELS } from "../../../shared/saveMarkdownViewLabels";
 import "../settings/menus.css";
 import "../settings/settingsShortcuts.css";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { ResumeElsewhereItem } from "./ResumeElsewhereItem";
 import { SessionRailMenuItem } from "./SessionRailMenuItem";
-import { saveSessionMarkdown } from "./saveSessionMarkdown";
 import { toggleSessionUnread } from "./toggleSessionUnread";
 
 export function SessionRailMenu({
@@ -90,11 +88,6 @@ export function SessionRailMenu({
         />
       )}
       <ResumeElsewhereItem session={session} pinned={pinned} onDismiss={onDismiss} />
-      <SessionRailMenuItem
-        label={`${SAVE_MARKDOWN_VIEW_LABELS.session}...`}
-        onSelect={() => void saveSessionMarkdown(session).catch(console.error)}
-        onDismiss={onDismiss}
-      />
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem
         label="Stop"
