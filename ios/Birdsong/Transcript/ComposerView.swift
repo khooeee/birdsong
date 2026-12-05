@@ -158,20 +158,9 @@ final class ComposerView: UIView, UITextViewDelegate {
         textView.layer.borderColor = color.resolvedColor(with: traitCollection).cgColor
     }
 
-    /// Commands read in monospace, and the keyboard stops correcting, capitalizing and curling quotes in them.
     private func setShellMode(_ on: Bool) {
         isShellMode = on
-        let body = UIFont.preferredFont(forTextStyle: .body)
-        textView.font = on
-            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: .monospacedSystemFont(ofSize: 17, weight: .regular))
-            : body
-        textView.autocorrectionType = on ? .no : .default
-        textView.autocapitalizationType = on ? .none : .sentences
-        textView.spellCheckingType = on ? .no : .default
-        textView.smartQuotesType = on ? .no : .default
-        textView.smartDashesType = on ? .no : .default
-        textView.smartInsertDeleteType = on ? .no : .default
-        if textView.isFirstResponder { textView.reloadInputViews() }
+        textView.setShellTraits(on)
         sendButton.configuration?.image = UIImage(
             systemName: on ? "terminal" : "arrow.up",
             withConfiguration: UIImage.SymbolConfiguration(weight: .semibold)

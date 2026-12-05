@@ -31,7 +31,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
@@ -121,7 +120,7 @@ fun Composer(
                 textStyle = scaledBodyLarge(textScale.scale).let {
                     if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
                 },
-                keyboardOptions = if (command != null) SHELL_KEYBOARD else KeyboardOptions.Default,
+                keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions.Default,
             )
             if (isRunning) {
                 OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
@@ -139,9 +138,6 @@ fun Composer(
         ModelConfigBar(client, session.id, session.modelConfig, onAlert)
     }
 }
-
-/** Commands are typed as written: no capitals, corrections or suggestions. */
-private val SHELL_KEYBOARD = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
 
 @Composable
 private fun scaledBodyLarge(scale: Float): TextStyle {

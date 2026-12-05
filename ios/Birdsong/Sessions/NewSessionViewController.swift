@@ -1,6 +1,7 @@
 import UIKit
 
-/// Starts a session in a folder on the paired Mac.
+/// Starts a session in a folder on the paired Mac. A `!` first in the prompt switches it to the shell, as in the
+/// composer: Create runs the command on the Mac in the new session.
 final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
@@ -15,6 +16,7 @@ final class NewSessionViewController: UIViewController {
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
+    private var isShellMode = false
     private lazy var createButton = UIBarButtonItem(
         title: "Create",
         primaryAction: UIAction { [weak self] _ in self?.create() }
@@ -57,6 +59,9 @@ final class NewSessionViewController: UIViewController {
         loadRecentFolders()
         let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
         folderRow.spacing = 8
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(nameChanged), name: UITextView.textDidChangeNotification, object: nameField
+        )
         updateNameField()
 
         pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
@@ -84,15 +89,34 @@ final class NewSessionViewController: UIViewController {
         folderField.text ?? ""
     }
 
+    /// The command a `!` prompt runs, or nil for an ordinary prompt or a title; empty while only the `!` is typed.
+    private var shellCommand: String? {
+        agentButton.agent.generatesTitles ? ShellCommand.from(nameField.text) : nil
+    }
+
+    private var canCreate: Bool {
+        !isCreating && !cwd.isEmpty && shellCommand != ""
+    }
+
+    @objc private func nameChanged() {
+        if (shellCommand != nil) != isShellMode { updateNameField() }
+        createButton.isEnabled = canCreate
+    }
+
     /// Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
     private func updateNameField() {
         let asksPrompt = agentButton.agent.generatesTitles
-        nameLabel.text = asksPrompt ? "Prompt" : "Title"
+        isShellMode = shellCommand != nil
+        nameField.setShellTraits(isShellMode)
+        nameLabel.text = isShellMode ? "Shell" : asksPrompt ? "Prompt" : "Title"
+        nameLabel.textColor = isShellMode ? .tintColor : .label
         nameField.accessibilityLabel = nameLabel.text
-        nameField.placeholder = "Optional"
-        nameField.autocapitalizationType = asksPrompt ? .sentences : .none
-        nameField.autocorrectionType = asksPrompt ? .default : .no
-        nameField.reloadInputViews()
+        nameField.placeholder = asksPrompt ? "Optional · ! for shell" : "Optional"
+        if !isShellMode {
+            nameField.autocapitalizationType = asksPrompt ? .sentences : .none
+            nameField.autocorrectionType = asksPrompt ? .default : .no
+            nameField.reloadInputViews()
+        }
     }
 
     /// Swaps the rail's folders for the Mac's list. Macs without GET /recent-folders keep the rail's.
@@ -112,19 +136,20 @@ final class NewSessionViewController: UIViewController {
 
     private func clearError() {
         errorLabel.isHidden = true
-        createButton.isEnabled = !isCreating && !cwd.isEmpty
+        createButton.isEnabled = canCreate
     }
 
     private func create(createFolder: Bool = false) {
         let cwd = cwd
-        guard !isCreating, !cwd.isEmpty else { return }
+        guard canCreate else { return }
         guard cwd.hasPrefix("/") else {
             errorLabel.show("Enter the full folder path on your Mac, starting with /.")
             return
         }
         let name = nameField.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let asksPrompt = agentButton.agent.generatesTitles
-        let prompt = asksPrompt && !name.isEmpty ? name : nil
+        let shell = shellCommand
+        let prompt = asksPrompt && shell == nil && !name.isEmpty ? name : nil
         let title = asksPrompt || name.isEmpty ? nil : Self.folderTitle(cwd: cwd, name: name, agent: agentButton.agent)
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
@@ -134,7 +159,7 @@ final class NewSessionViewController: UIViewController {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, title: title
+                    prompt: prompt, shell: shell, title: title
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -177,7 +202,7 @@ final class NewSessionViewController: UIViewController {
         isCreating = creating
         navigationController?.isModalInPresentation = creating
         navigationItem.leftBarButtonItem?.isEnabled = !creating
-        createButton.isEnabled = !creating && !cwd.isEmpty
+        createButton.isEnabled = canCreate
         createButton.title = creating ? "Starting…" : "Create"
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating
