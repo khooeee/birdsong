@@ -166,6 +166,8 @@ export class SessionManager {
     const session = await createSession(this.deps, input, focus);
     await this.trimRail(session.id);
     if (input.prompt && session.status !== "error") await this.enqueuePrompt(session.id, input.prompt);
+    // Commands don't need the agent, so they run even if it failed to start.
+    if (input.shell) await this.shell.run(session.id, input.shell);
     return session;
   }
 

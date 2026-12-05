@@ -24,7 +24,7 @@ export async function createSession(
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
   const title = input.title ?? folderTitle(
     input.cwd,
-    input.prompt ? clipText(input.prompt, 60) : "",
+    clipText(input.prompt ?? input.shell ?? "", 60),
     input.agent,
   );
   const session: Session = {

@@ -40,3 +40,14 @@
   background: var(--bg-1);
   outline: none;
 }
+
+/* Shell mode: a `!` first runs the draft on the Mac once the session starts. Marked like the chat composer. */
+.modal.new-session-modal textarea.new-session-prompt.shell {
+  border-color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--font-mono-size);
+}
+
+.new-session-shell-label {
+  color: var(--accent-text);
+}

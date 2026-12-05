@@ -14,4 +14,6 @@ export interface CreateSessionInput {
   autoTitle?: boolean;
   /** Sent as the first prompt once the session starts. */
   prompt?: string;
+  /** Run on the Mac in the session's folder once the session starts, instead of a first prompt. */
+  shell?: string;
 }
