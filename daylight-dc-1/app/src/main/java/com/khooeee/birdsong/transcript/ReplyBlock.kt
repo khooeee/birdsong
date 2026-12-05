@@ -23,6 +23,7 @@ import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.scaledBy
+import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
  * A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop.
@@ -73,7 +74,11 @@ fun ReplyBlock(
         }
         if (!running) {
             turn.plan?.let { plan ->
-                Button(onClick = { onBuild(plan.eventId) }, enabled = plan.eventId == buildablePlanId) {
+                Button(
+                    onClick = { onBuild(plan.eventId) },
+                    modifier = Modifier.padding(top = Spacing.s),
+                    enabled = plan.eventId == buildablePlanId,
+                ) {
                     Text("Build")
                 }
             }
