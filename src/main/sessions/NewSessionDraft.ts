@@ -1,5 +1,6 @@
 import type { AgentKind } from "../../shared/agentKind";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
+import type { NewSessionDraftChoices } from "../../shared/newSessionDraftChoices";
 import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { WarmSessionPool } from "../acp/WarmSessionPool";
 import type { AcpSession } from "../acp/session";
@@ -20,6 +21,10 @@ function configChoices(acp: AcpSession): SessionConfigSelect[] {
   );
 }
 
+function draftChoices(acp: AcpSession): NewSessionDraftChoices {
+  return { options: configChoices(acp), supportsPlanning: acp.config.planning.available };
+}
+
 /** Holds the modal's unprompted agent session until it is created or abandoned. */
 export class NewSessionDraft {
   private draft: Draft | undefined;
@@ -31,8 +36,8 @@ export class NewSessionDraft {
     private readonly send: (channel: string, payload: unknown) => void,
   ) {}
 
-  /** The agent's model and effort choices, or null when `cwd` doesn't exist yet. */
-  async start(id: string, agent: AgentKind, cwd: string): Promise<SessionConfigSelect[] | null> {
+  /** The agent's available choices, or null when `cwd` doesn't exist yet. */
+  async start(id: string, agent: AgentKind, cwd: string): Promise<NewSessionDraftChoices | null> {
     void this.discard().catch(() => undefined);
     if (await isMissingFolder(cwd)) return null;
     const warm = this.warm.take(agent, cwd);
@@ -48,14 +53,14 @@ export class NewSessionDraft {
       await acp.config.restore(getAppSettings().lastAgentConfig?.[agent] ?? null).catch(() => undefined);
       if (this.draft !== draft || acp.connectionClosed) throw new Error("Agent session closed");
       draft.ready = true;
-      return configChoices(acp);
+      return draftChoices(acp);
     } catch (error) {
       await this.discard(id);
       throw error;
     }
   }
 
-  async select(id: string, category: ConfigMenuCategory, value: string): Promise<SessionConfigSelect[]> {
+  async select(id: string, category: ConfigMenuCategory, value: string): Promise<NewSessionDraftChoices> {
     const draft = this.requireReady(id);
     const option = configChoices(draft.acp).find((option) => option.category === category);
     const choices = option?.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
@@ -65,7 +70,7 @@ export class NewSessionDraft {
     draft.updating = true;
     try {
       if (option.currentValue !== value) await draft.acp.config.set(option.id, value);
-      return configChoices(draft.acp);
+      return draftChoices(draft.acp);
     } finally {
       draft.updating = false;
     }

@@ -201,9 +201,6 @@ export function ChatComposer({
             </div>
           ) : (
             <div className="composer-meta">
-              {session.agent}
-              {configPick("model", model)}
-              {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
               {session.supportsPlanning && (
                 <button
                   type="button"
@@ -215,6 +212,9 @@ export function ChatComposer({
                   Plan
                 </button>
               )}
+              {session.agent}
+              {configPick("model", model)}
+              {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
               {" · "}{session.status === "connecting" ? "Creating" : session.status}
               {usageLabel ? (
                 <>

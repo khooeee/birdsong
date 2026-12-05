@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
-import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
+import type { NewSessionDraftChoices } from "../../../shared/newSessionDraftChoices";
 import type { SlashCommand } from "../../../shared/session";
 import { errorMessage } from "../../../shared/errorMessage";
 
@@ -9,7 +9,7 @@ type DraftState = {
   id: string;
   agent: AgentKind;
   cwd: string;
-  options: SessionConfigSelect[] | null;
+  choices: NewSessionDraftChoices | null;
   commands: SlashCommand[];
   updating: boolean;
   missingFolder?: boolean;
@@ -27,7 +27,7 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
   useEffect(() => {
     if (!agent || !cwd.trim()) return;
     const id = crypto.randomUUID();
-    const initial = { id, agent, cwd, options: null, commands: [] as SlashCommand[], updating: false };
+    const initial = { id, agent, cwd, choices: null, commands: [] as SlashCommand[], updating: false };
     let active = true;
     let started = false;
     const finish = (result: Partial<DraftState>) => {
@@ -43,7 +43,7 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
     const timer = setTimeout(() => {
       started = true;
       void window.birdsong.startSessionDraft(id, agent, cwd).then(
-        (options) => finish(options ? { options } : { missingFolder: true }),
+        (choices) => finish(choices ? { choices } : { missingFolder: true }),
         (error) => finish({ error: errorMessage(error) }),
       );
     }, 250);
@@ -55,14 +55,14 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
   }, [agent, cwd]);
 
   const select = async (category: ConfigMenuCategory, value: string) => {
-    if (!draft?.options || draft.updating) return;
+    if (!draft?.choices || draft.updating) return;
     const update = (result: Partial<DraftState>) => {
       setState((current) => current?.id === draft.id ? { ...current, ...result } : current);
     };
     update({ updating: true, error: undefined });
     try {
-      const options = await window.birdsong.selectSessionDraftConfig(draft.id, category, value);
-      update({ options });
+      const choices = await window.birdsong.selectSessionDraftConfig(draft.id, category, value);
+      update({ choices });
     } catch (error) {
       update({ error: errorMessage(error) });
     } finally {
@@ -71,10 +71,11 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
   };
 
   return {
-    id: draft?.options ? draft.id : undefined,
-    options: draft?.options ?? [],
+    id: draft?.choices ? draft.id : undefined,
+    options: draft?.choices?.options ?? [],
+    supportsPlanning: draft?.choices?.supportsPlanning,
     commands: draft?.commands ?? [],
-    loading: !!agent && !!cwd.trim() && !draft?.options && !draft?.error && !draft?.missingFolder,
+    loading: !!agent && !!cwd.trim() && !draft?.choices && !draft?.error && !draft?.missingFolder,
     updating: draft?.updating ?? false,
     missingFolder: draft?.missingFolder ?? false,
     error: draft?.error,

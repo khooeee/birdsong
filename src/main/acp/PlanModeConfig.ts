@@ -20,6 +20,10 @@ export class PlanModeConfig {
     return !!this.choice && this.choice.option.currentValue === this.choice.plan.value;
   }
 
+  get available(): boolean {
+    return this.choice !== null;
+  }
+
   note(options: acp.SessionConfigOption[]): void {
     this.noteChoice(planModeOption(options));
   }
@@ -51,7 +55,7 @@ export class PlanModeConfig {
   }
 
   replay(): void {
-    this.report(!!this.choice, this.snapshot());
+    this.report(this.available, this.snapshot());
   }
 
   async restore(mode: PlanningMode, loadConfig: () => Promise<void>): Promise<void> {

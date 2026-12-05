@@ -28,7 +28,7 @@ import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session, SlashCommand } from "./session";
-import type { SessionConfigSelect } from "./sessionConfigSelect";
+import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceCommand } from "./voiceCommand";
@@ -52,8 +52,8 @@ export interface BirdsongApi {
   /** Spends one earned Codex reset. Only Birdsong's Use reset button calls this, after a confirm. */
   consumeCodexResetCredit: (creditId: string) => Promise<ResetCreditOutcome>;
   /** Null when `cwd` doesn't exist yet, so no agent starts there. */
-  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<SessionConfigSelect[] | null>;
-  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<SessionConfigSelect[]>;
+  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<NewSessionDraftChoices | null>;
+  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<NewSessionDraftChoices>;
   discardSessionDraft: (id: string) => Promise<void>;
   /** Slash commands for the new-session draft, including ones that arrive after it starts. */
   onSessionDraftCommands: (cb: (payload: { id: string; commands: SlashCommand[] }) => void) => () => void;
