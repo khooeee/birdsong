@@ -24,11 +24,7 @@ Download `Birdsong-*-arm64.dmg` from the latest [GitHub Release](../../releases)
 
 Open the `.dmg`, drag **Birdsong** into Applications, then launch it.
 
-Builds are not notarized. On first open, macOS says it can't verify the app. Go to **System Settings** → **Privacy & Security** and click **Open Anyway**, or clear quarantine:
-
-```bash
-xattr -cr /Applications/Birdsong.app
-```
+Notarized releases use the standard macOS first-open confirmation. If macOS blocks an older, ad-hoc-signed release, open **System Settings** → **Privacy & Security** and click **Open Anyway**.
 
 ## Install (Ubuntu)
 
@@ -159,7 +155,7 @@ Reminders live in `settings/reminders.json`. Open **Settings** and select **Remi
 - `dueAt` is ISO 8601; without an offset it is local time.
 - `sessionId` is optional; without it, the notification just brings Birdsong to the front.
 - Each reminder fires once. Birdsong then sets `done` to true and `triggeredAt` to when it fired, and leaves it in the file. Pending reminders are the ones without `done`. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
-- macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
+- If macOS can't show a native notification, Birdsong shows a small popup in the top-right corner. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## Usage
 
