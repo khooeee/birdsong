@@ -310,6 +310,7 @@ Niceties:
 - Save message or session as Markdown
 - Preview Markdown files like how they would appear in GitHub
 - [Reminders](#reminders) that agents or voice can set for you, with a popup, chime and transcript note when due
+- The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 
 ## Shortcuts
 

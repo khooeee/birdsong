@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { applyAppIcon } from "./main/lifecycle/applyAppIcon";
 import { installAboutPanel } from "./main/lifecycle/installAboutPanel";
+import { installDockBadge } from "./main/lifecycle/installDockBadge";
 import { installExternalLinks } from "./main/lifecycle/installExternalLinks";
 import { installNavigationGuard } from "./main/lifecycle/installNavigationGuard";
 import { installPermissionGuard } from "./main/lifecycle/installPermissionGuard";
@@ -170,6 +171,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     fileWatcher = registerFileIpc(sessions);
     nativeTheme.on("updated", applyWindowTheme);
     void createWindow().then(() => {
+      installDockBadge(sessions);
       crons.start();
       reminders.start();
       void control.apply(sessions.getSettings());
