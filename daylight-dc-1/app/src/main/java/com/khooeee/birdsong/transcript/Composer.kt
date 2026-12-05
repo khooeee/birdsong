@@ -84,6 +84,7 @@ fun Composer(
     val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
     val planning = session.planActive == true
+    val composerPadding = if (planning) Spacing.s else Spacing.xs
     val outline = if (planning) {
         Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
     } else Modifier
@@ -93,7 +94,12 @@ fun Composer(
             .background(MaterialTheme.colorScheme.surface)
             .padding(start = Spacing.m, end = Spacing.m, top = Spacing.xs, bottom = Spacing.m)
             .then(outline)
-            .padding(if (planning) Spacing.s else Spacing.xs),
+            .padding(
+                start = composerPadding,
+                top = composerPadding,
+                end = composerPadding,
+                bottom = if (planning) 0.dp else composerPadding,
+            ),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         continuationNotice(session)?.let { notice ->
