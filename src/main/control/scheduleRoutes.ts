@@ -63,6 +63,7 @@ function parseCronInput(body: Record<string, unknown>): CronInput {
     prompt,
     ...(title ? { title } : {}),
     enabled: body.enabled === true,
+    pin: body.pin === true,
   };
 }
 

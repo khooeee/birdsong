@@ -115,6 +115,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         prompt: "first prompt of the cron session",
         title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
         enabled: "optional boolean — default false",
+        pin: "optional boolean — pin each run's new session; default false",
       },
       response: "{ crons: Cron[], revision: string, errors: string[] } — the full list after adding",
       example:

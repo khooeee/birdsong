@@ -86,7 +86,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new session in the background, pinned if the cron asks, and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -97,7 +97,8 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
       "cron": "0 9 * * 1-5",
       "cwd": "~/code/my-project",
       "prompt": "Summarize yesterday's commits.",
-      "enabled": true
+      "enabled": true,
+      "pin": false
     }
   ]
 }
@@ -106,6 +107,7 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
 - `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
+- `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
 

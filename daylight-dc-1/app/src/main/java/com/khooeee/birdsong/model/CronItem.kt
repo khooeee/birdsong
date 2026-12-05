@@ -9,10 +9,12 @@ data class CronItem(
     val cron: String,
     val cwd: String,
     val enabled: Boolean? = null,
+    val pin: Boolean? = null,
     val prompt: String,
     val title: String? = null,
 ) {
     val isEnabled: Boolean get() = enabled == true
+    val isPinned: Boolean get() = pin == true
     val displayTitle: String get() = title ?: "Untitled cron"
     val agentLabel: String get() = SessionAgent.labelFor(agent)
 }

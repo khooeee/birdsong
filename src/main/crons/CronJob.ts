@@ -11,6 +11,8 @@ export interface CronJob {
   cwd: string;
   /** Missing in crons.json means false. */
   enabled: boolean;
+  /** Pin each run's new session. Missing in crons.json means false. */
+  pin: boolean;
   prompt: string;
   /** YYYY-MM-DD, HH:MM and H:MM are replaced with the run's local date/time. */
   title?: string;

@@ -99,7 +99,7 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
 
     /** Adds one cron on the Mac and returns the full list after adding. */
-    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean): CronsSnapshot {
+    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean, pin: Boolean): CronsSnapshot {
         val body = buildJsonObject {
             put("agent", agent.raw)
             put("cron", cron)
@@ -107,6 +107,7 @@ class BirdsongClient(val config: ServerConfig) {
             put("prompt", prompt)
             title?.let { put("title", it) }
             put("enabled", enabled)
+            put("pin", pin)
         }
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }
