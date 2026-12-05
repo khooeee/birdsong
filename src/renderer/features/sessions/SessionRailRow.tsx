@@ -7,6 +7,7 @@ import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
 import { SessionSnoozeIndicator } from "./SessionSnoozeIndicator";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
+import { SessionVoiceIndicator } from "../voice/SessionVoiceIndicator";
 
 type Props = {
   session: Session;
@@ -74,6 +75,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}
+      <SessionVoiceIndicator sessionId={session.id} />
       <span className="rail-session-end">
         {session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />

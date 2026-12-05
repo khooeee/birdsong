@@ -9,4 +9,6 @@ export interface VoiceStatus {
   peer: "desktop" | "phone";
   /** The session voice belongs to (kept after it stops, so its mic can show the last error). */
   sessionId: string | null;
+  /** That session's title, so the other sessions' mics can say where voice is. */
+  sessionTitle: string | null;
 }

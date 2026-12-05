@@ -1,7 +1,8 @@
 import UIKit
 
 /// A session's mic in the navigation bar: starts or stops voice on that session, shows what the agent is doing while
-/// voice is on it, and explains failures.
+/// voice is on it, and explains failures. While voice is on another session it shows a plain indigo mic, since a tap
+/// moves voice here.
 final class VoiceBarButtonItem: UIBarButtonItem {
     private let voice: VoiceController
     private let sessionId: String
@@ -38,12 +39,13 @@ final class VoiceBarButtonItem: UIBarButtonItem {
 
     private func update() {
         let isVoiceOn = voice.isOn(sessionId: sessionId)
+        let isElsewhere = !isVoiceOn && voice.state != .off
         style = isVoiceOn ? .prominent : .plain
-        tintColor = isVoiceOn ? .systemIndigo : nil
+        tintColor = isVoiceOn || isElsewhere ? .systemIndigo : nil
         removeAllSymbolEffects()
         switch isVoiceOn ? voice.state : .off {
         case .off:
-            setSymbol("mic")
+            setSymbol(isElsewhere ? "mic.fill" : "mic")
         case .connecting:
             setSymbol("mic.fill")
             addSymbolEffect(.pulse)
@@ -56,7 +58,7 @@ final class VoiceBarButtonItem: UIBarButtonItem {
             setSymbol("waveform")
             addSymbolEffect(.variableColor.iterative)
         }
-        accessibilityLabel = isVoiceOn ? "Stop Voice" : "Start Voice"
+        accessibilityLabel = isVoiceOn ? "Stop Voice" : isElsewhere ? "Move Voice Here" : "Start Voice"
     }
 
     private func setSymbol(_ name: String) {
