@@ -18,6 +18,8 @@ export function voiceSessionConfig(settings: AppSettings, session: Session) {
       output_modalities: ["audio"],
       audio: {
         input: {
+          // Server-side noise reduction before speech detection; far field because the user is usually across the room.
+          noise_reduction: { type: "far_field" },
           transcription: { model: "inworld/inworld-stt-1" },
           // Low eagerness: pauses mid-sentence (hands busy at the sink) don't end the turn.
           turn_detection: { type: "semantic_vad", eagerness: "low", create_response: true, interrupt_response: true },
