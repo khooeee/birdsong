@@ -57,6 +57,8 @@ function keepPackagedPath(file: string): boolean {
   });
 }
 
+const signingIdentity = process.env.BIRDSONG_SIGNING_IDENTITY;
+
 const config: ForgeConfig = {
   packagerConfig: {
     asar: {
@@ -72,11 +74,17 @@ const config: ForgeConfig = {
     extendInfo: {
       NSMicrophoneUsageDescription: "Birdsong listens for voice commands while the voice agent is on.",
     },
+    // Electron signs after applying fuses and enables the hardened runtime and audio input by default.
+    osxSign: signingIdentity ? {
+      identity: signingIdentity,
+      keychain: process.env.BIRDSONG_SIGNING_KEYCHAIN,
+      continueOnError: false,
+    } : undefined,
   },
   rebuildConfig: {},
   hooks: {
     postPackage: async (_config, { platform, outputPaths }) => {
-      if (platform !== 'darwin') return;
+      if (platform !== 'darwin' || signingIdentity) return;
       // No custom Finder icon here: its `Icon\r` file and FinderInfo xattr can't be
       // code-signed, and an unsigned bundle opens as "damaged" once downloaded.
       for (const outputPath of outputPaths) {

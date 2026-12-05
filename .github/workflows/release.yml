@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*'
@@ -29,6 +30,7 @@ jobs:
           cache: npm
 
       - name: Sync version from tag
+        if: github.event_name == 'push'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
@@ -39,8 +41,91 @@ jobs:
 
       - run: npm ci
 
+      - name: Import Developer ID signing identity
+        if: matrix.platform == 'darwin'
+        shell: bash
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          : "${MACOS_CERTIFICATE:?Set the MACOS_CERTIFICATE repository secret}"
+          : "${MACOS_CERTIFICATE_PASSWORD:?Set the MACOS_CERTIFICATE_PASSWORD repository secret}"
+          keychain="$RUNNER_TEMP/birdsong-signing.keychain-db"
+          keychain_password=$(openssl rand -hex 32)
+          certificate=$(mktemp)
+          trap 'rm -f "$certificate"' EXIT
+          printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$certificate"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -f pkcs12 -k "$keychain" \
+            -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/"Developer ID Application:/{print $2; exit}')
+          : "${identity:?The PKCS#12 must contain a valid Developer ID Application certificate and private key}"
+          printf 'BIRDSONG_SIGNING_IDENTITY=%s\nBIRDSONG_SIGNING_KEYCHAIN=%s\n' "$identity" "$keychain" >> "$GITHUB_ENV"
+
       - name: Make ${{ matrix.platform }} ${{ matrix.arch }}
         run: npm run make -- --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
+
+      - name: Sign, notarize and staple macOS disk image
+        if: matrix.platform == 'darwin'
+        shell: bash
+        env:
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+        run: |
+          : "${MACOS_NOTARY_KEY:?Set the MACOS_NOTARY_KEY repository secret}"
+          : "${MACOS_NOTARY_KEY_ID:?Set the MACOS_NOTARY_KEY_ID repository secret}"
+          : "${MACOS_NOTARY_ISSUER_ID:?Set the MACOS_NOTARY_ISSUER_ID repository secret}"
+          : "${BIRDSONG_SIGNING_IDENTITY:?Missing Developer ID signing identity}"
+          arch=${{ matrix.arch }}
+          dmgs=(out/make/dmg/"$arch"/Birdsong-*-"$arch".dmg)
+          if [[ ${#dmgs[@]} -ne 1 || ! -f "${dmgs[0]}" ]]; then
+            echo 'Expected exactly one Birdsong DMG' >&2
+            exit 1
+          fi
+          dmg=${dmgs[0]}
+
+          if ! codesign --display --xml --entitlements - "out/Birdsong-darwin-$arch/Birdsong.app" |
+              plutil -convert json -o - - | jq -e '.["com.apple.security.device.audio-input"] == true' >/dev/null; then
+            echo 'The signed app is missing the audio-input entitlement' >&2
+            exit 1
+          fi
+          codesign --sign "$BIRDSONG_SIGNING_IDENTITY" --keychain "$BIRDSONG_SIGNING_KEYCHAIN" --timestamp "$dmg"
+
+          notary_dir=$(mktemp -d)
+          trap 'rm -f "$notary_dir/key.p8" "$notary_dir/result.json"; rmdir "$notary_dir"' EXIT
+          printf '%s\n' "$MACOS_NOTARY_KEY" > "$notary_dir/key.p8"
+          auth=(--key "$notary_dir/key.p8" --key-id "$MACOS_NOTARY_KEY_ID" --issuer "$MACOS_NOTARY_ISSUER_ID")
+          result="$notary_dir/result.json"
+          submit_status=0
+          xcrun notarytool submit "$dmg" "${auth[@]}" --wait --output-format json > "$result" || submit_status=$?
+          cat "$result"
+          if [[ $submit_status -ne 0 ]] || ! jq -e '.status == "Accepted"' "$result" >/dev/null; then
+            submission_id=$(jq -r '.id // empty' "$result" || true)
+            if [[ -n "$submission_id" ]]; then
+              xcrun notarytool log "$submission_id" "${auth[@]}" || true
+            fi
+            echo 'Apple did not accept the Birdsong DMG' >&2
+            exit 1
+          fi
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          codesign --verify --verbose "$dmg"
+
+      - name: Remove signing keychain
+        if: always() && matrix.platform == 'darwin'
+        shell: bash
+        run: |
+          keychain="$RUNNER_TEMP/birdsong-signing.keychain-db"
+          if [[ -f "$keychain" ]]; then
+            security delete-keychain "$keychain"
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -51,6 +136,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     # Only this job writes: the build job runs third-party install and build scripts.
