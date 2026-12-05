@@ -94,15 +94,6 @@ export function pushDevicesPath(): string {
   return path.join(userDataDir(), "push-devices.json");
 }
 
-export function voiceLogDir(): string {
-  return path.join(userDataDir(), "voice");
-}
-
-/** Voice conversation log for one local day (`YYYY-MM-DD`). */
-export function voiceLogPath(date: string): string {
-  return path.join(voiceLogDir(), `${date}.jsonl`);
-}
-
 /** Content-addressed images from tool results, shared by every session. */
 export function imagesDir(): string {
   return path.join(userDataDir(), "images");

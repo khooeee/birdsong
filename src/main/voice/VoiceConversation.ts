@@ -1,4 +1,4 @@
-import { appendVoiceLog } from "./appendVoiceLog";
+import type { VoiceChat } from "./VoiceChat";
 
 const HISTORY_LINES = 8;
 /** A response that never reported done stops blocking notices after this long. */
@@ -6,7 +6,7 @@ const STALE_RESPONSE_MS = 45_000;
 /** Rough TTS pace, to guess when speech that outlives `response.done` ends. */
 const CHARS_PER_SECOND = 14;
 
-/** Who is talking and what triggered the current response, from realtime server events; logs what was said. */
+/** Who is talking and what triggered the current response, from realtime server events; puts what was said in the chat. */
 export class VoiceConversation {
   userSpeaking = false;
   /** What the response in flight answers: the user's speech, or a Birdsong notice. */
@@ -17,12 +17,15 @@ export class VoiceConversation {
   private speakingUntil = 0;
   private lastChange = Date.now();
 
+  constructor(private readonly chat: VoiceChat) {}
+
   reset(): void {
     this.userSpeaking = false;
     this.trigger = "user";
     this.history.length = 0;
     this.responseSince = null;
     this.speakingUntil = 0;
+    this.chat.close();
     this.touch();
   }
 
@@ -33,6 +36,13 @@ export class VoiceConversation {
   responseStarted(): void {
     this.responseSince = Date.now();
     this.touch();
+  }
+
+  /** Birdsong said something into the call; the response it triggers gets its own chat turn. */
+  noticeSent(): void {
+    this.trigger = "notice";
+    this.responseStarted();
+    this.chat.close();
   }
 
   responseEnded(): void {
@@ -46,7 +56,7 @@ export class VoiceConversation {
     if (!text) return;
     this.remember(`You: ${text}`);
     this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
-    appendVoiceLog("said", { text });
+    this.chat.said(text);
   }
 
   /** The user's words were transcribed; false when the transcript was empty (noise). */
@@ -55,7 +65,7 @@ export class VoiceConversation {
     if (!text) return false;
     this.trigger = "user";
     this.remember(`User: ${text}`);
-    appendVoiceLog("heard", { text });
+    this.chat.heard(text);
     return true;
   }
 

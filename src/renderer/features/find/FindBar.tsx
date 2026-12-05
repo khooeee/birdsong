@@ -15,7 +15,7 @@ interface Props {
   /** Changes when an optional root (e.g. right rail) mounts or unmounts. */
   rootsKey?: string | number;
   /** Where find is searching. */
-  scope?: "session" | "message" | "turn-details" | "voice-log";
+  scope?: "session" | "message" | "turn-details";
   /** Tab this bar belongs to; remembers whether it had focus when the tab was left. */
   focusKey: string;
   /** Mounted by switching back to the tab: take focus only if it had focus when the tab was left. */
@@ -27,7 +27,6 @@ const SCOPE_COPY = {
   session: { label: "Find in current session", placeholder: "Find in session…" },
   message: { label: "Find in message", placeholder: "Find in message…" },
   "turn-details": { label: "Find in turn details", placeholder: "Find in turn details…" },
-  "voice-log": { label: "Find in voice log", placeholder: "Find in voice log…" },
 } as const;
 
 export function FindBar({

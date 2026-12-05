@@ -157,6 +157,22 @@ html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(
   color: var(--accent-2);
 }
 
+/* Voice: what the user said on the prompt's card, what voice said back on the page. */
+.message.voice .kind-pill {
+  background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+  color: var(--accent-2);
+}
+
+.voice-turn.heard > .message.voice:first-child {
+  background: var(--user-message-bg, var(--user-bg));
+}
+
+.voice-turn > .message.voice + .message.voice,
+.voice-turn:not(.heard) > .message.voice {
+  background: transparent;
+  padding-inline: var(--space-1);
+}
+
 /* A `!` command: the command on the prompt's card, its output on the page. */
 .message.shell .kind-pill {
   background: var(--accent-soft);

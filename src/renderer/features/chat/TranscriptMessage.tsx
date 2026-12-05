@@ -42,7 +42,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   const text = stripCursorStreamNoise(session.agent, item.text);
   const changes = extraFileChanges?.length ? extraFileChanges : item.fileChanges;
   const markdown =
-    item.role === "assistant" || item.role === "user" || item.role === "thought";
+    item.role === "assistant" || item.role === "user" || item.role === "thought" || item.role === "voice";
   const copyMarkdown = markdown && text ? text : undefined;
   const showActions = forkable || !!text || !!onToggleDetails || !!item.subagentId;
 

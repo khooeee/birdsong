@@ -3,16 +3,18 @@ import type { TranscriptItem, TranscriptTurn } from "../../../shared/transcript"
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
 import { fencedCode } from "../../../shared/fencedCode";
 import { isShellTurn } from "../../../shared/isShellTurn";
+import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 
 /** Roles written as-is; tool, system and shell output goes in a code fence. */
-const UNFENCED_ROLES = new Set(["user", "assistant", "thought", "subagent"]);
+const UNFENCED_ROLES = new Set(["user", "assistant", "thought", "subagent", "voice"]);
 
 /** One turn as markdown: each message under a `## Role · time` heading. */
 export function turnMarkdown(turn: TranscriptTurn, agent: AgentKind): string {
   const shell = isShellTurn(turn);
-  const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : "user")] : [];
+  const voice = isVoiceTurn(turn);
+  const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : voice ? "voice" : "user")] : [];
   for (const item of turn.events) sections.push(itemSection(item, agent, item.role));
-  if (turn.assistant) sections.push(itemSection(turn.assistant, agent, shell ? "output" : "assistant"));
+  if (turn.assistant) sections.push(itemSection(turn.assistant, agent, shell ? "output" : voice ? "voice reply" : "assistant"));
   else if (turn.status === "stopped") sections.push("_Stopped_");
   return sections.filter(Boolean).join("\n\n");
 }

@@ -35,7 +35,6 @@ import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceCommand } from "./voiceCommand";
 import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
-import type { VoiceLogEntry } from "./voiceLogEntry";
 import type { VoiceStatus } from "./voiceStatus";
 
 export interface SessionListPayload {
@@ -256,10 +255,6 @@ export interface BirdsongApi {
   listVoices: (refresh?: boolean) => Promise<InworldVoice[]>;
   /** Inworld's MP3 sample of a voice, cached in main. */
   getVoicePreview: (voiceId: string) => Promise<Uint8Array>;
-  /** The newest few hundred voice log entries (across days), oldest first. */
-  getVoiceLog: () => Promise<VoiceLogEntry[]>;
-  /** Each voice log entry as it is written. */
-  onVoiceLogEntry: (cb: (entry: VoiceLogEntry) => void) => () => void;
   /** Exchange the WebRTC SDP offer for Inworld's answer (main holds the key). */
   voiceAnswer: (offerSdp: string) => Promise<string>;
   voiceConnection: (event: VoiceConnectionEvent) => void;
