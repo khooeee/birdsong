@@ -1,11 +1,14 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionModelConfig } from "../../shared/session";
+import type { PlanningMode } from "../../shared/planningMode";
+import { PlanModeConfig } from "./PlanModeConfig";
 import { modelConfigFromOptions } from "./modelConfigFromOptions";
 
 type ConfigDeps = {
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   onModelConfig: (config: SessionModelConfig) => void;
+  onPlanningMode: (available: boolean, mode?: PlanningMode) => void;
   /** Values the agent's preset sets on every session, by option id. */
   pinned?: Record<string, string>;
 };
@@ -13,11 +16,13 @@ type ConfigDeps = {
 /** The agent's session config options (model, effort, ...): latest reported set, and changing one. */
 export class SessionConfigOptions {
   private options: acp.SessionConfigOption[] = [];
+  readonly planning: PlanModeConfig;
   /** Last model/effort sent to callbacks; unchanged reports are skipped (each one emits and persists). */
   private reported: SessionModelConfig | null = null;
 
   constructor(private readonly deps: ConfigDeps, initial?: SessionModelConfig) {
     this.reported = initial ?? null;
+    this.planning = new PlanModeConfig((id, value) => this.set(id, value), deps.onPlanningMode);
   }
 
   snapshot(): SessionModelConfig | null {
@@ -32,6 +37,7 @@ export class SessionConfigOptions {
   note(options: acp.SessionConfigOption[] | null | undefined): void {
     if (!options) return;
     this.options = options;
+    this.planning.note(options);
     const config = modelConfigFromOptions(options);
     if (!config) return;
     if (
@@ -45,6 +51,7 @@ export class SessionConfigOptions {
   /** Report the current model/effort again, to callbacks that replaced the warm pool's no-op ones. */
   replay(): void {
     if (this.reported) this.deps.onModelConfig(this.reported);
+    this.planning.replay();
   }
 
   /** Start from a parent session's options without reporting; the fork's record already has them. */

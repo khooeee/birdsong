@@ -6,6 +6,7 @@ import type { SessionOutput } from "./SessionOutput";
 import type { TurnBuilder } from "./TurnBuilder";
 import type { parseAutonomousTurnUpdate } from "./parseAutonomousTurnUpdate";
 import type { PromptRunner } from "./PromptRunner";
+import type { SessionPlanning } from "./SessionPlanning";
 import { dispatchSessionUpdate } from "./dispatchSessionUpdate";
 import { sessionRoutes } from "./sessionRoutes";
 import type { SubagentUpdate } from "./subagents/SubagentUpdate";
@@ -16,6 +17,7 @@ type RouterDeps = {
   cwd: string;
   turns: TurnBuilder;
   output: SessionOutput;
+  planning: SessionPlanning;
   callbacks: () => SessionCallbacks;
   /** False during load/resume replay, which re-sends history the transcript already has. */
   mirroring: () => boolean;
@@ -25,6 +27,7 @@ type RouterDeps = {
   endReplay: () => void;
   /** Model/effort and other config options changed (e.g. `/model`). */
   onConfigOptions: (options: acp.SessionConfigOption[]) => void;
+  onCurrentMode: (modeId: string) => void;
   /** The AcpSession that owns these updates, so subagent session ids route back to it. */
   owner: Parameters<typeof sessionRoutes.register>[1];
 };
@@ -56,6 +59,10 @@ export class SessionUpdateRouter {
         update.sessionUpdate === "session_info_update" && isReplayEnd(update._meta)) {
       deps.endReplay();
       return;
+    }
+    if (sessionId === deps.owner.sessionId && deps.mirroring()) {
+      if (update.sessionUpdate === "current_mode_update") deps.onCurrentMode(update.currentModeId);
+      deps.planning.captureDraft(update);
     }
     dispatchSessionUpdate(update, {
       onAvailableCommands: (commands) => {

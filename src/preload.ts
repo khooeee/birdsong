@@ -46,6 +46,8 @@ const api: BirdsongApi = {
   startFreshHome: () => ipcRenderer.invoke("home:startFresh"),
   checkHomeChange: (cwd, agent) => ipcRenderer.invoke("home:checkChange", cwd, agent),
   listSessions: () => ipcRenderer.invoke("sessions:list"),
+  setPlanningMode: (sessionId, active) => ipcRenderer.invoke("session:setPlanningMode", sessionId, active),
+  buildPlan: (sessionId, eventId) => ipcRenderer.invoke("session:buildPlan", sessionId, eventId),
   sendPrompt: (sessionId: string, text: string) =>
     ipcRenderer.invoke("session:prompt", sessionId, text),
   runShell: (sessionId: string, command: string) => ipcRenderer.invoke("session:shell", sessionId, command),

@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 import { isReminderTurn } from "../../../shared/isReminderTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { PlanBuildButton } from "./PlanBuildButton";
 import { steerEvents } from "./steerEvents";
 import { ShellTurn } from "./ShellTurn";
 import { ThinkingIndicator } from "./ThinkingIndicator";
@@ -20,10 +21,12 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 export const SessionTurn = memo(function SessionTurn({
   session,
   turn,
+  onBuild,
   onOpenRightRail,
 }: {
   session: MessageSession;
   turn: TranscriptTurn;
+  onBuild?: (eventId: string) => Promise<void>;
   onOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
   const running = turn.status === "running" && !turn.user?.queued;
@@ -60,6 +63,9 @@ export const SessionTurn = memo(function SessionTurn({
           extraImages={images}
           forkable
         />
+      ) : null}
+      {!running && turn.assistant?.planAgentSessionId ? (
+        <PlanBuildButton eventId={turn.assistant.id} onBuild={onBuild} />
       ) : null}
       {!turn.user && !running && !turn.assistant ? (
         <button type="button" className="message" onClick={openLatest}>

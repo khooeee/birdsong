@@ -101,6 +101,19 @@
   color: var(--accent-text);
 }
 
+.composer-plan {
+  margin-inline-start: var(--space-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.composer-plan[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 .btn.composer-send {
   width: 34px;
   height: 34px;

@@ -36,6 +36,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   /** Pill text; defaults to the role. */
   label?: string;
 }) {
+  const isPlan = !!item.planAgentSessionId;
   const text = stripCursorStreamNoise(session.agent, item.text);
   const changes = extraFileChanges?.length ? extraFileChanges : item.fileChanges;
   const markdown =
@@ -47,7 +48,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
 
   return (
     <div
-      className={`message ${item.role}${changes?.length ? " has-file-changes" : ""}${item.queued ? " queued" : ""}`}
+      className={`message ${item.role}${isPlan ? " plan-reply" : ""}${changes?.length ? " has-file-changes" : ""}${item.queued ? " queued" : ""}`}
       data-event-id={item.id}
       data-find-text={text}
       data-copy-markdown={copyMarkdown}
@@ -55,7 +56,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
     >
       {item.role !== "stopped" && (
         <div className="row">
-          <span className="kind-pill">{label ?? item.role}</span>
+          <span className="kind-pill">{isPlan ? "Plan" : label ?? item.role}</span>
           {item.queued ? <QueuedStatus /> : null}
           {item.toolStatus && <span className="tool-status">{item.toolStatus}</span>}
           <span className="event-timestamp">

@@ -19,6 +19,7 @@ export type SessionMeta = Pick<
   | "agentSessionId"
   | "usage"
   | "modelConfig"
+  | "planningMode"
   | "cron"
   | "autoTitle"
   | "resumeAt"
@@ -86,6 +87,8 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       agentSessionId: parsed.agentSessionId ?? null,
       usage: readUsage(parsed.usage),
       modelConfig: readModelConfig(parsed.modelConfig),
+      planningMode: typeof parsed.planningMode?.configId === "string" && typeof parsed.planningMode.previousValue === "string"
+        ? parsed.planningMode : undefined,
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,

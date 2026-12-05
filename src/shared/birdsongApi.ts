@@ -78,6 +78,8 @@ export interface BirdsongApi {
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
   sendPrompt: (sessionId: string, text: string) => Promise<void>;
+  setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
+  buildPlan: (sessionId: string, eventId: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
