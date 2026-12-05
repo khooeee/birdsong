@@ -39,9 +39,11 @@ async function runUpdate(kind: AgentKind, onUpdated: () => void): Promise<AgentU
   const health = await readAgentHealth(kind);
   if (failure) return { ok: false, message: failure, health };
   const after = health.version;
-  if (after === before) return { ok: true, message: "Already up to date", health };
-  onUpdated();
-  return { ok: true, message: before && after ? `Updated ${before} → ${after}` : "Updated", health };
+  if (after !== before) onUpdated();
+  if (!after || !before) return { ok: true, message: "Update completed. Version change couldn’t be verified.", health };
+  if (after !== before) return { ok: true, message: `Updated ${before} → ${after}`, health };
+  const message = health.updateAvailable === false ? "Already up to date" : "Installed version unchanged";
+  return { ok: true, message, health };
 }
 
 /**

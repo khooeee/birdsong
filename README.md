@@ -184,8 +184,9 @@ Pi is not shown.
 
 ## Agent Health
 
-Choose **Agent Health** in the Settings (gear) menu or the View menu to see every agent's CLI on this computer. Each row shows whether the agent is installed, its version, how it was installed and whether it is signed in. Like Usage, it is checked when the window opens or you click **Refresh**.
+Choose **Agent Health** in the Settings (gear) menu or the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, along with the install source and sign-in status. Like Usage, it is checked when the window opens or you click **Refresh**.
 
+- **Latest version** comes from the install source or a known release feed. Birdsong shows when it cannot check or compare the versions.
 - **Sign-in** comes from each CLI's own status command: `claude auth status`, `codex login status`, `agent status` (Cursor), `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider). Antigravity, Copilot, Muse Code and Mistral Vibe have no status command, so they show the command to sign in instead.
 - **Update** goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `agent update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
 - Claude Code, Codex and Pi also show the version of the ACP adapter Birdsong bundles. It updates with Birdsong.

@@ -5,7 +5,7 @@ export function agentHealthRoutesCatalog(b: string) {
       method: "GET",
       path: "/agent-health/:agent",
       auth: true,
-      summary: "Check the agent's own CLI now (no cache): install, version and sign-in, through the CLI's own commands",
+      summary: "Check the agent's install, installed and latest versions, and CLI sign-in status",
       response: "AgentHealth — path is absent when the CLI is not installed",
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/agent-health/claude`,
     },

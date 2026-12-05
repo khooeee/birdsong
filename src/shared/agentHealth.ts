@@ -1,7 +1,7 @@
 import type { AgentKind } from "./agentKind";
 import type { AgentSignIn } from "./agentSignIn";
 
-/** One agent's CLI on this Mac: whether it is installed, its version, sign-in and how to update it. */
+/** One agent's CLI on this computer: install, versions, sign-in and how to update it. */
 export interface AgentHealth {
   agent: AgentKind;
   name: string;
@@ -10,6 +10,10 @@ export interface AgentHealth {
   /** How the CLI was installed, e.g. "Homebrew cask claude-code". */
   source?: string;
   version?: string;
+  /** Latest version from the detected release source, when available. */
+  latestVersion?: string;
+  /** Absent when the installed and latest versions could not be compared. */
+  updateAvailable?: boolean;
   /** Version of the ACP adapter bundled with Birdsong, for agents that use one. */
   adapterVersion?: string;
   signIn: AgentSignIn;

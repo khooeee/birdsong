@@ -14,6 +14,10 @@
   margin: 0;
 }
 
+.health-update-summary {
+  margin-top: 4px;
+}
+
 .health-actions {
   display: flex;
   gap: 8px;
@@ -56,11 +60,15 @@
 }
 
 .health-table th:first-child {
-  width: 28%;
+  width: 22%;
 }
 
 .health-table th:nth-child(2) {
-  width: 36%;
+  width: 28%;
+}
+
+.health-table th:nth-child(3) {
+  width: 20%;
 }
 
 .health-table tr.missing th,
@@ -77,6 +85,7 @@
 }
 
 .health-sign-in.signedOut,
+.health-latest-status,
 .health-error {
   color: var(--danger);
 }

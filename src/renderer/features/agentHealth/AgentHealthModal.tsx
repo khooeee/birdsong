@@ -12,13 +12,22 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
   const { health, notes, reading, updating, refresh, update } = useAgentHealth();
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalKeyboard(dialogRef, onClose, true);
+  const outdated = AGENT_KINDS.filter((agent) => health[agent]?.updateAvailable === true);
+  const otherAgents = AGENT_KINDS.filter((agent) => health[agent]?.updateAvailable !== true);
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div ref={dialogRef} className="modal health-modal" role="dialog" aria-modal="true"
         aria-labelledby="health-title" onClick={(event) => event.stopPropagation()}>
         <div className="health-header">
-          <h2 id="health-title">Agent Health</h2>
+          <div>
+            <h2 id="health-title">Agent Health</h2>
+            {outdated.length > 0 && (
+              <div className="health-update-summary">
+                {outdated.length === 1 ? "1 update available" : `${outdated.length} updates available`}
+              </div>
+            )}
+          </div>
           <div className="health-actions">
             <button type="button" className="btn" disabled={reading || updating !== null} onClick={refresh}>
               {reading ? "Checking…" : "Refresh"}
@@ -31,12 +40,13 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
             <thead>
               <tr>
                 <th scope="col">Agent</th>
-                <th scope="col">Version</th>
+                <th scope="col">Installed version</th>
+                <th scope="col">Latest version</th>
                 <th scope="col">Signed in</th>
               </tr>
             </thead>
             <tbody>
-              {AGENT_KINDS.map((agent) => (
+              {[...outdated, ...otherAgents].map((agent) => (
                 <AgentHealthRow key={agent} agent={agent} name={AGENT_LABELS[agent]} health={health[agent]}
                   note={notes[agent]} updating={updating === agent} updateBusy={updating !== null} onUpdate={update} />
               ))}

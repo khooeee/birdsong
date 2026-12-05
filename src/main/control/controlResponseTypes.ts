@@ -120,6 +120,8 @@ export const controlResponseTypes = {
     path: "optional string — absolute path of the CLI; absent when it is not installed",
     source: "optional string — how it was installed, e.g. Homebrew cask claude-code, npm @kilocode/cli",
     version: "optional string — from the CLI's --version",
+    latestVersion: "optional string — latest release reported by the install source",
+    updateAvailable: "optional boolean — whether the latest release is newer; absent when versions cannot be compared",
     adapterVersion: "optional string — the ACP adapter bundled with Birdsong (Claude Code, Codex, Pi)",
     signIn: "AgentSignIn",
     updateCommand: "optional string — what POST /agent-health/:agent/update runs; absent when Birdsong cannot update it",
@@ -131,7 +133,7 @@ export const controlResponseTypes = {
   } satisfies Record<keyof AgentSignIn, string>,
   AgentUpdateResult: {
     ok: "boolean — false when the update command failed",
-    message: "string — e.g. Updated 2.1.3 → 2.1.4, Already up to date, or the end of the error output",
+    message: "string — the version change, unchanged version, or the end of the error output",
     health: "AgentHealth — read again after the update",
   } satisfies Record<keyof AgentUpdateResult, string>,
   Cron: {

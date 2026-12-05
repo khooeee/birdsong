@@ -1,7 +1,7 @@
 import type { AgentHealth } from "../../../shared/agentHealth";
 import type { AgentUpdateNote } from "./AgentUpdateNote";
 
-/** The Version column: version, install source, bundled adapter, and the Update button with its outcome. */
+/** The installed version, install source, bundled adapter, and the Update button with its outcome. */
 export function AgentVersionCell({ health, note, updating, updateBusy, onUpdate }: {
   health: AgentHealth | undefined;
   note: AgentUpdateNote | undefined;

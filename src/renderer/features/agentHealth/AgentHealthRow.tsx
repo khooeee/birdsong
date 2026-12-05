@@ -22,6 +22,17 @@ export function AgentHealthRow({ agent, name, health, note, updating, updateBusy
       <th scope="row">{name}</th>
       <AgentVersionCell health={health} note={note} updating={updating} updateBusy={updateBusy}
         onUpdate={() => onUpdate(agent)} />
+      <td>
+        {installed && (
+          <>
+            <div>{health.latestVersion ?? "Couldn’t check"}</div>
+            {health.updateAvailable && <div className="health-latest-status">Outdated</div>}
+            {health.latestVersion && health.version && health.updateAvailable === undefined && (
+              <div>Couldn’t compare</div>
+            )}
+          </>
+        )}
+      </td>
       {installed ? <AgentSignInCell signIn={health.signIn} loginCommand={health.loginCommand} /> : <td />}
     </tr>
   );

@@ -24,19 +24,31 @@ export function detectInstallSource(cliPath: string, spec: AgentCliSpec): Instal
     const [, prefix = "", room, name = ""] = brew;
     const cask = room === "Caskroom";
     const label = `Homebrew ${cask ? "cask" : "formula"} ${name}`;
-    if (spec.preferSelfUpdate && selfUpdate) return { label, update: selfUpdate };
-    return { label, update: [join(prefix, "bin", "brew"), "upgrade", ...(cask ? ["--cask"] : []), name] };
+    if (spec.preferSelfUpdate && selfUpdate) return { label, update: selfUpdate, latest: spec.latest };
+    const bin = join(prefix, "bin", "brew");
+    return {
+      label,
+      update: [bin, "upgrade", ...(cask ? ["--cask"] : []), name],
+      latest: { brew: bin, cask, name },
+    };
   }
 
   const npm = /^(.*)\/lib\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(real);
   if (npm) {
     const [, prefix = "", name = ""] = npm;
-    const bin = join(prefix, "bin", "npm");
-    return { label: `npm ${name}`, update: [existsSync(bin) ? bin : "npm", "install", "-g", `${name}@latest`] };
+    const npmPath = join(prefix, "bin", "npm");
+    const bin = existsSync(npmPath) ? npmPath : "npm";
+    return { label: `npm ${name}`, update: [bin, "install", "-g", `${name}@latest`], latest: { npm: name, bin } };
   }
 
   const uvTool = /\/uv\/tools\/([^/]+)\//.exec(real)?.[1];
-  if (uvTool) return { label: `uv tool ${uvTool}`, update: ["uv", "tool", "upgrade", uvTool] };
+  if (uvTool) {
+    return {
+      label: `uv tool ${uvTool}`,
+      update: ["uv", "tool", "upgrade", uvTool],
+      latest: uvTool === "mistral-vibe" ? { pypi: uvTool } : undefined,
+    };
+  }
 
-  return { label: "Standalone install", update: selfUpdate };
+  return { label: "Standalone install", update: selfUpdate, latest: selfUpdate && spec.latest };
 }

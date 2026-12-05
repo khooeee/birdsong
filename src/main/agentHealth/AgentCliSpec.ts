@@ -1,5 +1,6 @@
 import type { AgentSignIn } from "../../shared/agentSignIn";
 import type { CliRun } from "../shellEnv/CliRun";
+import type { LatestSource } from "./LatestSource";
 
 /** How Birdsong checks and updates one agent's own CLI. */
 export interface AgentCliSpec {
@@ -17,4 +18,6 @@ export interface AgentCliSpec {
   selfUpdate?: string[];
   /** Use `selfUpdate` under Homebrew too: the CLI replaces itself and its cask lags behind. */
   preferSelfUpdate?: boolean;
+  /** Where the release `selfUpdate` installs is listed; package-manager installs check their own registry. */
+  latest?: LatestSource;
 }
