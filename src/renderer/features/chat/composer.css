@@ -39,6 +39,10 @@
   box-shadow: var(--shadow-md), var(--ring);
 }
 
+.composer-box.planning {
+  outline: 2px solid var(--accent);
+}
+
 .composer textarea {
   --composer-prompt-padding-top: 14px;
   --composer-prompt-padding-block: calc(var(--composer-prompt-padding-top) + var(--space-1));

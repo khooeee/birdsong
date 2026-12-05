@@ -145,7 +145,7 @@ export function ChatComposer({
         </div>
       )}
       {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
-      <div className={command !== null ? "composer-box shell" : "composer-box"}>
+      <div className={`composer-box${command !== null ? " shell" : ""}${planning ? " planning" : ""}`}>
         <ComposerPrompt
           draft={draft}
           promptRef={promptRef}
@@ -205,11 +205,12 @@ export function ChatComposer({
                 <button
                   type="button"
                   className="composer-plan"
+                  aria-label="Plan mode"
                   aria-pressed={planning}
                   disabled={running || settingPlan || session.status === "connecting"}
                   onClick={() => void togglePlan()}
                 >
-                  Plan
+                  {planning ? "Plan mode" : "Plan"}
                 </button>
               )}
               {session.agent}

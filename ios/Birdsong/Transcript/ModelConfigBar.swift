@@ -51,6 +51,7 @@ final class ModelConfigBar: UIView {
         let active = planActive == true
         planButton.isHidden = planActive == nil
         planButton.isSelected = active
+        planButton.configuration?.title = active ? "Plan mode" : "Plan"
         planButton.configuration?.baseBackgroundColor = active ? UIColor(resource: .accent) : UIColor(resource: .raised)
         planButton.configuration?.baseForegroundColor = active ? .white : .label
         planButton.accessibilityValue = active ? "On" : "Off"
@@ -66,6 +67,7 @@ final class ModelConfigBar: UIView {
             guard let self, let planActive else { return }
             onChangePlan?(!planActive)
         })
+        button.accessibilityLabel = "Plan mode"
         button.accessibilityTraits.insert(.toggleButton)
         return button
     }

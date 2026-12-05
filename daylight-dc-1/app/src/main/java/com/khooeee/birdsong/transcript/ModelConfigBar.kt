@@ -38,7 +38,7 @@ fun ModelConfigBar(
             FilterChip(
                 selected = planActive,
                 onClick = { onChangePlan(!planActive) },
-                label = { Text("Plan") },
+                label = { Text(if (planActive) "Plan mode" else "Plan") },
                 enabled = canChangePlan,
                 shape = CircleShape,
             )
