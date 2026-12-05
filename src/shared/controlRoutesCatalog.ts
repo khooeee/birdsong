@@ -1,4 +1,5 @@
 import { AGENT_KINDS } from "./agentKind";
+import { agentHealthRoutesCatalog } from "./agentHealthRoutesCatalog";
 import { fileRoutesCatalog } from "./fileRoutesCatalog";
 
 interface CatalogRoute {
@@ -69,6 +70,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       response: `{ outcome: "reset" | "nothingToReset" | "noCredit" | "alreadyRedeemed" } — only "reset" spends a credit`,
       example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/usage/codex/reset-credits/CREDIT_ID`,
     },
+    ...agentHealthRoutesCatalog(b),
     {
       method: "GET",
       path: "/images/:name",

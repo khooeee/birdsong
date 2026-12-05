@@ -18,6 +18,7 @@ import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiffRequest } from "./diffRoutes";
 import { handleScheduleRequest } from "./scheduleRoutes";
+import { handleAgentHealthRequest } from "./agentHealthRoutes";
 import { handleImageDownload, handleImageUpload } from "./imageRoutes";
 
 /** Route one control API HTTP request to SessionManager; `authorized` says its bearer token was accepted. */
@@ -67,6 +68,7 @@ export async function handleControlRequest(
     }
 
     if (await handleScheduleRequest(req, res, method, pathname)) return;
+    if (await handleAgentHealthRequest(res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/recent-folders") {
       return sendJson(res, 200, sessions.recentFolders());

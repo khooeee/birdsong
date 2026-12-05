@@ -16,6 +16,8 @@ import { availableAgents } from "./acp/availableAgents";
 import { usageAgents } from "./usage/usageAgents";
 import { readAgentUsage } from "./usage/readAgentUsage";
 import { consumeCodexResetCredit } from "./usage/codex/consumeCodexResetCredit";
+import { readAgentHealth } from "./agentHealth/readAgentHealth";
+import { updateAgentCli } from "./agentHealth/updateAgentCli";
 import { showEditContextMenu } from "./contextMenus/showEditContextMenu";
 import { showComposerContextMenu } from "./contextMenus/showComposerContextMenu";
 import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
@@ -60,6 +62,9 @@ export function registerIpc({
   ipcMain.handle("usage:agents", () => usageAgents());
   ipcMain.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
   ipcMain.handle("usage:consumeCodexReset", (_e, creditId: string) => consumeCodexResetCredit(creditId));
+  ipcMain.handle("agentHealth:read", (_e, agent: AgentKind) => readAgentHealth(agent));
+  ipcMain.handle("agentHealth:update", (_e, agent: AgentKind) =>
+    updateAgentCli(agent, () => sessions.restartWarmAgents()));
   ipcMain.handle("sessionDraft:start", (_e, id: string, agent: AgentKind, cwd: string) =>
     sessions.newSessionDraft.start(id, agent, cwd),
   );
@@ -170,7 +175,7 @@ export function registerIpc({
   ipcMain.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
   ipcMain.handle("mcp:save", async (_e, text: string) => {
     await saveMcpServersFile(text);
-    sessions.mcpServersChanged();
+    sessions.restartWarmAgents();
   });
   ipcMain.handle("remote:status", () => control.status());
   registerPushKeyIpc(getMainWindow);

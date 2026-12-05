@@ -1,4 +1,7 @@
 import { AGENT_KINDS } from "../../shared/agentKind";
+import type { AgentHealth } from "../../shared/agentHealth";
+import type { AgentSignIn } from "../../shared/agentSignIn";
+import type { AgentUpdateResult } from "../../shared/agentUpdateResult";
 import type { AgentUsage } from "../../shared/agentUsage";
 import type { UsageAgent } from "../../shared/usageAgent";
 import type { UsageMeter } from "../../shared/usageMeter";
@@ -111,6 +114,28 @@ export const controlResponseTypes = {
     url: "string — the agent's usage page",
     hint: "optional string — how to reach the numbers on that page",
   } satisfies Record<keyof UsagePage, string>,
+  AgentHealth: {
+    agent: AGENT_KINDS.join(" | "),
+    name: "string — display name",
+    path: "optional string — absolute path of the CLI; absent when it is not installed",
+    source: "optional string — how it was installed, e.g. Homebrew cask claude-code, npm @kilocode/cli",
+    version: "optional string — from the CLI's --version",
+    latestVersion: "optional string — latest release reported by the install source",
+    updateAvailable: "optional boolean — whether the latest release is newer; absent when versions cannot be compared",
+    adapterVersion: "optional string — the ACP adapter bundled with Birdsong (Claude Code, Codex, Pi)",
+    signIn: "AgentSignIn",
+    updateCommand: "optional string — what POST /agent-health/:agent/update runs; absent when Birdsong cannot update it",
+    loginCommand: "string — run in a terminal on the Mac to sign in",
+  } satisfies Record<keyof AgentHealth, string>,
+  AgentSignIn: {
+    state: "signedIn | signedOut | unknown — unknown when the CLI has no status command or the check failed",
+    detail: "optional string — e.g. the account, or why the check failed",
+  } satisfies Record<keyof AgentSignIn, string>,
+  AgentUpdateResult: {
+    ok: "boolean — false when the update command failed",
+    message: "string — the version change, unchanged version, or the end of the error output",
+    health: "AgentHealth — read again after the update",
+  } satisfies Record<keyof AgentUpdateResult, string>,
   Cron: {
     agent: AGENT_KINDS.join(" | "),
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
