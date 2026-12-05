@@ -173,17 +173,14 @@ export function useAppShortcuts({
         return;
       }
 
-      // Ctrl+D on empty draft: a pinned session hands focus to its rail neighbor, then unpins; an unpinned one closes.
-      // Home ignores it. Not from File Explorer mode, where the chat is hidden.
+      // Ctrl+D on empty draft: a pinned session hands focus to its rail neighbor, then unpins.
+      // Unpinned sessions and Home ignore it. Not from File Explorer mode, where the chat is hidden.
       if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession")) {
         const id = activeId.current;
         if (blockedRef.current || !id || !isComposerDraftEmpty(id)) return;
         event.preventDefault();
         if (event.repeat || sessionIsHome(id)) return;
-        if (!pinnedRef.current.some((session) => session.id === id)) {
-          closeActive();
-          return;
-        }
+        if (!pinnedRef.current.some((session) => session.id === id)) return;
         const next = neighborInOrder(flatRailSessions(pinnedRef.current, unpinnedRef.current).map((s) => s.id), id);
         if (next) selectTabRef.current(next);
         void window.birdsong.unpinSession(id);
