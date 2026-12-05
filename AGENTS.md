@@ -8,6 +8,8 @@ My ideal lines of code is under 300 and primarily focused on one idea.  This is 
 
 Prefer one export per file.
 
+When code works around a bug in a dependency (Chromium, Electron, an agent adapter), put `Workaround` in its file name and describe the upstream bug in a comment, so `git ls-files | grep -i workaround` lists every one to remove once upstream fixes it.
+
 ## React.memo stability
 
 Transcript lists rely on `React.memo` so streaming a turn does not re-render every prior node. Keep that working:
