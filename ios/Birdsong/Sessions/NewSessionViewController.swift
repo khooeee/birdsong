@@ -5,6 +5,7 @@ import UIKit
 final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
+    private static let lastPlanKey = "newSession.lastPlan"
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
@@ -14,6 +15,10 @@ final class NewSessionViewController: UIViewController {
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
+    private let planCheckbox = UIButton.checkbox(title: "Plan")
+    private var planAgents: Set<SessionAgent>?
+    private var loadingPlanAgents = true
+    private var preferredPlan = UserDefaults.standard.bool(forKey: NewSessionViewController.lastPlanKey)
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
     private var isShellMode = false
@@ -44,6 +49,7 @@ final class NewSessionViewController: UIViewController {
 
         agentButton.onPick = { [weak self] _ in
             self?.updateNameField()
+            self?.updatePlanCheckbox()
             self?.clearError()
         }
 
@@ -65,11 +71,21 @@ final class NewSessionViewController: UIViewController {
         updateNameField()
 
         pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
+        planCheckbox.changesSelectionAsPrimaryAction = false
+        planCheckbox.addAction(UIAction { [weak self] _ in
+            self?.preferredPlan.toggle()
+            self?.updatePlanCheckbox()
+        }, for: .primaryActionTriggered)
+        updatePlanCheckbox()
+        let checkSpacer = UIView()
+        checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        let checks = UIStackView(arrangedSubviews: [planCheckbox, pinCheckbox, checkSpacer])
+        checks.spacing = 16
 
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
         let stack = UIStackView(arrangedSubviews: [
-            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, pinCheckbox, errorLabel,
+            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, checks, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -80,14 +96,21 @@ final class NewSessionViewController: UIViewController {
             agentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             folderRow.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             nameField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
-            pinCheckbox.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            checks.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
         clearError()
+        Task {
+            planAgents = try? await client.planningAgents()
+            loadingPlanAgents = false
+            updatePlanCheckbox()
+        }
     }
 
     private var cwd: String {
         folderField.text ?? ""
     }
+
+    private var planSupported: Bool { planAgents?.contains(agentButton.agent) == true }
 
     /// The command a `!` prompt runs, or nil for an ordinary prompt or a title; empty while only the `!` is typed.
     private var shellCommand: String? {
@@ -95,7 +118,14 @@ final class NewSessionViewController: UIViewController {
     }
 
     private var canCreate: Bool {
-        !isCreating && !cwd.isEmpty && shellCommand != ""
+        !isCreating && !cwd.isEmpty && !(preferredPlan && loadingPlanAgents) && shellCommand != ""
+    }
+
+    private func updatePlanCheckbox() {
+        planCheckbox.isHidden = planAgents == nil
+        planCheckbox.isEnabled = !isCreating && planSupported
+        planCheckbox.isSelected = planSupported && preferredPlan
+        createButton.isEnabled = canCreate
     }
 
     @objc private func nameChanged() {
@@ -153,13 +183,15 @@ final class NewSessionViewController: UIViewController {
         let title = asksPrompt || name.isEmpty ? nil : Self.folderTitle(cwd: cwd, name: name, agent: agentButton.agent)
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
+        UserDefaults.standard.set(preferredPlan, forKey: Self.lastPlanKey)
+        let plan: Bool? = planSupported ? preferredPlan : nil
         clearError()
         setCreating(true)
         Task {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, shell: shell, title: title
+                    prompt: prompt, shell: shell, title: title, plan: plan
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -202,7 +234,7 @@ final class NewSessionViewController: UIViewController {
         isCreating = creating
         navigationController?.isModalInPresentation = creating
         navigationItem.leftBarButtonItem?.isEnabled = !creating
-        createButton.isEnabled = canCreate
+        updatePlanCheckbox()
         createButton.title = creating ? "Starting…" : "Create"
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating

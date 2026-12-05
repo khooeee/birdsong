@@ -7,6 +7,7 @@ import type { SessionCallbacks } from "./SessionCallbacks";
 import { PendingQuestions } from "./PendingQuestions";
 import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
+import { SessionPlanning } from "./SessionPlanning";
 import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
@@ -52,10 +53,19 @@ export function sessionPipeline(deps: Deps) {
   }, (tool) => {
     if (deps.mirroring()) sessionCallbacks().onToolCall?.(tool);
   });
+  const config = new SessionConfigOptions({
+    connection: deps.connection,
+    sessionId: deps.sessionId,
+    onModelConfig: (config) => sessionCallbacks().onModelConfig(config),
+    onPlanningMode: (available, mode) => sessionCallbacks().onPlanningMode?.(available, mode),
+    pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
+  }, deps.modelConfig);
+  const planning = new SessionPlanning(deps.agent, config.planning, turns, deps.sessionId);
   const runner = new PromptRunner({
     turns,
     output,
     questions,
+    planning,
     callbacks: deps.sessionCallbacks,
     connection: deps.connection,
     sessionId: deps.sessionId,
@@ -69,17 +79,12 @@ export function sessionPipeline(deps: Deps) {
     usageLimitResume: USAGE_LIMIT_RESOLVERS[deps.agent],
     worksUnprompted: deps.agent === "claude",
   });
-  const config = new SessionConfigOptions({
-    connection: deps.connection,
-    sessionId: deps.sessionId,
-    onModelConfig: (config) => sessionCallbacks().onModelConfig(config),
-    pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
-  }, deps.modelConfig);
   const updates = new SessionUpdateRouter({
     agent: deps.agent,
     cwd: deps.cwd,
     turns,
     output,
+    planning,
     callbacks: deps.callbacks,
     mirroring: deps.mirroring,
     applyThreadStatus: (status) => runner.applyThreadStatus(status),
@@ -91,7 +96,8 @@ export function sessionPipeline(deps: Deps) {
       deps.setMirrorUpdates(true);
     },
     onConfigOptions: (options) => config.note(options),
+    onCurrentMode: (modeId) => config.planning.noteCurrentMode(modeId),
     owner: deps.owner,
   });
-  return { questions, output, turns, runner, config, updates };
+  return { questions, output, turns, runner, config, planning, updates };
 }

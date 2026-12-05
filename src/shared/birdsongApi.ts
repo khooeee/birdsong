@@ -30,7 +30,7 @@ import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session, SlashCommand } from "./session";
-import type { SessionConfigSelect } from "./sessionConfigSelect";
+import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceCommand } from "./voiceCommand";
@@ -58,8 +58,8 @@ export interface BirdsongApi {
   /** Updates the agent's CLI through whatever installed it; updates run one at a time. */
   updateAgentCli: (agent: AgentKind) => Promise<AgentUpdateResult>;
   /** Null when `cwd` doesn't exist yet, so no agent starts there. */
-  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<SessionConfigSelect[] | null>;
-  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<SessionConfigSelect[]>;
+  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<NewSessionDraftChoices | null>;
+  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<NewSessionDraftChoices>;
   discardSessionDraft: (id: string) => Promise<void>;
   /** Slash commands for the new-session draft, including ones that arrive after it starts. */
   onSessionDraftCommands: (cb: (payload: { id: string; commands: SlashCommand[] }) => void) => () => void;
@@ -84,6 +84,8 @@ export interface BirdsongApi {
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
   sendPrompt: (sessionId: string, text: string) => Promise<void>;
+  setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
+  buildPlan: (sessionId: string, eventId: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */

@@ -4,6 +4,7 @@ import type { Session } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "../acp/session";
 import { WarmSessionPool } from "../acp/WarmSessionPool";
+import { agentOffersPlanning } from "../acp/agentOffersPlanning";
 import { AgentForkSupport } from "../acp/AgentForkSupport";
 import { prependPinnedInLists } from "../railLists/prependPinnedInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
@@ -87,8 +88,11 @@ export class SessionState {
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
   sessionPayload(session: ManagedSession): Session {
     const { resumePrompt: _resumePrompt, ...summary } = session;
+    const offersPlanning = session.supportsPlanning ??
+      (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
     return {
       ...summary,
+      planActive: offersPlanning ? !!session.planningMode : undefined,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),
     };

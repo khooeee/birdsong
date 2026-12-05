@@ -37,6 +37,9 @@ export function ChatComposer({
   const [draft, setDraft] = useComposerDraft(session.id);
   const [historyState, setHistoryState] = useState<ComposerHistoryState>(emptyComposerHistory);
   const [sendError, setSendError] = useState<{ sessionId: string; message: string } | null>(null);
+  const [changingPlan, setChangingPlan] = useState<string | null>(null);
+  const planning = !!session.planningMode;
+  const settingPlan = changingPlan === session.id;
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const previousSession = useRef({ id: session.id, status: session.status });
   const history = useMemo(() => userPromptHistory(turns), [turns]);
@@ -44,7 +47,7 @@ export function ChatComposer({
   const activeTurn = running
     ? turns.findLast((turn) => turn.status === "running" && !turn.user?.queued && !isShellTurn(turn))
     : undefined;
-  const canSteer = session.supportsSteering && activeTurn?.user !== null;
+  const canSteer = session.supportsSteering && !planning && activeTurn?.user !== null;
   // A `!` first switches the composer to the shell: it runs on the Mac and never prompts the agent.
   const command = shellCommand(draft);
   const shellRunning = useMemo(() => turns.some((turn) => isShellTurn(turn) && turn.status === "running"), [turns]);
@@ -54,7 +57,7 @@ export function ChatComposer({
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
   // Commands don't need the agent, so they run while it connects.
-  const canSend = command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting";
+  const canSend = command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting" && !settingPlan;
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
@@ -79,6 +82,18 @@ export function ChatComposer({
         <button type="button" className="composer-meta-pick" onClick={openMenu}>{label}</button>
       </>
     );
+  };
+
+  const togglePlan = async () => {
+    setChangingPlan(session.id);
+    setSendError(null);
+    try {
+      await window.birdsong.setPlanningMode(session.id, !planning);
+    } catch (error) {
+      setSendError({ sessionId: session.id, message: `Could not change Plan mode. ${formatAgentError(error)}` });
+    } finally {
+      setChangingPlan((id) => id === session.id ? null : id);
+    }
   };
 
   const send = () => {
@@ -130,7 +145,7 @@ export function ChatComposer({
         </div>
       )}
       {session.resumeAt !== undefined && <ComposerResumeNotice resumeAt={session.resumeAt} onCancel={onInterrupt} />}
-      <div className={command !== null ? "composer-box shell" : "composer-box"}>
+      <div className={`composer-box${command !== null ? " shell" : ""}${planning ? " planning" : ""}`}>
         <ComposerPrompt
           draft={draft}
           promptRef={promptRef}
@@ -141,7 +156,8 @@ export function ChatComposer({
               ? "Draft your message while the session is being created…"
               : running
                 ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
-                : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+                : planning ? "Describe or revise the plan…"
+                  : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
           }
           onPaste={(e) => {
             void applyPromptImagePaste({
@@ -185,6 +201,18 @@ export function ChatComposer({
             </div>
           ) : (
             <div className="composer-meta">
+              {session.supportsPlanning && (
+                <button
+                  type="button"
+                  className="composer-plan"
+                  aria-label="Plan mode"
+                  aria-pressed={planning}
+                  disabled={running || settingPlan || session.status === "connecting"}
+                  onClick={() => void togglePlan()}
+                >
+                  {planning ? "Plan mode" : "Plan"}
+                </button>
+              )}
               {session.agent}
               {configPick("model", model)}
               {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}

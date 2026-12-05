@@ -20,7 +20,13 @@ data class RemoteTurn(
     val activity: String? = null,
     /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */
     val imageNames: List<String>? = null,
+    val plan: Plan? = null,
+    /** Shell commands and reminders do not supersede an agent's plan. */
+    val nonAgent: Boolean? = null,
 ) {
+    @Serializable
+    data class Plan(val eventId: String, val agentSessionId: String)
+
     @Serializable
     enum class Status {
         @SerialName("running") Running,

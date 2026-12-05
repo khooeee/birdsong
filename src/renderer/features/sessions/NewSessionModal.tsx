@@ -32,6 +32,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const recentFolders = useRecentFolders();
   const [prompt, setPrompt] = useState("");
   const [title, setTitle] = useState(randomSessionTitle);
+  const [plan, setPlan] = useState(prefs.lastPlan);
   const [pin, setPin] = useState(prefs.lastPin);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
   const draft = useNewSessionDraft(selectedAgent, cwd);
+  const planUnavailable = draft.supportsPlanning === false;
   // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
@@ -70,12 +72,13 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         setBusy(false);
         return;
       }
-      void patchAppSettings({
+      await patchAppSettings({
         lastAgent: selectedAgent,
         lastCwd: cwd,
+        lastPlan: plan,
         lastPin: pin,
       });
-      await onCreate({ agent: selectedAgent, cwd, pin, draftId: draft.id, ...named });
+      await onCreate({ agent: selectedAgent, cwd, pin, plan: plan && !planUnavailable, draftId: draft.id, ...named });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -189,6 +192,16 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           )}
         </label>
         <div className="modal-checks">
+          <label className="modal-check" title={planUnavailable ? "This agent doesn't offer Plan mode" : undefined}>
+            <input
+              type="checkbox"
+              checked={plan && !planUnavailable}
+              disabled={busy || !selectedAgent || planUnavailable}
+              onChange={(e) => setPlan(e.target.checked)}
+              onKeyDown={createOnEnter}
+            />
+            Plan
+          </label>
           <label className="modal-check">
             <input
               type="checkbox"

@@ -32,6 +32,9 @@ data class Session(
     val supportsFork: Boolean? = null,
     /** The agent's predicted next prompt; absent when it has none, or from an older Mac app. */
     val promptSuggestion: PromptSuggestion? = null,
+    val agentSessionId: String? = null,
+    /** Absent when Plan mode isn't offered or the Mac predates remote planning. */
+    val planActive: Boolean? = null,
 ) {
     @Serializable
     enum class Status {

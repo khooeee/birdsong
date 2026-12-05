@@ -249,6 +249,18 @@ export class SessionManager {
     await promptSession(this.deps, sessionId, text, true);
   }
 
+  async setPlanningMode(sessionId: string, active: boolean): Promise<void> {
+    const session = await this.hydration.ensure(sessionId);
+    if (!session) throw new Error("No session");
+    const acp = await this.agents.ensureSession(session);
+    await acp.setPlanningMode(active);
+    await this.persist();
+  }
+
+  async buildPlan(sessionId: string, eventId: string): Promise<void> {
+    await promptSession(this.deps, sessionId, { planEventId: eventId }, false);
+  }
+
   /** Send `resume` to every session quitting left paused. */
   resumePaused(): Promise<void> {
     return resumePausedSessions(this.deps);
