@@ -6,7 +6,7 @@ import type { AgentCliSpec } from "./AgentCliSpec";
 /** Asks the CLI's own status command whether it is signed in; never reads credentials itself. */
 export async function checkSignIn(cliPath: string, spec: AgentCliSpec): Promise<AgentSignIn> {
   const check = spec.signIn;
-  if (!check) return { state: "unknown", detail: "This CLI has no sign-in status command" };
+  if (!check) return { state: "unknown", detail: "The CLI has no status command" };
   const args = typeof check.args === "function" ? await check.args() : check.args;
   if (!args) return { state: "unknown", detail: "No default provider to check" };
   try {

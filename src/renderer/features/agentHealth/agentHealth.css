@@ -1,19 +1,16 @@
 .health-modal {
-  width: min(640px, 90vw);
+  width: min(720px, 90vw);
   max-height: 85vh;
 }
 
-.health-header,
-.health-agent-header {
+.health-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.health-header h2,
-.health-agent-header h3,
-.health-agent p {
+.health-header h2 {
   margin: 0;
 }
 
@@ -22,34 +19,61 @@
   gap: 8px;
 }
 
-.health-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.health-body {
   min-height: 0;
   overflow-y: auto;
 }
 
-.health-agent {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 0;
+.health-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.health-table th,
+.health-table td {
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  vertical-align: top;
   border-bottom: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
 
-.health-agent:last-child {
+.health-table tbody tr:last-child > * {
   border-bottom: none;
 }
 
-.health-agent-header h3 {
-  font-size: var(--font-ui-heading-size);
+.health-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 500;
 }
 
-.health-agent.missing h3,
+.health-table tbody th {
+  font-weight: 600;
+}
+
+.health-table th:first-child {
+  width: 28%;
+}
+
+.health-table th:nth-child(2) {
+  width: 36%;
+}
+
+.health-table tr.missing th,
 .health-dim {
   color: var(--text);
+}
+
+.health-update {
+  margin-top: 6px;
+}
+
+.health-note {
+  margin-top: 4px;
 }
 
 .health-sign-in.signedOut,
@@ -58,5 +82,6 @@
 }
 
 .health-error {
+  margin-top: 4px;
   white-space: pre-wrap;
 }

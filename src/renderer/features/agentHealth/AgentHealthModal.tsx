@@ -26,12 +26,23 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
             <button autoFocus type="button" className="btn" onClick={onClose}>Close</button>
           </div>
         </div>
-        <ul className="health-list">
-          {AGENT_KINDS.map((agent) => (
-            <AgentHealthRow key={agent} agent={agent} name={AGENT_LABELS[agent]} health={health[agent]}
-              note={notes[agent]} updating={updating === agent} updateBusy={updating !== null} onUpdate={update} />
-          ))}
-        </ul>
+        <div className="health-body">
+          <table className="health-table">
+            <thead>
+              <tr>
+                <th scope="col">Agent</th>
+                <th scope="col">Version</th>
+                <th scope="col">Signed in</th>
+              </tr>
+            </thead>
+            <tbody>
+              {AGENT_KINDS.map((agent) => (
+                <AgentHealthRow key={agent} agent={agent} name={AGENT_LABELS[agent]} health={health[agent]}
+                  note={notes[agent]} updating={updating === agent} updateBusy={updating !== null} onUpdate={update} />
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
