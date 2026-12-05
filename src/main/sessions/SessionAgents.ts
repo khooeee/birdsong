@@ -51,25 +51,26 @@ export class SessionAgents {
       acp = this.openSession(session);
       state.agents.set(session.id, acp);
     }
-    if (acp.sessionId) {
-      await acp.start();
-      return acp;
-    }
-    session.slashCommands = undefined;
-    session.promptSuggestion = undefined;
-    state.emitSessions();
     const priorAgentSessionId = session.agentSessionId;
-    if (session.agentSessionId) await acp.attachExisting(session.agentSessionId, options);
-    else await acp.start();
-    session.agentSessionId = acp.sessionId;
-    state.emitSessions();
-    if (session.agentSessionId !== priorAgentSessionId) this.persistence.queuePersist();
+    if (acp.sessionId) await acp.start();
+    else {
+      session.slashCommands = undefined;
+      session.promptSuggestion = undefined;
+      state.emitSessions();
+      if (priorAgentSessionId) await acp.attachExisting(priorAgentSessionId, options);
+      else await acp.start();
+    }
+    if (acp.sessionId !== priorAgentSessionId) {
+      session.agentSessionId = acp.sessionId;
+      state.emitSessions();
+      this.persistence.queuePersist();
+    }
     return acp;
   }
 
   openSession(session: Session): AcpSession {
     const callbacks = this.callbacksFor(session);
-    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session.modelConfig);
+    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session.modelConfig, session.planningMode);
     const turns = this.state.transcripts.get(session.id);
     if (turns?.length) acp.restoreTurns(turns);
     return acp;

@@ -51,15 +51,14 @@ export async function createSession(
     const claimed = draft ?? (warm && (await warm.started) ? warm.acp : null);
     const acp = claimed ?? agents.openSession(session);
     state.agents.set(id, acp);
-    if (claimed) {
-      claimed.adopt(agents.callbacksFor(session));
-      session.agentSessionId = claimed.sessionId;
-      setSessionStatus(state, id, "ready", null);
-    } else {
-      await acp.start();
-      session.agentSessionId = acp.sessionId;
-      state.emitSessions();
+    if (claimed) claimed.adopt(agents.callbacksFor(session));
+    else await acp.start();
+    session.agentSessionId = acp.sessionId;
+    if (input.plan !== undefined && input.plan !== acp.config.planning.active) {
+      await acp.setPlanningMode(input.plan);
     }
+    if (claimed) setSessionStatus(state, id, "ready", null);
+    else state.emitSessions();
   } catch (err) {
     setSessionStatus(state, id, "error", errorMessage(err));
   }

@@ -1,6 +1,7 @@
 import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
 import type { PromptSuggestion } from "./promptSuggestion";
+import type { PlanningMode } from "./planningMode";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -47,6 +48,12 @@ export interface Session {
   usage?: SessionUsage;
   /** Current model and effort from ACP config options (persisted in session meta). */
   modelConfig?: SessionModelConfig;
+  /** The connected agent advertises a Plan choice. */
+  supportsPlanning?: boolean;
+  /** Plan mode is active. The previous mode is saved so Build still works after restart. */
+  planningMode?: PlanningMode;
+  /** Plan chip state in a session payload. Absent if Plan mode isn't offered. */
+  planActive?: boolean;
   /** Started by a cron run (persisted); forks of it are the user's own. */
   cron?: boolean;
   /** Take the agent's generated title (persisted); cleared when the user renames the session. */

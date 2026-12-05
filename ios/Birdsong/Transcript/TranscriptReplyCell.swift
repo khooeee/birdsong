@@ -4,6 +4,7 @@ import UIKit
 /// While the turn runs, the chevron gives way to a tappable Thinking line.
 final class TranscriptReplyCell: UICollectionViewListCell {
     var onDetails: (() -> Void)?
+    var onBuild: (() -> Void)?
     /// Tapping an image opens the viewer; called with its name and siblings.
     var onOpenImage: ((_ name: String, _ siblings: [String]) -> Void)?
 
@@ -13,6 +14,13 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     private let imagesView = TranscriptImagesView()
     private let stack = UIStackView()
     private let actions = UIStackView()
+    private let buildRow = UIStackView()
+    private lazy var buildButton: UIButton = {
+        var config = UIButton.Configuration.filled()
+        config.title = "Build"
+        config.buttonSize = .small
+        return UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in self?.onBuild?() })
+    }()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
     override init(frame: CGRect) {
@@ -29,9 +37,10 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
+        [buildButton, UIView()].forEach(buildRow.addArrangedSubview)
         imagesView.isHidden = true
         imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
-        [replyView, thinkingLabel, imagesView, statusLabel, actions].forEach(stack.addArrangedSubview)
+        [replyView, thinkingLabel, imagesView, statusLabel, buildRow, actions].forEach(stack.addArrangedSubview)
         stack.axis = .vertical
         stack.spacing = 3
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -44,7 +53,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func configure(with turn: RemoteTurn, client: BirdsongClient) {
+    func configure(with turn: RemoteTurn, client: BirdsongClient, canBuild: Bool) {
         let reply = turn.assistant.flatMap { $0.isEmpty ? nil : $0 }
         if let reply { replyView.show(markdown: reply) }
         replyView.isHidden = reply == nil
@@ -52,6 +61,8 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         let running = turn.status == .running
         thinkingLabel.isHidden = !running
         actions.isHidden = running
+        buildRow.isHidden = running || turn.plan == nil
+        buildButton.isEnabled = canBuild
         // Under a streaming reply, Thinking reads as its next paragraph.
         stack.setCustomSpacing(running ? MarkdownView.blockSpacing : stack.spacing, after: replyView)
         imagesView.configure(names: running ? [] : (turn.imageNames ?? []), client: client)

@@ -2,6 +2,7 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,7 +47,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
  * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
- * empty field. No band or rule: the inked, rounded field and the round ink Send button carry the edge on their own.
+ * empty field. Plan mode outlines the whole composer.
  * A `!` first switches to the shell: a Shell label, monospace, no autocorrect, and Send runs the command on the Mac.
  */
 @Composable
@@ -56,6 +57,8 @@ fun Composer(
     drafts: Drafts,
     promptFocus: FocusRequester,
     isRunning: Boolean,
+    canChangePlan: Boolean,
+    onChangePlan: (Boolean) -> Unit,
     onSend: (text: String, restore: (String) -> Unit) -> Unit,
     onRunShell: (command: String, restore: (String) -> Unit) -> Unit,
     onStop: () -> Unit,
@@ -81,11 +84,15 @@ fun Composer(
     }
     val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
+    val planning = session.planActive == true
+    val outline = if (planning) Modifier.border(2.dp, ink, MaterialTheme.shapes.large) else Modifier
     Column(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s, bottom = Spacing.l),
+            .padding(start = Spacing.m, end = Spacing.m, top = Spacing.xs, bottom = Spacing.m)
+            .then(outline)
+            .padding(Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         continuationNotice(session)?.let { notice ->
@@ -111,7 +118,12 @@ fun Composer(
                     .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
                 placeholder = {
                     Text(
-                        if (isRunning) "Steer…" else "Message",
+                        when {
+                            isRunning && planning -> "Queue a follow-up…"
+                            isRunning -> "Steer…"
+                            planning -> "Describe or revise the plan…"
+                            else -> "Message"
+                        },
                         style = scaledBodyLarge(textScale.scale),
                     )
                 },
@@ -136,7 +148,7 @@ fun Composer(
                 }
             }
         }
-        ModelConfigBar(client, session.id, session.modelConfig, onAlert)
+        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, canChangePlan, onChangePlan, onAlert)
     }
 }
 

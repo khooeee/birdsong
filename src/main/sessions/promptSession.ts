@@ -6,7 +6,7 @@ import { clearUsageLimitResume } from "./clearUsageLimitResume";
 export async function promptSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
-  text: string,
+  prompt: string | { planEventId: string },
   wait: boolean,
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
@@ -19,7 +19,9 @@ export async function promptSession(
   state.emitSessions();
   try {
     const acp = await agents.ensureSession(session);
-    const turnId = await acp.prompt(text, { wait });
+    const turnId = typeof prompt === "string"
+      ? await acp.prompt(prompt, { wait })
+      : await acp.buildPlan(prompt.planEventId);
     if (session.paused) {
       session.paused = undefined;
       state.emitSessions();

@@ -67,6 +67,12 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.emitSessions();
       deps.queuePersist();
     },
+    onPlanningMode: (available, mode) => {
+      session.supportsPlanning = available;
+      session.planningMode = mode;
+      deps.emitSessions();
+      deps.queuePersist();
+    },
     onTitle: (title) => {
       if (!session.autoTitle) return;
       session.title = folderTitle(session.cwd, title, session.agent);

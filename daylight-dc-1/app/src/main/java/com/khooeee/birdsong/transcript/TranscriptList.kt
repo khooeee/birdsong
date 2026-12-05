@@ -31,6 +31,8 @@ fun TranscriptList(
     sessionId: String,
     positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
+    buildablePlanId: String?,
+    onBuild: (eventId: String) -> Unit,
     scrollToBottomRequest: Int = 0,
     targetRowKey: String? = null,
     onTargetScrolled: () -> Unit = {},
@@ -82,7 +84,7 @@ fun TranscriptList(
     ) {
         items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
             when (row) {
-                is TranscriptRow.Reply -> ReplyBlock(client, row.turn, onDetails)
+                is TranscriptRow.Reply -> ReplyBlock(client, row.turn, buildablePlanId, onBuild, onDetails)
                 is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
                     onDetails(row.turn.id, false)
                 }

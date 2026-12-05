@@ -1,4 +1,5 @@
 import { memo, type RefObject, useEffect } from "react";
+import { latestAgentTurn } from "../../../shared/latestAgentTurn";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { onEditContextMenu } from "../copy/onEditContextMenu";
@@ -15,6 +16,7 @@ export const SessionTranscript = memo(function SessionTranscript({
   focusTurnId,
   focusEventKey,
   chatRef,
+  onBuild,
   onOpenRightRail,
   onForceOpenRightRail,
 }: {
@@ -24,10 +26,16 @@ export const SessionTranscript = memo(function SessionTranscript({
   focusTurnId: string | null;
   focusEventKey: number;
   chatRef: RefObject<HTMLDivElement | null>;
+  onBuild: (eventId: string) => Promise<void>;
   onOpenRightRail: (turnId: string, focusEventId?: string) => void;
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
   const messageSession = useMessageSession(session);
+  const latest = session.planningMode && session.supportsPlanning && session.status === "ready"
+    ? latestAgentTurn(turns) : undefined;
+  const planSessionId = latest?.assistant?.planAgentSessionId;
+  const buildable = latest?.status === "complete" && planSessionId && planSessionId === session.agentSessionId
+    ? latest.id : undefined;
 
   // User messages and final replies flash in the transcript; mid-turn events open Turn Details.
   const focusTurn = focusTurnId ? turns.find((turn) => turn.id === focusTurnId) : undefined;
@@ -51,6 +59,7 @@ export const SessionTranscript = memo(function SessionTranscript({
               key={turn.id}
               session={messageSession}
               turn={turn}
+              onBuild={turn.id === buildable ? onBuild : undefined}
               onOpenRightRail={onOpenRightRail}
             />
           ))}

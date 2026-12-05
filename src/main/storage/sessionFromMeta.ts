@@ -14,6 +14,7 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     createdAt: Date.now(),
     usage: meta?.usage,
     modelConfig: meta?.modelConfig,
+    planningMode: meta?.planningMode,
     cron: meta?.cron,
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,

@@ -23,6 +23,8 @@ export interface AppSettings {
   lastCwd: string;
   /** Session Folders picked in the new session modal, most recent first. */
   recentCwds: string[];
+  /** Start in Plan mode selection last saved in the new session modal. */
+  lastPlan: boolean;
   lastPin: boolean;
   /** Model and effort each agent last created a session with from the new session modal. */
   lastAgentConfig: Partial<Record<AgentKind, SessionModelConfig>>;

@@ -7,6 +7,7 @@ final class BirdsongClient: Sendable {
         let agent: String
         let cwd: String
         let pin: Bool
+        let plan: Bool?
         let createFolder: Bool
         let prompt: String?
         let title: String?
@@ -63,10 +64,11 @@ final class BirdsongClient: Sendable {
     /// Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
     /// A `prompt` is sent as the first message. Without a `title`, agents that title sessions replace the placeholder one.
     func createSession(
-        agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false, prompt: String? = nil, title: String? = nil
+        agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
+        prompt: String? = nil, title: String? = nil, plan: Bool? = nil
     ) async throws -> Session {
         let body = CreateSessionBody(
-            agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
+            agent: agent.rawValue, cwd: cwd, pin: pin, plan: plan, createFolder: createFolder,
             prompt: prompt, title: title, autoTitle: agent.generatesTitles && title == nil
         )
         return try await sendJSON(config.jsonRequest(["sessions"], body: body), as: Session.self)

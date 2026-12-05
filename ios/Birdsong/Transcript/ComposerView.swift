@@ -30,7 +30,13 @@ final class ComposerView: UIView, UITextViewDelegate {
     var isRunning = false {
         didSet {
             stopButton.isHidden = !isRunning
-            placeholder.text = isRunning ? "Steer…" : "Message"
+            updatePlaceholder()
+        }
+    }
+    var isPlanning = false {
+        didSet {
+            planOutline.isHidden = !isPlanning
+            updatePlaceholder()
         }
     }
 
@@ -42,6 +48,7 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let placeholder = UILabel()
     private let resumeNoticeView = ResumeNoticeView()
     private let stack = UIStackView()
+    private let planOutline = UIView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
     private lazy var sendButton = Self.roundButton("arrow.up", style: .accentFilled()) { [weak self] in self?.send() }
     private lazy var stopButton = Self.roundButton("stop.fill", style: Self.raisedStyle) { [weak self] in self?.onStop?() }
@@ -68,6 +75,12 @@ final class ComposerView: UIView, UITextViewDelegate {
         textView.layer.borderWidth = 1
         textView.textContainerInset = UIEdgeInsets(top: 9, left: 10, bottom: 9, right: 10)
         textView.delegate = self
+        planOutline.translatesAutoresizingMaskIntoConstraints = false
+        planOutline.isUserInteractionEnabled = false
+        planOutline.isHidden = true
+        planOutline.layer.cornerRadius = 24
+        planOutline.layer.cornerCurve = .continuous
+        planOutline.layer.borderWidth = 2
         updateBorder()
         // A layer's CGColor doesn't follow light and dark by itself.
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.updateBorder() }
@@ -92,12 +105,17 @@ final class ComposerView: UIView, UITextViewDelegate {
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
+        addSubview(planOutline)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 8),
             stack.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
             // Above the keyboard when it shows, else above the home indicator; the canvas still reaches the edge.
             stack.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor, constant: -8),
+            planOutline.topAnchor.constraint(equalTo: stack.topAnchor, constant: -5),
+            planOutline.leadingAnchor.constraint(equalTo: stack.leadingAnchor, constant: -5),
+            planOutline.trailingAnchor.constraint(equalTo: stack.trailingAnchor, constant: 5),
+            planOutline.bottomAnchor.constraint(equalTo: stack.bottomAnchor, constant: 5),
             placeholder.leadingAnchor.constraint(equalTo: textView.leadingAnchor, constant: 15),
             placeholder.topAnchor.constraint(equalTo: textView.topAnchor, constant: 9),
         ])
@@ -156,6 +174,7 @@ final class ComposerView: UIView, UITextViewDelegate {
     private func updateBorder() {
         let color = isShellMode ? UIColor.tintColor : UIColor(resource: .border)
         textView.layer.borderColor = color.resolvedColor(with: traitCollection).cgColor
+        planOutline.layer.borderColor = UIColor(resource: .accent).resolvedColor(with: traitCollection).cgColor
     }
 
     /// Commands read in monospace, and the keyboard stops correcting, capitalizing and curling quotes in them.
@@ -187,6 +206,14 @@ final class ComposerView: UIView, UITextViewDelegate {
         textView.text = ""
         textViewDidChange(textView)
         onSend?(text)
+    }
+
+    private func updatePlaceholder() {
+        if isPlanning {
+            placeholder.text = isRunning ? "Queue a follow-up…" : "Describe or revise the plan…"
+        } else {
+            placeholder.text = isRunning ? "Steer…" : "Message"
+        }
     }
 
     private static func roundButton(
