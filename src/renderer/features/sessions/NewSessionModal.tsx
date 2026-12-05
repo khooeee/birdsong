@@ -5,6 +5,7 @@ import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { errorMessage } from "../../../shared/errorMessage";
 import { folderTitle } from "../../../shared/folderTitle";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
+import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
 import { ModalSelect } from "../modals/ModalSelect";
@@ -45,7 +46,10 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const planUnavailable = draft.supportsPlanning === false;
   // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
-  const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && !busy && !draft.updating;
+  // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
+  const command = asksPrompt ? shellCommand(prompt) : null;
+  const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && command !== ""
+    && !busy && !draft.updating;
 
   useEffect(() => {
     const input = fieldRef.current;
@@ -56,9 +60,11 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
 
   const create = async () => {
     if (!canCreate) return;
-    const named = asksPrompt
-      ? { prompt: prompt.trim() || undefined, autoTitle: true }
-      : { title: folderTitle(cwd, title, selectedAgent) };
+    const named = command !== null
+      ? { shell: command, autoTitle: true }
+      : asksPrompt
+        ? { prompt: prompt.trim() || undefined, autoTitle: true }
+        : { title: folderTitle(cwd, title, selectedAgent) };
     setBusy(true);
     setError(null);
     try {
@@ -145,12 +151,12 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           />
         </label>
         <label>
-          {asksPrompt ? "Prompt" : "Title"}
+          {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
           {asksPrompt ? (
             <ComposerPrompt
-              className="new-session-prompt"
+              className={command !== null ? "new-session-prompt shell" : "new-session-prompt"}
               draft={prompt}
-              placeholder="Message the agent… (Enter to send, Shift+Enter for newline)"
+              placeholder="Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
               promptRef={fieldRef}
               commands={draft.commands}
               disabled={busy}

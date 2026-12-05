@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,10 +37,15 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
+import com.khooeee.birdsong.transcript.ShellKeyboard
+import com.khooeee.birdsong.transcript.shellCommand
 import com.khooeee.birdsong.ui.submitOnEnter
 import kotlinx.coroutines.launch
 
-/** Starts a session in a folder on the paired Mac, with the last agent, Plan and Pin choices. */
+/**
+ * Starts a session in a folder on the paired Mac, with the last agent, Plan and Pin choices. A `!` first in the
+ * prompt switches it to the shell, as in the composer: Create runs the command on the Mac.
+ */
 @Composable
 fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (Session) -> Unit, onDismiss: () -> Unit) {
     val prefs = LocalContext.current.getSharedPreferences("newSession", Context.MODE_PRIVATE)
@@ -64,7 +71,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var missingFolder by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val planSupported = planAgents?.contains(agent) == true
-    val canCreate = !creating && cwd.isNotBlank() && !(plan && loadingPlanAgents)
+    // Empty while only the `!` is typed; null for an ordinary prompt or a title.
+    val command = if (agent.generatesTitles) shellCommand(name) else null
+    val canCreate = !creating && cwd.isNotBlank() && !(plan && loadingPlanAgents) && command != ""
 
     LaunchedEffect(client) {
         planAgents = runCatching { client.planningAgents() }.getOrNull()
@@ -86,7 +95,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             error = "Enter the full folder path on your Mac, starting with /."
         } else {
             val text = name.trim().ifEmpty { null }
-            val prompt = text?.takeIf { agent.generatesTitles }
+            val prompt = text?.takeIf { agent.generatesTitles && command == null }
             val title = text?.takeUnless { agent.generatesTitles }?.let { folderTitle(path, it, agent) }
             prefs.edit {
                 putBoolean(LAST_PIN, pin)
@@ -98,7 +107,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             scope.launch {
                 try {
                     val session = client.createSession(
-                        agent, path, pin, createFolder, prompt, title, plan = plan.takeIf { planSupported },
+                        agent, path, pin, createFolder, prompt, title, plan = plan.takeIf { planSupported }, shell = command,
                     )
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
@@ -148,7 +157,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     }
                 }
                 // Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
-                Text(if (agent.generatesTitles) "Prompt" else "Title", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (command != null) "Shell" else if (agent.generatesTitles) "Prompt" else "Title",
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -157,8 +169,11 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         .heightIn(min = 96.dp)
                         .submitOnEnter(enabled = canCreate) { create(cwd, false) },
                     enabled = !creating,
-                    placeholder = { Text("Optional") },
-                    keyboardOptions = KeyboardOptions(
+                    placeholder = { Text(if (agent.generatesTitles) "Optional · ! for shell" else "Optional") },
+                    textStyle = LocalTextStyle.current.let {
+                        if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
+                    },
+                    keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions(
                         capitalization = if (agent.generatesTitles) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
                     ),
                 )

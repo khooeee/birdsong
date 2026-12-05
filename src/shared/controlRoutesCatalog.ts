@@ -158,6 +158,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         cwd: "absolute workspace path",
         title: "optional string",
         prompt: "optional string — sent as the first prompt once the session starts",
+        shell: "optional string — run on the Mac in cwd once the session starts, like `!` in the composer; without the leading !",
         autoTitle: "optional boolean — replace the title with the agent's generated one",
         plan: "optional boolean — set Plan mode before the first prompt",
         pin: "optional boolean — pin the session at the top of the rail",

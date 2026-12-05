@@ -14,6 +14,7 @@ export function parseCreateSession(body: Record<string, unknown>): CreateSession
   const pin = body.pin === true;
   const plan = typeof body.plan === "boolean" ? body.plan : undefined;
   const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt : undefined;
+  const shell = typeof body.shell === "string" && body.shell.trim() ? body.shell.trim() : undefined;
   const autoTitle = body.autoTitle === true || undefined;
-  return { agent, cwd, title, pin, plan, prompt, autoTitle };
+  return { agent, cwd, title, pin, plan, prompt, shell, autoTitle };
 }
