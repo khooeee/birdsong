@@ -2,8 +2,8 @@ import { appendVoiceLog } from "./appendVoiceLog";
 
 const QUIET_MS = 1000;
 const MAX_QUEUED = 10;
-/** A notice waiting this long stops waiting for the user to fall silent (noise can hold speech detection on for minutes). */
-const MAX_WAIT_MS = 30_000;
+/** A notice that waited this long is logged: noise can hold speech detection on, so it waits for the user's next turn. */
+const LONG_WAIT_MS = 30_000;
 
 /** Queue of announcements, delivered together once the conversation has been quiet a moment. */
 export class VoiceNotices {
@@ -18,11 +18,8 @@ export class VoiceNotices {
   constructor(
     /** Voice can speak at all; when false the queue is dropped. */
     private readonly isActive: () => boolean,
-    /**
-     * True when no response is in flight and the voice is not speaking, and, unless `overdue`, nobody is speaking
-     * and it has been quiet for `quietMs`.
-     */
-    private readonly isQuiet: (quietMs: number, overdue: boolean) => boolean,
+    /** True when nobody is speaking, no response is in flight, and it has been quiet for `quietMs`. */
+    private readonly isQuiet: (quietMs: number) => boolean,
     private readonly deliver: (text: string) => void,
   ) {}
 
@@ -66,13 +63,12 @@ export class VoiceNotices {
       this.queue = [];
       return;
     }
-    const waited = Date.now() - this.since;
-    const overdue = waited >= MAX_WAIT_MS;
-    if (!this.isQuiet(QUIET_MS, overdue)) {
+    if (!this.isQuiet(QUIET_MS)) {
       this.schedule();
       return;
     }
-    if (overdue && !this.isQuiet(QUIET_MS, false)) appendVoiceLog("state", { noticeWaitedSeconds: Math.round(waited / 1000) });
+    const waited = Date.now() - this.since;
+    if (waited >= LONG_WAIT_MS) appendVoiceLog("state", { noticeWaitedSeconds: Math.round(waited / 1000) });
     const items = this.queue.splice(0);
     this.deliver(`${VoiceNotices.HEADER} Tell the user briefly, then stop.\n\n${items.join("\n\n")}`);
   }
