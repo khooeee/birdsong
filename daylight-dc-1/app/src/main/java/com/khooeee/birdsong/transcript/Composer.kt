@@ -85,7 +85,7 @@ fun Composer(
     val ink = MaterialTheme.colorScheme.onSurface
     val planning = session.planActive == true
     val outline = if (planning) {
-        Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+        Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
     } else Modifier
     Column(
         Modifier
