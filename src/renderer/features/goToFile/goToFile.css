@@ -73,13 +73,3 @@
   color: var(--text);
   font-size: var(--font-mono-small-size);
 }
-
-.go-to-file-row strong {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* The light accent is a gray that does not stand out from the text. */
-html[data-theme="light"] .go-to-file-row strong {
-  color: var(--voice-on-bg);
-}

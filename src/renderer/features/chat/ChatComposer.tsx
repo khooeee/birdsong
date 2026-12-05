@@ -17,10 +17,12 @@ import { formatSessionUsage } from "./formatSessionUsage";
 import { useComposerDraft } from "./useComposerDraft";
 import { useSelectSuggestedDraft } from "./useSelectSuggestedDraft";
 import { userPromptHistory } from "./userPromptHistory";
+import type { MentionSource } from "../mentions/MentionSource";
 import "./composer.css";
 
 export function ChatComposer({
   session,
+  sessions,
   turns,
   promptFocus,
   onSend,
@@ -28,6 +30,7 @@ export function ChatComposer({
   onInterrupt,
 }: {
   session: Session;
+  sessions: readonly Session[];
   turns: TranscriptTurn[];
   promptFocus: number;
   onSend: (text: string) => Promise<void>;
@@ -59,6 +62,11 @@ export function ChatComposer({
   const { model, effort } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
   useSelectSuggestedDraft(promptRef, session.id, draft, suggestion);
+  const { id: sessionId, cwd, workingFolders } = session;
+  const mentions = useMemo<MentionSource>(
+    () => ({ sessionId, cwd, folders: workingFolders, sessions }),
+    [sessionId, cwd, workingFolders, sessions],
+  );
 
   const setDraftFromUser = (text: string) => {
     setHistoryState((state) => applyComposerHistoryEdit(state, text));
@@ -135,13 +143,15 @@ export function ChatComposer({
           draft={draft}
           promptRef={promptRef}
           commands={session.slashCommands ?? []}
+          // A shell command runs on the Mac; `@` stays literal there.
+          mentions={command === null ? mentions : undefined}
           onDraftChange={setDraftFromUser}
           placeholder={
             session.status === "connecting"
               ? "Draft your message while the session is being created…"
               : running
                 ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
-                : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+                : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell, @ to mention)"
           }
           onPaste={(e) => {
             void applyPromptImagePaste({

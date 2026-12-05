@@ -8,6 +8,7 @@ An agentic development environment that sparks joy in my everyday coding:
 - [Home](#home) is one session that stays above the pinned ones, pointed at a folder you choose in Settings. I use it for a personal repo: todos, notes, and the rest of life that isn't a coding project. Command/Control + 1 opens Home's chat and Command/Control + 2 opens Home's file explorer. Press the same shortcut again to go back to the session you were on.
 - Sending new messages while the agent is already in progress should always steer where available, otherwise queue.  Claude Code, Codex, Devin & OpenCode steer.  Antigravity, Copilot, Cursor, Kilo, Mistral Vibe, Muse Code & Pi queue (due to lack of support for steering in their ACP implementation).  But in general, I think the concept of queueing should just go away and every coding agent should always steer.
 - Type `!` as the first character in the composer (on the Mac, iOS and Daylight) to switch it to shell mode: Send runs the rest as a shell command on the Mac in the session's folder, with no terminal or input, and shows the output as its own turn. It runs alongside the agent instead of steering it, and the agent sees the command and its output with your next prompt. Stop ends running commands first; press it again to stop the agent.
+- Type `@` in the Mac composer to mention a file, folder or another session: a fuzzy picker suggests matches, and Tab or Enter inserts one. When you send, Birdsong attaches each mentioned file or folder as a link the agent can open, and tells the agent which sessions you named so it can read them with the Birdsong tools.
 - After a turn, Claude Code and Codex predict your next prompt, and Birdsong puts it in the empty composer (on the Mac, iOS and Daylight). Send it as is, edit it, or type over it. Turn it off in **Settings**.
 - All agents are started in bypass permissions/YOLO mode.
 - Zen mode hides the message type & timestamps.  It's on by default.  You can always turn it off to see those details as needed with Command/Control + /.
@@ -370,6 +371,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 **Ctrl+Shift+Tab**: Go to previous visible tab
 
 **/**: shows autocomplete of slash commands in the composer
+
+**@**: mention a file, folder or session in the composer
 
 ### Files mode
 

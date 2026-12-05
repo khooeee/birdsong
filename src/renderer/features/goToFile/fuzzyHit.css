@@ -1,0 +1,9 @@
+.fuzzy-hit {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The light accent is a gray that does not stand out from the text. */
+html[data-theme="light"] .fuzzy-hit {
+  color: var(--voice-on-bg);
+}

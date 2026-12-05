@@ -7,6 +7,7 @@ import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionObserver } from "./SessionObserver";
+import type { PromptMentions } from "../mentions/PromptMentions";
 
 type CallbackDeps = {
   session: Session;
@@ -24,6 +25,7 @@ type CallbackDeps = {
   askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
   takeShellContext: (sessionId: string) => string | null;
+  resolveMentions: (session: Session, text: string) => PromptMentions;
   noteToolCall: (session: Session, tool: ToolCallUpdate) => void;
 };
 
@@ -93,5 +95,6 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
     },
     getSessionTitle: () => session.title,
     takeShellContext: () => deps.takeShellContext(session.id),
+    resolveMentions: (text) => deps.resolveMentions(session, text),
   };
 }

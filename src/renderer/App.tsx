@@ -53,6 +53,7 @@ export function App() {
   const {
     pinnedSessions,
     unpinnedSessions,
+    openSessions,
     activeTabId,
     activeSession,
     transcripts,
@@ -205,6 +206,7 @@ export function App() {
                 {activeSession ? (
                   <ChatPanel
                     session={activeSession}
+                    sessions={openSessions}
                     turns={transcripts[activeSession.id] ?? NO_TURNS}
                     focusEventId={focusEvent?.id ?? null}
                     focusTurnId={focusEvent?.turnId ?? null}

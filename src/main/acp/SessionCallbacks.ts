@@ -2,6 +2,7 @@ import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
+import type { PromptMentions } from "../mentions/PromptMentions";
 
 export interface SessionCallbacks {
   onQuestionSettled?: (requestId: string) => void;
@@ -30,4 +31,6 @@ export interface SessionCallbacks {
   getSessionTitle: () => string;
   /** Reports of the user's `!` commands since the last prompt, handed over once for the next prompt. */
   takeShellContext?: () => string | null;
+  /** What a prompt's `@` mentions point at: files and folders to link, other sessions to name. */
+  resolveMentions?: (text: string) => PromptMentions;
 }

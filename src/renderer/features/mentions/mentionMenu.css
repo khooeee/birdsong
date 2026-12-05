@@ -1,0 +1,30 @@
+.mention-item {
+  grid-template-rows: auto;
+}
+
+.mention-name {
+  grid-column: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: var(--font-mono-weight);
+  font-size: var(--font-mono-size);
+}
+
+.mention-name.session {
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: var(--font-ui-size);
+}
+
+.mention-detail {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--placeholder);
+  font-size: var(--font-mono-small-size);
+}

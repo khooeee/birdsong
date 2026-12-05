@@ -15,6 +15,8 @@ import "./transcript.css";
 
 interface Props {
   session: Session;
+  /** Every session in the rail, offered as `@` mentions. */
+  sessions: readonly Session[];
   turns: TranscriptTurn[];
   focusEventId: string | null;
   focusTurnId: string | null;
@@ -34,6 +36,7 @@ interface Props {
 
 export function ChatPanel({
   session,
+  sessions,
   turns,
   focusEventId,
   focusTurnId,
@@ -85,6 +88,7 @@ export function ChatPanel({
 
       <ChatComposer
         session={session}
+        sessions={sessions}
         turns={turns}
         promptFocus={promptFocus}
         onSend={onSend}

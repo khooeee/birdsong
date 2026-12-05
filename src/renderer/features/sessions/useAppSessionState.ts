@@ -81,6 +81,7 @@ export function useAppSessionState() {
   return {
     pinnedSessions,
     unpinnedSessions,
+    openSessions,
     activeTabId,
     activeSession,
     transcripts,

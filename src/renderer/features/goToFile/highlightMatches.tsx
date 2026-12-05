@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./fuzzyHit.css";
 
 /** `text` with matched characters in <strong>; `positions` index the whole path, `offset` is where `text` starts in it. */
 export function highlightMatches(text: string, offset: number, positions: readonly number[]): ReactNode {
@@ -7,7 +8,7 @@ export function highlightMatches(text: string, offset: number, positions: readon
   let run = "";
   let runMatched = false;
   const flush = () => {
-    if (run) parts.push(runMatched ? <strong key={parts.length}>{run}</strong> : run);
+    if (run) parts.push(runMatched ? <strong key={parts.length} className="fuzzy-hit">{run}</strong> : run);
     run = "";
   };
   for (let i = 0; i < text.length; i++) {
