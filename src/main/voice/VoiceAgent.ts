@@ -75,7 +75,7 @@ export class VoiceAgent {
     const connected = () => this.channelOpen && this.status.state === "listening";
     this.notices = new VoiceNotices(
       () => this.status.state !== "off",
-      (quietMs) => connected() && this.conversation.isQuiet(quietMs),
+      (quietMs, overdue) => connected() && this.conversation.isQuiet(quietMs, overdue),
       (text) => this.messages.notice(text),
     );
     this.announcer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());

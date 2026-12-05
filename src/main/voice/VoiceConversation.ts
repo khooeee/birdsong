@@ -65,10 +65,12 @@ export class VoiceConversation {
     this.touch();
   }
 
-  isQuiet(quietMs: number): boolean {
+  /** No response in flight and the voice is silent; unless `overdue`, the user is silent too and has been for `quietMs`. */
+  isQuiet(quietMs: number, overdue = false): boolean {
     const now = Date.now();
     const responding = this.responseSince !== null && now - this.responseSince < STALE_RESPONSE_MS;
-    return !this.userSpeaking && !responding && now >= this.speakingUntil && now - this.lastChange >= quietMs;
+    if (responding || now < this.speakingUntil) return false;
+    return overdue || (!this.userSpeaking && now - this.lastChange >= quietMs);
   }
 
   private remember(line: string): void {
