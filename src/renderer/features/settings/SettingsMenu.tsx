@@ -6,6 +6,8 @@ import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { GearIcon } from "./GearIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
+import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
+import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
 import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
@@ -13,8 +15,10 @@ import "./settingsShortcuts.css";
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
+  const agentHealth = hint("openAgentHealth");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [healthOpen, setHealthOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -29,9 +33,16 @@ export function SettingsMenu() {
       setOpen(false);
       setSettingsOpen(true);
     };
+    const openHealth = () => {
+      if (dialogOpen()) return;
+      setOpen(false);
+      setHealthOpen(true);
+    };
     window.addEventListener(OPEN_SETTINGS_EVENT, openSettings);
+    window.addEventListener(OPEN_AGENT_HEALTH_EVENT, openHealth);
     return () => {
       window.removeEventListener(OPEN_SETTINGS_EVENT, openSettings);
+      window.removeEventListener(OPEN_AGENT_HEALTH_EVENT, openHealth);
     };
   }, []);
 
@@ -89,6 +100,16 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
+              aria-keyshortcuts={agentHealth.keys}
+              onClick={closeThen(async () => setHealthOpen(true))}
+            >
+              Agent Health
+              {agentHealth.shortcut && <kbd className="settings-shortcut">{agentHealth.shortcut}</kbd>}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="settings-item"
               onClick={closeThen(window.birdsong.openTranscriptsFolder)}
             >
               Open Sessions Folder
@@ -107,6 +128,7 @@ export function SettingsMenu() {
           document.body,
         )}
       {settingsOpen && createPortal(<SettingsModal onClose={() => setSettingsOpen(false)} />, document.body)}
+      {healthOpen && createPortal(<AgentHealthModal onClose={() => setHealthOpen(false)} />, document.body)}
       <button
         type="button"
         className={`rail-session ${open ? "active" : ""}`}

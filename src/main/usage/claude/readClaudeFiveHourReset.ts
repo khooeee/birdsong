@@ -1,12 +1,12 @@
 import { tmpdir } from "node:os";
 import { findOnPath } from "../../acp/findOnPath";
 import { agentCli } from "../agentCli";
-import { usageEnv } from "../usageEnv";
+import { cliEnv } from "../../shellEnv/cliEnv";
 
 /** Read Claude Code's account usage without sending a model prompt or creating a saved session. */
 export async function readClaudeFiveHourReset(): Promise<number | null> {
   try {
-    const env = await usageEnv();
+    const env = await cliEnv();
     const pathToClaudeCodeExecutable = findOnPath(agentCli("claude"), env.PATH ?? "");
     if (!pathToClaudeCodeExecutable) return null;
 

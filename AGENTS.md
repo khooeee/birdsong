@@ -50,6 +50,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
 | Voice | `voice/` | `voice/`, `voiceLog/`, `voicePicker/` | `Voice/` | `voice/` |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
+| Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`) | `agentHealth/` (Settings menu) | — | — |
 | Reminders and crons | `reminders/`, `crons/` | `reminders/`, `crons/` | `Schedules/` | `schedules/` |
 | Settings | `appSettings.ts`, `storage/` | `settings/` | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
@@ -69,6 +70,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 5. The agent lists in `README.md`, `docs/pi-mcp-servers.md` and `scripts/seed-find-history.mjs`.
 6. Usage, if the agent reports it: a reader in `src/main/usage/<agent>/`, registered in `usageReaders.ts` (see #95).
 7. Automatic retry after quota resets, if the adapter can identify the exhausted limit and its reset: register a resolver in `src/main/acp/usageLimitResolvers.ts`.
+8. Its CLI's sign-in status, login and self-update commands for Agent Health in `src/main/agentHealth/agentCliSpecs.ts`. If Birdsong bundles its ACP adapter, add the package to `src/main/acp/acpAdapterPackages.ts`.
 
 **Add a phone-facing feature** (see #171):
 1. A handler in `src/main/control/<area>Routes.ts`, dispatched from `controlRoutes.ts`, with shapes in `controlResponseTypes.ts` and an entry in `src/shared/controlRoutesCatalog.ts`.

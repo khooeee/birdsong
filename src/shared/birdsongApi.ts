@@ -4,6 +4,8 @@ import type { ActiveTabId } from "./activeTabId";
 import type { CursorAskQuestionRequest } from "./agentRequests";
 import type { AgentKind } from "./agentKind";
 import type { AgentUsage } from "./agentUsage";
+import type { AgentHealth } from "./agentHealth";
+import type { AgentUpdateResult } from "./agentUpdateResult";
 import type { ResetCreditOutcome } from "./resetCreditOutcome";
 import type { UsageAgent } from "./usageAgent";
 import type { AppSettings } from "./appSettings";
@@ -51,6 +53,10 @@ export interface BirdsongApi {
   readAgentUsage: (agent: AgentKind) => Promise<AgentUsage | undefined>;
   /** Spends one earned Codex reset. Only Birdsong's Use reset button calls this, after a confirm. */
   consumeCodexResetCredit: (creditId: string) => Promise<ResetCreditOutcome>;
+  /** Checks the agent's own CLI now: install, version and sign-in. */
+  readAgentHealth: (agent: AgentKind) => Promise<AgentHealth>;
+  /** Updates the agent's CLI through whatever installed it; updates run one at a time. */
+  updateAgentCli: (agent: AgentKind) => Promise<AgentUpdateResult>;
   /** Null when `cwd` doesn't exist yet, so no agent starts there. */
   startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<SessionConfigSelect[] | null>;
   selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<SessionConfigSelect[]>;

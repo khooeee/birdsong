@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AgentKind } from "../../shared/agentKind";
 import { findOnPath } from "./findOnPath";
+import { ACP_ADAPTER_PACKAGES } from "./acpAdapterPackages";
 import { packageBin } from "./packageBin";
 import { resolvePathCommand } from "./resolvePathCommand";
 import { shellEnv } from "../shellEnv/shellEnv";
@@ -53,7 +54,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     kind: "claude",
     command: "node",
     get args() {
-      return [packageBin("@agentclientprotocol/claude-agent-acp")];
+      return [packageBin(ACP_ADAPTER_PACKAGES.claude)];
     },
     forksAtMessage: true,
     clientCapabilityMeta: subagentCapabilityMeta("asyncTasks", "loadReplayEnd"),
@@ -68,7 +69,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     kind: "codex",
     command: "node",
     get args() {
-      return [packageBin("@agentclientprotocol/codex-acp")];
+      return [packageBin(ACP_ADAPTER_PACKAGES.codex)];
     },
     forksAtMessage: true,
     clientCapabilityMeta: subagentCapabilityMeta(),
@@ -154,7 +155,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     kind: "pi",
     command: "node",
     get args() {
-      return [packageBin("pi-acp")];
+      return [packageBin(ACP_ADAPTER_PACKAGES.pi)];
     },
     get requiredCommand() {
       return shellEnv.current().PI_ACP_PI_COMMAND || "pi";

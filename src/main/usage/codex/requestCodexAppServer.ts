@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { createInterface } from "node:readline";
 import { app } from "electron";
 import { agentCli } from "../agentCli";
-import { usageEnv } from "../usageEnv";
+import { cliEnv } from "../../shellEnv/cliEnv";
 
 const TIMEOUT_MS = 30_000;
 
@@ -19,7 +19,7 @@ interface RpcMessage {
  * Codex signs in and refreshes its own tokens, so nothing here touches credentials.
  */
 export async function requestCodexAppServer(method: string, params: unknown = {}): Promise<unknown> {
-  const env = await usageEnv();
+  const env = await cliEnv();
   return new Promise((resolve, reject) => {
     const command = agentCli("codex");
     const child = spawn(command, ["app-server"], { cwd: tmpdir(), env, stdio: ["pipe", "pipe", "ignore"] });

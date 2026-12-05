@@ -126,8 +126,8 @@ export class SessionManager {
     return next;
   }
 
-  /** New sessions use the saved MCP servers; open ones keep theirs until they reconnect. */
-  mcpServersChanged(): void {
+  /** New sessions pick up saved MCP servers or an updated agent CLI; open ones keep theirs until they reconnect. */
+  restartWarmAgents(): void {
     this.agents.restartWarm();
   }
 
