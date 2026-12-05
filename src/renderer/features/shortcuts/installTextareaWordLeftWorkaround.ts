@@ -1,9 +1,10 @@
 import { isMac } from "./isMac";
-import { previousWordStart } from "./previousWordStart";
+import { previousWordEnd } from "./previousWordEnd";
 
 /**
  * Works around a Chromium bug: in a textarea, Option+Left (with or without Shift)
- * right after a newline never moves. Do that one move ourselves; Chromium handles the rest.
+ * right after a newline never moves. Do that one move ourselves, to the end of the last word
+ * on an earlier line; from there Chromium's own word-left takes over.
  * Capture phase, so controls that stop key propagation (like rail rename) still get the fix.
  */
 export function installTextareaWordLeftWorkaround(): void {
@@ -17,7 +18,7 @@ export function installTextareaWordLeftWorkaround(): void {
     const focus = movingEnd ? end : start;
     if (value[focus - 1] !== "\n") return;
     event.preventDefault();
-    const target = previousWordStart(value, focus);
+    const target = previousWordEnd(value, focus);
     if (!event.shiftKey) {
       el.setSelectionRange(target, target);
       return;
