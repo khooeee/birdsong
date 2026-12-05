@@ -117,6 +117,8 @@ class VoiceController(private val context: Context) {
     }
 
     private fun peerOpened() {
+        // Once per start, like the desktop: reconnects stay quiet.
+        if (!opened) VoiceOnChime.play()
         opened = true
         failures = 0
         mutableStatus.update { it.copy(state = VoiceState.Live(VoiceActivity.Idle)) }
