@@ -84,7 +84,9 @@ fun Composer(
     val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
     val planning = session.planActive == true
-    val outline = if (planning) Modifier.border(2.dp, ink, MaterialTheme.shapes.large) else Modifier
+    val outline = if (planning) {
+        Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+    } else Modifier
     Column(
         Modifier
             .fillMaxWidth()
