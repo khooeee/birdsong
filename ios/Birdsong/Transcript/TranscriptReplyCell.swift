@@ -38,6 +38,8 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
         [buildButton, UIView()].forEach(buildRow.addArrangedSubview)
+        buildRow.isLayoutMarginsRelativeArrangement = true
+        buildRow.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0)
         imagesView.isHidden = true
         imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
         [replyView, thinkingLabel, imagesView, statusLabel, buildRow, actions].forEach(stack.addArrangedSubview)
