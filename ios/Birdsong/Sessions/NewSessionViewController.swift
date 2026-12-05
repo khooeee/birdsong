@@ -141,7 +141,7 @@ final class NewSessionViewController: UIViewController {
         nameLabel.text = isShellMode ? "Shell" : asksPrompt ? "Prompt" : "Title"
         nameLabel.textColor = isShellMode ? .tintColor : .label
         nameField.accessibilityLabel = nameLabel.text
-        nameField.placeholder = asksPrompt ? "Optional · ! for shell" : "Optional"
+        nameField.placeholder = asksPrompt ? "Message the agent… (! for shell)" : "Optional"
         if !isShellMode {
             nameField.autocapitalizationType = asksPrompt ? .sentences : .none
             nameField.autocorrectionType = asksPrompt ? .default : .no

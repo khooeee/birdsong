@@ -169,7 +169,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         .heightIn(min = 96.dp)
                         .submitOnEnter(enabled = canCreate) { create(cwd, false) },
                     enabled = !creating,
-                    placeholder = { Text(if (agent.generatesTitles) "Optional · ! for shell" else "Optional") },
+                    placeholder = { Text(if (agent.generatesTitles) "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)" else "Optional") },
                     textStyle = LocalTextStyle.current.let {
                         if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
                     },
