@@ -1,10 +1,8 @@
 package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -75,10 +73,8 @@ fun ReplyBlock(
         }
         if (!running) {
             turn.plan?.let { plan ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Button(onClick = { onBuild(plan.eventId) }, enabled = plan.eventId == buildablePlanId) {
-                        Text("Build")
-                    }
+                Button(onClick = { onBuild(plan.eventId) }, enabled = plan.eventId == buildablePlanId) {
+                    Text("Build")
                 }
             }
         }

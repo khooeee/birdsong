@@ -37,9 +37,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         // Into the margin, so this chevron lines up with the one under the prompt.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
-        [UIView(), buildButton].forEach(buildRow.addArrangedSubview)
-        buildRow.isLayoutMarginsRelativeArrangement = true
-        buildRow.directionalLayoutMargins = actions.directionalLayoutMargins
+        [buildButton, UIView()].forEach(buildRow.addArrangedSubview)
         imagesView.isHidden = true
         imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
         [replyView, thinkingLabel, imagesView, statusLabel, buildRow, actions].forEach(stack.addArrangedSubview)
