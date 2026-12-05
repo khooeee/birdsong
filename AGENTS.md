@@ -49,7 +49,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
-| Voice | `voice/` | `voice/`, `voiceLog/`, `voicePicker/` | `Voice/` | `voice/` |
+| Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
 | Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`) | `agentHealth/` (Settings menu) | — | — |
 | Reminders and crons | `reminders/`, `crons/` | `reminders/`, `crons/` | `Schedules/` | `schedules/` |

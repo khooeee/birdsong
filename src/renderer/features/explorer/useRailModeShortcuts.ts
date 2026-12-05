@@ -4,14 +4,10 @@ import { inFilesMode } from "./inFilesMode";
 import { railModeStore } from "./railModeStore";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
-import { voiceLogView } from "../voiceLog/voiceLogView";
 
 const selectSessions = () => railModeStore.set("sessions");
 const selectFiles = () => railModeStore.set("files");
-const selectDiff = () => {
-  voiceLogView.close();
-  railModeStore.set("diff");
-};
+const selectDiff = () => railModeStore.set("diff");
 
 /**
  * The mode shortcuts select Sessions, Files, or Diff directly.

@@ -1,5 +1,6 @@
 import { isReminderTurn } from "../../shared/isReminderTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
+import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import { turnImages } from "../../shared/turnImages";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { RemoteTurn } from "./RemoteTurn";
@@ -18,6 +19,13 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     return {
       id: turn.id, at: turn.at, status: turn.status, user: `$ ${turn.user.text}`,
       assistant: shellReplyMarkdown(turn) || null, nonAgent: true,
+    };
+  }
+  // Phones have no voice rows: mark what was heard and said so they don't read as a prompt and the agent's reply.
+  if (isVoiceTurn(turn)) {
+    return {
+      id: turn.id, at: turn.at, status: turn.status, user: turn.user ? `🎙 ${turn.user.text}` : "",
+      agentStarted: turn.user ? undefined : true, assistant: turn.assistant ? `🔊 ${turn.assistant.text}` : null, nonAgent: true,
     };
   }
   const reminder = isReminderTurn(turn) ? turn.user : null;
