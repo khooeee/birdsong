@@ -82,11 +82,11 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 
 ## Checks
 
-There are no unit test suites. Run the checks for each app you touched:
+There are no unit test suites. Run `npm run check` before you open or update a PR. It checks only the apps the branch touched: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. On a fresh worktree it also installs packages, generates the Xcode project and copies Daylight's `local.properties`. Pass `desktop`, `ios`, `daylight` or `all` to choose.
 
-- **Desktop:** in a fresh worktree run `npm ci --ignore-scripts`, then `npm run typecheck`.
-- **iOS:** in a fresh worktree run `npm run ios` first to generate the project (needs `xcodegen`). Then run `xcodebuild -project ios/Birdsong.xcodeproj -scheme Birdsong -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/birdsong-dd CODE_SIGNING_ALLOWED=NO -quiet build`.
-- **Daylight:** in a fresh worktree, copy the gitignored `daylight-dc-1/local.properties` (it holds `sdk.dir`) from your main checkout. Then run `./gradlew -q :app:compileDebugKotlin` in `daylight-dc-1/`, or `assembleDebug` for an APK.
+Don't launch the apps, drive a Simulator or take screenshots unless the user asks or you are reproducing a reported bug. The user tries every change after checkout. When a picture is needed, take one with `scripts/shot-ios.sh`, which passes launch arguments to the app. Never build a throwaway UI-test project, harness or fake server to drive an app.
+
+When you report the work, say which checks ran and that the change was not tried in a running app.
 
 ## Cleanup
 
