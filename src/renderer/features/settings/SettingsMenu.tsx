@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { dialogOpen } from "../shortcuts/dialogOpen";
-import { GearIcon } from "./GearIcon";
+import { MeatballIcon } from "./MeatballIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
 import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
@@ -12,9 +12,11 @@ import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
 
+/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then app settings. */
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
+  const findHistory = hint("findHistory");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
@@ -88,6 +90,19 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
+              aria-keyshortcuts={findHistory.keys}
+              onClick={closeThen(async () => {
+                window.dispatchEvent(new CustomEvent("birdsong:find-sessions"));
+              })}
+            >
+              Find in History
+              {findHistory.shortcut && <kbd className="settings-shortcut">{findHistory.shortcut}</kbd>}
+            </button>
+            <div className="context-separator" role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              className="settings-item"
               onClick={closeThen(async () => setHealthOpen(true))}
             >
               Agent Health
@@ -129,9 +144,9 @@ export function SettingsMenu() {
       <button
         type="button"
         className={`rail-session ${open ? "active" : ""}`}
-        data-tooltip={hint("openSettings", "Settings").tooltip}
+        data-tooltip="More"
         data-tooltip-align="center"
-        aria-label="Settings"
+        aria-label="More"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
@@ -146,7 +161,7 @@ export function SettingsMenu() {
           setOpen(true);
         }}
       >
-        <GearIcon />
+        <MeatballIcon />
       </button>
     </div>
   );
