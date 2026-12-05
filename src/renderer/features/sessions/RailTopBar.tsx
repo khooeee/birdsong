@@ -1,11 +1,10 @@
 import { SettingsMenu } from "../settings/SettingsMenu";
 import { UsageButton } from "../usage/UsageButton";
-import { VoiceLogButton } from "../voiceLog/VoiceLogButton";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { PlusIcon } from "./PlusIcon";
 import "./railTopBar.css";
 
-/** New Session, with the Voice Log, Usage, and Settings icons to its right. */
+/** New Session, with the Usage and Settings icons to its right. */
 export function RailTopBar({ onAdd }: { onAdd: () => void }) {
   const hint = useKeybindingHints()("newSession", "New Session");
   return (
@@ -20,7 +19,6 @@ export function RailTopBar({ onAdd }: { onAdd: () => void }) {
         <PlusIcon />
         <span className="rail-label">New Session</span>
       </button>
-      <VoiceLogButton />
       <UsageButton />
       <SettingsMenu />
     </div>

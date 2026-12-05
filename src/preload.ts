@@ -7,7 +7,6 @@ import type { SessionListPayload, BirdsongApi } from "./shared/birdsongApi";
 import type { SlashCommand } from "./shared/session";
 import type { TranscriptTurn } from "./shared/transcript";
 import type { VoiceCommand } from "./shared/voiceCommand";
-import type { VoiceLogEntry } from "./shared/voiceLogEntry";
 import type { VoiceStatus } from "./shared/voiceStatus";
 import { applyInitialTheme } from "./preload/applyInitialTheme";
 
@@ -146,8 +145,6 @@ const api: BirdsongApi = {
   setVoiceKey: (key) => ipcRenderer.invoke("voice:setKey", key),
   listVoices: (refresh) => ipcRenderer.invoke("voice:voices", refresh),
   getVoicePreview: (voiceId) => ipcRenderer.invoke("voice:preview", voiceId),
-  getVoiceLog: () => ipcRenderer.invoke("voice:log"),
-  onVoiceLogEntry: (cb) => subscribe<VoiceLogEntry>("voice:log-entry", cb),
   voiceAnswer: (offerSdp) => ipcRenderer.invoke("voice:answer", offerSdp),
   voiceConnection: (event) => ipcRenderer.send("voice:connection", event),
   onVoiceCommand: (cb) => subscribe<VoiceCommand>("voice:command", cb),

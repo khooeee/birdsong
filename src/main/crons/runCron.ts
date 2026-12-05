@@ -3,7 +3,7 @@ import type { SessionManager } from "../sessions/SessionManager";
 import type { CronJob } from "./CronJob";
 import { formatCronTitle } from "./formatCronTitle";
 
-/** Start an unpinned background session for one cron run and send its prompt. */
+/** Start a background session for one cron run, pinned if the cron asks, and send its prompt. */
 export async function runCron(
   sessions: Pick<SessionManager, "createSession" | "enqueuePrompt">,
   job: CronJob,
@@ -16,7 +16,7 @@ export async function runCron(
       agent: job.agent,
       cwd: job.cwd,
       title: job.title === undefined ? undefined : formatCronTitle(job.title, at),
-      pin: false,
+      pin: job.pin,
       cron: true,
     },
     { focus: false },

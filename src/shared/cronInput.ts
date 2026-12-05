@@ -6,6 +6,8 @@ export interface CronInput {
   cron: string;
   cwd: string;
   enabled?: boolean;
+  /** Pin each run's new session. Missing means false. */
+  pin?: boolean;
   prompt: string;
   title?: string;
 }

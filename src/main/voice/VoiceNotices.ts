@@ -1,9 +1,5 @@
-import { appendVoiceLog } from "./appendVoiceLog";
-
 const QUIET_MS = 1000;
 const MAX_QUEUED = 10;
-/** A notice that waited this long is logged: noise can hold speech detection on, so it waits for the user's next turn. */
-const LONG_WAIT_MS = 30_000;
 
 /** Queue of announcements, delivered together once the conversation has been quiet a moment. */
 export class VoiceNotices {
@@ -11,8 +7,6 @@ export class VoiceNotices {
   static readonly HEADER = "[birdsong notice: not from the user]";
 
   private queue: string[] = [];
-  /** When the queue last became non-empty. */
-  private since = 0;
   private timer: NodeJS.Timeout | null = null;
 
   constructor(
@@ -25,7 +19,6 @@ export class VoiceNotices {
 
   push(text: string): void {
     if (!this.isActive()) return;
-    if (!this.queue.length) this.since = Date.now();
     this.queue.push(text);
     if (this.queue.length > MAX_QUEUED) this.queue.splice(0, this.queue.length - MAX_QUEUED);
     this.schedule();
@@ -67,8 +60,6 @@ export class VoiceNotices {
       this.schedule();
       return;
     }
-    const waited = Date.now() - this.since;
-    if (waited >= LONG_WAIT_MS) appendVoiceLog("state", { noticeWaitedSeconds: Math.round(waited / 1000) });
     const items = this.queue.splice(0);
     this.deliver(`${VoiceNotices.HEADER} Tell the user briefly, then stop.\n\n${items.join("\n\n")}`);
   }

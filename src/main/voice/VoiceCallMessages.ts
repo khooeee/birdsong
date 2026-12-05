@@ -1,7 +1,5 @@
-import { clipText } from "../../shared/clipText";
 import type { Session } from "../../shared/session";
 import type { SessionManager } from "../sessions/SessionManager";
-import { appendVoiceLog } from "./appendVoiceLog";
 import type { CurrentVoiceCall } from "./CurrentVoiceCall";
 import type { VoiceConversation } from "./VoiceConversation";
 import { voiceInstructionsUpdate } from "./voiceInstructionsUpdate";
@@ -20,11 +18,9 @@ export class VoiceCallMessages {
 
   /** Speak queued notices; the response they trigger may not change the session (runVoiceTool). */
   notice(text: string): void {
-    this.conversation.trigger = "notice";
-    this.conversation.responseStarted();
+    this.conversation.noticeSent();
     this.call.send(voiceUserMessage(text));
     this.call.send({ type: "response.create" });
-    appendVoiceLog("notice", { text: clipText(text, 2000) });
   }
 
   /** A new call after a drop hears what was said, so it picks up where the last one left off. */
@@ -36,9 +32,7 @@ export class VoiceCallMessages {
   /** Settings changed the speaking voice: switch the live call now (desktop or phone); new calls read settings. */
   voiceChanged(): void {
     if (!this.call.current) return;
-    const voice = this.sessions.getSettings().voiceName;
-    this.call.send(voiceOutputUpdate(voice));
-    appendVoiceLog("state", { voice });
+    this.call.send(voiceOutputUpdate(this.sessions.getSettings().voiceName));
   }
 
   /** The session was renamed: give the live call its new title. */

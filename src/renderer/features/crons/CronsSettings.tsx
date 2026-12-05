@@ -62,7 +62,7 @@ export function CronsSettings({ active, busy, setBusy }: {
         cancelEdit();
       }
     }}>
-      <p className="crons-hint">Each enabled cron starts a new background session. Birdsong skips runs scheduled while the app is closed.</p>
+      <p className="crons-hint">Each enabled cron starts a new session. Birdsong skips runs scheduled while the app is closed.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {error && <div className="crons-error" role="alert">{error}</div>}
       {!snapshot && !error && <p>Loading crons…</p>}
@@ -77,7 +77,7 @@ export function CronsSettings({ active, busy, setBusy }: {
               <li key={index} className="cron-row">
                 <div className="cron-details">
                   <h3>{cron.title || "Untitled cron"}</h3>
-                  <p className="cron-summary"><code>{cron.cron}</code> · {AGENT_LABELS[cron.agent]} · {cron.enabled === true ? "Enabled" : "Disabled"}</p>
+                  <p className="cron-summary"><code>{cron.cron}</code> · {AGENT_LABELS[cron.agent]} · {cron.enabled === true ? "Enabled" : "Disabled"}{cron.pin === true ? " · Pinned" : ""}</p>
                   <p className="cron-path">{cron.cwd}</p>
                   <p className="cron-prompt">{cron.prompt}</p>
                 </div>

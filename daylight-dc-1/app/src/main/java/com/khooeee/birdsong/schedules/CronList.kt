@@ -22,7 +22,7 @@ fun CronList(snapshot: CronsSnapshot, onAdd: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(cron.displayTitle, style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${cron.cron} · ${cron.agentLabel} · ${if (cron.isEnabled) "Enabled" else "Disabled"}\n${cron.cwd}\n${cron.prompt}",
+                "${cron.cron} · ${cron.agentLabel} · ${if (cron.isEnabled) "Enabled" else "Disabled"}${if (cron.isPinned) " · Pinned" else ""}\n${cron.cwd}\n${cron.prompt}",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

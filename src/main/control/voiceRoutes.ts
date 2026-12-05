@@ -24,8 +24,7 @@ export async function handleVoiceRequest(
       const body = await readJson(req);
       const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
       if (!sessionId) return sendJson(res, 400, { error: "sessionId is required. Update the Birdsong app." });
-      const reason = typeof body.reason === "string" ? body.reason : undefined;
-      const iceServers = await voice.startPhone(sessionId, body.resume === true, reason);
+      const iceServers = await voice.startPhone(sessionId, body.resume === true);
       // 409: voice was stopped (on the Mac, by idle, or by the agent) or moved to another session, so don't resume.
       if (!iceServers) return sendJson(res, 409, { error: voice.getStatus().error ?? "Voice is off." });
       return sendJson(res, 200, { iceServers });

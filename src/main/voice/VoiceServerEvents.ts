@@ -1,8 +1,5 @@
 import type { VoiceStatus } from "../../shared/voiceStatus";
-import { appendVoiceLog } from "./appendVoiceLog";
 import { realtimeErrorMessage } from "./realtimeErrorMessage";
-import { responseUsage } from "./responseUsage";
-import { sessionReasoningEffort } from "./sessionReasoningEffort";
 import type { VoiceConversation } from "./VoiceConversation";
 
 type Host = {
@@ -12,24 +9,14 @@ type Host = {
   runTool: (event: Record<string, unknown>) => Promise<void>;
 };
 
-/** Route realtime server events into conversation state, activity, tools and logs. */
+/** Route realtime server events into conversation state, activity and tools. */
 export class VoiceServerEvents {
-  /** Wait for session.updated before logging the server's reasoning effort. */
-  private onLogPending: boolean | null = null;
-
   constructor(private readonly conversation: VoiceConversation, private readonly host: Host) {}
-
-  listening(reconnected: boolean): void {
-    this.onLogPending = reconnected;
-  }
 
   handle(event: Record<string, unknown>): void {
     const c = this.conversation;
     const error = realtimeErrorMessage(event);
-    if (error) {
-      appendVoiceLog("error", { error });
-      this.host.setStatus({ error });
-    }
+    if (error) this.host.setStatus({ error });
     switch (event.type) {
       case "input_audio_buffer.speech_started":
         // Speech cancels any notice response, so what follows is the user's.
@@ -63,21 +50,13 @@ export class VoiceServerEvents {
         return;
       case "response.output_audio_transcript.done":
         return c.said(event.transcript);
-      case "response.done": {
-        const usage = responseUsage(event);
-        if (usage) appendVoiceLog("usage", usage);
+      case "response.done":
         c.responseEnded();
         this.host.setStatus({ activity: "idle" });
         this.host.pokeNotices();
         return;
-      }
       case "response.function_call_arguments.done":
         void this.host.runTool(event);
-        return;
-      case "session.updated":
-        if (this.onLogPending === null) return;
-        appendVoiceLog("state", { state: "listening", reconnected: this.onLogPending, reasoning: sessionReasoningEffort(event) ?? "model default" });
-        this.onLogPending = null;
         return;
     }
   }

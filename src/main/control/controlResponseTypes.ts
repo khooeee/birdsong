@@ -160,6 +160,7 @@ export const controlResponseTypes = {
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
     cwd: "string — absolute folder the cron session starts in",
     enabled: "optional boolean — only true runs",
+    pin: "optional boolean — true pins each run's new session",
     prompt: "string — first prompt of the cron session",
     title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
   } satisfies Record<keyof CronInput, string>,
