@@ -10,7 +10,7 @@ import { applyRailWidth, readRailWidth } from "./renderer/features/sessions/rail
 import { reclampRailWidth } from "./renderer/features/sessions/reclampRailWidth";
 import { reclampRightRailWidth } from "./renderer/features/chat/reclampRightRailWidth";
 import { installInstantTooltips } from "./renderer/features/tooltip/installInstantTooltips";
-import { installTextareaWordLeftFix } from "./renderer/features/shortcuts/installTextareaWordLeftFix";
+import { installTextareaWordLeftWorkaround } from "./renderer/features/shortcuts/installTextareaWordLeftWorkaround";
 import "./renderer/features/theme/tokens.css";
 import "./renderer/features/theme/theme.css";
 import "./renderer/features/theme/themeLight.css";
@@ -25,7 +25,7 @@ async function boot(): Promise<void> {
   explorerWidth.apply(explorerWidth.read());
   railModeStore.restore(getAppSettingsCache().railMode);
   installInstantTooltips();
-  installTextareaWordLeftFix();
+  installTextareaWordLeftWorkaround();
   window.addEventListener("resize", () => {
     reclampRailWidth();
     reclampRightRailWidth();

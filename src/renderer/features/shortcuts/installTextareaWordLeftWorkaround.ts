@@ -6,7 +6,7 @@ import { previousWordStart } from "./previousWordStart";
  * right after a newline never moves. Do that one move ourselves; Chromium handles the rest.
  * Capture phase, so controls that stop key propagation (like rail rename) still get the fix.
  */
-export function installTextareaWordLeftFix(): void {
+export function installTextareaWordLeftWorkaround(): void {
   if (!isMac) return;
   window.addEventListener("keydown", (event) => {
     const el = event.target;
