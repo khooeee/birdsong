@@ -17,17 +17,10 @@ import { dialogOpen } from "./dialogOpen";
 import { matchesKeybinding } from "./desktopKeybindings";
 import { listenForShortcutKey } from "./shortcutKeyListeners";
 import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
-import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
 import { requestPromptFocus } from "./paneFocus";
 import { useEscapeShortcut } from "./useEscapeShortcut";
 import { useFocusShortcut } from "./useFocusShortcut";
 import { useSessionFocusShortcuts } from "./useSessionFocusShortcuts";
-
-/** Shortcuts that open a window, caught before editors and inputs see the key. */
-const WINDOW_SHORTCUTS = [
-  ["openUsage", "birdsong:open-usage"],
-  ["openAgentHealth", OPEN_AGENT_HEALTH_EVENT],
-] as const;
 
 const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
 
@@ -142,12 +135,12 @@ export function useAppShortcuts({
       setFindQuery("");
       setShowFindInSessions(true);
     };
-    const onWindowShortcut = (event: KeyboardEvent) => {
-      const opens = WINDOW_SHORTCUTS.find(([id]) => matchesKeybinding(event, id))?.[1];
-      if (!opens || event.defaultPrevented || event.isComposing || dialogOpen()) return;
+    const onUsageShortcut = (event: KeyboardEvent) => {
+      if (!matchesKeybinding(event, "openUsage")) return;
+      if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) window.dispatchEvent(new CustomEvent(opens));
+      if (!event.repeat) window.dispatchEvent(new CustomEvent("birdsong:open-usage"));
     };
 
     const onKey = (event: KeyboardEvent) => {
@@ -266,12 +259,12 @@ export function useAppShortcuts({
     const afterTarget = (event: KeyboardEvent) => {
       if (!inFilesMode()) onKey(event);
     };
-    const stopWindowShortcuts = listenForShortcutKey(onWindowShortcut, true);
+    const stopUsage = listenForShortcutKey(onUsageShortcut, true);
     const stopBeforeEditor = listenForShortcutKey(beforeEditor, true);
     const stopAfterTarget = listenForShortcutKey(afterTarget);
     return () => {
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
-      stopWindowShortcuts();
+      stopUsage();
       stopBeforeEditor();
       stopAfterTarget();
     };

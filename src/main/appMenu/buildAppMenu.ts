@@ -91,7 +91,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
           id: "select-diff-mode", enabled: opts.getHasSessions() },
         { type: "separator" },
         commandMenuItem(win, "Usage", accelerator("openUsage"), "birdsong:open-usage"),
-        commandMenuItem(win, "Agent Health", accelerator("openAgentHealth"), "birdsong:open-agent-health"),
+        commandMenuItem(win, "Agent Health", undefined, "birdsong:open-agent-health"),
         { type: "separator" },
         {
           id: "editor-word-wrap",

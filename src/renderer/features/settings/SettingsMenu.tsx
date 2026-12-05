@@ -15,7 +15,6 @@ import "./settingsShortcuts.css";
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
-  const agentHealth = hint("openAgentHealth");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
@@ -100,11 +99,9 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
-              aria-keyshortcuts={agentHealth.keys}
               onClick={closeThen(async () => setHealthOpen(true))}
             >
               Agent Health
-              {agentHealth.shortcut && <kbd className="settings-shortcut">{agentHealth.shortcut}</kbd>}
             </button>
             <button
               type="button"
