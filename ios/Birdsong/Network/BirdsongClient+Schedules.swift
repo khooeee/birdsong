@@ -8,6 +8,7 @@ extension BirdsongClient {
         let prompt: String
         let title: String?
         let enabled: Bool
+        let pin: Bool
     }
 
     private struct ReminderBody: Encodable {
@@ -21,8 +22,8 @@ extension BirdsongClient {
     }
 
     /// Adds one cron on the Mac and returns the full list after adding.
-    func addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Bool) async throws -> CronsSnapshot {
-        let body = CronBody(agent: agent.rawValue, cron: cron, cwd: cwd, prompt: prompt, title: title, enabled: enabled)
+    func addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Bool, pin: Bool) async throws -> CronsSnapshot {
+        let body = CronBody(agent: agent.rawValue, cron: cron, cwd: cwd, prompt: prompt, title: title, enabled: enabled, pin: pin)
         return try await sendJSON(config.jsonRequest(["crons"], method: "POST", body: body), as: CronsSnapshot.self)
     }
 

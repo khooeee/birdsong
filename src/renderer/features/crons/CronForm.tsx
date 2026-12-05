@@ -14,7 +14,7 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
 }) {
   const [draft, setDraft] = useState<CronInput>(() => cron ?? {
     title: "", agent: getAppSettingsCache().lastAgent, cwd: getAppSettingsCache().lastCwd,
-    cron: "0 9 * * 1-5", prompt: "", enabled: false,
+    cron: "0 9 * * 1-5", prompt: "", enabled: false, pin: false,
   });
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +78,11 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
         <input type="checkbox" checked={draft.enabled === true} disabled={blocked}
           onChange={(event) => patch({ enabled: event.target.checked })} />
         Enabled
+      </label>
+      <label className="modal-check">
+        <input type="checkbox" checked={draft.pin === true} disabled={blocked}
+          onChange={(event) => patch({ pin: event.target.checked })} />
+        Pin new sessions
       </label>
       {error && <p className="crons-error" role="alert">{error}</p>}
       <div className="cron-actions">

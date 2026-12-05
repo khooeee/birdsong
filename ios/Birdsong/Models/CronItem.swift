@@ -6,10 +6,12 @@ struct CronItem: Decodable, Sendable, Hashable {
     let cron: String
     let cwd: String
     let enabled: Bool?
+    let pin: Bool?
     let prompt: String
     let title: String?
 
     var isEnabled: Bool { enabled == true }
+    var isPinned: Bool { pin == true }
     var displayTitle: String { title ?? "Untitled cron" }
     var agentLabel: String { SessionAgent(rawValue: agent)?.label ?? agent }
 }

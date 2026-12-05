@@ -27,6 +27,7 @@ function parseEntry(entry: unknown): CronJob {
     schedule: parseCronExpression(raw.cron),
     cwd,
     enabled: raw.enabled === true,
+    pin: raw.pin === true,
     prompt: raw.prompt,
     title,
   };

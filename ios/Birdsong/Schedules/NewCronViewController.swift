@@ -11,6 +11,7 @@ final class NewCronViewController: UIViewController {
     private let recentButton = RecentFoldersButton()
     private let promptField = PlaceholderTextView()
     private let enabledCheckbox = UIButton.checkbox(title: "Enabled")
+    private let pinCheckbox = UIButton.checkbox(title: "Pin new sessions")
     private let errorLabel = FormErrorLabel()
     private var saving = false
     private lazy var saveButton = UIBarButtonItem(
@@ -48,7 +49,7 @@ final class NewCronViewController: UIViewController {
             UsageMeterView.label("Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.", style: .footnote, color: .secondaryLabel),
             UILabel.formLabel("Folder on Mac"), folderRow,
             UILabel.formLabel("Prompt"), promptField,
-            enabledCheckbox, errorLabel,
+            enabledCheckbox, pinCheckbox, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -98,11 +99,12 @@ final class NewCronViewController: UIViewController {
         view.endEditing(true)
         let chosen = agentButton.agent
         let enabled = enabledCheckbox.isSelected
+        let pin = pinCheckbox.isSelected
         Task { [weak self, client] in
             do {
                 _ = try await client.addCron(
                     agent: chosen, cron: cron, cwd: cwd, prompt: prompt,
-                    title: title.isEmpty ? nil : title, enabled: enabled
+                    title: title.isEmpty ? nil : title, enabled: enabled, pin: pin
                 )
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved() }

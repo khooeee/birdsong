@@ -28,6 +28,7 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
     var cwd by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(false) }
+    var pin by remember { mutableStateOf(false) }
     val form = rememberScheduleFormState()
     val saving = form.saving
 
@@ -58,6 +59,10 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
             Checkbox(enabled, { enabled = it }, enabled = !saving)
             Text("Enabled")
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(pin, { pin = it }, enabled = !saving)
+            Text("Pin new sessions")
+        }
         ScheduleFormButtons(
             form,
             saveLabel = "Save cron",
@@ -69,7 +74,7 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
                 return@ScheduleFormButtons
             }
             form.save("Couldn't add the cron.") {
-                client.addCron(agent, cron.trim(), cwd.trim(), prompt, title.trim().ifEmpty { null }, enabled)
+                client.addCron(agent, cron.trim(), cwd.trim(), prompt, title.trim().ifEmpty { null }, enabled, pin)
                 onSaved()
             }
         }
