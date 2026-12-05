@@ -2,6 +2,7 @@ import type { BrowserWindow } from "electron";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import type { VoiceConnectionEvent } from "../../shared/voiceConnectionEvent";
+import { voiceOff } from "../../shared/voiceOff";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
@@ -37,7 +38,7 @@ const PHONE_WAIT_MINUTES = 1;
  * state. Whoever starts voice is the peer; the phone starting on the same session takes over from the desktop.
  */
 export class VoiceAgent {
-  private status: VoiceStatus = { state: "off", activity: "idle", error: null, peer: "desktop", sessionId: null };
+  private status: VoiceStatus = voiceOff;
   private readonly conversation: VoiceConversation;
   private readonly link: VoiceRendererLink;
   private readonly notices: VoiceNotices;
@@ -79,7 +80,10 @@ export class VoiceAgent {
     this.announcer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
     this.binding = new VoiceSessionBinding(deps.sessions, {
       onClosed: () => this.stop(),
-      onRenamed: (session) => this.messages.renamed(session),
+      onRenamed: (session) => {
+        this.messages.renamed(session);
+        this.setStatus({ sessionTitle: session.title });
+      },
     });
     this.tools = createVoiceTools({
       ...deps,
@@ -211,7 +215,7 @@ export class VoiceAgent {
     this.opened = false;
     this.retries = 0;
     this.reconnecting = false;
-    this.setStatus({ peer, sessionId });
+    this.setStatus({ peer, sessionId, sessionTitle: this.binding.require(sessionId).title });
   }
 
   /** The session voice is on, or null while it is off. */
