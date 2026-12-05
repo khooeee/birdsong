@@ -39,12 +39,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.R
 import com.khooeee.birdsong.model.Session
+import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 import java.text.DateFormat
 import java.util.Date
 
 /**
- * A rail row: the title, any continuation or error, and a spinner, unread dot or warning. Long-press for the menu.
+ * A rail row: the title, any continuation or error, a mic while voice is on it, and a spinner, unread dot or warning.
+ * Long-press for the menu.
  * The open session is inked in: a rounded, inverted block that reads at a glance without color.
  */
 @Composable
@@ -52,6 +54,7 @@ fun SessionRow(
     session: Session,
     pinned: Boolean,
     selected: Boolean,
+    voice: Boolean,
     model: MainViewModel,
     onRename: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
@@ -102,6 +105,7 @@ fun SessionRow(
                 }
                 Spacer(Modifier.width(Spacing.m))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                    if (voice) Icon(BirdsongIcons.Mic, contentDescription = "Voice on", modifier = Modifier.size(18.dp))
                     session.snoozedUntil?.let { until ->
                         val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(until.toLong()))
                         Icon(

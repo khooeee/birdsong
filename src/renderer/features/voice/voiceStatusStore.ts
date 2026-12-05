@@ -1,7 +1,8 @@
 import type { VoiceStatus } from "../../../shared/voiceStatus";
 import { listenerSet } from "../../../shared/listenerSet";
+import { voiceOff } from "../../../shared/voiceOff";
 
-let status: VoiceStatus = { state: "off", activity: "idle", error: null, peer: "desktop", sessionId: null };
+let status: VoiceStatus = voiceOff;
 const listeners = listenerSet();
 let installed = false;
 

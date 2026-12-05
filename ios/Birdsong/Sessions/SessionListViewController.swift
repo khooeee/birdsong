@@ -27,6 +27,7 @@ final class SessionListViewController: UIViewController {
     /// A notification tap that arrived before the rail did.
     private var pendingSessionId: String?
     private var connection: EventSubscription.State = .connecting(again: false)
+    private var voiced: VoicedSessionTracker?
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
     private lazy var dataSource = makeDataSource()
     private let emptyState = UIContentUnavailableView(configuration: .loading())
@@ -75,6 +76,7 @@ final class SessionListViewController: UIViewController {
         view.addSubview(collectionView)
         updateEmptyState()
 
+        voiced = VoicedSessionTracker(voice: voice) { [weak self] rows in self?.applySnapshot(changed: rows) }
         subscription.onEvent = { [weak self] event in
             if case .sessions(let list) = event { self?.apply(list) }
         }
@@ -204,7 +206,8 @@ final class SessionListViewController: UIViewController {
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
         applySnapshot(changed: sessionsById.compactMap { id, session in
-            guard let old = previous[id], SessionRow(old) != SessionRow(session) else { return nil }
+            let voice = id == voiced?.sessionId
+            guard let old = previous[id], SessionRow(old, voice: voice) != SessionRow(session, voice: voice) else { return nil }
             return id
         })
         updateEmptyState()
@@ -255,8 +258,8 @@ final class SessionListViewController: UIViewController {
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, String> {
         let cell = UICollectionView.CellRegistration<SessionCell, String> { [weak self] cell, _, id in
-            guard let session = self?.sessionsById[id] else { return }
-            cell.configure(with: SessionRow(session))
+            guard let self, let session = sessionsById[id] else { return }
+            cell.configure(with: SessionRow(session, voice: id == voiced?.sessionId))
         }
         let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
             elementKind: UICollectionView.elementKindSectionHeader
