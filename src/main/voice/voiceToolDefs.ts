@@ -4,7 +4,10 @@ function tool(name: string, description: string, properties: Record<string, unkn
 
 /** Function tools in `session.update`; names match runVoiceTool's handlers. Session tools act on this voice's session. */
 export const voiceToolDefs = [
-  tool("get_status", "The session's status, what it is doing now, its last result and any open question."),
+  tool(
+    "get_status",
+    "The session's status, what it is doing now, its last result and any open question; also web searches still running (searching) and Birdsong notices not yet spoken (unannounced).",
+  ),
   tool("read_turns", "The session's last few prompts and replies, when the user wants more than the last result.", {
     count: { type: "integer", description: "How many recent turns (1–10). Default 3." },
   }),
