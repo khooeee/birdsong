@@ -61,11 +61,11 @@ export const SessionTurn = memo(function SessionTurn({
           onToggleDetails={openAssistant}
           extraFileChanges={turn.fileChanges}
           extraImages={images}
+          planAction={turn.assistant.planAgentSessionId ? (
+            <PlanBuildButton eventId={turn.assistant.id} onBuild={onBuild} />
+          ) : undefined}
           forkable
         />
-      ) : null}
-      {!running && turn.assistant?.planAgentSessionId ? (
-        <PlanBuildButton eventId={turn.assistant.id} onBuild={onBuild} />
       ) : null}
       {!turn.user && !running && !turn.assistant ? (
         <button type="button" className="message" onClick={openLatest}>

@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import type { FileChange } from "../../../shared/fileChange";
 import type { TranscriptItem } from "../../../shared/transcript";
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
@@ -20,6 +20,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   onToggleDetails,
   extraFileChanges,
   extraImages,
+  planAction,
   forkable,
   label,
 }: {
@@ -33,6 +34,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   extraFileChanges?: FileChange[];
   /** Extra images shown under this message (aggregated turn tool images). */
   extraImages?: string[];
+  planAction?: ReactNode;
   /** Pill text; defaults to the role. */
   label?: string;
 }) {
@@ -86,6 +88,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
       )}
       <TranscriptImages names={extraImages?.length ? extraImages : item.images} />
       {item.subagentId && item.toolTitle ? <div className="subagent-row-task">{item.toolTitle}</div> : null}
+      {planAction}
       {showActions ? (
         <div className="event-actions">
           {canFork ? (

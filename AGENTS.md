@@ -42,7 +42,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | --- | --- | --- | --- | --- |
 | Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts`), `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
-| Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `sessions/promptSession.ts`, `sessions/createSession.ts` | `chat/`, `sessions/NewSessionModal.tsx` | — | — |
+| Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `control/planRoutes.ts` | `chat/`, `sessions/NewSessionModal.tsx` | `Transcript/`, `Sessions/NewSessionViewController.swift` | `transcript/`, `sessions/NewSessionDialog.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
 | Files: tree and editor | `files/`, `workingFolders/` | `explorer/`, `editor/`, `files/` | `Files/` | `files/` |

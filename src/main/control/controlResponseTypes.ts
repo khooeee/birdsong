@@ -9,6 +9,7 @@ import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
 import type { CronInput } from "../../shared/cronInput";
 import type { Reminder } from "../../shared/reminder";
+import type { RemoteTurn } from "../remote/RemoteTurn";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
@@ -39,6 +40,7 @@ export const controlResponseTypes = {
     modelConfig: "optional { model?, effort?, modelValue?, effortValue? } — the agent's current model and reasoning effort: display names and choice values",
     supportsPlanning: "optional boolean — the connected agent offers Plan mode",
     planningMode: "optional { configId, previousValue } — present while Plan mode is active",
+    planActive: "optional boolean — whether Plan mode is active; absent when Plan isn't offered",
     cron: "optional boolean — started by a cron run",
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
@@ -85,6 +87,20 @@ export const controlResponseTypes = {
     subagentId: "optional string — subagent rows",
     exitCode: "optional number — a shell command's exit status (its output row)",
   } satisfies Record<keyof TranscriptItem, string>,
+  RemoteTurn: {
+    id: "string — transcript turn id",
+    at: "number — epoch ms when the turn started",
+    status: "running | complete | stopped",
+    user: "string — opening prompt or local activity label",
+    agentStarted: "optional true — no user prompt for this turn",
+    queued: "optional boolean — waiting behind an in-flight turn",
+    assistant: "string | null — Markdown reply",
+    plan: "optional { eventId, agentSessionId } — proposal shown in assistant; pass eventId to build-plan",
+    nonAgent: "optional true — local shell command or reminder",
+    steers: "optional string[] — mid-turn steering messages",
+    activity: "optional string — running indicator",
+    imageNames: "optional string[] — saved tool images",
+  } satisfies Record<keyof RemoteTurn, string>,
   UsageAgent: {
     agent: AGENT_KINDS.join(" | ") + " — for GET /usage/:agent",
     name: "string — display name",

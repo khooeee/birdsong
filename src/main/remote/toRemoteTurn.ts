@@ -15,17 +15,24 @@ function steerTexts(turn: TranscriptTurn): string[] | undefined {
 export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
   // Phones show a `!` command as a prompt and its output as a fenced reply.
   if (isShellTurn(turn)) {
-    return { id: turn.id, at: turn.at, status: turn.status, user: `$ ${turn.user.text}`, assistant: shellReplyMarkdown(turn) || null };
+    return {
+      id: turn.id, at: turn.at, status: turn.status, user: `$ ${turn.user.text}`,
+      assistant: shellReplyMarkdown(turn) || null, nonAgent: true,
+    };
   }
+  const reminder = isReminderTurn(turn) ? turn.user : null;
+  const reply = turn.assistant;
   return {
     id: turn.id,
     at: turn.at,
     status: turn.status,
     // The iOS app has no reminder row; label it so it doesn't read as a prompt.
-    user: isReminderTurn(turn) ? `⏰ Reminder: ${turn.user.text}` : turn.user?.text ?? "Claude started a turn",
+    user: reminder ? `⏰ Reminder: ${reminder.text}` : turn.user?.text ?? "Claude started a turn",
     agentStarted: turn.user ? undefined : true,
     queued: turn.user?.queued || undefined,
-    assistant: turn.assistant?.text ?? null,
+    assistant: reply?.text ?? null,
+    plan: reply?.planAgentSessionId ? { eventId: reply.id, agentSessionId: reply.planAgentSessionId } : undefined,
+    nonAgent: reminder ? true : undefined,
     steers: steerTexts(turn),
     activity: turn.status === "running" ? "Thinking" : undefined,
     imageNames: imageNamesOrUndefined(turn),

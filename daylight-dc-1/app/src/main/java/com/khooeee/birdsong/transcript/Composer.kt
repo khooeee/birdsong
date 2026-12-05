@@ -56,6 +56,8 @@ fun Composer(
     drafts: Drafts,
     promptFocus: FocusRequester,
     isRunning: Boolean,
+    canChangePlan: Boolean,
+    onChangePlan: (Boolean) -> Unit,
     onSend: (text: String, restore: (String) -> Unit) -> Unit,
     onRunShell: (command: String, restore: (String) -> Unit) -> Unit,
     onStop: () -> Unit,
@@ -111,7 +113,12 @@ fun Composer(
                     .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
                 placeholder = {
                     Text(
-                        if (isRunning) "Steer…" else "Message",
+                        when {
+                            isRunning && session.planActive == true -> "Queue a follow-up…"
+                            isRunning -> "Steer…"
+                            session.planActive == true -> "Describe or revise the plan…"
+                            else -> "Message"
+                        },
                         style = scaledBodyLarge(textScale.scale),
                     )
                 },
@@ -136,7 +143,7 @@ fun Composer(
                 }
             }
         }
-        ModelConfigBar(client, session.id, session.modelConfig, onAlert)
+        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, canChangePlan, onChangePlan, onAlert)
     }
 }
 

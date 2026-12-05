@@ -4,6 +4,7 @@ import type { SessionManager } from "../sessions/SessionManager";
 import { controlCatalogJson } from "./controlCatalogJson";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
+import { handlePlanRequest } from "./planRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -38,6 +39,8 @@ export async function handleControlRequest(
     }
 
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
+
+    if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
       return sendJson(res, 200, sessions.list());
@@ -82,7 +85,7 @@ export async function handleControlRequest(
       }
       // Agents create children in the background; keep the user's current view.
       const session = await sessions.createSession(input, { focus: false });
-      return sendJson(res, 200, session);
+      return sendJson(res, 200, sessions.getSessionPayload(session.id) ?? session);
     }
 
     const fileMatch = /^\/sessions\/([^/]+)\/(files|file)$/.exec(pathname);

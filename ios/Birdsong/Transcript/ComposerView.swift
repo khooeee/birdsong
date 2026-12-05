@@ -30,8 +30,11 @@ final class ComposerView: UIView, UITextViewDelegate {
     var isRunning = false {
         didSet {
             stopButton.isHidden = !isRunning
-            placeholder.text = isRunning ? "Steer…" : "Message"
+            updatePlaceholder()
         }
+    }
+    var isPlanning = false {
+        didSet { updatePlaceholder() }
     }
 
     /// The prediction last offered to the field, so an untouched one is replaced and an edited one kept.
@@ -187,6 +190,14 @@ final class ComposerView: UIView, UITextViewDelegate {
         textView.text = ""
         textViewDidChange(textView)
         onSend?(text)
+    }
+
+    private func updatePlaceholder() {
+        if isPlanning {
+            placeholder.text = isRunning ? "Queue a follow-up…" : "Describe or revise the plan…"
+        } else {
+            placeholder.text = isRunning ? "Steer…" : "Message"
+        }
     }
 
     private static func roundButton(

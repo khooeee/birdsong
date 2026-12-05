@@ -1,11 +1,14 @@
 package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +31,13 @@ import com.khooeee.birdsong.ui.scaledBy
  * While the turn runs, the chevron gives way to a tappable Thinking line.
  */
 @Composable
-fun ReplyBlock(client: BirdsongClient, turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
+fun ReplyBlock(
+    client: BirdsongClient,
+    turn: RemoteTurn,
+    buildablePlanId: String?,
+    onBuild: (eventId: String) -> Unit,
+    onDetails: (turnId: String, atEnd: Boolean) -> Unit,
+) {
     var viewer by remember(turn.id) { mutableStateOf<List<String>?>(null) }
     var startIndex by remember(turn.id) { mutableStateOf(0) }
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
@@ -62,6 +71,15 @@ fun ReplyBlock(client: BirdsongClient, turn: RemoteTurn, onDetails: (turnId: Str
             TranscriptImages(client, turn.imageNames.orEmpty()) { name, names ->
                 startIndex = names.indexOf(name).coerceAtLeast(0)
                 viewer = names
+            }
+        }
+        if (!running) {
+            turn.plan?.let { plan ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Button(onClick = { onBuild(plan.eventId) }, enabled = plan.eventId == buildablePlanId) {
+                        Text("Build")
+                    }
+                }
             }
         }
         TurnActions(reply, onDetails = openDetails.takeUnless { running })
