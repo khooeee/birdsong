@@ -57,6 +57,9 @@ final class SessionListViewController: UIViewController {
         let search = UISearchController()
         search.searchResultsUpdater = self
         search.obscuresBackgroundDuringPresentation = false
+        search.searchBar.placeholder = "Filter sessions"
+        navigationItem.preferredSearchBarPlacement = .stacked
+        navigationItem.hidesSearchBarWhenScrolling = false
         navigationItem.searchController = search
 
         view.backgroundColor = UIColor(resource: .canvas)
