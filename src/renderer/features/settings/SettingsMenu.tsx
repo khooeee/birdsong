@@ -19,7 +19,7 @@ import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
 
-/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then Agent Health, CRONs and app settings, each with a leading icon. */
+/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then Agent Health, Crons and app settings, each with a leading icon. */
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
@@ -124,7 +124,7 @@ export function SettingsMenu() {
               onClick={closeThen(async () => setCronsOpen(true))}
             >
               <CalendarIcon />
-              CRONs
+              Crons
             </button>
             <button
               type="button"

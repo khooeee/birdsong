@@ -9,7 +9,7 @@ import { CronForm } from "./CronForm";
 import "../modals/modal.css";
 import "./crons.css";
 
-/** The CRONs window from the rail's More menu: list, add, edit, enable, disable and delete crons. */
+/** The Crons window from the rail's More menu: list, add, edit, enable, disable and delete crons. */
 export function CronsModal({ onClose }: { onClose: () => void }) {
   const [snapshot, setSnapshot] = useState<CronsSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -68,7 +68,7 @@ export function CronsModal({ onClose }: { onClose: () => void }) {
       }}>
       <div className="modal crons-modal">
         <header className="crons-header">
-          <h2 id="crons-title">CRONs</h2>
+          <h2 id="crons-title">Crons</h2>
           <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>Close</button>
         </header>
         <div className="crons-body">
