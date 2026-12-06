@@ -90,6 +90,11 @@
   margin-top: var(--space-5);
 }
 
+/* With no Home row above it (filtered out or absent), space the first heading off the filter. */
+.rail-scroll:first-child > .rail-session-section:first-child {
+  padding-top: var(--space-3);
+}
+
 .rail-session-heading {
   align-self: stretch;
   margin: 0;
