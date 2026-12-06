@@ -134,6 +134,8 @@ jobs:
             out/make/**/*.dmg
             out/make/**/*.deb
           if-no-files-found: error
+          # Tag builds are copied into the GitHub Release; manual builds only need a short download window.
+          retention-days: 7
 
   publish:
     if: github.event_name == 'push'
