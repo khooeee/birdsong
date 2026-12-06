@@ -1,11 +1,17 @@
 import UIKit
 
-/// Model and effort pills above the composer; each opens the agent's current choices and applies a pick.
+/// Model and effort pills above the composer, each opening the agent's current choices, then the context used.
 final class ModelConfigBar: UIView {
     var onError: ((String) -> Void)?
     var onChangePlan: ((Bool) -> Void)?
     var modelConfig: SessionModelConfig? {
         didSet { update() }
+    }
+    var usage: SessionUsage? {
+        didSet {
+            usageButton.usage = usage
+            update()
+        }
     }
 
     private let client: BirdsongClient
@@ -13,6 +19,7 @@ final class ModelConfigBar: UIView {
     private lazy var modelButton = pill(.model)
     private lazy var effortButton = pill(.effort)
     private lazy var planButton = makePlanButton()
+    private let usageButton = ContextUsageButton()
     private var planActive: Bool?
 
     init(client: BirdsongClient, sessionId: String) {
@@ -24,7 +31,7 @@ final class ModelConfigBar: UIView {
         spacer.setContentCompressionResistancePriority(.init(1), for: .horizontal)
         // A long model name truncates before the effort does.
         modelButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let row = UIStackView(arrangedSubviews: [planButton, modelButton, effortButton, spacer])
+        let row = UIStackView(arrangedSubviews: [planButton, modelButton, effortButton, usageButton, spacer])
         row.alignment = .center
         row.spacing = 8
         row.translatesAutoresizingMaskIntoConstraints = false
@@ -55,7 +62,7 @@ final class ModelConfigBar: UIView {
         planButton.configuration?.baseBackgroundColor = active ? UIColor(resource: .accent) : UIColor(resource: .raised)
         planButton.configuration?.baseForegroundColor = active ? .white : .label
         planButton.accessibilityValue = active ? "On" : "Off"
-        isHidden = planActive == nil && (modelConfig?.isEmpty ?? true)
+        isHidden = planActive == nil && (modelConfig?.isEmpty ?? true) && usage == nil
     }
 
     private func makePlanButton() -> UIButton {
