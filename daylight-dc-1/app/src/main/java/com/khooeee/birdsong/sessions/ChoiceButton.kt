@@ -21,7 +21,6 @@ fun ChoiceButton(
     label: String,
     choices: List<String>,
     enabled: Boolean = true,
-    disabledChoices: Set<Int> = emptySet(),
     onPick: (Int) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -34,7 +33,6 @@ fun ChoiceButton(
             choices.forEachIndexed { index, choice ->
                 DropdownMenuItem(
                     text = { Text(choice) },
-                    enabled = index !in disabledChoices,
                     onClick = {
                         open = false
                         onPick(index)

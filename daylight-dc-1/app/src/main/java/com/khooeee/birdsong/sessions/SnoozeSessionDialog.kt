@@ -33,10 +33,9 @@ import java.time.format.FormatStyle
 import java.util.Date
 
 @Composable
-fun SnoozeSessionDialog(client: BirdsongClient, session: Session, pinned: Boolean, onDismiss: () -> Unit) {
+fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val canUseTime = pinned || session.snoozedUntil != null || session.snoozedPullRequest?.repin == true
-    var timed by remember(session.id) { mutableStateOf(canUseTime && session.snoozedPullRequest == null) }
+    var timed by remember(session.id) { mutableStateOf(session.snoozedPullRequest == null) }
     var due by remember(session.id) {
         mutableStateOf(session.snoozedUntil?.let { Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()) }
             ?: ZonedDateTime.now().plusHours(24))
@@ -63,7 +62,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, pinned: Boolea
     val choices = if (previousPr != null && previousPr !in links) listOf(previousPr) + links else links
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
-    val timeChoice = if (canUseTime) "a specific time" else "a specific time (pin session first)"
+    val timeChoice = "a specific time"
     val prChoice = "PR checks finish"
 
     AlertDialog(
@@ -76,7 +75,6 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, pinned: Boolea
                     if (timed) timeChoice else prChoice,
                     listOf(timeChoice, prChoice),
                     enabled = !saving,
-                    disabledChoices = if (canUseTime) emptySet() else setOf(0),
                 ) { index ->
                     timed = index == 0
                     error = null
@@ -138,7 +136,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, pinned: Boolea
 @Composable
 private fun SnoozeTimeFields(due: ZonedDateTime, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
     val context = LocalContext.current
-    Text("Re-pin at (local time)")
+    Text("Pin at (local time)")
     TextButton(enabled = enabled, onClick = {
         DatePickerDialog(context, { _, year, month, day ->
             onChange(due.with(LocalDate.of(year, month + 1, day)))

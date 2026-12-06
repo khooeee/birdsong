@@ -8,14 +8,12 @@ import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import "../modals/modal.css";
 import "./snoozeSessionDialog.css";
 
-export function SnoozeSessionDialog({ session, pinned, onDismiss }: {
+export function SnoozeSessionDialog({ session, onDismiss }: {
   session: Session;
-  pinned: boolean;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const canUseTime = pinned || session.snoozedUntil !== undefined || session.snoozedPullRequest?.repin === true;
-  const [kind, setKind] = useState(session.snoozedPullRequest || !canUseTime ? "pullRequest" : "time");
+  const [kind, setKind] = useState(session.snoozedPullRequest ? "pullRequest" : "time");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(session.snoozedUntil, getAppSettingsCache());
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -62,13 +60,13 @@ export function SnoozeSessionDialog({ session, pinned, onDismiss }: {
             setKind(event.target.value);
             setError("");
           }}>
-            <option value="time" disabled={!canUseTime}>{canUseTime ? "a specific time" : "a specific time (pin session first)"}</option>
+            <option value="time">a specific time</option>
             <option value="pullRequest">PR checks finish</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (
           <label>
-            Re-pin at (local time)
+            Pin at (local time)
             <input type="datetime-local" required value={due} disabled={saving}
               onChange={(event) => setDue(event.target.value)} />
           </label>
