@@ -48,23 +48,19 @@ export async function handleScheduleRequest(
 }
 
 function parseCronInput(body: Record<string, unknown>): CronInput {
-  if (!isAgentKind(body.agent)) throw new Error("agent is required");
+  const target = body.target ?? "new";
+  if (target !== "new" && target !== "home") throw new Error("target must be new or home");
   const cron = typeof body.cron === "string" ? body.cron.trim() : "";
-  const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";
   const prompt = typeof body.prompt === "string" ? body.prompt : "";
   if (!cron) throw new Error("cron is required");
-  if (!cwd) throw new Error("cwd is required");
   if (!prompt.trim()) throw new Error("prompt is required");
   const title = typeof body.title === "string" && body.title.trim() ? body.title : undefined;
-  return {
-    agent: body.agent,
-    cron,
-    cwd,
-    prompt,
-    ...(title ? { title } : {}),
-    enabled: body.enabled === true,
-    pin: body.pin === true,
-  };
+  const common = { cron, prompt, ...(title ? { title } : {}), enabled: body.enabled === true };
+  if (target === "home") return { target, ...common };
+  if (!isAgentKind(body.agent)) throw new Error("agent is required");
+  const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";
+  if (!cwd) throw new Error("cwd is required");
+  return { agent: body.agent, cwd, ...common, pin: body.pin === true };
 }
 
 /** Append one cron, re-reading once if the list changed under this request. */

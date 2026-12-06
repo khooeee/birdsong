@@ -19,9 +19,10 @@ import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.ChoiceButton
 
-/** A form that adds one cron on the Mac. */
+/** A form that adds one cron on the Mac, sent to a new session (agent and folder) or to Home. */
 @Composable
 fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Unit) {
+    var home by remember { mutableStateOf(false) }
     var agent by remember { mutableStateOf(SessionAgent.Claude) }
     var title by remember { mutableStateOf("") }
     var cron by remember { mutableStateOf("0 9 * * 1-5") }
@@ -43,9 +44,15 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("New cron", style = MaterialTheme.typography.titleMedium)
-        Text("Agent", style = MaterialTheme.typography.titleSmall)
-        ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !saving) { index ->
-            agent = SessionAgent.entries[index]
+        Text("Send to", style = MaterialTheme.typography.titleSmall)
+        ChoiceButton(TARGETS[if (home) 1 else 0], TARGETS, enabled = !saving) { index -> home = index == 1 }
+        if (home) {
+            Text("Each run sends the prompt to Home, in Home’s folder and agent.", style = MaterialTheme.typography.bodySmall)
+        } else {
+            Text("Agent", style = MaterialTheme.typography.titleSmall)
+            ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !saving) { index ->
+                agent = SessionAgent.entries[index]
+            }
         }
         OutlinedTextField(title, { title = it }, label = { Text("Title (optional)") }, singleLine = true, enabled = !saving)
         OutlinedTextField(cron, { cron = it }, label = { Text("Schedule (local time)") }, singleLine = true, enabled = !saving)
@@ -53,30 +60,36 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
             "Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.",
             style = MaterialTheme.typography.bodySmall,
         )
-        OutlinedTextField(cwd, { cwd = it }, label = { Text("Folder on Mac") }, singleLine = true, enabled = !saving)
+        if (!home) {
+            OutlinedTextField(cwd, { cwd = it }, label = { Text("Folder on Mac") }, singleLine = true, enabled = !saving)
+        }
         OutlinedTextField(prompt, { prompt = it }, label = { Text("Prompt") }, minLines = 3, enabled = !saving)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(enabled, { enabled = it }, enabled = !saving)
             Text("Enabled")
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(pin, { pin = it }, enabled = !saving)
-            Text("Pin new sessions")
+        if (!home) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(pin, { pin = it }, enabled = !saving)
+                Text("Pin new sessions")
+            }
         }
         ScheduleFormButtons(
             form,
             saveLabel = "Save cron",
-            canSave = cron.isNotBlank() && cwd.isNotBlank() && prompt.isNotBlank(),
+            canSave = cron.isNotBlank() && (home || cwd.isNotBlank()) && prompt.isNotBlank(),
             onCancel = onCancel,
         ) {
-            if (!cwd.trim().startsWith("/")) {
+            if (!home && !cwd.trim().startsWith("/")) {
                 form.error = "Enter the full folder path on your Mac, starting with /."
                 return@ScheduleFormButtons
             }
             form.save("Couldn't add the cron.") {
-                client.addCron(agent, cron.trim(), cwd.trim(), prompt, title.trim().ifEmpty { null }, enabled, pin)
+                client.addCron(home, agent, cwd.trim(), pin, cron.trim(), prompt, title.trim().ifEmpty { null }, enabled)
                 onSaved()
             }
         }
     }
 }
+
+private val TARGETS = listOf("New session", "Home session")

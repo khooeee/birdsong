@@ -156,12 +156,13 @@ export const controlResponseTypes = {
     health: "AgentHealth — read again after the update",
   } satisfies Record<keyof AgentUpdateResult, string>,
   Cron: {
-    agent: AGENT_KINDS.join(" | "),
+    target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
+    agent: `${AGENT_KINDS.join(" | ")} — absent for home crons`,
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
-    cwd: "string — absolute folder the cron session starts in",
+    cwd: "string — absolute folder the cron session starts in; absent for home crons",
     enabled: "optional boolean — only true runs",
     pin: "optional boolean — true pins each run's new session",
-    prompt: "string — first prompt of the cron session",
+    prompt: "string — the prompt each run sends",
     title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
   } satisfies Record<keyof CronInput, string>,
   Reminder: {
