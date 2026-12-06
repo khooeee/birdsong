@@ -24,6 +24,8 @@ data class Session(
     @JsonNames("stopped")
     val paused: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
+    /** Context window tokens; absent until the agent reports them, or from an older Mac app. */
+    val usage: SessionUsage? = null,
     /** A turn finished while the session was off screen; absent from an older Mac app. */
     val unread: Boolean? = null,
     /** The Home session, pinned above the others. Absent from an older Mac app. */

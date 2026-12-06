@@ -21,6 +21,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     /// Quitting paused this session mid-turn; a prompt clears it. Absent from an older Mac app.
     let paused: Bool?
     let modelConfig: SessionModelConfig?
+    /// Context window tokens; absent until the agent reports them, or from an older Mac app.
+    let usage: SessionUsage?
     /// Absent when Plan mode isn't offered or the Mac predates remote planning.
     let planActive: Bool?
     /// A turn finished while the session was off screen; absent from an older Mac app.

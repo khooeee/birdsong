@@ -72,6 +72,7 @@ final class TranscriptViewController: UIViewController {
         composer.resumeNotice = session.continuationNotice
         composer.suggest(session.promptSuggestion)
         modelConfigBar.modelConfig = session.modelConfig
+        modelConfigBar.usage = session.usage
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
         modelConfigBar.onChangePlan = { [weak self] active in self?.planning.setMode(active) }
         planning.onUpdate = { [weak self] in self?.updatePlanning() }
@@ -171,6 +172,7 @@ final class TranscriptViewController: UIViewController {
             if let current {
                 session = current
                 modelConfigBar.modelConfig = current.modelConfig
+                modelConfigBar.usage = current.usage
                 updatePlanning()
             }
             if current?.unread == true { markRead() }

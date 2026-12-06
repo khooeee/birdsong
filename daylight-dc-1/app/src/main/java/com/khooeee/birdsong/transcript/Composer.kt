@@ -155,7 +155,7 @@ fun Composer(
                 }
             }
         }
-        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, canChangePlan, onChangePlan, onAlert)
+        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, session.usage, canChangePlan, onChangePlan, onAlert)
     }
 }
 
