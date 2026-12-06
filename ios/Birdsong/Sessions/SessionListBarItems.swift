@@ -1,10 +1,18 @@
 import UIKit
 
-/// The rail's bar buttons, laid out right to left: More (a pull-down menu), Usage, New Session.
+/// The rail's New Session button and the actions on the right.
 @MainActor
 enum SessionListBarItems {
-    static func make(
-        newSession: @escaping () -> Void,
+    static func newSession(_ action: @escaping () -> Void) -> UIBarButtonItem {
+        var config = UIButton.Configuration.plain()
+        config.title = "New Session"
+        config.image = UIImage(systemName: "plus")
+        config.imagePadding = 6
+        let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
+        return UIBarButtonItem(customView: button)
+    }
+
+    static func rightItems(
         usage: @escaping () -> Void,
         findHistory: @escaping () -> Void,
         crons: @escaping () -> Void,
@@ -28,10 +36,8 @@ enum SessionListBarItems {
             ])
         )
         more.accessibilityLabel = "More"
-        let newSessionItem = UIBarButtonItem(systemItem: .add, primaryAction: UIAction { _ in newSession() })
-        newSessionItem.accessibilityLabel = "New session"
         let usageItem = UIBarButtonItem(image: UIImage(resource: .usage), primaryAction: UIAction { _ in usage() })
         usageItem.accessibilityLabel = "Usage"
-        return [more, usageItem, newSessionItem]
+        return [more, usageItem]
     }
 }

@@ -28,9 +28,9 @@ final class SessionListViewController: UIViewController {
     private var pendingSessionId: String?
     private var connection: EventSubscription.State = .connecting(again: false)
     private var voiced: VoicedSessionTracker?
-    private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
+    private let contentView = SessionListContentView()
+    private var collectionView: UICollectionView { contentView.collectionView }
     private lazy var dataSource = makeDataSource()
-    private let emptyState = UIContentUnavailableView(configuration: .loading())
 
     init(client: BirdsongClient, voice: VoiceController, onPairTapped: @escaping () -> Void) {
         self.client = client
@@ -43,40 +43,24 @@ final class SessionListViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    override func loadView() { view = contentView }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Sessions"
-        navigationItem.rightBarButtonItems = SessionListBarItems.make(
-            newSession: { [weak self] in self?.showNewSession() },
+        navigationItem.backButtonTitle = "Sessions"
+        navigationItem.leftBarButtonItem = SessionListBarItems.newSession { [weak self] in self?.showNewSession() }
+        navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
             usage: { [weak self] in self?.showUsage() },
             findHistory: { [weak self] in self?.showFindInHistory() },
             crons: { [weak self] in self?.showCrons() },
             agentHealth: { [weak self] in self?.showAgentHealth() },
             connection: { [weak self] in self?.onPairTapped() }
         )
-        let search = UISearchController()
-        search.searchResultsUpdater = self
-        search.obscuresBackgroundDuringPresentation = false
-        search.searchBar.placeholder = "Filter sessions"
-        navigationItem.preferredSearchBarPlacement = .stacked
-        navigationItem.hidesSearchBarWhenScrolling = false
-        navigationItem.searchController = search
-
-        view.backgroundColor = UIColor(resource: .canvas)
-        // Behind the clear list rather than over it, so the offline screen can be pulled to reconnect.
-        emptyState.frame = view.bounds
-        emptyState.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(emptyState)
-        collectionView.frame = view.bounds
-        collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        collectionView.backgroundColor = .clear
+        contentView.searchBar.delegate = self
         collectionView.delegate = self
-        // Bounces when the rail is short or empty, so the offline screen can be pulled too.
-        collectionView.alwaysBounceVertical = true
         collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak self] _ in
             self?.subscription.refresh()
         })
-        view.addSubview(collectionView)
         updateEmptyState()
 
         voiced = VoicedSessionTracker(voice: voice) { [weak self] rows in self?.applySnapshot(changed: rows) }
@@ -93,6 +77,11 @@ final class SessionListViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         subscription.start()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        contentView.searchBar.resignFirstResponder()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -193,6 +182,7 @@ final class SessionListViewController: UIViewController {
     }
 
     private func updateEmptyState() {
+        let emptyState = contentView.emptyState
         emptyState.isHidden = !sessionsById.isEmpty
         guard sessionsById.isEmpty else { return }
         emptyState.configuration = RailEmptyState.configuration(connection: connection, loaded: list != nil)
@@ -256,13 +246,6 @@ final class SessionListViewController: UIViewController {
             && a.sectionIdentifiers.allSatisfy { a.itemIdentifiers(inSection: $0) == b.itemIdentifiers(inSection: $0) }
     }
 
-    private func makeLayout() -> UICollectionViewLayout {
-        var config = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
-        config.headerMode = .supplementary
-        config.backgroundColor = .clear
-        return UICollectionViewCompositionalLayout.list(using: config)
-    }
-
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, String> {
         let cell = UICollectionView.CellRegistration<SessionCell, String> { [weak self] cell, _, id in
             guard let self, let session = sessionsById[id] else { return }
@@ -307,9 +290,13 @@ extension SessionListViewController: UICollectionViewDelegate {
     }
 }
 
-extension SessionListViewController: UISearchResultsUpdating {
-    func updateSearchResults(for searchController: UISearchController) {
-        filter = searchController.searchBar.text?.trimmingCharacters(in: .whitespaces) ?? ""
+extension SessionListViewController: UISearchBarDelegate {
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        filter = searchText.trimmingCharacters(in: .whitespaces)
         applySnapshot()
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
     }
 }

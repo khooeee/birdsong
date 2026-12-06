@@ -124,10 +124,8 @@ final class SessionContextMenu {
         presenter.present(alert, animated: true)
     }
 
-    /// The rail, or its active search, when on screen and not already presenting something.
     private func availablePresenter() -> UIViewController? {
-        guard let presenter, presenter.viewIfLoaded?.window != nil else { return nil }
-        let top = presenter.presentedViewController as? UISearchController ?? presenter
-        return top.presentedViewController == nil ? top : nil
+        guard let presenter, presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else { return nil }
+        return presenter
     }
 }
