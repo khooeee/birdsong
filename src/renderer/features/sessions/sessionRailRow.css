@@ -22,10 +22,6 @@
   outline: none;
 }
 
-.rail-session:focus-visible {
-  box-shadow: var(--ring);
-}
-
 .rail-label {
   min-width: 0;
   flex: 1;
@@ -51,6 +47,10 @@
   background: var(--surface-raised);
   color: var(--emphasized-text);
   box-shadow: var(--shadow-sm);
+}
+
+.rail-session:focus-visible {
+  box-shadow: var(--ring);
 }
 
 .rail-session.creating {
