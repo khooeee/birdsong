@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,9 +20,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SnoozePrompts
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -92,7 +96,14 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                         }
                     }
                 }
-                Text(if (pending.isEmpty()) "Snooze until" else "Add a snooze until")
+                if (pending.isNotEmpty()) {
+                    Text(
+                        "Add another snooze",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = Spacing.m).semantics { heading() },
+                    )
+                }
+                Text("Snooze until")
                 ChoiceButton(
                     trigger.title,
                     SnoozeTrigger.entries.map(SnoozeTrigger::title),

@@ -19,7 +19,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UIButton(configuration: .gray())
     private let picker = UIDatePicker()
-    private let triggerLabel = UILabel.formLabel("Snooze until")
+    private let addHeading = UILabel()
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pendingList: SnoozeListView
     private let pullRequestFields = SnoozePullRequestFields()
@@ -65,9 +65,13 @@ final class SnoozeSessionViewController: UIViewController {
             self?.updateSaveButton()
         }
         pendingList.onCancel = { [weak self] snooze in self?.cancel(snooze) }
+        addHeading.text = "Add another snooze"
+        addHeading.font = .preferredFont(forTextStyle: .headline)
+        addHeading.adjustsFontForContentSizeCategory = true
+        addHeading.accessibilityTraits = .header
 
         let stack = UIStackView(arrangedSubviews: [
-            pendingList, triggerLabel, triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
+            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
             errorLabel,
         ])
         stack.axis = .vertical
@@ -161,7 +165,7 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private func updatePending() {
-        triggerLabel.text = pendingList.isEmpty ? "Snooze until" : "Add a snooze until"
+        addHeading.isHidden = pendingList.isEmpty
         saveButton.title = confirmTitle
     }
 
