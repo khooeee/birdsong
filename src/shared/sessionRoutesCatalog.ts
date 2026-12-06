@@ -162,7 +162,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze a pinned or unpinned session until a time, until GitHub checks finish, or until a PR is approved. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given. Give exactly one trigger; snoozing again replaces the prompts. Pinning manually cancels the snooze.",
+      summary: "Snooze a pinned or unpinned session until a time, until GitHub checks finish, or until a PR is approved. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given. Home stays pinned while snoozed. Give exactly one trigger; snoozing again replaces the prompts. Pinning manually cancels the snooze, including on Home.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         pullRequestUrl: "optional string — GitHub pull request URL to watch for finished checks",

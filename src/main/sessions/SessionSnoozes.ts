@@ -104,13 +104,13 @@ export class SessionSnoozes {
     const { state } = this.deps;
     const session = state.sessions.get(sessionId);
     if (!session) throw new Error("Session not found");
-    if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
     return session;
   }
 
+  /** Home keeps its place: its snooze only sends the wake notice and prompt. */
   private saveSnooze(sessionId: string): Promise<void> {
     const { state, persistence } = this.deps;
-    state.railLists = unpinSessionInLists(state.railLists, sessionId);
+    if (sessionId !== state.homeId) state.railLists = unpinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     this.check();
     return persistence.persist();

@@ -76,7 +76,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         </label>
         {kind === "time" ? (
           <label>
-            Pin at (local time)
+            {session.home ? "Wake at (local time)" : "Pin at (local time)"}
             <input type="datetime-local" required value={due} disabled={saving}
               onChange={(event) => setDue(event.target.value)} />
           </label>

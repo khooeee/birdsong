@@ -28,9 +28,10 @@ final class SessionContextMenu {
 
     func configuration(for session: Session, pinned: Bool) -> UIContextMenuConfiguration {
         var actions: [UIMenuElement] = []
-        if session.home != true, !pendingPinUpdates.contains(session.id) {
-            actions.append(pinAction(session.id, pin: !pinned))
+        if !pendingPinUpdates.contains(session.id) {
+            if session.home != true { actions.append(pinAction(session.id, pin: !pinned)) }
             actions.append(snoozeAction(session))
+            if session.home == true, session.isSnoozed { actions.append(cancelHomeSnoozeAction(session.id)) }
         }
         actions += [
             renameAction(session),
@@ -67,6 +68,19 @@ final class SessionContextMenu {
                         title: pin ? "Couldn't pin session" : "Couldn't unpin session",
                         message: error.localizedDescription
                     )
+                }
+            }
+        }
+    }
+
+    /// Pinning ends a snooze; Home is already pinned, so this only cancels it.
+    private func cancelHomeSnoozeAction(_ id: String) -> UIAction {
+        UIAction(title: "Cancel Snooze", image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
+            Task {
+                do {
+                    try await self?.client.setPinned(true, sessionId: id)
+                } catch {
+                    self?.showError(title: "Couldn't cancel snooze", message: error.localizedDescription)
                 }
             }
         }
