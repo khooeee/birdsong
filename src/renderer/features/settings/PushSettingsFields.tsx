@@ -5,7 +5,7 @@ import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
-      <h3 className="settings-section">Alerts</h3>
+      <h3 className="settings-section">Push notifications</h3>
       <div className="settings-note">
         Alerts a phone or tablet when a turn finishes and its app is in the background.
       </div>
