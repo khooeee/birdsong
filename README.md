@@ -185,7 +185,7 @@ Initial setup
 Birdsong desktop app
 3. If using a MacBook, plug it in.
 4. Keep lid open (unless an external display is connected).
-5. In Birdsong desktop app, open **Settings** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
+5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
 7. Click **Copy Pairing Link** & paste the link into the iOS app.
 
@@ -217,7 +217,7 @@ The home screen icon's badge counts the unread sessions. It uses the same APNs k
 
 1. In the [Apple developer portal](https://developer.apple.com/account/resources/identifiers/list), register the bundle id you sign (the default, or the one in `Local.xcconfig`) and enable **Push Notifications**. The key below has to belong to that same Apple team.
 2. Under [Keys](https://developer.apple.com/account/resources/authkeys/list), create a key with **Apple Push Notifications service (APNs)**. Download the `.p8` (Apple allows this once) and note the **Key ID**. The **Team ID** is the same value as `DEVELOPMENT_TEAM`.
-3. In Birdsong, open **Settings**, fill in **APNs key ID** and **APNs team ID**, click **Choose APNs Key** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
+3. In Birdsong, open **Settings** → **Mobile**, fill in **APNs key ID** and **APNs team ID**, click **Choose APNs Key** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
 4. Run the app on a device from Xcode and allow notifications. The phone tells the Mac its bundle id, so the alert is sent to that app.
 
 Xcode installs use Apple's sandbox gateway, and this key works for that.
@@ -226,7 +226,7 @@ Xcode installs use Apple's sandbox gateway, and this key works for that.
 
 Tap the mic at the top right of a session in the iOS app to talk to that session's voice agent, with the Inworld key and voice settings from the desktop app. Changing the voice in the desktop Settings also switches it on a call the phone is on. Whoever starts voice holds the mic: starting on the phone in the same session takes over from the Mac (and keeps the conversation), starting in another session moves voice there, and that session's desktop mic stops it wherever it is. The phone's audio goes straight to Inworld; the Mac attaches to the same call over Inworld's sideband (beta) to configure it, run tools and speak notices, so the phone only talks to the Mac to start, resume and stop. When the call drops (Wi-Fi to 5G, a dead spot) the phone starts a new one and the agent picks up where it left off. Voice keeps going with the screen locked. The session list marks the session the phone's voice is on with a mic, and other sessions show an indigo mic that moves voice there.
 
-The phone uses the localhost control API, on a fixed port (7389 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (7389 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 
@@ -266,7 +266,7 @@ A finished turn alerts the tablet when the app is in the background or the scree
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project. Analytics is not needed.
 2. Add an Android app with the package name `com.khooeee.birdsong`. Download its `google-services.json` into `daylight-dc-1/app/` (gitignored) and rebuild.
-3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** and, under **Alerts**, click **Choose FCM Service Account** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
+3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** → **Mobile** and, under **Alerts**, click **Choose FCM Service Account** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
 4. Open the app and allow notifications. The tablet registers with the Mac it is paired to.
 
 ## History Management
