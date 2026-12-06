@@ -162,7 +162,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze until a time or until GitHub checks finish. Give exactly one trigger. Pinning manually cancels the snooze.",
+      summary: "Snooze a pinned or unpinned session until a time or until GitHub checks finish. A timed snooze pins the session when it ends. Give exactly one trigger. Pinning manually cancels the snooze.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         pullRequestUrl: "optional string — GitHub pull request URL",

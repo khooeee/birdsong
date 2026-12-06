@@ -48,9 +48,8 @@ export class SessionSnoozes {
 
   async snooze(sessionId: string, at: unknown, inMinutes?: number): Promise<number> {
     const session = this.getSession(sessionId);
-    if (!this.shouldRepin(session)) throw new Error("Pin this session before setting a timed snooze.");
     const until = resolveSnoozeUntil(at, inMinutes).getTime();
-    if (!Number.isFinite(until)) throw new Error("Choose a valid time to re-pin the session.");
+    if (!Number.isFinite(until)) throw new Error("Choose a valid time to pin the session.");
 
     delete session.snoozedPullRequest;
     session.snoozedUntil = until;

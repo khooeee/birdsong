@@ -7,11 +7,10 @@ final class SnoozeSessionViewController: UIViewController {
 
     private let client: BirdsongClient
     private let session: Session
-    private let canUseTime: Bool
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UISegmentedControl(items: ["a specific time", "PR checks finish"])
     private let picker = UIDatePicker()
-    private let timeLabel = UILabel.formLabel("Re-pin at (local time)")
+    private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pullRequestFields: SnoozePullRequestFields
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
@@ -20,11 +19,10 @@ final class SnoozeSessionViewController: UIViewController {
         title: "Snooze", primaryAction: UIAction { [weak self] _ in self?.save() }
     )
 
-    init(client: BirdsongClient, session: Session, pinned: Bool, onSaved: @escaping (Bool) -> Void) {
+    init(client: BirdsongClient, session: Session, onSaved: @escaping (Bool) -> Void) {
         self.client = client
         self.session = session
         self.onSaved = onSaved
-        canUseTime = pinned || session.snoozedUntil != nil || session.snoozedPullRequest?.repin == true
         pullRequestFields = SnoozePullRequestFields(previousUrl: session.snoozedPullRequest?.url)
         super.init(nibName: nil, bundle: nil)
     }
@@ -35,16 +33,14 @@ final class SnoozeSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpFormSheet(title: "Snooze Session", confirm: saveButton)
-        triggerPicker.setEnabled(canUseTime, forSegmentAt: Trigger.time.rawValue)
-        triggerPicker.selectedSegmentIndex = (canUseTime && session.snoozedPullRequest == nil
-            ? Trigger.time : Trigger.pullRequest).rawValue
+        triggerPicker.selectedSegmentIndex = (session.snoozedPullRequest == nil ? Trigger.time : Trigger.pullRequest).rawValue
         triggerPicker.addAction(UIAction { [weak self] _ in self?.updateTrigger() }, for: .valueChanged)
         picker.datePickerMode = .dateAndTime
         picker.preferredDatePickerStyle = .inline
         picker.minimumDate = .now
         picker.date = session.snoozedUntil.map { Date(timeIntervalSince1970: $0 / 1000) }
             ?? .now.addingTimeInterval(24 * 60 * 60)
-        picker.accessibilityLabel = "Re-pin at"
+        picker.accessibilityLabel = "Pin at"
         pullRequestFields.onChange = { [weak self] in
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
