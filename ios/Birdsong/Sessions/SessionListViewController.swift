@@ -47,9 +47,9 @@ final class SessionListViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Sessions"
-        navigationItem.rightBarButtonItems = SessionListBarItems.make(
-            newSession: { [weak self] in self?.showNewSession() },
+        navigationItem.backButtonTitle = "Sessions"
+        navigationItem.leftBarButtonItem = SessionListBarItems.newSession { [weak self] in self?.showNewSession() }
+        navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
             usage: { [weak self] in self?.showUsage() },
             findHistory: { [weak self] in self?.showFindInHistory() },
             crons: { [weak self] in self?.showCrons() },
