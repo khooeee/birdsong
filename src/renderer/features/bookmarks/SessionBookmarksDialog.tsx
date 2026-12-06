@@ -7,15 +7,16 @@ import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
 import type { SessionBookmarksStore } from "./SessionBookmarksStore";
 import "../modals/modal.css";
 
-export function SessionBookmarksDialog({ store, turns, onDismiss }: {
+export function SessionBookmarksDialog({ store, turns, initialError = "", onDismiss }: {
   store: SessionBookmarksStore;
   turns: TranscriptTurn[];
+  initialError?: string;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { bookmarks, error: loadError } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const turnsById = useMemo(() => new Map(turns.map((turn) => [turn.id, turn])), [turns]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { dialog.current?.showModal(); }, []);
