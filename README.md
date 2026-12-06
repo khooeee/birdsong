@@ -357,9 +357,9 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Up/Down** moves focus through sessions. **Up** on the first row returns to the filter.
 
-**Enter/Space** selects the focused session and keeps focus on its row. On the selected row, either key focuses the composer and keeps the filter text.
+**Enter/Space** selects the focused session and keeps focus on its row. On the selected row, either key focuses the composer.
 
-With one result, **Enter** in the filter opens that session and focuses the composer while keeping the filter text.
+With one visible result, **Enter** selects it and keeps focus in the filter. When that result is already selected, **Enter** focuses the composer. Both shortcuts keep the filter text.
 
 **Cmd/Ctrl+W**: Close selected session
 
