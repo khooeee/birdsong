@@ -68,10 +68,13 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snooze session</h2>
         {pending.length > 0 && (
-          <SnoozeList sessionId={session.id} snoozes={pending} disabled={saving} onError={setError} />
+          <>
+            <SnoozeList sessionId={session.id} snoozes={pending} disabled={saving} onError={setError} />
+            <h3>Add another snooze</h3>
+          </>
         )}
         <label>
-          {pending.length ? "Add a snooze until" : "Snooze until"}
+          Snooze until
           <ModalSelect autoFocus value={kind} disabled={saving} onChange={(event) => {
             setKind(event.target.value as Trigger);
             setError("");
