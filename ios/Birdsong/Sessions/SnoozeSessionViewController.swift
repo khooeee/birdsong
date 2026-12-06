@@ -8,7 +8,7 @@ final class SnoozeSessionViewController: UIViewController {
             switch self {
             case .time: "a specific time"
             case .checks: "GitHub PR checks finish"
-            case .approval: "PR is approved"
+            case .approval: "GitHub PR is approved"
             }
         }
     }
