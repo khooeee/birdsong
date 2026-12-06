@@ -67,3 +67,23 @@
   margin: 4px 6px;
   background: var(--border);
 }
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-item > svg {
+  flex: none;
+  color: var(--text);
+}
+
+.settings-item:hover > svg {
+  color: inherit;
+}
+
+.settings-item > .settings-shortcut {
+  margin-left: auto;
+  padding-left: 16px;
+}
