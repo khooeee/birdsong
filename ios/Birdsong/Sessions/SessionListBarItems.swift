@@ -9,9 +9,10 @@ enum SessionListBarItems {
         findHistory: @escaping () -> Void,
         reminders: @escaping () -> Void,
         crons: @escaping () -> Void,
+        agentHealth: @escaping () -> Void,
         connection: @escaping () -> Void
     ) -> [UIBarButtonItem] {
-        // Meatball menu: Find in History, a separator, then schedules and connection.
+        // Meatball menu: Find in History, a separator, then schedules, Agent Health and connection.
         let more = UIBarButtonItem(
             image: UIImage(systemName: "ellipsis"),
             menu: UIMenu(children: [
@@ -21,6 +22,7 @@ enum SessionListBarItems {
                 UIMenu(options: .displayInline, children: [
                     UIAction(title: "Reminders", image: UIImage(systemName: "bell")) { _ in reminders() },
                     UIAction(title: "CRONs", image: UIImage(systemName: "clock")) { _ in crons() },
+                    UIAction(title: "Agent Health", image: UIImage(systemName: "stethoscope")) { _ in agentHealth() },
                     UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { _ in
                         connection()
                     },

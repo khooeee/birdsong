@@ -52,6 +52,7 @@ final class SessionListViewController: UIViewController {
             findHistory: { [weak self] in self?.showFindInHistory() },
             reminders: { [weak self] in self?.showSchedules(.reminders) },
             crons: { [weak self] in self?.showSchedules(.crons) },
+            agentHealth: { [weak self] in self?.showAgentHealth() },
             connection: { [weak self] in self?.onPairTapped() }
         )
         let search = UISearchController()
@@ -107,6 +108,10 @@ final class SessionListViewController: UIViewController {
 
     private func showUsage() {
         present(UINavigationController(rootViewController: UsageViewController(client: client)), animated: true)
+    }
+
+    private func showAgentHealth() {
+        present(UINavigationController(rootViewController: AgentHealthViewController(client: client)), animated: true)
     }
 
     private func showFindInHistory() {

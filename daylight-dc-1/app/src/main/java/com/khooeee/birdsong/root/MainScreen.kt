@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.khooeee.birdsong.agenthealth.AgentHealthDialog
 import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
 import com.khooeee.birdsong.find.FindInHistoryDialog
@@ -72,6 +73,7 @@ fun MainScreen(
     var creating by remember { mutableStateOf(false) }
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
+    var showingAgentHealth by remember { mutableStateOf(false) }
     var showingSchedules by remember { mutableStateOf<ScheduleKind?>(null) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
@@ -113,7 +115,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !findingHistory && !showingUsage && showingSchedules == null &&
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth && showingSchedules == null &&
             renaming == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
@@ -147,6 +149,7 @@ fun MainScreen(
                 onFindHistory = { findingHistory = true },
                 onShowUsage = { showingUsage = true },
                 onShowSchedules = { showingSchedules = it },
+                onShowAgentHealth = { showingAgentHealth = true },
                 onRename = { renaming = it },
                 onSnooze = { snoozing = it },
                 mode = railMode,
@@ -179,6 +182,7 @@ fun MainScreen(
         )
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
+    if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
     showingSchedules?.let { SchedulesDialog(model.client, it, onDismiss = { showingSchedules = null }) }
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     snoozing?.let { session -> SnoozeSessionDialog(model.client, session, onDismiss = { snoozing = null }) }

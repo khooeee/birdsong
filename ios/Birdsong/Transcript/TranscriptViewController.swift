@@ -176,7 +176,7 @@ final class TranscriptViewController: UIViewController {
             if current?.unread == true { markRead() }
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()
-        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone:
+        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates:
             break
         }
     }

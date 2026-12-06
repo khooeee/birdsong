@@ -1,5 +1,7 @@
 package com.khooeee.birdsong.network
 
+import com.khooeee.birdsong.model.AgentHealth
+import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.CronsSnapshot
 import com.khooeee.birdsong.model.ReminderItem
@@ -94,6 +96,13 @@ class BirdsongClient(val config: ServerConfig) {
     /** Spends one earned Codex reset on the Mac and returns its outcome. Call only after the user confirms. */
     suspend fun useResetCredit(agent: String, creditId: String): String =
         BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
+
+    /** Checks one agent's CLI on the Mac now: install, versions and sign-in. */
+    suspend fun agentHealth(agent: String): AgentHealth = BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent)))
+
+    /** Starts updating one agent's CLI on the Mac and answers at once; the result arrives on `agent-health/events`. */
+    suspend fun startAgentUpdate(agent: String): AgentUpdates =
+        BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false")))
 
     /** Every cron in the Mac's crons.json, in file order. */
     suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
