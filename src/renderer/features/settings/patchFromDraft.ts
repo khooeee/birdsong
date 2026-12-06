@@ -1,5 +1,6 @@
 import type { AppSettings } from "../../../shared/appSettings";
 import { isAgentKind } from "../../../shared/agentKind";
+import { isLocalTime } from "../../../shared/isLocalTime";
 import type { SettingsDraft } from "./SettingsDraft";
 
 /** Non-negative whole number from `text`, else `fallback`. */
@@ -21,6 +22,8 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     soundEnabled: draft.soundEnabled,
     promptSuggestions: draft.promptSuggestions,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
+    snoozeNextDayEnabled: draft.snoozeNextDayEnabled,
+    snoozeNextDayTime: isLocalTime(draft.snoozeNextDayTime) ? draft.snoozeNextDayTime : prefs.snoozeNextDayTime,
     homeCwd: draft.homeCwd.trim(),
     homeAgent: isAgentKind(draft.homeAgent) ? draft.homeAgent : prefs.homeAgent,
     voiceModel: draft.voiceModel.trim() || prefs.voiceModel,

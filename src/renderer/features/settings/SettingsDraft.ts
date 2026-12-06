@@ -8,6 +8,8 @@ export type SettingsDraft = {
   soundEnabled: boolean;
   promptSuggestions: boolean;
   sessionListMax: string;
+  snoozeNextDayEnabled: boolean;
+  snoozeNextDayTime: string;
   homeCwd: string;
   homeAgent: AgentKind;
   /** mcp.json text; null until edited, so an untouched box keeps the file. */

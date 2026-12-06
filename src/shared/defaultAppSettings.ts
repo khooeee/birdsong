@@ -20,6 +20,8 @@ export function defaultAppSettings(): AppSettings {
     homeCwd: "",
     homeAgent: "claude",
     sessionListMax: 200,
+    snoozeNextDayEnabled: false,
+    snoozeNextDayTime: "09:00",
     voiceModel: "inworld/models/mimo-v2.6-pro",
     voiceReasoning: "NONE",
     voiceName: "Sarah",

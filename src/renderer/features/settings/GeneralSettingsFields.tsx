@@ -1,6 +1,5 @@
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
-/** Completion sound, prompt suggestions, and session limit. */
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
@@ -33,6 +32,25 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
       </label>
       <div className="settings-note">Oldest unpinned sessions close as new ones open.</div>
+      <h3 className="settings-section">Snooze</h3>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.snoozeNextDayEnabled}
+          disabled={busy}
+          onChange={(e) => onChange({ snoozeNextDayEnabled: e.target.checked })}
+        />
+        Use a set time for next-day snoozes
+      </label>
+      <label>
+        Re-pin time (local time)
+        <input
+          type="time"
+          value={draft.snoozeNextDayTime}
+          disabled={busy || !draft.snoozeNextDayEnabled}
+          onChange={(e) => onChange({ snoozeNextDayTime: e.target.value })}
+        />
+      </label>
     </>
   );
 }
