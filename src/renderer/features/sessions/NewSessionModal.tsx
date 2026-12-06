@@ -12,6 +12,7 @@ import { useModalKeyboard } from "../modals/useModalKeyboard";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAvailableAgents } from "./useAvailableAgents";
+import { useModalPromptFocusShortcut } from "./useModalPromptFocusShortcut";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
 import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
@@ -91,6 +92,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   };
 
   useModalKeyboard(dialogRef, busy ? null : onCancel);
+  useModalPromptFocusShortcut(fieldRef);
 
   return (
     <div

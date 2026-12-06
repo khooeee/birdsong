@@ -323,7 +323,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+Shift+U**: Open Usage
 
-**Cmd/Ctrl+I**: Focus on prompt
+**Cmd/Ctrl+I**: Focus on prompt, including the New Session dialog's prompt
 
 **Cmd/Ctrl+Shift+N**: Fork selected session
 
