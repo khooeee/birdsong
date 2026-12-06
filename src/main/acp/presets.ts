@@ -27,10 +27,6 @@ interface AgentPreset {
   pinnedConfig?: Record<string, string>;
 }
 
-function resolveCursorAgent(): string {
-  return resolvePathCommand("agent");
-}
-
 /** OpenCode's install script puts it in `~/.opencode/bin`; Homebrew and npm put it on PATH. */
 function resolveOpencode(): string {
   return resolvePathCommand("opencode", [join(homedir(), ".opencode", "bin", "opencode")]);
@@ -90,9 +86,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
   },
   cursor: {
     kind: "cursor",
-    get command() {
-      return resolveCursorAgent();
-    },
+    command: "agent",
     args: ["acp"],
     authMethodId: "cursor_login",
     // Model and effort as separate config options instead of combined model variants.

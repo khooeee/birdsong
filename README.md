@@ -46,7 +46,7 @@ At least one agent CLI installed and authenticated. The Claude Code, Codex, and 
 
 - **Claude Code**: `claude` on `PATH` (e.g. `brew install --cask claude-code`) and Claude login or `ANTHROPIC_API_KEY`
 - **Codex**: `codex` on `PATH` (e.g. `brew install --cask codex`) and Codex/ChatGPT login or `OPENAI_API_KEY` / `CODEX_API_KEY`
-- **Cursor**: Cursor CLI `agent` on `PATH` (typically `~/.local/bin/agent`) and `agent login`
+- **Cursor** uses the Grok Build 2.x CLI with `grok login`. Birdsong prefers `grok acp` and also supports the legacy Cursor CLI. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
 - **Pi**: `pi` on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
 - **Antigravity**: Antigravity CLI `agy` on `PATH` and a Google sign-in, from running `agy` once or `agy acp --login`
 - **Devin**: Devin CLI `devin` on `PATH` (e.g. `brew install --cask devin-cli`) and `devin auth login`, or `WINDSURF_API_KEY`
@@ -176,7 +176,7 @@ Pi is not shown.
 Choose **Agent Health** in the **…** menu right of **New Session** or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.
 
 - **Latest version** comes from the install source or a known release feed. Birdsong shows when it cannot check or compare the versions.
-- **Sign-in** comes from each CLI's own status command: `claude auth status`, `codex login status`, `agent status` (Cursor), `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider). Antigravity, Copilot, Muse Code and Mistral Vibe have no status command, so they show the command to sign in instead.
+- **Sign-in** comes from each CLI's own status command. Birdsong uses `grok whoami` for Grok Build and `agent status` or `cursor-agent status` for the legacy Cursor CLI. It uses `claude auth status`, `codex login status`, `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider) for the other agents with status commands. Antigravity, Copilot, Muse Code and Mistral Vibe show the command to sign in.
 - The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `agent update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
 - Claude Code, Codex and Pi also show the version of the ACP adapter Birdsong bundles. It updates with Birdsong.
 - On the iPhone and the Daylight, choose **Agent Health** in the rail's **…** menu to see the Mac's agents the same way. **Update** starts the update on the Mac, and the result comes back over a live connection, so you see how it went even if the phone locked while the update ran. An update started on any device shows as **Updating…** on the others. Signing in still needs a terminal on the Mac.

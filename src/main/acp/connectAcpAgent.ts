@@ -1,9 +1,11 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import { basename } from "node:path";
 import { Readable, Writable } from "node:stream";
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
 import { errorMessage } from "../../shared/errorMessage";
 import { AGENT_PRESETS } from "./presets";
+import { resolveCursorCli } from "./resolveCursorCli";
 import { spawnAgentProcess } from "./spawnAgentProcess";
 import { drainAgentStream } from "./drainAgentStream";
 import { piMcpEnv } from "./piMcpEnv";
@@ -20,6 +22,7 @@ type ConnectAcpResult = {
   canLoad: boolean;
   canResume: boolean;
   initializationMeta: unknown;
+  loginHint?: string;
 };
 
 export type ConnectHandlers = {
@@ -53,9 +56,14 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   const preset = AGENT_PRESETS[handlers.agent];
 
   let proc: ChildProcessWithoutNullStreams;
+  let cursorCli: Awaited<ReturnType<typeof resolveCursorCli>>;
   try {
     // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
     const base = await shellEnv.get();
+    if (handlers.agent === "cursor") {
+      cursorCli = await resolveCursorCli(base.PATH ?? "");
+      if (!cursorCli) throw new Error("Install Grok Build or the Cursor CLI to start this session.");
+    }
     if (handlers.isDisposed()) throw new Error("Session closed");
     const env = {
       ...base,
@@ -63,7 +71,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
       ...promptSuggestionEnv(),
       ...piMcpEnv(handlers.agent, handlers.mcpServers),
     };
-    proc = await spawnAgentProcess(preset.command, preset.args, handlers.cwd, env);
+    proc = await spawnAgentProcess(cursorCli?.path ?? preset.command, preset.args, handlers.cwd, env);
   } catch (err) {
     const message = errorMessage(err);
     if (!handlers.isDisposed()) handlers.onStatus("error", message);
@@ -139,15 +147,18 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   const initializationMeta = { ...caps?._meta, ...initialized._meta };
   handlers.configureDelivery(initializationMeta);
 
-  if (preset.authMethodId) {
+  // Grok can offer a cached login or an interactive browser sign-in. Only try the cached method.
+  const authMethodId = cursorCli?.grokBuild ? "cached_token" : preset.authMethodId;
+  if (authMethodId && initialized.authMethods?.some((method) => method.id === authMethodId)) {
     try {
-      await agent.request(acp.methods.agent.authenticate, {
-        methodId: preset.authMethodId,
-      });
+      await agent.request(acp.methods.agent.authenticate, { methodId: authMethodId });
     } catch {
       // Auth is optional for some agents; avoid console.error (EPIPE under Electron).
     }
   }
 
-  return { canLoad, canResume, initializationMeta };
+  const loginHint = cursorCli
+    ? `${cursorCli.grokBuild ? "Grok Build" : "Cursor"} is not signed in. Run \`${basename(cursorCli.path)} login\` in a terminal, then try again.`
+    : undefined;
+  return { canLoad, canResume, initializationMeta, loginHint };
 }
