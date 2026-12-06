@@ -2,7 +2,6 @@ import * as fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
 import { submitComposerEntry } from "../sessions/submitComposerEntry";
-import { snoozeUntilPullRequest } from "../sessions/snoozeUntilPullRequest";
 import { controlCatalogJson } from "./controlCatalogJson";
 import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
@@ -10,13 +9,13 @@ import { parseCreateSession } from "./parseCreateSession";
 import { handlePlanRequest } from "./planRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
+import { handleSnoozeRequest } from "./snoozeRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
 import { errorMessage } from "../../shared/errorMessage";
 import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
 import { orList } from "../../shared/orList";
-import { transcriptPullRequests } from "../../shared/transcriptPullRequests";
 import { availableAgents } from "../acp/availableAgents";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
@@ -49,6 +48,7 @@ export async function handleControlRequest(
     if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
     if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
+    if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
       return sendJson(res, 200, sessions.list());
@@ -120,7 +120,7 @@ export async function handleControlRequest(
     }
 
     const sessionMatch =
-      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|snooze|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
+      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
     if (!sessionMatch) return sendJson(res, 404, { error: "Not found" });
     const sessionId = decodeURIComponent(sessionMatch[1]!);
     const action = sessionMatch[2];
@@ -189,23 +189,6 @@ export async function handleControlRequest(
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       sessions.unpinSession(sessionId);
       return sendJson(res, 200, { sessionId, pinned: false, ok: true });
-    }
-    if (method === "GET" && action === "snooze") {
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      const pullRequests = transcriptPullRequests(await sessions.getTranscript(sessionId));
-      return sendJson(res, 200, pullRequests.map(({ url }) => url));
-    }
-    if (method === "POST" && action === "snooze") {
-      const body = await readJson(req);
-      const pullRequest = await snoozeUntilPullRequest(sessions, sessionId, body, { at: body.at });
-      if (pullRequest) {
-        const watch = sessions.getSessionPayload(sessionId)?.snoozedPullRequest;
-        return sendJson(res, 200, { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
-      }
-      const prompts = { prompt: body.prompt, ifPassed: body.promptIfPassed, ifFailed: body.promptIfFailed };
-      const snoozedUntil = await sessions.snoozes.snooze(sessionId, body.at, undefined, prompts);
-      const pinned = sessions.home.current()?.id === sessionId;
-      return sendJson(res, 200, { sessionId, pinned, snoozedUntil, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });

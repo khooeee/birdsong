@@ -8,19 +8,15 @@ final class SnoozePromptFields: UIStackView {
     private let promptLabel = UILabel.formLabel("Prompt")
     private let checksViews: [UIView]
 
-    init(prompts: SnoozePrompts?) {
+    init() {
         let passedLabel = UILabel.formLabel("Prompt if passed")
         let failedLabel = UILabel.formLabel("Prompt if failed")
         checksViews = [passedLabel, ifPassed, failedLabel, ifFailed]
         super.init(frame: .zero)
         axis = .vertical
         spacing = 8
-        for (view, label, text) in [
-            (prompt, promptLabel, prompts?.prompt), (ifPassed, passedLabel, prompts?.ifPassed),
-            (ifFailed, failedLabel, prompts?.ifFailed),
-        ] {
+        for (view, label) in [(prompt, promptLabel), (ifPassed, passedLabel), (ifFailed, failedLabel)] {
             view.placeholder = "Optional"
-            view.text = text ?? ""
             view.accessibilityLabel = label.text
             addArrangedSubview(label)
             addArrangedSubview(view)

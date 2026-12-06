@@ -1,5 +1,6 @@
 import type { AppSettings } from "./appSettings";
 import type { PullRequestSnooze } from "./pullRequestSnooze";
+import type { SessionSnooze } from "./sessionSnooze";
 import type { SnoozePrompts } from "./snoozePrompts";
 
 export interface PersistedState {
@@ -11,11 +12,11 @@ export interface PersistedState {
   pinned: string[];
   /** Unpinned session ids in rail order (below pinned). */
   unpinned: string[];
-  /** Scheduled re-pin times by unpinned session id, in epoch milliseconds. */
+  /** Pending snoozes by unpinned session id. */
+  snoozes?: Record<string, SessionSnooze[]>;
+  /** Older builds' single snooze by session id: its end time, PR watch and prompts. Read once, never written. */
   snoozedUntil?: Record<string, number>;
-  /** GitHub check watches by unpinned session id. */
   snoozedPullRequests?: Record<string, PullRequestSnooze>;
-  /** What to send when each snooze ends, by unpinned session id. */
   snoozePrompts?: Record<string, SnoozePrompts>;
   /** The Home session, which is also first in `pinned` so older builds still show it on top. */
   homeId?: string;

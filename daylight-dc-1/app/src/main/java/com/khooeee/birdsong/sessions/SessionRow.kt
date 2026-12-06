@@ -97,7 +97,8 @@ fun SessionRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     val notice = continuationNotice(session)
-                    val detail = notice ?: session.error?.takeIf { session.status == Session.Status.Error }
+                    val detail = notice ?: session.snoozes.orEmpty().rowLabel()
+                        ?: session.error?.takeIf { session.status == Session.Status.Error }
                     detail?.let {
                         Text(
                             it,

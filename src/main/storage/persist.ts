@@ -23,22 +23,25 @@ function isSettingsObject(value: unknown): boolean {
   return value == null || (typeof value === "object" && !Array.isArray(value));
 }
 
+/** A saved map by session id; anything else is dropped. */
+function isRecord<T>(value: Record<string, T> | undefined): value is Record<string, T> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 function parsePersistedState(parsed: unknown): PersistedState | null {
   if (!parsed || typeof parsed !== "object") return null;
   const raw = parsed as PersistedState;
   if (raw.version !== 1 || typeof raw.activeTabId !== "string") return null;
   if (!Array.isArray(raw.pinned) || !Array.isArray(raw.unpinned)) return null;
   if (!isSettingsObject(raw.settings)) return null;
-  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozedUntil, snoozedPullRequests, snoozePrompts } = raw;
+  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozes, snoozedUntil, snoozedPullRequests, snoozePrompts } = raw;
   return {
     version, activeTabId, settings, pinned, unpinned,
     homeId: typeof homeId === "string" ? homeId : undefined,
-    snoozedUntil: snoozedUntil && typeof snoozedUntil === "object" && !Array.isArray(snoozedUntil)
-      ? snoozedUntil : undefined,
-    snoozedPullRequests: snoozedPullRequests && typeof snoozedPullRequests === "object" && !Array.isArray(snoozedPullRequests)
-      ? snoozedPullRequests : undefined,
-    snoozePrompts: snoozePrompts && typeof snoozePrompts === "object" && !Array.isArray(snoozePrompts)
-      ? snoozePrompts : undefined,
+    snoozes: isRecord(snoozes) ? snoozes : undefined,
+    snoozedUntil: isRecord(snoozedUntil) ? snoozedUntil : undefined,
+    snoozedPullRequests: isRecord(snoozedPullRequests) ? snoozedPullRequests : undefined,
+    snoozePrompts: isRecord(snoozePrompts) ? snoozePrompts : undefined,
   };
 }
 

@@ -4,9 +4,9 @@ import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parseCreateSession } from "../control/parseCreateSession";
-import { snoozeUntilPullRequest } from "../sessions/snoozeUntilPullRequest";
-import { localIsoTime } from "../storage/localIsoTime";
+import { addRequestedSnooze } from "../sessions/addRequestedSnooze";
 import { sessionSummary } from "./sessionSummary";
+import { snoozeSummary } from "./snoozeSummary";
 import { waitForSessions } from "./waitForSessions";
 
 type Args = Record<string, unknown>;
@@ -108,15 +108,14 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "snooze_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
-      const pullRequest = await snoozeUntilPullRequest(sessions, sessionId, args, { at: args.at, inMinutes: args.inMinutes });
-      if (pullRequest) {
-        const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
-        return { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch.url, pullRequestSnoozeCondition: watch.condition } : {}) };
-      }
-      const prompts = { prompt: args.prompt, ifPassed: args.promptIfPassed, ifFailed: args.promptIfFailed };
-      const until = await sessions.snoozes.snooze(sessionId, args.at, optionalNumber(args, "inMinutes"), prompts);
-      const pinned = sessions.home.current()?.id === sessionId;
-      return { sessionId, pinned, snoozedUntil: localIsoTime(new Date(until)) };
+      const { snoozes, ...added } = await addRequestedSnooze(sessions, sessionId, args);
+      return { sessionId, ...added, snoozes: snoozes.map(snoozeSummary) };
+    }
+    case "cancel_snooze": {
+      const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
+      await sessions.snoozes.cancel(sessionId, text(args, "snoozeId"));
+      const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
+      return { sessionId, pinned, snoozes: (sessions.getSession(sessionId)?.snoozes ?? []).map(snoozeSummary) };
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

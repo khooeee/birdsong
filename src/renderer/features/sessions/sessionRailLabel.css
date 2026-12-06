@@ -14,6 +14,10 @@
   color: var(--danger);
 }
 
+.rail-label-snooze {
+  color: var(--text);
+}
+
 .rail-label-link {
   color: var(--codex);
   text-decoration: underline;

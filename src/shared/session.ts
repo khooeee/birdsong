@@ -2,8 +2,7 @@ import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
-import type { PullRequestSnooze } from "./pullRequestSnooze";
-import type { SnoozePrompts } from "./snoozePrompts";
+import type { SessionSnooze } from "./sessionSnooze";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -62,11 +61,11 @@ export interface Session {
   autoTitle?: boolean;
   /** When to continue a turn its usage limit stopped (epoch ms, persisted); the next prompt or a stop clears it. */
   resumeAt?: number;
-  /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
-  snoozedUntil?: number;
-  snoozedPullRequest?: PullRequestSnooze;
-  /** Sent to the agent, queued behind any running turn, when the snooze ends. */
-  snoozePrompts?: SnoozePrompts;
+  /**
+   * Pending snoozes in the order added; absent when there are none. Each sends its notice and prompt when it ends;
+   * the session stays in Snoozed until the last one ends, then wakes into Pinned.
+   */
+  snoozes?: SessionSnooze[];
   /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
   interrupted?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */

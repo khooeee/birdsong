@@ -27,7 +27,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -39,29 +38,21 @@ private enum class SnoozeTrigger(val title: String) {
     Approval("GitHub PR is approved"),
 }
 
+/** Lists a session's pending snoozes, each cancellable, and adds another. */
 @Composable
 fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
-    var trigger by remember(session.id) {
-        val watch = session.snoozedPullRequest
-        mutableStateOf(when {
-            watch == null -> SnoozeTrigger.Time
-            watch.waitsForApproval -> SnoozeTrigger.Approval
-            else -> SnoozeTrigger.Checks
-        })
-    }
+    var trigger by remember(session.id) { mutableStateOf(SnoozeTrigger.Time) }
     val timed = trigger == SnoozeTrigger.Time
-    var due by remember(session.id) {
-        mutableStateOf(session.snoozedUntil?.let { Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()) }
-            ?: ZonedDateTime.now().plusHours(24))
-    }
-    val previousPr = remember(session.id) { session.snoozedPullRequest?.url?.let(GitHubPullRequest::parse) }
-    var pickedUrl by remember(session.id) { mutableStateOf(previousPr?.url) }
+    var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
+    var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
-    var prompts by remember(session.id) { mutableStateOf(session.snoozePrompts ?: SnoozePrompts()) }
+    var prompts by remember(session.id) { mutableStateOf(SnoozePrompts()) }
+    var cancelled by remember(session.id) { mutableStateOf(setOf<String>()) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val pending = session.snoozes.orEmpty().filter { it.id !in cancelled }
 
     LaunchedEffect(client, session.id, timed) {
         if (timed || suggestions != null) return@LaunchedEffect
@@ -74,8 +65,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
         }
     }
 
-    val links = suggestions.orEmpty()
-    val choices = if (previousPr != null && previousPr !in links) listOf(previousPr) + links else links
+    val choices = suggestions.orEmpty()
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 
@@ -84,7 +74,25 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
         title = { Text("Snooze Session") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Snooze until")
+                if (pending.isNotEmpty()) {
+                    SnoozeList(pending, enabled = !saving) { snooze ->
+                        saving = true
+                        error = null
+                        scope.launch {
+                            try {
+                                client.cancelSnooze(session.id, snooze.id)
+                                cancelled = cancelled + snooze.id
+                            } catch (cancelledJob: CancellationException) {
+                                throw cancelledJob
+                            } catch (failure: Exception) {
+                                error = failure.message ?: "Couldn't cancel the snooze."
+                            } finally {
+                                saving = false
+                            }
+                        }
+                    }
+                }
+                Text(if (pending.isEmpty()) "Snooze until" else "Add a snooze until")
                 ChoiceButton(
                     trigger.title,
                     SnoozeTrigger.entries.map(SnoozeTrigger::title),
@@ -148,7 +156,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                         error = failure.message ?: "Couldn't snooze session."
                     }
                 }
-            }) { Text(if (saving) "Saving…" else "Snooze") }
+            }) { Text(if (saving) "Saving…" else if (pending.isEmpty()) "Snooze" else "Add Snooze") }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )

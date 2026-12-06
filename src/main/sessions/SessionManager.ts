@@ -81,7 +81,7 @@ export class SessionManager {
     agents: this.agents,
   };
   private rail = new SessionRail(this.deps);
-  /** Timed and pull request snoozes; a snoozed session leaves Pinned until it wakes. */
+  /** Timed and pull request snoozes; a snoozed session leaves Pinned until its last snooze ends. */
   readonly snoozes = new SessionSnoozes(this.deps);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
@@ -137,7 +137,9 @@ export class SessionManager {
     return this.agents.draft;
   }
 
+  /** Pinning wakes a snoozed session: it ends every pending snooze. */
   pinSession(sessionId: string): boolean {
+    this.snoozes.clear(sessionId);
     return this.rail.pin(sessionId);
   }
 

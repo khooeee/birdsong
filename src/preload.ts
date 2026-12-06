@@ -43,6 +43,7 @@ const api: BirdsongApi = {
   snoozeSession: (sessionId, at, prompts) => ipcRenderer.invoke("sessions:snooze", sessionId, at, prompts),
   snoozeSessionForPullRequest: (sessionId, url, condition, prompts) =>
     ipcRenderer.invoke("sessions:snoozeForPullRequest", sessionId, url, condition, prompts),
+  cancelSnooze: (sessionId, snoozeId) => ipcRenderer.invoke("sessions:cancelSnooze", sessionId, snoozeId),
   setSessionUnread: (sessionId: string, unread: boolean) => ipcRenderer.invoke("sessions:setUnread", sessionId, unread),
   setActiveTab: (tabId: string) => ipcRenderer.invoke("sessions:setActive", tabId),
   openHome: () => ipcRenderer.invoke("home:open"),

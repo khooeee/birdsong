@@ -25,12 +25,7 @@ struct SessionRow: Equatable {
         folderAndAgent = folder.isEmpty ? session.agent : "\(folder) (\(session.agent))"
         home = session.home == true
         notice = session.continuationNotice
-        let pr = session.snoozedPullRequest.flatMap { GitHubPullRequest($0.url) }
-        let reason = session.snoozedPullRequest?.waitsForApproval == true ? "approval" : "checks"
-        snoozeNotice = pr.map { "Waiting for \(reason) on \($0.label)" } ?? session.snoozedUntil.map { until in
-            let date = Date(timeIntervalSince1970: until / 1000)
-            return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"
-        }
+        snoozeNotice = session.snoozes?.rowLabel
         error = session.status == .error ? session.error : nil
         unread = session.unread == true
         let working = session.status == .running || session.status == .connecting

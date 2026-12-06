@@ -3,9 +3,8 @@ import { githubPullRequest } from "../../../shared/githubPullRequest";
 import { ModalSelect } from "../modals/ModalSelect";
 import { transcriptPullRequests } from "../../../shared/transcriptPullRequests";
 
-export function SnoozePullRequestFields({ sessionId, previousUrl, selectedPr, onSelectPr, url, onChangeUrl, disabled }: {
+export function SnoozePullRequestFields({ sessionId, selectedPr, onSelectPr, url, onChangeUrl, disabled }: {
   sessionId: string;
-  previousUrl?: string;
   selectedPr: string | undefined;
   onSelectPr: (url: string) => void;
   url: string;
@@ -24,19 +23,17 @@ export function SnoozePullRequestFields({ sessionId, previousUrl, selectedPr, on
     return () => { cancelled = true; };
   }, [sessionId]);
 
-  const current = githubPullRequest(previousUrl);
-  const options = current && !links.some((pr) => pr.url === current.url) ? [current, ...links] : links;
-  const selected = selectedPr ?? options[0]?.url ?? "";
+  const selected = selectedPr ?? links[0]?.url ?? "";
   const preview = githubPullRequest(selected || url);
 
   return (
     <>
-      {options.length > 0 && (
+      {links.length > 0 && (
         <label>
           Pull request
           <ModalSelect name={selected ? "pullRequestUrl" : undefined} value={selected} disabled={disabled}
             onChange={(event) => onSelectPr(event.target.value)}>
-            {options.map((pr) => <option key={pr.url} value={pr.url}>{pr.label}</option>)}
+            {links.map((pr) => <option key={pr.url} value={pr.url}>{pr.label}</option>)}
             <option value="">Paste a URL…</option>
           </ModalSelect>
         </label>

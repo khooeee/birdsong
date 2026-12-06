@@ -11,9 +11,6 @@ export class SessionRail {
     const { state, persistence } = this.deps;
     const session = state.sessions.get(sessionId);
     if (!session) return false;
-    delete session.snoozedUntil;
-    delete session.snoozedPullRequest;
-    delete session.snoozePrompts;
     state.railLists = pinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     void persistence.persist();
