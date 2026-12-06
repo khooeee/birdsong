@@ -1,3 +1,5 @@
+import { agentTurns } from "../../shared/agentTurns";
+import { turnsSinceHandoff } from "../handoff/turnsSinceHandoff";
 import type { AgentKind } from "../../shared/agentKind";
 import type { Session } from "../../shared/session";
 import { availableAgents } from "../acp/availableAgents";
@@ -16,12 +18,14 @@ import { setSessionStatus } from "./setSessionStatus";
 import { setSessionUnread } from "./setSessionUnread";
 import { warmCallbacks } from "./warmCallbacks";
 import { NewSessionDraft } from "./NewSessionDraft";
+import { takeHandoffBrief } from "../handoff/takeHandoffBrief";
 import type { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 
 /** Starts, attaches and pre-warms ACP agent connections for sessions. */
 export class SessionAgents {
   readonly draft: NewSessionDraft;
   private warmCwd = "";
+  private readonly briefsInFlight = new Set<string>();
 
   constructor(
     private readonly state: SessionState,
@@ -38,9 +42,12 @@ export class SessionAgents {
   }
 
   /** Return a connected agent for the session, attaching or starting one if needed. */
-  async ensureSession(session: Session, options?: { quiet?: boolean }): Promise<AcpSession> {
+  async ensureSession(session: Session, options?: { quiet?: boolean; duringHandoff?: boolean }): Promise<AcpSession> {
     const { state } = this;
     if (!(await this.hydration.ensure(session.id))) throw new Error("No session");
+    if (!options?.duringHandoff && state.switchingAgents.has(session.id)) {
+      throw new Error("The session is switching agents");
+    }
     let acp = state.agents.get(session.id);
     if (acp?.connectionClosed) {
       // Dead agent process: drop it so the agent session resumes on a fresh one below.
@@ -60,6 +67,7 @@ export class SessionAgents {
       if (priorAgentSessionId) await acp.attachExisting(priorAgentSessionId, options);
       else await acp.start();
     }
+    if (state.agents.get(session.id) !== acp) throw new Error("The agent connection changed");
     if (acp.sessionId !== priorAgentSessionId) {
       session.agentSessionId = acp.sessionId;
       state.emitSessions();
@@ -72,7 +80,7 @@ export class SessionAgents {
     const callbacks = this.callbacksFor(session);
     const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session.modelConfig, session.planningMode);
     const turns = this.state.transcripts.get(session.id);
-    if (turns?.length) acp.restoreTurns(turns);
+    if (turns?.length) acp.restoreTurns(agentTurns(turnsSinceHandoff(turns)));
     return acp;
   }
 
@@ -103,7 +111,7 @@ export class SessionAgents {
 
   refreshCommandsIfNeeded(sessionId: string): void {
     const session = this.state.sessions.get(sessionId);
-    if (!session || !session.agentSessionId) return;
+    if (!session || !session.agentSessionId || this.state.switchingAgents.has(sessionId)) return;
     void this.refreshCommands(session).catch(() => undefined);
   }
 
@@ -127,9 +135,24 @@ export class SessionAgents {
       cancelResume: (sessionId) => this.resumer.cancel(sessionId),
       askOwners: state.askOwners,
       observer: () => state.observer,
-      takeShellContext: (sessionId) => state.shells.takeUnseen(sessionId),
+      takePromptContext: (sessionId) => this.takePromptContext(sessionId),
       noteToolCall: (session, tool) => this.worktrees.note(session, tool),
     });
+  }
+
+  /** The brief after Continue with, until the new agent has had it, then the user's `!` commands since the last prompt. */
+  private takePromptContext(sessionId: string): ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>> {
+    const { state } = this;
+    const session = state.sessions.get(sessionId);
+    const brief = session ? takeHandoffBrief(session, state.transcripts.get(sessionId) ?? [], this.briefsInFlight) : null;
+    const text = [brief?.text, state.shells.takeUnseen(sessionId)].filter(Boolean).join("\n\n");
+    if (!text) return null;
+    return {
+      text,
+      settle: brief ? ((delivered) => {
+        if (brief.settle(delivered, state.transcripts.get(sessionId) ?? [])) this.persistence.queuePersist();
+      }) : undefined,
+    };
   }
 
   private noteForkSupport(agent: AgentKind, supported: boolean): void {

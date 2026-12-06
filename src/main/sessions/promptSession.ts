@@ -11,6 +11,7 @@ export async function promptSession(
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
+  if (state.switchingAgents.has(sessionId)) throw new Error("The session is switching agents");
   // Any prompt takes over from a pending usage-limit resume.
   clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
@@ -22,6 +23,7 @@ export async function promptSession(
     const turnId = typeof prompt === "string"
       ? await acp.prompt(prompt, { wait })
       : await acp.buildPlan(prompt.planEventId);
+    if (state.agents.get(sessionId) !== acp) return turnId;
     if (session.paused) {
       session.paused = undefined;
       state.emitSessions();

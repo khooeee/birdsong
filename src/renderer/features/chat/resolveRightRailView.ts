@@ -1,3 +1,4 @@
+import { forkSupportByTurn } from "./forkSupportByTurn";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import type { RightRailSelection } from "./nextRightRailSelection";
@@ -29,14 +30,14 @@ export function resolveRightRailView({
       loadingSubagents,
     });
   }
-  const turn = (transcripts[activeSession.id] ?? []).find(
-    (entry) => entry.id === selection.turnId,
-  );
+  const turns = transcripts[activeSession.id] ?? [];
+  const turn = turns.find((entry) => entry.id === selection.turnId);
   if (!turn) return null;
   return {
     turn,
     subagent: null,
     session: activeSession,
+    forkable: forkSupportByTurn(turns).get(turn.id) ?? activeSession.supportsForkAtMessage,
     focusEventId: selection.focusEventId,
     focusKey: selection.focusKey,
   };

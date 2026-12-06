@@ -87,7 +87,7 @@ export function SessionRailMenu({
           onDismiss={onDismiss}
         />
       )}
-      <ResumeElsewhereItem session={session} pinned={pinned} onDismiss={onDismiss} />
+      <ResumeElsewhereItem session={session} onDismiss={onDismiss} />
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem
         label="Stop"

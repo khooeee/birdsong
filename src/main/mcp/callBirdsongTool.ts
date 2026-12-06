@@ -1,4 +1,5 @@
 import { errorMessage } from "../../shared/errorMessage";
+import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import type { SessionManager } from "../sessions/SessionManager";
@@ -86,11 +87,13 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       const last = Math.max(1, Math.floor(optionalNumber(args, "last") ?? 1));
       const turns = (await sessions.getTranscript(sessionId)).slice(-last);
       return turns.map((turn) =>
-        isShellTurn(turn)
-          ? { turnId: turn.id, status: turn.status, shellCommand: turn.user.text, output: turn.assistant?.text ?? "" }
-          : isVoiceTurn(turn)
-            ? { turnId: turn.id, heard: turn.user?.text ?? null, said: turn.assistant?.text ?? null }
-            : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
+        isHandoffTurn(turn)
+          ? { turnId: turn.id, note: turn.user.text }
+          : isShellTurn(turn)
+            ? { turnId: turn.id, status: turn.status, shellCommand: turn.user.text, output: turn.assistant?.text ?? "" }
+            : isVoiceTurn(turn)
+              ? { turnId: turn.id, heard: turn.user?.text ?? null, said: turn.assistant?.text ?? null }
+              : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
       );
     }
     case "update_session": {

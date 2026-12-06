@@ -15,7 +15,7 @@ enum TurnCellConfigurator {
                 joinsBelow: steers.dropFirst(index + 1).contains { !$0.isEmpty }
             )
             cell.configure(text: turn.steers?[index] ?? "", queued: false, rail: rail)
-        case .reply:
+        case .reply, .handoff:
             break
         }
     }
@@ -23,7 +23,7 @@ enum TurnCellConfigurator {
     /// What Copy puts on the pasteboard.
     static func copyText(_ turn: RemoteTurn, kind: TranscriptScrollAnchor.Row.Kind) -> String? {
         switch kind {
-        case .prompt: return turn.user
+        case .prompt, .handoff: return turn.user
         case .steer(let index): return turn.steers?[index]
         case .reply: return turn.assistant
         }

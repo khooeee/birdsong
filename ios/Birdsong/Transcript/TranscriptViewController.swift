@@ -298,11 +298,17 @@ final class TranscriptViewController: UIViewController {
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
             cell.onOpenImage = { [weak self] name, siblings in self?.presentImage(name, siblings: siblings) }
         }
+        let handoff = UICollectionView.CellRegistration<TranscriptHandoffCell, Row> { [weak self] cell, _, row in
+            guard let turn = self?.turn(row.turnId) else { return }
+            cell.configure(text: turn.user)
+            cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
+        }
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, row in
-            if case .reply = row.kind {
-                return collectionView.dequeueConfiguredReusableCell(using: reply, for: indexPath, item: row)
+            switch row.kind {
+            case .reply: collectionView.dequeueConfiguredReusableCell(using: reply, for: indexPath, item: row)
+            case .handoff: collectionView.dequeueConfiguredReusableCell(using: handoff, for: indexPath, item: row)
+            case .prompt, .steer: collectionView.dequeueConfiguredReusableCell(using: prompt, for: indexPath, item: row)
             }
-            return collectionView.dequeueConfiguredReusableCell(using: prompt, for: indexPath, item: row)
         }
     }
 

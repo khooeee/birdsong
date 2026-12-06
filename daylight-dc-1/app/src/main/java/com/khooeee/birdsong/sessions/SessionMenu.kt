@@ -36,7 +36,7 @@ fun SessionMenu(
     }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (showAgents) {
-            ContinueWithItems(session, pinned, model, onBack = { showAgents = false }, onPicked = onDismiss)
+            ContinueWithItems(session, model, onBack = { showAgents = false }, onPicked = onDismiss)
             return@DropdownMenu
         }
         if (!session.isHome && session.id !in pinUpdates) {
@@ -71,9 +71,9 @@ fun SessionMenu(
     }
 }
 
-/** The Mac's installed agents, alphabetically; picking one starts a session that takes over in the same folders. */
+/** The Mac's other installed agents, alphabetically; picking one switches the session to it. */
 @Composable
-private fun ContinueWithItems(session: Session, pinned: Boolean, model: MainViewModel, onBack: () -> Unit, onPicked: () -> Unit) {
+private fun ContinueWithItems(session: Session, model: MainViewModel, onBack: () -> Unit, onPicked: () -> Unit) {
     val agents by model.actions.agents.collectAsStateWithLifecycle()
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -85,17 +85,17 @@ private fun ContinueWithItems(session: Session, pinned: Boolean, model: MainView
         onClick = onBack,
     )
     HorizontalDivider()
-    val known = agents
+    val known = agents?.filter { it.raw != session.agent }
     when {
         known == null && failed -> DropdownMenuItem(text = { Text("Couldn't reach your Mac") }, enabled = false, onClick = {})
         known == null -> DropdownMenuItem(text = { Text("Loading…") }, enabled = false, onClick = {})
-        known.isEmpty() -> DropdownMenuItem(text = { Text("No agents installed") }, enabled = false, onClick = {})
+        known.isEmpty() -> DropdownMenuItem(text = { Text("No other agents installed") }, enabled = false, onClick = {})
         else -> known.forEach { agent ->
             DropdownMenuItem(
                 text = { Text(agent.label) },
                 onClick = {
                     onPicked()
-                    model.actions.continueWith(agent, session, pinned)
+                    model.actions.continueWith(agent, session)
                 },
             )
         }

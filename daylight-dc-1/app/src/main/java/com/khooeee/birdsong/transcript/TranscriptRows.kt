@@ -28,10 +28,20 @@ internal sealed interface TranscriptRow {
         override val key = "prompt:${turn.id}"
         override val contentType = "prompt"
     }
+
+    /** Where Continue with moved the session to another agent. */
+    data class Handoff(val turn: RemoteTurn) : TranscriptRow {
+        override val key = "handoff:${turn.id}"
+        override val contentType = "handoff"
+    }
 }
 
 internal fun transcriptRows(turns: List<RemoteTurn>): List<TranscriptRow> = buildList {
     for (turn in turns.asReversed()) {
+        if (turn.handoff == true) {
+            add(TranscriptRow.Handoff(turn))
+            continue
+        }
         add(TranscriptRow.Reply(turn))
         val shown = turn.steers.indices.filter { turn.steers[it].isNotEmpty() }
         for (index in shown.reversed()) {

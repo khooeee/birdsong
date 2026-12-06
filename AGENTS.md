@@ -49,6 +49,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Files: tree and editor | `files/`, `workingFolders/` | `explorer/`, `editor/`, `files/` | `Files/` | `files/` |
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
+| Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |

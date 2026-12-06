@@ -228,3 +228,34 @@ html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(
   line-height: var(--font-prose-line);
   letter-spacing: -0.003em;
 }
+
+/* Continue with: a rule across the transcript naming the new agent, with the brief it got behind a toggle. */
+.handoff-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--font-ui-size);
+}
+
+.handoff-divider::before,
+.handoff-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
+.handoff-toggle {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.handoff-brief {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+}

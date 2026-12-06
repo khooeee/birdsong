@@ -1,8 +1,9 @@
-import { memo, type RefObject, useEffect } from "react";
+import { memo, type RefObject, useEffect, useMemo } from "react";
 import { latestAgentTurn } from "../../../shared/latestAgentTurn";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { onEditContextMenu } from "../copy/onEditContextMenu";
+import { forkSupportByTurn } from "./forkSupportByTurn";
 import { isFeedEvent } from "./isFeedEvent";
 import { ThinkingIndicator } from "./ThinkingIndicator";
 import { SessionTurn } from "./SessionTurn";
@@ -31,6 +32,7 @@ export const SessionTranscript = memo(function SessionTranscript({
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
   const messageSession = useMessageSession(session);
+  const historicalForkSupport = useMemo(() => forkSupportByTurn(turns), [turns]);
   const latest = session.planningMode && session.supportsPlanning && session.status === "ready"
     ? latestAgentTurn(turns) : undefined;
   const planSessionId = latest?.assistant?.planAgentSessionId;
@@ -59,6 +61,7 @@ export const SessionTranscript = memo(function SessionTranscript({
               key={turn.id}
               session={messageSession}
               turn={turn}
+              forkable={historicalForkSupport.get(turn.id) ?? !!session.supportsForkAtMessage}
               onBuild={turn.id === buildable ? onBuild : undefined}
               onOpenRightRail={onOpenRightRail}
             />

@@ -1,4 +1,5 @@
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
+import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 import type { FindSource } from "./FindSource";
 import { matchSnippet } from "./matchSnippet";
@@ -15,6 +16,8 @@ export function findInSessionSource(source: FindSource, query: string): FindInSe
   if (!needle) return [];
   const hits: FindInSessionsHit[] = [];
   for (const turn of source.turns) {
+    // A Continue with brief repeats the transcript above it.
+    if (isHandoffTurn(turn)) continue;
     for (const item of turnItems(turn)) {
       if (!item.text.toLowerCase().includes(needle)) continue;
       hits.push({

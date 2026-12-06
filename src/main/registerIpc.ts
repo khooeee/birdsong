@@ -19,7 +19,6 @@ import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
 import type { SessionManager } from "./sessions/SessionManager";
 import { submitComposerEntry } from "./sessions/submitComposerEntry";
-import { continueSession } from "./sessions/continueSession";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
 import type { AppSettings } from "../shared/appSettings";
@@ -86,9 +85,7 @@ export function registerIpc({
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
   ipcMain.handle("sessions:recentFolders", () => sessions.recentFolders());
   ipcMain.handle("sessions:fork", (_e, sessionId: string, eventId?: string) => sessions.forkSession(sessionId, eventId));
-  ipcMain.handle("sessions:continue", (_e, sessionId: string, agent: AgentKind, pin: boolean) =>
-    continueSession(sessions, sessionId, agent, { pin, focus: true }),
-  );
+  ipcMain.handle("sessions:continue", (_e, sessionId: string, agent: AgentKind) => sessions.continueWith(sessionId, agent));
   ipcMain.handle("sessions:close", (_e, sessionId: string) => sessions.closeSession(sessionId));
   ipcMain.handle("sessions:rename", (_e, sessionId: string, title: string) => {
     sessions.renameSession(sessionId, title);

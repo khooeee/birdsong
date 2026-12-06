@@ -24,6 +24,7 @@ export type SessionMeta = Pick<
   | "resumePrompt"
   | "paused"
   | "unread"
+  | "handoffPending"
 >;
 
 function readUsage(value: unknown): SessionUsage | undefined {
@@ -78,6 +79,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
         : undefined,
       paused: parsed.paused === true || undefined,
       unread: parsed.unread === true || undefined,
+      handoffPending: parsed.handoffPending === true || undefined,
     };
   } catch (err) {
     if (isMissingFile(err)) return null;

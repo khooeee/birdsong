@@ -4,7 +4,7 @@ import UIKit
 enum TurnStepText {
     static func show(_ item: RemoteTurnItem, in view: MarkdownView) {
         switch item.role {
-        case "user", "assistant":
+        case "user", "assistant", "handoff":
             view.show(markdown: item.text)
         case "thought":
             view.show(markdown: item.text, color: .secondaryLabel)

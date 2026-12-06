@@ -17,5 +17,6 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     resumePrompt: session.resumePrompt,
     paused: session.paused || undefined,
     unread: session.unread || undefined,
+    handoffPending: session.handoffPending,
   };
 }

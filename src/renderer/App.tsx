@@ -217,6 +217,7 @@ export function App() {
             session={rightRailView.session}
             turn={rightRailView.turn}
             subagent={rightRailView.subagent}
+            forkable={rightRailView.forkable}
             scrollRef={rightRailScrollRef}
             focusEventId={rightRailView.focusEventId}
             focusKey={rightRailView.focusKey}

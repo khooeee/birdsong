@@ -1,4 +1,5 @@
 import { isNoticeTurn } from "../../shared/isNoticeTurn";
+import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import { turnImages } from "../../shared/turnImages";
@@ -14,6 +15,10 @@ function steerTexts(turn: TranscriptTurn): string[] | undefined {
 
 /** Drop thoughts, tool calls and file diffs so streaming a turn to a phone stays small. */
 export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
+  // A divider on phones; older apps show it as a prompt with no reply.
+  if (isHandoffTurn(turn)) {
+    return { id: turn.id, at: turn.at, status: turn.status, user: turn.user.text, assistant: null, nonAgent: true, handoff: true };
+  }
   // Phones show a `!` command as a prompt and its output as a fenced reply.
   if (isShellTurn(turn)) {
     return {

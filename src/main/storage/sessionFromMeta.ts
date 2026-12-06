@@ -21,5 +21,6 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     resumePrompt: meta?.resumePrompt,
     paused: meta?.paused,
     unread: meta?.unread,
+    handoffPending: meta?.handoffPending,
   };
 }

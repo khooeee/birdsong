@@ -17,6 +17,7 @@ export const RightRail = memo(function RightRail({
   session,
   turn,
   subagent,
+  forkable,
   scrollRef,
   focusEventId,
   focusKey,
@@ -26,6 +27,7 @@ export const RightRail = memo(function RightRail({
   session: Session;
   turn: TranscriptTurn | null;
   subagent: RightRailView["subagent"];
+  forkable?: boolean;
   scrollRef: RefObject<HTMLDivElement | null>;
   focusEventId?: string;
   focusKey: number;
@@ -63,7 +65,7 @@ export const RightRail = memo(function RightRail({
           session={messageSession}
           turn={entry}
           userLabel={userLabel}
-          forkable={!subagent}
+          forkable={forkable}
         />
       ))}
     </RightRailLayout>

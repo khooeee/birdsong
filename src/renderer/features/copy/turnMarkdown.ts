@@ -2,6 +2,7 @@ import type { AgentKind } from "../../../shared/agentKind";
 import type { TranscriptItem, TranscriptTurn } from "../../../shared/transcript";
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
 import { fencedCode } from "../../../shared/fencedCode";
+import { isHandoffTurn } from "../../../shared/isHandoffTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 
@@ -10,6 +11,7 @@ const UNFENCED_ROLES = new Set(["user", "assistant", "thought", "subagent", "voi
 
 /** One turn as markdown: each message under a `## Role · time` heading. */
 export function turnMarkdown(turn: TranscriptTurn, agent: AgentKind): string {
+  if (isHandoffTurn(turn)) return `_${turn.user.text}_`;
   const shell = isShellTurn(turn);
   const voice = isVoiceTurn(turn);
   const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : voice ? "voice" : "user")] : [];

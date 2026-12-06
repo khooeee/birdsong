@@ -88,6 +88,7 @@ fun TranscriptList(
                 is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
                     onDetails(row.turn.id, false)
                 }
+                is TranscriptRow.Handoff -> HandoffDivider(row.turn.user) { onDetails(row.turn.id, true) }
                 is TranscriptRow.Steer -> PromptCard(
                     row.text,
                     // Mid-grey: the desktop's soft accent would wash out on the reflective screen.

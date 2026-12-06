@@ -21,8 +21,10 @@ data class RemoteTurn(
     /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */
     val imageNames: List<String>? = null,
     val plan: Plan? = null,
-    /** Shell commands and voice turns do not supersede an agent's plan. */
+    /** Shell commands, voice turns and Continue with dividers do not supersede an agent's plan. */
     val nonAgent: Boolean? = null,
+    /** Continue with moved the session to another agent here; [user] names it and Turn Details shows the brief. */
+    val handoff: Boolean? = null,
 ) {
     @Serializable
     data class Plan(val eventId: String, val agentSessionId: String)

@@ -17,7 +17,6 @@ import { availableAgents } from "../acp/availableAgents";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
 import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit";
-import { continueSession } from "../sessions/continueSession";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiffRequest } from "./diffRoutes";
 import { handleScheduleRequest } from "./scheduleRoutes";
@@ -169,9 +168,9 @@ export async function handleControlRequest(
     if (method === "POST" && action === "continue") {
       const body = await readJson(req);
       if (!isAgentKind(body.agent)) return sendJson(res, 400, { error: `agent must be ${orList(AGENT_KINDS)}` });
+      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       // Like POST /sessions, keep the user's current view on the Mac.
-      const session = await continueSession(sessions, sessionId, body.agent, { pin: body.pin === true, focus: false });
-      return sendJson(res, 200, session);
+      return sendJson(res, 200, await sessions.continueWith(sessionId, body.agent, { focus: false }));
     }
     if (method === "POST" && action === "pin") {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });

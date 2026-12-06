@@ -3,6 +3,7 @@ import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { metaFromSession } from "../storage/metaFromSession";
 import type { BrowserWindow } from "electron";
+import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
@@ -31,6 +32,7 @@ import { rememberRecentFolder } from "./rememberRecentFolder";
 import { recentFolders } from "./recentFolders";
 import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
+import { continueSession } from "./continueSession";
 import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
 import { noteVoice } from "./noteVoice";
@@ -167,6 +169,11 @@ export class SessionManager {
     const session = await forkSession(this.deps, sessionId, eventId, focus);
     await this.trimRail(session.id);
     return session;
+  }
+
+  /** Continue with: switch the session to `agent` in place; `focus: false` keeps the current view (control API). */
+  continueWith(sessionId: string, agent: AgentKind, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
+    return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, focus);
   }
 
   /** Keep the rail under sessionListMax after it grows. */

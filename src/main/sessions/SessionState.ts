@@ -23,6 +23,7 @@ export class SessionState {
   private lists: SessionRailLists = { pinnedIds: [], unpinnedIds: [] };
   private home: string | null = null;
   agents = new Map<string, AcpSession>();
+  readonly switchingAgents = new Set<string>();
   transcripts = new Map<string, TranscriptTurn[]>();
   subagentTranscripts = new SubagentTranscriptStore();
   /** Running `!` commands, and finished ones the agent has not heard about. */
@@ -83,7 +84,7 @@ export class SessionState {
 
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
   sessionPayload(session: ManagedSession): Session {
-    const { resumePrompt: _resumePrompt, ...summary } = session;
+    const { resumePrompt: _resumePrompt, handoffPending: _handoffPending, ...summary } = session;
     const offersPlanning = session.supportsPlanning ??
       (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
     return {

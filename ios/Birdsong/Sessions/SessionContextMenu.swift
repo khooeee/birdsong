@@ -14,7 +14,7 @@ final class SessionContextMenu {
     private let onPinned: (String, Bool) -> Void
     private let onStarted: (Session) -> Void
 
-    /// `onPinned` gets a session the Mac pinned or unpinned; `onStarted` gets the session Fork or Continue with started.
+    /// `onPinned` gets a session the Mac pinned or unpinned; `onStarted` gets the session Fork started or Continue with switched.
     init(
         client: BirdsongClient,
         presenter: UIViewController,
@@ -39,7 +39,7 @@ final class SessionContextMenu {
             renameAction(session),
             unreadAction(session),
             forkAction(session),
-            continueWith.element(for: session, pinned: pinned),
+            continueWith.element(for: session),
         ]
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
         configuration.preferredMenuElementOrder = .fixed

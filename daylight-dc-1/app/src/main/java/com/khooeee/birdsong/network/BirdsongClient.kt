@@ -131,12 +131,9 @@ class BirdsongClient(val config: ServerConfig) {
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }
 
-    /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
-    suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {
-        val body = buildJsonObject {
-            put("agent", agent.raw)
-            put("pin", pin)
-        }
+    /** Continue with: the same session carries on with `agent`, which gets a brief of the work so far. */
+    suspend fun continueSession(sessionId: String, agent: SessionAgent): Session {
+        val body = buildJsonObject { put("agent", agent.raw) }
         return BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "continue"), "POST", body.toString()))
     }
 

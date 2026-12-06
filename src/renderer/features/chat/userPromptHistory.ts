@@ -1,3 +1,4 @@
+import { isHandoffTurn } from "../../../shared/isHandoffTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
@@ -7,7 +8,7 @@ export function userPromptHistory(turns: TranscriptTurn[]): string[] {
   const out: string[] = [];
   for (let i = turns.length - 1; i >= 0; i -= 1) {
     const turn = turns[i]!;
-    if (!turn.user || isVoiceTurn(turn)) continue;
+    if (!turn.user || isVoiceTurn(turn) || isHandoffTurn(turn)) continue;
     const text = `${isShellTurn(turn) ? "!" : ""}${turn.user.text.trimEnd()}`;
     if (text) out.push(text);
   }

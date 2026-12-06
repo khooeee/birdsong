@@ -44,9 +44,10 @@ class SessionActions(
         start("Couldn't fork session", "The fork failed to start.") { client.forkSession(session.id) }
     }
 
-    fun continueWith(agent: SessionAgent, source: Session, pin: Boolean) {
+    /** Switches [source] to [agent] in place; the returned session is the same one. */
+    fun continueWith(agent: SessionAgent, source: Session) {
         start("Couldn't continue with ${agent.label}", "The session failed to start.") {
-            client.continueSession(source.id, agent, pin)
+            client.continueSession(source.id, agent)
         }
     }
 

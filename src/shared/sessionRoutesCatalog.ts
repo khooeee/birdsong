@@ -66,12 +66,10 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/continue",
       auth: true,
-      summary: "Hand the session's work to another agent: a new session in its folders, prompted to read its transcript and carry on",
-      body: {
-        agent: AGENT_KINDS.join(" | "),
-        pin: "optional boolean — pin the new session at the top of the rail",
-      },
-      response: "Session — the new session",
+      summary: "Continue with: the session carries on with another agent. The old agent stops; the transcript gets a " +
+        "\"Continued with\" turn, and the next prompt brings the new agent a brief of the work so far",
+      body: { agent: AGENT_KINDS.join(" | ") },
+      response: "Session — the same session, now with the new agent; status is \"error\" when it can't start",
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"agent":"codex"}' ${b}/sessions/<id>/continue`,
