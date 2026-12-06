@@ -86,7 +86,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Choose **CRONs** from the rail's **…** menu to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {

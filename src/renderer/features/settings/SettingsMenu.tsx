@@ -7,17 +7,19 @@ import { dialogOpen } from "../shortcuts/dialogOpen";
 import { MeatballIcon } from "./MeatballIcon";
 import { FindHistoryIcon } from "./FindHistoryIcon";
 import { AgentHealthIcon } from "./AgentHealthIcon";
+import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
 import { FolderIcon } from "./FolderIcon";
 import { ZenModeIcon } from "./ZenModeIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
+import { CronsModal } from "../crons/CronsModal";
 import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
 import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
 
-/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then app settings, each with a leading icon. */
+/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then Agent Health, CRONs and app settings, each with a leading icon. */
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
@@ -25,6 +27,7 @@ export function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
+  const [cronsOpen, setCronsOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -118,6 +121,15 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
+              onClick={closeThen(async () => setCronsOpen(true))}
+            >
+              <CalendarIcon />
+              CRONs
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="settings-item"
               onClick={closeThen(async () => {
                 rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
                 setSettingsOpen(true);
@@ -151,6 +163,7 @@ export function SettingsMenu() {
         )}
       {settingsOpen && createPortal(<SettingsModal onClose={() => setSettingsOpen(false)} />, document.body)}
       {healthOpen && createPortal(<AgentHealthModal onClose={() => setHealthOpen(false)} />, document.body)}
+      {cronsOpen && createPortal(<CronsModal onClose={() => setCronsOpen(false)} />, document.body)}
       <button
         type="button"
         className={`rail-session ${open ? "active" : ""}`}

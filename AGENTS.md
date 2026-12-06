@@ -52,7 +52,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
 | Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`; running updates and results in `agentUpdateStatus.ts`, streamed by `remote/AgentUpdateStreams.ts`) | `agentHealth/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `AgentHealth/` | `agenthealth/` |
-| Crons | `crons/`, `notifications/` (Mac alert or toast) | `crons/` | `Schedules/` | `schedules/` |
+| Crons | `crons/`, `notifications/` (Mac alert or toast) | `crons/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `Schedules/` | `schedules/` |
 | Settings | `appSettings.ts`, `storage/` | `settings/` | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
