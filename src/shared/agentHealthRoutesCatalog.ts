@@ -1,5 +1,7 @@
+import type { CatalogRoute } from "./CatalogRoute";
+
 /** GET / catalog entries for checking and updating each agent's own CLI. */
-export function agentHealthRoutesCatalog(b: string) {
+export function agentHealthRoutesCatalog(b: string): CatalogRoute[] {
   return [
     {
       method: "GET",

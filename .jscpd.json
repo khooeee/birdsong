@@ -2,7 +2,11 @@
   "path": ["src", "scripts", "assets", "ios/Birdsong", "daylight-dc-1/app/src"],
   "format": ["typescript", "tsx", "javascript", "swift", "kotlin", "css"],
   "ignore": ["**/*.d.ts"],
-  "ignorePattern": ["import\\s+[\\w.*]+"],
+  "ignorePattern": [
+    "import\\s+[\\w.*]+",
+    "(?x) # LineIcon wrappers share SVG defaults; each icon has distinct geometry.\n(?:export\\s+function\\s+\\w+Icon\\b[^\\n]*\\{\\s*return\\s*\\(\\s*)?<LineIcon\\b[^>]*>[\\s\\S]*?</LineIcon>",
+    "(?xm) # Programmatic UIKit controllers all supply an unavailable storyboard initializer.\n^\\s*@available\\(\\*,\\s*unavailable\\)\\s*\\n\\s*required\\s+init\\?\\(coder:\\s*NSCoder\\)[^\\n]*"
+  ],
   "minTokens": 50,
   "minLines": 6,
   "similarity": 0.75,

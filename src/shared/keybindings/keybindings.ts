@@ -10,7 +10,7 @@ type Binding = {
   ios?: Scope;
 };
 
-export const keybindings = {
+const keybindings = {
   selectSessions: { label: "Show Sessions", keys: ["Primary+Shift+S"], desktop: "all", daylight: "all" },
   selectFiles: { label: "Show Files", keys: ["Primary+Shift+E"], desktop: "all", daylight: "all" },
   selectDiff: { label: "Show Diff", keys: ["Primary+Shift+D"], desktop: "all", daylight: "all", ios: "all" },

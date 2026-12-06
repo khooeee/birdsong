@@ -5,7 +5,7 @@ export interface MuseUsage {
   hint: string | null;
 }
 
-export interface MuseAllowance {
+interface MuseAllowance {
   tier: string;
   window: MuseAllowanceWindow;
   weekly: MuseAllowanceWindow;

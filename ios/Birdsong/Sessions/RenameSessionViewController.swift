@@ -84,10 +84,8 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
 
     private func setSaving(_ saving: Bool) {
         isSaving = saving
-        navigationController?.isModalInPresentation = saving
-        navigationItem.leftBarButtonItem?.isEnabled = !saving
+        setFormSubmitting(saving, confirmTitle: saving ? "Saving…" : "Save")
         textView.isEditable = !saving
-        saveButton.title = saving ? "Saving…" : "Save"
         updateSaveButton()
     }
 }

@@ -1,6 +1,7 @@
 import * as fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
+import { submitComposerEntry } from "../sessions/submitComposerEntry";
 import { controlCatalogJson } from "./controlCatalogJson";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
@@ -133,8 +134,7 @@ export async function handleControlRequest(
       const body = await readJson(req);
       const text = typeof body.text === "string" ? body.text : "";
       if (!text.trim()) return sendJson(res, 400, { error: "text is required" });
-      const turnId = await sessions.enqueuePrompt(sessionId, text);
-      await sessions.composerDrafts.clearSubmitted(sessionId, body.draftRevision);
+      const turnId = await submitComposerEntry(sessions, sessionId, { prompt: text }, body.draftRevision);
       return sendJson(res, 200, { sessionId, turnId, ok: true });
     }
     if (method === "POST" && action === "shell") {
@@ -142,8 +142,7 @@ export async function handleControlRequest(
       const command = typeof body.command === "string" ? body.command : "";
       if (!command.trim()) return sendJson(res, 400, { error: "command is required" });
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      const turnId = await sessions.shell.run(sessionId, command);
-      await sessions.composerDrafts.clearSubmitted(sessionId, body.draftRevision);
+      const turnId = await submitComposerEntry(sessions, sessionId, { command }, body.draftRevision);
       return sendJson(res, 200, { sessionId, turnId, ok: true });
     }
     if (method === "POST" && action === "rename") {

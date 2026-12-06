@@ -31,7 +31,7 @@ Read this before searching. When you add, move or rename a feature area, update 
 
 The phones are thin clients of the desktop's HTTP control server, reached over Tailscale:
 
-- **Requests:** `src/main/control/controlRoutes.ts` dispatches to the `*Routes.ts` handlers beside it. Response shapes are in `controlResponseTypes.ts`. The `GET /` catalog is `src/shared/controlRoutesCatalog.ts`.
+- **Requests:** `src/main/control/controlRoutes.ts` dispatches to the `*Routes.ts` handlers beside it. Response shapes are in `controlResponseTypes.ts`. The `GET /` catalog starts in `src/shared/controlRoutesCatalog.ts` and includes the other `*RoutesCatalog.ts` files beside it.
 - **Live updates:** server-sent events from `src/main/remote/RemoteEventHub.ts`, parsed by `RemoteEvent` on each phone (iOS `Network/`, Daylight `network/`).
 - **Wire models:** desktop `src/main/remote/Remote*.ts` match iOS `ios/Birdsong/Models/` and Daylight `<daylight>/model/`. The two phone model folders mirror each other file for file; change them together.
 - **Clients:** iOS `Network/BirdsongClient.swift` plus `BirdsongClient+<Area>.swift`; Daylight `network/BirdsongClient.kt` plus `DiffClient.kt`, `FileClient.kt` and `ImageClient.kt`.

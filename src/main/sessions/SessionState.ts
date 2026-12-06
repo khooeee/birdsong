@@ -63,10 +63,6 @@ export class SessionState {
     if (session?.unread) session.unread = false;
   }
 
-  setRailLists(lists: SessionRailLists): void {
-    this.railLists = lists;
-  }
-
   /** The session in the main panel, if any. */
   activeSession(): Session | null {
     return this.activeTabId ? this.sessions.get(this.activeTabId) ?? null : null;

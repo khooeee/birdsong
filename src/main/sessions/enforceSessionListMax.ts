@@ -3,7 +3,6 @@ import { getAppSettings } from "../appSettings";
 import { overflowSessionIds } from "./overflowSessionIds";
 import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
-import { softCloseHost } from "./softCloseHost";
 
 /**
  * Soft-close oldest rail sessions when over sessionListMax. Spares the active
@@ -23,7 +22,7 @@ export async function enforceSessionListMax(deps: SessionDeps, keepId?: string):
   const unpinnedCap = Math.max(0, max - state.railLists.pinnedIds.length);
   const toClose = overflowSessionIds(state.railLists.unpinnedIds, unpinnedCap, protect);
   if (toClose.length === 0) return false;
-  for (const id of toClose) await softCloseSession(softCloseHost(deps), id);
+  for (const id of toClose) await softCloseSession(deps, id);
   state.emitSessions();
   return true;
 }

@@ -2,7 +2,6 @@ import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
-import { softCloseHost } from "./softCloseHost";
 
 /** Pin, unpin, rename and close sessions in the rail. Home stays: it can't be unpinned or closed. */
 export class SessionRail {
@@ -44,7 +43,7 @@ export class SessionRail {
     if (!state.sessions.has(sessionId)) return;
     if (sessionId === state.homeId) throw new Error("Home can't be closed. Use Start Fresh for a new Home chat.");
     state.shells.stop(sessionId);
-    await softCloseSession(softCloseHost(this.deps), sessionId);
+    await softCloseSession(this.deps, sessionId);
     state.emitSessions();
     void persistence.persist();
   }

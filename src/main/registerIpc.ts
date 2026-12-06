@@ -18,6 +18,7 @@ import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
 import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
 import type { SessionManager } from "./sessions/SessionManager";
+import { submitComposerEntry } from "./sessions/submitComposerEntry";
 import { continueSession } from "./sessions/continueSession";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
@@ -119,8 +120,7 @@ export function registerIpc({
     sessions.composerDrafts.save(sessionId, text),
   );
   ipcMain.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
-    await sessions.enqueuePrompt(sessionId, text);
-    await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
+    await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
   });
   ipcMain.handle("session:setPlanningMode", (_e, sessionId: string, active: boolean) =>
     sessions.setPlanningMode(sessionId, active),
@@ -132,8 +132,7 @@ export function registerIpc({
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
   ipcMain.handle("session:shell", async (_e, sessionId: string, command: string, draftRevision?: number) => {
-    await sessions.shell.run(sessionId, command);
-    await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
+    await submitComposerEntry(sessions, sessionId, { command }, draftRevision);
   });
   ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
   ipcMain.handle("sessions:resumePaused", () => sessions.resumePaused());

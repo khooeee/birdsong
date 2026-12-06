@@ -12,11 +12,7 @@ final class TranscriptViewController: UIViewController {
     private let sessionSubscription: EventSubscription
     private var turns: [RemoteTurn] = []
     private var loaded = false
-    /// Follow new output until the user scrolls up; scrolling back to the end resumes it.
-    private var followsEnd: Bool
-    private var scrollAnchor: TranscriptScrollAnchor?
-    private var pendingTargetHit: FindInSessionsHit?
-    private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
+    private let scrollPosition: TranscriptScrollPosition
     private var isVisible = false
     private let composer = ComposerView()
     private let draft: ComposerDraftSync
@@ -37,10 +33,7 @@ final class TranscriptViewController: UIViewController {
         self.client = client
         self.voice = voice
         self.session = session
-        self.scrollAnchor = targetHit == nil ? scrollAnchor : nil
-        self.pendingTargetHit = targetHit
-        self.saveScrollAnchor = saveScrollAnchor
-        followsEnd = scrollAnchor == nil && targetHit == nil
+        scrollPosition = TranscriptScrollPosition(anchor: scrollAnchor, targetHit: targetHit, saveAnchor: saveScrollAnchor)
         let query = targetHit.map { [URLQueryItem(name: "aroundTurnId", value: $0.turnId)] } ?? []
         subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"], query: query)
         sessionSubscription = EventSubscription(client: client, path: ["events"])
@@ -122,12 +115,7 @@ final class TranscriptViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         isVisible = false
-        guard loaded, scrollAnchor == nil else { return }
-        if followsEnd {
-            saveScrollAnchor(nil)
-        } else if let anchor = TranscriptScrollAnchor.capture(in: collectionView, rowAt: dataSource.itemIdentifier(for:)) {
-            saveScrollAnchor(anchor)
-        }
+        if loaded { scrollPosition.save(in: collectionView, dataSource: dataSource) }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -140,7 +128,7 @@ final class TranscriptViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         // The keyboard or a growing composer shrinks the list; keep the newest reply in view.
-        if followsEnd { collectionView.scrollToFeedEnd() }
+        scrollPosition.layout(collectionView)
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
@@ -231,8 +219,7 @@ final class TranscriptViewController: UIViewController {
     }
 
     private func send(_ text: String) {
-        scrollAnchor = nil
-        followsEnd = true
+        scrollPosition.followEnd()
         composer.isSending = true
         Task {
             defer { composer.isSending = false }
@@ -259,8 +246,7 @@ final class TranscriptViewController: UIViewController {
 
     private func buildPlan(_ turn: RemoteTurn) {
         guard turn.id == planning.buildableTurnId(session: session, turns: turns), let plan = turn.plan else { return }
-        scrollAnchor = nil
-        followsEnd = true
+        scrollPosition.followEnd()
         planning.build(plan)
     }
 
@@ -290,36 +276,13 @@ final class TranscriptViewController: UIViewController {
     }
 
     private func showError(_ message: String, title: String = "Couldn't reach Birdsong") {
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
+        showAlert(title: title, message: message)
     }
 
     private func updateScrollPosition() {
-        if isVisible, loaded, let hit = pendingTargetHit {
-            pendingTargetHit = nil
-            let items = dataSource.snapshot().itemIdentifiers
-            let preferredKind: Row.Kind = hit.role == "user" ? .prompt : .reply
-            let target = items.first { $0.turnId == hit.turnId && $0.kind == preferredKind }
-                ?? items.first { $0.turnId == hit.turnId }
-            if let target, let indexPath = dataSource.indexPath(for: target) {
-                collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
-                if hit.role != "user", hit.role != "assistant" {
-                    showDetails(hit.turnId, openAtEnd: false)
-                }
-            } else {
-                followsEnd = true
-            }
+        scrollPosition.update(in: collectionView, dataSource: dataSource, canRestore: isVisible && loaded) { turnId in
+            showDetails(turnId, openAtEnd: false)
         }
-        if isVisible, loaded, let anchor = scrollAnchor {
-            scrollAnchor = nil
-            if let indexPath = dataSource.indexPath(for: anchor.row) {
-                anchor.restore(in: collectionView, at: indexPath)
-            } else {
-                followsEnd = true
-            }
-        }
-        if followsEnd { collectionView.scrollToFeedEnd() }
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Row> {
@@ -355,8 +318,7 @@ final class TranscriptViewController: UIViewController {
 extension TranscriptViewController: UICollectionViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard scrollView.isTracking || scrollView.isDecelerating else { return }
-        scrollAnchor = nil
-        followsEnd = collectionView.isNearEnd
+        scrollPosition.didScroll(collectionView)
     }
 
     func collectionView(

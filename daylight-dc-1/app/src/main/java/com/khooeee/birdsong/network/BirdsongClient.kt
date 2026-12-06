@@ -164,20 +164,22 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** Sends, or steers into the running turn where the agent supports it. */
     suspend fun sendPrompt(text: String, sessionId: String, draftRevision: Long?) {
-        val body = buildJsonObject {
-            put("text", text)
-            if (draftRevision != null) put("draftRevision", draftRevision)
-        }
-        http.send(listOf("sessions", sessionId, "prompt"), "POST", body.toString())
+        sendComposerEntry(sessionId, "prompt", "text", text, draftRevision)
     }
 
     /** Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt. */
     suspend fun runShell(command: String, sessionId: String, draftRevision: Long?) {
+        sendComposerEntry(sessionId, "shell", "command", command, draftRevision)
+    }
+
+    private suspend fun sendComposerEntry(
+        sessionId: String, route: String, field: String, value: String, draftRevision: Long?,
+    ) {
         val body = buildJsonObject {
-            put("command", command)
-            if (draftRevision != null) put("draftRevision", draftRevision)
+            put(field, value)
+            draftRevision?.let { put("draftRevision", it) }
         }
-        http.send(listOf("sessions", sessionId, "shell"), "POST", body.toString())
+        http.send(listOf("sessions", sessionId, route), "POST", body.toString())
     }
 
     suspend fun cancel(sessionId: String) {

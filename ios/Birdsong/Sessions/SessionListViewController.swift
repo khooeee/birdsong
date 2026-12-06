@@ -50,10 +50,10 @@ final class SessionListViewController: UIViewController {
         navigationItem.backButtonTitle = "Sessions"
         navigationItem.leftBarButtonItem = SessionListBarItems.newSession { [weak self] in self?.showNewSession() }
         navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
-            usage: { [weak self] in self?.showUsage() },
+            usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },
-            crons: { [weak self] in self?.showCrons() },
-            agentHealth: { [weak self] in self?.showAgentHealth() },
+            crons: { [weak self] in self?.showSheet(CronsViewController.init(client:)) },
+            agentHealth: { [weak self] in self?.showSheet(AgentHealthViewController.init(client:)) },
             connection: { [weak self] in self?.onPairTapped() }
         )
         contentView.searchBar.delegate = self
@@ -97,12 +97,8 @@ final class SessionListViewController: UIViewController {
         present(UINavigationController(rootViewController: form), animated: true)
     }
 
-    private func showUsage() {
-        present(UINavigationController(rootViewController: UsageViewController(client: client)), animated: true)
-    }
-
-    private func showAgentHealth() {
-        present(UINavigationController(rootViewController: AgentHealthViewController(client: client)), animated: true)
+    private func showSheet(_ makeController: (BirdsongClient) -> UIViewController) {
+        present(UINavigationController(rootViewController: makeController(client)), animated: true)
     }
 
     private func showFindInHistory() {
@@ -128,10 +124,6 @@ final class SessionListViewController: UIViewController {
                 showAlert(title: "Couldn't open session", message: error.localizedDescription)
             }
         }
-    }
-
-    private func showCrons() {
-        present(UINavigationController(rootViewController: CronsViewController(client: client)), animated: true)
     }
 
     /// Opens the session a push named, once the rail knows it.

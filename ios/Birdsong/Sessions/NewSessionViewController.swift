@@ -232,10 +232,8 @@ final class NewSessionViewController: UIViewController {
 
     private func setCreating(_ creating: Bool) {
         isCreating = creating
-        navigationController?.isModalInPresentation = creating
-        navigationItem.leftBarButtonItem?.isEnabled = !creating
+        setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
         updatePlanCheckbox()
-        createButton.title = creating ? "Starting…" : "Create"
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating
         recentButton.isEnabled = !creating

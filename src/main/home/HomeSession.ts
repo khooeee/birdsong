@@ -5,7 +5,6 @@ import { createSession } from "../sessions/createSession";
 import { openSession } from "../sessions/openSession";
 import type { SessionDeps } from "../sessions/SessionDeps";
 import { setSessionStatus } from "../sessions/setSessionStatus";
-import { softCloseHost } from "../sessions/softCloseHost";
 import { softCloseSession } from "../sessions/softCloseSession";
 
 async function directory(cwd: string): Promise<boolean> {
@@ -80,7 +79,7 @@ export class HomeSession {
     const onScreen = focus || (oldId !== null && state.activeTabId === oldId);
     state.homeId = null;
     if (oldId && state.sessions.has(oldId)) {
-      await softCloseSession(softCloseHost(this.deps), oldId);
+      await softCloseSession(this.deps, oldId);
       state.emitSessions();
     }
     const { homeCwd, homeAgent } = getAppSettings();

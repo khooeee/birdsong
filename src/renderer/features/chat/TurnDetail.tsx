@@ -1,6 +1,7 @@
 import { memo } from "react";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { StoppedMessage } from "./StoppedMessage";
 import { TranscriptMessage } from "./TranscriptMessage";
 import { TurnEvents } from "./TurnEvents";
 import type { MessageSession } from "./useMessageSession";
@@ -38,9 +39,7 @@ export const TurnDetail = memo(function TurnDetail({
         />
       ) : null}
       {!running && !turn.assistant && turn.status === "stopped" ? (
-        <div className="message stopped" data-event-id={`${turn.id}-stopped`}>
-          <div className="body">Stopped</div>
-        </div>
+        <StoppedMessage turnId={turn.id} />
       ) : null}
     </div>
   );

@@ -1,19 +1,24 @@
 import { removeSessionFromLists } from "../railLists/removeSessionFromLists";
-import type { HydrationHost } from "./HydrationHost";
+import type { SessionState } from "../sessions/SessionState";
+import type { SessionPersistence } from "../sessions/SessionPersistence";
 
 /** Session folder missing: drop the open entry and tell the UI. */
-export function forgetMissingSession(host: HydrationHost, sessionId: string): void {
-  const title = host.sessions.get(sessionId)?.title;
-  if (host.sessions.has(sessionId)) {
-    host.sessions.delete(sessionId);
-    host.transcripts.delete(sessionId);
-    host.hydrated.delete(sessionId);
-    host.setRailLists(removeSessionFromLists(host.railLists, sessionId));
-    if (host.activeTabId === sessionId) host.setActiveTabId(null);
-    host.emitSessions();
+export function forgetMissingSession(
+  state: SessionState,
+  persistence: SessionPersistence,
+  sessionId: string,
+): void {
+  const title = state.sessions.get(sessionId)?.title;
+  if (state.sessions.has(sessionId)) {
+    state.sessions.delete(sessionId);
+    state.transcripts.delete(sessionId);
+    state.hydrated.delete(sessionId);
+    state.railLists = removeSessionFromLists(state.railLists, sessionId);
+    if (state.activeTabId === sessionId) state.setActiveTabId(null);
+    state.emitSessions();
   }
-  host.send("session:removed", {
+  state.send("session:removed", {
     message: `${title ? `Session “${title}”` : "That session"} is no longer on disk and was removed.`,
   });
-  host.persist();
+  void persistence.persist();
 }

@@ -13,6 +13,13 @@ extension UIViewController {
         navigationItem.rightBarButtonItem = confirm
     }
 
+    /// Keeps a form sheet open while its request is in flight.
+    func setFormSubmitting(_ submitting: Bool, confirmTitle: String? = nil) {
+        navigationController?.isModalInPresentation = submitting
+        navigationItem.leftBarButtonItem?.isEnabled = !submitting
+        if let confirmTitle { navigationItem.rightBarButtonItem?.title = confirmTitle }
+    }
+
     /// Lays `stack` out as the form's content, scrolling above the keyboard with a 20-point margin.
     func embedFormStack(_ stack: UIStackView) {
         let scroll = UIScrollView()

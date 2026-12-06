@@ -10,9 +10,7 @@ import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { loadState } from "../storage/persist";
-import { keybindingError } from "../../shared/keybindings/validateKeybindings";
-import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
-import { getAppSettings, hydrateAppSettings, patchAppSettings } from "../appSettings";
+import { getAppSettings, hydrateAppSettings } from "../appSettings";
 import { ComposerDrafts } from "./ComposerDrafts";
 import { SessionState } from "./SessionState";
 import { SessionPersistence } from "./SessionPersistence";
@@ -40,7 +38,7 @@ import { promptSession } from "./promptSession";
 import { resumePausedSessions } from "./resumePausedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
 import { pauseSessionsForQuit } from "./pauseSessionsForQuit";
-import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
+import { updateSessionSettings } from "./updateSessionSettings";
 import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
@@ -97,7 +95,7 @@ export class SessionManager {
     hydrateAppSettings(saved?.settings);
     if (saved) await restoreSavedState(this.deps, saved);
     this.snoozes.start();
-    if (await enforceSessionListMax(this.deps)) await this.persistence.persistStateFile();
+    await this.trimRail();
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
     this.resumer.start();
@@ -111,24 +109,8 @@ export class SessionManager {
     return getAppSettings();
   }
 
-  /** A new Home folder or agent replaces the Home chat; toggling prompt suggestions restarts warm agents. */
-  async updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-    const previous = getAppSettings();
-    const bindings = patch.keybindings;
-    if (bindings !== undefined) {
-      const error = !bindings || typeof bindings !== "object" || Array.isArray(bindings)
-        ? "Invalid keybindings." : keybindingError(bindings);
-      if (error) throw new Error(error);
-      await keybindingSettingsStore.save(bindings);
-    }
-    const next = patchAppSettings(patch);
-    void this.persistence.persistStateFile();
-    if (bindings !== undefined) this.state.send("keybindings:changed", bindings);
-    if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void this.home.sync().catch(console.error);
-    if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
-      promptSuggestionsChanged(this.state, this.agents);
-    }
-    return next;
+  updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
+    return updateSessionSettings(this.deps, this.home, patch);
   }
 
   /** New sessions pick up saved MCP servers or an updated agent CLI; open ones keep theirs until they reconnect. */
@@ -188,7 +170,7 @@ export class SessionManager {
   }
 
   /** Keep the rail under sessionListMax after it grows. */
-  private async trimRail(keepId: string): Promise<void> {
+  private async trimRail(keepId?: string): Promise<void> {
     if (await enforceSessionListMax(this.deps, keepId)) await this.persistence.persistStateFile();
   }
 

@@ -1,7 +1,7 @@
 import type { PushContent } from "./PushContent";
 
 /** A push as every platform gets it: the content plus the unread state. */
-export type PushPayload = PushContent & {
+type PushPayload = PushContent & {
   /** The iPhone icon's count; 0 clears it, absent leaves it. */
   badge?: number;
   /** Sessions still unread, so Android can clear alerts read elsewhere; absent when there are too many. */
