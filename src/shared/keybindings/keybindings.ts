@@ -69,7 +69,7 @@ const keybindings = {
   chooseClaude: { label: "Choose Claude Code", keys: ["Primary+2"], desktop: "new-session" },
   chooseCodex: { label: "Choose Codex", keys: ["Primary+3"], desktop: "new-session" },
   chooseCopilot: { label: "Choose Copilot", keys: ["Primary+4"], desktop: "new-session" },
-  chooseCursor: { label: "Choose Grok Build", keys: ["Primary+5"], desktop: "new-session" },
+  chooseGrok: { label: "Choose Grok Build", keys: ["Primary+5"], desktop: "new-session" },
   chooseDevin: { label: "Choose Devin", keys: ["Primary+6"], desktop: "new-session" },
   chooseKilo: { label: "Choose Kilo", keys: ["Primary+7"], desktop: "new-session" },
   chooseVibe: { label: "Choose Mistral Vibe", keys: [], desktop: "new-session" },

@@ -28,6 +28,6 @@ export async function availableAgents(): Promise<AgentKind[]> {
   const searchPath = (await shellEnv.get()).PATH ?? "";
   const grok = await findGrokBuild(searchPath);
   return (Object.keys(AGENT_PRESETS) as AgentKind[]).filter((kind) =>
-    kind === "cursor" ? grok !== undefined : isAvailable(kind, searchPath),
+    kind === "grok" ? grok !== undefined : isAvailable(kind, searchPath),
   );
 }

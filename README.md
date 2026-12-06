@@ -115,7 +115,7 @@ Choose **Crons** from the rail's **…** menu to add, edit, enable, disable, or 
 
 - `target` is `new` (the default) or `home`. A `home` cron sends its prompt to the Home chat in Home's folder and agent from Settings, so it has no `title`, `agent`, `cwd` or `pin`.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` (new-session crons) is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `agent` (new-session crons) is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without one, the cron list and failure alerts name the cron by its prompt's first line.

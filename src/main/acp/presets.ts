@@ -84,8 +84,8 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     args: ["--acp", "--allow-all"],
     loginHint: "Copilot is not signed in. Run `copilot login` in a terminal, then try again.",
   },
-  cursor: {
-    kind: "cursor",
+  grok: {
+    kind: "grok",
     command: "grok",
     args: ["acp"],
     // Grok can resume a cached login. Interactive sign-in runs in a terminal.

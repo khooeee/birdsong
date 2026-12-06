@@ -30,7 +30,7 @@ export const AGENT_CLI_SPECS: Record<AgentKind, AgentCliSpec> = {
     preferSelfUpdate: true,
     latest: { github: "github/copilot-cli" },
   },
-  cursor: {
+  grok: {
     login: "grok login",
     signIn: { args: ["whoami"], parse: parseSignInText },
     selfUpdate: ["update"],

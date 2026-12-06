@@ -57,7 +57,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   try {
     // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
     const base = await shellEnv.get();
-    const command = handlers.agent === "cursor" ? await findGrokBuild(base.PATH ?? "") : preset.command;
+    const command = handlers.agent === "grok" ? await findGrokBuild(base.PATH ?? "") : preset.command;
     if (!command) throw new Error("Install the Grok Build 2.x CLI to start this session.");
     if (handlers.isDisposed()) throw new Error("Session closed");
     const env = {
