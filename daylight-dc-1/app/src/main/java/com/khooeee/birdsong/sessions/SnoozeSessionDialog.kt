@@ -63,7 +63,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
     val timeChoice = "a specific time"
-    val prChoice = "PR checks finish"
+    val prChoice = "GitHub checks finish"
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },

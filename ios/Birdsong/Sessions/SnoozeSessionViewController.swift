@@ -8,7 +8,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let client: BirdsongClient
     private let session: Session
     private let onSaved: (Bool) -> Void
-    private let triggerPicker = UISegmentedControl(items: ["a specific time", "PR checks finish"])
+    private let triggerPicker = UISegmentedControl(items: ["a specific time", "GitHub checks finish"])
     private let picker = UIDatePicker()
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pullRequestFields: SnoozePullRequestFields

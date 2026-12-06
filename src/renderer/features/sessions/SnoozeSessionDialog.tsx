@@ -61,7 +61,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
             setError("");
           }}>
             <option value="time">a specific time</option>
-            <option value="pullRequest">PR checks finish</option>
+            <option value="pullRequest">GitHub checks finish</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (
