@@ -20,6 +20,7 @@ data class Session(
     val resumeAt: Double? = null,
     /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
     val snoozedUntil: Double? = null,
+    val snoozedPullRequest: PullRequestSnooze? = null,
     /** Quitting paused this session mid-turn; a prompt clears it. Older Mac apps called this `stopped`. */
     @JsonNames("stopped")
     val paused: Boolean? = null,

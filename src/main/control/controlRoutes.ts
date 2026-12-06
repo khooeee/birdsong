@@ -13,6 +13,7 @@ import { sendJson } from "./sendJson";
 import { errorMessage } from "../../shared/errorMessage";
 import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
 import { orList } from "../../shared/orList";
+import { transcriptPullRequests } from "../../shared/transcriptPullRequests";
 import { availableAgents } from "../acp/availableAgents";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
@@ -182,8 +183,20 @@ export async function handleControlRequest(
       sessions.unpinSession(sessionId);
       return sendJson(res, 200, { sessionId, pinned: false, ok: true });
     }
+    if (method === "GET" && action === "snooze") {
+      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
+      const pullRequests = transcriptPullRequests(await sessions.getTranscript(sessionId));
+      return sendJson(res, 200, pullRequests.map(({ url }) => url));
+    }
     if (method === "POST" && action === "snooze") {
-      const { at } = await readJson(req);
+      const { at, pullRequestUrl } = await readJson(req);
+      if (pullRequestUrl !== undefined) {
+        if (at !== undefined) return sendJson(res, 400, { error: "Give exactly one of at or pullRequestUrl." });
+        await sessions.snoozeSessionForPullRequest(sessionId, pullRequestUrl);
+        const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
+        const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
+        return sendJson(res, 200, { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
+      }
       const snoozedUntil = await sessions.snoozeSession(sessionId, at);
       return sendJson(res, 200, { sessionId, pinned: false, snoozedUntil, ok: true });
     }

@@ -29,12 +29,14 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
   if (raw.version !== 1 || typeof raw.activeTabId !== "string") return null;
   if (!Array.isArray(raw.pinned) || !Array.isArray(raw.unpinned)) return null;
   if (!isSettingsObject(raw.settings)) return null;
-  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozedUntil } = raw;
+  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozedUntil, snoozedPullRequests } = raw;
   return {
     version, activeTabId, settings, pinned, unpinned,
     homeId: typeof homeId === "string" ? homeId : undefined,
     snoozedUntil: snoozedUntil && typeof snoozedUntil === "object" && !Array.isArray(snoozedUntil)
       ? snoozedUntil : undefined,
+    snoozedPullRequests: snoozedPullRequests && typeof snoozedPullRequests === "object" && !Array.isArray(snoozedPullRequests)
+      ? snoozedPullRequests : undefined,
   };
 }
 

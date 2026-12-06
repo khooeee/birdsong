@@ -81,7 +81,9 @@ export const SessionRailRow = memo(function SessionRailRow({
         detail={session.home ? session.error ?? undefined : undefined}
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
-      {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}
+      {(session.snoozedUntil !== undefined || session.snoozedPullRequest) && (
+        <SessionSnoozeIndicator until={session.snoozedUntil} pullRequestUrl={session.snoozedPullRequest?.url} />
+      )}
       <SessionVoiceIndicator sessionId={session.id} />
       <span className="rail-session-end">
         {session.status === "running" ? (

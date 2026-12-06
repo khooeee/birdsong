@@ -40,7 +40,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 
 | Feature | Desktop main (`src/main/`) | Desktop UI (`src/renderer/features/`) | iOS (`ios/Birdsong/`) | Daylight (`<daylight>/`) |
 | --- | --- | --- | --- | --- |
-| Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts`), `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
+| Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts` and `readPullRequestChecks.ts`), `railLists/`, `control/controlRoutes.ts` | `sessions/` (including `SnoozeSessionDialog.tsx`) | `Sessions/` (including `SnoozeSessionViewController.swift`) | `sessions/` (including `SnoozeSessionDialog.kt`) |
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
 | Composer drafts | `sessions/ComposerDrafts.ts`, `control/draftRoutes.ts` | `chat/composerDraftStore.ts` | `Transcript/ComposerDraftSync.swift` | `transcript/Drafts.kt` |
 | Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `control/planRoutes.ts` | `chat/`, `sessions/NewSessionModal.tsx` | `Transcript/`, `Sessions/NewSessionViewController.swift` | `transcript/`, `sessions/NewSessionDialog.kt` |

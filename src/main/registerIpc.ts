@@ -81,6 +81,9 @@ export function registerIpc({
       showComposerContextMenu(BrowserWindow.fromWebContents(event.sender), opts);
     },
   );
+  ipcMain.on("prompt:completionListenerReady", ({ sender }) => {
+    if (sender === getMainWindow()?.webContents) sessions.startPullRequestSnoozePolling();
+  });
   ipcMain.handle("sessions:list", () => sessions.list());
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
   ipcMain.handle("sessions:recentFolders", () => sessions.recentFolders());
@@ -97,6 +100,8 @@ export function registerIpc({
     sessions.unpinSession(sessionId);
   });
   ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozeSession(sessionId, at));
+  ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string) =>
+    sessions.snoozeSessionForPullRequest(sessionId, url));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

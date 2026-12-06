@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -115,15 +116,7 @@ fun SessionRow(
                 Spacer(Modifier.width(Spacing.m))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                     if (voice) Icon(BirdsongIcons.Mic, contentDescription = "Voice on", modifier = Modifier.size(18.dp))
-                    session.snoozedUntil?.let { until ->
-                        val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(until.toLong()))
-                        Icon(
-                            painterResource(R.drawable.ic_session_snoozed),
-                            contentDescription = "Snoozed until $time",
-                            modifier = Modifier.size(18.dp),
-                            tint = muted,
-                        )
-                    }
+                    SnoozeBadge(session, muted)
                     StatusMark(session)
                 }
             }
@@ -143,5 +136,28 @@ private fun StatusMark(session: Session) {
         )
         session.status == Session.Status.Error -> Icon(Icons.Filled.Warning, contentDescription = "Error")
         session.isUnread -> Box(Modifier.size(12.dp).background(ink, CircleShape))
+    }
+}
+
+@Composable
+private fun SnoozeBadge(session: Session, tint: Color) {
+    val pr = session.snoozedPullRequest?.url?.let(GitHubPullRequest::parse)
+    if (pr != null) {
+        Icon(
+            BirdsongIcons.PullRequest,
+            contentDescription = "Waiting for checks on ${pr.label}",
+            modifier = Modifier.size(18.dp),
+            tint = tint,
+        )
+    } else {
+        session.snoozedUntil?.let { until ->
+            val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(until.toLong()))
+            Icon(
+                painterResource(R.drawable.ic_session_snoozed),
+                contentDescription = "Snoozed until $time",
+                modifier = Modifier.size(18.dp),
+                tint = tint,
+            )
+        }
     }
 }

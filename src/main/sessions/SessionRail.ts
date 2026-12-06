@@ -12,6 +12,7 @@ export class SessionRail {
     const session = state.sessions.get(sessionId);
     if (!session) return false;
     delete session.snoozedUntil;
+    delete session.snoozedPullRequest;
     state.railLists = pinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     void persistence.persist();

@@ -37,12 +37,13 @@ export function SessionRailMenu({
   onDismiss: () => void;
 }) {
   const hint = useKeybindingHints();
+  const snoozed = session.snoozedUntil !== undefined || !!session.snoozedPullRequest;
   useLayoutEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;
     menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth))}px`;
     menu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight))}px`;
-  }, [menuRef, pinned, session.home, session.snoozedUntil, x, y]);
+  }, [menuRef, pinned, session.home, x, y]);
 
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
@@ -54,9 +55,9 @@ export function SessionRailMenu({
           onDismiss={onDismiss}
         />
       )}
-      {!session.home && (pinned || session.snoozedUntil !== undefined) && (
+      {!session.home && (
         <SessionRailMenuItem
-          label={session.snoozedUntil === undefined ? "Snooze…" : "Change Snooze…"}
+          label={snoozed ? "Change Snooze…" : "Snooze…"}
           onSelect={() => onSnooze(session)}
           onDismiss={onDismiss}
         />

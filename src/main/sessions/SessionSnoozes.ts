@@ -1,17 +1,26 @@
 import { powerMonitor } from "electron";
+import { githubPullRequest } from "../../shared/githubPullRequest";
+import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import { addSessionNotice } from "./addSessionNotice";
+import { readPullRequestChecks } from "./readPullRequestChecks";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { snoozeEndedNotice } from "./snoozeEndedNotice";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
+import type { ManagedSession } from "./ManagedSession";
 import type { SessionDeps } from "./SessionDeps";
 
-/** Recheck the clock at least once a minute while anything is snoozed. */
-const MAX_WAIT_MS = 60_000;
+const POLL_MS = 60_000;
+const EMPTY_CHECK_GRACE_MS = 5 * POLL_MS;
+type CheckStatus = Awaited<ReturnType<typeof readPullRequestChecks>>;
+type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
+type Wake = { session: ManagedSession; repin: boolean; notice: string };
 
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running = false;
+  private pullRequestPollingReady = false;
+  private polls = new WeakMap<PullRequestSnooze, Poll>();
 
   constructor(private readonly deps: SessionDeps) {}
 
@@ -22,59 +31,144 @@ export class SessionSnoozes {
     this.check();
   }
 
+  /** Restored PR watches can finish on the first poll. Wait for the desktop to be able to play the sound. */
+  startPullRequestPolling(): void {
+    if (this.pullRequestPollingReady) return;
+    this.pullRequestPollingReady = true;
+    this.check();
+  }
+
   stop(): void {
     this.running = false;
+    this.pullRequestPollingReady = false;
     powerMonitor.off("resume", this.check);
     clearTimeout(this.timer);
     this.timer = undefined;
   }
 
   async snooze(sessionId: string, at: unknown, inMinutes?: number): Promise<number> {
-    const { state, persistence } = this.deps;
-    const session = state.sessions.get(sessionId);
-    if (!session) throw new Error("Session not found");
-    if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
-    if (session.snoozedUntil === undefined && !state.railLists.pinnedIds.includes(sessionId)) {
-      throw new Error("Pin this session before snoozing it.");
-    }
+    const session = this.getSession(sessionId);
+    if (!this.shouldRepin(session)) throw new Error("Pin this session before setting a timed snooze.");
     const until = resolveSnoozeUntil(at, inMinutes).getTime();
     if (!Number.isFinite(until)) throw new Error("Choose a valid time to re-pin the session.");
 
+    delete session.snoozedPullRequest;
     session.snoozedUntil = until;
+    await this.saveSnooze(sessionId);
+    return until;
+  }
+
+  async snoozeForPullRequest(sessionId: string, url: unknown): Promise<void> {
+    const pr = githubPullRequest(url);
+    if (!pr) throw new Error("Enter a GitHub pull request URL.");
+    const session = this.getSession(sessionId);
+    const { snoozedUntil, snoozedPullRequest } = session;
+    const repin = this.shouldRepin(session);
+    const status = await readPullRequestChecks(pr.url);
+    if (session !== this.getSession(sessionId) || snoozedUntil !== session.snoozedUntil ||
+        snoozedPullRequest !== session.snoozedPullRequest || repin !== this.shouldRepin(session)) {
+      throw new Error("The session's snooze or pin state changed. Open Snooze again.");
+    }
+
+    const watch = { url: pr.url, repin };
+    delete session.snoozedUntil;
+    session.snoozedPullRequest = watch;
+    const ready = this.pullRequestPollingReady;
+    const poll: Poll = { nextAt: ready ? Date.now() + POLL_MS : 0 };
+    this.polls.set(watch, poll);
+    await this.saveSnooze(sessionId);
+    if (ready && !poll.inFlight) this.observe(session, watch, poll, status);
+  }
+
+  private getSession(sessionId: string): ManagedSession {
+    const { state } = this.deps;
+    const session = state.sessions.get(sessionId);
+    if (!session) throw new Error("Session not found");
+    if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
+    return session;
+  }
+
+  private shouldRepin(session: ManagedSession): boolean {
+    return this.deps.state.railLists.pinnedIds.includes(session.id) ||
+      session.snoozedUntil !== undefined || session.snoozedPullRequest?.repin === true;
+  }
+
+  private saveSnooze(sessionId: string): Promise<void> {
+    const { state, persistence } = this.deps;
     state.railLists = unpinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     this.check();
-    await persistence.persist();
-    return until;
+    return persistence.persist();
   }
 
   private check = (): void => {
     if (!this.running) return;
-    const { state, persistence } = this.deps;
     const now = Date.now();
     let next = Infinity;
-    const repinned: { id: string; until: number }[] = [];
-    for (const session of state.sessions.values()) {
+    const wakes: Wake[] = [];
+    const requests = new Map<string, Promise<CheckStatus>>();
+    for (const session of this.deps.state.sessions.values()) {
       const until = session.snoozedUntil;
-      if (until === undefined) continue;
-      if (until > now) {
-        next = Math.min(next, until);
-        continue;
+      const watch = session.snoozedPullRequest;
+      if (watch) {
+        if (this.pullRequestPollingReady) next = Math.min(next, this.poll(session, watch, now, requests));
+      } else if (until !== undefined) {
+        if (until > now) next = Math.min(next, until);
+        else wakes.push({ session, repin: true, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
       }
-      delete session.snoozedUntil;
-      state.railLists = pinSessionInLists(state.railLists, session.id);
-      repinned.push({ id: session.id, until });
     }
-    if (repinned.length) {
-      state.emitSessions();
-      void persistence.persistStateFile().catch((error) => console.warn("[snooze] Could not save re-pinned sessions:", error));
-    }
-    // Each re-pinned session says why it is back, and alerts like a finished turn.
-    for (const { id, until } of repinned) {
-      const text = snoozeEndedNotice({ kind: "time", until }, new Date(now));
-      void addSessionNotice(this.deps, id, text).catch((error) => console.warn("[snooze] Could not note the re-pin:", error));
-    }
+    this.wake(wakes);
     clearTimeout(this.timer);
-    this.timer = next === Infinity ? undefined : setTimeout(this.check, Math.min(MAX_WAIT_MS, next - now));
+    this.timer = next === Infinity ? undefined : setTimeout(this.check, Math.min(POLL_MS, next - now));
   };
+
+  private poll(session: ManagedSession, watch: PullRequestSnooze, now: number, requests: Map<string, Promise<CheckStatus>>): number {
+    const poll = this.polls.get(watch) ?? { nextAt: 0 };
+    if (poll.nextAt > now) return poll.nextAt;
+    if (poll.inFlight) return now + POLL_MS;
+    poll.nextAt = now + POLL_MS;
+    poll.inFlight = true;
+    this.polls.set(watch, poll);
+    const request = requests.get(watch.url) ?? readPullRequestChecks(watch.url);
+    requests.set(watch.url, request);
+    void request.then((status) => this.observe(session, watch, poll, status)).catch((error) => {
+      delete poll.empty;
+      console.warn("[snooze] Could not check pull request:", error);
+    }).finally(() => { poll.inFlight = false; });
+    return poll.nextAt;
+  }
+
+  private observe(session: ManagedSession, watch: PullRequestSnooze, poll: Poll, status: CheckStatus): void {
+    if (!this.running || !this.pullRequestPollingReady || this.deps.state.sessions.get(session.id) !== session ||
+        session.snoozedPullRequest !== watch) return;
+    if (status.result === "empty") {
+      const now = Date.now();
+      if (poll.empty?.head !== status.head) poll.empty = { head: status.head, since: now };
+      if (now - poll.empty.since < EMPTY_CHECK_GRACE_MS) return;
+    } else {
+      delete poll.empty;
+      if (status.result === "pending") return;
+    }
+
+    const pr = githubPullRequest(watch.url);
+    if (!pr) return;
+    const notice = snoozeEndedNotice({ kind: "pullRequest", label: pr.label, result: status.result });
+    this.wake([{ session, repin: watch.repin, notice }]);
+    this.check();
+  }
+
+  private wake(wakes: Wake[]): void {
+    if (!wakes.length) return;
+    const { state, persistence } = this.deps;
+    for (const { session, repin } of wakes) {
+      delete session.snoozedUntil;
+      delete session.snoozedPullRequest;
+      if (repin) state.railLists = pinSessionInLists(state.railLists, session.id);
+    }
+    state.emitSessions();
+    void persistence.persist().catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
+    for (const { session, notice } of wakes) {
+      void addSessionNotice(this.deps, session.id, notice).catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
+    }
+  }
 }

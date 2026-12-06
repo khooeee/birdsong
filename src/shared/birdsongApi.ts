@@ -72,6 +72,7 @@ export interface BirdsongApi {
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
   snoozeSession: (sessionId: string, at: string) => Promise<number>;
+  snoozeSessionForPullRequest: (sessionId: string, url: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */

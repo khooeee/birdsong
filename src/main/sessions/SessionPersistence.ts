@@ -53,6 +53,12 @@ export class SessionPersistence {
         return until === undefined ? [] : [[id, until] as const];
       }),
     );
+    const snoozedPullRequests = Object.fromEntries(
+      this.state.railLists.unpinnedIds.flatMap((id) => {
+        const watch = this.state.sessions.get(id)?.snoozedPullRequest;
+        return watch ? [[id, watch] as const] : [];
+      }),
+    );
     const state: PersistedState = {
       version: 1,
       activeTabId: this.state.activeTabId ?? "",
@@ -60,6 +66,7 @@ export class SessionPersistence {
       pinned: [...this.state.railLists.pinnedIds],
       unpinned: [...this.state.railLists.unpinnedIds],
       ...(Object.keys(snoozedUntil).length ? { snoozedUntil } : {}),
+      ...(Object.keys(snoozedPullRequests).length ? { snoozedPullRequests } : {}),
       ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);

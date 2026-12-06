@@ -31,9 +31,7 @@ final class SessionContextMenu {
         var actions: [UIMenuElement] = []
         if session.home != true, !pendingPinUpdates.contains(session.id) {
             actions.append(pinAction(session.id, pin: !pinned))
-            if pinned || session.snoozedUntil != nil {
-                actions.append(snoozeAction(session))
-            }
+            actions.append(snoozeAction(session, pinned: pinned))
         }
         actions += [
             renameAction(session),
@@ -46,12 +44,13 @@ final class SessionContextMenu {
         return configuration
     }
 
-    private func snoozeAction(_ session: Session) -> UIAction {
-        let title = session.snoozedUntil == nil ? "Snooze…" : "Change Snooze…"
+    private func snoozeAction(_ session: Session, pinned: Bool) -> UIAction {
+        let snoozed = session.snoozedUntil != nil || session.snoozedPullRequest != nil
+        let title = snoozed ? "Change Snooze…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
-            let form = SnoozeSessionViewController(client: client, session: session) { [weak self] in
-                self?.onPinned(session.id, false)
+            let form = SnoozeSessionViewController(client: client, session: session, pinned: pinned) { [weak self] pinned in
+                self?.onPinned(session.id, pinned)
             }
             presenter.present(UINavigationController(rootViewController: form), animated: true)
         }

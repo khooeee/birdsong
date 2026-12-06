@@ -44,12 +44,11 @@ fun SessionMenu(
                 text = { Text(if (pinned) "Unpin" else "Pin") },
                 onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
             )
-            if (pinned || session.snoozedUntil != null) {
-                DropdownMenuItem(
-                    text = { Text(if (session.snoozedUntil == null) "Snooze…" else "Change Snooze…") },
-                    onClick = { pick { onSnooze(session) } },
-                )
-            }
+            val snoozed = session.snoozedUntil != null || session.snoozedPullRequest != null
+            DropdownMenuItem(
+                text = { Text(if (snoozed) "Change Snooze…" else "Snooze…") },
+                onClick = { pick { onSnooze(session) } },
+            )
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
         val unread = !session.isUnread
