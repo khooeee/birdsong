@@ -115,6 +115,7 @@ final class EventSubscription {
         if next == .live { hasBeenLive = true }
         guard next != state else { return }
         state = next
+        if path == ["events"], next == .live { client.flushCachedComposerDrafts() }
         onState?(next)
     }
 }

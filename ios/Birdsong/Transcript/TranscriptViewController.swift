@@ -19,6 +19,7 @@ final class TranscriptViewController: UIViewController {
     private let saveScrollAnchor: (TranscriptScrollAnchor?) -> Void
     private var isVisible = false
     private let composer = ComposerView()
+    private let draft: ComposerDraftSync
     private let modelConfigBar: ModelConfigBar
     private let planning: TranscriptPlanning
     private var displayedBuildableTurnId: String?
@@ -45,6 +46,7 @@ final class TranscriptViewController: UIViewController {
         sessionSubscription = EventSubscription(client: client, path: ["events"])
         modelConfigBar = ModelConfigBar(client: client, sessionId: session.id)
         planning = TranscriptPlanning(client: client, sessionId: session.id)
+        draft = client.composerDraft(sessionId: session.id)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -68,6 +70,9 @@ final class TranscriptViewController: UIViewController {
         collectionView.allowsSelection = false
         collectionView.keyboardDismissMode = .interactive
         composer.onSend = { [weak self] text in self?.send(text) }
+        composer.onEdit = { [weak self] text in self?.draft.edit(text) }
+        draft.onChange = { [weak self] text in self?.composer.setDraft(text) }
+        composer.setDraft(draft.text)
         composer.onStop = { [weak self] in self?.stop() }
         composer.resumeNotice = session.continuationNotice
         composer.suggest(session.promptSuggestion)
@@ -127,6 +132,7 @@ final class TranscriptViewController: UIViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        draft.flushSoon()
         subscription.stop()
         sessionSubscription.stop()
     }
@@ -156,6 +162,8 @@ final class TranscriptViewController: UIViewController {
             turns = next
             loaded = true
             apply(changed: next.filter { previous[$0.id] != nil && previous[$0.id] != $0 }.map(\.id))
+        case .draft(let snapshot):
+            draft.receive(snapshot)
         case .turn(let turn):
             if let index = turns.firstIndex(where: { $0.id == turn.id }) {
                 guard turns[index] != turn else { return }
@@ -225,15 +233,19 @@ final class TranscriptViewController: UIViewController {
     private func send(_ text: String) {
         scrollAnchor = nil
         followsEnd = true
+        composer.isSending = true
         Task {
+            defer { composer.isSending = false }
             do {
-                if let command = ShellCommand.from(text) {
-                    try await client.runShell(command, sessionId: session.id)
-                } else {
-                    try await client.sendPrompt(text, sessionId: session.id)
+                try await draft.submit(text) { revision in
+                    if let command = ShellCommand.from(text) {
+                        try await client.runShell(command, sessionId: session.id, draftRevision: revision)
+                    } else {
+                        let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        try await client.sendPrompt(prompt, sessionId: session.id, draftRevision: revision)
+                    }
                 }
             } catch {
-                composer.restore(text)
                 showError(error)
             }
         }

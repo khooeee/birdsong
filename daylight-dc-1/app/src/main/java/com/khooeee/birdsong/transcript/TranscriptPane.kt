@@ -44,7 +44,7 @@ fun TranscriptPane(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val state = remember(session.id) { TranscriptState(client, session.id, scope) }
+    val state = remember(session.id) { TranscriptState(client, session.id, scope, drafts) }
     LifecycleStartEffect(state) {
         state.start()
         onStopOrDispose { state.stop() }
@@ -137,19 +137,9 @@ fun TranscriptPane(
                 onChangePlan = { active ->
                     runPlanAction("Couldn't change Plan mode") { client.setPlanMode(active, session.id) }
                 },
-                onSend = { text, restore ->
+                onSend = { text ->
                     scrollToBottomRequest++
-                    state.send(text) { failed, e ->
-                        restore(failed)
-                        showError(e)
-                    }
-                },
-                onRunShell = { command, restore ->
-                    scrollToBottomRequest++
-                    state.runShell(command) { failed, e ->
-                        restore(failed)
-                        showError(e)
-                    }
+                    state.submit(text)
                 },
                 onStop = { state.cancel(showError) },
                 onAlert = onAlert,

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ComposerDraft } from "../../shared/composerDraft";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
 import { AgentUpdateStreams } from "./AgentUpdateStreams";
@@ -60,6 +61,12 @@ export class RemoteEventHub {
     } catch (error) {
       console.warn(`[remote] transcript ${sessionId} failed:`, error);
       stream.close();
+      return;
+    }
+    try {
+      stream.send("draft", await this.sessions.composerDrafts.read(sessionId));
+    } catch (error) {
+      console.warn("[remote] Could not read composer draft:", error);
     }
   }
 
@@ -74,6 +81,10 @@ export class RemoteEventHub {
     if (channel === "sessions:changed") this.queueList();
     if (channel === "keybindings:changed" && this.listStreams.size) {
       this.sendKeybindings(this.listStreams);
+    }
+    if (channel === "composerDraft:changed") {
+      const { sessionId, draft } = payload as { sessionId: string; draft: ComposerDraft };
+      this.broadcast(sessionId, "draft", draft);
     }
     if (channel === "transcript") {
       const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };

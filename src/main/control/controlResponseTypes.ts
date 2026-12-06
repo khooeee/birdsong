@@ -11,6 +11,7 @@ import type { UsagePage } from "../../shared/usagePage";
 import type { FileChange } from "../../shared/fileChange";
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
+import type { ComposerDraft } from "../../shared/composerDraft";
 import type { CronInput } from "../../shared/cronInput";
 import type { RemoteTurn } from "../remote/RemoteTurn";
 import type { Session } from "../../shared/session";
@@ -90,6 +91,10 @@ export const controlResponseTypes = {
     subagentId: "optional string — subagent rows",
     exitCode: "optional number — a shell command's exit status (its output row)",
   } satisfies Record<keyof TranscriptItem, string>,
+  ComposerDraft: {
+    text: "string — unsent composer text, empty when cleared",
+    revision: "number — increases when this session's draft changes",
+  } satisfies Record<keyof ComposerDraft, string>,
   RemoteTurn: {
     id: "string — transcript turn id",
     at: "number — epoch ms when the turn started",

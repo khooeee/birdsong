@@ -3,8 +3,12 @@ import UIKit
 /// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations. A `!` first switches
 /// it to the shell: monospace and no autocorrect.
 final class ComposerView: UIView, UITextViewDelegate {
-    /// The trimmed prompt, or a `!` command as typed so the leading `!` still marks it.
+    /// The exact composer text, including whitespace and any leading `!`.
     var onSend: ((String) -> Void)?
+    var onEdit: ((String) -> Void)?
+    var isSending = false {
+        didSet { updateField() }
+    }
     var onStop: (() -> Void)?
     var resumeNotice: String? {
         didSet { resumeNoticeView.message = resumeNotice }
@@ -42,6 +46,8 @@ final class ComposerView: UIView, UITextViewDelegate {
 
     /// The prediction last offered to the field, so an untouched one is replaced and an edited one kept.
     private var suggestion: PromptSuggestion?
+    private var dismissedSuggestion: String?
+    private var draft = ""
     private var isShellMode = false
     private let maxTextHeight: CGFloat = 140
     private let textView = UITextView()
@@ -132,20 +138,25 @@ final class ComposerView: UIView, UITextViewDelegate {
     /// Fill an empty field with the agent's new prediction, or swap out an untouched older one. While typing,
     /// the text is selected so the next keystroke replaces it.
     func suggest(_ next: PromptSuggestion?) {
-        let previous = suggestion
+        guard suggestion?.id != next?.id else { return }
         suggestion = next
-        guard previous?.id != next?.id, textView.text.isEmpty || textView.text == previous?.text else { return }
-        let text = next?.text ?? ""
-        guard textView.text != text else { return }
-        textView.text = text
-        textViewDidChange(textView)
-        if textView.isFirstResponder { textView.selectedRange = NSRange(location: 0, length: (text as NSString).length) }
+        showDraft()
     }
 
-    /// Put text back after a failed send.
-    func restore(_ text: String) {
+    func setDraft(_ text: String) {
+        draft = text
+        showDraft()
+    }
+
+    private func showDraft() {
+        let showingSuggestion = draft.isEmpty && suggestion?.id != dismissedSuggestion
+        let text = showingSuggestion ? suggestion?.text ?? "" : draft
+        guard textView.text != text else { return }
         textView.text = text
-        textViewDidChange(textView)
+        updateField()
+        if showingSuggestion && textView.isFirstResponder {
+            textView.selectedRange = NSRange(location: 0, length: (text as NSString).length)
+        }
     }
 
     /// Image paths on the Mac, put in at the cursor (or the end) as the desktop's paste does.
@@ -159,10 +170,17 @@ final class ComposerView: UIView, UITextViewDelegate {
     }
 
     func textViewDidChange(_ textView: UITextView) {
+        draft = textView.text
+        dismissedSuggestion = suggestion?.id
+        onEdit?(draft)
+        updateField()
+    }
+
+    private func updateField() {
         let command = ShellCommand.from(textView.text)
         let hasText = !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         placeholder.isHidden = !textView.text.isEmpty
-        sendButton.isEnabled = command.map { !$0.isEmpty } ?? hasText
+        sendButton.isEnabled = !isSending && (command.map { !$0.isEmpty } ?? hasText)
         if (command != nil) != isShellMode { setShellMode(command != nil) }
         let fitting = textView.sizeThatFits(CGSize(width: textView.bounds.width, height: .greatestFiniteMagnitude))
         let overflows = fitting.height > maxTextHeight
@@ -189,11 +207,10 @@ final class ComposerView: UIView, UITextViewDelegate {
     }
 
     private func send() {
-        let command = ShellCommand.from(textView.text)
-        let text = command.map { "!\($0)" } ?? textView.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !(command ?? text).isEmpty else { return }
-        textView.text = ""
-        textViewDidChange(textView)
+        let text = textView.text ?? ""
+        let command = ShellCommand.from(text)
+        guard !isSending, !(command ?? text.trimmingCharacters(in: .whitespacesAndNewlines)).isEmpty else { return }
+        dismissedSuggestion = suggestion?.id
         onSend?(text)
     }
 

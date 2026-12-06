@@ -27,6 +27,8 @@ class BirdsongClient(val config: ServerConfig) {
 
     val diff = DiffClient(http)
 
+    val drafts = DraftClient(http)
+
     /** Saves photos and sketches on the Mac for the prompt. */
     val images = ImageClient(http)
 
@@ -161,13 +163,21 @@ class BirdsongClient(val config: ServerConfig) {
     }
 
     /** Sends, or steers into the running turn where the agent supports it. */
-    suspend fun sendPrompt(text: String, sessionId: String) {
-        http.send(listOf("sessions", sessionId, "prompt"), "POST", buildJsonObject { put("text", text) }.toString())
+    suspend fun sendPrompt(text: String, sessionId: String, draftRevision: Long?) {
+        val body = buildJsonObject {
+            put("text", text)
+            if (draftRevision != null) put("draftRevision", draftRevision)
+        }
+        http.send(listOf("sessions", sessionId, "prompt"), "POST", body.toString())
     }
 
     /** Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt. */
-    suspend fun runShell(command: String, sessionId: String) {
-        http.send(listOf("sessions", sessionId, "shell"), "POST", buildJsonObject { put("command", command) }.toString())
+    suspend fun runShell(command: String, sessionId: String, draftRevision: Long?) {
+        val body = buildJsonObject {
+            put("command", command)
+            if (draftRevision != null) put("draftRevision", draftRevision)
+        }
+        http.send(listOf("sessions", sessionId, "shell"), "POST", body.toString())
     }
 
     suspend fun cancel(sessionId: String) {

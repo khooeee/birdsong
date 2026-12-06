@@ -20,6 +20,10 @@ final class AppCoordinator {
         if let config = store.load() { showSessions(config) } else { showPairing(prefill: nil) }
     }
 
+    func flushComposerDrafts() {
+        client?.flushCachedComposerDrafts()
+    }
+
     /// A tapped turn alert. Ignored until the phone is paired.
     func openNotification(_ notification: UNNotification) {
         push.open(notification)

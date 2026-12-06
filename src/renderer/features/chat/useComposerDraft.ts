@@ -1,25 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { composerDraftStore } from "./composerDraftStore";
 
-const { drafts, seeds } = composerDraftStore;
-
-/** Per-session composer text that does not lift into App (avoids transcript re-renders while typing). */
-export function useComposerDraft(sessionId: string): [string, (text: string) => void] {
-  const [draft, setDraft] = useState(() => drafts.get(sessionId) ?? "");
+/** Subscribe only the open composer, and flush its draft when leaving it. */
+export function useComposerDraft(sessionId: string): string {
+  const subscribe = useCallback((changed: () => void) =>
+    composerDraftStore.changes.subscribe((id) => { if (id === sessionId) changed(); }), [sessionId]);
+  const text = useCallback(() => composerDraftStore.text(sessionId), [sessionId]);
 
   useEffect(() => {
-    setDraft(drafts.get(sessionId) ?? "");
-    return seeds.subscribe((id) => {
-      if (id === sessionId) setDraft(drafts.get(id) ?? "");
+    const unsubscribe = window.birdsong.onComposerDraft(({ sessionId: id, draft }) => {
+      composerDraftStore.receive(id, draft);
     });
+    void composerDraftStore.load(sessionId);
+    return () => {
+      unsubscribe();
+      void composerDraftStore.flush(sessionId);
+    };
   }, [sessionId]);
 
-  return [
-    draft,
-    (text: string) => {
-      if (text) drafts.set(sessionId, text);
-      else drafts.delete(sessionId);
-      setDraft(text);
-    },
-  ];
+  return useSyncExternalStore(subscribe, text);
 }

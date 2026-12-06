@@ -1,6 +1,7 @@
 package com.khooeee.birdsong.root
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,7 +60,10 @@ fun MainScreen(
     shortcutsEnabled: Boolean,
     onPair: () -> Unit,
 ) {
-    val model = viewModel(key = client.config.link) { MainViewModel(client, TurnNotifications(app), app.voice) }
+    val model = viewModel(key = client.config.link) {
+        val draftCache = app.getSharedPreferences("composer-drafts", Context.MODE_PRIVATE)
+        MainViewModel(client, TurnNotifications(app), app.voice, draftCache)
+    }
     LifecycleStartEffect(model) {
         model.start()
         onStopOrDispose { model.stop() }

@@ -49,9 +49,12 @@ const api: BirdsongApi = {
   listSessions: () => ipcRenderer.invoke("sessions:list"),
   setPlanningMode: (sessionId, active) => ipcRenderer.invoke("session:setPlanningMode", sessionId, active),
   buildPlan: (sessionId, eventId) => ipcRenderer.invoke("session:buildPlan", sessionId, eventId),
-  sendPrompt: (sessionId: string, text: string) =>
-    ipcRenderer.invoke("session:prompt", sessionId, text),
-  runShell: (sessionId: string, command: string) => ipcRenderer.invoke("session:shell", sessionId, command),
+  readComposerDraft: (id) => ipcRenderer.invoke("composerDraft:read", id),
+  saveComposerDraft: (id, text) => ipcRenderer.invoke("composerDraft:save", id, text),
+  onComposerDraft: (cb) => subscribe("composerDraft:changed", cb),
+  sendPrompt: (sessionId, text, revision) =>
+    ipcRenderer.invoke("session:prompt", sessionId, text, revision),
+  runShell: (sessionId, command, revision) => ipcRenderer.invoke("session:shell", sessionId, command, revision),
   cancelPrompt: (sessionId: string) => ipcRenderer.invoke("session:cancel", sessionId),
   resumePaused: () => ipcRenderer.invoke("sessions:resumePaused"),
   respondAskQuestion: (requestId, outcome) =>

@@ -157,7 +157,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       path: "/sessions/:id/prompt",
       auth: true,
       summary: "Enqueue a prompt; returns { turnId } immediately (does not wait for the turn)",
-      body: { text: "prompt string" },
+      body: { text: "prompt string", draftRevision: "optional number — clear this draft revision on acceptance" },
       response: {
         sessionId: "string",
         turnId: "string — TranscriptTurn.id (the in-flight turn when the prompt steers into it)",
@@ -172,7 +172,10 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       path: "/sessions/:id/shell",
       auth: true,
       summary: "Run a shell command on the Mac in the session's folder as its own turn, like `!` in the composer; the agent sees it with its next prompt",
-      body: { command: "shell command string, without the leading !" },
+      body: {
+        command: "shell command string, without the leading !",
+        draftRevision: "optional number — clear this draft revision on acceptance",
+      },
       response: { sessionId: "string", turnId: "string — the command's TranscriptTurn.id", ok: "true" },
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
@@ -348,6 +351,16 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       query: { last: "optional — return only the newest N turns (e.g. last=1)" },
       response: { sessionId: "string", turns: "TranscriptTurn[] — oldest first" },
       example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/transcript?last=1"`,
+    },
+    {
+      method: "PUT",
+      path: "/sessions/:id/draft",
+      auth: true,
+      summary: "Replace the composer draft; the session event stream sends a draft event",
+      body: { text: "string — use an empty string to clear" },
+      response: "ComposerDraft",
+      example: `curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"text":"My draft"}' ${b}/sessions/<id>/draft`,
     },
     ...fileRoutesCatalog(b),
     {

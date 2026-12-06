@@ -1,6 +1,7 @@
 package com.khooeee.birdsong.network
 
 import com.khooeee.birdsong.model.AgentUpdates
+import com.khooeee.birdsong.model.ComposerDraft
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.RemoteTurnDetail
@@ -16,6 +17,7 @@ sealed interface RemoteEvent {
     data class Keybindings(val chords: Map<String, List<String>>) : RemoteEvent
     data class Reset(val turns: List<RemoteTurn>) : RemoteEvent
     data class Turn(val turn: RemoteTurn) : RemoteEvent
+    data class Draft(val draft: ComposerDraft) : RemoteEvent
     data class TurnDetail(val detail: RemoteTurnDetail) : RemoteEvent
     data class FindProgress(val scanned: Int, val total: Int, val matchCount: Int) : RemoteEvent
     data class FindChunk(val added: List<FindInSessionsHit>) : RemoteEvent
@@ -47,6 +49,7 @@ sealed interface RemoteEvent {
             "keybindings" -> Keybindings(BirdsongJson.decodeFromString<Map<String, List<String>>>(data))
             "reset" -> Reset(BirdsongJson.decodeFromString<ResetBody>(data).turns)
             "turn" -> Turn(BirdsongJson.decodeFromString<TurnBody>(data).turn)
+            "draft" -> Draft(BirdsongJson.decodeFromString<ComposerDraft>(data))
             "turnDetail" -> TurnDetail(BirdsongJson.decodeFromString<RemoteTurnDetail>(data))
             "turnGone" -> TurnGone
             "findProgress" -> {
