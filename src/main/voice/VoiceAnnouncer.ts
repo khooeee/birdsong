@@ -1,6 +1,5 @@
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import { agentTurns } from "../../shared/agentTurns";
-import type { Session } from "../../shared/session";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
 import { voiceNoticeText } from "./voiceNoticeText";
@@ -35,13 +34,6 @@ export class VoiceAnnouncer implements SessionObserver {
   askQuestion(request: CursorAskQuestionRequest): void {
     this.questions.set(request.requestId, request);
     if (this.isVoiced(request.sessionId)) this.notices.push(voiceNoticeText.question(request));
-  }
-
-  /** Speak a due reminder of the voice's session; false for any other, so it chimes instead. */
-  reminder(message: string, session: Session | undefined): boolean {
-    if (!session || !this.isVoiced(session.id)) return false;
-    this.notices.push(voiceNoticeText.reminder(message));
-    return true;
   }
 
   questionSettled(requestId: string): void {

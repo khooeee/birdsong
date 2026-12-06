@@ -11,8 +11,6 @@ export type TranscriptRole =
   | "stopped"
   /** A subagent the agent started; its own transcript is stored separately. */
   | "subagent"
-  /** A due reminder, as its own turn's `user` item; the agent never sees it. */
-  | "reminder"
   /** A `!` command from the composer, run on the Mac: the command is its turn's `user`, the output its `assistant`. */
   | "shell"
   /** Voice on this session: what the user said is its turn's `user`, what voice said back its `assistant`. */

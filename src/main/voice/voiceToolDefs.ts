@@ -41,17 +41,5 @@ export const voiceToolDefs = [
     },
     ["query"],
   ),
-  tool(
-    "set_reminder",
-    "Remind the user at a time: a popup with a chime, or you read it out while voice is on this session. Set it yourself; never prompt the agent for it. Give minutes or at.",
-    {
-      message: { type: "string", description: "What to remind the user of, close to their words." },
-      minutes: { type: "number", description: "Minutes from now." },
-      at: { type: "string", description: "Local date and time as YYYY-MM-DDTHH:MM." },
-    },
-    ["message"],
-  ),
-  tool("list_reminders", "The session's pending reminders, soonest first, with the current time."),
-  tool("cancel_reminder", "Cancel one of the session's pending reminders by its id from list_reminders.", { id: { type: "string" } }, ["id"]),
   tool("stop_voice", "Turn voice off when the user says to stop listening, go to sleep, or goodbye."),
 ];

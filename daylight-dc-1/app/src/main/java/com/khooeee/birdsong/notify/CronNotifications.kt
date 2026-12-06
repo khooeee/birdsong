@@ -3,7 +3,7 @@ package com.khooeee.birdsong.notify
 import android.content.Context
 import androidx.core.app.NotificationCompat
 
-/** Failed cron run alerts, separate from turns and reminders and never taken down by unread-state updates. */
+/** Failed cron run alerts, separate from turns and never taken down by unread-state updates. */
 class CronNotifications(context: Context) {
     private val channel = SessionNotificationChannel(
         context = context,

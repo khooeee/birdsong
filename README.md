@@ -63,11 +63,11 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Appearance → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
-Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders and reminder session links can still refer to the original computer. Imported credentials live in separate encrypted files.
+Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
 
 ## Home
 
@@ -118,6 +118,7 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
+- macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead when a run fails. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## MCP servers
 
@@ -146,30 +147,6 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
 - A server that hangs while starting delays new Cursor sessions by up to a minute.
 
 The list is saved in `settings/mcp.json`, readable only by you. You can also edit the file directly and restart Birdsong to apply it.
-
-## Reminders
-
-Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
-
-Reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel pending reminders, and to see or delete ones that already fired. The iPhone and Daylight apps can add reminders and delete fired ones too. You can also edit the file directly. Changes apply as soon as you save.
-
-```json
-{
-  "reminders": [
-    {
-      "id": "a1b2c3d4",
-      "dueAt": "2026-11-13T15:00:00-08:00",
-      "message": "Check the deploy",
-      "sessionId": "2026-11-13-..."
-    }
-  ]
-}
-```
-
-- `dueAt` is ISO 8601; without an offset it is local time.
-- `sessionId` is optional; without it, the notification just brings Birdsong to the front.
-- Each reminder fires once. Birdsong then sets `done` to true and `triggeredAt` to when it fired, and leaves it in the file. Pending reminders are the ones without `done`. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
-- macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## Usage
 
@@ -328,7 +305,6 @@ Speed optimizations:
 Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
-- [Reminders](#reminders) that agents or voice can set for you, with a popup, chime and transcript note when due
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 
 ## Shortcuts

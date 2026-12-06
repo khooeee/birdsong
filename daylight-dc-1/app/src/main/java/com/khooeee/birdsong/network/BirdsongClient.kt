@@ -4,8 +4,6 @@ import com.khooeee.birdsong.model.AgentHealth
 import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.CronsSnapshot
-import com.khooeee.birdsong.model.ReminderItem
-import com.khooeee.birdsong.model.RemindersSnapshot
 import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
@@ -130,22 +128,6 @@ class BirdsongClient(val config: ServerConfig) {
         }
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }
-
-    /** Pending reminders soonest first, then the ones that already fired. */
-    suspend fun reminders(): RemindersSnapshot = BirdsongJson.decodeFromString(http.send(listOf("reminders")))
-
-    /** Adds one reminder on the Mac, due at an ISO 8601 time with an offset. */
-    suspend fun addReminder(message: String, dueAt: String): ReminderItem {
-        val body = buildJsonObject {
-            put("message", message)
-            put("dueAt", dueAt)
-        }
-        return BirdsongJson.decodeFromString(http.send(listOf("reminders"), "POST", body.toString()))
-    }
-
-    /** Deletes one reminder that already fired and returns it. */
-    suspend fun deleteTriggeredReminder(id: String): ReminderItem =
-        BirdsongJson.decodeFromString(http.send(listOf("reminders", id), "DELETE"))
 
     /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {

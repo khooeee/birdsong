@@ -14,17 +14,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** New Session on the left; Usage and the More menu (Find in History, Agent Health, schedules, Connection) on the right, as on iOS. */
+/** New Session on the left; Usage and the More menu (Find in History, Agent Health, CRONs, Connection) on the right, as on iOS. */
 @Composable
 fun RailTopBar(
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
-    onShowSchedules: (ScheduleKind) -> Unit,
+    onShowCrons: () -> Unit,
     onShowAgentHealth: () -> Unit,
     onConnection: () -> Unit,
 ) {
@@ -36,6 +35,6 @@ fun RailTopBar(
         }
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onShowUsage) { Icon(BirdsongIcons.Usage, contentDescription = "Usage") }
-        RailMoreMenu(onFindHistory, onShowSchedules, onShowAgentHealth, onConnection)
+        RailMoreMenu(onFindHistory, onShowCrons, onShowAgentHealth, onConnection)
     }
 }

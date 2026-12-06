@@ -26,10 +26,6 @@ export const voiceNoticeText = {
     return `The agent hit an error.\n${untrusted("Error", error)}`;
   },
 
-  reminder(message: string): string {
-    return `A reminder is due.\n${untrusted("Reminder", message)}\nRead the reminder to the user.`;
-  },
-
   searchResult(query: string, answer: string, sources: string[]): string {
     const from = sources.length ? `\nSources: ${sources.join(", ")}` : "";
     return `Web search finished for "${query}".\n${untrusted("Answer", answer)}${from}\nTell the user the answer.`;

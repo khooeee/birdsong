@@ -13,7 +13,7 @@ export async function fcmDelivery(devices: PushDevice[], drop: (token: string) =
   if (tablets.length === 0) return null;
   const account = await fcmKeyStore.read();
   if (!account) return null;
-  return async ({ alert, sessionId, unreadIds, kind, reminderId }) => {
+  return async ({ alert, sessionId, unreadIds, kind }) => {
     let accessToken: string;
     try {
       accessToken = await fcmAccessToken(account);
@@ -22,7 +22,7 @@ export async function fcmDelivery(devices: PushDevice[], drop: (token: string) =
       return tablets.map(() => false);
     }
     const send = ({ token }: PushDevice) =>
-      sendFcmPush({ token, projectId: account.projectId, accessToken, alert, sessionId, unreadIds, kind, reminderId });
+      sendFcmPush({ token, projectId: account.projectId, accessToken, alert, sessionId, unreadIds, kind });
     return sendToEach(tablets, send, isDeadFcmToken, drop);
   };
 }

@@ -18,9 +18,14 @@ function stripTurnQueued(turn: TranscriptTurn): TranscriptTurn {
   };
 }
 
+/** A due-reminder marker saved before Birdsong dropped reminders; nothing shows these any more. */
+function isRetiredReminderTurn(turn: TranscriptTurn): boolean {
+  return (turn.user?.role as string | undefined) === "reminder";
+}
+
 export async function loadTranscript(sessionId: string): Promise<TranscriptTurn[]> {
   const turns = await readJsonlFile<TranscriptTurn>(sessionTranscriptPath(sessionId));
-  return turns.map(stripTurnQueued);
+  return turns.filter((turn) => !isRetiredReminderTurn(turn)).map(stripTurnQueued);
 }
 
 export async function saveTranscript(sessionId: string, turns: TranscriptTurn[]): Promise<void> {

@@ -28,7 +28,7 @@ type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tail
  */
 export class ControlServer {
   private hub: RemoteEventHub;
-  /** Shared push sender; reminders and turn alerts both go through it. */
+  /** Shared push sender; turn and cron alerts both go through it. */
   readonly push: PushSender;
   private keepAwake = new KeepAwake();
   private server: Server | null = null;

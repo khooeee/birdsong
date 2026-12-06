@@ -1,5 +1,5 @@
 import { Notification } from "electron";
-import type { ReminderAlert } from "./ReminderAlert";
+import type { DesktopAlert } from "./DesktopAlert";
 
 /** Shown notifications; a collected one stops delivering its click. */
 const live = new Set<Notification>();
@@ -8,7 +8,7 @@ const live = new Set<Notification>();
  * Show a desktop notification, or call `onFailed` where the OS won't: macOS refuses apps that are not
  * properly code-signed, and the user may have turned notifications off.
  */
-export function showNotification(alert: ReminderAlert, onFailed: () => void): void {
+export function showNotification(alert: DesktopAlert, onFailed: () => void): void {
   if (!Notification.isSupported()) return onFailed();
   const { onClick, ...content } = alert;
   // The app plays its own chime.
@@ -21,7 +21,7 @@ export function showNotification(alert: ReminderAlert, onFailed: () => void): vo
   notification.on("close", forget);
   notification.on("failed", (_event, error) => {
     forget();
-    console.warn(`[reminders] notification failed: ${error}`);
+    console.warn(`[notifications] failed: ${error}`);
     onFailed();
   });
   live.add(notification);

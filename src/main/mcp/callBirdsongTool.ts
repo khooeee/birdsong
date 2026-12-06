@@ -1,14 +1,9 @@
 import { errorMessage } from "../../shared/errorMessage";
-import { isReminderTurn } from "../../shared/isReminderTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parseCreateSession } from "../control/parseCreateSession";
-import { addReminder } from "../reminders/addReminder";
-import { cancelReminder } from "../reminders/cancelReminder";
-import { listReminders } from "../reminders/listReminders";
-import { localIsoTime } from "../reminders/localIsoTime";
-import { reminderSummary } from "./reminderSummary";
+import { localIsoTime } from "../storage/localIsoTime";
 import { sessionSummary } from "./sessionSummary";
 import { waitForSessions } from "./waitForSessions";
 
@@ -91,13 +86,11 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       const last = Math.max(1, Math.floor(optionalNumber(args, "last") ?? 1));
       const turns = (await sessions.getTranscript(sessionId)).slice(-last);
       return turns.map((turn) =>
-        isReminderTurn(turn)
-          ? { turnId: turn.id, reminder: turn.user.text }
-          : isShellTurn(turn)
-            ? { turnId: turn.id, status: turn.status, shellCommand: turn.user.text, output: turn.assistant?.text ?? "" }
-            : isVoiceTurn(turn)
-              ? { turnId: turn.id, heard: turn.user?.text ?? null, said: turn.assistant?.text ?? null }
-              : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
+        isShellTurn(turn)
+          ? { turnId: turn.id, status: turn.status, shellCommand: turn.user.text, output: turn.assistant?.text ?? "" }
+          : isVoiceTurn(turn)
+            ? { turnId: turn.id, heard: turn.user?.text ?? null, said: turn.assistant?.text ?? null }
+            : { turnId: turn.id, status: turn.status, prompt: turn.user?.text ?? null, reply: turn.assistant?.text ?? null },
       );
     }
     case "update_session": {
@@ -113,29 +106,6 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
       const until = await sessions.snoozeSession(sessionId, args.at, optionalNumber(args, "inMinutes"));
       return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
-    }
-    case "set_reminder": {
-      const reminder = await addReminder({
-        message: text(args, "message"),
-        at: args.at ?? undefined,
-        inMinutes: optionalNumber(args, "inMinutes"),
-        sessionId: callerId,
-      });
-      return reminderSummary(reminder, callerId);
-    }
-    case "list_reminders": {
-      const { reminders, done, errors } = await listReminders();
-      return {
-        now: localIsoTime(new Date()),
-        reminders: reminders.map((reminder) => reminderSummary(reminder, callerId)),
-        done: done.map((reminder) => reminderSummary(reminder, callerId)),
-        ...(errors.length ? { errors } : {}),
-      };
-    }
-    case "cancel_reminder": {
-      const cancelled = await cancelReminder(text(args, "id"));
-      if (!cancelled) throw new Error("Reminder not found");
-      return { cancelled: reminderSummary(cancelled, callerId) };
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

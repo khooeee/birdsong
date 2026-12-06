@@ -34,7 +34,6 @@ import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
 import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
-import { noteReminder } from "./noteReminder";
 import { noteVoice } from "./noteVoice";
 import { promptSession } from "./promptSession";
 import { resumePausedSessions } from "./resumePausedSessions";
@@ -212,11 +211,6 @@ export class SessionManager {
 
   setActiveTab(tabId: string): Promise<void> {
     return setActiveTab(this.deps, tabId);
-  }
-
-  /** Add a due reminder to the session's transcript without prompting its agent. */
-  noteReminder(sessionId: string, message: string): Promise<void> {
-    return noteReminder(this.deps, sessionId, message);
   }
 
   /** Add what voice heard or said to the session's chat; returns the turn it landed in (see noteVoice). */

@@ -1,6 +1,6 @@
 import { linkSync, lstatSync, mkdirSync, mkdtempSync, readlinkSync, symlinkSync, unlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, sep } from "node:path";
-import { cronsPath, mcpServersPath, remindersPath, settingsDir, statePath } from "./userDataPaths";
+import { cronsPath, mcpServersPath, settingsDir, statePath } from "./userDataPaths";
 
 function linkSettingsFile(source: string, target: string, symlinkTarget?: string): void {
   if (symlinkTarget === undefined) {
@@ -19,7 +19,7 @@ export function migrateSettings(): void {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
 
   let backupDirectory: string | undefined;
-  for (const target of [statePath(), mcpServersPath(), cronsPath(), remindersPath()]) {
+  for (const target of [statePath(), mcpServersPath(), cronsPath()]) {
     const name = basename(target);
     const source = join(oldDirectory, name);
     const legacy = lstatSync(source, { throwIfNoEntry: false });

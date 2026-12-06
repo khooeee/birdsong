@@ -9,7 +9,7 @@ export interface RemoteTurn {
   assistant: string | null;
   /** The reply is a plan; Build must name the proposal event and match its agent session. */
   plan?: { eventId: string; agentSessionId: string };
-  /** Shell commands and reminders do not supersede a plan. */
+  /** Shell commands and voice turns do not supersede a plan. */
   nonAgent?: true;
   /** Mid-turn steering messages, in order. Omitted when the turn has none. */
   steers?: string[];

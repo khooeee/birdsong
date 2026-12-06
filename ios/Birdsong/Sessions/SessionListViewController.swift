@@ -50,8 +50,7 @@ final class SessionListViewController: UIViewController {
             newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showUsage() },
             findHistory: { [weak self] in self?.showFindInHistory() },
-            reminders: { [weak self] in self?.showSchedules(.reminders) },
-            crons: { [weak self] in self?.showSchedules(.crons) },
+            crons: { [weak self] in self?.showCrons() },
             agentHealth: { [weak self] in self?.showAgentHealth() },
             connection: { [weak self] in self?.onPairTapped() }
         )
@@ -139,8 +138,8 @@ final class SessionListViewController: UIViewController {
         }
     }
 
-    private func showSchedules(_ kind: SchedulesViewController.Kind) {
-        present(UINavigationController(rootViewController: SchedulesViewController(client: client, kind: kind)), animated: true)
+    private func showCrons() {
+        present(UINavigationController(rootViewController: CronsViewController(client: client)), animated: true)
     }
 
     /// Opens the session a push named, once the rail knows it.

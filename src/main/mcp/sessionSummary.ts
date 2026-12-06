@@ -1,5 +1,5 @@
 import type { Session } from "../../shared/session";
-import { localIsoTime } from "../reminders/localIsoTime";
+import { localIsoTime } from "../storage/localIsoTime";
 
 /** What an agent needs to know about a session; `self` marks the caller's own, `home` the user's Home session. */
 export function sessionSummary(session: Session, callerId: string) {
