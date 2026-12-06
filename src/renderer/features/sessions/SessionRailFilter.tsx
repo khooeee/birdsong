@@ -1,19 +1,19 @@
 import { isBareEscape } from "../shortcuts/isBareEscape";
-import { useEffect, useRef, type KeyboardEventHandler } from "react";
+import { useEffect, type KeyboardEventHandler, type RefObject } from "react";
 import "./sessionRailFilter.css";
 
 /** Filter field for the session rail list (title / cwd). Cmd/Ctrl+P focuses it with the text selected. */
 export function SessionRailFilter({
+  inputRef,
   value,
   onChange,
   onKeyDown,
 }: {
+  inputRef: RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (value: string) => void;
   onKeyDown: KeyboardEventHandler<HTMLInputElement>;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
     const focus = () => {
       inputRef.current?.focus();
@@ -21,7 +21,7 @@ export function SessionRailFilter({
     };
     window.addEventListener("birdsong:focus-filter", focus);
     return () => window.removeEventListener("birdsong:focus-filter", focus);
-  }, []);
+  }, [inputRef]);
 
   return (
     <div className="rail-filter">
