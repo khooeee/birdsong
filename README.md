@@ -355,6 +355,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+P**: Filter sessions
 
+**Up/Down**: Move focus through sessions from the filter or a session row. **Enter/Space** opens the focused session. With one match, **Enter** in the filter opens it and clears the filter.
+
 **Cmd/Ctrl+W**: Close selected session
 
 **Escape**: Stop agent (while running)

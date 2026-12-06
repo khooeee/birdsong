@@ -1,14 +1,16 @@
 import { isBareEscape } from "../shortcuts/isBareEscape";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEventHandler } from "react";
 import "./sessionRailFilter.css";
 
 /** Filter field for the session rail list (title / cwd). Cmd/Ctrl+P focuses it with the text selected. */
 export function SessionRailFilter({
   value,
   onChange,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
+  onKeyDown: KeyboardEventHandler<HTMLInputElement>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -39,6 +41,7 @@ export function SessionRailFilter({
             onChange("");
           } else if (event.key !== "Escape") {
             event.stopPropagation();
+            onKeyDown(event);
           }
         }}
       />
