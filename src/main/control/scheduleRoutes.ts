@@ -54,13 +54,13 @@ function parseCronInput(body: Record<string, unknown>): CronInput {
   const prompt = typeof body.prompt === "string" ? body.prompt : "";
   if (!cron) throw new Error("cron is required");
   if (!prompt.trim()) throw new Error("prompt is required");
-  const title = typeof body.title === "string" && body.title.trim() ? body.title : undefined;
-  const common = { cron, prompt, ...(title ? { title } : {}), enabled: body.enabled === true };
+  const common = { cron, prompt, enabled: body.enabled === true };
   if (target === "home") return { target, ...common };
+  const title = typeof body.title === "string" && body.title.trim() ? body.title : undefined;
   if (!isAgentKind(body.agent)) throw new Error("agent is required");
   const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";
   if (!cwd) throw new Error("cwd is required");
-  return { agent: body.agent, cwd, ...common, pin: body.pin === true };
+  return { ...(title ? { title } : {}), agent: body.agent, cwd, ...common, pin: body.pin === true };
 }
 
 /** Append one cron, re-reading once if the list changed under this request. */

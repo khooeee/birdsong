@@ -114,7 +114,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         cron: "five-field schedule in local time, e.g. 0 9 * * 1-5",
         cwd: "absolute workspace path — required unless target is home",
         prompt: "the prompt each run sends",
-        title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+        title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; ignored for home",
         enabled: "optional boolean — default false",
         pin: "optional boolean — pin each run's new session; default false",
       },

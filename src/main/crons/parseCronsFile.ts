@@ -18,18 +18,17 @@ function parseEntry(entry: unknown): CronJob {
   if (target !== "new" && target !== "home") throw new Error(`unknown target ${JSON.stringify(raw.target)}`);
   if (typeof raw.cron !== "string") throw new Error("cron is required");
   if (typeof raw.prompt !== "string" || !raw.prompt.trim()) throw new Error("prompt is required");
-  const title = typeof raw.title === "string" && raw.title.trim() ? raw.title : undefined;
   const base = {
     cron: raw.cron,
     schedule: parseCronExpression(raw.cron),
     enabled: raw.enabled === true,
     prompt: raw.prompt,
-    title,
   };
   if (target === "home") return { ...base, target };
+  const title = typeof raw.title === "string" && raw.title.trim() ? raw.title : undefined;
   if (!isAgentKind(raw.agent)) throw new Error(`unknown agent ${JSON.stringify(raw.agent)}`);
   if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
   const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());
   if (!path.isAbsolute(cwd)) throw new Error(`cwd must be absolute: ${raw.cwd}`);
-  return { ...base, target, agent: raw.agent, cwd, pin: raw.pin === true };
+  return { ...base, target, title, agent: raw.agent, cwd, pin: raw.pin === true };
 }

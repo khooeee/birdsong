@@ -17,9 +17,5 @@
 .cron-path { color: var(--text); }
 .cron-prompt { white-space: pre-wrap; max-height: 6em; overflow-y: auto; }
 .cron-form { display: flex; flex-direction: column; gap: 12px; }
-.cron-fields { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
-/* Home crons have no agent, so the schedule takes the whole row. */
-.cron-fields:has(> :only-child) { grid-template-columns: 1fr; }
-.cron-fields label { min-width: 0; }
 .cron-folder input { flex: 1; min-width: 0; }
 .crons-error { color: var(--danger); overflow-wrap: anywhere; margin-bottom: 12px; }

@@ -1,10 +1,11 @@
 import UIKit
 
-/// Adds one cron on the Mac: a five-field schedule and a prompt, sent to a new session (agent and folder) or to Home.
+/// Adds one cron on the Mac: a prompt and a five-field schedule, sent to Home or to a new session (title, agent and folder).
 final class NewCronViewController: UIViewController {
     private let client: BirdsongClient
     private let onSaved: () -> Void
     private let targetControl = UISegmentedControl(items: ["New session", "Home session"])
+    private let titleLabel = UILabel.formLabel("Title (optional)")
     private let agentLabel = UILabel.formLabel("Agent")
     private let folderLabel = UILabel.formLabel("Folder on Mac")
     private let homeHint = UsageMeterView.label(
@@ -51,22 +52,21 @@ final class NewCronViewController: UIViewController {
         targetControl.accessibilityLabel = "Send to"
         targetControl.addAction(UIAction { [weak self] _ in self?.showTarget() }, for: .valueChanged)
 
+        let scheduleHelp = UsageMeterView.label("Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.", style: .footnote, color: .secondaryLabel)
         let stack = UIStackView(arrangedSubviews: [
-            UILabel.formLabel("Send to"), targetControl, homeHint,
-            agentLabel, agentButton,
-            UILabel.formLabel("Title (optional)"), titleField,
-            UILabel.formLabel("Schedule (local time)"), scheduleField,
-            UsageMeterView.label("Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.", style: .footnote, color: .secondaryLabel),
-            folderLabel, folderRow,
             UILabel.formLabel("Prompt"), promptField,
+            UILabel.formLabel("Schedule (local time)"), scheduleField, scheduleHelp,
+            UILabel.formLabel("Send to"), targetControl, homeHint,
+            titleLabel, titleField,
+            agentLabel, agentButton,
+            folderLabel, folderRow,
             enabledCheckbox, pinCheckbox, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
-        stack.setCustomSpacing(20, after: targetControl)
-        stack.setCustomSpacing(20, after: homeHint)
-        stack.setCustomSpacing(20, after: agentButton)
-        stack.setCustomSpacing(20, after: folderRow)
+        for view in [promptField, scheduleHelp, targetControl, homeHint, titleField, agentButton, folderRow] as [UIView] {
+            stack.setCustomSpacing(20, after: view)
+        }
         embedFormStack(stack)
         showTarget()
         NSLayoutConstraint.activate([
@@ -77,10 +77,12 @@ final class NewCronViewController: UIViewController {
 
     private var isHome: Bool { targetControl.selectedSegmentIndex == 1 }
 
-    /// Home crons use Home's agent and folder and never start a session to pin.
+    /// Home crons use Home's own chat, agent and folder, so they have no title and no session to pin.
     private func showTarget() {
         homeHint.isHidden = !isHome
-        for view in [agentLabel, agentButton, folderLabel, folderRow, pinCheckbox] as [UIView] { view.isHidden = isHome }
+        for view in [titleLabel, titleField, agentLabel, agentButton, folderLabel, folderRow, pinCheckbox] as [UIView] {
+            view.isHidden = isHome
+        }
     }
 
     private func loadAgents() {
@@ -124,7 +126,7 @@ final class NewCronViewController: UIViewController {
         Task { [weak self, client] in
             do {
                 _ = try await client.addCron(
-                    session: session, cron: cron, prompt: prompt, title: title.isEmpty ? nil : title, enabled: enabled
+                    session: session, cron: cron, prompt: prompt, title: home || title.isEmpty ? nil : title, enabled: enabled
                 )
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved() }

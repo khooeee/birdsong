@@ -9,7 +9,7 @@ export type CronJob = {
   /** Missing in crons.json means false. */
   enabled: boolean;
   prompt: string;
-  /** YYYY-MM-DD, HH:MM and H:MM are replaced with the run's local date/time. */
+  /** New-session title; Home crons have none. YYYY-MM-DD, HH:MM and H:MM become the run's local date/time. */
   title?: string;
 } & (
   | {

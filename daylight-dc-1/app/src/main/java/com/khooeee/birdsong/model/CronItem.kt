@@ -20,7 +20,11 @@ data class CronItem(
     val isHome: Boolean get() = target == "home"
     val isEnabled: Boolean get() = enabled == true
     val isPinned: Boolean get() = !isHome && pin == true
-    val displayTitle: String get() = title ?: "Untitled cron"
+    /** The title, or else the prompt's first line. */
+    val displayTitle: String
+        get() = title?.takeIf { it.isNotBlank() }
+            ?: prompt.lineSequence().firstOrNull { it.isNotBlank() }?.trim()
+            ?: "Untitled cron"
     /** "→ Home" for Home crons, otherwise the agent's name. */
     val destinationLabel: String get() = if (isHome) "→ Home" else agent?.let { SessionAgent.labelFor(it) } ?: ""
 }
