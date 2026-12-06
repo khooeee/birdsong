@@ -56,7 +56,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Settings | `appSettings.ts`, `storage/` | `settings/` | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
-| Home session | `home/` | `settings/HomeSettingsFields.tsx` | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
+| Home session | `home/` | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
 | Agents (ACP) | `acp/` | `sessions/NewSessionModal.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
 | Custom MCP servers | `mcp/` | `mcp/` | — | — |

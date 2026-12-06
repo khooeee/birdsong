@@ -17,7 +17,6 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
 
   return (
     <>
-      <h3 className="settings-section">Home</h3>
       <label>
         Agent
         <ModalSelect
