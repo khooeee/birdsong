@@ -12,7 +12,7 @@ export async function resumeInterruptedSessions(deps: SessionDeps): Promise<void
   const failures: string[] = [];
   await Promise.all(ids.map(async (id) => {
     try {
-      await promptSession(deps, id, RESUME_PROMPT, false);
+      await promptSession(deps, id, RESUME_PROMPT);
     } catch (error) {
       failures.push(errorMessage(error));
     }

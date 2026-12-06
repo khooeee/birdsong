@@ -1,0 +1,14 @@
+import type { SnoozePrompts } from "../../shared/snoozePrompts";
+
+/**
+ * The prompt a pull request snooze sends when it ends, led by the result so the agent knows which PR and how it went.
+ * Undefined when the result has no prompt: no checks appeared, the PR closed or merged, or that box was left empty.
+ */
+export function pullRequestWakePrompt(prompts: SnoozePrompts | undefined, label: string, result: string): string | undefined {
+  const [lead, text] =
+    result === "passed" ? [`Checks passed on ${label}.`, prompts?.ifPassed] :
+    result === "failed" ? [`Checks failed on ${label}.`, prompts?.ifFailed] :
+    result === "approved" ? [`${label} was approved.`, prompts?.prompt] :
+    [];
+  return text && `${lead}\n\n${text}`;
+}

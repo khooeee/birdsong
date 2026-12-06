@@ -1,7 +1,9 @@
 import { powerMonitor } from "electron";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
-import { addSessionNotice } from "./addSessionNotice";
+import { announceSnoozeWake } from "./announceSnoozeWake";
+import { cleanSnoozePrompts } from "./cleanSnoozePrompts";
+import { pullRequestWakePrompt } from "./pullRequestWakePrompt";
 import { readPullRequestApproval } from "./readPullRequestApproval";
 import { readPullRequestChecks } from "./readPullRequestChecks";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
@@ -15,7 +17,7 @@ const CHECK_POLL_MS = 60_000;
 const APPROVAL_POLL_MS = 5 * 60_000;
 const EMPTY_CHECK_GRACE_MS = 5 * CHECK_POLL_MS;
 type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
-type Wake = { session: ManagedSession; notice: string };
+type Wake = { session: ManagedSession; notice: string; prompt?: string };
 
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
   return condition === "approval" ? readPullRequestApproval(url) : readPullRequestChecks(url);
@@ -57,20 +59,26 @@ export class SessionSnoozes {
     this.timer = undefined;
   }
 
-  async snooze(sessionId: string, at: unknown, inMinutes?: number): Promise<number> {
+  /** `prompts` (see cleanSnoozePrompts) replace any the session's snooze had. */
+  async snooze(sessionId: string, at: unknown, inMinutes?: number, prompts?: unknown): Promise<number> {
     const session = this.getSession(sessionId);
     const until = resolveSnoozeUntil(at, inMinutes).getTime();
     if (!Number.isFinite(until)) throw new Error("Choose a valid time to pin the session.");
+    const wakePrompts = cleanSnoozePrompts(prompts, "time");
 
     delete session.snoozedPullRequest;
     session.snoozedUntil = until;
+    session.snoozePrompts = wakePrompts;
     await this.saveSnooze(sessionId);
     return until;
   }
 
-  async snoozeForPullRequest(sessionId: string, url: unknown, condition: PullRequestSnooze["condition"]): Promise<void> {
+  async snoozeForPullRequest(
+    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompts?: unknown,
+  ): Promise<void> {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
+    const wakePrompts = cleanSnoozePrompts(prompts, condition);
     const session = this.getSession(sessionId);
     const { snoozedUntil, snoozedPullRequest } = session;
     const { state } = this.deps;
@@ -84,6 +92,7 @@ export class SessionSnoozes {
 
     delete session.snoozedUntil;
     session.snoozedPullRequest = watch;
+    session.snoozePrompts = wakePrompts;
     const ready = this.pullRequestPollingReady;
     const poll: Poll = { nextAt: ready ? Date.now() + pollInterval(watch) : 0 };
     this.polls.set(watch, poll);
@@ -125,7 +134,10 @@ export class SessionSnoozes {
         }
       } else if (until !== undefined) {
         if (until > now) next = Math.min(next, until, now + CHECK_POLL_MS);
-        else wakes.push({ session, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
+        else {
+          const notice = snoozeEndedNotice({ kind: "time", until }, new Date(now));
+          wakes.push({ session, notice, prompt: session.snoozePrompts?.prompt });
+        }
       }
     }
     this.wake(wakes);
@@ -177,7 +189,7 @@ export class SessionSnoozes {
     const pr = githubPullRequest(watch.url);
     if (!pr) return;
     const notice = snoozeEndedNotice({ kind: "pullRequest", label: pr.label, result: status.result });
-    this.wake([{ session, notice }]);
+    this.wake([{ session, notice, prompt: pullRequestWakePrompt(session.snoozePrompts, pr.label, status.result) }]);
     this.check();
   }
 
@@ -187,12 +199,14 @@ export class SessionSnoozes {
     for (const { session } of wakes) {
       delete session.snoozedUntil;
       delete session.snoozedPullRequest;
+      delete session.snoozePrompts;
       state.railLists = pinSessionInLists(state.railLists, session.id);
     }
     state.emitSessions();
     void persistence.persist().catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
-    for (const { session, notice } of wakes) {
-      void addSessionNotice(this.deps, session.id, notice).catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
+    for (const { session, notice, prompt } of wakes) {
+      void announceSnoozeWake(this.deps, session.id, notice, prompt)
+        .catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
     }
   }
 }

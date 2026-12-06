@@ -29,7 +29,7 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
   if (raw.version !== 1 || typeof raw.activeTabId !== "string") return null;
   if (!Array.isArray(raw.pinned) || !Array.isArray(raw.unpinned)) return null;
   if (!isSettingsObject(raw.settings)) return null;
-  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozedUntil, snoozedPullRequests } = raw;
+  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozedUntil, snoozedPullRequests, snoozePrompts } = raw;
   return {
     version, activeTabId, settings, pinned, unpinned,
     homeId: typeof homeId === "string" ? homeId : undefined,
@@ -37,6 +37,8 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
       ? snoozedUntil : undefined,
     snoozedPullRequests: snoozedPullRequests && typeof snoozedPullRequests === "object" && !Array.isArray(snoozedPullRequests)
       ? snoozedPullRequests : undefined,
+    snoozePrompts: snoozePrompts && typeof snoozePrompts === "object" && !Array.isArray(snoozePrompts)
+      ? snoozePrompts : undefined,
   };
 }
 

@@ -13,6 +13,7 @@ export class SessionRail {
     if (!session) return false;
     delete session.snoozedUntil;
     delete session.snoozedPullRequest;
+    delete session.snoozePrompts;
     state.railLists = pinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     void persistence.persist();

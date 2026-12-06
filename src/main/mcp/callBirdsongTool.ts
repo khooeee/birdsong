@@ -113,7 +113,8 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
         const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
         return { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch.url, pullRequestSnoozeCondition: watch.condition } : {}) };
       }
-      const until = await sessions.snoozes.snooze(sessionId, args.at, optionalNumber(args, "inMinutes"));
+      const prompts = { prompt: args.prompt, ifPassed: args.promptIfPassed, ifFailed: args.promptIfFailed };
+      const until = await sessions.snoozes.snooze(sessionId, args.at, optionalNumber(args, "inMinutes"), prompts);
       return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
     }
     default:

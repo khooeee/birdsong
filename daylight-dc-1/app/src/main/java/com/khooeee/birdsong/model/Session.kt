@@ -21,6 +21,8 @@ data class Session(
     /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
     val snoozedUntil: Double? = null,
     val snoozedPullRequest: PullRequestSnooze? = null,
+    /** Sent to the agent when the snooze ends; absent when there are none, or from an older Mac app. */
+    val snoozePrompts: SnoozePrompts? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
     @JsonNames("paused", "stopped")
     val interrupted: Boolean? = null,

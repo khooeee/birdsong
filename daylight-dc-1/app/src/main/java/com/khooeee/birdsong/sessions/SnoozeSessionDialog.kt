@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.khooeee.birdsong.model.Session
+import com.khooeee.birdsong.model.SnoozePrompts
 import com.khooeee.birdsong.network.BirdsongClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -58,6 +59,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     var pickedUrl by remember(session.id) { mutableStateOf(previousPr?.url) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
+    var prompts by remember(session.id) { mutableStateOf(session.snoozePrompts ?: SnoozePrompts()) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -115,6 +117,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                         enabled = !saving,
                     )
                 }
+                SnoozePromptFields(trigger == SnoozeTrigger.Checks, prompts, { prompts = it }, enabled = !saving)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -128,11 +131,13 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                 saving = true
                 error = null
                 val waitForApproval = trigger == SnoozeTrigger.Approval
+                val sent = if (trigger == SnoozeTrigger.Checks) prompts.copy(prompt = null)
+                else SnoozePrompts(prompt = prompts.prompt)
                 scope.launch {
                     try {
-                        if (timed) client.snoozeSession(session.id, until.toString())
+                        if (timed) client.snoozeSession(session.id, until.toString(), sent)
                         else if (pullRequest != null) {
-                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval)
+                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval, sent)
                         }
                         onDismiss()
                     } catch (cancelled: CancellationException) {

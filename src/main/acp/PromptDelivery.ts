@@ -45,11 +45,12 @@ export class PromptDelivery {
 
   /**
    * Resolve once delivery is decided. Prompt mode does not start the agent
-   * request — the caller must open a turn first, then call `startPrompt`.
+   * request — the caller must open a turn first, then call `startPrompt`. `queue` skips steering, so the prompt
+   * waits behind a running turn as its own.
    */
-  enqueue(text: string): Promise<DeliveryDecision> {
+  enqueue(text: string, queue = false): Promise<DeliveryDecision> {
     // Serialize delivery decisions, but don't hold this lock for a whole prompt.
-    const delivery = this.dispatch.then(() => this.deliver(text));
+    const delivery = this.dispatch.then(() => this.deliver(text, queue));
     this.dispatch = delivery.then(() => undefined, () => undefined);
     return delivery;
   }
@@ -58,7 +59,8 @@ export class PromptDelivery {
     return this.options.prompt(text, id);
   }
 
-  private async deliver(text: string): Promise<DeliveryDecision> {
+  private async deliver(text: string, queue: boolean): Promise<DeliveryDecision> {
+    if (queue) return { mode: "prompt" };
     if (this.style === "midTurnPrompt" && this.options.isRunning()) {
       this.options.injectPrompt(text);
       return { mode: "injected", completion: Promise.resolve() };

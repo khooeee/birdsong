@@ -1,16 +1,20 @@
 import type { SessionManager } from "./SessionManager";
 
-type PullRequestFields = { pullRequestUrl?: unknown; pullRequestApprovalUrl?: unknown };
+type PullRequestFields = {
+  pullRequestUrl?: unknown; pullRequestApprovalUrl?: unknown;
+  prompt?: unknown; promptIfPassed?: unknown; promptIfFailed?: unknown;
+};
 
 /**
  * The pull request half of a snooze request from the control API or MCP: snooze until the pull request's checks
- * finish or it is approved. `time` holds the request's time fields, which can't be combined with a pull request.
- * Returns null when the request names no pull request, so the caller snoozes until a time instead.
+ * finish or it is approved, then send the matching wake prompt. `time` holds the request's time fields, which can't
+ * be combined with a pull request. Returns null when the request names no pull request, so the caller snoozes until
+ * a time instead.
  */
 export async function snoozeUntilPullRequest(
   sessions: SessionManager,
   sessionId: string,
-  { pullRequestUrl, pullRequestApprovalUrl }: PullRequestFields,
+  { pullRequestUrl, pullRequestApprovalUrl, prompt, promptIfPassed, promptIfFailed }: PullRequestFields,
   time: Record<string, unknown>,
 ): Promise<{ pinned: boolean } | null> {
   const useApproval = pullRequestApprovalUrl !== undefined;
@@ -20,6 +24,7 @@ export async function snoozeUntilPullRequest(
   }
   await sessions.snoozes.snoozeForPullRequest(
     sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
+    { prompt, ifPassed: promptIfPassed, ifFailed: promptIfFailed },
   );
   // A pull request that has already finished wakes the session at once.
   return { pinned: sessions.list().pinned.some((session) => session.id === sessionId) };

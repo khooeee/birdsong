@@ -63,13 +63,16 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. When the snooze ends, Birdsong pins the session. Can change a pending snooze. Pinning manually ends the snooze early. Home stays pinned.",
+    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given, led by the PR result. Can change a pending snooze. Pinning manually ends the snooze early. Home stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
       inMinutes: { type: "number", description: "Minutes from now" },
       pullRequestUrl: { type: "string", description: "GitHub pull request URL; waits for checks on the latest commit" },
       pullRequestApprovalUrl: { type: "string", description: "GitHub pull request URL; waits for approval" },
+      prompt: { type: "string", description: "Prompt to send when a time or approval snooze ends; queued behind any running turn" },
+      promptIfPassed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks pass" },
+      promptIfFailed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks fail" },
     },
   ),
 ];
