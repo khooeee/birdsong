@@ -9,7 +9,6 @@ import { FindHistoryIcon } from "./FindHistoryIcon";
 import { AgentHealthIcon } from "./AgentHealthIcon";
 import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
-import { FolderIcon } from "./FolderIcon";
 import { ZenModeIcon } from "./ZenModeIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
@@ -136,16 +135,7 @@ export function SettingsMenu() {
               })}
             >
               <GearIcon size={16} />
-              Open Settings
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              className="settings-item"
-              onClick={closeThen(window.birdsong.openTranscriptsFolder)}
-            >
-              <FolderIcon />
-              Open Sessions Folder
+              Settings
             </button>
             <button
               type="button"
