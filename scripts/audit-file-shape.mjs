@@ -10,7 +10,7 @@
  * Usage: node scripts/audit-file-shape.mjs
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const MAX_LINES = 300;
 const ROOTS = ["src", "scripts", "assets", "ios/Birdsong", "daylight-dc-1/app/src"];
@@ -29,9 +29,11 @@ function languageOf(file) {
   return null;
 }
 
-function trackedSourceFiles() {
-  const out = execFileSync("git", ["ls-files", "-z", "--", ...ROOTS], { encoding: "utf8" });
-  return out.split("\0").filter((file) => languageOf(file) && !file.endsWith(".d.ts"));
+function sourceFiles() {
+  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...ROOTS], {
+    encoding: "utf8",
+  });
+  return out.split("\0").filter((file) => languageOf(file) && !file.endsWith(".d.ts") && existsSync(file));
 }
 
 function printSection(title, rows) {
@@ -43,7 +45,7 @@ function printSection(title, rows) {
 const longFiles = [];
 const multiExportFiles = [];
 
-for (const file of trackedSourceFiles()) {
+for (const file of sourceFiles()) {
   const lines = readFileSync(file, "utf8").split("\n");
   if (lines.at(-1) === "") lines.pop();
   if (lines.length > MAX_LINES) longFiles.push({ count: lines.length, file });

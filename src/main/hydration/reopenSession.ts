@@ -3,11 +3,13 @@ import { loadSessionMeta } from "../storage/sessionMeta";
 import { sessionFromMeta } from "../storage/sessionFromMeta";
 import { loadTranscript } from "../storage/sessionTranscripts";
 import { finalizeStalledTurns } from "../sessions/finalizeStalledTurns";
-import type { HydrationHost } from "./HydrationHost";
+import type { SessionState } from "../sessions/SessionState";
+import type { SessionPersistence } from "../sessions/SessionPersistence";
 
 /** Re-open a closed-but-on-disk session onto the rail. */
 export async function reopenSession(
-  host: HydrationHost,
+  state: SessionState,
+  persistence: SessionPersistence,
   sessionId: string,
 ): Promise<Session | null> {
   const meta = await loadSessionMeta(sessionId);
@@ -15,10 +17,10 @@ export async function reopenSession(
   const loaded = await loadTranscript(sessionId);
   const items = finalizeStalledTurns(loaded);
   const session = sessionFromMeta(sessionId, meta);
-  host.prependSession(session);
-  host.transcripts.set(sessionId, items);
-  host.hydrated.add(sessionId);
-  host.pushTranscript(sessionId);
-  if (items !== loaded) host.queuePersist();
+  state.prependSession(session);
+  state.transcripts.set(sessionId, items);
+  state.hydrated.add(sessionId);
+  state.pushTranscript(sessionId);
+  if (items !== loaded) persistence.queuePersist();
   return session;
 }

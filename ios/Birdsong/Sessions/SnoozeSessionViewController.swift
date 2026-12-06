@@ -59,8 +59,7 @@ final class SnoozeSessionViewController: UIViewController {
 
     private func setSaving(_ saving: Bool) {
         saveButton.isEnabled = !saving
-        navigationItem.leftBarButtonItem?.isEnabled = !saving
+        setFormSubmitting(saving)
         picker.isEnabled = !saving
-        navigationController?.isModalInPresentation = saving
     }
 }

@@ -42,21 +42,16 @@ final class TranscriptPromptCell: UICollectionViewListCell {
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
         let stack = UIStackView(arrangedSubviews: [promptLabel, queuedLabel, actions])
-        stack.axis = .vertical
-        stack.spacing = 3
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(stack)
-        contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(
-            top: 16, leading: Self.textInset, bottom: 8, trailing: Self.textInset
+        installMessageStack(
+            stack, spacing: 3,
+            margins: NSDirectionalEdgeInsets(top: 16, leading: Self.textInset, bottom: 8, trailing: Self.textInset)
         )
-        let margins = contentView.layoutMarginsGuide
 
         rail.backgroundColor = UIColor(resource: .accentSoft)
         rail.translatesAutoresizingMaskIntoConstraints = false
         rail.isHidden = true
         contentView.addSubview(rail)
 
-        NSLayoutConstraint.activate(stack.edgeConstraints(to: margins))
         NSLayoutConstraint.activate([
             rail.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Self.bubbleInset),
             rail.widthAnchor.constraint(equalToConstant: Self.railWidth),

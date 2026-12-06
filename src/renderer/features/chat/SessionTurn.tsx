@@ -6,6 +6,7 @@ import { PlanBuildButton } from "./PlanBuildButton";
 import { steerEvents } from "./steerEvents";
 import { ShellTurn } from "./ShellTurn";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { StoppedMessage } from "./StoppedMessage";
 import { VoiceTurn } from "./VoiceTurn";
 import { TranscriptMessage } from "./TranscriptMessage";
 import { TurnEvents } from "./TurnEvents";
@@ -67,9 +68,7 @@ export const SessionTurn = memo(function SessionTurn({
         </button>
       ) : null}
       {turn.user && !running && !turn.assistant && turn.status === "stopped" ? (
-        <div className="message stopped" data-event-id={`${turn.id}-stopped`}>
-          <div className="body">Stopped</div>
-        </div>
+        <StoppedMessage turnId={turn.id} />
       ) : null}
     </div>
   );

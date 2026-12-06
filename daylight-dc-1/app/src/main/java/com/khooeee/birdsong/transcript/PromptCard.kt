@@ -9,8 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import com.khooeee.birdsong.ui.rememberTextScale
+import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
@@ -28,20 +28,11 @@ fun PromptCard(text: String, queued: Boolean = false, modifier: Modifier = Modif
             .padding(start = Spacing.l, end = Spacing.xs, top = Spacing.l),
     ) {
         SelectionContainer(Modifier.padding(end = Spacing.m)) {
-            Text(text, style = scaledBodyLarge(textScale.scale))
+            Text(text, style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale))
         }
         if (queued) {
             Text("Queued", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TurnActions(text, onDetails)
     }
-}
-
-@Composable
-private fun scaledBodyLarge(scale: Float): TextStyle {
-    val base = MaterialTheme.typography.bodyLarge
-    return base.copy(
-        fontSize = base.fontSize * scale,
-        lineHeight = base.lineHeight * scale,
-    )
 }

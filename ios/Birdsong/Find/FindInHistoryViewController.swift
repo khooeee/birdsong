@@ -75,15 +75,11 @@ final class FindInHistoryViewController: UIViewController {
             topBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             topBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
             topBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-            emptyState.topAnchor.constraint(equalTo: topBar.bottomAnchor),
-            emptyState.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            emptyState.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            emptyState.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             collectionView.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+        ] + emptyState.edgeConstraints(to: collectionView))
 
         updateEmptyAndActionState()
         if !(searchBar.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) {

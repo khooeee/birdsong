@@ -3,19 +3,21 @@ import { loadSessionMeta } from "../storage/sessionMeta";
 import { loadTranscript } from "../storage/sessionTranscripts";
 import { finalizeStalledTurns } from "../sessions/finalizeStalledTurns";
 import { forgetMissingSession } from "./forgetMissingSession";
-import type { HydrationHost } from "./HydrationHost";
+import type { SessionState } from "../sessions/SessionState";
+import type { SessionPersistence } from "../sessions/SessionPersistence";
 
 /** Load meta + transcript into memory the first time a session is opened. */
 export async function ensureSessionHydrated(
-  host: HydrationHost,
+  state: SessionState,
+  persistence: SessionPersistence,
   sessionId: string,
 ): Promise<Session | null> {
-  const session = host.sessions.get(sessionId);
+  const session = state.sessions.get(sessionId);
   if (!session) return null;
-  if (host.hydrated.has(sessionId)) return session;
+  if (state.hydrated.has(sessionId)) return session;
   const meta = await loadSessionMeta(sessionId);
   if (!meta) {
-    forgetMissingSession(host, sessionId);
+    forgetMissingSession(state, persistence, sessionId);
     return null;
   }
   session.title = meta.title;
@@ -29,10 +31,10 @@ export async function ensureSessionHydrated(
   session.autoTitle = meta.autoTitle;
   const loaded = await loadTranscript(sessionId);
   const items = finalizeStalledTurns(loaded);
-  host.transcripts.set(sessionId, items);
-  host.hydrated.add(sessionId);
-  host.pushTranscript(sessionId);
-  host.emitSessions();
-  if (items !== loaded) host.queuePersist();
+  state.transcripts.set(sessionId, items);
+  state.hydrated.add(sessionId);
+  state.pushTranscript(sessionId);
+  state.emitSessions();
+  if (items !== loaded) persistence.queuePersist();
   return session;
 }

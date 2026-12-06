@@ -16,13 +16,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { randomUUID } from "node:crypto";
-
-function arg(name, fallback) {
-  const idx = process.argv.indexOf(`--${name}`);
-  if (idx < 0) return fallback;
-  const value = process.argv[idx + 1];
-  return value == null ? fallback : value;
-}
+import { arg } from "./lib/arg.mjs";
 
 const sessionCount = Number(arg("sessions", "5000"));
 const messagesPerSession = Number(arg("messages", "200"));

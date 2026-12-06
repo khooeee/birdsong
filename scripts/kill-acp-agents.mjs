@@ -19,19 +19,13 @@
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { arg } from "./lib/arg.mjs";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const devElectron = join(projectRoot, "node_modules", "electron", "dist") + "/";
 
 /** Adapter bins (`claude-agent-acp/`, `codex-acp/`, `pi-acp/`) or an `acp` arg (Cursor). */
 const ACP_COMMAND = /-acp\/|\sacp(\s|$)/;
-
-function arg(name, fallback) {
-  const idx = process.argv.indexOf(`--${name}`);
-  if (idx < 0) return fallback;
-  const value = process.argv[idx + 1];
-  return value == null ? fallback : value;
-}
 
 const dryRun = process.argv.includes("--dry-run");
 const match = arg("match", "");

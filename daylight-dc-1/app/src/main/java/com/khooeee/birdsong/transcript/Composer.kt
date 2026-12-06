@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +40,7 @@ import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.rememberTextScale
+import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -120,7 +120,7 @@ fun Composer(
                 Text(
                     notice,
                     modifier = Modifier.weight(1f),
-                    style = scaledBodyMedium(textScale.scale),
+                    style = MaterialTheme.typography.bodyMedium.scaledBy(textScale.scale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = onStop) { Text("Cancel") }
@@ -144,13 +144,13 @@ fun Composer(
                             planning -> "Describe or revise the plan…"
                             else -> "Message"
                         },
-                        style = scaledBodyLarge(textScale.scale),
+                        style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale),
                     )
                 },
                 label = if (command != null) ({ Text("Shell") }) else null,
                 shape = MaterialTheme.shapes.medium,
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = ink, focusedBorderColor = ink),
-                textStyle = scaledBodyLarge(textScale.scale).let {
+                textStyle = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale).let {
                     if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
                 },
                 keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions.Default,
@@ -170,22 +170,4 @@ fun Composer(
         }
         ModelConfigBar(client, session.id, session.modelConfig, session.planActive, session.usage, canChangePlan, onChangePlan, onAlert)
     }
-}
-
-@Composable
-private fun scaledBodyLarge(scale: Float): TextStyle {
-    val base = MaterialTheme.typography.bodyLarge
-    return base.copy(
-        fontSize = base.fontSize * scale,
-        lineHeight = base.lineHeight * scale,
-    )
-}
-
-@Composable
-private fun scaledBodyMedium(scale: Float): TextStyle {
-    val base = MaterialTheme.typography.bodyMedium
-    return base.copy(
-        fontSize = base.fontSize * scale,
-        lineHeight = base.lineHeight * scale,
-    )
 }

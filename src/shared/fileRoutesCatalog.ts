@@ -1,5 +1,7 @@
+import type { CatalogRoute } from "./CatalogRoute";
+
 /** GET / catalog entries for the file routes the mobile apps' file explorer uses. */
-export function fileRoutesCatalog(b: string) {
+export function fileRoutesCatalog(b: string): CatalogRoute[] {
   return [
     {
       method: "GET",

@@ -29,13 +29,9 @@ final class TurnStepCell: UICollectionViewListCell {
         imagesView.isHidden = true
         imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
         let stack = UIStackView(arrangedSubviews: [header, textView, noteLabel, imagesView])
-        stack.axis = .vertical
-        stack.spacing = 4
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(stack)
-        contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24)
-        let margins = contentView.layoutMarginsGuide
-        NSLayoutConstraint.activate(stack.edgeConstraints(to: margins))
+        installMessageStack(
+            stack, spacing: 4, margins: NSDirectionalEdgeInsets(top: 12, leading: 24, bottom: 12, trailing: 24)
+        )
     }
 
     @available(*, unavailable)

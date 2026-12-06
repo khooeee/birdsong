@@ -43,13 +43,9 @@ final class TranscriptReplyCell: UICollectionViewListCell {
         imagesView.isHidden = true
         imagesView.onOpen = { [weak self] name, siblings in self?.onOpenImage?(name, siblings) }
         [replyView, thinkingLabel, imagesView, statusLabel, buildRow, actions].forEach(stack.addArrangedSubview)
-        stack.axis = .vertical
-        stack.spacing = 3
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(stack)
-        contentView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24)
-        let margins = contentView.layoutMarginsGuide
-        NSLayoutConstraint.activate(stack.edgeConstraints(to: margins))
+        installMessageStack(
+            stack, spacing: 3, margins: NSDirectionalEdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24)
+        )
     }
 
     @available(*, unavailable)
