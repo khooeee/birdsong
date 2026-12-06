@@ -77,7 +77,7 @@ final class SnoozeSessionViewController: UIViewController {
         stack.axis = .vertical
         stack.spacing = 8
         // Sets the new snooze form apart from the pending list above it.
-        stack.setCustomSpacing(24, after: pendingList)
+        stack.setCustomSpacing(40, after: pendingList)
         embedFormStack(stack)
         updatePending()
         updateTrigger()
