@@ -21,7 +21,7 @@ import { arg } from "./lib/arg.mjs";
 const sessionCount = Number(arg("sessions", "5000"));
 const messagesPerSession = Number(arg("messages", "200"));
 const token = "seed-find-token";
-const agents = ["claude", "codex", "cursor", "pi", "antigravity", "devin", "copilot", "opencode", "vibe", "kilo", "muse"];
+const agents = ["claude", "codex", "grok", "pi", "antigravity", "devin", "copilot", "opencode", "vibe", "kilo", "muse"];
 const root = path.join(os.homedir(), "Library", "Application Support", "Birdsong", "sessions");
 const cwd = await fs.realpath(process.cwd());
 

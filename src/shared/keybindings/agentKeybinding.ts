@@ -7,7 +7,7 @@ export const agentKeybinding: Record<AgentKind, KeybindingId> = {
   claude: "chooseClaude",
   codex: "chooseCodex",
   copilot: "chooseCopilot",
-  cursor: "chooseCursor",
+  grok: "chooseGrok",
   devin: "chooseDevin",
   kilo: "chooseKilo",
   vibe: "chooseVibe",

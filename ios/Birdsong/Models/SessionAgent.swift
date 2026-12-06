@@ -1,5 +1,5 @@
 enum SessionAgent: String, CaseIterable, Sendable {
-    case antigravity, claude, codex, copilot, cursor, devin, kilo, vibe, muse, opencode, pi
+    case antigravity, claude, codex, copilot, devin, grok, kilo, vibe, muse, opencode, pi
 
     var label: String {
         switch self {
@@ -7,8 +7,8 @@ enum SessionAgent: String, CaseIterable, Sendable {
         case .claude: "Claude Code"
         case .codex: "Codex"
         case .copilot: "Copilot"
-        case .cursor: "Cursor"
         case .devin: "Devin"
+        case .grok: "Grok Build"
         case .kilo: "Kilo"
         case .vibe: "Mistral Vibe"
         case .muse: "Muse Code"

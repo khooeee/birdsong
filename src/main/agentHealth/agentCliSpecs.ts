@@ -30,12 +30,11 @@ export const AGENT_CLI_SPECS: Record<AgentKind, AgentCliSpec> = {
     preferSelfUpdate: true,
     latest: { github: "github/copilot-cli" },
   },
-  cursor: {
-    login: "agent login",
-    signIn: { args: ["status"], parse: parseSignInText },
+  grok: {
+    login: "grok login",
+    signIn: { args: ["whoami"], parse: parseSignInText },
     selfUpdate: ["update"],
-    // The install script downloads one dated build, e.g. 2026.12.04-3564be9.
-    latest: { page: "https://cursor.com/install", pattern: /downloads\.cursor\.com\/lab\/(\d{4}\.\d{2}\.\d{2}-[0-9a-f]+)\// },
+    latest: { page: "https://x.ai/cli/unified/latest", pattern: /^\s*(\d+\.\d+\.\d+(?:-[\w.-]+)?)\s*$/ },
   },
   devin: { login: "devin auth login", signIn: { args: ["auth", "status"], parse: parseSignInText } },
   kilo: {

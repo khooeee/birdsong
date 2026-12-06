@@ -4,6 +4,7 @@ import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
 import { errorMessage } from "../../shared/errorMessage";
 import { AGENT_PRESETS } from "./presets";
+import { findGrokBuild } from "./findGrokBuild";
 import { spawnAgentProcess } from "./spawnAgentProcess";
 import { drainAgentStream } from "./drainAgentStream";
 import { piMcpEnv } from "./piMcpEnv";
@@ -56,6 +57,8 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   try {
     // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
     const base = await shellEnv.get();
+    const command = handlers.agent === "grok" ? await findGrokBuild(base.PATH ?? "") : preset.command;
+    if (!command) throw new Error("Install the Grok Build 2.x CLI to start this session.");
     if (handlers.isDisposed()) throw new Error("Session closed");
     const env = {
       ...base,
@@ -63,7 +66,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
       ...promptSuggestionEnv(),
       ...piMcpEnv(handlers.agent, handlers.mcpServers),
     };
-    proc = await spawnAgentProcess(preset.command, preset.args, handlers.cwd, env);
+    proc = await spawnAgentProcess(command, preset.args, handlers.cwd, env);
   } catch (err) {
     const message = errorMessage(err);
     if (!handlers.isDisposed()) handlers.onStatus("error", message);
@@ -139,11 +142,10 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   const initializationMeta = { ...caps?._meta, ...initialized._meta };
   handlers.configureDelivery(initializationMeta);
 
-  if (preset.authMethodId) {
+  const authMethodId = preset.authMethodId;
+  if (authMethodId && initialized.authMethods?.some((method) => method.id === authMethodId)) {
     try {
-      await agent.request(acp.methods.agent.authenticate, {
-        methodId: preset.authMethodId,
-      });
+      await agent.request(acp.methods.agent.authenticate, { methodId: authMethodId });
     } catch {
       // Auth is optional for some agents; avoid console.error (EPIPE under Electron).
     }

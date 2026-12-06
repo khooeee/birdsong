@@ -27,10 +27,6 @@ interface AgentPreset {
   pinnedConfig?: Record<string, string>;
 }
 
-function resolveCursorAgent(): string {
-  return resolvePathCommand("agent");
-}
-
 /** OpenCode's install script puts it in `~/.opencode/bin`; Homebrew and npm put it on PATH. */
 function resolveOpencode(): string {
   return resolvePathCommand("opencode", [join(homedir(), ".opencode", "bin", "opencode")]);
@@ -88,13 +84,13 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     args: ["--acp", "--allow-all"],
     loginHint: "Copilot is not signed in. Run `copilot login` in a terminal, then try again.",
   },
-  cursor: {
-    kind: "cursor",
-    get command() {
-      return resolveCursorAgent();
-    },
+  grok: {
+    kind: "grok",
+    command: "grok",
     args: ["acp"],
-    authMethodId: "cursor_login",
+    // Grok can resume a cached login. Interactive sign-in runs in a terminal.
+    authMethodId: "cached_token",
+    loginHint: "Grok Build is not signed in. Run `grok login` in a terminal, then try again.",
     // Model and effort as separate config options instead of combined model variants.
     clientCapabilityMeta: { parameterizedModelPicker: true },
   },

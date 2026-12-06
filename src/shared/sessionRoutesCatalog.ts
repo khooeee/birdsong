@@ -23,7 +23,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       response: "Session",
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"agent":"cursor","cwd":"/path","title":"A"}' ${b}/sessions`,
+        `-d '{"agent":"grok","cwd":"/path","title":"A"}' ${b}/sessions`,
     },
     {
       method: "GET",
