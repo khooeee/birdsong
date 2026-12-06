@@ -39,14 +39,8 @@
   transition: background 0.15s ease;
 }
 
-/* The reply sits on the canvas like a page; only the prompt gets a card. */
 .message.assistant {
   background: transparent;
-  padding-inline: var(--space-1);
-}
-
-.message.assistant > .event-actions {
-  margin-inline-end: calc(var(--space-4) - var(--space-1));
 }
 
 .session-turn {
