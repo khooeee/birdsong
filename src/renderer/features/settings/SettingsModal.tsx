@@ -32,9 +32,9 @@ const settingsGroups = [
     label: null,
     sections: [
       { id: "general", label: "General", Icon: GearIcon },
-      { id: "voice", label: "Voice", Icon: MicIcon },
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
+      { id: "voice", label: "Voice", Icon: MicIcon },
     ],
   },
   {
@@ -211,16 +211,6 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           </div>
         </section>
         <section
-          id={`${titleId}-voice-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-voice`}
-          hidden={section !== "voice"}
-        >
-          <div className="settings-fields">
-            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </section>
-        <section
           id={`${titleId}-keybindings-panel`}
           className="settings-panel"
           aria-labelledby={`${titleId}-keybindings`}
@@ -242,6 +232,16 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         >
           <div className="settings-fields">
             <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-voice-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-voice`}
+          hidden={section !== "voice"}
+        >
+          <div className="settings-fields">
+            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
         <section
