@@ -56,7 +56,7 @@
 .modal.new-session-modal .new-session-agents {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px 12px;
+  gap: 2px 20px;
   margin: 0;
   padding: 0;
   border: none;
@@ -92,15 +92,23 @@
 }
 
 .new-session-agent-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Sits right after its agent's name, so it never reads as the next column's shortcut. */
 .new-session-agent-key {
-  margin-left: auto;
-  padding-left: 8px;
+  flex: none;
+  margin-left: -2px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--chip-bg);
   color: var(--text);
   font: inherit;
+  font-size: 0.85em;
+  line-height: 1.5;
   white-space: nowrap;
 }
