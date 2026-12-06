@@ -1,8 +1,9 @@
 /** Keep Tab cycling inside a modal root. No-op for other keys. */
 export function trapModalTabFocus(event: KeyboardEvent, root: HTMLElement): void {
   if (event.key !== "Tab") return;
+  // `:disabled` also covers controls in a disabled fieldset; a radio group takes one Tab stop, at its checked radio.
   const items = [...root.querySelectorAll<HTMLElement>("button, input, select, textarea")].filter(
-    (el) => !el.hasAttribute("disabled"),
+    (el) => !el.matches(":disabled") && !uncheckedInCheckedGroup(el, root),
   );
   if (items.length === 0) {
     event.preventDefault();
@@ -21,4 +22,9 @@ export function trapModalTabFocus(event: KeyboardEvent, root: HTMLElement): void
     event.preventDefault();
     first.focus();
   }
+}
+
+function uncheckedInCheckedGroup(el: HTMLElement, root: HTMLElement): boolean {
+  if (!(el instanceof HTMLInputElement) || el.type !== "radio" || el.checked || !el.name) return false;
+  return root.querySelector(`input[type="radio"][name="${CSS.escape(el.name)}"]:checked`) !== null;
 }

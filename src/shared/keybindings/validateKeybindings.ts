@@ -59,7 +59,7 @@ export function keybindingError(overrides: KeybindingOverrides): string | undefi
       if (!valid) return `Choose a different shortcut for ${bindingDefinition(id).label} on ${device}. This combination is reserved or unsupported.`;
     }
     for (const { first, second, mode } of keybindingConflicts(overrides, platform)) {
-      return `${bindingDefinition(first).label} and ${bindingDefinition(second).label} use the same shortcut in ${mode} on ${device}.`;
+      return `${bindingDefinition(first).label} and ${bindingDefinition(second).label} use the same shortcut in ${mode === "new-session" ? "New Session" : mode} on ${device}.`;
     }
   }
 }

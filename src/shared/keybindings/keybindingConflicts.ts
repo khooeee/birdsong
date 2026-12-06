@@ -1,7 +1,7 @@
 import { bindingInMode, keybindingIds, type KeybindingId, type KeybindingOverrides, type KeybindingPlatform } from "./keybindings";
 import { resolveKeybinding } from "./resolveKeybinding";
 
-const modes = ["sessions", "files", "diff"] as const;
+const modes = ["sessions", "files", "diff", "new-session"] as const;
 
 export function* keybindingConflicts(overrides: KeybindingOverrides, platform: KeybindingPlatform) {
   for (const mode of modes) {

@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
-import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { errorMessage } from "../../../shared/errorMessage";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
-import { ModalSelect } from "../modals/ModalSelect";
 import { useModalKeyboard } from "../modals/useModalKeyboard";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
+import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
+import { useAgentShortcuts } from "./useAgentShortcuts";
 import { useAvailableAgents } from "./useAvailableAgents";
 import { useModalPromptFocusShortcut } from "./useModalPromptFocusShortcut";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
@@ -39,7 +39,10 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const available = useAvailableAgents();
-  const agentOptions = AGENT_KINDS.filter((kind) => available === null || available.includes(kind));
+  const agentOptions = useMemo(
+    () => AGENT_KINDS.filter((kind) => available === null || available.includes(kind)),
+    [available],
+  );
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
   const draft = useNewSessionDraft(selectedAgent, cwd);
@@ -93,6 +96,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
 
   useModalKeyboard(dialogRef, busy ? null : onCancel);
   useModalPromptFocusShortcut(fieldRef);
+  useAgentShortcuts(agentOptions, setAgent, busy);
 
   return (
     <div
@@ -103,22 +107,13 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     >
       <div ref={dialogRef} className="modal new-session-modal" onClick={(e) => e.stopPropagation()}>
         <h2>New agent session</h2>
-        <label>
-          Agent
-          <ModalSelect
-            value={selectedAgent ?? ""}
-            disabled={busy || !selectedAgent}
-            onChange={(e) => setAgent(e.target.value as AgentKind)}
-            onKeyDown={createOnEnter}
-          >
-            {agentOptions.map((kind) => (
-              <option key={kind} value={kind}>
-                {AGENT_LABELS[kind]}
-              </option>
-            ))}
-            {!selectedAgent && <option value="">No ACP agents installed</option>}
-          </ModalSelect>
-        </label>
+        <AgentRadioGrid
+          agents={agentOptions}
+          value={selectedAgent}
+          disabled={busy}
+          onChange={setAgent}
+          onKeyDown={createOnEnter}
+        />
         <div className="new-session-config">
           <NewSessionConfigSelect
             label="Model"
