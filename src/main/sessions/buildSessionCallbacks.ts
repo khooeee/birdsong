@@ -23,7 +23,7 @@ type CallbackDeps = {
   cancelResume: (sessionId: string) => boolean;
   askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
-  takeShellContext: (sessionId: string) => string | null;
+  takePromptContext: (sessionId: string) => ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>>;
   noteToolCall: (session: Session, tool: ToolCallUpdate) => void;
 };
 
@@ -98,6 +98,6 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.observer()?.askQuestion(req);
     },
     getSessionTitle: () => session.title,
-    takeShellContext: () => deps.takeShellContext(session.id),
+    takePromptContext: () => deps.takePromptContext(session.id),
   };
 }

@@ -1,11 +1,13 @@
 import { memo, useMemo } from "react";
 import { isNoticeTurn } from "../../../shared/isNoticeTurn";
+import { isHandoffTurn } from "../../../shared/isHandoffTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { NoticeTurn } from "./NoticeTurn";
 import { PlanBuildButton } from "./PlanBuildButton";
 import { steerEvents } from "./steerEvents";
+import { HandoffTurn } from "./HandoffTurn";
 import { ShellTurn } from "./ShellTurn";
 import { ThinkingIndicator } from "./ThinkingIndicator";
 import { StoppedMessage } from "./StoppedMessage";
@@ -20,16 +22,18 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 
 /**
  * Compact session turn: user + steers + subagents + assistant. Other mid-turn events live in the right
- * rail. A `!` command, a voice exchange and a Birdsong notice show their own blocks.
+ * rail. Shell commands, voice exchanges, notices and handoffs show their own blocks.
  */
 export const SessionTurn = memo(function SessionTurn({
   session,
   turn,
+  forkable,
   onBuild,
   onOpenRightRail,
 }: {
   session: MessageSession;
   turn: TranscriptTurn;
+  forkable: boolean;
   onBuild?: (eventId: string) => Promise<void>;
   onOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
@@ -43,11 +47,12 @@ export const SessionTurn = memo(function SessionTurn({
   if (isShellTurn(turn)) return <ShellTurn session={session} turn={turn} />;
   if (isVoiceTurn(turn)) return <VoiceTurn session={session} turn={turn} />;
   if (isNoticeTurn(turn)) return <NoticeTurn turn={turn} />;
+  if (isHandoffTurn(turn)) return <HandoffTurn turn={turn} />;
 
   return (
     <div className="session-turn" data-turn-id={turn.id}>
       {turn.user ? (
-        <TranscriptMessage session={session} item={turn.user} onToggleDetails={openUser} forkable />
+        <TranscriptMessage session={session} item={turn.user} onToggleDetails={openUser} forkable={forkable} />
       ) : null}
       <TurnEvents session={session} events={steers} />
       <SubagentChips sessionId={session.id} rows={subagents} />
@@ -62,7 +67,7 @@ export const SessionTurn = memo(function SessionTurn({
           planAction={turn.assistant.planAgentSessionId ? (
             <PlanBuildButton eventId={turn.assistant.id} onBuild={onBuild} />
           ) : undefined}
-          forkable
+          forkable={forkable}
         />
       ) : null}
       {!turn.user && !running && !turn.assistant ? (

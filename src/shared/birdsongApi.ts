@@ -65,8 +65,8 @@ export interface BirdsongApi {
   /** Session Folders to suggest for a new session, most recent first; shared with the iPhone app. */
   recentFolders: () => Promise<string[]>;
   forkSession: (sessionId: string, eventId?: string) => Promise<Session>;
-  /** A new session with `agent` in this one's folders, prompted to take over its work. */
-  continueSession: (sessionId: string, agent: AgentKind, pin: boolean) => Promise<Session>;
+  /** Continue with: the same session carries on with `agent`. */
+  continueSession: (sessionId: string, agent: AgentKind) => Promise<Session>;
   closeSession: (sessionId: string) => Promise<void>;
   renameSession: (sessionId: string, title: string) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;

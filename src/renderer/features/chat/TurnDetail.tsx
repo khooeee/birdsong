@@ -11,7 +11,7 @@ export const TurnDetail = memo(function TurnDetail({
   session,
   turn,
   userLabel,
-  forkable = true,
+  forkable,
 }: {
   session: MessageSession;
   turn: TranscriptTurn;

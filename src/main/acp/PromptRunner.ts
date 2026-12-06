@@ -7,7 +7,7 @@ import { PromptCompletion } from "./PromptCompletion";
 import { PromptQueue } from "./PromptQueue";
 import type { PromptDelivery } from "./PromptDelivery";
 import { MidTurnPrompts } from "./MidTurnPrompts";
-import { hostPrompt } from "./hostPrompt";
+import { withHostPrompt } from "./withHostPrompt";
 import { createPromptDelivery } from "./createPromptDelivery";
 
 /** Sends prompts (or steers), tracks whether a turn is running, and cancels it. */
@@ -251,23 +251,23 @@ export class PromptRunner {
   /** Stale agent sessions after restart get one renewal and one retry. */
   private async requestWithRetry(text: string): Promise<void> {
     const { host } = this;
-    // Built once: the user's `!` command reports are handed over a single time.
-    const prompt = hostPrompt(host, text);
-    try {
-      await this.requestPrompt(prompt);
-      return;
-    } catch (error) {
-      if (!/session not found/i.test(formatAgentError(error)) || host.isDisposed() || !host.connection()) {
-        throw error;
+    // Build once so renewal retries the same context.
+    await withHostPrompt(host, text, async (prompt) => {
+      try {
+        return await this.requestPrompt(prompt);
+      } catch (error) {
+        if (!/session not found/i.test(formatAgentError(error)) || host.isDisposed() || !host.connection()) {
+          throw error;
+        }
       }
-    }
-    await host.renewSession();
-    host.showUpdates();
-    this.markRunning();
-    await this.requestPrompt(prompt);
+      await host.renewSession();
+      host.showUpdates();
+      this.markRunning();
+      return this.requestPrompt(prompt);
+    }, (delivered) => delivered);
   }
 
-  private async requestPrompt(prompt: acp.ContentBlock[]): Promise<void> {
+  private async requestPrompt(prompt: acp.ContentBlock[]): Promise<boolean> {
     const { host } = this;
     const connection = host.connection();
     const sessionId = host.sessionId();
@@ -283,6 +283,7 @@ export class PromptRunner {
     }
     this.completion.finish(planReady ? "end_turn" : stopReason);
     this.markSettled("ready");
+    return planReady || stopReason !== "cancelled";
   }
 
   private failPrompt(msg: string): void {

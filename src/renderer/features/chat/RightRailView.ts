@@ -7,6 +7,7 @@ export type RightRailView = {
   turn: TranscriptTurn | null;
   subagent: (SubagentRailInfo & { turns: TranscriptTurn[]; loading: boolean }) | null;
   session: Session;
+  forkable?: boolean;
   focusEventId?: string;
   focusKey: number;
 };

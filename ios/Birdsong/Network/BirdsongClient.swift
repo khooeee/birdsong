@@ -17,7 +17,6 @@ final class BirdsongClient: Sendable {
 
     private struct ContinueBody: Encodable {
         let agent: String
-        let pin: Bool
     }
 
     private struct ConfigBody: Encodable {
@@ -107,9 +106,9 @@ final class BirdsongClient: Sendable {
         try await sendJSON(config.request(["usage", agent]), as: AgentUsage.self)
     }
 
-    /// A new session with `agent` in this one's folders, prompted to read its transcript and carry on.
-    func continueSession(_ sessionId: String, with agent: SessionAgent, pin: Bool) async throws -> Session {
-        let body = ContinueBody(agent: agent.rawValue, pin: pin)
+    /// Continue with: the same session carries on with `agent`, which gets a brief of the work so far.
+    func continueSession(_ sessionId: String, with agent: SessionAgent) async throws -> Session {
+        let body = ContinueBody(agent: agent.rawValue)
         return try await sendJSON(config.jsonRequest(["sessions", sessionId, "continue"], body: body), as: Session.self)
     }
 

@@ -34,7 +34,7 @@ const api: BirdsongApi = {
   recentFolders: () => ipcRenderer.invoke("sessions:recentFolders"),
   forkSession: (sessionId, eventId) =>
     ipcRenderer.invoke("sessions:fork", sessionId, eventId),
-  continueSession: (sessionId, agent, pin) => ipcRenderer.invoke("sessions:continue", sessionId, agent, pin),
+  continueSession: (sessionId, agent) => ipcRenderer.invoke("sessions:continue", sessionId, agent),
   closeSession: (sessionId: string) => ipcRenderer.invoke("sessions:close", sessionId),
   renameSession: (sessionId: string, title: string) =>
     ipcRenderer.invoke("sessions:rename", sessionId, title),

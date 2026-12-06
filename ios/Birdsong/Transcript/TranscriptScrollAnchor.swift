@@ -7,6 +7,7 @@ struct TranscriptScrollAnchor {
             case prompt
             case steer(Int)
             case reply
+            case handoff
         }
 
         let turnId: String
@@ -17,9 +18,10 @@ struct TranscriptScrollAnchor {
             return false
         }
 
-        /// Prompt, then each steer, then the reply. An agent-started turn has no prompt.
+        /// Prompt, then each steer, then the reply. An agent-started turn has no prompt; a Continue with divider is one row.
         static func rows(for turns: [RemoteTurn]) -> [Row] {
             turns.flatMap { turn in
+                if turn.handoff == true { return [Row(turnId: turn.id, kind: .handoff)] }
                 var rows: [Row] = []
                 if turn.agentStarted != true {
                     rows.append(Row(turnId: turn.id, kind: .prompt))

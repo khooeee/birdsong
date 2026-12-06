@@ -1,4 +1,5 @@
 import type { Session } from "../../shared/session";
+import { attachPriorAgent } from "../handoff/attachPriorAgent";
 import { forkSessionAtEvent } from "./forkSessionAtEvent";
 import type { SessionDeps } from "./SessionDeps";
 
@@ -17,6 +18,7 @@ export async function forkSession(
     getTranscript: (id) => state.transcripts.get(id) ?? [],
     listTitles: () => [...state.sessions.values()].map((session) => session.title),
     ensureSession: async (session) => agents.ensureSession(session),
+    attachPriorAgent,
     forkSupport: (agent) => state.forkSupport.flags(agent),
     callbacksFor: (session) => agents.callbacksFor(session),
     setSession: (id, session) => { state.agents.set(id, session); },

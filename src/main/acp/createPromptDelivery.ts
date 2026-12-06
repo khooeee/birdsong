@@ -4,7 +4,7 @@ import type { PromptHost } from "./PromptHost";
 import type { PromptQueue } from "./PromptQueue";
 import type { MidTurnPrompts } from "./MidTurnPrompts";
 import { PromptDelivery } from "./PromptDelivery";
-import { hostPrompt } from "./hostPrompt";
+import { withHostPrompt } from "./withHostPrompt";
 
 /** A session's delivery: steer the running turn where the agent can, else queue a prompt. */
 export function createPromptDelivery(
@@ -19,17 +19,19 @@ export function createPromptDelivery(
     if (!connection || !sessionId || host.isDisposed()) throw new Error("Session closed");
     return { connection, sessionId };
   };
-  const content = (text: string) => hostPrompt(host, text);
 
   return new PromptDelivery({
     isRunning,
     prompt: (text, id) => prompts.send(text, id),
     steer: (text) => {
       const { connection, sessionId } = live();
-      return connection.agent.request("_session/steering", {
+      return withHostPrompt(host, text, (prompt) => connection.agent.request("_session/steering", {
         sessionId,
-        prompt: content(text),
+        prompt,
         _meta: { steering: { idleBehavior: "promptRequired" } },
+      }), (response) => {
+        if (!response || typeof response !== "object" || !("outcome" in response)) return false;
+        return response.outcome === "injected" || response.outcome === "startedNewTurn";
       });
     },
     injectPrompt: (text) => {
@@ -37,7 +39,9 @@ export function createPromptDelivery(
       midTurn.send(
         () => {
           const { connection, sessionId } = live();
-          return connection.agent.request(acp.methods.agent.session.prompt, { sessionId, prompt: content(text) });
+          return withHostPrompt(host, text,
+            (prompt) => connection.agent.request(acp.methods.agent.session.prompt, { sessionId, prompt }),
+            (response) => response.stopReason !== "cancelled");
         },
         (error) => {
           if (!host.isDisposed()) host.noteSystem(formatAgentError(error), turnId);

@@ -5,20 +5,18 @@ import type { Session } from "../../../shared/session";
 import { resumeElsewhere } from "./resumeElsewhere";
 import { useAvailableAgents } from "./useAvailableAgents";
 
-/** Continue with, and an alphabetical flyout of the installed coding agents. */
+/** Continue with, and an alphabetical flyout of the other installed coding agents. */
 export function ResumeElsewhereItem({
   session,
-  pinned,
   onDismiss,
 }: {
   session: Session;
-  pinned: boolean;
   onDismiss: () => void;
 }) {
   const available = useAvailableAgents();
-  const agents = [...(available ?? [])].sort((a, b) =>
-    AGENT_LABELS[a].localeCompare(AGENT_LABELS[b]),
-  );
+  const agents = (available ?? [])
+    .filter((agent) => agent !== session.agent)
+    .sort((a, b) => AGENT_LABELS[a].localeCompare(AGENT_LABELS[b]));
   const disabled = !session.cwd.trim() || agents.length === 0;
   const rowRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -36,7 +34,7 @@ export function ResumeElsewhereItem({
   };
 
   const choose = (agent: AgentKind) => {
-    resumeElsewhere(session, agent, pinned);
+    resumeElsewhere(session, agent);
     onDismiss();
   };
 

@@ -28,7 +28,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   item: TranscriptItem;
   /** Arrow control to the right of copy — toggles the turn-details rail. */
   onToggleDetails?: () => void;
-  /** Turn boundaries only (user message, final reply); mid-turn events cannot be forked. */
+  /** The turn boundary can be forked by the agent that handled it. */
   forkable?: boolean;
   /** Extra file changes shown under this message (aggregated turn files). */
   extraFileChanges?: FileChange[];
@@ -45,8 +45,6 @@ export const TranscriptMessage = memo(function TranscriptMessage({
     item.role === "assistant" || item.role === "user" || item.role === "thought" || item.role === "voice";
   const copyMarkdown = markdown && text ? text : undefined;
   const showActions = forkable || !!text || !!onToggleDetails || !!item.subagentId;
-
-  const canFork = !!(forkable && session.supportsForkAtMessage);
 
   return (
     <div
@@ -91,7 +89,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
       {planAction}
       {showActions ? (
         <div className="event-actions">
-          {canFork ? (
+          {forkable ? (
             <ForkEventButton sessionId={session.id} eventId={item.id} />
           ) : null}
           {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}

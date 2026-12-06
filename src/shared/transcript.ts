@@ -1,3 +1,4 @@
+import type { AgentKind } from "./agentKind";
 import type { FileChange } from "./fileChange";
 
 type TurnStatus = "running" | "complete" | "stopped";
@@ -16,7 +17,9 @@ export type TranscriptRole =
   /** Voice on this session: what the user said is its turn's `user`, what voice said back its `assistant`. */
   | "voice"
   /** A note Birdsong added itself, such as a snooze ending: its turn's `assistant`, never sent to the agent. */
-  | "notice";
+  | "notice"
+  /** Continue with moved the session to another agent: "Continued with …" is its turn's `user`, the brief its `assistant`. */
+  | "handoff";
 
 export interface TranscriptItem {
   id: string;
@@ -37,6 +40,8 @@ export interface TranscriptItem {
   subagentId?: string;
   /** `shell` output: the command's exit status once it exits on its own. */
   exitCode?: number;
+  /** `handoff` rows: the agent and agent session that worked on the turns before it, which forks from them use. */
+  handoffFrom?: { agent: AgentKind; agentSessionId: string | null; supportsForkAtMessage: boolean };
 }
 
 /** One turn of work and its session updates. An agent-started turn has no user message. */
