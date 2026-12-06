@@ -97,17 +97,11 @@
   color: var(--image-bg);
 }
 
+/* Field reset is inline in TextAnnotationInput: it must beat the dialog's `.modal input` styles. */
 .paste-text-input {
   position: absolute;
   field-sizing: content;
   min-width: 2ch;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: 1px dashed currentColor;
-  outline-offset: 2px;
-  line-height: 1;
-  background: transparent;
   text-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
 }
 
