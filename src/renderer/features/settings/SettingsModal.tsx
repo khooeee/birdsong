@@ -18,6 +18,7 @@ import { KeybindingFields } from "./KeybindingFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
+import { PhoneIcon } from "./PhoneIcon";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
 import { ServerIcon } from "./ServerIcon";
@@ -34,6 +35,7 @@ const settingsGroups = [
       { id: "general", label: "General", Icon: GearIcon },
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
+      { id: "mobile", label: "Mobile", Icon: PhoneIcon },
       { id: "voice", label: "Voice", Icon: MicIcon },
     ],
   },
@@ -206,8 +208,6 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           <div className="settings-fields">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
-            <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
-            <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
         <section
@@ -232,6 +232,17 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         >
           <div className="settings-fields">
             <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-mobile-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-mobile`}
+          hidden={section !== "mobile"}
+        >
+          <div className="settings-fields">
+            <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
+            <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
         <section

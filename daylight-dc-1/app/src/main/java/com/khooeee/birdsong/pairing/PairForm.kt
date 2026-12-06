@@ -28,7 +28,7 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerConfig
 import kotlinx.coroutines.launch
 
-private const val STEPS = """1. On your Mac, open Birdsong Settings and tick Allow the mobile apps over Tailscale.
+private const val STEPS = """1. On your Mac, open Birdsong Settings → Mobile and tick Allow the mobile apps over Tailscale.
 2. Run the tailscale serve command it shows, once.
 3. On this tablet, sign in to Tailscale on the same tailnet.
 4. Click Copy Pairing Link on the Mac and paste it here."""
