@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
+import { cronLabel } from "../../../shared/cronLabel";
 import type { CronsSnapshot } from "../../../shared/cronsSnapshot";
 import { errorMessage } from "../../../shared/errorMessage";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
@@ -76,7 +77,7 @@ export function CronsSettings({ active, busy, setBusy }: {
             {snapshot?.crons.map((cron, index) => (
               <li key={index} className="cron-row">
                 <div className="cron-details">
-                  <h3>{cron.title || "Untitled cron"}</h3>
+                  <h3>{cronLabel(cron)}</h3>
                   <p className="cron-summary"><code>{cron.cron}</code> · {cron.target === "home" ? "→ Home" : cron.agent && AGENT_LABELS[cron.agent]} · {cron.enabled === true ? "Enabled" : "Disabled"}{cron.target !== "home" && cron.pin === true ? " · Pinned" : ""}</p>
                   {cron.target !== "home" && <p className="cron-path">{cron.cwd}</p>}
                   <p className="cron-prompt">{cron.prompt}</p>
@@ -90,7 +91,7 @@ export function CronsSettings({ active, busy, setBusy }: {
                     snapshot.crons.map((entry, i) => i === index ? { ...entry, enabled: entry.enabled !== true } : entry),
                   )}>{cron.enabled === true ? "Disable" : "Enable"}</button>
                   <button type="button" className="btn" disabled={blocked}
-                    aria-label={`Delete cron: ${cron.title || cron.cron}`}
+                    aria-label={`Delete cron: ${cronLabel(cron)}`}
                     onClick={() => void save(snapshot.crons.filter((_, i) => i !== index))}>Delete</button>
                 </div>
               </li>

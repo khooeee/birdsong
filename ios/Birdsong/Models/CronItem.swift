@@ -17,7 +17,12 @@ struct CronItem: Decodable, Sendable, Hashable {
     var isHome: Bool { target == "home" }
     var isEnabled: Bool { enabled == true }
     var isPinned: Bool { !isHome && pin == true }
-    var displayTitle: String { title ?? "Untitled cron" }
+    /// The title, or else the prompt's first line.
+    var displayTitle: String {
+        if let title, !title.trimmingCharacters(in: .whitespaces).isEmpty { return title }
+        let line = prompt.split(separator: "\n").first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return line.map { $0.trimmingCharacters(in: .whitespaces) } ?? "Untitled cron"
+    }
     /// "→ Home" for Home crons, otherwise the agent's name.
     var destinationLabel: String {
         if isHome { return "→ Home" }

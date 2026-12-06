@@ -169,7 +169,7 @@ export const controlResponseTypes = {
     enabled: "optional boolean — only true runs",
     pin: "optional boolean — true pins each run's new session",
     prompt: "string — the prompt each run sends",
-    title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+    title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; absent for home crons",
   } satisfies Record<keyof CronInput, string>,
   Reminder: {
     id: "string",

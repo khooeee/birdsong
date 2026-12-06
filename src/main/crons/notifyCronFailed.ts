@@ -1,4 +1,5 @@
 import type { BrowserWindow } from "electron";
+import { cronLabel } from "../../shared/cronLabel";
 import { revealSession } from "../lifecycle/revealSession";
 import type { PushSender } from "../push/PushSender";
 import { reminderToasts } from "../reminders/reminderToasts";
@@ -23,7 +24,7 @@ export function notifyCronFailed(
   failure: { error: string; sessionId?: string },
   { sessions, push, getWindow }: Deps,
 ): void {
-  const label = job.title ? formatCronTitle(job.title, at) : job.cron;
+  const label = cronLabel({ title: job.title && formatCronTitle(job.title, at), prompt: job.prompt });
   console.warn(`[crons] "${label}" failed: ${failure.error}`);
   const alert = {
     title: "Cron failed",

@@ -45,11 +45,16 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
     <form className="cron-form" onSubmit={submit}>
       <h3>{cron ? "Edit cron" : "New cron"}</h3>
       <label>
-        Title (optional)
-        <input autoFocus value={draft.title ?? ""} disabled={blocked}
-          onChange={(event) => patch({ title: event.target.value })} placeholder="Daily review YYYY-MM-DD HH:MM" />
+        Prompt
+        <textarea autoFocus required rows={4} value={draft.prompt} disabled={blocked}
+          onChange={(event) => patch({ prompt: event.target.value })} />
       </label>
-      <p className="crons-hint">Titles can include YYYY-MM-DD, HH:MM, or H:MM for the run’s local date and time.</p>
+      <label>
+        Schedule (local time)
+        <input required value={draft.cron} disabled={blocked} spellCheck={false} aria-describedby="cron-schedule-help"
+          onChange={(event) => patch({ cron: event.target.value })} placeholder="0 9 * * 1-5" />
+      </label>
+      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.</p>
       <label>
         Send to
         <ModalSelect value={draft.target} disabled={blocked}
@@ -58,40 +63,35 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
           <option value="home">Home session</option>
         </ModalSelect>
       </label>
-      <div className="cron-fields">
-        {!home && <label>
-          Agent
-          <ModalSelect value={draft.agent} disabled={blocked}
-            onChange={(event) => patch({ agent: event.target.value as AgentKind })}>
-            {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-          </ModalSelect>
-        </label>}
-        <label>
-          Schedule (local time)
-          <input required value={draft.cron} disabled={blocked} spellCheck={false} aria-describedby="cron-schedule-help"
-            onChange={(event) => patch({ cron: event.target.value })} placeholder="0 9 * * 1-5" />
-        </label>
-      </div>
-      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.</p>
       {home ? (
         <p className="crons-hint">
           {getAppSettingsCache().homeCwd
             ? "Each run sends the prompt to Home, in Home’s folder and agent."
             : "Home is off, so runs will fail until you set a Home folder in Settings."}
         </p>
-      ) : <label>
-        Folder
-        <div className="cron-folder">
-          <input required value={draft.cwd} disabled={blocked} spellCheck={false} placeholder="/path/to/project"
-            onChange={(event) => patch({ cwd: event.target.value })} />
-          <button type="button" className="btn" disabled={blocked} onClick={() => void browse()}>Browse</button>
-        </div>
-      </label>}
-      <label>
-        Prompt
-        <textarea required rows={4} value={draft.prompt} disabled={blocked}
-          onChange={(event) => patch({ prompt: event.target.value })} />
-      </label>
+      ) : <>
+        <label>
+          Title (optional)
+          <input value={draft.title ?? ""} disabled={blocked}
+            onChange={(event) => patch({ title: event.target.value })} placeholder="Daily review YYYY-MM-DD HH:MM" />
+        </label>
+        <p className="crons-hint">Titles can include YYYY-MM-DD, HH:MM, or H:MM for the run’s local date and time.</p>
+        <label>
+          Agent
+          <ModalSelect value={draft.agent} disabled={blocked}
+            onChange={(event) => patch({ agent: event.target.value as AgentKind })}>
+            {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
+          </ModalSelect>
+        </label>
+        <label>
+          Folder
+          <div className="cron-folder">
+            <input required value={draft.cwd} disabled={blocked} spellCheck={false} placeholder="/path/to/project"
+              onChange={(event) => patch({ cwd: event.target.value })} />
+            <button type="button" className="btn" disabled={blocked} onClick={() => void browse()}>Browse</button>
+          </div>
+        </label>
+      </>}
       <label className="modal-check">
         <input type="checkbox" checked={draft.enabled === true} disabled={blocked}
           onChange={(event) => patch({ enabled: event.target.checked })} />
