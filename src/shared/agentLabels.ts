@@ -6,7 +6,7 @@ export const AGENT_LABELS: Record<AgentKind, string> = {
   claude: "Claude Code",
   codex: "Codex",
   copilot: "Copilot",
-  cursor: "Cursor",
+  cursor: "Grok Build",
   devin: "Devin",
   kilo: "Kilo",
   vibe: "Mistral Vibe",

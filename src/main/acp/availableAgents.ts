@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import type { AgentKind } from "../../shared/agentKind";
 import { findOnPath } from "./findOnPath";
 import { AGENT_PRESETS } from "./presets";
-import { resolveCursorCli } from "./resolveCursorCli";
+import { findGrokBuild } from "./findGrokBuild";
 import { shellEnv } from "../shellEnv/shellEnv";
 
 function commandExists(command: string, searchPath: string): boolean {
@@ -26,8 +26,8 @@ function isAvailable(kind: AgentKind, searchPath: string): boolean {
 /** Agents whose CLI and ACP adapter resolve on the shell's PATH, in preset order. */
 export async function availableAgents(): Promise<AgentKind[]> {
   const searchPath = (await shellEnv.get()).PATH ?? "";
-  const cursor = await resolveCursorCli(searchPath);
+  const grok = await findGrokBuild(searchPath);
   return (Object.keys(AGENT_PRESETS) as AgentKind[]).filter((kind) =>
-    kind === "cursor" ? cursor !== undefined : isAvailable(kind, searchPath),
+    kind === "cursor" ? grok !== undefined : isAvailable(kind, searchPath),
   );
 }

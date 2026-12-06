@@ -11,7 +11,7 @@ An agentic development environment that sparks joy in my everyday coding:
 - The **Snooze…** dialog also takes an optional **Prompt** to send the agent when the snooze ends. While waiting for checks, it takes **Prompt if passed** and **Prompt if failed** instead; if no checks appear or the PR closes or merges, nothing is sent. A PR prompt starts with the result, such as "Checks failed on owner/repo#123.", so the agent knows which PR it is about. The prompt is always queued: if the session is still working, it runs after the current turn instead of steering it. With a prompt, the wake is quiet and the sound and phone alert come when the agent finishes. **Pin** or cancelling the snooze drops its prompt unsent. Agents can pass `prompt`, `promptIfPassed` and `promptIfFailed` to `snooze_session`.
 - Choose **Continue with** from a session's right-click menu on desktop or long-press menu on iOS and Daylight to move it to another agent, e.g. when Claude Code hits its usage limit. The session stays where it is with its title, pin, draft and history. The old agent stops and a "Continued with …" line marks the switch. Your next prompt brings the new agent a brief of the work so far, built from Birdsong's saved transcript (click **Brief** on the line to read it). Forking from a message before the switch forks the agent that wrote it.
 - [Home](#home) is one session that stays above the pinned ones, pointed at a folder you choose in Settings. I use it for a personal repo: todos, notes, and the rest of life that isn't a coding project. Command/Control + 1 opens Home's chat and Command/Control + 2 opens Home's file explorer. Press the same shortcut again to go back to the session you were on.
-- Sending new messages while the agent is already in progress should always steer where available, otherwise queue.  Claude Code, Codex, Devin, OpenCode & Pi steer. Pi picks up steering after the current tool calls finish.  Antigravity, Copilot, Cursor, Kilo, Mistral Vibe & Muse Code queue (due to lack of support for steering in their ACP implementation).  But in general, I think the concept of queueing should just go away and every coding agent should always steer.
+- Sending new messages while the agent is already in progress should always steer where available, otherwise queue.  Claude Code, Codex, Devin, OpenCode & Pi steer. Pi picks up steering after the current tool calls finish.  Antigravity, Copilot, Grok Build, Kilo, Mistral Vibe & Muse Code queue (due to lack of support for steering in their ACP implementation).  But in general, I think the concept of queueing should just go away and every coding agent should always steer.
 - Type `!` as the first character in the composer (on the Mac, iOS and Daylight) to switch it to shell mode: Send runs the rest as a shell command on the Mac in the session's folder, with no terminal or input, and shows the output as its own turn. It runs alongside the agent instead of steering it, and the agent sees the command and its output with your next prompt. Stop ends running commands first; press it again to stop the agent.
 - Unsent composer drafts are saved per session and sync between desktop, iPhone, and Daylight. The last save the desktop receives wins. Mobile edits made offline sync when the client reconnects.
 - After a turn, Claude Code and Codex predict your next prompt, and Birdsong puts it in the empty composer (on the Mac, iOS and Daylight). Send it as is, edit it, or type over it. Turn it off in **Settings**.
@@ -21,7 +21,7 @@ An agentic development environment that sparks joy in my everyday coding:
 - Best paired with [beaver](https://github.com/khooeee/beaver/)
 
 There are also orchestration features:
-- Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
+- Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
 - A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; other sessions finishing play the usual completion sound. It also answers general questions and searches the web. Voice is on one session at a time, marked with a mic in the session list; while it is on, other sessions' mics are outlined, and clicking one moves voice there and starts fresh. Add your Inworld API key first (**…** right of **New Session** → **Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
 
 ## Install (macOS)
@@ -42,11 +42,11 @@ sudo apt install ./birdsong_*_amd64.deb
 
 ## Prerequisites
 
-At least one agent CLI installed and authenticated. The Claude Code, Codex, and Pi ACP adapters ship with the app, but every agent runs on your own installed CLI. Those bundled adapters need **Node.js 22.12+** on `PATH` (Pi needs 22.19+); Cursor, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code do not.
+At least one agent CLI installed and authenticated. The Claude Code, Codex, and Pi ACP adapters ship with the app, but every agent runs on your own installed CLI. Those bundled adapters need **Node.js 22.12+** on `PATH` (Pi needs 22.19+); Grok Build, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code do not.
 
 - **Claude Code**: `claude` on `PATH` (e.g. `brew install --cask claude-code`) and Claude login or `ANTHROPIC_API_KEY`
 - **Codex**: `codex` on `PATH` (e.g. `brew install --cask codex`) and Codex/ChatGPT login or `OPENAI_API_KEY` / `CODEX_API_KEY`
-- **Cursor** uses the Grok Build 2.x CLI with `grok login`. Birdsong prefers `grok acp` and also supports the legacy Cursor CLI. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
+- **Grok Build** requires the Grok Build 2.x CLI and `grok login`. Birdsong starts the agent with `grok acp`. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
 - **Pi**: `pi` on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
 - **Antigravity**: Antigravity CLI `agy` on `PATH` and a Google sign-in, from running `agy` once or `agy acp --login`
 - **Devin**: Devin CLI `devin` on `PATH` (e.g. `brew install --cask devin-cli`) and `devin auth login`, or `WINDSURF_API_KEY`
@@ -146,7 +146,7 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
 - Saving applies to new sessions. Open sessions get the change when they reconnect, e.g. after restarting Birdsong.
 - If Codex or Pi has a server with the same name in its own config, that one is used.
 - Servers that need OAuth don't work in every agent. Use a token header, or a stdio bridge such as `npx -y mcp-remote <url>`.
-- A server that hangs while starting delays new Cursor sessions by up to a minute.
+- A server that hangs while starting delays new Grok Build sessions by up to a minute.
 
 The list is saved in `settings/mcp.json`, readable only by you. You can also edit the file directly and restart Birdsong to apply it.
 
@@ -165,7 +165,7 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Muse Code | `muse usage --json` for the plan's 5-hour and weekly windows |
 | OpenCode | `opencode stats --json` for the last 7 days; its limits belong to the providers it signs in to |
 | Copilot | Link to [github.com/settings/copilot](https://github.com/settings/copilot) |
-| Cursor | Link to [cursor.com/dashboard/spending](https://cursor.com/dashboard/spending) |
+| Grok Build | Link to [cursor.com/dashboard/spending](https://cursor.com/dashboard/spending) |
 | Devin | Link to [app.devin.ai/settings/usage](https://app.devin.ai/settings/usage) |
 | Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
 
@@ -176,8 +176,8 @@ Pi is not shown.
 Choose **Agent Health** in the **…** menu right of **New Session** or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.
 
 - **Latest version** comes from the install source or a known release feed. Birdsong shows when it cannot check or compare the versions.
-- **Sign-in** comes from each CLI's own status command. Birdsong uses `grok whoami` for Grok Build and `agent status` or `cursor-agent status` for the legacy Cursor CLI. It uses `claude auth status`, `codex login status`, `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider) for the other agents with status commands. Antigravity, Copilot, Muse Code and Mistral Vibe show the command to sign in.
-- The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `agent update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
+- **Sign-in** comes from each CLI's own status command. Birdsong uses `claude auth status`, `codex login status`, `grok whoami`, `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider). Antigravity, Copilot, Muse Code and Mistral Vibe show the command to sign in.
+- The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `grok update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
 - Claude Code, Codex and Pi also show the version of the ACP adapter Birdsong bundles. It updates with Birdsong.
 - On the iPhone and the Daylight, choose **Agent Health** in the rail's **…** menu to see the Mac's agents the same way. **Update** starts the update on the Mac, and the result comes back over a live connection, so you see how it went even if the phone locked while the update ran. An update started on any device shows as **Updating…** on the others. Signing in still needs a terminal on the Mac.
 
@@ -387,7 +387,7 @@ Each installed agent is a radio button labeled with its shortcut, which picks it
 
 **Cmd/Ctrl+4**: Copilot
 
-**Cmd/Ctrl+5**: Cursor
+**Cmd/Ctrl+5**: Grok Build
 
 **Cmd/Ctrl+6**: Devin
 

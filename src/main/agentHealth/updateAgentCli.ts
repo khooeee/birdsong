@@ -4,7 +4,8 @@ import type { AgentUpdateResult } from "../../shared/agentUpdateResult";
 import { errorMessage } from "../../shared/errorMessage";
 import { stripAnsi } from "../../shared/stripAnsi";
 import { runCli } from "../shellEnv/runCli";
-import { resolveAgentCli } from "./resolveAgentCli";
+import { agentCliPath } from "./agentCliPath";
+import { AGENT_CLI_SPECS } from "./agentCliSpecs";
 import { agentUpdateStatus } from "./agentUpdateStatus";
 import { detectInstallSource } from "./detectInstallSource";
 import { readAgentHealth } from "./readAgentHealth";
@@ -24,8 +25,8 @@ function lastLines(text: string, count: number): string {
 /** Runs the update and says how it went: a failure's last output lines, or the version change. */
 async function runUpdate(kind: AgentKind, onUpdated: () => void): Promise<AgentUpdateResult> {
   const name = AGENT_LABELS[kind];
-  const { path, spec } = await resolveAgentCli(kind);
-  const update = path ? detectInstallSource(path, spec).update : undefined;
+  const path = await agentCliPath(kind);
+  const update = path ? detectInstallSource(path, AGENT_CLI_SPECS[kind]).update : undefined;
   const [command, ...args] = update ?? [];
   if (!path || !command) {
     const message = path ? `Birdsong cannot update this ${name} install` : `${name} is not installed`;

@@ -86,9 +86,11 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
   },
   cursor: {
     kind: "cursor",
-    command: "agent",
+    command: "grok",
     args: ["acp"],
-    authMethodId: "cursor_login",
+    // Grok can resume a cached login. Interactive sign-in runs in a terminal.
+    authMethodId: "cached_token",
+    loginHint: "Grok Build is not signed in. Run `grok login` in a terminal, then try again.",
     // Model and effort as separate config options instead of combined model variants.
     clientCapabilityMeta: { parameterizedModelPicker: true },
   },

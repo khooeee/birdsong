@@ -36,7 +36,6 @@ export class AcpSession extends SharedAgentConnection {
   private canResume = false;
   private hasBirdsongTools = false;
   private initializationMeta: unknown;
-  private loginHint?: string;
   private questions: PendingQuestions;
   private output: SessionOutput;
   private turns: TurnBuilder;
@@ -133,7 +132,7 @@ export class AcpSession extends SharedAgentConnection {
       this.runner.reportReady();
     } : run;
     this.starting = open()
-      .catch((error: unknown) => { throw withLoginHint(this.agent, error, this.loginHint); })
+      .catch((error: unknown) => { throw withLoginHint(this.agent, error); })
       .finally(() => { this.starting = null; });
     return this.starting;
   }
@@ -208,7 +207,6 @@ export class AcpSession extends SharedAgentConnection {
     this.shareConnectionWith(child);
     child.setSessionId(forked.sessionId);
     child.initializationMeta = this.initializationMeta;
-    child.loginHint = this.loginHint;
     child.runner.configureDelivery(this.initializationMeta);
     // The fork's session record already copies the parent's model/effort; only report what differs.
     child.config.inherit(this.config);
@@ -289,7 +287,6 @@ export class AcpSession extends SharedAgentConnection {
     this.canLoad = result.canLoad;
     this.canResume = result.canResume;
     this.initializationMeta = result.initializationMeta;
-    this.loginHint = result.loginHint;
   }
 
   /** Fork siblings share this connection, so an update may belong to another AcpSession. */

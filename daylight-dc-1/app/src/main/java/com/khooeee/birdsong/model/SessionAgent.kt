@@ -6,7 +6,7 @@ enum class SessionAgent(val raw: String, val label: String) {
     Claude("claude", "Claude Code"),
     Codex("codex", "Codex"),
     Copilot("copilot", "Copilot"),
-    Cursor("cursor", "Cursor"),
+    Cursor("cursor", "Grok Build"),
     Devin("devin", "Devin"),
     Kilo("kilo", "Kilo"),
     Vibe("vibe", "Mistral Vibe"),

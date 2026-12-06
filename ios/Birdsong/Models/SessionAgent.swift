@@ -7,7 +7,7 @@ enum SessionAgent: String, CaseIterable, Sendable {
         case .claude: "Claude Code"
         case .codex: "Codex"
         case .copilot: "Copilot"
-        case .cursor: "Cursor"
+        case .cursor: "Grok Build"
         case .devin: "Devin"
         case .kilo: "Kilo"
         case .vibe: "Mistral Vibe"
