@@ -4,7 +4,10 @@ function tool(name: string, description: string, properties: Record<string, unkn
 
 /** Function tools in `session.update`; names match runVoiceTool's handlers. Session tools act on this voice's session. */
 export const voiceToolDefs = [
-  tool("get_status", "The session's status, what it is doing now, its last result and any open question."),
+  tool(
+    "get_status",
+    "The session's status, what it is doing now, its last result and any open question; also web searches still running (searching) and Birdsong notices not yet spoken (unannounced).",
+  ),
   tool("read_turns", "The session's last few prompts and replies, when the user wants more than the last result.", {
     count: { type: "integer", description: "How many recent turns (1–10). Default 3." },
   }),
@@ -38,17 +41,5 @@ export const voiceToolDefs = [
     },
     ["query"],
   ),
-  tool(
-    "set_reminder",
-    "Remind the user at a time: a popup with a chime, or you read it out while voice is on this session. Set it yourself; never prompt the agent for it. Give minutes or at.",
-    {
-      message: { type: "string", description: "What to remind the user of, close to their words." },
-      minutes: { type: "number", description: "Minutes from now." },
-      at: { type: "string", description: "Local date and time as YYYY-MM-DDTHH:MM." },
-    },
-    ["message"],
-  ),
-  tool("list_reminders", "The session's pending reminders, soonest first, with the current time."),
-  tool("cancel_reminder", "Cancel one of the session's pending reminders by its id from list_reminders.", { id: { type: "string" } }, ["id"]),
   tool("stop_voice", "Turn voice off when the user says to stop listening, go to sleep, or goodbye."),
 ];

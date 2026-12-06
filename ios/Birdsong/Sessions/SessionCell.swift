@@ -1,6 +1,6 @@
 import UIKit
 
-/// A rail row with activity, unread, pending continuation, or error details.
+/// A rail row with voice, activity, unread, pending continuation, or error details.
 /// It keeps its accessory views, so a live update doesn't restart the spinner or fade the dot back in.
 final class SessionCell: UICollectionViewListCell {
     private var badges: [SessionRow.Badge]?
@@ -19,6 +19,12 @@ final class SessionCell: UICollectionViewListCell {
         let icon = UIImageView(image: UIImage(systemName: "stop.fill"))
         icon.tintColor = .secondaryLabel
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption2)
+        return icon
+    }()
+    private lazy var voiceIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "mic.fill"))
+        icon.tintColor = .systemIndigo
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
         return icon
     }()
     private lazy var snoozeIcon: UIImageView = {
@@ -57,7 +63,7 @@ final class SessionCell: UICollectionViewListCell {
         }
         contentConfiguration = content
         let status = row.badges.contains(.paused) ? "Stopped" : row.unread ? "Unread" : nil
-        let spoken = [row.snoozeNotice, status].compactMap { $0 }
+        let spoken = [row.voice ? "Voice on" : nil, row.snoozeNotice, status].compactMap { $0 }
         accessibilityValue = spoken.isEmpty ? nil : spoken.joined(separator: ", ")
         // Replacing accessories, even with equal ones, re-lays them out with a fade.
         guard row.badges != badges else { return }
@@ -67,6 +73,7 @@ final class SessionCell: UICollectionViewListCell {
 
     private func accessory(_ badge: SessionRow.Badge) -> UICellAccessory {
         let view: UIView = switch badge {
+        case .voice: voiceIcon
         case .unread: dot
         case .spinner: spinner
         case .error: errorIcon

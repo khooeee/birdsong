@@ -1,7 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import { CronsSettings } from "../crons/CronsSettings";
-import { RemindersSettings } from "../reminders/RemindersSettings";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
 import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
@@ -11,8 +9,6 @@ import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
-import { BellIcon } from "./BellIcon";
-import { CalendarIcon } from "./CalendarIcon";
 import { draftFromSettings } from "./draftFromSettings";
 import { GearIcon } from "./GearIcon";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
@@ -44,14 +40,6 @@ const settingsGroups = [
     label: "Appearance",
     sections: [{ id: "theme", label: "Theme", Icon: ThemeIcon }],
   },
-  {
-    id: "schedule",
-    label: "Schedule",
-    sections: [
-      { id: "crons", label: "CRONs", Icon: CalendarIcon },
-      { id: "reminders", label: "Reminders", Icon: BellIcon },
-    ],
-  },
 ] as const;
 
 type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
@@ -68,7 +56,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const isScheduleSection = section === "crons" || section === "reminders";
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -261,33 +248,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
         </section>
-        <section
-          id={`${titleId}-crons-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-crons`}
-          hidden={section !== "crons"}
-        >
-          <CronsSettings active={section === "crons"} busy={busy} setBusy={setBusy} />
-        </section>
-        <section
-          id={`${titleId}-reminders-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-reminders`}
-          hidden={section !== "reminders"}
-        >
-          <RemindersSettings active={section === "reminders"} busy={busy} setBusy={setBusy} />
-        </section>
       </div>
       <footer className="settings-footer">
-        {!isScheduleSection && error && <div className="settings-warning" role="alert">{error}</div>}
+        {error && <div className="settings-warning" role="alert">{error}</div>}
         <button type="button" className="btn" disabled={busy} onClick={close}>
-          {isScheduleSection ? "Close" : "Cancel"}
+          Cancel
         </button>
-        {!isScheduleSection && (
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
-            Save
-          </button>
-        )}
+        <button type="button" className="btn primary" disabled={busy} onClick={() => void save()}>
+          Save
+        </button>
       </footer>
     </dialog>
   );

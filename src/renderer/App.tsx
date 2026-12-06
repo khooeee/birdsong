@@ -19,13 +19,8 @@ import { NewSessionModal } from "./features/sessions/NewSessionModal";
 import { useSessionRailActions } from "./features/sessions/useSessionRailActions";
 import { useAgentQuestions } from "./features/permissions/useAgentQuestions";
 import { useCompletionSound } from "./features/sound/useCompletionSound";
-import { useReminderChime } from "./features/sound/useReminderChime";
 import { useVoiceConnection } from "./features/voice/useVoiceConnection";
 import { useVoiceOnChime } from "./features/voice/useVoiceOnChime";
-import { VoiceLogPanel } from "./features/voiceLog/VoiceLogPanel";
-import { voiceLogView } from "./features/voiceLog/voiceLogView";
-import { voiceTurnDetails } from "./features/voiceLog/voiceTurnDetails";
-import { VoiceTurnRail } from "./features/voiceLog/VoiceTurnRail";
 import { SubagentOpenContext } from "./features/subagents/SubagentOpenContext";
 import { useSubagentTranscripts } from "./features/subagents/useSubagentTranscripts";
 import { FilesView } from "./features/explorer/FilesView";
@@ -43,7 +38,6 @@ const NO_TURNS: TranscriptTurn[] = [];
 
 export function App() {
   useCompletionSound();
-  useReminderChime();
   useVoiceConnection();
   useVoiceOnChime();
   useFileShortcuts();
@@ -62,16 +56,13 @@ export function App() {
     setSessionNotice,
   } = useAppSessionState();
   const railActions = useSessionRailActions();
-  const voiceLogOpen = useSyncExternalStore(voiceLogView.subscribe, voiceLogView.getSnapshot);
-  const voiceTurnId = useSyncExternalStore(voiceTurnDetails.subscribe, voiceTurnDetails.getSnapshot);
   const { subagentTranscripts, loadingSubagents, loadSubagentTranscript } = useSubagentTranscripts();
   const mode = useRailMode();
   const filesMode = mode === "files";
   const sessionsMode = mode === "sessions";
 
-  useEffect(() => { voiceLogView.close(); }, [mode]);
   const viewedImage = useSyncExternalStore(imageViewer.subscribe, imageViewer.getSnapshot);
-  useEffect(() => { imageViewer.close(); }, [activeTabId, mode, voiceLogOpen]);
+  useEffect(() => { imageViewer.close(); }, [activeTabId, mode]);
 
   const [showNewSession, setShowNewSession] = useState(false);
   const [sessionFilter, setSessionFilter] = useState("");
@@ -90,11 +81,8 @@ export function App() {
   } = useFindUiState(activeTabId);
   const chatRef = useRef<HTMLDivElement>(null);
   const rightRailScrollRef = useRef<HTMLDivElement>(null);
-  const voiceLogRef = useRef<HTMLDivElement>(null);
-  const voiceRailRef = useRef<HTMLDivElement>(null);
-  const voiceRailOpen = voiceLogOpen && !!voiceTurnId;
   const askQuestion = useAgentQuestions(activeTabId);
-  const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef, true, !voiceLogOpen);
+  const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef);
 
   const {
     rightRailView,
@@ -116,26 +104,19 @@ export function App() {
 
   const findRootRefs = useMemo(() => {
     if (findScope) return [findScopeRef];
-    if (voiceLogOpen) return [voiceRailOpen ? voiceRailRef : voiceLogRef];
     if (rightRailView) return [rightRailScrollRef];
     return [chatRef];
-  }, [findScope, rightRailView, voiceLogOpen, voiceRailOpen]);
-  const railOpen = voiceLogOpen ? voiceRailOpen : !!rightRailView;
-  const findScopeName = findScope ? "message" : railOpen ? "turn-details" : voiceLogOpen ? "voice-log" : "session";
+  }, [findScope, rightRailView]);
+  const railOpen = !!rightRailView;
+  const findScopeName = findScope ? "message" : railOpen ? "turn-details" : "session";
 
   useTurnDetailsEvent(toggleRightRail);
 
   // Each tab keeps its right rail open (or closed) across tab switches.
   const selectTab = useCallback((id: string) => {
-    voiceLogView.close();
     void window.birdsong.setActiveTab(id);
     setFocusEvent(null);
   }, [setFocusEvent]);
-
-  // Switching sessions any other way (shortcuts, new session, navigation) also leaves the Voice Log.
-  useEffect(() => {
-    voiceLogView.close();
-  }, [activeTabId]);
 
   const promptFocus = useAppShortcuts({
     pinned: pinnedSessions,
@@ -182,9 +163,9 @@ export function App() {
             <SessionNotice message={sessionNotice} onDismiss={() => setSessionNotice(null)} />
           )}
 
-          {findOpen && (voiceLogOpen || (activeSession && sessionsMode)) && (
+          {findOpen && activeSession && sessionsMode && (
             <FindBar
-              key={`${voiceLogOpen ? "voice-log" : activeTabId}:${findScope?.getAttribute("data-event-id") ?? findScopeName}`}
+              key={`${activeTabId}:${findScope?.getAttribute("data-event-id") ?? findScopeName}`}
               query={findQuery}
               onQuery={setFindQuery}
               rootRefs={findRootRefs}
@@ -196,46 +177,41 @@ export function App() {
             />
           )}
 
-          {voiceLogOpen ? (
-            <VoiceLogPanel scrollRef={voiceLogRef} />
-          ) : (
-            <>
-              {/* Stays mounted under File Explorer mode so the transcript keeps its scroll position. */}
-              <div className="main-view" hidden={!sessionsMode}>
-                {activeSession ? (
-                  <ChatPanel
-                    session={activeSession}
-                    turns={transcripts[activeSession.id] ?? NO_TURNS}
-                    focusEventId={focusEvent?.id ?? null}
-                    focusTurnId={focusEvent?.turnId ?? null}
-                    focusEventKey={focusEvent?.key ?? 0}
-                    promptFocus={promptFocus}
-                    chatRef={chatRef}
-                    onOpenRightRail={toggleRightRail}
-                    onForceOpenRightRail={forceRightRail}
-                    openSubagentId={rightRailView?.subagent?.id ?? null}
-                    onSend={chat.send}
-                    onRunShell={chat.runShell}
-                    onInterrupt={chat.interrupt}
-                    askQuestion={askQuestion}
-                    onAsk={chat.answer}
-                  />
-                ) : (
-                  <section className="panel">
-                    <div className="empty">Select or create a session to begin.</div>
-                  </section>
-                )}
-              </div>
-              {filesMode ? <FilesView session={activeSession} /> : null}
-              {mode === "diff" ? <DiffView session={activeSession} /> : null}
-            </>
-          )}
-          {viewedImage && sessionsMode && !voiceLogOpen ? (
+          {/* Stays mounted under File Explorer mode so the transcript keeps its scroll position. */}
+          <div className="main-view" hidden={!sessionsMode}>
+            {activeSession ? (
+              <ChatPanel
+                session={activeSession}
+                turns={transcripts[activeSession.id] ?? NO_TURNS}
+                focusEventId={focusEvent?.id ?? null}
+                focusTurnId={focusEvent?.turnId ?? null}
+                focusEventKey={focusEvent?.key ?? 0}
+                promptFocus={promptFocus}
+                chatRef={chatRef}
+                onOpenRightRail={toggleRightRail}
+                onForceOpenRightRail={forceRightRail}
+                openSubagentId={rightRailView?.subagent?.id ?? null}
+                onSend={chat.send}
+                onBuild={chat.build}
+                onRunShell={chat.runShell}
+                onInterrupt={chat.interrupt}
+                askQuestion={askQuestion}
+                onAsk={chat.answer}
+              />
+            ) : (
+              <section className="panel">
+                <div className="empty">Select or create a session to begin.</div>
+              </section>
+            )}
+          </div>
+          {filesMode ? <FilesView session={activeSession} /> : null}
+          {mode === "diff" ? <DiffView session={activeSession} /> : null}
+          {viewedImage && sessionsMode ? (
             <ImageViewer key={viewedImage} name={viewedImage} />
           ) : null}
         </div>
 
-        {rightRailView && !voiceLogOpen && sessionsMode ? (
+        {rightRailView && sessionsMode ? (
           <RightRail
             session={rightRailView.session}
             turn={rightRailView.turn}
@@ -246,7 +222,6 @@ export function App() {
             onClose={closeRightRail}
           />
         ) : null}
-        {voiceRailOpen && voiceTurnId ? <VoiceTurnRail turnId={voiceTurnId} scrollRef={voiceRailRef} /> : null}
 
         {showNewSession && (
           <NewSessionModal

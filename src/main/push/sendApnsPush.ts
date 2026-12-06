@@ -50,12 +50,11 @@ export function sendApnsPush(input: ApnsPush): Promise<ApnsResult> {
         finish({ status, reason: apnsReason(body) });
       });
     });
-    const { alert, badge, sessionId, kind, reminderId } = input;
+    const { alert, badge, sessionId, kind } = input;
     req.end(JSON.stringify({
       aps: { badge, ...(alert && { alert, sound: "default" }) },
       sessionId,
       kind,
-      reminderId,
     }));
   });
 }

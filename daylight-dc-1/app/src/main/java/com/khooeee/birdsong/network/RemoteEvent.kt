@@ -1,12 +1,16 @@
 package com.khooeee.birdsong.network
 
+import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.RemoteTurnDetail
 import com.khooeee.birdsong.model.SessionList
 import kotlinx.serialization.Serializable
 
-/** One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, or `/sessions/find`. */
+/**
+ * One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, `/sessions/find`,
+ * or `/agent-health/events`.
+ */
 sealed interface RemoteEvent {
     data class Sessions(val list: SessionList) : RemoteEvent
     data class Keybindings(val chords: Map<String, List<String>>) : RemoteEvent
@@ -16,6 +20,7 @@ sealed interface RemoteEvent {
     data class FindProgress(val scanned: Int, val total: Int, val matchCount: Int) : RemoteEvent
     data class FindChunk(val added: List<FindInSessionsHit>) : RemoteEvent
     data class FindDone(val stopped: Boolean) : RemoteEvent
+    data class AgentUpdatesChanged(val updates: AgentUpdates) : RemoteEvent
 
     /** The turn was removed, so there is nothing to reconnect to. */
     data object TurnGone : RemoteEvent
@@ -50,6 +55,7 @@ sealed interface RemoteEvent {
             }
             "findChunk" -> FindChunk(BirdsongJson.decodeFromString<FindChunkBody>(data).added)
             "findDone" -> FindDone(BirdsongJson.decodeFromString<FindDoneBody>(data).stopped)
+            "agentUpdates" -> AgentUpdatesChanged(BirdsongJson.decodeFromString<AgentUpdates>(data))
             else -> null
         }
     }

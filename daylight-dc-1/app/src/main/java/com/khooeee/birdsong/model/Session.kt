@@ -24,6 +24,8 @@ data class Session(
     @JsonNames("stopped")
     val paused: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
+    /** Context window tokens; absent until the agent reports them, or from an older Mac app. */
+    val usage: SessionUsage? = null,
     /** A turn finished while the session was off screen; absent from an older Mac app. */
     val unread: Boolean? = null,
     /** The Home session, pinned above the others. Absent from an older Mac app. */
@@ -32,6 +34,9 @@ data class Session(
     val supportsFork: Boolean? = null,
     /** The agent's predicted next prompt; absent when it has none, or from an older Mac app. */
     val promptSuggestion: PromptSuggestion? = null,
+    val agentSessionId: String? = null,
+    /** Absent when Plan mode isn't offered or the Mac predates remote planning. */
+    val planActive: Boolean? = null,
 ) {
     @Serializable
     enum class Status {

@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
+import { AgentUpdateStreams } from "./AgentUpdateStreams";
 import { remoteKeybindings } from "./remoteKeybindings";
 import { remoteSessionList } from "./remoteSessionList";
 import { toRemoteTurn } from "./toRemoteTurn";
@@ -17,6 +18,7 @@ const RESET_TURNS = 50;
 /** Fans session list and transcript updates out to iOS event streams, slimmed and throttled. */
 export class RemoteEventHub {
   readonly turnDetails: TurnDetailHub;
+  readonly agentUpdates = new AgentUpdateStreams();
   private listStreams = new Set<SseStream>();
   private transcriptStreams = new Map<string, Set<SseStream>>();
   private pendingTurns = new Map<string, Map<string, TranscriptTurn>>();
@@ -65,6 +67,7 @@ export class RemoteEventHub {
     for (const stream of this.listStreams) stream.close();
     for (const streams of this.transcriptStreams.values()) for (const stream of streams) stream.close();
     this.turnDetails.closeAll();
+    this.agentUpdates.closeAll();
   }
 
   private onEvent(channel: string, payload: unknown): void {

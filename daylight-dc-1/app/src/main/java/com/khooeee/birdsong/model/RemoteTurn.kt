@@ -10,7 +10,7 @@ data class RemoteTurn(
     val at: Double = 0.0,
     val status: Status = Status.Complete,
     val user: String = "",
-    /** The agent began this turn itself (e.g. a reminder), so there is no prompt to show. */
+    /** The agent began this turn itself, so there is no prompt to show. */
     val agentStarted: Boolean? = null,
     val queued: Boolean? = null,
     val assistant: String? = null,
@@ -20,7 +20,13 @@ data class RemoteTurn(
     val activity: String? = null,
     /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */
     val imageNames: List<String>? = null,
+    val plan: Plan? = null,
+    /** Shell commands and voice turns do not supersede an agent's plan. */
+    val nonAgent: Boolean? = null,
 ) {
+    @Serializable
+    data class Plan(val eventId: String, val agentSessionId: String)
+
     @Serializable
     enum class Status {
         @SerialName("running") Running,

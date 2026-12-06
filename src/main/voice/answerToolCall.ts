@@ -1,5 +1,3 @@
-import { clipText } from "../../shared/clipText";
-import { appendVoiceLog } from "./appendVoiceLog";
 import type { CurrentVoiceCall } from "./CurrentVoiceCall";
 import { runVoiceTool } from "./runVoiceTool";
 import type { VoiceToolContext } from "./VoiceToolContext";
@@ -17,7 +15,6 @@ export async function answerToolCall(
   if (!callId) return;
   const call = calls.current;
   const output = await runVoiceTool(tools, name, args, trigger);
-  appendVoiceLog("tool", { name, args: clipText(args, 500), trigger, output: clipText(output, 800) });
   // A new call after a reconnect never asked for this output.
   if (!call || call !== calls.current) return;
   call.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output } });

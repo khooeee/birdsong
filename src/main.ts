@@ -15,9 +15,8 @@ import { installSingleInstanceLock } from "./main/lifecycle/installSingleInstanc
 import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
 import { ControlServer } from "./main/control/ControlServer";
 import { CronScheduler } from "./main/crons/CronScheduler";
+import { notifyCronFailed } from "./main/crons/notifyCronFailed";
 import { runCron } from "./main/crons/runCron";
-import { ReminderScheduler } from "./main/reminders/ReminderScheduler";
-import { fireReminder } from "./main/reminders/fireReminder";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
@@ -55,8 +54,9 @@ const sessions = new SessionManager();
 let mainWindow: BrowserWindow | null = null;
 const crons = new CronScheduler((job, at) => {
   if (!mainWindow) return;
-  void runCron(sessions, job, at).catch((error) => {
-    console.warn(`[crons] "${job.cron}" in ${job.cwd} failed:`, errorMessage(error));
+  void runCron(sessions, job, at).then(({ sessionId, error }) => {
+    if (!error) return;
+    notifyCronFailed(job, at, { error, sessionId }, { sessions, push: control.push, getWindow: () => mainWindow });
   });
 });
 let fileWatcher: SessionFileWatcher | null = null;
@@ -66,9 +66,6 @@ const voice = new VoiceAgent({
 });
 const control = new ControlServer(sessions, voice);
 sessions.setObserver(voice.observer);
-const reminders = new ReminderScheduler((reminder) =>
-  fireReminder(reminder, { sessions, voice, push: control.push, getWindow: () => mainWindow }),
-);
 
 const railMode = () => sessions.getSettings().railMode;
 const hasSessions = () => {
@@ -173,7 +170,6 @@ if (installSingleInstanceLock(() => mainWindow)) {
     void createWindow().then(() => {
       installDockBadge(sessions);
       crons.start();
-      reminders.start();
       void control.apply(sessions.getSettings());
     });
   });
@@ -195,7 +191,6 @@ if (installSingleInstanceLock(() => mainWindow)) {
       voice.stop();
       fileWatcher?.dispose();
       crons.stop();
-      reminders.stop();
       await sessions.disposeAll(interrupted);
       await control.stop();
     },

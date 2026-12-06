@@ -72,13 +72,13 @@ html[data-details="hidden"] .event-timestamp {
 }
 
 html[data-details="hidden"] .message.user .kind-pill,
-html[data-details="hidden"] .message.assistant .kind-pill {
+html[data-details="hidden"] .message.assistant:not(.plan-reply) .kind-pill {
   display: none;
 }
 
 /* Drop the header row when zen hid everything in it (user/assistant only had pill + timestamp). */
 html[data-details="hidden"] .message.user > .row:not(:has(.tool-status)):not(:has(.queued-status)),
-html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):not(:has(.queued-status)) {
+html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(.tool-status)):not(:has(.queued-status)) {
   display: none;
 }
 
@@ -101,6 +101,24 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--bg-3);
+}
+
+.plan-reply .kind-pill {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.plan-error {
+  color: var(--danger-text);
+  font-size: var(--font-ui-size);
 }
 
 .kind-pill.permission,
@@ -134,9 +152,20 @@ html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):no
   text-transform: uppercase;
 }
 
-.message.reminder .kind-pill {
+/* Voice: what the user said on the prompt's card, what voice said back on the page. */
+.message.voice .kind-pill {
   background: color-mix(in srgb, var(--accent-2) 18%, transparent);
   color: var(--accent-2);
+}
+
+.voice-turn.heard > .message.voice:first-child {
+  background: var(--user-message-bg, var(--user-bg));
+}
+
+.voice-turn > .message.voice + .message.voice,
+.voice-turn:not(.heard) > .message.voice {
+  background: transparent;
+  padding-inline: var(--space-1);
 }
 
 /* A `!` command: the command on the prompt's card, its output on the page. */

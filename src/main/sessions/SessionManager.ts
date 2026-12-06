@@ -34,7 +34,7 @@ import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
 import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
-import { noteReminder } from "./noteReminder";
+import { noteVoice } from "./noteVoice";
 import { promptSession } from "./promptSession";
 import { resumePausedSessions } from "./resumePausedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
@@ -126,8 +126,8 @@ export class SessionManager {
     return next;
   }
 
-  /** New sessions use the saved MCP servers; open ones keep theirs until they reconnect. */
-  mcpServersChanged(): void {
+  /** New sessions pick up saved MCP servers or an updated agent CLI; open ones keep theirs until they reconnect. */
+  restartWarmAgents(): void {
     this.agents.restartWarm();
   }
 
@@ -166,6 +166,8 @@ export class SessionManager {
     const session = await createSession(this.deps, input, focus);
     await this.trimRail(session.id);
     if (input.prompt && session.status !== "error") await this.enqueuePrompt(session.id, input.prompt);
+    // Commands don't need the agent, so they run even if it failed to start.
+    if (input.shell) await this.shell.run(session.id, input.shell);
     return session;
   }
 
@@ -211,9 +213,9 @@ export class SessionManager {
     return setActiveTab(this.deps, tabId);
   }
 
-  /** Add a due reminder to the session's transcript without prompting its agent. */
-  noteReminder(sessionId: string, message: string): Promise<void> {
-    return noteReminder(this.deps, sessionId, message);
+  /** Add what voice heard or said to the session's chat; returns the turn it landed in (see noteVoice). */
+  noteVoice(sessionId: string, kind: "heard" | "said", text: string, openTurnId: string | null): Promise<string | null> {
+    return noteVoice(this.deps, sessionId, kind, text, openTurnId);
   }
 
   navigateToEvent(sessionId: string, turnId: string, eventId: string): Promise<void> {
@@ -245,6 +247,18 @@ export class SessionManager {
 
   async sendPrompt(sessionId: string, text: string): Promise<void> {
     await promptSession(this.deps, sessionId, text, true);
+  }
+
+  async setPlanningMode(sessionId: string, active: boolean): Promise<void> {
+    const session = await this.hydration.ensure(sessionId);
+    if (!session) throw new Error("No session");
+    const acp = await this.agents.ensureSession(session);
+    await acp.setPlanningMode(active);
+    await this.persist();
+  }
+
+  async buildPlan(sessionId: string, eventId: string): Promise<void> {
+    await promptSession(this.deps, sessionId, { planEventId: eventId }, false);
   }
 
   /** Send `resume` to every session quitting left paused. */

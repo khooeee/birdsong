@@ -1,16 +1,26 @@
 import UIKit
 
-/// Model and effort pills above the composer; each opens the agent's current choices and applies a pick.
+/// Model and effort pills above the composer, each opening the agent's current choices, then the context used.
 final class ModelConfigBar: UIView {
     var onError: ((String) -> Void)?
+    var onChangePlan: ((Bool) -> Void)?
     var modelConfig: SessionModelConfig? {
         didSet { update() }
+    }
+    var usage: SessionUsage? {
+        didSet {
+            usageButton.usage = usage
+            update()
+        }
     }
 
     private let client: BirdsongClient
     private let sessionId: String
     private lazy var modelButton = pill(.model)
     private lazy var effortButton = pill(.effort)
+    private lazy var planButton = makePlanButton()
+    private let usageButton = ContextUsageButton()
+    private var planActive: Bool?
 
     init(client: BirdsongClient, sessionId: String) {
         self.client = client
@@ -21,7 +31,7 @@ final class ModelConfigBar: UIView {
         spacer.setContentCompressionResistancePriority(.init(1), for: .horizontal)
         // A long model name truncates before the effort does.
         modelButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let row = UIStackView(arrangedSubviews: [modelButton, effortButton, spacer])
+        let row = UIStackView(arrangedSubviews: [planButton, modelButton, effortButton, usageButton, spacer])
         row.alignment = .center
         row.spacing = 8
         row.translatesAutoresizingMaskIntoConstraints = false
@@ -33,13 +43,40 @@ final class ModelConfigBar: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    func showPlan(active: Bool?, enabled: Bool) {
+        planActive = active
+        planButton.isEnabled = enabled
+        update()
+    }
+
     private func update() {
         for (button, title) in [(modelButton, modelConfig?.model), (effortButton, modelConfig?.effort)] {
             button.configuration?.title = title
             button.accessibilityValue = title
             button.isHidden = title == nil
         }
-        isHidden = modelConfig?.isEmpty ?? true
+        let active = planActive == true
+        planButton.isHidden = planActive == nil
+        planButton.isSelected = active
+        planButton.configuration?.title = active ? "Plan mode" : "Plan"
+        planButton.configuration?.baseBackgroundColor = active ? UIColor(resource: .accent) : UIColor(resource: .raised)
+        planButton.configuration?.baseForegroundColor = active ? .white : .label
+        planButton.accessibilityValue = active ? "On" : "Off"
+        isHidden = planActive == nil && (modelConfig?.isEmpty ?? true) && usage == nil
+    }
+
+    private func makePlanButton() -> UIButton {
+        var config = UIButton.Configuration.gray()
+        config.title = "Plan"
+        config.cornerStyle = .capsule
+        config.buttonSize = .small
+        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
+            guard let self, let planActive else { return }
+            onChangePlan?(!planActive)
+        })
+        button.accessibilityLabel = "Plan mode"
+        button.accessibilityTraits.insert(.toggleButton)
+        return button
     }
 
     private func button(_ category: ConfigCategory) -> UIButton {

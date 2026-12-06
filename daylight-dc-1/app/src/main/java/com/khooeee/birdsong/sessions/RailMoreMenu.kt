@@ -13,14 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.BirdsongIcons
 
-/** The rail's meatball menu, as on iOS: Find in History, a separator, then Reminders, CRONs and Connection. */
+/** The rail's meatball menu, as on iOS: Find in History, a separator, then Agent Health, Crons and Connection. */
 @Composable
 fun RailMoreMenu(
     onFindHistory: () -> Unit,
-    onShowSchedules: (ScheduleKind) -> Unit,
+    onShowCrons: () -> Unit,
+    onShowAgentHealth: () -> Unit,
     onConnection: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -31,8 +31,8 @@ fun RailMoreMenu(
         DropdownMenu(expanded = open, onDismissRequest = close) {
             MenuItem("Find in History", BirdsongIcons.FindHistory, close, onFindHistory)
             HorizontalDivider()
-            MenuItem(ScheduleKind.Reminders.title, BirdsongIcons.Reminders, close) { onShowSchedules(ScheduleKind.Reminders) }
-            MenuItem(ScheduleKind.Crons.title, BirdsongIcons.Crons, close) { onShowSchedules(ScheduleKind.Crons) }
+            MenuItem("Agent Health", BirdsongIcons.AgentHealth, close, onShowAgentHealth)
+            MenuItem("Crons", BirdsongIcons.Crons, close, onShowCrons)
             MenuItem("Connection", BirdsongIcons.Connection, close, onConnection)
         }
     }

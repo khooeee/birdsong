@@ -10,6 +10,7 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     agentSessionId: session.agentSessionId,
     usage: session.usage,
     modelConfig: session.modelConfig,
+    planningMode: session.planningMode,
     cron: session.cron,
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,

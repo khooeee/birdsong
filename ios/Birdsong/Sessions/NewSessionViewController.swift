@@ -1,9 +1,11 @@
 import UIKit
 
-/// Starts a session in a folder on the paired Mac.
+/// Starts a session in a folder on the paired Mac. A `!` first in the prompt switches it to the shell, as in the
+/// composer: Create runs the command on the Mac in the new session.
 final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
+    private static let lastPlanKey = "newSession.lastPlan"
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
@@ -13,8 +15,13 @@ final class NewSessionViewController: UIViewController {
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
+    private let planCheckbox = UIButton.checkbox(title: "Plan")
+    private var planAgents: Set<SessionAgent>?
+    private var loadingPlanAgents = true
+    private var preferredPlan = UserDefaults.standard.bool(forKey: NewSessionViewController.lastPlanKey)
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
+    private var isShellMode = false
     private lazy var createButton = UIBarButtonItem(
         title: "Create",
         primaryAction: UIAction { [weak self] _ in self?.create() }
@@ -42,6 +49,7 @@ final class NewSessionViewController: UIViewController {
 
         agentButton.onPick = { [weak self] _ in
             self?.updateNameField()
+            self?.updatePlanCheckbox()
             self?.clearError()
         }
 
@@ -57,14 +65,27 @@ final class NewSessionViewController: UIViewController {
         loadRecentFolders()
         let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
         folderRow.spacing = 8
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(nameChanged), name: UITextView.textDidChangeNotification, object: nameField
+        )
         updateNameField()
 
         pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
+        planCheckbox.changesSelectionAsPrimaryAction = false
+        planCheckbox.addAction(UIAction { [weak self] _ in
+            self?.preferredPlan.toggle()
+            self?.updatePlanCheckbox()
+        }, for: .primaryActionTriggered)
+        updatePlanCheckbox()
+        let checkSpacer = UIView()
+        checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        let checks = UIStackView(arrangedSubviews: [planCheckbox, pinCheckbox, checkSpacer])
+        checks.spacing = 16
 
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
         let stack = UIStackView(arrangedSubviews: [
-            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, pinCheckbox, errorLabel,
+            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, checks, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -75,24 +96,57 @@ final class NewSessionViewController: UIViewController {
             agentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             folderRow.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             nameField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
-            pinCheckbox.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            checks.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
         clearError()
+        Task {
+            planAgents = try? await client.planningAgents()
+            loadingPlanAgents = false
+            updatePlanCheckbox()
+        }
     }
 
     private var cwd: String {
         folderField.text ?? ""
     }
 
+    private var planSupported: Bool { planAgents?.contains(agentButton.agent) == true }
+
+    /// The command a `!` prompt runs, or nil for an ordinary prompt or a title; empty while only the `!` is typed.
+    private var shellCommand: String? {
+        agentButton.agent.generatesTitles ? ShellCommand.from(nameField.text) : nil
+    }
+
+    private var canCreate: Bool {
+        !isCreating && !cwd.isEmpty && !(preferredPlan && loadingPlanAgents) && shellCommand != ""
+    }
+
+    private func updatePlanCheckbox() {
+        planCheckbox.isHidden = planAgents == nil
+        planCheckbox.isEnabled = !isCreating && planSupported
+        planCheckbox.isSelected = planSupported && preferredPlan
+        createButton.isEnabled = canCreate
+    }
+
+    @objc private func nameChanged() {
+        if (shellCommand != nil) != isShellMode { updateNameField() }
+        createButton.isEnabled = canCreate
+    }
+
     /// Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
     private func updateNameField() {
         let asksPrompt = agentButton.agent.generatesTitles
-        nameLabel.text = asksPrompt ? "Prompt" : "Title"
+        isShellMode = shellCommand != nil
+        nameField.setShellTraits(isShellMode)
+        nameLabel.text = isShellMode ? "Shell" : asksPrompt ? "Prompt" : "Title"
+        nameLabel.textColor = isShellMode ? .tintColor : .label
         nameField.accessibilityLabel = nameLabel.text
-        nameField.placeholder = "Optional"
-        nameField.autocapitalizationType = asksPrompt ? .sentences : .none
-        nameField.autocorrectionType = asksPrompt ? .default : .no
-        nameField.reloadInputViews()
+        nameField.placeholder = asksPrompt ? "Message" : "Optional"
+        if !isShellMode {
+            nameField.autocapitalizationType = asksPrompt ? .sentences : .none
+            nameField.autocorrectionType = asksPrompt ? .default : .no
+            nameField.reloadInputViews()
+        }
     }
 
     /// Swaps the rail's folders for the Mac's list. Macs without GET /recent-folders keep the rail's.
@@ -112,29 +166,32 @@ final class NewSessionViewController: UIViewController {
 
     private func clearError() {
         errorLabel.isHidden = true
-        createButton.isEnabled = !isCreating && !cwd.isEmpty
+        createButton.isEnabled = canCreate
     }
 
     private func create(createFolder: Bool = false) {
         let cwd = cwd
-        guard !isCreating, !cwd.isEmpty else { return }
+        guard canCreate else { return }
         guard cwd.hasPrefix("/") else {
             errorLabel.show("Enter the full folder path on your Mac, starting with /.")
             return
         }
         let name = nameField.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let asksPrompt = agentButton.agent.generatesTitles
-        let prompt = asksPrompt && !name.isEmpty ? name : nil
+        let shell = shellCommand
+        let prompt = asksPrompt && shell == nil && !name.isEmpty ? name : nil
         let title = asksPrompt || name.isEmpty ? nil : Self.folderTitle(cwd: cwd, name: name, agent: agentButton.agent)
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
+        UserDefaults.standard.set(preferredPlan, forKey: Self.lastPlanKey)
+        let plan: Bool? = planSupported ? preferredPlan : nil
         clearError()
         setCreating(true)
         Task {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, title: title
+                    prompt: prompt, shell: shell, title: title, plan: plan
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -177,7 +234,7 @@ final class NewSessionViewController: UIViewController {
         isCreating = creating
         navigationController?.isModalInPresentation = creating
         navigationItem.leftBarButtonItem?.isEnabled = !creating
-        createButton.isEnabled = !creating && !cwd.isEmpty
+        updatePlanCheckbox()
         createButton.title = creating ? "Starting…" : "Create"
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating

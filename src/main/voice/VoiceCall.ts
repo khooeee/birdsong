@@ -1,5 +1,4 @@
 import { isRecord } from "../../shared/isRecord";
-import { appendVoiceLog } from "./appendVoiceLog";
 import { exchangeVoiceSdp } from "./exchangeVoiceSdp";
 import { inworldRequest } from "./inworldRequest";
 
@@ -92,7 +91,6 @@ export class VoiceCall {
       if (this.ended) return;
       try {
         await this.attach();
-        appendVoiceLog("state", { sideband: "reattached" });
         return;
       } catch {
         // Try again, then report the call ended.

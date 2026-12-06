@@ -7,6 +7,10 @@ export interface RemoteTurn {
   agentStarted?: true;
   queued?: boolean;
   assistant: string | null;
+  /** The reply is a plan; Build must name the proposal event and match its agent session. */
+  plan?: { eventId: string; agentSessionId: string };
+  /** Shell commands and voice turns do not supersede a plan. */
+  nonAgent?: true;
   /** Mid-turn steering messages, in order. Omitted when the turn has none. */
   steers?: string[];
   /** "Thinking" for the whole running turn. Phones shimmer it instead of showing tool titles. */

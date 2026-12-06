@@ -1,4 +1,5 @@
 import { AGENT_KINDS } from "./agentKind";
+import { agentHealthRoutesCatalog } from "./agentHealthRoutesCatalog";
 import { fileRoutesCatalog } from "./fileRoutesCatalog";
 
 interface CatalogRoute {
@@ -47,6 +48,14 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
+      path: "/agents/planning",
+      auth: true,
+      summary: "Installed agents that can start in Plan mode",
+      response: "string[] — agent names",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/agents/planning`,
+    },
+    {
+      method: "GET",
       path: "/usage",
       auth: true,
       summary: "Installed agents with usage to show, in display order; read each with GET /usage/:agent",
@@ -69,6 +78,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       response: `{ outcome: "reset" | "nothingToReset" | "noCredit" | "alreadyRedeemed" } — only "reset" spends a credit`,
       example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/usage/codex/reset-credits/CREDIT_ID`,
     },
+    ...agentHealthRoutesCatalog(b),
     {
       method: "GET",
       path: "/images/:name",
@@ -99,44 +109,19 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       auth: true,
       summary: "Add one cron; edit, enable or delete existing ones in Birdsong's Settings on the Mac",
       body: {
-        agent: AGENT_KINDS.join(" | "),
+        target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
+        agent: `${AGENT_KINDS.join(" | ")} — required unless target is home`,
         cron: "five-field schedule in local time, e.g. 0 9 * * 1-5",
-        cwd: "absolute workspace path",
-        prompt: "first prompt of the cron session",
-        title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+        cwd: "absolute workspace path — required unless target is home",
+        prompt: "the prompt each run sends",
+        title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; ignored for home",
         enabled: "optional boolean — default false",
+        pin: "optional boolean — pin each run's new session; default false",
       },
       response: "{ crons: Cron[], revision: string, errors: string[] } — the full list after adding",
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"agent":"claude","cron":"0 9 * * 1-5","cwd":"/path","prompt":"Review"}' ${b}/crons`,
-    },
-    {
-      method: "GET",
-      path: "/reminders",
-      auth: true,
-      summary: "List reminders: pending soonest first, triggered newest first, plus any reminders.json errors",
-      response: { reminders: "Reminder[]", done: "Reminder[]", errors: "string[]" },
-      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/reminders`,
-    },
-    {
-      method: "POST",
-      path: "/reminders",
-      auth: true,
-      summary: "Add one reminder due at an ISO 8601 time in the future; edit or cancel it in Birdsong's Settings on the Mac",
-      body: { message: "string", dueAt: "ISO 8601 time, e.g. 2026-11-13T15:00:00-08:00" },
-      response: "Reminder — the one added",
-      example:
-        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"message":"Call Sam","dueAt":"2026-11-13T15:00:00-08:00"}' ${b}/reminders`,
-    },
-    {
-      method: "DELETE",
-      path: "/reminders/:id",
-      auth: true,
-      summary: "Delete a reminder that already fired; 404 when no triggered reminder has that id",
-      response: "Reminder — the one deleted",
-      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/reminders/<id>`,
     },
     {
       method: "POST",
@@ -148,7 +133,9 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         cwd: "absolute workspace path",
         title: "optional string",
         prompt: "optional string — sent as the first prompt once the session starts",
+        shell: "optional string — run on the Mac in cwd once the session starts, like `!` in the composer; without the leading !",
         autoTitle: "optional boolean — replace the title with the agent's generated one",
+        plan: "optional boolean — set Plan mode before the first prompt",
         pin: "optional boolean — pin the session at the top of the rail",
         createFolder: "optional boolean — create cwd if it doesn't exist; otherwise a missing cwd is a 409",
       },
@@ -242,6 +229,28 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"configId":"model","value":"<value>"}' ${b}/sessions/<id>/config`,
+    },
+    {
+      method: "POST",
+      path: "/sessions/:id/plan-mode",
+      auth: true,
+      summary: "Enter Plan mode or restore the session's previous mode",
+      body: { active: "boolean" },
+      response: { ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"active":true}' ${b}/sessions/<id>/plan-mode`,
+    },
+    {
+      method: "POST",
+      path: "/sessions/:id/build-plan",
+      auth: true,
+      summary: "Build the current plan by its proposal event id",
+      body: { eventId: "string — RemoteTurn.plan.eventId or the plan's assistant event id" },
+      response: { ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"eventId":"<event-id>"}' ${b}/sessions/<id>/build-plan`,
     },
     {
       method: "POST",

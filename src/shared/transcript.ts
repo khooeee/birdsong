@@ -11,10 +11,10 @@ export type TranscriptRole =
   | "stopped"
   /** A subagent the agent started; its own transcript is stored separately. */
   | "subagent"
-  /** A due reminder, as its own turn's `user` item; the agent never sees it. */
-  | "reminder"
   /** A `!` command from the composer, run on the Mac: the command is its turn's `user`, the output its `assistant`. */
-  | "shell";
+  | "shell"
+  /** Voice on this session: what the user said is its turn's `user`, what voice said back its `assistant`. */
+  | "voice";
 
 export interface TranscriptItem {
   id: string;
@@ -23,6 +23,8 @@ export interface TranscriptItem {
   at: number;
   /** Waiting behind an in-flight prompt (not yet sent to the agent). */
   queued?: boolean;
+  /** Final plan reply, tied to the agent session that proposed it. */
+  planAgentSessionId?: string;
   toolCallId?: string;
   toolStatus?: string;
   toolTitle?: string;

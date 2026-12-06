@@ -4,6 +4,8 @@ import type { ActiveTabId } from "./activeTabId";
 import type { CursorAskQuestionRequest } from "./agentRequests";
 import type { AgentKind } from "./agentKind";
 import type { AgentUsage } from "./agentUsage";
+import type { AgentHealth } from "./agentHealth";
+import type { AgentUpdateResult } from "./agentUpdateResult";
 import type { ResetCreditOutcome } from "./resetCreditOutcome";
 import type { UsageAgent } from "./usageAgent";
 import type { AppSettings } from "./appSettings";
@@ -17,8 +19,6 @@ import type { FindInFilesResult } from "./findInFilesResult";
 import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
-import type { Reminder } from "./reminder";
-import type { ReminderInput } from "./reminderInput";
 import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
@@ -28,12 +28,11 @@ import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session, SlashCommand } from "./session";
-import type { SessionConfigSelect } from "./sessionConfigSelect";
+import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceCommand } from "./voiceCommand";
 import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
-import type { VoiceLogEntry } from "./voiceLogEntry";
 import type { VoiceStatus } from "./voiceStatus";
 
 export interface SessionListPayload {
@@ -51,9 +50,13 @@ export interface BirdsongApi {
   readAgentUsage: (agent: AgentKind) => Promise<AgentUsage | undefined>;
   /** Spends one earned Codex reset. Only Birdsong's Use reset button calls this, after a confirm. */
   consumeCodexResetCredit: (creditId: string) => Promise<ResetCreditOutcome>;
+  /** Checks the agent's own CLI now: install, version and sign-in. */
+  readAgentHealth: (agent: AgentKind) => Promise<AgentHealth>;
+  /** Updates the agent's CLI through whatever installed it; updates run one at a time. */
+  updateAgentCli: (agent: AgentKind) => Promise<AgentUpdateResult>;
   /** Null when `cwd` doesn't exist yet, so no agent starts there. */
-  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<SessionConfigSelect[] | null>;
-  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<SessionConfigSelect[]>;
+  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<NewSessionDraftChoices | null>;
+  selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<NewSessionDraftChoices>;
   discardSessionDraft: (id: string) => Promise<void>;
   /** Slash commands for the new-session draft, including ones that arrive after it starts. */
   onSessionDraftCommands: (cb: (payload: { id: string; commands: SlashCommand[] }) => void) => () => void;
@@ -78,6 +81,8 @@ export interface BirdsongApi {
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
   sendPrompt: (sessionId: string, text: string) => Promise<void>;
+  setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
+  buildPlan: (sessionId: string, eventId: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
@@ -97,14 +102,8 @@ export interface BirdsongApi {
   pickFolder: (startPath?: string) => Promise<string | null>;
   /** Ask to create `path` when it doesn't exist; false when the user declines. */
   confirmCreateFolder: (path: string) => Promise<boolean>;
-  openTranscriptsFolder: () => Promise<void>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
-  listReminders: () => Promise<{ reminders: Reminder[]; done: Reminder[]; errors: string[] }>;
-  saveReminder: (input: ReminderInput) => Promise<Reminder>;
-  cancelReminder: (id: string) => Promise<Reminder | undefined>;
-  /** Remove a reminder that already fired. */
-  deleteTriggeredReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
@@ -236,8 +235,6 @@ export interface BirdsongApi {
   onAskQuestion: (cb: (req: CursorAskQuestionRequest) => void) => () => void;
   /** `announced`: the voice agent will speak about it, so skip the completion sound. */
   onPromptComplete: (cb: (payload: { sessionId: string; announced?: boolean }) => void) => () => void;
-  /** A reminder is due and the voice agent won't read it out. */
-  onReminderChime: (cb: () => void) => () => void;
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
   toggleVoice: (sessionId: string) => Promise<void>;
   getVoiceStatus: () => Promise<VoiceStatus>;
@@ -248,10 +245,6 @@ export interface BirdsongApi {
   listVoices: (refresh?: boolean) => Promise<InworldVoice[]>;
   /** Inworld's MP3 sample of a voice, cached in main. */
   getVoicePreview: (voiceId: string) => Promise<Uint8Array>;
-  /** The newest few hundred voice log entries (across days), oldest first. */
-  getVoiceLog: () => Promise<VoiceLogEntry[]>;
-  /** Each voice log entry as it is written. */
-  onVoiceLogEntry: (cb: (entry: VoiceLogEntry) => void) => () => void;
   /** Exchange the WebRTC SDP offer for Inworld's answer (main holds the key). */
   voiceAnswer: (offerSdp: string) => Promise<string>;
   voiceConnection: (event: VoiceConnectionEvent) => void;

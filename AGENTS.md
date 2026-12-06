@@ -42,15 +42,17 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | --- | --- | --- | --- | --- |
 | Session list, pin, snooze, unread, rename | `sessions/` (including `SessionSnoozes.ts`), `railLists/` | `sessions/` | `Sessions/` | `sessions/` |
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
+| Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `control/planRoutes.ts` | `chat/`, `sessions/NewSessionModal.tsx` | `Transcript/`, `Sessions/NewSessionViewController.swift` | `transcript/`, `sessions/NewSessionDialog.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
 | Files: tree and editor | `files/`, `workingFolders/` | `explorer/`, `editor/`, `files/` | `Files/` | `files/` |
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
-| Voice | `voice/` | `voice/`, `voiceLog/`, `voicePicker/` | `Voice/` | `voice/` |
+| Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
-| Reminders and crons | `reminders/`, `crons/` | `reminders/`, `crons/` | `Schedules/` | `schedules/` |
+| Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`; running updates and results in `agentUpdateStatus.ts`, streamed by `remote/AgentUpdateStreams.ts`) | `agentHealth/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `AgentHealth/` | `agenthealth/` |
+| Crons | `crons/`, `notifications/` (Mac alert or toast) | `crons/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `Schedules/` | `schedules/` |
 | Settings | `appSettings.ts`, `storage/` | `settings/` | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
@@ -69,6 +71,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 5. The agent lists in `README.md`, `docs/pi-mcp-servers.md` and `scripts/seed-find-history.mjs`.
 6. Usage, if the agent reports it: a reader in `src/main/usage/<agent>/`, registered in `usageReaders.ts` (see #95).
 7. Automatic retry after quota resets, if the adapter can identify the exhausted limit and its reset: register a resolver in `src/main/acp/usageLimitResolvers.ts`.
+8. Its CLI's sign-in status, login and self-update commands for Agent Health in `src/main/agentHealth/agentCliSpecs.ts`. If Birdsong bundles its ACP adapter, add the package to `src/main/acp/acpAdapterPackages.ts`.
 
 **Add a phone-facing feature** (see #171):
 1. A handler in `src/main/control/<area>Routes.ts`, dispatched from `controlRoutes.ts`, with shapes in `controlResponseTypes.ts` and an entry in `src/shared/controlRoutesCatalog.ts`.

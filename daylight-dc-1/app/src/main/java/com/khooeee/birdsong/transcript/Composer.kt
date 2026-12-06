@@ -2,6 +2,7 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +32,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
@@ -46,7 +46,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
  * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
- * empty field. No band or rule: the inked, rounded field and the round ink Send button carry the edge on their own.
+ * empty field. Plan mode outlines the whole composer.
  * A `!` first switches to the shell: a Shell label, monospace, no autocorrect, and Send runs the command on the Mac.
  */
 @Composable
@@ -56,6 +56,8 @@ fun Composer(
     drafts: Drafts,
     promptFocus: FocusRequester,
     isRunning: Boolean,
+    canChangePlan: Boolean,
+    onChangePlan: (Boolean) -> Unit,
     onSend: (text: String, restore: (String) -> Unit) -> Unit,
     onRunShell: (command: String, restore: (String) -> Unit) -> Unit,
     onStop: () -> Unit,
@@ -81,11 +83,23 @@ fun Composer(
     }
     val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
+    val planning = session.planActive == true
+    val composerPadding = if (planning) Spacing.s else Spacing.xs
+    val outline = if (planning) {
+        Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+    } else Modifier
     Column(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s, bottom = Spacing.l),
+            .padding(start = Spacing.m, end = Spacing.m, top = Spacing.xs, bottom = Spacing.m)
+            .then(outline)
+            .padding(
+                start = composerPadding,
+                top = composerPadding,
+                end = composerPadding,
+                bottom = if (planning) 0.dp else composerPadding,
+            ),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         continuationNotice(session)?.let { notice ->
@@ -111,7 +125,12 @@ fun Composer(
                     .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
                 placeholder = {
                     Text(
-                        if (isRunning) "Steer…" else "Message",
+                        when {
+                            isRunning && planning -> "Queue a follow-up…"
+                            isRunning -> "Steer…"
+                            planning -> "Describe or revise the plan…"
+                            else -> "Message"
+                        },
                         style = scaledBodyLarge(textScale.scale),
                     )
                 },
@@ -121,7 +140,7 @@ fun Composer(
                 textStyle = scaledBodyLarge(textScale.scale).let {
                     if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
                 },
-                keyboardOptions = if (command != null) SHELL_KEYBOARD else KeyboardOptions.Default,
+                keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions.Default,
             )
             if (isRunning) {
                 OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
@@ -136,12 +155,9 @@ fun Composer(
                 }
             }
         }
-        ModelConfigBar(client, session.id, session.modelConfig, onAlert)
+        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, session.usage, canChangePlan, onChangePlan, onAlert)
     }
 }
-
-/** Commands are typed as written: no capitals, corrections or suggestions. */
-private val SHELL_KEYBOARD = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
 
 @Composable
 private fun scaledBodyLarge(scale: Float): TextStyle {

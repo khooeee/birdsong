@@ -5,6 +5,7 @@ import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { errorMessage } from "../../../shared/errorMessage";
 import { folderTitle } from "../../../shared/folderTitle";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
+import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
 import { ModalSelect } from "../modals/ModalSelect";
@@ -31,6 +32,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const recentFolders = useRecentFolders();
   const [prompt, setPrompt] = useState("");
   const [title, setTitle] = useState(randomSessionTitle);
+  const [plan, setPlan] = useState(prefs.lastPlan);
   const [pin, setPin] = useState(prefs.lastPin);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +43,13 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
   const draft = useNewSessionDraft(selectedAgent, cwd);
+  const planUnavailable = draft.supportsPlanning === false;
   // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
-  const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && !busy && !draft.updating;
+  // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
+  const command = asksPrompt ? shellCommand(prompt) : null;
+  const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && command !== ""
+    && !busy && !draft.updating;
 
   useEffect(() => {
     const input = fieldRef.current;
@@ -54,9 +60,11 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
 
   const create = async () => {
     if (!canCreate) return;
-    const named = asksPrompt
-      ? { prompt: prompt.trim() || undefined, autoTitle: true }
-      : { title: folderTitle(cwd, title, selectedAgent) };
+    const named = command !== null
+      ? { shell: command, autoTitle: true }
+      : asksPrompt
+        ? { prompt: prompt.trim() || undefined, autoTitle: true }
+        : { title: folderTitle(cwd, title, selectedAgent) };
     setBusy(true);
     setError(null);
     try {
@@ -64,12 +72,13 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         setBusy(false);
         return;
       }
-      void patchAppSettings({
+      await patchAppSettings({
         lastAgent: selectedAgent,
         lastCwd: cwd,
+        lastPlan: plan,
         lastPin: pin,
       });
-      await onCreate({ agent: selectedAgent, cwd, pin, draftId: draft.id, ...named });
+      await onCreate({ agent: selectedAgent, cwd, pin, plan: plan && !planUnavailable, draftId: draft.id, ...named });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -142,12 +151,12 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           />
         </label>
         <label>
-          {asksPrompt ? "Prompt" : "Title"}
+          {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
           {asksPrompt ? (
             <ComposerPrompt
-              className="new-session-prompt"
+              className={command !== null ? "new-session-prompt shell" : "new-session-prompt"}
               draft={prompt}
-              placeholder="Message the agent… (Enter to send, Shift+Enter for newline)"
+              placeholder="Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
               promptRef={fieldRef}
               commands={draft.commands}
               disabled={busy}
@@ -183,6 +192,16 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           )}
         </label>
         <div className="modal-checks">
+          <label className="modal-check" title={planUnavailable ? "This agent doesn't offer Plan mode" : undefined}>
+            <input
+              type="checkbox"
+              checked={plan && !planUnavailable}
+              disabled={busy || !selectedAgent || planUnavailable}
+              onChange={(e) => setPlan(e.target.checked)}
+              onKeyDown={createOnEnter}
+            />
+            Plan
+          </label>
           <label className="modal-check">
             <input
               type="checkbox"

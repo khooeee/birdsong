@@ -1,21 +1,17 @@
 import { BrowserWindow, ipcMain } from "electron";
-import { openTranscriptsFolder } from "./files/openTranscriptsFolder";
 import { CronsStore } from "./crons/CronsStore";
 import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
 import type { CronInput } from "../shared/cronInput";
-import { listReminders } from "./reminders/listReminders";
-import { saveReminder } from "./reminders/saveReminder";
-import { cancelReminder } from "./reminders/cancelReminder";
-import { deleteTriggeredReminder } from "./reminders/deleteTriggeredReminder";
-import type { ReminderInput } from "../shared/reminderInput";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
 import { availableAgents } from "./acp/availableAgents";
 import { usageAgents } from "./usage/usageAgents";
 import { readAgentUsage } from "./usage/readAgentUsage";
 import { consumeCodexResetCredit } from "./usage/codex/consumeCodexResetCredit";
+import { readAgentHealth } from "./agentHealth/readAgentHealth";
+import { updateAgentCli } from "./agentHealth/updateAgentCli";
 import { showEditContextMenu } from "./contextMenus/showEditContextMenu";
 import { showComposerContextMenu } from "./contextMenus/showComposerContextMenu";
 import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
@@ -60,6 +56,9 @@ export function registerIpc({
   ipcMain.handle("usage:agents", () => usageAgents());
   ipcMain.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
   ipcMain.handle("usage:consumeCodexReset", (_e, creditId: string) => consumeCodexResetCredit(creditId));
+  ipcMain.handle("agentHealth:read", (_e, agent: AgentKind) => readAgentHealth(agent));
+  ipcMain.handle("agentHealth:update", (_e, agent: AgentKind) =>
+    updateAgentCli(agent, () => sessions.restartWarmAgents()));
   ipcMain.handle("sessionDraft:start", (_e, id: string, agent: AgentKind, cwd: string) =>
     sessions.newSessionDraft.start(id, agent, cwd),
   );
@@ -118,6 +117,12 @@ export function registerIpc({
   ipcMain.handle("session:prompt", (_e, sessionId: string, text: string) =>
     sessions.sendPrompt(sessionId, text),
   );
+  ipcMain.handle("session:setPlanningMode", (_e, sessionId: string, active: boolean) =>
+    sessions.setPlanningMode(sessionId, active),
+  );
+  ipcMain.handle("session:buildPlan", (_e, sessionId: string, eventId: string) =>
+    sessions.buildPlan(sessionId, eventId),
+  );
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
@@ -139,13 +144,8 @@ export function registerIpc({
   ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
     confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
   );
-  ipcMain.handle("fs:openTranscriptsFolder", () => openTranscriptsFolder());
   ipcMain.handle("crons:get", () => crons.read());
   ipcMain.handle("crons:save", (_e, entries: CronInput[], revision: string) => crons.save(entries, revision));
-  ipcMain.handle("reminders:list", () => listReminders());
-  ipcMain.handle("reminders:save", (_e, input: ReminderInput) => saveReminder(input));
-  ipcMain.handle("reminders:cancel", (_e, id: string) => cancelReminder(id));
-  ipcMain.handle("reminders:delete", (_e, id: string) => deleteTriggeredReminder(id));
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });
@@ -170,7 +170,7 @@ export function registerIpc({
   ipcMain.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
   ipcMain.handle("mcp:save", async (_e, text: string) => {
     await saveMcpServersFile(text);
-    sessions.mcpServersChanged();
+    sessions.restartWarmAgents();
   });
   ipcMain.handle("remote:status", () => control.status());
   registerPushKeyIpc(getMainWindow);

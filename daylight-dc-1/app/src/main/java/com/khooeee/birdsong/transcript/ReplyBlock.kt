@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,13 +23,20 @@ import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.scaledBy
+import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
  * A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop.
  * While the turn runs, the chevron gives way to a tappable Thinking line.
  */
 @Composable
-fun ReplyBlock(client: BirdsongClient, turn: RemoteTurn, onDetails: (turnId: String, atEnd: Boolean) -> Unit) {
+fun ReplyBlock(
+    client: BirdsongClient,
+    turn: RemoteTurn,
+    buildablePlanId: String?,
+    onBuild: (eventId: String) -> Unit,
+    onDetails: (turnId: String, atEnd: Boolean) -> Unit,
+) {
     var viewer by remember(turn.id) { mutableStateOf<List<String>?>(null) }
     var startIndex by remember(turn.id) { mutableStateOf(0) }
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
@@ -62,6 +70,17 @@ fun ReplyBlock(client: BirdsongClient, turn: RemoteTurn, onDetails: (turnId: Str
             TranscriptImages(client, turn.imageNames.orEmpty()) { name, names ->
                 startIndex = names.indexOf(name).coerceAtLeast(0)
                 viewer = names
+            }
+        }
+        if (!running) {
+            turn.plan?.let { plan ->
+                Button(
+                    onClick = { onBuild(plan.eventId) },
+                    modifier = Modifier.padding(top = Spacing.m),
+                    enabled = plan.eventId == buildablePlanId,
+                ) {
+                    Text("Build")
+                }
             }
         }
         TurnActions(reply, onDetails = openDetails.takeUnless { running })

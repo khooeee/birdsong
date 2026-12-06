@@ -7,7 +7,6 @@ import type { SessionListPayload, BirdsongApi } from "./shared/birdsongApi";
 import type { SlashCommand } from "./shared/session";
 import type { TranscriptTurn } from "./shared/transcript";
 import type { VoiceCommand } from "./shared/voiceCommand";
-import type { VoiceLogEntry } from "./shared/voiceLogEntry";
 import type { VoiceStatus } from "./shared/voiceStatus";
 import { applyInitialTheme } from "./preload/applyInitialTheme";
 
@@ -24,6 +23,8 @@ const api: BirdsongApi = {
   usageAgents: () => ipcRenderer.invoke("usage:agents"),
   readAgentUsage: (agent) => ipcRenderer.invoke("usage:read", agent),
   consumeCodexResetCredit: (creditId) => ipcRenderer.invoke("usage:consumeCodexReset", creditId),
+  readAgentHealth: (agent) => ipcRenderer.invoke("agentHealth:read", agent),
+  updateAgentCli: (agent) => ipcRenderer.invoke("agentHealth:update", agent),
   startSessionDraft: (id, agent, cwd) => ipcRenderer.invoke("sessionDraft:start", id, agent, cwd),
   selectSessionDraftConfig: (id, category, value) => ipcRenderer.invoke("sessionDraft:select", id, category, value),
   discardSessionDraft: (id) => ipcRenderer.invoke("sessionDraft:discard", id),
@@ -46,6 +47,8 @@ const api: BirdsongApi = {
   startFreshHome: () => ipcRenderer.invoke("home:startFresh"),
   checkHomeChange: (cwd, agent) => ipcRenderer.invoke("home:checkChange", cwd, agent),
   listSessions: () => ipcRenderer.invoke("sessions:list"),
+  setPlanningMode: (sessionId, active) => ipcRenderer.invoke("session:setPlanningMode", sessionId, active),
+  buildPlan: (sessionId, eventId) => ipcRenderer.invoke("session:buildPlan", sessionId, eventId),
   sendPrompt: (sessionId: string, text: string) =>
     ipcRenderer.invoke("session:prompt", sessionId, text),
   runShell: (sessionId: string, command: string) => ipcRenderer.invoke("session:shell", sessionId, command),
@@ -55,13 +58,8 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("session:askQuestion", requestId, outcome),
   pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),
   confirmCreateFolder: (path: string) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
-  openTranscriptsFolder: () => ipcRenderer.invoke("fs:openTranscriptsFolder"),
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
-  listReminders: () => ipcRenderer.invoke("reminders:list"),
-  saveReminder: (input) => ipcRenderer.invoke("reminders:save", input),
-  cancelReminder: (id) => ipcRenderer.invoke("reminders:cancel", id),
-  deleteTriggeredReminder: (id) => ipcRenderer.invoke("reminders:delete", id),
   getSettings: () => ipcRenderer.invoke("settings:get"),
   setKeybindingRecording: (recording: boolean) => ipcRenderer.send("settings:keybinding-recording", recording),
   updateSettings: (patch: Partial<AppSettings>) => ipcRenderer.invoke("settings:update", patch),
@@ -135,15 +133,12 @@ const api: BirdsongApi = {
   onQuestionSettled: (cb) => subscribe<{ requestId: string }>("question:settled", cb),
   onAskQuestion: (cb) => subscribe<CursorAskQuestionRequest>("ask-question", cb),
   onPromptComplete: (cb) => subscribe<{ sessionId: string; announced?: boolean }>("prompt:complete", cb),
-  onReminderChime: (cb) => subscribe<void>("reminder:chime", cb),
   toggleVoice: (sessionId) => ipcRenderer.invoke("voice:toggle", sessionId),
   getVoiceStatus: () => ipcRenderer.invoke("voice:status"),
   getVoiceKeyInfo: () => ipcRenderer.invoke("voice:keyInfo"),
   setVoiceKey: (key) => ipcRenderer.invoke("voice:setKey", key),
   listVoices: (refresh) => ipcRenderer.invoke("voice:voices", refresh),
   getVoicePreview: (voiceId) => ipcRenderer.invoke("voice:preview", voiceId),
-  getVoiceLog: () => ipcRenderer.invoke("voice:log"),
-  onVoiceLogEntry: (cb) => subscribe<VoiceLogEntry>("voice:log-entry", cb),
   voiceAnswer: (offerSdp) => ipcRenderer.invoke("voice:answer", offerSdp),
   voiceConnection: (event) => ipcRenderer.send("voice:connection", event),
   onVoiceCommand: (cb) => subscribe<VoiceCommand>("voice:command", cb),

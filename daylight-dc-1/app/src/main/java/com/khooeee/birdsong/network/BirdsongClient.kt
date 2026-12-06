@@ -1,9 +1,9 @@
 package com.khooeee.birdsong.network
 
+import com.khooeee.birdsong.model.AgentHealth
+import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.CronsSnapshot
-import com.khooeee.birdsong.model.ReminderItem
-import com.khooeee.birdsong.model.RemindersSnapshot
 import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
@@ -36,7 +36,10 @@ class BirdsongClient(val config: ServerConfig) {
     }
 
     /** Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set. */
-    /** A [prompt] is sent as the first message. Without a [title], agents that title sessions replace the placeholder one. */
+    /**
+     * A [prompt] is sent as the first message; a [shell] command runs on the Mac instead, like `!` in the composer.
+     * Without a [title], agents that title sessions replace the placeholder one.
+     */
     suspend fun createSession(
         agent: SessionAgent,
         cwd: String,
@@ -44,13 +47,17 @@ class BirdsongClient(val config: ServerConfig) {
         createFolder: Boolean = false,
         prompt: String? = null,
         title: String? = null,
+        plan: Boolean? = null,
+        shell: String? = null,
     ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
             put("cwd", cwd)
             put("pin", pin)
+            plan?.let { put("plan", it) }
             put("createFolder", createFolder)
             prompt?.let { put("prompt", it) }
+            shell?.let { put("shell", it) }
             title?.let { put("title", it) }
             put("autoTitle", agent.generatesTitles && title == null)
         }
@@ -64,6 +71,20 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun availableAgents(): List<SessionAgent> =
         BirdsongJson.decodeFromString<List<String>>(http.send(listOf("agents"))).mapNotNull(SessionAgent::fromRaw)
 
+    suspend fun planningAgents(): Set<SessionAgent> =
+        BirdsongJson.decodeFromString<List<String>>(http.send(listOf("agents", "planning")))
+            .mapNotNull(SessionAgent::fromRaw).toSet()
+
+    suspend fun setPlanMode(active: Boolean, sessionId: String) {
+        val body = buildJsonObject { put("active", active) }
+        http.send(listOf("sessions", sessionId, "plan-mode"), "POST", body.toString())
+    }
+
+    suspend fun buildPlan(eventId: String, sessionId: String) {
+        val body = buildJsonObject { put("eventId", eventId) }
+        http.send(listOf("sessions", sessionId, "build-plan"), "POST", body.toString())
+    }
+
     /** Installed agents with usage to show, in display order. */
     suspend fun usageAgents(): List<UsageAgent> = BirdsongJson.decodeFromString(http.send(listOf("usage")))
 
@@ -74,37 +95,39 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun useResetCredit(agent: String, creditId: String): String =
         BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
 
+    /** Checks one agent's CLI on the Mac now: install, versions and sign-in. */
+    suspend fun agentHealth(agent: String): AgentHealth = BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent)))
+
+    /** Starts updating one agent's CLI on the Mac and answers at once; the result arrives on `agent-health/events`. */
+    suspend fun startAgentUpdate(agent: String): AgentUpdates =
+        BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false")))
+
     /** Every cron in the Mac's crons.json, in file order. */
     suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
 
-    /** Adds one cron on the Mac and returns the full list after adding. */
-    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean): CronsSnapshot {
+    /**
+     * Adds one cron on the Mac and returns the full list after adding. A `home` cron sends its prompt to Home,
+     * so `agent`, `cwd` and `pin` are left out.
+     */
+    suspend fun addCron(
+        home: Boolean, agent: SessionAgent, cwd: String, pin: Boolean,
+        cron: String, prompt: String, title: String?, enabled: Boolean,
+    ): CronsSnapshot {
         val body = buildJsonObject {
-            put("agent", agent.raw)
+            if (home) {
+                put("target", "home")
+            } else {
+                put("agent", agent.raw)
+                put("cwd", cwd)
+                put("pin", pin)
+            }
             put("cron", cron)
-            put("cwd", cwd)
             put("prompt", prompt)
             title?.let { put("title", it) }
             put("enabled", enabled)
         }
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }
-
-    /** Pending reminders soonest first, then the ones that already fired. */
-    suspend fun reminders(): RemindersSnapshot = BirdsongJson.decodeFromString(http.send(listOf("reminders")))
-
-    /** Adds one reminder on the Mac, due at an ISO 8601 time with an offset. */
-    suspend fun addReminder(message: String, dueAt: String): ReminderItem {
-        val body = buildJsonObject {
-            put("message", message)
-            put("dueAt", dueAt)
-        }
-        return BirdsongJson.decodeFromString(http.send(listOf("reminders"), "POST", body.toString()))
-    }
-
-    /** Deletes one reminder that already fired and returns it. */
-    suspend fun deleteTriggeredReminder(id: String): ReminderItem =
-        BirdsongJson.decodeFromString(http.send(listOf("reminders", id), "DELETE"))
 
     /** A new session with `agent` in this one's folders, prompted to read its transcript and carry on. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent, pin: Boolean): Session {

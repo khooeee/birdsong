@@ -1,17 +1,17 @@
 import type { BrowserWindow } from "electron";
 import { errorMessage } from "../../shared/errorMessage";
-import type { Session } from "../../shared/session";
 import type { VoiceConnectionEvent } from "../../shared/voiceConnectionEvent";
+import { voiceOff } from "../../shared/voiceOff";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
 import { answerToolCall } from "./answerToolCall";
-import { appendVoiceLog } from "./appendVoiceLog";
 import { createVoiceTools } from "./createVoiceTools";
 import { CurrentVoiceCall } from "./CurrentVoiceCall";
 import { prepareVoiceCall } from "./prepareVoiceCall";
 import { VoiceAnnouncer } from "./VoiceAnnouncer";
 import { VoiceCallMessages } from "./VoiceCallMessages";
+import { VoiceChat } from "./VoiceChat";
 import { VoiceConversation } from "./VoiceConversation";
 import { VoiceSessionBinding } from "./VoiceSessionBinding";
 import { VoiceIdleTimer } from "./VoiceIdleTimer";
@@ -37,8 +37,8 @@ const PHONE_WAIT_MINUTES = 1;
  * state. Whoever starts voice is the peer; the phone starting on the same session takes over from the desktop.
  */
 export class VoiceAgent {
-  private status: VoiceStatus = { state: "off", activity: "idle", error: null, peer: "desktop", sessionId: null };
-  private readonly conversation = new VoiceConversation();
+  private status: VoiceStatus = voiceOff;
+  private readonly conversation: VoiceConversation;
   private readonly link: VoiceRendererLink;
   private readonly notices: VoiceNotices;
   private readonly announcer: VoiceAnnouncer;
@@ -46,10 +46,7 @@ export class VoiceAgent {
   private readonly serverEvents: VoiceServerEvents;
   private readonly binding: VoiceSessionBinding;
   private readonly messages: VoiceCallMessages;
-  private readonly idle = new VoiceIdleTimer((minutes) => {
-    appendVoiceLog("state", { idleMinutes: minutes });
-    this.stop();
-  });
+  private readonly idle = new VoiceIdleTimer(() => this.stop());
   private readonly phoneWait = new VoiceIdleTimer(() => {
     if (this.status.peer === "phone" && this.status.state === "connecting") this.fail("Lost the connection to the phone.");
   });
@@ -71,6 +68,7 @@ export class VoiceAgent {
 
   constructor(private readonly deps: Deps) {
     this.link = new VoiceRendererLink(deps.getWindow);
+    this.conversation = new VoiceConversation(new VoiceChat(deps.sessions, () => this.voicedId()));
     this.messages = new VoiceCallMessages(this.call, this.conversation, deps.sessions);
     const connected = () => this.channelOpen && this.status.state === "listening";
     this.notices = new VoiceNotices(
@@ -81,7 +79,10 @@ export class VoiceAgent {
     this.announcer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
     this.binding = new VoiceSessionBinding(deps.sessions, {
       onClosed: () => this.stop(),
-      onRenamed: (session) => this.messages.renamed(session),
+      onRenamed: (session) => {
+        this.messages.renamed(session);
+        this.setStatus({ sessionTitle: session.title });
+      },
     });
     this.tools = createVoiceTools({
       ...deps,
@@ -101,11 +102,6 @@ export class VoiceAgent {
 
   get observer(): SessionObserver {
     return this.announcer;
-  }
-
-  /** Speak a due reminder of the session voice is on; false for any other (or while voice is off). */
-  announceReminder(message: string, session: Session | undefined): boolean {
-    return this.announcer.reminder(message, session);
   }
 
   getStatus(): VoiceStatus {
@@ -131,7 +127,7 @@ export class VoiceAgent {
    * same session), or resumes after its call dropped. Returns ICE servers for its peer; null refuses a resume
    * because voice was stopped or moved meanwhile.
    */
-  async startPhone(sessionId: string, resume: boolean, reason?: string): Promise<RTCIceServer[] | null> {
+  async startPhone(sessionId: string, resume: boolean): Promise<RTCIceServer[] | null> {
     const phoneOn = this.voicedId() === sessionId && this.status.peer === "phone";
     if (resume && !phoneOn) return null;
     this.binding.require(sessionId);
@@ -139,7 +135,6 @@ export class VoiceAgent {
     if (this.status.state === "off") this.begin("phone", sessionId);
     else if (this.status.peer === "desktop") this.link.command({ type: "disconnect" });
     this.setStatus({ peer: "phone" });
-    appendVoiceLog("state", { peer: "phone", ...(resume && { resume: reason ?? true }) });
     try {
       const iceServers = await this.prepare();
       if (!iceServers) return null;
@@ -165,7 +160,6 @@ export class VoiceAgent {
     this.idle.clear();
     this.notices.clear();
     this.setStatus({ state: "off", activity: "idle", error: null });
-    appendVoiceLog("state", { state: "off" });
     this.binding.clear();
   }
 
@@ -176,7 +170,6 @@ export class VoiceAgent {
     const session = this.binding.require(this.status.sessionId ?? "");
     const answer = await this.call.open(key, offer);
     // Configured before the peer connects, so the first thing the user says reaches the real agent.
-    this.serverEvents.listening(this.opened);
     this.call.send(voiceSessionConfig(this.deps.sessions.getSettings(), session));
     return answer;
   }
@@ -216,7 +209,7 @@ export class VoiceAgent {
     this.opened = false;
     this.retries = 0;
     this.reconnecting = false;
-    this.setStatus({ peer, sessionId });
+    this.setStatus({ peer, sessionId, sessionTitle: this.binding.require(sessionId).title });
   }
 
   /** The session voice is on, or null while it is off. */
@@ -247,7 +240,6 @@ export class VoiceAgent {
   private callEnded(reason: string): void {
     if (this.status.state === "off") return;
     if (this.status.peer === "desktop") return void this.reconnect(reason);
-    appendVoiceLog("error", { error: reason });
     this.endCall();
     this.setStatus({ state: "connecting", activity: "idle" });
     this.phoneWait.reset(PHONE_WAIT_MINUTES);
@@ -256,7 +248,6 @@ export class VoiceAgent {
   /** Drops after a successful open retry with backoff; failures before the first open are final. */
   private async reconnect(reason: string): Promise<void> {
     if (this.reconnecting) return;
-    appendVoiceLog("error", { error: reason });
     if (!this.opened || this.retries >= MAX_RETRIES) return this.fail(reason);
     this.retries += 1;
     this.reconnecting = true;
@@ -277,7 +268,6 @@ export class VoiceAgent {
   }
 
   private fail(error: string): void {
-    appendVoiceLog("error", { error, fatal: true });
     this.stop();
     this.setStatus({ error });
   }

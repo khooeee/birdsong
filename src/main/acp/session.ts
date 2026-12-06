@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
+import type { PlanningMode } from "../../shared/planningMode";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";
@@ -24,6 +25,7 @@ import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
 import { withLoginHint } from "./withLoginHint";
+import type { SessionPlanning } from "./SessionPlanning";
 
 export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
@@ -39,6 +41,7 @@ export class AcpSession extends SharedAgentConnection {
   private turns: TurnBuilder;
   private updates: SessionUpdateRouter;
   private runner: PromptRunner;
+  private planning: SessionPlanning;
   private disposed = false;
   private commandListeners = listenerSet<[commands: readonly SlashCommand[]]>();
   /** When false, session updates are not mirrored to the transcript (load/resume replay). */
@@ -51,6 +54,7 @@ export class AcpSession extends SharedAgentConnection {
     readonly cwd: string,
     private cb: SessionCallbacks,
     modelConfig?: SessionModelConfig,
+    private savedPlanningMode?: PlanningMode,
   ) {
     super();
     const core = sessionPipeline({
@@ -67,9 +71,9 @@ export class AcpSession extends SharedAgentConnection {
       hasBirdsongTools: () => this.hasBirdsongTools,
       slashCommands: () => this.updates.availableCommands,
       showUpdates: () => { this.mirrorUpdates = true; },
-      renewSession: async () => {
+      renewSession: () => {
         this.clearSessionId();
-        await this.createAgentSession();
+        return this.startOnce(() => this.createAgentSession());
       },
       finishPending: (status) => this.finishPending(status),
       noteSystem: (text, turnId) => this.noteSystem(text, turnId),
@@ -81,6 +85,7 @@ export class AcpSession extends SharedAgentConnection {
     this.turns = core.turns;
     this.runner = core.runner;
     this.config = core.config;
+    this.planning = core.planning;
     this.updates = core.updates;
   }
 
@@ -120,15 +125,23 @@ export class AcpSession extends SharedAgentConnection {
   /** Concurrent start/attach calls share one in-flight connect. */
   private startOnce(run: () => Promise<void>): Promise<void> {
     if (this.starting) return this.starting;
-    if (this.sessionId) return Promise.resolve();
-    this.starting = run()
+    const savedMode = this.savedPlanningMode;
+    if (this.sessionId && !savedMode) return Promise.resolve();
+    const open = this.sessionId ? async () => {
+      await this.restoreConfig(undefined, this.config.snapshot(), savedMode);
+      this.runner.reportReady();
+    } : run;
+    this.starting = open()
       .catch((error: unknown) => { throw withLoginHint(this.agent, error); })
       .finally(() => { this.starting = null; });
     return this.starting;
   }
 
   /** Allocate a new agent session on the current connection. */
-  private async createAgentSession(config = this.config.snapshot()): Promise<void> {
+  private async createAgentSession(
+    config = this.config.snapshot(),
+    planning = this.config.planning.snapshot() ?? this.savedPlanningMode,
+  ): Promise<void> {
     const mcpServers = await sessionMcpServers(this.id, this.agent);
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.runner.markIdle();
@@ -136,13 +149,13 @@ export class AcpSession extends SharedAgentConnection {
     if (this.disposed) throw new Error("Session closed");
     this.hasBirdsongTools = includesBirdsongServer(mcpServers);
     this.setSessionId(session.sessionId);
-    this.config.note(session.configOptions);
-    await this.config.restore(config);
+    await this.restoreConfig(session.configOptions, config, planning);
     this.runner.reportReady();
   }
 
   private async attachSession(sessionId: string, options?: { quiet?: boolean }): Promise<void> {
     const config = this.config.snapshot();
+    const planning = this.config.planning.snapshot() ?? this.savedPlanningMode;
     const mcpServers = await sessionMcpServers(this.id, this.agent);
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
@@ -159,12 +172,25 @@ export class AcpSession extends SharedAgentConnection {
       clearSessionId: () => this.clearSessionId(),
       resetOutput: () => this.output.reset(),
       onReady: () => this.runner.reportReady(),
-      onConfigOptions: async (options) => {
-        this.config.note(options);
-        await this.config.restore(config);
-      },
-      createAgentSession: () => this.createAgentSession(config),
+      onConfigOptions: (options) => this.restoreConfig(options, config, planning),
+      createAgentSession: () => this.createAgentSession(config, planning),
     }, sessionId);
+  }
+
+  private async restoreConfig(
+    options: acp.SessionConfigOption[] | null | undefined,
+    model: SessionModelConfig | null,
+    planning?: PlanningMode,
+  ): Promise<void> {
+    const load = () => {
+      this.config.note(options);
+      return this.config.restore(model);
+    };
+    if (!planning) return load();
+    // Keep the saved mode until it is confirmed. A failed restore must be retried before prompting.
+    this.savedPlanningMode = planning;
+    await this.config.planning.restore(planning, load);
+    this.savedPlanningMode = undefined;
   }
 
   /** Fork on this connection and return a sibling session sharing the agent process. */
@@ -237,6 +263,12 @@ export class AcpSession extends SharedAgentConnection {
       ...sessionConnectionHandlers({
         callbacks: () => this.cb,
         questions: this.questions,
+        reviewPlan: (params) => {
+          const target = sessionRoutes.forUpdate(params.sessionId, this);
+          const record = !target.disposed && target.mirrorUpdates && !target.runner.stopRequested &&
+            target.sessionId === params.sessionId;
+          return target.planning.review(params, record);
+        },
         runner: this.runner,
         isDisposed: () => this.disposed,
         noteSystem: (text) => this.noteSystem(text),
@@ -265,7 +297,16 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. */
   prompt(text: string, options?: { wait?: boolean }): Promise<string> {
+    if (this.planning.changingMode) return Promise.reject(new Error("Wait for Plan mode to change"));
     return this.runner.prompt(text, options);
+  }
+
+  setPlanningMode(active: boolean): Promise<void> {
+    return this.planning.setActive(active, this.runner.busy);
+  }
+
+  buildPlan(eventId: string): Promise<string> {
+    return this.planning.build(eventId, this.runner);
   }
 
   cancel(): Promise<void> {

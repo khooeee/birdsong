@@ -12,6 +12,9 @@ enum VoiceOnChime {
     private static let length = 0.3
     private static let peak = 0.1
     private static let floor = 0.0001
+    /// The desktop's shape, 8× (about 18 dB) louder: iOS turns the app's other audio far down during a voice call.
+    /// Both notes together peak near 0.86, under full scale.
+    private static let boost = 8.0
     private static let wav = makeWav()
     /// Held until the next chime so playback isn't cut short.
     private static var player: AVAudioPlayer?
@@ -26,7 +29,7 @@ enum VoiceOnChime {
         var pcm = Data(capacity: frames * 2)
         for frame in 0..<frames {
             let t = Double(frame) / Double(sampleRate)
-            let sample = notes.reduce(0) { $0 + tone(hz: $1.hz, t: t - $1.at) }
+            let sample = boost * notes.reduce(0) { $0 + tone(hz: $1.hz, t: t - $1.at) }
             append(&pcm, Int16(sample * Double(Int16.max)))
         }
         return header(dataBytes: pcm.count) + pcm

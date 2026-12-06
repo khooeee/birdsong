@@ -16,7 +16,7 @@ An agentic development environment that sparks joy in my everyday coding:
 
 There are also orchestration features:
 - Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
-- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; when another session finishes, it just says so. It also answers general questions and searches the web. Voice is on one session at a time: clicking another session's mic moves it there and starts fresh. Add your Inworld API key first (gear right of **New Session** → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
+- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; other sessions finishing play the usual completion sound. It also answers general questions and searches the web. Voice is on one session at a time, marked with a mic in the session list; while it is on, other sessions' mics are outlined, and clicking one moves voice there and starts fresh. Add your Inworld API key first (**…** right of **New Session** → **Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
 
 ## Install (macOS)
 
@@ -59,11 +59,11 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `reminders.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Appearance → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
-Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders and reminder session links can still refer to the original computer. Imported credentials live in separate encrypted files.
+Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
 
 ## Home
 
@@ -82,7 +82,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new unpinned session in the background and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Choose **Crons** from the rail's **…** menu to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -93,17 +93,27 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
       "cron": "0 9 * * 1-5",
       "cwd": "~/code/my-project",
       "prompt": "Summarize yesterday's commits.",
+      "enabled": true,
+      "pin": false
+    },
+    {
+      "target": "home",
+      "cron": "0 17 * * *",
+      "prompt": "Sweep today's notes into my todo list.",
       "enabled": true
     }
   ]
 }
 ```
 
+- `target` is `new` (the default) or `home`. A `home` cron sends its prompt to the Home chat in Home's folder and agent from Settings, so it has no `title`, `agent`, `cwd` or `pin`.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `agent` (new-session crons) is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
-- `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.
+- `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
+- `title` is the new session's optional title; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without one, the cron list and failure alerts name the cron by its prompt's first line.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
+- When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## MCP servers
 
@@ -133,30 +143,6 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
 
 The list is saved in `settings/mcp.json`, readable only by you. You can also edit the file directly and restart Birdsong to apply it.
 
-## Reminders
-
-Ask any session to remind you of something ("remind me to check the deploy in 20 minutes"). Agents set reminders with the `set_reminder` tool from Birdsong's MCP server, and can list and cancel them too. The voice agent can as well, for its own session: its reminders link to that session, and it only lists and cancels that session's. When one is due, Birdsong shows a desktop notification and plays a short chime (unless sounds are off in settings); clicking it opens the session that set it. If voice is on that session, it reads the reminder out instead of chiming. The reminder also appears in that session's transcript as a "Reminder" row, so you can see it when you return to the session. Reminders are for you: they never send a prompt to a session, and the agent never sees the row.
-
-Reminders live in `settings/reminders.json`. Open **Settings** and select **Reminders** under **Schedule** to view, add, edit, or cancel pending reminders, and to see or delete ones that already fired. The iPhone and Daylight apps can add reminders and delete fired ones too. You can also edit the file directly. Changes apply as soon as you save.
-
-```json
-{
-  "reminders": [
-    {
-      "id": "a1b2c3d4",
-      "dueAt": "2026-11-13T15:00:00-08:00",
-      "message": "Check the deploy",
-      "sessionId": "2026-11-13-..."
-    }
-  ]
-}
-```
-
-- `dueAt` is ISO 8601; without an offset it is local time.
-- `sessionId` is optional; without it, the notification just brings Birdsong to the front.
-- Each reminder fires once. Birdsong then sets `done` to true and `triggeredAt` to when it fired, and leaves it in the file. Pending reminders are the ones without `done`. One that came due while Birdsong was closed or the computer was asleep fires late, as soon as Birdsong is running again.
-- If macOS can't show a native notification, Birdsong shows a small popup in the top-right corner. It stays until you click it (opens the session) or dismiss it, and never takes focus.
-
 ## Usage
 
 Click the gauge button left of Settings, right of **New Session** at the top of the rail, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is the gauge button between **+** and Settings above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
@@ -177,6 +163,16 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
 
 Pi is not shown.
+
+## Agent Health
+
+Choose **Agent Health** in the **…** menu right of **New Session** or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.
+
+- **Latest version** comes from the install source or a known release feed. Birdsong shows when it cannot check or compare the versions.
+- **Sign-in** comes from each CLI's own status command: `claude auth status`, `codex login status`, `agent status` (Cursor), `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider). Antigravity, Copilot, Muse Code and Mistral Vibe have no status command, so they show the command to sign in instead.
+- The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `agent update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
+- Claude Code, Codex and Pi also show the version of the ACP adapter Birdsong bundles. It updates with Birdsong.
+- On the iPhone and the Daylight, choose **Agent Health** in the rail's **…** menu to see the Mac's agents the same way. **Update** starts the update on the Mac, and the result comes back over a live connection, so you see how it went even if the phone locked while the update ran. An update started on any device shows as **Updating…** on the others. Signing in still needs a terminal on the Mac.
 
 ## iOS app
 
@@ -228,7 +224,7 @@ Xcode installs use Apple's sandbox gateway, and this key works for that.
 
 ### Voice on the iPhone
 
-Tap the mic at the top right of a session in the iOS app to talk to that session's voice agent, with the Inworld key and voice settings from the desktop app. Changing the voice in the desktop Settings also switches it on a call the phone is on. Whoever starts voice holds the mic: starting on the phone in the same session takes over from the Mac (and keeps the conversation), starting in another session moves voice there, and that session's desktop mic stops it wherever it is. The phone's audio goes straight to Inworld; the Mac attaches to the same call over Inworld's sideband (beta) to configure it, run tools and speak notices, so the phone only talks to the Mac to start, resume and stop. When the call drops (Wi-Fi to 5G, a dead spot) the phone starts a new one and the agent picks up where it left off. Voice keeps going with the screen locked.
+Tap the mic at the top right of a session in the iOS app to talk to that session's voice agent, with the Inworld key and voice settings from the desktop app. Changing the voice in the desktop Settings also switches it on a call the phone is on. Whoever starts voice holds the mic: starting on the phone in the same session takes over from the Mac (and keeps the conversation), starting in another session moves voice there, and that session's desktop mic stops it wherever it is. The phone's audio goes straight to Inworld; the Mac attaches to the same call over Inworld's sideband (beta) to configure it, run tools and speak notices, so the phone only talks to the Mac to start, resume and stop. When the call drops (Wi-Fi to 5G, a dead spot) the phone starts a new one and the agent picks up where it left off. Voice keeps going with the screen locked. The session list marks the session the phone's voice is on with a mic, and other sessions show an indigo mic that moves voice there.
 
 The phone uses the localhost control API, on a fixed port (7389 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
@@ -260,7 +256,7 @@ Open **Find in History** from the **…** menu in the rail's top bar to search e
 
 ### Voice on the Daylight
 
-Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
+Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks; on other sessions it is outlined, and tapping it moves voice there. The session list marks the session voice is on with a mic. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
 To try it in the emulator, run `adb reverse tcp:7389 tcp:7389` and pair with `birdsong://localhost:7389?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 
@@ -279,7 +275,7 @@ It's likely you don't have to read this section ever, but it's here in case your
 
 - If the session is slow due to a long transcript, you should just start a new session.
 - By default, the session list is capped at 200 on app startup and whenever a session is created. You can change the cap via `settings.sessionListMax`. The oldest sessions are removed from the list but are still on disk. You can still find these sessions through "Find in History".
-- If you're running out of disk space, click on the Settings button right of New Session, select "Open Sessions Folder" and then archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
+- If you're running out of disk space, open `~/Library/Application Support/Birdsong/sessions` and archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
 
 ## Inworld Model Research
 
@@ -304,7 +300,6 @@ Speed optimizations:
 Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
-- [Reminders](#reminders) that agents or voice can set for you, with a popup, chime and transcript note when due
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 
 ## Shortcuts

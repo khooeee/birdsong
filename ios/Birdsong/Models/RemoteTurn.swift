@@ -6,6 +6,11 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
         case running, complete, stopped
     }
 
+    struct Plan: Decodable, Sendable, Hashable {
+        let eventId: String
+        let agentSessionId: String
+    }
+
     let id: String
     let at: Double
     let status: Status
@@ -13,6 +18,9 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let agentStarted: Bool?
     let queued: Bool?
     let assistant: String?
+    let plan: Plan?
+    /// Shell commands and voice turns do not supersede an agent's plan.
+    let nonAgent: Bool?
     /// Mid-turn steering messages, in order. Absent when the turn has none.
     let steers: [String]?
     /// "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles.

@@ -1,10 +1,12 @@
 import { memo, useMemo } from "react";
-import { isReminderTurn } from "../../../shared/isReminderTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
+import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { PlanBuildButton } from "./PlanBuildButton";
 import { steerEvents } from "./steerEvents";
 import { ShellTurn } from "./ShellTurn";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { VoiceTurn } from "./VoiceTurn";
 import { TranscriptMessage } from "./TranscriptMessage";
 import { TurnEvents } from "./TurnEvents";
 import { SubagentChips } from "../subagents/SubagentChips";
@@ -15,15 +17,17 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 
 /**
  * Compact session turn: user + steers + subagents + assistant. Other mid-turn events live in the right
- * rail. A reminder turn is just its marker; a `!` command shows its own block.
+ * rail. A `!` command and a voice exchange show their own blocks.
  */
 export const SessionTurn = memo(function SessionTurn({
   session,
   turn,
+  onBuild,
   onOpenRightRail,
 }: {
   session: MessageSession;
   turn: TranscriptTurn;
+  onBuild?: (eventId: string) => Promise<void>;
   onOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
   const running = turn.status === "running" && !turn.user?.queued;
@@ -34,14 +38,7 @@ export const SessionTurn = memo(function SessionTurn({
   const images = useMemo(() => turnImages(turn.events), [turn.events]);
 
   if (isShellTurn(turn)) return <ShellTurn session={session} turn={turn} />;
-
-  if (isReminderTurn(turn)) {
-    return (
-      <div className="session-turn" data-turn-id={turn.id}>
-        <TranscriptMessage session={session} item={turn.user} />
-      </div>
-    );
-  }
+  if (isVoiceTurn(turn)) return <VoiceTurn session={session} turn={turn} />;
 
   return (
     <div className="session-turn" data-turn-id={turn.id}>
@@ -58,6 +55,9 @@ export const SessionTurn = memo(function SessionTurn({
           onToggleDetails={openAssistant}
           extraFileChanges={turn.fileChanges}
           extraImages={images}
+          planAction={turn.assistant.planAgentSessionId ? (
+            <PlanBuildButton eventId={turn.assistant.id} onBuild={onBuild} />
+          ) : undefined}
           forkable
         />
       ) : null}

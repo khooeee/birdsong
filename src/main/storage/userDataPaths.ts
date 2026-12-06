@@ -30,11 +30,6 @@ export function cronsPath(): string {
   return path.join(settingsDir(), "crons.json");
 }
 
-/** Pending reminders; agents add them over MCP and the user may edit them by hand. */
-export function remindersPath(): string {
-  return path.join(settingsDir(), "reminders.json");
-}
-
 /** Custom MCP servers for every session, in the common `mcpServers` format; also editable by hand. */
 export function mcpServersPath(): string {
   return path.join(settingsDir(), "mcp.json");
@@ -92,15 +87,6 @@ export function fcmKeyEncPath(): string {
 /** Phones and tablets registered for a push when a turn finishes. */
 export function pushDevicesPath(): string {
   return path.join(userDataDir(), "push-devices.json");
-}
-
-export function voiceLogDir(): string {
-  return path.join(userDataDir(), "voice");
-}
-
-/** Voice conversation log for one local day (`YYYY-MM-DD`). */
-export function voiceLogPath(date: string): string {
-  return path.join(voiceLogDir(), `${date}.jsonl`);
 }
 
 /** Content-addressed images from tool results, shared by every session. */

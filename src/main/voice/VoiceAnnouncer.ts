@@ -1,14 +1,13 @@
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import { agentTurns } from "../../shared/agentTurns";
-import type { Session } from "../../shared/session";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
 import { voiceNoticeText } from "./voiceNoticeText";
 import type { VoiceNotices } from "./VoiceNotices";
 
 /**
- * Turns session events into voice notices: finished turns, questions and errors for the voice's own session,
- * and only "finished" for the others (never cron sessions).
+ * Turns the voice's own session events into voice notices: finished turns, questions and errors.
+ * Other sessions are never announced, so their finished turns play the usual completion sound.
  */
 export class VoiceAnnouncer implements SessionObserver {
   /** Open agent questions by request id (kept while voice is off too, for get_status). */
@@ -29,22 +28,12 @@ export class VoiceAnnouncer implements SessionObserver {
       });
       return true;
     }
-    const other = this.voicedId() ? this.sessions.getSession(sessionId) : undefined;
-    if (!other || other.cron) return false;
-    this.notices.push(voiceNoticeText.otherFinished(other));
-    return true;
+    return false;
   }
 
   askQuestion(request: CursorAskQuestionRequest): void {
     this.questions.set(request.requestId, request);
     if (this.isVoiced(request.sessionId)) this.notices.push(voiceNoticeText.question(request));
-  }
-
-  /** Speak a due reminder of the voice's session; false for any other, so it chimes instead. */
-  reminder(message: string, session: Session | undefined): boolean {
-    if (!session || !this.isVoiced(session.id)) return false;
-    this.notices.push(voiceNoticeText.reminder(message));
-    return true;
   }
 
   questionSettled(requestId: string): void {

@@ -1,4 +1,8 @@
 import { AGENT_KINDS } from "../../shared/agentKind";
+import type { AgentHealth } from "../../shared/agentHealth";
+import type { AgentSignIn } from "../../shared/agentSignIn";
+import type { AgentUpdateResult } from "../../shared/agentUpdateResult";
+import type { AgentUpdates } from "../../shared/agentUpdates";
 import type { AgentUsage } from "../../shared/agentUsage";
 import type { UsageAgent } from "../../shared/usageAgent";
 import type { UsageMeter } from "../../shared/usageMeter";
@@ -8,7 +12,7 @@ import type { FileChange } from "../../shared/fileChange";
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
 import type { CronInput } from "../../shared/cronInput";
-import type { Reminder } from "../../shared/reminder";
+import type { RemoteTurn } from "../remote/RemoteTurn";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
@@ -37,6 +41,9 @@ export const controlResponseTypes = {
     slashCommands: "optional { name, description, hint? }[]",
     usage: "optional { used, size, cost?: { amount, currency } } — context window tokens",
     modelConfig: "optional { model?, effort?, modelValue?, effortValue? } — the agent's current model and reasoning effort: display names and choice values",
+    supportsPlanning: "optional boolean — the connected agent offers Plan mode",
+    planningMode: "optional { configId, previousValue } — present while Plan mode is active",
+    planActive: "optional boolean — whether Plan mode is active; absent when Plan isn't offered",
     cron: "optional boolean — started by a cron run",
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
@@ -70,10 +77,11 @@ export const controlResponseTypes = {
   } satisfies Record<keyof TranscriptTurn, string>,
   TranscriptItem: {
     id: "string",
-    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
+    role: "user | assistant | thought | tool | system | stopped | subagent | shell",
     text: "string",
     at: "number — epoch ms",
     queued: "optional boolean — waiting behind an in-flight prompt",
+    planAgentSessionId: "optional string — agent session that proposed this plan",
     toolCallId: "optional string",
     toolStatus: "optional string",
     toolTitle: "optional string",
@@ -82,6 +90,20 @@ export const controlResponseTypes = {
     subagentId: "optional string — subagent rows",
     exitCode: "optional number — a shell command's exit status (its output row)",
   } satisfies Record<keyof TranscriptItem, string>,
+  RemoteTurn: {
+    id: "string — transcript turn id",
+    at: "number — epoch ms when the turn started",
+    status: "running | complete | stopped",
+    user: "string — opening prompt or local activity label",
+    agentStarted: "optional true — no user prompt for this turn",
+    queued: "optional boolean — waiting behind an in-flight turn",
+    assistant: "string | null — Markdown reply",
+    plan: "optional { eventId, agentSessionId } — proposal shown in assistant; pass eventId to build-plan",
+    nonAgent: "optional true — local shell command",
+    steers: "optional string[] — mid-turn steering messages",
+    activity: "optional string — running indicator",
+    imageNames: "optional string[] — saved tool images",
+  } satisfies Record<keyof RemoteTurn, string>,
   UsageAgent: {
     agent: AGENT_KINDS.join(" | ") + " — for GET /usage/:agent",
     name: "string — display name",
@@ -111,22 +133,43 @@ export const controlResponseTypes = {
     url: "string — the agent's usage page",
     hint: "optional string — how to reach the numbers on that page",
   } satisfies Record<keyof UsagePage, string>,
-  Cron: {
+  AgentHealth: {
     agent: AGENT_KINDS.join(" | "),
+    name: "string — display name",
+    path: "optional string — absolute path of the CLI; absent when it is not installed",
+    source: "optional string — how it was installed, e.g. Homebrew cask claude-code, npm @kilocode/cli",
+    version: "optional string — from the CLI's --version",
+    latestVersion: "optional string — latest release reported by the install source",
+    updateAvailable: "optional boolean — whether the latest release is newer; absent when versions cannot be compared",
+    adapterVersion: "optional string — the ACP adapter bundled with Birdsong (Claude Code, Codex, Pi)",
+    signIn: "AgentSignIn",
+    updateCommand: "optional string — what POST /agent-health/:agent/update runs; absent when Birdsong cannot update it",
+    loginCommand: "string — run in a terminal on the Mac to sign in",
+  } satisfies Record<keyof AgentHealth, string>,
+  AgentSignIn: {
+    state: "signedIn | signedOut | unknown — unknown when the CLI has no status command or the check failed",
+    detail: "optional string — e.g. the account, or why the check failed",
+  } satisfies Record<keyof AgentSignIn, string>,
+  AgentUpdateResult: {
+    ok: "boolean — false when the update command failed",
+    message: "string — the version change, unchanged version, or the end of the error output",
+    health: "AgentHealth — read again after the update",
+  } satisfies Record<keyof AgentUpdateResult, string>,
+  AgentUpdates: {
+    revision: "number — grows with every change, across restarts too",
+    running: `(${AGENT_KINDS.join(" | ")})[] — agents with an update queued or running`,
+    results: "(AgentUpdateResult & { revision: number })[] — each agent's latest finished update since launch, and the revision it finished at",
+  } satisfies Record<keyof AgentUpdates, string>,
+  Cron: {
+    target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
+    agent: `${AGENT_KINDS.join(" | ")} — absent for home crons`,
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
-    cwd: "string — absolute folder the cron session starts in",
+    cwd: "string — absolute folder the cron session starts in; absent for home crons",
     enabled: "optional boolean — only true runs",
-    prompt: "string — first prompt of the cron session",
-    title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
+    pin: "optional boolean — true pins each run's new session",
+    prompt: "string — the prompt each run sends",
+    title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; absent for home crons",
   } satisfies Record<keyof CronInput, string>,
-  Reminder: {
-    id: "string",
-    dueAt: "string — ISO 8601 with a UTC offset",
-    message: "string",
-    sessionId: "optional string — session opened by the notification, if any",
-    done: "optional boolean — set once fired",
-    triggeredAt: "optional string — ISO 8601 with a UTC offset; when it fired",
-  } satisfies Record<keyof Reminder, string>,
   FileChange: {
     path: "string",
     kind: "created | updated | deleted | moved",
@@ -150,7 +193,7 @@ export const controlResponseTypes = {
     eventId: "string",
     title: "string",
     agent: AGENT_KINDS.join(" | "),
-    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
+    role: "user | assistant | thought | tool | system | stopped | subagent | shell",
     snippet: "string — matched excerpt",
     at: "number — epoch ms",
   } satisfies Record<keyof FindInSessionsHit, string>,

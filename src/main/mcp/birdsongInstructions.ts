@@ -1,2 +1,2 @@
 /** Keep the full summary inside Codex's observed 247-character preview. Details live on each tool. */
-export const BIRDSONG_INSTRUCTIONS = "Birdsong: manage agent sessions and reminders.";
+export const BIRDSONG_INSTRUCTIONS = "Birdsong: manage agent sessions.";

@@ -5,7 +5,7 @@ import { turnSnapshot } from "../turnSnapshot";
 import { voicedSession } from "../voicedSession";
 import type { VoiceToolContext } from "../VoiceToolContext";
 
-/** The session's status, current step, last result and any open question. */
+/** The session's status, current step, last result, any open question, running searches and unspoken notices. */
 export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
   const voiced = voicedSession(ctx);
   if (!voiced.ok) return voiced;
@@ -14,12 +14,16 @@ export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
   const latest = turns.at(-1);
   const finished = turns.findLast((turn) => turn.status !== "running");
   const question = [...ctx.questions.values()].find((request) => request.sessionId === session.id);
+  const searching = ctx.searching();
+  const unannounced = ctx.takeNotices();
   return {
     status: spokenStatus(session.status),
     ...(session.error ? { error: session.error } : {}),
     ...(latest?.status === "running" ? { current: turnSnapshot(latest) } : {}),
     ...(finished ? { lastResult: turnSnapshot(finished) } : {}),
     ...(question ? { question: questionPayload(question) } : {}),
+    ...(searching.length ? { searching } : {}),
+    ...(unannounced.length ? { unannounced } : {}),
     ...(turns.length ? {} : { note: "No prompts yet." }),
   };
 }

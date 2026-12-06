@@ -6,6 +6,8 @@ export interface CreateSessionInput {
   /** Claim the agent session already configured in the new session modal. */
   draftId?: string;
   title?: string;
+  /** Set Plan mode before delivering the first prompt from the desktop modal. */
+  plan?: boolean;
   /** When true, add the session to the top of the pinned rail section. */
   pin?: boolean;
   /** Started by a cron run, not the user. */
@@ -14,4 +16,6 @@ export interface CreateSessionInput {
   autoTitle?: boolean;
   /** Sent as the first prompt once the session starts. */
   prompt?: string;
+  /** Run on the Mac in the session's folder once the session starts, instead of a first prompt. */
+  shell?: string;
 }

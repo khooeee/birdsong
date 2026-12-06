@@ -24,7 +24,7 @@ export async function createSession(
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
   const title = input.title ?? folderTitle(
     input.cwd,
-    input.prompt ? clipText(input.prompt, 60) : "",
+    clipText(input.prompt ?? input.shell ?? "", 60),
     input.agent,
   );
   const session: Session = {
@@ -51,15 +51,14 @@ export async function createSession(
     const claimed = draft ?? (warm && (await warm.started) ? warm.acp : null);
     const acp = claimed ?? agents.openSession(session);
     state.agents.set(id, acp);
-    if (claimed) {
-      claimed.adopt(agents.callbacksFor(session));
-      session.agentSessionId = claimed.sessionId;
-      setSessionStatus(state, id, "ready", null);
-    } else {
-      await acp.start();
-      session.agentSessionId = acp.sessionId;
-      state.emitSessions();
+    if (claimed) claimed.adopt(agents.callbacksFor(session));
+    else await acp.start();
+    session.agentSessionId = acp.sessionId;
+    if (input.plan !== undefined && input.plan !== acp.config.planning.active) {
+      await acp.setPlanningMode(input.plan);
     }
+    if (claimed) setSessionStatus(state, id, "ready", null);
+    else state.emitSessions();
   } catch (err) {
     setSessionStatus(state, id, "error", errorMessage(err));
   }
