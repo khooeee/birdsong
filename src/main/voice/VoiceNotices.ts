@@ -29,6 +29,13 @@ export class VoiceNotices {
     if (this.queue.length) this.schedule();
   }
 
+  /** Hand the queued notices to a tool result instead of announcing them. */
+  take(): string[] {
+    const items = this.queue;
+    this.clear();
+    return items;
+  }
+
   clear(): void {
     this.queue = [];
     if (this.timer) clearTimeout(this.timer);

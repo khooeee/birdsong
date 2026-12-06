@@ -6,6 +6,7 @@ import { stripAnsi } from "../../shared/stripAnsi";
 import { runCli } from "../shellEnv/runCli";
 import { agentCliPath } from "./agentCliPath";
 import { AGENT_CLI_SPECS } from "./agentCliSpecs";
+import { agentUpdateStatus } from "./agentUpdateStatus";
 import { detectInstallSource } from "./detectInstallSource";
 import { readAgentHealth } from "./readAgentHealth";
 import { readCliVersion } from "./readCliVersion";
@@ -25,9 +26,12 @@ function lastLines(text: string, count: number): string {
 async function runUpdate(kind: AgentKind, onUpdated: () => void): Promise<AgentUpdateResult> {
   const name = AGENT_LABELS[kind];
   const path = await agentCliPath(kind);
-  if (!path) throw new Error(`${name} is not installed`);
-  const [command, ...args] = detectInstallSource(path, AGENT_CLI_SPECS[kind]).update ?? [];
-  if (!command) throw new Error(`Birdsong cannot update this ${name} install`);
+  const update = path ? detectInstallSource(path, AGENT_CLI_SPECS[kind]).update : undefined;
+  const [command, ...args] = update ?? [];
+  if (!path || !command) {
+    const message = path ? `Birdsong cannot update this ${name} install` : `${name} is not installed`;
+    return { ok: false, message, health: await readAgentHealth(kind) };
+  }
   const before = await readCliVersion(path);
   let failure: string | undefined;
   try {
@@ -49,9 +53,12 @@ async function runUpdate(kind: AgentKind, onUpdated: () => void): Promise<AgentU
 /**
  * Updates one agent's CLI through whatever installed it, one update at a time since Homebrew
  * holds a lock. `onUpdated` runs when the version changed, so new sessions start the new CLI.
+ * `agentUpdateStatus` follows every update, so phones hear how it went without waiting on it.
  */
 export function updateAgentCli(kind: AgentKind, onUpdated: () => void): Promise<AgentUpdateResult> {
+  agentUpdateStatus.started(kind);
   const run = queue.then(() => runUpdate(kind, onUpdated));
   queue = run.catch(() => undefined);
+  run.then((result) => agentUpdateStatus.finished(kind, result), () => agentUpdateStatus.finished(kind));
   return run;
 }

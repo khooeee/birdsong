@@ -1,0 +1,12 @@
+package com.khooeee.birdsong.model
+
+import kotlinx.serialization.Serializable
+
+/** Whether an agent's CLI is signed in on the Mac, as its own status command reports it. */
+@Serializable
+data class AgentSignIn(
+    /** "signedIn", "signedOut", or "unknown" when the CLI has no status command or the check failed. */
+    val state: String,
+    /** E.g. the account, or why the check failed. */
+    val detail: String? = null,
+)

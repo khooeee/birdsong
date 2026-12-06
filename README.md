@@ -16,7 +16,7 @@ An agentic development environment that sparks joy in my everyday coding:
 
 There are also orchestration features:
 - Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Cursor, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
-- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; when another session finishes, it just says so. It also answers general questions and searches the web. Voice is on one session at a time: clicking another session's mic moves it there and starts fresh. Add your Inworld API key first (gear right of **New Session** → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
+- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the mic at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions, and hear its finished turns, questions and errors announced; other sessions finishing play the usual completion sound. It also answers general questions and searches the web. Voice is on one session at a time, marked with a mic in the session list; while it is on, other sessions' mics are outlined, and clicking one moves voice there and starts fresh. Add your Inworld API key first (**…** right of **New Session** → **Open Settings** → **Voice**). Pick the agent's voice in **Settings** → **Voice** from your Inworld workspace's voices (Inworld's own plus any you cloned or designed), and click **Play Sample** to hear one first. Saving a new voice switches it at once, even mid-call.
 
 ## Install (macOS)
 
@@ -86,7 +86,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new session in the background, pinned if the cron asks, and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -99,13 +99,21 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
       "prompt": "Summarize yesterday's commits.",
       "enabled": true,
       "pin": false
+    },
+    {
+      "title": "Inbox sweep",
+      "target": "home",
+      "cron": "0 17 * * *",
+      "prompt": "Sweep today's notes into my todo list.",
+      "enabled": true
     }
   ]
 }
 ```
 
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings, so it has no `agent`, `cwd` or `pin`, and its `title` only names the cron.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `agent` (new-session crons) is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.
@@ -186,12 +194,13 @@ Pi is not shown.
 
 ## Agent Health
 
-Choose **Agent Health** at the top of the Settings (gear) menu or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.
+Choose **Agent Health** in the **…** menu right of **New Session** or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.
 
 - **Latest version** comes from the install source or a known release feed. Birdsong shows when it cannot check or compare the versions.
 - **Sign-in** comes from each CLI's own status command: `claude auth status`, `codex login status`, `agent status` (Cursor), `devin auth status`, `kilo auth list`, `opencode auth list` and `pi auth check` (Pi's default provider). Antigravity, Copilot, Muse Code and Mistral Vibe have no status command, so they show the command to sign in instead.
 - The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `agent update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
 - Claude Code, Codex and Pi also show the version of the ACP adapter Birdsong bundles. It updates with Birdsong.
+- On the iPhone and the Daylight, choose **Agent Health** in the rail's **…** menu to see the Mac's agents the same way. **Update** starts the update on the Mac, and the result comes back over a live connection, so you see how it went even if the phone locked while the update ran. An update started on any device shows as **Updating…** on the others. Signing in still needs a terminal on the Mac.
 
 ## iOS app
 
@@ -243,7 +252,7 @@ Xcode installs use Apple's sandbox gateway, and this key works for that.
 
 ### Voice on the iPhone
 
-Tap the mic at the top right of a session in the iOS app to talk to that session's voice agent, with the Inworld key and voice settings from the desktop app. Changing the voice in the desktop Settings also switches it on a call the phone is on. Whoever starts voice holds the mic: starting on the phone in the same session takes over from the Mac (and keeps the conversation), starting in another session moves voice there, and that session's desktop mic stops it wherever it is. The phone's audio goes straight to Inworld; the Mac attaches to the same call over Inworld's sideband (beta) to configure it, run tools and speak notices, so the phone only talks to the Mac to start, resume and stop. When the call drops (Wi-Fi to 5G, a dead spot) the phone starts a new one and the agent picks up where it left off. Voice keeps going with the screen locked.
+Tap the mic at the top right of a session in the iOS app to talk to that session's voice agent, with the Inworld key and voice settings from the desktop app. Changing the voice in the desktop Settings also switches it on a call the phone is on. Whoever starts voice holds the mic: starting on the phone in the same session takes over from the Mac (and keeps the conversation), starting in another session moves voice there, and that session's desktop mic stops it wherever it is. The phone's audio goes straight to Inworld; the Mac attaches to the same call over Inworld's sideband (beta) to configure it, run tools and speak notices, so the phone only talks to the Mac to start, resume and stop. When the call drops (Wi-Fi to 5G, a dead spot) the phone starts a new one and the agent picks up where it left off. Voice keeps going with the screen locked. The session list marks the session the phone's voice is on with a mic, and other sessions show an indigo mic that moves voice there.
 
 The phone uses the localhost control API, on a fixed port (7389 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
@@ -275,7 +284,7 @@ Open **Find in History** from the **…** menu in the rail's top bar to search e
 
 ### Voice on the Daylight
 
-Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
+Tap the mic at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The mic shows a gray fill while the call connects, then black, with a dots or waveform glyph while the agent thinks or speaks; on other sessions it is outlined, and tapping it moves voice there. The session list marks the session voice is on with a mic. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
 To try it in the emulator, run `adb reverse tcp:7389 tcp:7389` and pair with `birdsong://localhost:7389?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 

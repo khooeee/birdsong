@@ -1,5 +1,7 @@
 package com.khooeee.birdsong.network
 
+import com.khooeee.birdsong.model.AgentHealth
+import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.CronsSnapshot
 import com.khooeee.birdsong.model.ReminderItem
@@ -95,19 +97,36 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun useResetCredit(agent: String, creditId: String): String =
         BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
 
+    /** Checks one agent's CLI on the Mac now: install, versions and sign-in. */
+    suspend fun agentHealth(agent: String): AgentHealth = BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent)))
+
+    /** Starts updating one agent's CLI on the Mac and answers at once; the result arrives on `agent-health/events`. */
+    suspend fun startAgentUpdate(agent: String): AgentUpdates =
+        BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false")))
+
     /** Every cron in the Mac's crons.json, in file order. */
     suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
 
-    /** Adds one cron on the Mac and returns the full list after adding. */
-    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean, pin: Boolean): CronsSnapshot {
+    /**
+     * Adds one cron on the Mac and returns the full list after adding. A `home` cron sends its prompt to Home,
+     * so `agent`, `cwd` and `pin` are left out.
+     */
+    suspend fun addCron(
+        home: Boolean, agent: SessionAgent, cwd: String, pin: Boolean,
+        cron: String, prompt: String, title: String?, enabled: Boolean,
+    ): CronsSnapshot {
         val body = buildJsonObject {
-            put("agent", agent.raw)
+            if (home) {
+                put("target", "home")
+            } else {
+                put("agent", agent.raw)
+                put("cwd", cwd)
+                put("pin", pin)
+            }
             put("cron", cron)
-            put("cwd", cwd)
             put("prompt", prompt)
             title?.let { put("title", it) }
             put("enabled", enabled)
-            put("pin", pin)
         }
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }

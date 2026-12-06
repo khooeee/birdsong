@@ -60,6 +60,19 @@ export class HomeSession {
     });
   }
 
+  /** The Home chat, started in the background if needed. Throws when Home is off or its folder is missing. */
+  ensure(): Promise<Session> {
+    return this.serial(async () => {
+      const { homeCwd } = getAppSettings();
+      if (!homeCwd) throw new Error("Home is off. Turn it on in Settings.");
+      if (!(await directory(homeCwd))) throw new Error(`Home folder not found: ${homeCwd}`);
+      if (!this.current()) await this.replace(false);
+      const home = this.current();
+      if (!home) throw new Error("Home did not start");
+      return home;
+    });
+  }
+
   /** Close the current Home chat, then start one from Settings; the new one stays on screen if the old one was. */
   private async replace(focus: boolean): Promise<void> {
     const { state, persistence } = this.deps;

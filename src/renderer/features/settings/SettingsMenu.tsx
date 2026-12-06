@@ -4,7 +4,12 @@ import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { dialogOpen } from "../shortcuts/dialogOpen";
+import { MeatballIcon } from "./MeatballIcon";
+import { FindHistoryIcon } from "./FindHistoryIcon";
+import { AgentHealthIcon } from "./AgentHealthIcon";
 import { GearIcon } from "./GearIcon";
+import { FolderIcon } from "./FolderIcon";
+import { ZenModeIcon } from "./ZenModeIcon";
 import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
 import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
@@ -12,9 +17,11 @@ import { SettingsModal } from "./SettingsModal";
 import "./menus.css";
 import "./settingsShortcuts.css";
 
+/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History, then app settings, each with a leading icon. */
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
+  const findHistory = hint("findHistory");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
@@ -88,8 +95,23 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
+              aria-keyshortcuts={findHistory.keys}
+              onClick={closeThen(async () => {
+                window.dispatchEvent(new CustomEvent("birdsong:find-sessions"));
+              })}
+            >
+              <FindHistoryIcon />
+              Find in History
+              {findHistory.shortcut && <kbd className="settings-shortcut">{findHistory.shortcut}</kbd>}
+            </button>
+            <div className="context-separator" role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              className="settings-item"
               onClick={closeThen(async () => setHealthOpen(true))}
             >
+              <AgentHealthIcon />
               Agent Health
             </button>
             <button
@@ -101,6 +123,7 @@ export function SettingsMenu() {
                 setSettingsOpen(true);
               })}
             >
+              <GearIcon size={16} />
               Open Settings
             </button>
             <button
@@ -109,6 +132,7 @@ export function SettingsMenu() {
               className="settings-item"
               onClick={closeThen(window.birdsong.openTranscriptsFolder)}
             >
+              <FolderIcon />
               Open Sessions Folder
             </button>
             <button
@@ -118,6 +142,7 @@ export function SettingsMenu() {
               aria-keyshortcuts={zen.keys}
               onClick={() => toggleDetailsVisible()}
             >
+              <ZenModeIcon />
               Toggle Zen Mode
               {zen.shortcut && <kbd className="settings-shortcut">{zen.shortcut}</kbd>}
             </button>
@@ -129,9 +154,9 @@ export function SettingsMenu() {
       <button
         type="button"
         className={`rail-session ${open ? "active" : ""}`}
-        data-tooltip={hint("openSettings", "Settings").tooltip}
+        data-tooltip="More"
         data-tooltip-align="center"
-        aria-label="Settings"
+        aria-label="More"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
@@ -146,7 +171,7 @@ export function SettingsMenu() {
           setOpen(true);
         }}
       >
-        <GearIcon />
+        <MeatballIcon />
       </button>
     </div>
   );

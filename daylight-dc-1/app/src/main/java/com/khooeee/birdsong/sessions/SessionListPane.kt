@@ -22,6 +22,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -36,6 +37,8 @@ import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.PullableEmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The desktop rail, live: pinned then recent, filtered by title. Home always shows. Pull down to reconnect. */
 @Composable
@@ -49,6 +52,7 @@ fun SessionListPane(
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
     onShowSchedules: (ScheduleKind) -> Unit,
+    onShowAgentHealth: () -> Unit,
     onRename: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     mode: RailMode,
@@ -67,6 +71,7 @@ fun SessionListPane(
             onFindHistory = onFindHistory,
             onShowUsage = onShowUsage,
             onShowSchedules = onShowSchedules,
+            onShowAgentHealth = onShowAgentHealth,
             onConnection = onPair,
         )
         connection.notice?.takeIf { list != null }?.let {
@@ -132,6 +137,9 @@ private fun SessionColumn(
     onSnooze: (Session) -> Unit,
 ) {
     val listState = rememberLazyListState()
+    // Only where voice is; its activity changes would otherwise recompose the whole rail.
+    val voicedId by remember(model) { model.voice.status.map { it.voicedId }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(null)
     val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
     val selectedPinned = pinned.any { it.id == selectedId }
     // Keep the selected row visible when selection moves (e.g. Ctrl+Tab next session), and when pinning
@@ -143,14 +151,14 @@ private fun SessionColumn(
         if (pinned.isNotEmpty()) {
             item(key = "pinned-header", contentType = "header") { SectionHeader("Pinned") }
             items(pinned, key = { "pinned:${it.id}" }, contentType = { "session" }) {
-                SessionRow(it, pinned = true, selected = it.id == selectedId, model, onRename, onSnooze)
+                SessionRow(it, pinned = true, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
             }
         }
         item(key = "recent-header", contentType = "header") {
             SectionHeader("Recent", top = if (pinned.isEmpty()) 16.dp else 40.dp)
         }
         items(recent, key = { "recent:${it.id}" }, contentType = { "session" }) {
-            SessionRow(it, pinned = false, selected = it.id == selectedId, model, onRename, onSnooze)
+            SessionRow(it, pinned = false, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
         }
     }
 }

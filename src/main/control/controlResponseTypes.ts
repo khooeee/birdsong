@@ -2,6 +2,7 @@ import { AGENT_KINDS } from "../../shared/agentKind";
 import type { AgentHealth } from "../../shared/agentHealth";
 import type { AgentSignIn } from "../../shared/agentSignIn";
 import type { AgentUpdateResult } from "../../shared/agentUpdateResult";
+import type { AgentUpdates } from "../../shared/agentUpdates";
 import type { AgentUsage } from "../../shared/agentUsage";
 import type { UsageAgent } from "../../shared/usageAgent";
 import type { UsageMeter } from "../../shared/usageMeter";
@@ -155,13 +156,19 @@ export const controlResponseTypes = {
     message: "string — the version change, unchanged version, or the end of the error output",
     health: "AgentHealth — read again after the update",
   } satisfies Record<keyof AgentUpdateResult, string>,
+  AgentUpdates: {
+    revision: "number — grows with every change, across restarts too",
+    running: `(${AGENT_KINDS.join(" | ")})[] — agents with an update queued or running`,
+    results: "(AgentUpdateResult & { revision: number })[] — each agent's latest finished update since launch, and the revision it finished at",
+  } satisfies Record<keyof AgentUpdates, string>,
   Cron: {
-    agent: AGENT_KINDS.join(" | "),
+    target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
+    agent: `${AGENT_KINDS.join(" | ")} — absent for home crons`,
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
-    cwd: "string — absolute folder the cron session starts in",
+    cwd: "string — absolute folder the cron session starts in; absent for home crons",
     enabled: "optional boolean — only true runs",
     pin: "optional boolean — true pins each run's new session",
-    prompt: "string — first prompt of the cron session",
+    prompt: "string — the prompt each run sends",
     title: "optional string — may include YYYY-MM-DD, HH:MM or H:MM",
   } satisfies Record<keyof CronInput, string>,
   Reminder: {

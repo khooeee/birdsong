@@ -64,6 +64,10 @@ export async function handleServerRequest(
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
     return handleFindRequest(req, res, url, sessions);
   }
+  if (req.method === "GET" && pathname === "/agent-health/events") {
+    if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
+    return hub.agentUpdates.open(req, res);
+  }
   const streamMatch = req.method === "GET" ? /^\/(?:sessions\/([^/]+)\/(?:turns\/([^/]+)\/)?)?events$/.exec(pathname) : null;
   if (!streamMatch) return handleControlRequest(req, res, authorized, baseUrl, sessions);
 

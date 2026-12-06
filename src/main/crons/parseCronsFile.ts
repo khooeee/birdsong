@@ -14,21 +14,22 @@ export function parseCronsFile(parsed: unknown): { jobs: CronJob[]; errors: stri
 function parseEntry(entry: unknown): CronJob {
   if (!entry || typeof entry !== "object") throw new Error("expected an object");
   const raw = entry as Record<string, unknown>;
-  if (!isAgentKind(raw.agent)) throw new Error(`unknown agent ${JSON.stringify(raw.agent)}`);
+  const target = raw.target ?? "new";
+  if (target !== "new" && target !== "home") throw new Error(`unknown target ${JSON.stringify(raw.target)}`);
   if (typeof raw.cron !== "string") throw new Error("cron is required");
   if (typeof raw.prompt !== "string" || !raw.prompt.trim()) throw new Error("prompt is required");
-  if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
-  const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());
-  if (!path.isAbsolute(cwd)) throw new Error(`cwd must be absolute: ${raw.cwd}`);
   const title = typeof raw.title === "string" && raw.title.trim() ? raw.title : undefined;
-  return {
-    agent: raw.agent,
+  const base = {
     cron: raw.cron,
     schedule: parseCronExpression(raw.cron),
-    cwd,
     enabled: raw.enabled === true,
-    pin: raw.pin === true,
     prompt: raw.prompt,
     title,
   };
+  if (target === "home") return { ...base, target };
+  if (!isAgentKind(raw.agent)) throw new Error(`unknown agent ${JSON.stringify(raw.agent)}`);
+  if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
+  const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());
+  if (!path.isAbsolute(cwd)) throw new Error(`cwd must be absolute: ${raw.cwd}`);
+  return { ...base, target, agent: raw.agent, cwd, pin: raw.pin === true };
 }

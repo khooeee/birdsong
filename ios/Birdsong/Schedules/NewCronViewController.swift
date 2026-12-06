@@ -1,9 +1,16 @@
 import UIKit
 
-/// Adds one cron on the Mac: an agent, a five-field schedule, a folder and a first prompt.
+/// Adds one cron on the Mac: a five-field schedule and a prompt, sent to a new session (agent and folder) or to Home.
 final class NewCronViewController: UIViewController {
     private let client: BirdsongClient
     private let onSaved: () -> Void
+    private let targetControl = UISegmentedControl(items: ["New session", "Home session"])
+    private let agentLabel = UILabel.formLabel("Agent")
+    private let folderLabel = UILabel.formLabel("Folder on Mac")
+    private let homeHint = UsageMeterView.label(
+        "Each run sends the prompt to Home, in Home’s folder and agent.", style: .footnote, color: .secondaryLabel
+    )
+    private lazy var folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
     private let agentButton = AgentMenuButton(agent: .claude)
     private let titleField = UITextField.formField(label: "Title (optional)", placeholder: "Daily review")
     private let scheduleField = UITextField.formField(label: "Schedule (local time)", placeholder: "0 9 * * 1-5")
@@ -39,27 +46,41 @@ final class NewCronViewController: UIViewController {
 
         recentButton.onPick = { [weak self] path in self?.folderField.text = path }
         loadRecentFolders()
-        let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
         folderRow.spacing = 8
+        targetControl.selectedSegmentIndex = 0
+        targetControl.accessibilityLabel = "Send to"
+        targetControl.addAction(UIAction { [weak self] _ in self?.showTarget() }, for: .valueChanged)
 
         let stack = UIStackView(arrangedSubviews: [
-            UILabel.formLabel("Agent"), agentButton,
+            UILabel.formLabel("Send to"), targetControl, homeHint,
+            agentLabel, agentButton,
             UILabel.formLabel("Title (optional)"), titleField,
             UILabel.formLabel("Schedule (local time)"), scheduleField,
             UsageMeterView.label("Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.", style: .footnote, color: .secondaryLabel),
-            UILabel.formLabel("Folder on Mac"), folderRow,
+            folderLabel, folderRow,
             UILabel.formLabel("Prompt"), promptField,
             enabledCheckbox, pinCheckbox, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
+        stack.setCustomSpacing(20, after: targetControl)
+        stack.setCustomSpacing(20, after: homeHint)
         stack.setCustomSpacing(20, after: agentButton)
         stack.setCustomSpacing(20, after: folderRow)
         embedFormStack(stack)
+        showTarget()
         NSLayoutConstraint.activate([
             agentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             promptField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
         ])
+    }
+
+    private var isHome: Bool { targetControl.selectedSegmentIndex == 1 }
+
+    /// Home crons use Home's agent and folder and never start a session to pin.
+    private func showTarget() {
+        homeHint.isHidden = !isHome
+        for view in [agentLabel, agentButton, folderLabel, folderRow, pinCheckbox] as [UIView] { view.isHidden = isHome }
     }
 
     private func loadAgents() {
@@ -84,12 +105,13 @@ final class NewCronViewController: UIViewController {
         let cwd = (folderField.text ?? "").trimmingCharacters(in: .whitespaces)
         let prompt = promptField.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = (titleField.text ?? "").trimmingCharacters(in: .whitespaces)
+        let home = isHome
         guard !saving else { return }
-        guard !cron.isEmpty, !cwd.isEmpty, !prompt.isEmpty else {
-            errorLabel.show("Schedule, folder and prompt are required.")
+        guard !cron.isEmpty, home || !cwd.isEmpty, !prompt.isEmpty else {
+            errorLabel.show(home ? "Schedule and prompt are required." : "Schedule, folder and prompt are required.")
             return
         }
-        guard cwd.hasPrefix("/") else {
+        guard home || cwd.hasPrefix("/") else {
             errorLabel.show("Enter the full folder path on your Mac, starting with /.")
             return
         }
@@ -97,14 +119,12 @@ final class NewCronViewController: UIViewController {
         saveButton.isEnabled = false
         errorLabel.isHidden = true
         view.endEditing(true)
-        let chosen = agentButton.agent
+        let session: (agent: SessionAgent, cwd: String, pin: Bool)? = home ? nil : (agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected)
         let enabled = enabledCheckbox.isSelected
-        let pin = pinCheckbox.isSelected
         Task { [weak self, client] in
             do {
                 _ = try await client.addCron(
-                    agent: chosen, cron: cron, cwd: cwd, prompt: prompt,
-                    title: title.isEmpty ? nil : title, enabled: enabled, pin: pin
+                    session: session, cron: cron, prompt: prompt, title: title.isEmpty ? nil : title, enabled: enabled
                 )
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved() }

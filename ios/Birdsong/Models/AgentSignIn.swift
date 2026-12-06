@@ -1,0 +1,9 @@
+import Foundation
+
+/// Whether an agent's CLI is signed in on the Mac, as its own status command reports it.
+struct AgentSignIn: Decodable, Sendable, Hashable {
+    /// "signedIn", "signedOut", or "unknown" when the CLI has no status command or the check failed.
+    let state: String
+    /// E.g. the account, or why the check failed.
+    let detail: String?
+}

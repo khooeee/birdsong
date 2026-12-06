@@ -7,8 +7,8 @@ import { voiceNoticeText } from "./voiceNoticeText";
 import type { VoiceNotices } from "./VoiceNotices";
 
 /**
- * Turns session events into voice notices: finished turns, questions and errors for the voice's own session,
- * and only "finished" for the others (never cron sessions).
+ * Turns the voice's own session events into voice notices: finished turns, questions and errors.
+ * Other sessions are never announced, so their finished turns play the usual completion sound.
  */
 export class VoiceAnnouncer implements SessionObserver {
   /** Open agent questions by request id (kept while voice is off too, for get_status). */
@@ -29,10 +29,7 @@ export class VoiceAnnouncer implements SessionObserver {
       });
       return true;
     }
-    const other = this.voicedId() ? this.sessions.getSession(sessionId) : undefined;
-    if (!other || other.cron) return false;
-    this.notices.push(voiceNoticeText.otherFinished(other));
-    return true;
+    return false;
   }
 
   askQuestion(request: CursorAskQuestionRequest): void {

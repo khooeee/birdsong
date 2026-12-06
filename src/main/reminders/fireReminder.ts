@@ -1,5 +1,5 @@
 import { app, type BrowserWindow } from "electron";
-import { revealWindow } from "../lifecycle/revealWindow";
+import { revealSession } from "../lifecycle/revealSession";
 import type { PushSender } from "../push/PushSender";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { VoiceAgent } from "../voice/VoiceAgent";
@@ -27,13 +27,7 @@ export function fireReminder(reminder: Reminder, { sessions, voice, push, getWin
     title: "Reminder",
     subtitle: session ? sessionLabel(session) : undefined,
     body: reminder.message,
-    onClick: () => {
-      // A toast click leaves another app frontmost.
-      app.focus({ steal: true });
-      const win = getWindow();
-      if (win) revealWindow(win);
-      if (reminder.sessionId) void sessions.setActiveTab(reminder.sessionId);
-    },
+    onClick: () => revealSession(getWindow, sessions, reminder.sessionId),
   };
   showNotification(alert, () => reminderToasts.show(alert));
   // Push to phones and tablets too; `alert` text mirrors the desktop notification.
