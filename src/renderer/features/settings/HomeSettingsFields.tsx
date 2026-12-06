@@ -13,21 +13,25 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
   const available = useAvailableAgents();
   const options = AGENT_KINDS.filter((kind) =>
     available === null || available.includes(kind) || kind === draft.homeAgent);
-  const selected = options.includes(draft.homeAgent) ? draft.homeAgent : options[0];
+  const selected = options.includes(draft.homeAgent) ? draft.homeAgent : "";
 
   return (
     <>
       <label>
         Agent
         <ModalSelect
-          value={selected ?? ""}
-          disabled={busy || !selected}
+          value={selected}
+          disabled={busy || options.length === 0}
           onChange={(e) => onChange({ homeAgent: e.target.value as AgentKind })}
         >
           {options.map((kind) => (
             <option key={kind} value={kind}>{AGENT_LABELS[kind]}</option>
           ))}
-          {!selected && <option value="">No ACP agents installed</option>}
+          {!selected && (
+            <option value="" disabled>
+              {options.length ? "Choose a supported agent" : "No ACP agents installed"}
+            </option>
+          )}
         </ModalSelect>
       </label>
       <label>

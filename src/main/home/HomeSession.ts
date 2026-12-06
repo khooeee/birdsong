@@ -1,4 +1,5 @@
 import * as fs from "node:fs/promises";
+import { isAgentKind } from "../../shared/agentKind";
 import type { Session } from "../../shared/session";
 import { getAppSettings } from "../appSettings";
 import { createSession } from "../sessions/createSession";
@@ -34,7 +35,8 @@ export class HomeSession {
       const { state } = this.deps;
       const { homeCwd, homeAgent } = getAppSettings();
       const home = this.current();
-      if (home ? home.cwd === homeCwd && home.agent === homeAgent : !homeCwd) {
+      const enabled = !!homeCwd && isAgentKind(homeAgent);
+      if (home ? enabled && home.cwd === homeCwd && home.agent === homeAgent : !enabled) {
         if (home && homeCwd && home.status !== "running" && !(await directory(homeCwd))) {
           setSessionStatus(state, home.id, "error", `Home folder not found: ${homeCwd}`);
         }
@@ -52,7 +54,8 @@ export class HomeSession {
   /** Show Home, starting it first if needed. False when Home is off. */
   open(): Promise<boolean> {
     return this.serial(async () => {
-      if (!getAppSettings().homeCwd) return false;
+      const { homeCwd, homeAgent } = getAppSettings();
+      if (!homeCwd || !isAgentKind(homeAgent)) return false;
       if (!this.current()) await this.replace(true);
       const home = this.current();
       return home ? openSession(this.deps, home.id) : false;
@@ -62,8 +65,9 @@ export class HomeSession {
   /** The Home chat, started in the background if needed. Throws when Home is off or its folder is missing. */
   ensure(): Promise<Session> {
     return this.serial(async () => {
-      const { homeCwd } = getAppSettings();
+      const { homeCwd, homeAgent } = getAppSettings();
       if (!homeCwd) throw new Error("Home is off. Turn it on in Settings.");
+      if (!isAgentKind(homeAgent)) throw new Error("Choose a supported Home agent in Settings.");
       if (!(await directory(homeCwd))) throw new Error(`Home folder not found: ${homeCwd}`);
       if (!this.current()) await this.replace(false);
       const home = this.current();
@@ -83,7 +87,7 @@ export class HomeSession {
       state.emitSessions();
     }
     const { homeCwd, homeAgent } = getAppSettings();
-    if (homeCwd) {
+    if (homeCwd && isAgentKind(homeAgent)) {
       const input = { agent: homeAgent, cwd: homeCwd, title: HOME_TITLE, pin: true };
       const session = await createSession(this.deps, input, onScreen, true);
       if (!(await directory(homeCwd)) && session.status !== "error") {
