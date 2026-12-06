@@ -25,6 +25,7 @@ export function SettingsMenu() {
   const findHistory = hint("findHistory");
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsSection, setSettingsSection] = useState<string>();
   const [healthOpen, setHealthOpen] = useState(false);
   const [cronsOpen, setCronsOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
@@ -36,9 +37,10 @@ export function SettingsMenu() {
   };
 
   useEffect(() => {
-    const openSettings = () => {
+    const openSettings = (event: Event) => {
       if (dialogOpen()) return;
       setOpen(false);
+      setSettingsSection(event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : undefined);
       setSettingsOpen(true);
     };
     const openHealth = () => {
@@ -131,6 +133,7 @@ export function SettingsMenu() {
               className="settings-item"
               onClick={closeThen(async () => {
                 rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                setSettingsSection(undefined);
                 setSettingsOpen(true);
               })}
             >
@@ -151,7 +154,17 @@ export function SettingsMenu() {
           </div>,
           document.body,
         )}
-      {settingsOpen && createPortal(<SettingsModal onClose={() => setSettingsOpen(false)} />, document.body)}
+      {settingsOpen &&
+        createPortal(
+          <SettingsModal
+            initialSection={settingsSection}
+            onClose={() => {
+              setSettingsOpen(false);
+              setSettingsSection(undefined);
+            }}
+          />,
+          document.body,
+        )}
       {healthOpen && createPortal(<AgentHealthModal onClose={() => setHealthOpen(false)} />, document.body)}
       {cronsOpen && createPortal(<CronsModal onClose={() => setCronsOpen(false)} />, document.body)}
       <button

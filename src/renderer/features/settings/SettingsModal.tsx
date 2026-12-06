@@ -6,6 +6,7 @@ import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
 import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
+import { MicIcon } from "../voice/MicIcon";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
@@ -31,6 +32,7 @@ const settingsGroups = [
     label: null,
     sections: [
       { id: "general", label: "General", Icon: GearIcon },
+      { id: "voice", label: "Voice", Icon: MicIcon },
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
     ],
@@ -47,8 +49,14 @@ const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id
 
 let lastSettingsSection: SettingsSection = "general";
 
-export function SettingsModal({ onClose }: { onClose: () => void }) {
-  const [section, setSection] = useState(lastSettingsSection);
+function resolveSection(initial?: string): SettingsSection {
+  return initial && (sectionOrder as readonly string[]).includes(initial)
+    ? (initial as SettingsSection)
+    : lastSettingsSection;
+}
+
+export function SettingsModal({ onClose, initialSection }: { onClose: () => void; initialSection?: string }) {
+  const [section, setSection] = useState<SettingsSection>(() => resolveSection(initialSection));
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [theme, setTheme] = useState(() => themePreferences.get());
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
@@ -114,11 +122,12 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     try {
       // First, since invalid text keeps the modal open.
       if (draft.mcpServers !== null) await window.birdsong.saveMcpServers(draft.mcpServers);
-      savingSection = "general";
+      savingSection = "voice";
       if (draft.voiceKey !== null) {
         await window.birdsong.setVoiceKey(draft.voiceKey);
         voiceKeyPresence.refresh();
       }
+      savingSection = "general";
       const prefs = getAppSettingsCache();
       const patch = patchFromDraft(draft, prefs);
       if (patch.homeCwd !== prefs.homeCwd || patch.homeAgent !== prefs.homeAgent) {
@@ -197,9 +206,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           <div className="settings-fields">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
-            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-voice-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-voice`}
+          hidden={section !== "voice"}
+        >
+          <div className="settings-fields">
+            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
         <section

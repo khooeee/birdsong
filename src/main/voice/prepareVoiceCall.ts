@@ -10,7 +10,7 @@ export async function prepareVoiceCall(
   const key = await voiceKeyStore.read();
   if (!key) {
     if (desktop) openSettings();
-    throw new Error("Add your Inworld API key in Settings.");
+    throw new Error("Add your Inworld API key in Settings → Voice.");
   }
   if (desktop) await ensureMicAccess();
   return { key, iceServers: await fetchIceServers(key) };
