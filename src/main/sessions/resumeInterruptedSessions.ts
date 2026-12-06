@@ -4,11 +4,11 @@ import type { SessionDeps } from "./SessionDeps";
 
 const RESUME_PROMPT = "resume";
 
-/** Send `resume` to every session quitting left paused. */
-export async function resumePausedSessions(deps: SessionDeps): Promise<void> {
+/** Send `resume` to every session interrupted by quitting. */
+export async function resumeInterruptedSessions(deps: SessionDeps): Promise<void> {
   const { state } = deps;
   const ids = [...state.railLists.pinnedIds, ...state.railLists.unpinnedIds]
-    .filter((id) => state.sessions.get(id)?.paused);
+    .filter((id) => state.sessions.get(id)?.interrupted);
   const failures: string[] = [];
   await Promise.all(ids.map(async (id) => {
     try {

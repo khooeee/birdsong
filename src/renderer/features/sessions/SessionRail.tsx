@@ -1,6 +1,6 @@
 import { RailModeBar } from "../explorer/RailModeBar";
 import { RailTopBar } from "./RailTopBar";
-import { ResumePausedButton } from "./ResumePausedButton";
+import { ResumeInterruptedButton } from "./ResumeInterruptedButton";
 import { SessionList, type SessionListProps } from "./SessionList";
 import { startRailResize } from "./startRailResize";
 import "./sessionRail.css";
@@ -21,7 +21,7 @@ export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () 
       />
       <RailModeBar hasSessions={props.pinned.length + props.unpinned.length > 0} />
       <RailTopBar onAdd={onAdd} />
-      <ResumePausedButton sessions={[...props.pinned, ...props.unpinned]} />
+      <ResumeInterruptedButton sessions={[...props.pinned, ...props.unpinned]} />
       <SessionList {...props} />
     </aside>
   );

@@ -141,7 +141,7 @@ export function registerIpc({
     await submitComposerEntry(sessions, sessionId, { command }, draftRevision);
   });
   ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
-  ipcMain.handle("sessions:resumePaused", () => sessions.resumePaused());
+  ipcMain.handle("sessions:resumeInterrupted", () => sessions.resumeInterrupted());
   ipcMain.handle("session:askQuestion", (_e, requestId: string, outcome: unknown) => {
     sessions.respondAskQuestion(requestId, outcome);
   });

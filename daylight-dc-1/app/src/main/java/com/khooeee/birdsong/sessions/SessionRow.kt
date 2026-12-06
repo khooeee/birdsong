@@ -74,7 +74,7 @@ fun SessionRow(
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics {
-                    if (session.paused == true && !session.isWorking) stateDescription = "Stopped"
+                    if (session.interrupted == true && !session.isWorking) stateDescription = "Interrupted"
                     else if (session.isUnread) stateDescription = "Unread"
                 },
             verticalAlignment = Alignment.CenterVertically,
@@ -131,7 +131,7 @@ private fun StatusMark(session: Session) {
     val ink = LocalContentColor.current
     when {
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
-        session.paused == true -> Box(
+        session.interrupted == true -> Box(
             Modifier.size(9.dp).background(ink, RoundedCornerShape(2.dp)).semantics { contentDescription = "Stopped" },
         )
         session.status == Session.Status.Error -> Icon(Icons.Filled.Warning, contentDescription = "Error")

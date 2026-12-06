@@ -1,4 +1,4 @@
-.rail-resume-paused {
+.rail-resume-interrupted {
   flex-shrink: 0;
   width: calc(100% - 16px);
   min-height: 32px;
@@ -14,11 +14,11 @@
   cursor: pointer;
 }
 
-.rail-resume-paused:hover:not(:disabled) {
+.rail-resume-interrupted:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.rail-resume-paused:disabled {
+.rail-resume-interrupted:disabled {
   opacity: 0.6;
   cursor: default;
 }

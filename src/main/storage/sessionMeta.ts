@@ -22,7 +22,7 @@ export type SessionMeta = Pick<
   | "autoTitle"
   | "resumeAt"
   | "resumePrompt"
-  | "paused"
+  | "interrupted"
   | "unread"
   | "handoffPending"
 >;
@@ -58,7 +58,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
   try {
     const raw = await fs.readFile(sessionMetaPath(sessionId), "utf8");
     if (!raw.trim()) return null;
-    const parsed = JSON.parse(raw) as SessionMeta;
+    const parsed = JSON.parse(raw) as SessionMeta & { paused?: unknown };
     // A session of an agent Birdsong no longer runs (e.g. Prime Agent) cannot reopen.
     if (!isAgentKind(parsed.agent)) return null;
     return {
@@ -77,7 +77,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       resumePrompt: Number.isFinite(parsed.resumeAt) && typeof parsed.resumePrompt === "string"
         ? parsed.resumePrompt
         : undefined,
-      paused: parsed.paused === true || undefined,
+      interrupted: (parsed.interrupted ?? parsed.paused) === true || undefined,
       unread: parsed.unread === true || undefined,
       handoffPending: parsed.handoffPending === true || undefined,
     };

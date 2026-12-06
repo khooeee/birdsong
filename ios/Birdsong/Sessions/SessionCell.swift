@@ -15,7 +15,7 @@ final class SessionCell: UICollectionViewListCell {
         icon.tintColor = .systemRed
         return icon
     }()
-    private lazy var pausedIcon: UIImageView = {
+    private lazy var interruptedIcon: UIImageView = {
         let icon = UIImageView(image: UIImage(systemName: "stop.fill"))
         icon.tintColor = .secondaryLabel
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption2)
@@ -71,7 +71,7 @@ final class SessionCell: UICollectionViewListCell {
             content.secondaryTextProperties.numberOfLines = 1
         }
         contentConfiguration = content
-        let status = row.badges.contains(.paused) ? "Stopped" : row.unread ? "Unread" : nil
+        let status = row.badges.contains(.interrupted) ? "Interrupted" : row.unread ? "Unread" : nil
         let spoken = [row.voice ? "Voice on" : nil, row.snoozeNotice, status].compactMap { $0 }
         accessibilityValue = spoken.isEmpty ? nil : spoken.joined(separator: ", ")
         // Replacing accessories, even with equal ones, re-lays them out with a fade.
@@ -86,7 +86,7 @@ final class SessionCell: UICollectionViewListCell {
         case .unread: dot
         case .spinner: spinner
         case .error: errorIcon
-        case .paused: pausedIcon
+        case .interrupted: interruptedIcon
         case .snoozed: snoozeIcon
         case .checkingPullRequest: pullRequestIcon
         }
