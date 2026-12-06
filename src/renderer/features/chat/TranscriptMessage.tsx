@@ -98,8 +98,8 @@ export const TranscriptMessage = memo(function TranscriptMessage({
           {forkable ? (
             <ForkEventButton sessionId={session.id} eventId={item.id} />
           ) : null}
-          {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}
           {canBookmark ? <MessageBookmarkButton store={bookmarks} turnId={bookmarkTurnId} eventId={item.id} /> : null}
+          {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}
           {item.subagentId ? (
             <OpenSubagentButton sessionId={session.id} subagentId={item.subagentId} />
           ) : null}

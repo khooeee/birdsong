@@ -15,7 +15,7 @@ export function SessionBookmarksButton({ store, turns }: {
   return (
     <>
       <EventActionButton label="Bookmarks" hasPopup="dialog" onAction={() => setOpen(true)}>
-        <BookmarkIcon />
+        <BookmarkIcon filled />
       </EventActionButton>
       {open && <SessionBookmarksDialog store={store} turns={turns} onDismiss={() => setOpen(false)} />}
     </>
