@@ -60,7 +60,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
 | Home session | `home/` | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
-| Agents (ACP) | `acp/` | `sessions/NewSessionModal.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
+| Agents (ACP) | `acp/`, with the bundled [Pi steering patch](vendor/pi-acp/README.md) under `vendor/pi-acp/` | `sessions/NewSessionModal.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
 | Custom MCP servers | `mcp/` | `mcp/` | — | — |
 
 ## Recipes
