@@ -46,7 +46,7 @@ final class SnoozeSessionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setUpFormSheet(title: "Snooze Session", confirm: saveButton)
+        setUpFormSheet(title: "Snoozes", confirm: saveButton)
         triggerPicker.configuration?.image = UIImage(systemName: "chevron.down")
         triggerPicker.configuration?.imagePlacement = .trailing
         triggerPicker.configuration?.imagePadding = 8
