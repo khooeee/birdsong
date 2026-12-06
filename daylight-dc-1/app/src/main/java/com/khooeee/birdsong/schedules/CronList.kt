@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.CronsSnapshot
 
-/** The Mac's crons, each with its schedule, agent, state, folder and prompt, then an Add button. */
+/** The Mac's crons, each with its schedule, agent or Home, state, folder and prompt, then an Add button. */
 @Composable
 fun CronList(snapshot: CronsSnapshot, onAdd: () -> Unit) {
     for (fileError in snapshot.errors) {
@@ -22,7 +22,7 @@ fun CronList(snapshot: CronsSnapshot, onAdd: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(cron.displayTitle, style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${cron.cron} · ${cron.agentLabel} · ${if (cron.isEnabled) "Enabled" else "Disabled"}${if (cron.isPinned) " · Pinned" else ""}\n${cron.cwd}\n${cron.prompt}",
+                "${cron.cron} · ${cron.destinationLabel} · ${if (cron.isEnabled) "Enabled" else "Disabled"}${if (cron.isPinned) " · Pinned" else ""}\n${cron.cwd?.let { "$it\n" } ?: ""}${cron.prompt}",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

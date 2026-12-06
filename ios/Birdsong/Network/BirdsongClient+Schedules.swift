@@ -1,14 +1,16 @@
 import Foundation
 
 extension BirdsongClient {
+    /// Nil fields are left out: Home crons send `target` and no agent, folder or pin.
     private struct CronBody: Encodable {
-        let agent: String
+        let target: String?
+        let agent: String?
         let cron: String
-        let cwd: String
+        let cwd: String?
         let prompt: String
         let title: String?
         let enabled: Bool
-        let pin: Bool
+        let pin: Bool?
     }
 
     private struct ReminderBody: Encodable {
@@ -22,8 +24,12 @@ extension BirdsongClient {
     }
 
     /// Adds one cron on the Mac and returns the full list after adding.
-    func addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Bool, pin: Bool) async throws -> CronsSnapshot {
-        let body = CronBody(agent: agent.rawValue, cron: cron, cwd: cwd, prompt: prompt, title: title, enabled: enabled, pin: pin)
+    /// With `session` nil the cron sends its prompt to Home; otherwise each run starts a session with that agent and folder.
+    func addCron(session: (agent: SessionAgent, cwd: String, pin: Bool)?, cron: String, prompt: String, title: String?, enabled: Bool) async throws -> CronsSnapshot {
+        let body = CronBody(
+            target: session == nil ? "home" : nil, agent: session?.agent.rawValue, cron: cron, cwd: session?.cwd,
+            prompt: prompt, title: title, enabled: enabled, pin: session?.pin
+        )
         return try await sendJSON(config.jsonRequest(["crons"], method: "POST", body: body), as: CronsSnapshot.self)
     }
 

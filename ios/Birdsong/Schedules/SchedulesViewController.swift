@@ -76,7 +76,7 @@ final class SchedulesViewController: StackSheetViewController {
         for cron in crons.crons {
             stack.addArrangedSubview(Self.row(
                 title: cron.displayTitle,
-                detail: "\(cron.cron) · \(cron.agentLabel) · \(cron.isEnabled ? "Enabled" : "Disabled")\(cron.isPinned ? " · Pinned" : "")\n\(cron.cwd)\n\(cron.prompt)"
+                detail: "\(cron.cron) · \(cron.destinationLabel) · \(cron.isEnabled ? "Enabled" : "Disabled")\(cron.isPinned ? " · Pinned" : "")\n\(cron.cwd.map { "\($0)\n" } ?? "")\(cron.prompt)"
             ))
         }
         stack.addArrangedSubview(Self.addButton("Add cron") { [weak self] in self?.showAddCron() })

@@ -2,18 +2,27 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { CronSchedule } from "./CronSchedule";
 
 /** One validated entry from crons.json. */
-export interface CronJob {
-  agent: AgentKind;
+export type CronJob = {
   /** 5-field cron in local time: minute hour day-of-month month day-of-week. */
   cron: string;
   schedule: CronSchedule;
-  /** Absolute, with a leading `~` expanded. */
-  cwd: string;
   /** Missing in crons.json means false. */
   enabled: boolean;
-  /** Pin each run's new session. Missing in crons.json means false. */
-  pin: boolean;
   prompt: string;
   /** YYYY-MM-DD, HH:MM and H:MM are replaced with the run's local date/time. */
   title?: string;
-}
+} & (
+  | {
+    /** Each run starts a new session. */
+    target: "new";
+    agent: AgentKind;
+    /** Absolute, with a leading `~` expanded. */
+    cwd: string;
+    /** Pin each run's new session. Missing in crons.json means false. */
+    pin: boolean;
+  }
+  | {
+    /** Each run sends its prompt to the Home chat, in Home's agent and folder. */
+    target: "home";
+  }
+);

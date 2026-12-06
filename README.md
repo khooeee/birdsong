@@ -86,7 +86,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Crons
 
-Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron starts a new session in the background, pinned if the cron asks, and sends its prompt. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {
@@ -99,13 +99,21 @@ Open **Settings** and select **CRONs** under **Schedule** to add, edit, enable, 
       "prompt": "Summarize yesterday's commits.",
       "enabled": true,
       "pin": false
+    },
+    {
+      "title": "Inbox sweep",
+      "target": "home",
+      "cron": "0 17 * * *",
+      "prompt": "Sweep today's notes into my todo list.",
+      "enabled": true
     }
   ]
 }
 ```
 
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings, so it has no `agent`, `cwd` or `pin`, and its `title` only names the cron.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `agent` (new-session crons) is one of `claude`, `codex`, `cursor`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is optional; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time.

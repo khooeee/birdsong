@@ -107,16 +107,26 @@ class BirdsongClient(val config: ServerConfig) {
     /** Every cron in the Mac's crons.json, in file order. */
     suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
 
-    /** Adds one cron on the Mac and returns the full list after adding. */
-    suspend fun addCron(agent: SessionAgent, cron: String, cwd: String, prompt: String, title: String?, enabled: Boolean, pin: Boolean): CronsSnapshot {
+    /**
+     * Adds one cron on the Mac and returns the full list after adding. A `home` cron sends its prompt to Home,
+     * so `agent`, `cwd` and `pin` are left out.
+     */
+    suspend fun addCron(
+        home: Boolean, agent: SessionAgent, cwd: String, pin: Boolean,
+        cron: String, prompt: String, title: String?, enabled: Boolean,
+    ): CronsSnapshot {
         val body = buildJsonObject {
-            put("agent", agent.raw)
+            if (home) {
+                put("target", "home")
+            } else {
+                put("agent", agent.raw)
+                put("cwd", cwd)
+                put("pin", pin)
+            }
             put("cron", cron)
-            put("cwd", cwd)
             put("prompt", prompt)
             title?.let { put("title", it) }
             put("enabled", enabled)
-            put("pin", pin)
         }
         return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
     }
