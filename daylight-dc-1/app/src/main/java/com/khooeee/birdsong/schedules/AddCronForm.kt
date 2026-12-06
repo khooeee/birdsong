@@ -71,7 +71,7 @@ fun AddCronForm(client: BirdsongClient, onSaved: () -> Unit, onCancel: () -> Uni
         if (!home) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(pin, { pin = it }, enabled = !saving)
-                Text("Pin new sessions")
+                Text("Pin")
             }
         }
         ScheduleFormButtons(

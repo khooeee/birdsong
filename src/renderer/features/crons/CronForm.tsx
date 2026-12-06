@@ -100,7 +100,7 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
       {!home && <label className="modal-check">
         <input type="checkbox" checked={draft.pin === true} disabled={blocked}
           onChange={(event) => patch({ pin: event.target.checked })} />
-        Pin new sessions
+        Pin
       </label>}
       {error && <p className="crons-error" role="alert">{error}</p>}
       <div className="cron-actions">

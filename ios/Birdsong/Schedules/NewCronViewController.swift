@@ -18,7 +18,7 @@ final class NewCronViewController: UIViewController {
     private let recentButton = RecentFoldersButton()
     private let promptField = PlaceholderTextView()
     private let enabledCheckbox = UIButton.checkbox(title: "Enabled")
-    private let pinCheckbox = UIButton.checkbox(title: "Pin new sessions")
+    private let pinCheckbox = UIButton.checkbox(title: "Pin")
     private let errorLabel = FormErrorLabel()
     private var saving = false
     private lazy var saveButton = UIBarButtonItem(
