@@ -296,7 +296,7 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. */
-  prompt(text: string, options?: { wait?: boolean }): Promise<string> {
+  prompt(text: string, options?: { wait?: boolean; messageId?: string }): Promise<string> {
     if (this.planning.changingMode) return Promise.reject(new Error("Wait for Plan mode to change"));
     return this.runner.prompt(text, options);
   }

@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
 import { submitComposerEntry } from "../sessions/submitComposerEntry";
 import { controlCatalogJson } from "./controlCatalogJson";
+import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handlePlanRequest } from "./planRoutes";
@@ -127,8 +128,11 @@ export async function handleControlRequest(
       return sendJson(res, 200, session);
     }
     if (method === "GET" && action === "transcript") {
-      const turns = await sessions.getTranscript(sessionId);
-      return sendJson(res, 200, { sessionId, turns: applyTranscriptQuery(turns, url.searchParams) });
+      const turns = applyTranscriptQuery(await sessions.getTranscript(sessionId), url.searchParams);
+      return sendJson(res, 200, {
+        sessionId,
+        turns: url.searchParams.get("format") === "remote" ? turns.map(toRemoteTurn) : turns,
+      });
     }
     if (method === "POST" && action === "prompt") {
       const body = await readJson(req);

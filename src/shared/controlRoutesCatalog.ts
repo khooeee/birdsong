@@ -114,6 +114,16 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         `-d '{"agent":"claude","cron":"0 9 * * 1-5","cwd":"/path","prompt":"Review"}' ${b}/crons`,
     },
     ...sessionRoutesCatalog(b),
+    {
+      method: "POST",
+      path: "/voice/message",
+      auth: true,
+      summary: "Transcribe raw M4A audio (Content-Type: audio/mp4, at most 2 MiB) with Inworld and enqueue it as a prompt. Requires the mobile token.",
+      query: { sessionId: "target session id", messageId: "UUID reused for retries" },
+      response: { sessionId: "string", turnId: "string — accepted turn id", ok: "true" },
+      example: `curl -s -H "Authorization: Bearer $MOBILE_TOKEN" -H "Content-Type: audio/mp4" ` +
+        `--data-binary @reply.m4a "${b}/voice/message?sessionId=SESSION_ID&messageId=UUID"`,
+    },
     ...fileRoutesCatalog(b),
     {
       method: "GET",

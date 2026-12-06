@@ -265,8 +265,8 @@ export class SessionManager {
   }
 
   /** Accept a prompt and return its turn id without waiting for the turn to finish. */
-  enqueuePrompt(sessionId: string, text: string): Promise<string> {
-    return promptSession(this.deps, sessionId, text, false);
+  enqueuePrompt(sessionId: string, text: string, messageId?: string): Promise<string> {
+    return promptSession(this.deps, sessionId, text, false, messageId);
   }
 
   /** Stops the running turn, and calls off a pending usage-limit resume. */
