@@ -4,8 +4,12 @@ export interface Point {
   y: number;
 }
 
-/** One mark drawn on a pasted image. `width` and `size` are in image pixels. */
+/**
+ * One edit to a pasted image, kept in its undo history. `width` and `size` are in image pixels.
+ * A crop draws nothing: the latest one sets the region that is shown and attached.
+ */
 export type AnnotationShape =
+  | { kind: "crop"; from: Point; to: Point }
   | { kind: "pen"; color: string; width: number; points: Point[] }
   | { kind: "arrow"; color: string; width: number; from: Point; to: Point }
   | { kind: "rect"; color: string; width: number; from: Point; to: Point }

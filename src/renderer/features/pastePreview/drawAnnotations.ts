@@ -1,5 +1,6 @@
 import { annotationFont } from "./annotationFont";
 import type { AnnotationShape, Point } from "./annotationShape";
+import { boxOf } from "./boxOf";
 
 /** Paint marks onto a context whose units are image pixels. */
 export function drawAnnotations(ctx: CanvasRenderingContext2D, shapes: readonly AnnotationShape[]): void {
@@ -14,6 +15,8 @@ export function drawAnnotations(ctx: CanvasRenderingContext2D, shapes: readonly 
 
 function drawShape(ctx: CanvasRenderingContext2D, shape: AnnotationShape): void {
   switch (shape.kind) {
+    case "crop":
+      return;
     case "pen":
       ctx.strokeStyle = shape.color;
       ctx.lineWidth = shape.width;
@@ -80,10 +83,6 @@ function drawArrow(ctx: CanvasRenderingContext2D, from: Point, to: Point, color:
   ctx.lineTo(to.x - head * Math.cos(angle + 0.45), to.y - head * Math.sin(angle + 0.45));
   ctx.closePath();
   ctx.fill();
-}
-
-function boxOf(a: Point, b: Point): { x: number; y: number; width: number; height: number } {
-  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
 }
 
 /** True for dark hex colors, which need a light outline to stay readable. */

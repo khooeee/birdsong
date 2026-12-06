@@ -10,6 +10,7 @@ import { PasteThumbnails } from "./PasteThumbnails";
 import { pastePreview, type PastePreviewRequest } from "./pastePreviewStore";
 import { useClaimUndoShortcuts } from "./useClaimUndoShortcuts";
 import { usePasteItems } from "./usePasteItems";
+import { visibleBox } from "./visibleBox";
 import "../modals/modal.css";
 import "./pastePreview.css";
 
@@ -117,7 +118,7 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
         ) : null}
         <div className="paste-preview-footer">
           <span className="paste-preview-info">
-            {selected?.bitmap ? `${selected.bitmap.width} × ${selected.bitmap.height}` : ""}
+            {selected?.bitmap ? sizeLabel(visibleBox(selected.shapes, selected.bitmap.width, selected.bitmap.height)) : ""}
           </span>
           {error ? <span className="paste-preview-error" role="alert">{error}</span> : null}
           <button type="button" className="btn" data-native-enter disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
@@ -128,4 +129,8 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
       </div>
     </dialog>
   );
+}
+
+function sizeLabel(box: { width: number; height: number }): string {
+  return `${box.width} × ${box.height}`;
 }

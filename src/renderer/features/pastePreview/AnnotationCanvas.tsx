@@ -6,10 +6,12 @@ import { drawAnnotations } from "./drawAnnotations";
 import { TextAnnotationInput } from "./TextAnnotationInput";
 import { useAnnotationDraw } from "./useAnnotationDraw";
 import { useFitScale } from "./useFitScale";
+import { visibleBox } from "./visibleBox";
 
 /**
  * A pasted image fitted to the stage, with its marks. Two stacked canvases at the image's own size:
  * the lower one holds the image and finished marks, the upper one the mark being drawn.
+ * A crop shifts both inside a clipping frame, so marks keep their image coordinates.
  */
 export function AnnotationCanvas({
   bitmap,
@@ -29,7 +31,8 @@ export function AnnotationCanvas({
   const stageRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLCanvasElement>(null);
   const draftRef = useRef<HTMLCanvasElement>(null);
-  const scale = useFitScale(stageRef, bitmap.width, bitmap.height);
+  const view = visibleBox(shapes, bitmap.width, bitmap.height);
+  const scale = useFitScale(stageRef, view.width, view.height);
   const [textAt, setTextAt] = useState<Point | null>(null);
   const textAtRef = useRef<Point | null>(null);
 
@@ -59,6 +62,7 @@ export function AnnotationCanvas({
     tool,
     color,
     scale,
+    bounds: view,
     enabled: annotating,
     onAdd,
     onTextAt: (at) => {
@@ -68,14 +72,22 @@ export function AnnotationCanvas({
     },
   });
 
+  const placement = {
+    left: -view.x * scale,
+    top: -view.y * scale,
+    width: bitmap.width * scale,
+    height: bitmap.height * scale,
+  };
+
   return (
     <div ref={stageRef} className="paste-preview-stage">
-      <div className="paste-preview-frame" style={{ width: bitmap.width * scale, height: bitmap.height * scale }}>
-        <canvas ref={baseRef} width={bitmap.width} height={bitmap.height} />
+      <div className="paste-preview-frame" style={{ width: view.width * scale, height: view.height * scale }}>
+        <canvas ref={baseRef} width={bitmap.width} height={bitmap.height} style={placement} />
         <canvas
           ref={draftRef}
           width={bitmap.width}
           height={bitmap.height}
+          style={placement}
           className={annotating ? `paste-preview-draw tool-${tool}` : undefined}
           onPointerDown={draw.onPointerDown}
           onPointerMove={draw.onPointerMove}
@@ -84,8 +96,8 @@ export function AnnotationCanvas({
         />
         {textAt ? (
           <TextAnnotationInput
-            left={textAt.x * scale}
-            top={textAt.y * scale}
+            left={(textAt.x - view.x) * scale}
+            top={(textAt.y - view.y) * scale}
             fontSize={annotationDraft.textDisplaySize}
             color={color}
             onCommit={commitText}
