@@ -64,49 +64,49 @@ class BirdsongClient(val config: ServerConfig) {
             title?.let { put("title", it) }
             put("autoTitle", agent.generatesTitles && title == null)
         }
-        return BirdsongJson.decodeFromString(http.send(listOf("sessions"), "POST", body.toString()))
+        return http.sendJson(listOf("sessions"), "POST", body)
     }
 
     /** Session Folders the Mac suggests for new sessions, most recent first, including ones picked on the Mac. */
-    suspend fun recentFolders(): List<String> = BirdsongJson.decodeFromString(http.send(listOf("recent-folders")))
+    suspend fun recentFolders(): List<String> = http.sendJson(listOf("recent-folders"))
 
     /** Agents installed on the Mac; ones this build doesn't know are dropped. */
     suspend fun availableAgents(): List<SessionAgent> =
-        BirdsongJson.decodeFromString<List<String>>(http.send(listOf("agents"))).mapNotNull(SessionAgent::fromRaw)
+        http.sendJson<List<String>>(listOf("agents")).mapNotNull(SessionAgent::fromRaw)
 
     suspend fun planningAgents(): Set<SessionAgent> =
-        BirdsongJson.decodeFromString<List<String>>(http.send(listOf("agents", "planning")))
+        http.sendJson<List<String>>(listOf("agents", "planning"))
             .mapNotNull(SessionAgent::fromRaw).toSet()
 
     suspend fun setPlanMode(active: Boolean, sessionId: String) {
         val body = buildJsonObject { put("active", active) }
-        http.send(listOf("sessions", sessionId, "plan-mode"), "POST", body.toString())
+        http.send(listOf("sessions", sessionId, "plan-mode"), "POST", body)
     }
 
     suspend fun buildPlan(eventId: String, sessionId: String) {
         val body = buildJsonObject { put("eventId", eventId) }
-        http.send(listOf("sessions", sessionId, "build-plan"), "POST", body.toString())
+        http.send(listOf("sessions", sessionId, "build-plan"), "POST", body)
     }
 
     /** Installed agents with usage to show, in display order. */
-    suspend fun usageAgents(): List<UsageAgent> = BirdsongJson.decodeFromString(http.send(listOf("usage")))
+    suspend fun usageAgents(): List<UsageAgent> = http.sendJson(listOf("usage"))
 
     /** Runs the agent's own usage command on the Mac now; a failed read comes back with `error` set. */
-    suspend fun usage(agent: String): AgentUsage = BirdsongJson.decodeFromString(http.send(listOf("usage", agent)))
+    suspend fun usage(agent: String): AgentUsage = http.sendJson(listOf("usage", agent))
 
     /** Spends one earned Codex reset on the Mac and returns its outcome. Call only after the user confirms. */
     suspend fun useResetCredit(agent: String, creditId: String): String =
-        BirdsongJson.decodeFromString<ResetCreditReply>(http.send(listOf("usage", agent, "reset-credits", creditId), "POST")).outcome
+        http.sendJson<ResetCreditReply>(listOf("usage", agent, "reset-credits", creditId), "POST").outcome
 
     /** Checks one agent's CLI on the Mac now: install, versions and sign-in. */
-    suspend fun agentHealth(agent: String): AgentHealth = BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent)))
+    suspend fun agentHealth(agent: String): AgentHealth = http.sendJson(listOf("agent-health", agent))
 
     /** Starts updating one agent's CLI on the Mac and answers at once; the result arrives on `agent-health/events`. */
     suspend fun startAgentUpdate(agent: String): AgentUpdates =
-        BirdsongJson.decodeFromString(http.send(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false")))
+        http.sendJson(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false"))
 
     /** Every cron in the Mac's crons.json, in file order. */
-    suspend fun crons(): CronsSnapshot = BirdsongJson.decodeFromString(http.send(listOf("crons")))
+    suspend fun crons(): CronsSnapshot = http.sendJson(listOf("crons"))
 
     /**
      * Adds one cron on the Mac and returns the full list after adding. A `home` cron sends its prompt to Home,
@@ -129,13 +129,13 @@ class BirdsongClient(val config: ServerConfig) {
             title?.let { put("title", it) }
             put("enabled", enabled)
         }
-        return BirdsongJson.decodeFromString(http.send(listOf("crons"), "POST", body.toString()))
+        return http.sendJson(listOf("crons"), "POST", body)
     }
 
     /** Continue with: the same session carries on with `agent`, which gets a brief of the work so far. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent): Session {
         val body = buildJsonObject { put("agent", agent.raw) }
-        return BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "continue"), "POST", body.toString()))
+        return http.sendJson(listOf("sessions", sessionId, "continue"), "POST", body)
     }
 
     suspend fun setPinned(pinned: Boolean, sessionId: String) {
@@ -143,16 +143,16 @@ class BirdsongClient(val config: ServerConfig) {
     }
 
     suspend fun snoozeSession(sessionId: String, at: String) {
-        http.send(listOf("sessions", sessionId, "snooze"), "POST", buildJsonObject { put("at", at) }.toString())
+        http.send(listOf("sessions", sessionId, "snooze"), "POST", buildJsonObject { put("at", at) })
     }
 
     suspend fun snoozePullRequests(sessionId: String): List<String> =
-        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "snooze")))
+        http.sendJson(listOf("sessions", sessionId, "snooze"))
 
     suspend fun snoozeSessionForPullRequest(sessionId: String, url: String, waitForApproval: Boolean) {
         val key = if (waitForApproval) "pullRequestApprovalUrl" else "pullRequestUrl"
         val body = buildJsonObject { put(key, url) }
-        http.send(listOf("sessions", sessionId, "snooze"), "POST", body.toString())
+        http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 
     /** Shows or clears the unread dot, here and on the Mac. */
@@ -162,11 +162,11 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** A copy of the session with the same agent, folders and history, pinned if the source is. */
     suspend fun forkSession(sessionId: String): Session =
-        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "fork"), "POST"))
+        http.sendJson(listOf("sessions", sessionId, "fork"), "POST")
 
     /** Replaces the title; the agent stops naming the session. */
     suspend fun rename(sessionId: String, title: String) {
-        http.send(listOf("sessions", sessionId, "rename"), "POST", buildJsonObject { put("title", title) }.toString())
+        http.send(listOf("sessions", sessionId, "rename"), "POST", buildJsonObject { put("title", title) })
     }
 
     /** Sends, or steers into the running turn where the agent supports it. */
@@ -186,7 +186,7 @@ class BirdsongClient(val config: ServerConfig) {
             put(field, value)
             draftRevision?.let { put("draftRevision", it) }
         }
-        http.send(listOf("sessions", sessionId, route), "POST", body.toString())
+        http.send(listOf("sessions", sessionId, route), "POST", body)
     }
 
     suspend fun cancel(sessionId: String) {
@@ -195,7 +195,7 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** The model, effort and per-model choices; the Mac connects the session's agent first if needed. */
     suspend fun configPickers(sessionId: String): ConfigPickers =
-        BirdsongJson.decodeFromString<ConfigPickers.Wire>(http.send(listOf("sessions", sessionId, "config"))).toPickers()
+        http.sendJson<ConfigPickers.Wire>(listOf("sessions", sessionId, "config")).toPickers()
 
     /** Picks a model, effort or per-model setting and returns the updated choices. */
     suspend fun setConfigOption(configId: String, value: String, sessionId: String): ConfigPickers {
@@ -203,8 +203,7 @@ class BirdsongClient(val config: ServerConfig) {
             put("configId", configId)
             put("value", value)
         }
-        val reply = http.send(listOf("sessions", sessionId, "config"), "POST", body.toString())
-        return BirdsongJson.decodeFromString<ConfigPickers.Wire>(reply).toPickers()
+        return http.sendJson<ConfigPickers.Wire>(listOf("sessions", sessionId, "config"), "POST", body).toPickers()
     }
 
     /** Registers this tablet's FCM token for an alert when a turn finishes. */
@@ -233,17 +232,17 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** Asks the Mac to stop scanning and flush any matches already found. */
     suspend fun stopFindInHistory(id: String) {
-        http.send(listOf("sessions", "find", "stop"), "POST", buildJsonObject { put("id", id) }.toString())
+        http.send(listOf("sessions", "find", "stop"), "POST", buildJsonObject { put("id", id) })
     }
 
     /** Reopens an archived on-disk session onto the rail without changing focus on the Mac. */
     suspend fun reopenSession(sessionId: String): Session =
-        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "reopen"), "POST"))
+        http.sendJson(listOf("sessions", sessionId, "reopen"), "POST")
 
     suspend fun dropConnections() = http.dropConnections()
 
     private fun deviceBody(token: String) = buildJsonObject {
         put("platform", "fcm")
         put("token", token)
-    }.toString()
+    }
 }

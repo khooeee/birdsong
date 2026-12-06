@@ -7,7 +7,6 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
-import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
@@ -47,6 +46,8 @@ import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
 import { setSessionUnread } from "./setSessionUnread";
+import { setSessionPlanningMode } from "./setSessionPlanningMode";
+import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
@@ -71,7 +72,8 @@ export class SessionManager {
   });
   private worktrees = new AgentWorktrees(this.workingFolders);
   private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.resumer, this.worktrees);
-  private find = new SessionFind(this.state);
+  /** Find in History across every session on disk. */
+  readonly find = new SessionFind(this.state);
   private deps: SessionDeps = {
     state: this.state,
     persistence: this.persistence,
@@ -79,7 +81,8 @@ export class SessionManager {
     agents: this.agents,
   };
   private rail = new SessionRail(this.deps);
-  private snoozes = new SessionSnoozes(this.deps);
+  /** Timed and pull request snoozes; a snoozed session leaves Pinned until it wakes. */
+  readonly snoozes = new SessionSnoozes(this.deps);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
 
@@ -140,18 +143,6 @@ export class SessionManager {
 
   unpinSession(sessionId: string): void {
     this.rail.unpin(sessionId);
-  }
-
-  snoozeSession(sessionId: string, at: unknown, inMinutes?: number): Promise<number> {
-    return this.snoozes.snooze(sessionId, at, inMinutes);
-  }
-
-  startPullRequestSnoozePolling(): void {
-    this.snoozes.startPullRequestPolling();
-  }
-
-  snoozeSessionForPullRequest(sessionId: string, url: unknown, condition: PullRequestSnooze["condition"]): Promise<void> {
-    return this.snoozes.snoozeForPullRequest(sessionId, url, condition);
   }
 
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */
@@ -235,30 +226,8 @@ export class SessionManager {
     return reopenArchivedSession(this.deps, sessionId);
   }
 
-  /** Start uncapped history search; progress arrives via find:progress / find:done. */
-  startFindInSessions(query: string, searchId: number): { searchId: number } {
-    return this.find.start(query, searchId);
-  }
-
-  /** Run an independent streaming history search for remote clients. */
-  streamFindInSessions(
-    query: string,
-    isCurrent: () => boolean,
-    send: (channel: string, payload: unknown) => void,
-  ): Promise<void> {
-    return this.find.stream(query, isCurrent, send);
-  }
-
-  stopFindInSessions(): void {
-    this.find.stop();
-  }
-
-  async setPlanningMode(sessionId: string, active: boolean): Promise<void> {
-    const session = await this.hydration.ensure(sessionId);
-    if (!session) throw new Error("No session");
-    const acp = await this.agents.ensureSession(session);
-    await acp.setPlanningMode(active);
-    await this.persist();
+  setPlanningMode(sessionId: string, active: boolean): Promise<void> {
+    return setSessionPlanningMode(this.deps, sessionId, active);
   }
 
   async buildPlan(sessionId: string, eventId: string): Promise<void> {
@@ -298,11 +267,7 @@ export class SessionManager {
   }
 
   respondAskQuestion(requestId: string, outcome: unknown): void {
-    const { state } = this;
-    const sessionId = state.askOwners.get(requestId);
-    if (!sessionId) return;
-    state.askOwners.delete(requestId);
-    state.agents.get(sessionId)?.respondAskQuestion(requestId, outcome);
+    respondAskQuestion(this.state, requestId, outcome);
   }
 
   async getTranscript(sessionId: string): Promise<TranscriptTurn[]> {

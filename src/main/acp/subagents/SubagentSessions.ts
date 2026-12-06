@@ -4,6 +4,7 @@ import type { AgentKind } from "../../../shared/agentKind";
 import type { TranscriptItem, TranscriptTurn } from "../../../shared/transcript";
 import { SessionOutput } from "../SessionOutput";
 import { TurnBuilder } from "../TurnBuilder";
+import { stoppedItem } from "../stoppedItem";
 import type { SubagentUpdate } from "./SubagentUpdate";
 
 type Spawned = Extract<SubagentUpdate, { sessionUpdate: "subagent_spawned" }>;
@@ -121,7 +122,7 @@ export class SubagentSessions {
     subagent.output.finish(state);
     subagent.output.reset();
     if (state === "cancelled" || state === "disconnected") {
-      subagent.turns.stop({ id: randomUUID(), role: "stopped", text: "Stopped", at: Date.now() });
+      subagent.turns.stop(stoppedItem());
     } else {
       subagent.turns.complete();
     }

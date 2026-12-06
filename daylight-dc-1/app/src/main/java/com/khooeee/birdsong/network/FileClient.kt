@@ -12,13 +12,13 @@ import kotlinx.serialization.json.put
 class FileClient(private val http: BirdsongHttp) {
     /** The session's working folders as the Mac has them now. */
     suspend fun workingFolders(sessionId: String): List<WorkingFolder> =
-        BirdsongJson.decodeFromString<Session>(http.send(listOf("sessions", sessionId))).workingFolders.orEmpty()
+        http.sendJson<Session>(listOf("sessions", sessionId)).workingFolders.orEmpty()
 
     suspend fun listFolder(path: String, sessionId: String): DirListing =
-        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "files"), query = mapOf("path" to path)))
+        http.sendJson(listOf("sessions", sessionId, "files"), query = mapOf("path" to path))
 
     suspend fun read(path: String, sessionId: String): FileContent =
-        BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "file"), query = mapOf("path" to path)))
+        http.sendJson(listOf("sessions", sessionId, "file"), query = mapOf("path" to path))
 
     /** Saves `text`; refused with `conflict` if the file changed since `baseMtimeMs`. Null overwrites. */
     suspend fun write(path: String, text: String, baseMtimeMs: Double?, sessionId: String): FileWriteResult {
@@ -27,6 +27,6 @@ class FileClient(private val http: BirdsongHttp) {
             put("text", text)
             put("baseMtimeMs", baseMtimeMs)
         }
-        return BirdsongJson.decodeFromString(http.send(listOf("sessions", sessionId, "file"), "PUT", body.toString()))
+        return http.sendJson(listOf("sessions", sessionId, "file"), "PUT", body)
     }
 }

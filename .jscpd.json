@@ -5,7 +5,8 @@
   "ignorePattern": [
     "import\\s+[\\w.*]+",
     "(?x) # LineIcon wrappers share SVG defaults; each icon has distinct geometry.\n(?:export\\s+function\\s+\\w+Icon\\b[^\\n]*\\{\\s*return\\s*\\(\\s*)?<LineIcon\\b[^>]*>[\\s\\S]*?</LineIcon>",
-    "(?xm) # Programmatic UIKit controllers all supply an unavailable storyboard initializer.\n^\\s*@available\\(\\*,\\s*unavailable\\)\\s*\\n\\s*required\\s+init\\?\\(coder:\\s*NSCoder\\)[^\\n]*"
+    "(?xm) # Programmatic UIKit controllers all supply an unavailable storyboard initializer.\n^\\s*@available\\(\\*,\\s*unavailable\\)\\s*\\n\\s*required\\s+init\\?\\(coder:\\s*NSCoder\\)[^\\n]*",
+    "(?x) # Daylight client calls that only declare a route and its JSON body; each route's fields differ.\nsuspend\\s+fun\\s+\\w+\\([^)]*\\)[^{=]*\\{\\s*val\\s+body\\s*=\\s*buildJsonObject\\s*\\{[^{}]*\\}\\s*return\\s+http\\.sendJson\\([^\\n]*\\)\\s*\\}"
   ],
   "minTokens": 50,
   "minLines": 6,

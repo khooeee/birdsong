@@ -9,6 +9,9 @@ import type { PromptDelivery } from "./PromptDelivery";
 import { MidTurnPrompts } from "./MidTurnPrompts";
 import { withHostPrompt } from "./withHostPrompt";
 import { createPromptDelivery } from "./createPromptDelivery";
+import { queuedPromptTurns } from "./queuedPromptTurns";
+import { stopAutonomousTurn } from "./stopAutonomousTurn";
+import { stoppedItem } from "./stoppedItem";
 
 /** Sends prompts (or steers), tracks whether a turn is running, and cancels it. */
 export class PromptRunner {
@@ -24,25 +27,14 @@ export class PromptRunner {
   private midTurn = new MidTurnPrompts();
 
   constructor(private host: PromptHost) {
-    const { turns } = host;
     this.completion = new PromptCompletion(() => {
       if (this.promptTurnId) {
         host.planning.complete(this.promptTurnId);
-        turns.complete(this.promptTurnId);
+        host.turns.complete(this.promptTurnId);
       }
       host.callbacks().onPromptComplete();
     });
-    this.prompts = new PromptQueue(
-      (text) => this.runPrompt(text),
-      {
-        onWaiting: (id) => turns.setQueued(id, true),
-        onReleased: (id) => turns.activate(id),
-        onDiscarded: (id) => {
-          const removed = turns.discard(id);
-          if (removed) host.callbacks().onTurnRemoved?.(removed.id);
-        },
-      },
-    );
+    this.prompts = new PromptQueue((text) => this.runPrompt(text), queuedPromptTurns(host));
     // Planning follow-ups get their own turn and supersede the previous proposal.
     this.delivery = createPromptDelivery(host, this.prompts, this.midTurn, () => this.turnRunning && !host.planning.active);
   }
@@ -165,11 +157,8 @@ export class PromptRunner {
         throw error;
       },
     );
-    if (options?.wait === false) {
-      void finished.catch(() => undefined);
-      return turnId;
-    }
-    await finished;
+    if (options?.wait === false) void finished.catch(() => undefined);
+    else await finished;
     return turnId;
   }
 
@@ -192,10 +181,7 @@ export class PromptRunner {
     const turnId = host.turns.activeTurnId();
     if (autonomousId) {
       try {
-        const result = await connection.agent.request("_session/async_task/stop", {
-          sessionId, asyncTaskId: autonomousId,
-        }) as { stopped?: boolean };
-        if (result.stopped) this.endAutonomousTurn(autonomousId, "stopped");
+        if (await stopAutonomousTurn(connection, sessionId, autonomousId)) this.endAutonomousTurn(autonomousId, "stopped");
       } finally {
         if (this.autonomousTurnId === autonomousId) this.stopping = false;
       }
@@ -212,7 +198,7 @@ export class PromptRunner {
   }
 
   private stopTurn(turnId: string): void {
-    this.host.turns.stop({ id: randomUUID(), role: "stopped", text: "Stopped", at: Date.now() }, turnId);
+    this.host.turns.stop(stoppedItem(), turnId);
   }
 
   dispose(): void {
@@ -258,9 +244,7 @@ export class PromptRunner {
       try {
         return await this.requestPrompt(prompt);
       } catch (error) {
-        if (!/session not found/i.test(formatAgentError(error)) || host.isDisposed() || !host.connection()) {
-          throw error;
-        }
+        if (!/session not found/i.test(formatAgentError(error)) || host.isDisposed() || !host.connection()) throw error;
       }
       await host.renewSession();
       host.showUpdates();

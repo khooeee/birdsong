@@ -83,7 +83,7 @@ export function registerIpc({
     },
   );
   ipcMain.on("prompt:completionListenerReady", ({ sender }) => {
-    if (sender === getMainWindow()?.webContents) sessions.startPullRequestSnoozePolling();
+    if (sender === getMainWindow()?.webContents) sessions.snoozes.startPullRequestPolling();
   });
   ipcMain.handle("sessions:list", () => sessions.list());
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
@@ -100,9 +100,9 @@ export function registerIpc({
   ipcMain.handle("sessions:unpin", (_e, sessionId: string) => {
     sessions.unpinSession(sessionId);
   });
-  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozeSession(sessionId, at));
+  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozes.snooze(sessionId, at));
   ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"]) =>
-    sessions.snoozeSessionForPullRequest(sessionId, url, condition));
+    sessions.snoozes.snoozeForPullRequest(sessionId, url, condition));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });
@@ -113,10 +113,10 @@ export function registerIpc({
     sessions.navigateToEvent(sessionId, turnId, eventId),
   );
   ipcMain.handle("sessions:findInSessions", (_e, query: string, searchId: number) =>
-    sessions.startFindInSessions(query, searchId),
+    sessions.find.start(query, searchId),
   );
   ipcMain.handle("sessions:stopFindInSessions", () => {
-    sessions.stopFindInSessions();
+    sessions.find.stop();
   });
   ipcMain.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
   ipcMain.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
