@@ -15,6 +15,11 @@
   margin: 0;
 }
 
+/* Sets the new snooze form apart from the pending list above it. */
+.snooze-dialog h3 {
+  margin-top: 12px;
+}
+
 .snooze-error {
   color: var(--danger);
 }

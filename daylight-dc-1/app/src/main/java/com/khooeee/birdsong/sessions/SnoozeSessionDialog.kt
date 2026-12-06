@@ -100,7 +100,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                     Text(
                         "Add another snooze",
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = Spacing.m).semantics { heading() },
+                        modifier = Modifier.padding(top = Spacing.xxl).semantics { heading() },
                     )
                 }
                 Text("Snooze until")
