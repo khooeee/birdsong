@@ -7,6 +7,7 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
+import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
@@ -149,8 +150,8 @@ export class SessionManager {
     this.snoozes.startPullRequestPolling();
   }
 
-  snoozeSessionForPullRequest(sessionId: string, url: unknown): Promise<void> {
-    return this.snoozes.snoozeForPullRequest(sessionId, url);
+  snoozeSessionForPullRequest(sessionId: string, url: unknown, condition: PullRequestSnooze["condition"]): Promise<void> {
+    return this.snoozes.snoozeForPullRequest(sessionId, url, condition);
   }
 
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */

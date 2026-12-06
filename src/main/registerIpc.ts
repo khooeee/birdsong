@@ -4,6 +4,7 @@ import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
 import type { CronInput } from "../shared/cronInput";
+import type { PullRequestSnooze } from "../shared/pullRequestSnooze";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
 import { availableAgents } from "./acp/availableAgents";
@@ -100,8 +101,8 @@ export function registerIpc({
     sessions.unpinSession(sessionId);
   });
   ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozeSession(sessionId, at));
-  ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string) =>
-    sessions.snoozeSessionForPullRequest(sessionId, url));
+  ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"]) =>
+    sessions.snoozeSessionForPullRequest(sessionId, url, condition));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

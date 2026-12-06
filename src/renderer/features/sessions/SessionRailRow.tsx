@@ -77,7 +77,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       {(session.snoozedUntil !== undefined || session.snoozedPullRequest) && (
-        <SessionSnoozeIndicator until={session.snoozedUntil} pullRequestUrl={session.snoozedPullRequest?.url} />
+        <SessionSnoozeIndicator until={session.snoozedUntil} pullRequest={session.snoozedPullRequest} />
       )}
       <SessionVoiceIndicator sessionId={session.id} />
       <span className="rail-session-end">

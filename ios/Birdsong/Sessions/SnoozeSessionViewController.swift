@@ -2,13 +2,13 @@ import UIKit
 
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: Int {
-        case time, pullRequest
+        case time, checks, approval
     }
 
     private let client: BirdsongClient
     private let session: Session
     private let onSaved: (Bool) -> Void
-    private let triggerPicker = UISegmentedControl(items: ["a specific time", "PR checks finish"])
+    private let triggerPicker = UISegmentedControl(items: ["Specific time", "PR checks finish", "PR is approved"])
     private let picker = UIDatePicker()
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pullRequestFields: SnoozePullRequestFields
@@ -33,7 +33,8 @@ final class SnoozeSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpFormSheet(title: "Snooze Session", confirm: saveButton)
-        triggerPicker.selectedSegmentIndex = (session.snoozedPullRequest == nil ? Trigger.time : Trigger.pullRequest).rawValue
+        let initialTrigger: Trigger = session.snoozedPullRequest.map { $0.waitsForApproval ? .approval : .checks } ?? .time
+        triggerPicker.selectedSegmentIndex = initialTrigger.rawValue
         triggerPicker.addAction(UIAction { [weak self] _ in self?.updateTrigger() }, for: .valueChanged)
         picker.datePickerMode = .dateAndTime
         picker.preferredDatePickerStyle = .inline
@@ -79,6 +80,7 @@ final class SnoozeSessionViewController: UIViewController {
     private func save() {
         let until = picker.date
         let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
+        let waitForApproval = triggerPicker.selectedSegmentIndex == Trigger.approval.rawValue
         if isTimed && until <= .now {
             errorLabel.show("Choose a time in the future.")
             return
@@ -90,7 +92,7 @@ final class SnoozeSessionViewController: UIViewController {
             do {
                 let pinned: Bool
                 if let pullRequest {
-                    pinned = try await client.snoozeSession(session.id, pullRequest: pullRequest.url)
+                    pinned = try await client.snoozeSession(session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval)
                 } else {
                     pinned = try await client.snoozeSession(session.id, until: until)
                 }

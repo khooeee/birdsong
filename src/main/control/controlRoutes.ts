@@ -195,10 +195,15 @@ export async function handleControlRequest(
       return sendJson(res, 200, pullRequests.map(({ url }) => url));
     }
     if (method === "POST" && action === "snooze") {
-      const { at, pullRequestUrl } = await readJson(req);
-      if (pullRequestUrl !== undefined) {
-        if (at !== undefined) return sendJson(res, 400, { error: "Give exactly one of at or pullRequestUrl." });
-        await sessions.snoozeSessionForPullRequest(sessionId, pullRequestUrl);
+      const { at, pullRequestUrl, pullRequestApprovalUrl } = await readJson(req);
+      const useApproval = pullRequestApprovalUrl !== undefined;
+      if (pullRequestUrl !== undefined || useApproval) {
+        if (at !== undefined || (useApproval && pullRequestUrl !== undefined)) {
+          return sendJson(res, 400, { error: "Give exactly one of at, pullRequestUrl, or pullRequestApprovalUrl." });
+        }
+        await sessions.snoozeSessionForPullRequest(
+          sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
+        );
         const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
         const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
         return sendJson(res, 200, { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });

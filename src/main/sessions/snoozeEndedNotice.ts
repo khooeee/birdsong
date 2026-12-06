@@ -2,6 +2,7 @@ const pullRequestNotice = {
   passed: "✅ Back from snooze: checks passed on",
   failed: "❌ Back from snooze: checks failed on",
   empty: "⏰ Back from snooze: no checks appeared on",
+  approved: "✅ Back from snooze: PR approved",
   closed: "⏰ Back from snooze: PR closed",
   merged: "⏰ Back from snooze: PR merged",
 };

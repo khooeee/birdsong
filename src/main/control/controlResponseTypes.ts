@@ -51,7 +51,7 @@ export const controlResponseTypes = {
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
     snoozedUntil: "optional number — epoch ms when the session re-pins itself",
-    snoozedPullRequest: "optional { url, repin } — watch GitHub checks, then restore the previous pin state",
+    snoozedPullRequest: "optional { url, repin, condition } — watch GitHub checks or approval, then restore the previous pin state",
     interrupted: "optional boolean — quitting interrupted this session mid-turn; a prompt clears it",
     paused: "optional boolean — compatibility alias for interrupted",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",

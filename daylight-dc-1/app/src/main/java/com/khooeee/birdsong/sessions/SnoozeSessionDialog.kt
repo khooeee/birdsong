@@ -32,10 +32,24 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
 
+private enum class SnoozeTrigger(val title: String) {
+    Time("a specific time"),
+    Checks("PR checks finish"),
+    Approval("PR is approved"),
+}
+
 @Composable
 fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
-    var timed by remember(session.id) { mutableStateOf(session.snoozedPullRequest == null) }
+    var trigger by remember(session.id) {
+        val watch = session.snoozedPullRequest
+        mutableStateOf(when {
+            watch == null -> SnoozeTrigger.Time
+            watch.waitsForApproval -> SnoozeTrigger.Approval
+            else -> SnoozeTrigger.Checks
+        })
+    }
+    val timed = trigger == SnoozeTrigger.Time
     var due by remember(session.id) {
         mutableStateOf(session.snoozedUntil?.let { Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()) }
             ?: ZonedDateTime.now().plusHours(24))
@@ -62,8 +76,6 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     val choices = if (previousPr != null && previousPr !in links) listOf(previousPr) + links else links
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
-    val timeChoice = "a specific time"
-    val prChoice = "PR checks finish"
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -72,11 +84,11 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Snooze until")
                 ChoiceButton(
-                    if (timed) timeChoice else prChoice,
-                    listOf(timeChoice, prChoice),
+                    trigger.title,
+                    SnoozeTrigger.entries.map(SnoozeTrigger::title),
                     enabled = !saving,
                 ) { index ->
-                    timed = index == 0
+                    trigger = SnoozeTrigger.entries[index]
                     error = null
                 }
                 if (timed) {
@@ -115,10 +127,13 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                 }
                 saving = true
                 error = null
+                val waitForApproval = trigger == SnoozeTrigger.Approval
                 scope.launch {
                     try {
                         if (timed) client.snoozeSession(session.id, until.toString())
-                        else if (pullRequest != null) client.snoozeSessionForPullRequest(session.id, pullRequest.url)
+                        else if (pullRequest != null) {
+                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval)
+                        }
                         onDismiss()
                     } catch (cancelled: CancellationException) {
                         throw cancelled

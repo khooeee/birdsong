@@ -63,12 +63,13 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, or pullRequestUrl. A timed snooze pins the session at the chosen time. A PR snooze waits for GitHub checks to finish. Can change a pending snooze. Pinning manually ends the snooze early. Home stays pinned.",
+    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. A timed snooze pins the session at the chosen time. A GitHub PR snooze waits for checks to finish or for approval. Can change a pending snooze. Pinning manually ends the snooze early. Home stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
       inMinutes: { type: "number", description: "Minutes from now" },
       pullRequestUrl: { type: "string", description: "GitHub pull request URL; waits for checks on the latest commit" },
+      pullRequestApprovalUrl: { type: "string", description: "GitHub pull request URL; waits for approval" },
     },
   ),
 ];

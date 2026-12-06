@@ -2,6 +2,7 @@ import { powerMonitor } from "electron";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import { addSessionNotice } from "./addSessionNotice";
+import { readPullRequestApproval } from "./readPullRequestApproval";
 import { readPullRequestChecks } from "./readPullRequestChecks";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { snoozeEndedNotice } from "./snoozeEndedNotice";
@@ -10,11 +11,21 @@ import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionDeps } from "./SessionDeps";
 
-const POLL_MS = 60_000;
-const EMPTY_CHECK_GRACE_MS = 5 * POLL_MS;
-type CheckStatus = Awaited<ReturnType<typeof readPullRequestChecks>>;
+const CHECK_POLL_MS = 60_000;
+const APPROVAL_POLL_MS = 5 * 60_000;
+const EMPTY_CHECK_GRACE_MS = 5 * CHECK_POLL_MS;
 type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
 type Wake = { session: ManagedSession; repin: boolean; notice: string };
+
+function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
+  return condition === "approval" ? readPullRequestApproval(url) : readPullRequestChecks(url);
+}
+
+type PullRequestStatus = Awaited<ReturnType<typeof readPullRequestStatus>>;
+
+function pollInterval(watch: PullRequestSnooze): number {
+  return watch.condition === "approval" ? APPROVAL_POLL_MS : CHECK_POLL_MS;
+}
 
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -27,7 +38,7 @@ export class SessionSnoozes {
   start(): void {
     if (this.running) return;
     this.running = true;
-    powerMonitor.on("resume", this.check);
+    powerMonitor.on("resume", this.resume);
     this.check();
   }
 
@@ -41,7 +52,7 @@ export class SessionSnoozes {
   stop(): void {
     this.running = false;
     this.pullRequestPollingReady = false;
-    powerMonitor.off("resume", this.check);
+    powerMonitor.off("resume", this.resume);
     clearTimeout(this.timer);
     this.timer = undefined;
   }
@@ -57,23 +68,23 @@ export class SessionSnoozes {
     return until;
   }
 
-  async snoozeForPullRequest(sessionId: string, url: unknown): Promise<void> {
+  async snoozeForPullRequest(sessionId: string, url: unknown, condition: PullRequestSnooze["condition"]): Promise<void> {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const session = this.getSession(sessionId);
     const { snoozedUntil, snoozedPullRequest } = session;
     const repin = this.shouldRepin(session);
-    const status = await readPullRequestChecks(pr.url);
+    const watch = { url: pr.url, repin, condition };
+    const status = await readPullRequestStatus(watch);
     if (session !== this.getSession(sessionId) || snoozedUntil !== session.snoozedUntil ||
         snoozedPullRequest !== session.snoozedPullRequest || repin !== this.shouldRepin(session)) {
       throw new Error("The session's snooze or pin state changed. Open Snooze again.");
     }
 
-    const watch = { url: pr.url, repin };
     delete session.snoozedUntil;
     session.snoozedPullRequest = watch;
     const ready = this.pullRequestPollingReady;
-    const poll: Poll = { nextAt: ready ? Date.now() + POLL_MS : 0 };
+    const poll: Poll = { nextAt: ready ? Date.now() + pollInterval(watch) : 0 };
     this.polls.set(watch, poll);
     await this.saveSnooze(sessionId);
     if (ready && !poll.inFlight) this.observe(session, watch, poll, status);
@@ -100,44 +111,62 @@ export class SessionSnoozes {
     return persistence.persist();
   }
 
-  private check = (): void => {
+  private resume = (): void => this.check(true);
+
+  private check = (resuming = false): void => {
     if (!this.running) return;
     const now = Date.now();
     let next = Infinity;
     const wakes: Wake[] = [];
-    const requests = new Map<string, Promise<CheckStatus>>();
+    const requests = new Map<string, Promise<PullRequestStatus>>();
     for (const session of this.deps.state.sessions.values()) {
       const until = session.snoozedUntil;
       const watch = session.snoozedPullRequest;
       if (watch) {
-        if (this.pullRequestPollingReady) next = Math.min(next, this.poll(session, watch, now, requests));
+        if (this.pullRequestPollingReady) {
+          const due = this.poll(session, watch, now, requests, resuming && watch.condition === "approval");
+          next = Math.min(next, due);
+        }
       } else if (until !== undefined) {
-        if (until > now) next = Math.min(next, until);
+        if (until > now) next = Math.min(next, until, now + CHECK_POLL_MS);
         else wakes.push({ session, repin: true, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
       }
     }
     this.wake(wakes);
     clearTimeout(this.timer);
-    this.timer = next === Infinity ? undefined : setTimeout(this.check, Math.min(POLL_MS, next - now));
+    this.timer = next === Infinity ? undefined : setTimeout(this.check, next - now);
   };
 
-  private poll(session: ManagedSession, watch: PullRequestSnooze, now: number, requests: Map<string, Promise<CheckStatus>>): number {
+  private poll(
+    session: ManagedSession, watch: PullRequestSnooze, now: number,
+    requests: Map<string, Promise<PullRequestStatus>>, force: boolean,
+  ): number {
     const poll = this.polls.get(watch) ?? { nextAt: 0 };
+    // A request started before sleep may return an outdated review decision.
+    if (force) poll.nextAt = 0;
     if (poll.nextAt > now) return poll.nextAt;
-    if (poll.inFlight) return now + POLL_MS;
-    poll.nextAt = now + POLL_MS;
+    const interval = pollInterval(watch);
+    if (poll.inFlight) return now + interval;
+    const nextAt = now + interval;
+    poll.nextAt = nextAt;
     poll.inFlight = true;
     this.polls.set(watch, poll);
-    const request = requests.get(watch.url) ?? readPullRequestChecks(watch.url);
-    requests.set(watch.url, request);
-    void request.then((status) => this.observe(session, watch, poll, status)).catch((error) => {
+    const key = `${watch.condition}:${watch.url}`;
+    const request = requests.get(key) ?? readPullRequestStatus(watch);
+    requests.set(key, request);
+    void request.then((status) => {
+      if (poll.nextAt === nextAt) this.observe(session, watch, poll, status);
+    }).catch((error) => {
       delete poll.empty;
       console.warn("[snooze] Could not check pull request:", error);
-    }).finally(() => { poll.inFlight = false; });
-    return poll.nextAt;
+    }).finally(() => {
+      poll.inFlight = false;
+      if (poll.nextAt <= Date.now()) this.check();
+    });
+    return nextAt;
   }
 
-  private observe(session: ManagedSession, watch: PullRequestSnooze, poll: Poll, status: CheckStatus): void {
+  private observe(session: ManagedSession, watch: PullRequestSnooze, poll: Poll, status: PullRequestStatus): void {
     if (!this.running || !this.pullRequestPollingReady || this.deps.state.sessions.get(session.id) !== session ||
         session.snoozedPullRequest !== watch) return;
     if (status.result === "empty") {

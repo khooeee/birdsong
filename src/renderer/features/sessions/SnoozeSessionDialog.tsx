@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
+import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import type { Session } from "../../../shared/session";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
@@ -8,12 +9,14 @@ import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import "../modals/modal.css";
 import "./snoozeSessionDialog.css";
 
+type Trigger = "time" | PullRequestSnooze["condition"];
+
 export function SnoozeSessionDialog({ session, onDismiss }: {
   session: Session;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [kind, setKind] = useState(session.snoozedPullRequest ? "pullRequest" : "time");
+  const [kind, setKind] = useState<Trigger>(session.snoozedPullRequest?.condition ?? "time");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(session.snoozedUntil, getAppSettingsCache());
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -40,7 +43,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         await window.birdsong.snoozeSession(session.id, date.toISOString());
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
-        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl);
+        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind);
       }
       dialog.current?.close();
     } catch (error) {
@@ -57,11 +60,12 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         <label>
           Snooze until
           <ModalSelect autoFocus value={kind} disabled={saving} onChange={(event) => {
-            setKind(event.target.value);
+            setKind(event.target.value as Trigger);
             setError("");
           }}>
             <option value="time">a specific time</option>
-            <option value="pullRequest">PR checks finish</option>
+            <option value="checks">PR checks finish</option>
+            <option value="approval">PR is approved</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (
