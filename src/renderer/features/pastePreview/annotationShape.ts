@@ -13,5 +13,5 @@ export type AnnotationShape =
   | { kind: "pen"; color: string; width: number; points: Point[] }
   | { kind: "arrow"; color: string; width: number; from: Point; to: Point }
   | { kind: "rect"; color: string; width: number; from: Point; to: Point }
-  | { kind: "redact"; from: Point; to: Point }
+  | { kind: "fill"; color: string; from: Point; to: Point }
   | { kind: "text"; color: string; size: number; at: Point; text: string };

@@ -44,7 +44,7 @@ export function AnnotationToolbar({
         {ANNOTATION_COLORS.map((entry) => (
           <button key={entry.value} type="button" role="radio" className="paste-preview-swatch"
             aria-checked={color === entry.value} aria-label={entry.label} title={entry.label}
-            disabled={off || tool === "redact" || tool === "crop"} style={{ background: entry.value }}
+            disabled={off || tool === "crop"} style={{ background: entry.value }}
             onClick={() => onColor(entry.value)} />
         ))}
       </div>

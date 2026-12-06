@@ -301,7 +301,7 @@ Speed optimizations:
 Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
-- Pasting an image into a prompt shows it first. **Attach** (Enter) adds it; **Cancel** (Escape) drops it. Mark it up first if you like; the pen is ready as soon as it opens. The tools are pen (P), arrow (A), box (B), text (T), redact (R) and crop (C), in six colors, with Cmd/Ctrl+Z to undo and Shift+Cmd/Ctrl+Z to redo. An edited image attaches as a PNG at full resolution; an unedited one attaches unchanged.
+- Pasting an image into a prompt shows it first. **Attach** (Enter) adds it; **Cancel** (Escape) drops it. Mark it up first if you like; the pen is ready as soon as it opens. The tools are pen (P), arrow (A), box (B), fill (F), text (T) and crop (C), in six colors, with Cmd/Ctrl+Z to undo and Shift+Cmd/Ctrl+Z to redo. An edited image attaches as a PNG at full resolution; an unedited one attaches unchanged.
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 
 ## Shortcuts

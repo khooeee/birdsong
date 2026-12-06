@@ -29,9 +29,9 @@ function drawShape(ctx: CanvasRenderingContext2D, shape: AnnotationShape): void 
       ctx.strokeRect(box.x, box.y, box.width, box.height);
       return;
     }
-    case "redact": {
+    case "fill": {
       const box = boxOf(shape.from, shape.to);
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = shape.color;
       ctx.fillRect(box.x, box.y, box.width, box.height);
       return;
     }

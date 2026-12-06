@@ -15,7 +15,7 @@ export const annotationDraft = {
       case "pen": return { kind: "pen", color, width: PEN_WIDTH / scale, points: [at] };
       case "arrow": return { kind: "arrow", color, width: PEN_WIDTH / scale, from: at, to: at };
       case "rect": return { kind: "rect", color, width: BOX_WIDTH / scale, from: at, to: at };
-      case "redact": return { kind: "redact", from: at, to: at };
+      case "fill": return { kind: "fill", color, from: at, to: at };
       case "crop": return { kind: "crop", from: at, to: at };
     }
   },
