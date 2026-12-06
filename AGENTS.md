@@ -23,10 +23,11 @@ Transcript lists rely on `React.memo` so streaming a turn does not re-render eve
 
 Read this before searching. When you add, move or rename a feature area, update this map in the same PR.
 
-## The three apps
+## The apps
 
 - **Desktop** (Electron, TypeScript). `src/main/` is the Node side: agents, sessions, storage and the control server. `src/renderer/` is the React UI, with one folder per feature in `src/renderer/features/`. `src/shared/` holds types and pure helpers used by both. The renderer calls main through `window.birdsong` (`src/preload.ts`, typed by `src/shared/birdsongApi.ts`); handlers live in `src/main/registerIpc.ts` and the `register*Ipc.ts` files.
 - **iOS** (UIKit, Swift) in `ios/Birdsong/`. The Xcode project is generated from `ios/project.yml` and gitignored.
+- **Apple Watch** (SwiftUI) in `ios/BirdsongWatch/`. It uses Watch Connectivity with the iPhone relay in `ios/Birdsong/Watch/`, with shared messages in `ios/WatchShared/`. The Watch target is embedded in the iOS app.
 - **Daylight** (Android, Jetpack Compose, Kotlin) in `daylight-dc-1/app/src/main/java/com/khooeee/birdsong/`, written `<daylight>/` below.
 
 The phones are thin clients of the desktop's HTTP control server, reached over Tailscale:
@@ -52,6 +53,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
+| Watch voice replies | `control/voiceMessageRoute.ts` and `voice/transcribeVoiceMessage.ts` | — | `Watch/` relays the clip and result | — |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
 | Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`; running updates and results in `agentUpdateStatus.ts`, streamed by `remote/AgentUpdateStreams.ts`) | `agentHealth/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `AgentHealth/` | `agenthealth/` |
 | Crons | `crons/`, `notifications/` (Mac alert or toast) | `crons/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `Schedules/` | `schedules/` |

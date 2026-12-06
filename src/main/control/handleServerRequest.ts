@@ -12,6 +12,7 @@ import { handleFindRequest } from "./findRoutes";
 import { requestAuthorized } from "./requestAuthorized";
 import { sendJson } from "./sendJson";
 import { viaTailscaleServe } from "./viaTailscaleServe";
+import { handleVoiceMessage } from "./voiceMessageRoute";
 import { handleVoiceRequest } from "./voiceRoutes";
 
 type ServerContext = {
@@ -57,6 +58,9 @@ export async function handleServerRequest(
   if (pathname === "/voice" || pathname.startsWith("/voice/")) {
     // The mobile token only: scripts and agents (with the local token) can't take the mic.
     if (!bearerAuthorized(req.headers.authorization, remoteToken)) return sendJson(res, 401, { error: "Unauthorized" });
+    if (req.method === "POST" && pathname === "/voice/message") {
+      return handleVoiceMessage(req, res, url.searchParams, sessions);
+    }
     return handleVoiceRequest(req, res, pathname, voice);
   }
   const authorized = requestAuthorized(req, localToken, remoteToken);

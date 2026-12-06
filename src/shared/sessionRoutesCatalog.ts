@@ -244,8 +244,11 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       path: "/sessions/:id/transcript",
       auth: true,
       summary: "Get the session transcript",
-      query: { last: "optional — return only the newest N turns (e.g. last=1)" },
-      response: { sessionId: "string", turns: "TranscriptTurn[] — oldest first" },
+      query: {
+        last: "optional — return only the newest N turns (e.g. last=1)",
+        format: "optional remote — use the compact RemoteTurn shape",
+      },
+      response: { sessionId: "string", turns: "TranscriptTurn[] or RemoteTurn[] — oldest first" },
       example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/transcript?last=1"`,
     },
     {

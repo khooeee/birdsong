@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.khooeee
   deploymentTarget:
     iOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
   # Marks the project as checked against this Xcode, so it stops offering "recommended settings".
   xcodeVersion: "27.2"
@@ -40,7 +41,13 @@ targets:
         type: syncedFolder
         excludes:
           - "**/*.entitlements"
+      - path: WatchShared
     dependencies:
+      - target: Birdsong Watch
+        link: false
+        embed: true
+        copy:
+          destination: plugins
       - package: WebRTC
       - package: Runestone
       - package: TreeSitterLanguages
@@ -110,3 +117,26 @@ targets:
         # Plain http only to localhost, for the simulator; the tailnet is https via tailscale serve.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+  Birdsong Watch:
+    type: application
+    platform: watchOS
+    scheme: {}
+    sources:
+      - path: BirdsongWatch
+      - path: WatchShared
+      - path: Birdsong/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(inherited).watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: WatchInfo.plist
+      properties:
+        CFBundleDisplayName: Birdsong
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER:base)
+        WKRunsIndependentlyOfCompanionApp: false
+        NSMicrophoneUsageDescription: Record voice replies to your Birdsong sessions.

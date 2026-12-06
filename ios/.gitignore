@@ -2,3 +2,4 @@ Birdsong.xcodeproj/
 Info.plist
 Config/Local.xcconfig
 build/
+WatchInfo.plist

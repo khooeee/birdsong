@@ -8,6 +8,7 @@ export async function promptSession(
   sessionId: string,
   prompt: string | { planEventId: string },
   wait: boolean,
+  messageId?: string,
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
@@ -21,7 +22,7 @@ export async function promptSession(
   try {
     const acp = await agents.ensureSession(session);
     const turnId = typeof prompt === "string"
-      ? await acp.prompt(prompt, { wait })
+      ? await acp.prompt(prompt, { wait, messageId })
       : await acp.buildPlan(prompt.planEventId);
     if (state.agents.get(sessionId) !== acp) return turnId;
     if (session.paused) {

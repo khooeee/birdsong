@@ -119,11 +119,13 @@ export class PromptRunner {
   }
 
   /** Pass `{ wait: false }` to return the turn id before the turn finishes. */
-  async prompt(text: string, options?: { wait?: boolean; displayText?: string }): Promise<string> {
+  async prompt(text: string, options?: { wait?: boolean; displayText?: string; messageId?: string }): Promise<string> {
     const { host } = this;
     if (!host.sessionId() || host.isDisposed()) throw new Error("Session not ready");
     host.showUpdates();
-    const userItem: TranscriptItem = { id: randomUUID(), role: "user", text: options?.displayText ?? text, at: Date.now() };
+    const userItem: TranscriptItem = {
+      id: options?.messageId ?? randomUUID(), role: "user", text: options?.displayText ?? text, at: Date.now(),
+    };
     // A steer uses the active turn. A prompt opens its own before requesting output.
     this.enqueuing += 1;
     const decision = await this.delivery.enqueue(text).finally(() => { this.enqueuing -= 1; });
