@@ -21,8 +21,8 @@ enum SessionListBarItems {
                 },
                 UIMenu(options: .displayInline, children: [
                     UIAction(title: "Agent Health", image: UIImage(systemName: "stethoscope")) { _ in agentHealth() },
-                    UIAction(title: "Reminders", image: UIImage(systemName: "bell")) { _ in reminders() },
                     UIAction(title: "CRONs", image: UIImage(systemName: "clock")) { _ in crons() },
+                    UIAction(title: "Reminders", image: UIImage(systemName: "bell")) { _ in reminders() },
                     UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { _ in
                         connection()
                     },
