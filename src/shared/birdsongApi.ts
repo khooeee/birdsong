@@ -16,6 +16,7 @@ import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
 import type { PullRequestSnooze } from "./pullRequestSnooze";
+import type { SessionSnooze } from "./sessionSnooze";
 import type { SnoozePrompts } from "./snoozePrompts";
 import type { CronsSnapshot } from "./cronsSnapshot";
 import type { DirListing } from "./dirListing";
@@ -74,10 +75,13 @@ export interface BirdsongApi {
   renameSession: (sessionId: string, title: string) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
-  snoozeSession: (sessionId: string, at: string, prompts?: SnoozePrompts) => Promise<number>;
+  /** Adds a snooze; one with the same trigger takes the new prompts instead. */
+  snoozeSession: (sessionId: string, at: string, prompts?: SnoozePrompts) => Promise<SessionSnooze>;
   snoozeSessionForPullRequest: (
     sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: SnoozePrompts,
-  ) => Promise<void>;
+  ) => Promise<SessionSnooze>;
+  /** Cancels one snooze; cancelling the last pins the session. */
+  cancelSnooze: (sessionId: string, snoozeId: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */

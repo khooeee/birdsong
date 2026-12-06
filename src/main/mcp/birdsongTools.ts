@@ -63,7 +63,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given, led by the PR result. Can change a pending snooze. Pinning manually ends the snooze early. Home can be snoozed but stays pinned.",
+    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. Each snooze sends its own prompt, if given, when it ends, led by the PR result. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, or the same PR and condition, replaces that snooze's prompts. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
@@ -74,5 +74,14 @@ export const BIRDSONG_TOOLS = [
       promptIfPassed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks pass" },
       promptIfFailed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks fail" },
     },
+  ),
+  tool(
+    "cancel_snooze",
+    "Cancel one of a session's pending snoozes without sending its prompt. Cancelling the last one pins the session. list_sessions shows each session's snoozes and their ids.",
+    {
+      sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
+      snoozeId: { type: "string", description: "The snooze's id from snooze_session or list_sessions" },
+    },
+    ["snoozeId"],
   ),
 ];

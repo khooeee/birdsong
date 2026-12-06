@@ -17,10 +17,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let error: String?
     let createdAt: Double
     let resumeAt: Double?
-    let snoozedUntil: Double?
-    let snoozedPullRequest: PullRequestSnooze?
-    /// Sent to the agent when the snooze ends; absent when there are none, or from an older Mac app.
-    let snoozePrompts: SnoozePrompts?
+    /// Pending snoozes in the order added; absent when there are none, or from an older Mac app.
+    let snoozes: [SessionSnooze]?
     /// Quitting interrupted this session mid-turn. Older desktop apps send "paused".
     private let interrupted: Bool?
     private let paused: Bool?
@@ -39,7 +37,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let promptSuggestion: PromptSuggestion?
 
     var isInterrupted: Bool { interrupted ?? paused ?? false }
-    var isSnoozed: Bool { snoozedUntil != nil || snoozedPullRequest != nil }
+    var isSnoozed: Bool { !(snoozes ?? []).isEmpty }
 
     var continuationNotice: String? {
         guard let resumeAt else { return nil }

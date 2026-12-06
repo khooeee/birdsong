@@ -7,29 +7,33 @@ import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozePromptFields } from "./SnoozePromptFields";
+import { SnoozeList } from "./SnoozeList";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import "../modals/modal.css";
 import "./snoozeSessionDialog.css";
 
 type Trigger = "time" | PullRequestSnooze["condition"];
 
+/** Lists a session's pending snoozes, each cancellable, and adds another. */
 export function SnoozeSessionDialog({ session, onDismiss }: {
   session: Session;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [kind, setKind] = useState<Trigger>(session.snoozedPullRequest?.condition ?? "time");
+  const [kind, setKind] = useState<Trigger>("time");
   const [initial] = useState(() => {
-    const date = initialSnoozeDate(session.snoozedUntil, getAppSettingsCache());
+    const date = initialSnoozeDate(getAppSettingsCache());
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return { date, input: local.toISOString().slice(0, 16) };
   });
   const [due, setDue] = useState(initial.input);
-  const [selectedPr, setSelectedPr] = useState(session.snoozedPullRequest?.url);
+  const [selectedPr, setSelectedPr] = useState<string>();
   const [url, setUrl] = useState("");
-  const [prompts, setPrompts] = useState<SnoozePrompts>(session.snoozePrompts ?? {});
+  const [prompts, setPrompts] = useState<SnoozePrompts>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const pending = session.snoozes ?? [];
 
   useEffect(() => { dialog.current?.showModal(); }, []);
 
@@ -63,8 +67,11 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
       onCancel={(event) => { if (saving) event.preventDefault(); }}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snooze session</h2>
+        {pending.length > 0 && (
+          <SnoozeList sessionId={session.id} snoozes={pending} disabled={saving} onError={setError} />
+        )}
         <label>
-          Snooze until
+          {pending.length ? "Add a snooze until" : "Snooze until"}
           <ModalSelect autoFocus value={kind} disabled={saving} onChange={(event) => {
             setKind(event.target.value as Trigger);
             setError("");
@@ -81,7 +88,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
               onChange={(event) => setDue(event.target.value)} />
           </label>
         ) : (
-          <SnoozePullRequestFields sessionId={session.id} previousUrl={session.snoozedPullRequest?.url}
+          <SnoozePullRequestFields sessionId={session.id}
             selectedPr={selectedPr} onSelectPr={setSelectedPr}
             url={url} onChangeUrl={setUrl} disabled={saving} />
         )}
@@ -89,7 +96,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         {error && <p className="snooze-error" role="alert">{error}</p>}
         <div className="snooze-actions">
           <button type="button" className="btn" disabled={saving} onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="btn primary" disabled={saving}>{saving ? "Saving…" : "Snooze"}</button>
+          <button type="submit" className="btn primary" disabled={saving}>{saving ? "Saving…" : pending.length ? "Add Snooze" : "Snooze"}</button>
         </div>
       </form>
     </dialog>

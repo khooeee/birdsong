@@ -28,3 +28,37 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+.snooze-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.snooze-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.snooze-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.snooze-list-prompt {
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--font-ui-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snooze-list-cancel {
+  flex: none;
+}

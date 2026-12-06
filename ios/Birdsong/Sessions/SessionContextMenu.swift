@@ -31,7 +31,7 @@ final class SessionContextMenu {
         if !pendingPinUpdates.contains(session.id) {
             if session.home != true { actions.append(pinAction(session.id, pin: !pinned)) }
             actions.append(snoozeAction(session))
-            if session.home == true, session.isSnoozed { actions.append(cancelHomeSnoozeAction(session.id)) }
+            if session.home == true, session.isSnoozed { actions.append(cancelHomeSnoozeAction(session)) }
         }
         actions += [
             renameAction(session),
@@ -73,12 +73,13 @@ final class SessionContextMenu {
         }
     }
 
-    /// Pinning ends a snooze; Home is already pinned, so this only cancels it.
-    private func cancelHomeSnoozeAction(_ id: String) -> UIAction {
-        UIAction(title: "Cancel Snooze", image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
+    /// Pinning ends every snooze; Home is already pinned, so this only cancels them.
+    private func cancelHomeSnoozeAction(_ session: Session) -> UIAction {
+        let title = (session.snoozes?.count ?? 0) > 1 ? "Cancel Snoozes" : "Cancel Snooze"
+        return UIAction(title: title, image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
             Task {
                 do {
-                    try await self?.client.setPinned(true, sessionId: id)
+                    try await self?.client.setPinned(true, sessionId: session.id)
                 } catch {
                     self?.showError(title: "Couldn't cancel snooze", message: error.localizedDescription)
                 }

@@ -67,6 +67,8 @@ export function SessionList({
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
+  // Live too, so the snooze dialog's list follows snoozes that end or are cancelled while it is open.
+  const snoozingSession = snoozing && (allSessions.find((session) => session.id === snoozing.id) ?? snoozing);
   const activeSection = visibleSections.find((section) => section.sessions.some((session) => session.id === activeTabId));
   useScrollActiveRailSession(scrollRef, activeTabId, activeSection?.title, historyFocusKey);
 
@@ -193,7 +195,7 @@ export function SessionList({
           />,
           document.body,
         )}
-      {snoozing && <SnoozeSessionDialog session={snoozing} onDismiss={() => setSnoozing(null)} />}
+      {snoozingSession && <SnoozeSessionDialog session={snoozingSession} onDismiss={() => setSnoozing(null)} />}
     </div>
   );
 }

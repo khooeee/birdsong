@@ -1,5 +1,6 @@
 import UIKit
 
+/// Lists a session's pending snoozes, each cancellable, and adds another.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
         case time, checks, approval
@@ -18,24 +19,25 @@ final class SnoozeSessionViewController: UIViewController {
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UIButton(configuration: .gray())
     private let picker = UIDatePicker()
+    private let triggerLabel = UILabel.formLabel("Snooze until")
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
-    private let pullRequestFields: SnoozePullRequestFields
-    private let promptFields: SnoozePromptFields
+    private let pendingList: SnoozeListView
+    private let pullRequestFields = SnoozePullRequestFields()
+    private let promptFields = SnoozePromptFields()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
-    private var trigger: Trigger
+    private var trigger = Trigger.time
+    private var confirmTitle: String { pendingList.isEmpty ? "Snooze" : "Add Snooze" }
     private lazy var saveButton = UIBarButtonItem(
-        title: "Snooze", primaryAction: UIAction { [weak self] _ in self?.save() }
+        title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
     )
 
     init(client: BirdsongClient, session: Session, onSaved: @escaping (Bool) -> Void) {
         self.client = client
         self.session = session
         self.onSaved = onSaved
-        trigger = session.snoozedPullRequest.map { $0.waitsForApproval ? .approval : .checks } ?? .time
-        pullRequestFields = SnoozePullRequestFields(previousUrl: session.snoozedPullRequest?.url)
-        promptFields = SnoozePromptFields(prompts: session.snoozePrompts)
+        pendingList = SnoozeListView(session.snoozes ?? [])
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -54,8 +56,7 @@ final class SnoozeSessionViewController: UIViewController {
         picker.datePickerMode = .dateAndTime
         picker.preferredDatePickerStyle = .inline
         picker.minimumDate = .now
-        picker.date = session.snoozedUntil.map { Date(timeIntervalSince1970: $0 / 1000) }
-            ?? .now.addingTimeInterval(24 * 60 * 60)
+        picker.date = .now.addingTimeInterval(24 * 60 * 60)
         let wakeLabel = session.home == true ? "Wake at" : "Pin at"
         timeLabel.text = "\(wakeLabel) (local time)"
         picker.accessibilityLabel = wakeLabel
@@ -63,14 +64,16 @@ final class SnoozeSessionViewController: UIViewController {
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
         }
+        pendingList.onCancel = { [weak self] snooze in self?.cancel(snooze) }
 
         let stack = UIStackView(arrangedSubviews: [
-            UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
+            pendingList, triggerLabel, triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
             errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
         embedFormStack(stack)
+        updatePending()
         updateTrigger()
     }
 
@@ -136,9 +139,36 @@ final class SnoozeSessionViewController: UIViewController {
         }
     }
 
+    /// Cancels at once; cancelling the last snooze pins the session.
+    private func cancel(_ snooze: SessionSnooze) {
+        guard !isSaving else { return }
+        setSaving(true)
+        errorLabel.isHidden = true
+        Task { [weak self, client, session] in
+            do {
+                let pinned = try await client.cancelSnooze(session.id, snoozeId: snooze.id)
+                guard let self else { return }
+                pendingList.remove(snooze.id)
+                updatePending()
+                setSaving(false)
+                if pinned, session.home != true { onSaved(true) }
+            } catch {
+                guard let self else { return }
+                setSaving(false)
+                errorLabel.show(error.localizedDescription)
+            }
+        }
+    }
+
+    private func updatePending() {
+        triggerLabel.text = pendingList.isEmpty ? "Snooze until" : "Add a snooze until"
+        saveButton.title = confirmTitle
+    }
+
     private func setSaving(_ saving: Bool) {
         isSaving = saving
-        setFormSubmitting(saving, confirmTitle: saving ? "Saving…" : "Snooze")
+        setFormSubmitting(saving, confirmTitle: saving ? "Saving…" : confirmTitle)
+        pendingList.setEnabled(!saving)
         triggerPicker.isEnabled = !saving
         picker.isEnabled = !saving
         pullRequestFields.setEnabled(!saving)

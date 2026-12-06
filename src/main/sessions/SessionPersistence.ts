@@ -47,22 +47,10 @@ export class SessionPersistence {
   }
 
   async persistStateFile(): Promise<void> {
-    const snoozedUntil = Object.fromEntries(
+    const snoozes = Object.fromEntries(
       this.state.railLists.unpinnedIds.flatMap((id) => {
-        const until = this.state.sessions.get(id)?.snoozedUntil;
-        return until === undefined ? [] : [[id, until] as const];
-      }),
-    );
-    const snoozedPullRequests = Object.fromEntries(
-      this.state.railLists.unpinnedIds.flatMap((id) => {
-        const watch = this.state.sessions.get(id)?.snoozedPullRequest;
-        return watch ? [[id, watch] as const] : [];
-      }),
-    );
-    const snoozePrompts = Object.fromEntries(
-      this.state.railLists.unpinnedIds.flatMap((id) => {
-        const prompts = this.state.sessions.get(id)?.snoozePrompts;
-        return prompts ? [[id, prompts] as const] : [];
+        const pending = this.state.sessions.get(id)?.snoozes;
+        return pending?.length ? [[id, pending] as const] : [];
       }),
     );
     const state: PersistedState = {
@@ -71,9 +59,7 @@ export class SessionPersistence {
       settings: getAppSettings(),
       pinned: [...this.state.railLists.pinnedIds],
       unpinned: [...this.state.railLists.unpinnedIds],
-      ...(Object.keys(snoozedUntil).length ? { snoozedUntil } : {}),
-      ...(Object.keys(snoozedPullRequests).length ? { snoozedPullRequests } : {}),
-      ...(Object.keys(snoozePrompts).length ? { snoozePrompts } : {}),
+      ...(Object.keys(snoozes).length ? { snoozes } : {}),
       ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);

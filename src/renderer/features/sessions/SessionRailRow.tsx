@@ -6,6 +6,7 @@ import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
+import { snoozeRowDetail } from "./snoozeRowDetail";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
 import { SessionVoiceIndicator } from "../voice/SessionVoiceIndicator";
 
@@ -73,6 +74,7 @@ export const SessionRailRow = memo(function SessionRailRow({
         title={session.title}
         folderAndAgent={folderAndAgent}
         detail={session.home ? session.error ?? undefined : undefined}
+        snooze={snoozeRowDetail(session.snoozes)}
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       <SessionVoiceIndicator sessionId={session.id} />

@@ -151,6 +151,11 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 
+    /** Cancels one snooze; cancelling the last pins the session. */
+    suspend fun cancelSnooze(sessionId: String, snoozeId: String) {
+        http.send(listOf("sessions", sessionId, "snooze", snoozeId), "DELETE")
+    }
+
     suspend fun snoozePullRequests(sessionId: String): List<String> =
         http.sendJson(listOf("sessions", sessionId, "snooze"))
 

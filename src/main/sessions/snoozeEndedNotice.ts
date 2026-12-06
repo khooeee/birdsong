@@ -1,15 +1,15 @@
-const pullRequestNotice = {
-  passed: "✅ Back from snooze: checks passed on",
-  failed: "❌ Back from snooze: checks failed on",
-  empty: "⏰ Back from snooze: no checks appeared on",
-  approved: "✅ Back from snooze: PR approved",
-  closed: "⏰ Back from snooze: PR closed",
-  merged: "⏰ Back from snooze: PR merged",
-};
+const pullRequestEnd = {
+  passed: ["✅", "checks passed on"],
+  failed: ["❌", "checks failed on"],
+  empty: ["⏰", "no checks appeared on"],
+  approved: ["✅", "PR approved"],
+  closed: ["⏰", "PR closed"],
+  merged: ["⏰", "PR merged"],
+} as const;
 
 type SnoozeEnd =
   | { kind: "time"; until: number }
-  | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestNotice };
+  | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd };
 
 /** The time the snooze was set for; the day too when it was not today, since a sleeping Mac re-pins late. */
 function snoozeTimeLabel(until: number, now: Date): string {
@@ -18,12 +18,15 @@ function snoozeTimeLabel(until: number, now: Date): string {
   return at.toLocaleString(undefined, { weekday: sameDay ? undefined : "short", hour: "numeric", minute: "2-digit" });
 }
 
-/** The line a session gets when it comes back from a snooze, saying why. */
-export function snoozeEndedNotice(end: SnoozeEnd, now = new Date()): string {
-  switch (end.kind) {
-    case "pullRequest":
-      return `${pullRequestNotice[end.result]} ${end.label}`;
-    case "time":
-      return `⏰ Back from snooze: ${snoozeTimeLabel(end.until, now)}`;
-  }
+/**
+ * The line a session gets when one of its snoozes ends, saying why. `stillSnoozed` counts the snoozes left; with
+ * none left the session is back from snooze.
+ */
+export function snoozeEndedNotice(end: SnoozeEnd, stillSnoozed = 0, now = new Date()): string {
+  const [icon, reason] = end.kind === "time"
+    ? ["⏰", snoozeTimeLabel(end.until, now)]
+    : [pullRequestEnd[end.result][0], `${pullRequestEnd[end.result][1]} ${end.label}`];
+  return stillSnoozed
+    ? `${icon} Snooze ended: ${reason} · ${stillSnoozed} still snoozed`
+    : `${icon} Back from snooze: ${reason}`;
 }

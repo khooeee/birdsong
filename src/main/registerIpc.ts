@@ -105,6 +105,8 @@ export function registerIpc({
   ipcMain.handle("sessions:snoozeForPullRequest",
     (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: unknown) =>
       sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompts));
+  ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string, snoozeId: string) =>
+    sessions.snoozes.cancel(sessionId, snoozeId));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

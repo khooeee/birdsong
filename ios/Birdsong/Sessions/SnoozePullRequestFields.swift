@@ -1,7 +1,6 @@
 import UIKit
 
 final class SnoozePullRequestFields: UIStackView {
-    private let previous: GitHubPullRequest?
     private var selection: GitHubPullRequest?
     private var usesPaste = false
     private var candidates: [GitHubPullRequest] = []
@@ -17,9 +16,7 @@ final class SnoozePullRequestFields: UIStackView {
         return selection ?? candidates.first
     }
 
-    init(previousUrl: String?) {
-        previous = previousUrl.flatMap(GitHubPullRequest.init)
-        selection = previous
+    init() {
         super.init(frame: .zero)
 
         axis = .vertical
@@ -60,7 +57,6 @@ final class SnoozePullRequestFields: UIStackView {
 
     func setCandidates(_ urls: [String]) {
         candidates = urls.compactMap(GitHubPullRequest.init)
-        if let previous, !candidates.contains(previous) { candidates.insert(previous, at: 0) }
         update()
     }
 

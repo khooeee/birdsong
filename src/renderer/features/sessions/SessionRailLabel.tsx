@@ -19,11 +19,12 @@ function splitUrls(text: string): Part[] {
   return parts.length > 0 ? parts : [{ type: "text", value: text }];
 }
 
-/** Session rail text with http(s) URLs in the title opened in the browser. */
-export function SessionRailLabel({ title, folderAndAgent, detail }: {
+/** Session rail text with http(s) URLs in the title opened in the browser. `detail` is an error; `snooze` is not. */
+export function SessionRailLabel({ title, folderAndAgent, detail, snooze }: {
   title: string;
   folderAndAgent: string;
   detail?: string;
+  snooze?: string;
 }) {
   return (
     <span className="rail-label">
@@ -46,6 +47,7 @@ export function SessionRailLabel({ title, folderAndAgent, detail }: {
       )}
       <span className="rail-label-folder-agent">{folderAndAgent}</span>
       {detail ? <span className="rail-label-detail">{detail}</span> : null}
+      {snooze ? <span className="rail-label-detail rail-label-snooze">{snooze}</span> : null}
     </span>
   );
 }
