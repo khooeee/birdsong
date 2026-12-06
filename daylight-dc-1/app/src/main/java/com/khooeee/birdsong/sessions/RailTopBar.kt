@@ -18,7 +18,7 @@ import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** New Session on the left; Usage and the More menu (Find in History, schedules, Agent Health, Connection) on the right, as on iOS. */
+/** New Session on the left; Usage and the More menu (Find in History, Agent Health, schedules, Connection) on the right, as on iOS. */
 @Composable
 fun RailTopBar(
     onNewSession: () -> Unit,
