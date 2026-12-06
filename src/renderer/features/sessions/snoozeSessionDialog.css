@@ -18,6 +18,11 @@
   color: var(--danger);
 }
 
+.snooze-pr-link {
+  align-self: flex-start;
+  font-size: var(--font-ui-size);
+}
+
 .snooze-actions {
   display: flex;
   justify-content: flex-end;

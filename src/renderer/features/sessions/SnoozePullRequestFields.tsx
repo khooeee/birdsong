@@ -27,6 +27,7 @@ export function SnoozePullRequestFields({ sessionId, previousUrl, selectedPr, on
   const current = githubPullRequest(previousUrl);
   const options = current && !links.some((pr) => pr.url === current.url) ? [current, ...links] : links;
   const selected = selectedPr ?? options[0]?.url ?? "";
+  const preview = githubPullRequest(selected || url);
 
   return (
     <>
@@ -49,6 +50,9 @@ export function SnoozePullRequestFields({ sessionId, previousUrl, selectedPr, on
               onChangeUrl(event.target.value);
             }} />
         </label>
+      )}
+      {preview && (
+        <a className="snooze-pr-link" href={preview.url} target="_blank" rel="noopener noreferrer">Open URL</a>
       )}
     </>
   );
