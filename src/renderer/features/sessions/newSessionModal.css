@@ -51,3 +51,56 @@
 .new-session-shell-label {
   color: var(--accent-text);
 }
+
+/* Agent picker: three columns, read row by row in Choose shortcut order. */
+.modal.new-session-modal .new-session-agents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.new-session-agents > legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: var(--font-ui-size);
+}
+
+.new-session-agents > .new-session-config-note {
+  grid-column: 1 / -1;
+}
+
+.modal.new-session-modal label.new-session-agent {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  min-width: 0;
+}
+
+.modal.new-session-modal label.new-session-agent input[type="radio"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+.new-session-agent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-session-agent-key {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}

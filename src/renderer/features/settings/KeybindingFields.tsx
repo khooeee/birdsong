@@ -13,8 +13,11 @@ import { matchesKeybindingFilter } from "./matchesKeybindingFilter";
 import "./keybindingFields.css";
 
 const columns = ["mac", "ios", "desktop", "daylight"] as const;
-const sections = ["Global", "Sessions", "Files"] as const;
-const scopeLabels = { all: "", files: "Files", sessions: "Sessions", diff: "Diff", "session-or-diff": "Sessions and Diff" };
+const sections = ["Global", "Sessions", "New Session", "Files"] as const;
+const scopeLabels = {
+  all: "", files: "Files", sessions: "Sessions", diff: "Diff", "session-or-diff": "Sessions and Diff",
+  "new-session": "New Session",
+};
 
 type Cell = { id: KeybindingId; platform: KeybindingPlatform };
 
@@ -86,6 +89,7 @@ export function KeybindingFields({ bindings, busy, onChange }: {
     });
     const supported = cells.filter(({ scope }) => scope !== undefined);
     const section = supported.some(({ scope }) => scope === "files") ? "Files"
+      : supported.some(({ scope }) => scope === "new-session") ? "New Session"
       : supported.some(({ scope }) => scope !== "all") ? "Sessions" : "Global";
     const details = supported.map(({ platform, view, keys }) =>
       `${platformLabels[platform]} ${view} ${keys ? "" : "Unassigned"}`,

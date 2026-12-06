@@ -64,7 +64,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts` | `settings/RemoteSettingsFields.tsx` | `Pairing/` | `pairing/` |
 | Home session | `home/` | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
-| Agents (ACP) | `acp/`, with the bundled [Pi steering patch](vendor/pi-acp/README.md) under `vendor/pi-acp/` | `sessions/NewSessionModal.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
+| Agents (ACP) | `acp/`, with the bundled [Pi steering patch](vendor/pi-acp/README.md) under `vendor/pi-acp/` | `sessions/NewSessionModal.tsx`, `sessions/AgentRadioGrid.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
 | Custom MCP servers | `mcp/` | `mcp/` | — | — |
 
 ## Recipes
@@ -73,7 +73,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 1. `src/shared/agentKind.ts` (alphabetical by display name) and `src/shared/agentLabels.ts`.
 2. The launch command in `src/main/acp/presets.ts`. Touch `SessionConfigOptions.ts` or `sessionPipeline.ts` only if the agent needs special config handling.
 3. `src/shared/generatesSessionTitles.ts` if the agent titles its own sessions.
-4. The agent pickers: desktop `NewSessionModal.tsx`; iOS `Models/SessionAgent.swift` and `Sessions/NewSessionViewController.swift`; Daylight `model/SessionAgent.kt` and `sessions/NewSessionDialog.kt`.
+4. The agent pickers: desktop `NewSessionModal.tsx`, plus its New Session shortcut in `src/shared/keybindings/keybindings.ts` and `agentKeybinding.ts`; iOS `Models/SessionAgent.swift` and `Sessions/NewSessionViewController.swift`; Daylight `model/SessionAgent.kt` and `sessions/NewSessionDialog.kt`.
 5. The agent lists in `README.md`, `docs/pi-mcp-servers.md` and `scripts/seed-find-history.mjs`.
 6. Usage, if the agent reports it: a reader in `src/main/usage/<agent>/`, registered in `usageReaders.ts` (see #95).
 7. Automatic retry after quota resets, if the adapter can identify the exhausted limit and its reset: register a resolver in `src/main/acp/usageLimitResolvers.ts`.
