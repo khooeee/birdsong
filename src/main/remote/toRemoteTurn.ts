@@ -1,3 +1,4 @@
+import { isNoticeTurn } from "../../shared/isNoticeTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import { turnImages } from "../../shared/turnImages";
@@ -25,6 +26,13 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     return {
       id: turn.id, at: turn.at, status: turn.status, user: turn.user ? `🎙 ${turn.user.text}` : "",
       agentStarted: turn.user ? undefined : true, assistant: turn.assistant ? `🔊 ${turn.assistant.text}` : null, nonAgent: true,
+    };
+  }
+  // A Birdsong notice, such as a snooze ending, shows as a reply on its own.
+  if (isNoticeTurn(turn)) {
+    return {
+      id: turn.id, at: turn.at, status: turn.status, user: "", agentStarted: true,
+      assistant: turn.assistant?.text ?? null, nonAgent: true,
     };
   }
   const reply = turn.assistant;

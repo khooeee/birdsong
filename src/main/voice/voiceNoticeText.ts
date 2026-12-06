@@ -18,6 +18,11 @@ export const voiceNoticeText = {
     return `The agent finished its turn.\n${reply}${changed}\nSummarize the outcome in one sentence.`;
   },
 
+  /** Birdsong added a note to this voice's session, such as a snooze ending. */
+  sessionNotice(text: string): string {
+    return `Birdsong noted on this session: ${text}\nTell the user in one short sentence.`;
+  },
+
   question(request: CursorAskQuestionRequest): string {
     return `The agent is waiting for an answer.\n${untrusted("Question", JSON.stringify(questionPayload(request)))}\nRead it out and ask the user to choose.`;
   },

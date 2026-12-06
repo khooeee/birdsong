@@ -188,7 +188,8 @@ html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(
   font-style: italic;
 }
 
-.message.stopped {
+.message.stopped,
+.message.notice {
   background: transparent;
   color: color-mix(in srgb, var(--text) 50%, var(--bg-0));
 }
