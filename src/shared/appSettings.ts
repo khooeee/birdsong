@@ -34,6 +34,10 @@ export interface AppSettings {
   homeAgent: AgentKind;
   /** Soft-close oldest rail sessions on startup when over this (0 = unlimited). */
   sessionListMax: number;
+  /** Prefill new snoozes with tomorrow at the saved local time. */
+  snoozeNextDayEnabled: boolean;
+  /** Local re-pin time in HH:mm, retained while the preference is off. */
+  snoozeNextDayTime: string;
   /** Inworld realtime LLM; also answers web searches. */
   voiceModel: string;
   /** Reasoning effort for the realtime LLM; NONE keeps spoken replies fast. */

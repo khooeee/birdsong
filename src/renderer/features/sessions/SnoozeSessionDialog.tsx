@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { Session } from "../../../shared/session";
+import { getAppSettingsCache } from "../settings/appSettingsCache";
+import { initialSnoozeDate } from "./initialSnoozeDate";
 import "../modals/modal.css";
 import "./snoozeSessionDialog.css";
 
 export function SnoozeSessionDialog({ session, onDismiss }: { session: Session; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [initial] = useState(() => {
-    const date = new Date(session.snoozedUntil ?? Date.now() + 24 * 60 * 60_000);
+    const date = initialSnoozeDate(session.snoozedUntil, getAppSettingsCache());
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return { date, input: local.toISOString().slice(0, 16) };
   });
