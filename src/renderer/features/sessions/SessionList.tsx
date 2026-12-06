@@ -83,12 +83,7 @@ export function SessionList({
     if (!id) return;
     if (source === "filter" || id === activeTabId) {
       setKeyboardSelection(null);
-      onFilter("");
       onSelect(id, "prompt");
-      if (filterActive && id === activeTabId) {
-        // The active row changed position even though the session stayed the same.
-        requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
-      }
       return;
     }
     setKeyboardSelection(id);
