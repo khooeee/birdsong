@@ -52,14 +52,16 @@ final class SessionCell: UICollectionViewListCell {
             content.image = UIImage(systemName: "house.fill")
             content.imageProperties.tintColor = .secondaryLabel
         }
-        if let notice = row.notice {
-            content.secondaryText = notice
-            content.secondaryTextProperties.color = .secondaryLabel
-            content.secondaryTextProperties.numberOfLines = 0
-        } else if let error = row.error {
-            content.secondaryText = error
-            content.secondaryTextProperties.color = .systemRed
-            content.secondaryTextProperties.numberOfLines = 2
+        content.secondaryTextProperties.color = .secondaryLabel
+        if let detail = row.notice ?? row.error {
+            let text = NSMutableAttributedString(string: "\(row.folderAndAgent)\n")
+            let color: UIColor = row.notice == nil ? .systemRed : .secondaryLabel
+            text.append(NSAttributedString(string: detail, attributes: [.foregroundColor: color]))
+            content.secondaryAttributedText = text
+            content.secondaryTextProperties.numberOfLines = row.notice == nil ? 3 : 0
+        } else {
+            content.secondaryText = row.folderAndAgent
+            content.secondaryTextProperties.numberOfLines = 1
         }
         contentConfiguration = content
         let status = row.badges.contains(.paused) ? "Stopped" : row.unread ? "Unread" : nil

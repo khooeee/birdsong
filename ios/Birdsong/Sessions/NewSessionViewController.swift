@@ -180,7 +180,7 @@ final class NewSessionViewController: UIViewController {
         let asksPrompt = agentButton.agent.generatesTitles
         let shell = shellCommand
         let prompt = asksPrompt && shell == nil && !name.isEmpty ? name : nil
-        let title = asksPrompt || name.isEmpty ? nil : Self.folderTitle(cwd: cwd, name: name, agent: agentButton.agent)
+        let title = asksPrompt || name.isEmpty ? nil : name
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
         UserDefaults.standard.set(preferredPlan, forKey: Self.lastPlanKey)
@@ -207,12 +207,6 @@ final class NewSessionViewController: UIViewController {
                 errorLabel.show(error.localizedDescription)
             }
         }
-    }
-
-    /// The name with its folder and agent on the next line, as the Mac titles sessions.
-    private static func folderTitle(cwd: String, name: String, agent: SessionAgent) -> String {
-        let folder = cwd.split(separator: "/").last.map(String.init) ?? cwd
-        return "\(name)\n\(folder) (\(agent.rawValue))"
     }
 
     private func confirmCreateFolder(_ cwd: String) {

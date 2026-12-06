@@ -1,9 +1,17 @@
+.rail-label-folder-agent,
 .rail-label-detail {
   display: block;
-  color: var(--danger);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.rail-label-folder-agent {
+  color: var(--text);
+}
+
+.rail-label-detail {
+  color: var(--danger);
 }
 
 .rail-label-link {

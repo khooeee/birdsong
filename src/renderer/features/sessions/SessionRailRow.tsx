@@ -1,5 +1,6 @@
 import { memo, type MouseEvent as ReactMouseEvent } from "react";
 import type { Session } from "../../../shared/session";
+import { projectFolderName } from "../explorer/projectFolderName";
 import { HouseIcon } from "../icons/HouseIcon";
 import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
@@ -49,6 +50,8 @@ export const SessionRailRow = memo(function SessionRailRow({
     );
   }
 
+  const folder = projectFolderName(session.cwd);
+  const folderAndAgent = folder ? `${folder} (${session.agent})` : session.agent;
   // A div, not a <button>: the row contains the pin button, and buttons cannot nest.
   return (
     <div
@@ -72,7 +75,11 @@ export const SessionRailRow = memo(function SessionRailRow({
       onContextMenu={(e) => onOpenSessionMenu(e, session)}
     >
       {session.home ? <HouseIcon className="rail-home-icon" /> : null}
-      <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
+      <SessionRailLabel
+        title={session.title}
+        folderAndAgent={folderAndAgent}
+        detail={session.home ? session.error ?? undefined : undefined}
+      />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}
       <SessionVoiceIndicator sessionId={session.id} />

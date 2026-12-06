@@ -3,7 +3,6 @@ import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { errorMessage } from "../../../shared/errorMessage";
-import { folderTitle } from "../../../shared/folderTitle";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
@@ -64,7 +63,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       ? { shell: command, autoTitle: true }
       : asksPrompt
         ? { prompt: prompt.trim() || undefined, autoTitle: true }
-        : { title: folderTitle(cwd, title, selectedAgent) };
+        : { title: title.trim() };
     setBusy(true);
     setError(null);
     try {

@@ -1,7 +1,6 @@
 import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { Session, SessionStatus } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
-import { folderTitle } from "../../shared/folderTitle";
 import { getAppSettings } from "../appSettings";
 import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
@@ -75,7 +74,7 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
     },
     onTitle: (title) => {
       if (!session.autoTitle) return;
-      session.title = folderTitle(session.cwd, title, session.agent);
+      session.title = title.trim();
       deps.emitSessions();
       deps.queuePersist();
     },
