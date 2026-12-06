@@ -84,8 +84,10 @@
   gap: var(--space-2);
 }
 
+/* Separates a section's last row from the next heading. Empty sections are not rendered,
+   so whichever section a filter leaves first gets no extra space above it. */
 .rail-session-section + .rail-session-section {
-  margin-top: var(--space-2);
+  margin-top: var(--space-5);
 }
 
 .rail-session-heading {
