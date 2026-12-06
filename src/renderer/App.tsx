@@ -12,6 +12,7 @@ import { useChatActions } from "./features/chat/useChatActions";
 import { useSessionScrollPosition } from "./features/sessions/useSessionScrollPosition";
 import { useAppShortcuts } from "./features/shortcuts/useAppShortcuts";
 import { useMenuCommands } from "./features/shortcuts/useMenuCommands";
+import { requestPromptFocus } from "./features/shortcuts/paneFocus";
 import { FindBar } from "./features/find/FindBar";
 import { FindInHistoryModal } from "./features/find/FindInHistoryModal";
 import { useFindUiState } from "./features/find/useFindUiState";
@@ -66,6 +67,7 @@ export function App() {
 
   const [showNewSession, setShowNewSession] = useState(false);
   const [sessionFilter, setSessionFilter] = useState("");
+  const [promptFocusSessionId, setPromptFocusSessionId] = useState<string | null>(null);
   const {
     showFindInSessions,
     setShowFindInSessions,
@@ -113,7 +115,9 @@ export function App() {
   useTurnDetailsEvent(toggleRightRail);
 
   // Each tab keeps its right rail open (or closed) across tab switches.
-  const selectTab = useCallback((id: string) => {
+  const selectTab = useCallback((id: string, focus?: "prompt") => {
+    setPromptFocusSessionId(focus === "prompt" ? id : null);
+    if (focus === "prompt") railModeStore.set("sessions");
     void window.birdsong.setActiveTab(id);
     setFocusEvent(null);
   }, [setFocusEvent]);
@@ -135,6 +139,13 @@ export function App() {
     setShowFindInSessions,
     onCloseRightRail: closeRightRail,
   });
+
+  const activeSessionId = activeSession?.id;
+  useEffect(() => {
+    if (!sessionsMode || !promptFocusSessionId || activeSessionId !== promptFocusSessionId) return;
+    setPromptFocusSessionId(null);
+    requestPromptFocus();
+  }, [activeSessionId, promptFocusSessionId, sessionsMode]);
 
   const createSession = useCallback(async (input: CreateSessionInput) => {
     await window.birdsong.createSession(input);

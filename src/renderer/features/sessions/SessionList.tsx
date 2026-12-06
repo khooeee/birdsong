@@ -20,7 +20,7 @@ export interface SessionListProps {
   historyFocusKey?: number;
   filter: string;
   onFilter: (value: string) => void;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, focus?: "prompt") => void;
   onCloseSession: (id: string) => void;
   onStop: (id: string) => void;
   onRenameSession: (id: string, title: string) => void;
@@ -55,6 +55,7 @@ export function SessionList({
     () => pinned.find((session) => session.home) ?? unpinned.find((session) => session.home),
     [pinned, unpinned],
   );
+  const visibleHome = home && sessionMatchesFilter(home, filter) ? home : undefined;
   const filteredPinned = useMemo(
     () => pinned.filter((session) => !session.home && sessionMatchesFilter(session, filter)),
     [pinned, filter],
@@ -64,7 +65,7 @@ export function SessionList({
     [unpinned, filter],
   );
   const filterActive = filter.trim().length > 0;
-  const noMatches = filterActive && filteredPinned.length === 0 && filteredUnpinned.length === 0;
+  const noMatches = filterActive && !visibleHome && filteredPinned.length === 0 && filteredUnpinned.length === 0;
 
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
@@ -103,21 +104,23 @@ export function SessionList({
     const enterFromFilter = fromFilter && event.key === "Enter";
     if (!enterFromFilter && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 
-    const list = filterActive ? scrollRef.current : sessionsRef.current;
+    const list = sessionsRef.current;
     if (!list) return;
     const rows = Array.from(list.querySelectorAll<HTMLElement>(SESSION_ROW));
 
     if (enterFromFilter) {
-      if (rows.length !== 1) return;
-      event.preventDefault();
       const [row] = rows;
-      row.focus({ preventScroll: true });
+      const id = row?.dataset.railSessionId;
+      if (rows.length !== 1 || !id) return;
+
+      event.preventDefault();
+      setKeyboardSelection(null);
       onFilter("");
-      selectWithKeyboard(row);
-      // Clearing the filter can change the row's position before the next paint.
-      requestAnimationFrame(() => {
-        if (document.activeElement === row) row.scrollIntoView({ block: "nearest" });
-      });
+      onSelect(id, "prompt");
+      if (filterActive && id === activeTabId) {
+        // The active row changed position even though the session stayed the same.
+        requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
+      }
       return;
     }
 
@@ -160,9 +163,9 @@ export function SessionList({
     >
       <SessionRailFilter inputRef={filterRef} value={filter} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
       <div className="rail-sessions" ref={sessionsRef} onKeyDown={onNavigationKeyDown}>
-        {home ? (
+        {visibleHome ? (
           <div className="rail-home">
-            <SessionRailRow {...rowProps(home, true)} />
+            <SessionRailRow {...rowProps(visibleHome, true)} />
           </div>
         ) : null}
         <div className="rail-scroll" ref={scrollRef}>

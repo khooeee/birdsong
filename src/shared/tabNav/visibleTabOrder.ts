@@ -8,6 +8,6 @@ export function visibleTabOrder(
   filterQuery: string,
 ): string[] {
   return [...pinned, ...unpinned]
-    .filter((session) => session.home || sessionMatchesFilter(session, filterQuery))
+    .filter((session) => sessionMatchesFilter(session, filterQuery))
     .map((session) => session.id);
 }

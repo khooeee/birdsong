@@ -353,9 +353,9 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+N**: New session
 
-**Cmd/Ctrl+P**: Filter sessions
+**Cmd/Ctrl+P**: Filter sessions by title, including Home
 
-**Up/Down**: Move focus through sessions. **Up** on the first row returns to the filter. **Enter/Space** opens the focused session and keeps focus on its row. With one result, **Enter** in the filter opens that session, focuses its row, and clears the filter.
+**Up/Down**: Move focus through sessions. **Up** on the first row returns to the filter. **Enter/Space** opens the focused session and keeps focus on its row. With one result, **Enter** in the filter opens that session, clears the filter, and focuses the composer.
 
 **Cmd/Ctrl+W**: Close selected session
 
