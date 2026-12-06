@@ -24,11 +24,7 @@ Download `Birdsong-*-arm64.dmg` from the latest [GitHub Release](../../releases)
 
 Open the `.dmg`, drag **Birdsong** into Applications, then launch it.
 
-Builds are not notarized. On first open, macOS says it can't verify the app. Go to **System Settings** → **Privacy & Security** and click **Open Anyway**, or clear quarantine:
-
-```bash
-xattr -cr /Applications/Birdsong.app
-```
+Notarized releases use the standard macOS first-open confirmation. If macOS blocks an older, ad-hoc-signed release, open **System Settings** → **Privacy & Security** and click **Open Anyway**.
 
 ## Install (Ubuntu)
 
@@ -117,7 +113,7 @@ Choose **Crons** from the rail's **…** menu to add, edit, enable, disable, or 
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without one, the cron list and failure alerts name the cron by its prompt's first line.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
-- macOS only shows notifications for properly code-signed apps, so Birdsong builds show a small Birdsong popup in the top-right corner instead when a run fails. It stays until you click it (opens the session) or dismiss it, and never takes focus.
+- When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## MCP servers
 
