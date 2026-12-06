@@ -4,7 +4,7 @@ import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
 import { composerDraftStore } from "../chat/composerDraftStore";
 import { seedPromptSuggestions } from "../chat/seedPromptSuggestions";
-import { flatRailSessions } from "./flatRailSessions";
+import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
 import { shareSession } from "./shareSession";
 import { shareById } from "./shareById";
 import { useSessionTranscripts } from "./useSessionTranscripts";

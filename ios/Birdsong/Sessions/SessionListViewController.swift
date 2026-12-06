@@ -1,6 +1,6 @@
 import UIKit
 
-/// The desktop rail, live: pinned then recent, with a spinner on running sessions and a dot on unread ones.
+/// The desktop session rail, with a spinner on running sessions and a dot on unread ones.
 /// Pull to reconnect, which brings the rail fresh.
 final class SessionListViewController: UIViewController {
     private typealias Section = SessionListSnapshot.Section
@@ -16,10 +16,10 @@ final class SessionListViewController: UIViewController {
     private lazy var contextMenu = SessionContextMenu(
         client: client,
         presenter: self,
-        onPinned: { [weak self] id, pinned in self?.revealPinnedRow(PinReveal(sessionId: id, pinned: pinned)) },
+        onMoved: { [weak self] move in self?.revealMovedRow(move) },
         onStarted: { [weak self] session in self?.openIfOnRail(session) }
     )
-    private var pinReveal: PinReveal?
+    private var rowReveal: SessionRowReveal?
     private var historyRevealId: String?
     private var filter = ""
     private var transcriptAnchors: [String: TranscriptScrollAnchor] = [:]
@@ -188,11 +188,11 @@ final class SessionListViewController: UIViewController {
         emptyState.configuration = RailEmptyState.configuration(connection: connection, loaded: list != nil)
     }
 
-    /// Scrolls a row the user pinned or unpinned to its new place, once the rail shows it there.
-    private func revealPinnedRow(_ next: PinReveal? = nil) {
-        if let next { pinReveal = next }
-        guard let pending = pinReveal, let list, pending.landed(in: list) else { return }
-        pinReveal = nil
+    /// Scrolls a row the user moved into view once it appears in its destination.
+    private func revealMovedRow(_ next: SessionRowReveal? = nil) {
+        if let next { rowReveal = next }
+        guard let pending = rowReveal, pending.landed(in: dataSource.snapshot()) else { return }
+        rowReveal = nil
         collectionView.revealSessionRow(at: dataSource.indexPath(for: pending.sessionId), animated: true)
     }
 
@@ -215,7 +215,6 @@ final class SessionListViewController: UIViewController {
             return id
         })
         updateEmptyState()
-        revealPinnedRow()
         if let id = pendingSessionId {
             pendingSessionId = nil
             if let session = sessionsById[id] { present(session) }
@@ -227,9 +226,12 @@ final class SessionListViewController: UIViewController {
         let previous = dataSource.snapshot()
         if SessionListSnapshot.isUnchanged(snapshot, from: previous) { return }
         // UIKit can draw the moving row over the section header during an animated unpin.
-        let previouslyPinned = previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : []
-        let movedToRecent = !Set(previouslyPinned).isDisjoint(with: snapshot.itemIdentifiers(inSection: .recent))
-        dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedToRecent) { [weak self] in
+        let previouslyPinned = Set(previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : [])
+        let movedFromPinned = snapshot.sectionIdentifiers.contains { section in
+            section != .pinned && !previouslyPinned.isDisjoint(with: snapshot.itemIdentifiers(inSection: section))
+        }
+        dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedFromPinned) { [weak self] in
+            self?.revealMovedRow()
             self?.revealHistoryRow()
         }
     }
@@ -244,7 +246,7 @@ final class SessionListViewController: UIViewController {
         ) { [weak self] view, _, indexPath in
             let section = self?.dataSource.sectionIdentifier(for: indexPath.section)
             var content = UIListContentConfiguration.header()
-            content.text = section == .pinned ? "Pinned" : "Recent"
+            content.text = section?.rawValue
             view.contentConfiguration = content
         }
         let dataSource = UICollectionViewDiffableDataSource<Section, String>(collectionView: collectionView) {

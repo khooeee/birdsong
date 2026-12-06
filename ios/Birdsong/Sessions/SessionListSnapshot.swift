@@ -1,8 +1,10 @@
 import UIKit
 
 enum SessionListSnapshot {
-    enum Section: Hashable {
-        case pinned, recent
+    enum Section: String {
+        case pinned = "Pinned"
+        case snoozed = "Snoozed"
+        case recent = "Recent"
     }
 
     typealias Data = NSDiffableDataSourceSnapshot<Section, String>
@@ -20,8 +22,14 @@ enum SessionListSnapshot {
             snapshot.appendSections([.pinned])
             snapshot.appendItems(pinned, toSection: .pinned)
         }
+        let unpinned = list?.unpinned ?? []
+        let snoozed = visibleIDs(unpinned.filter(\.isSnoozed))
+        if !snoozed.isEmpty {
+            snapshot.appendSections([.snoozed])
+            snapshot.appendItems(snoozed, toSection: .snoozed)
+        }
         snapshot.appendSections([.recent])
-        snapshot.appendItems(visibleIDs(list?.unpinned ?? []), toSection: .recent)
+        snapshot.appendItems(visibleIDs(unpinned.filter { !$0.isSnoozed }), toSection: .recent)
         let reconfigured = changed.filter { snapshot.indexOfItem($0) != nil }
         snapshot.reconfigureItems(reconfigured)
         return snapshot

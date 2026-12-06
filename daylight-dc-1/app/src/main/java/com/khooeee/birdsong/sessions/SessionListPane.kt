@@ -39,7 +39,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** The desktop rail, live: pinned then recent, filtered by title. Home always shows. Pull down to reconnect. */
+/** The desktop session rail, filtered by title. Home always shows. Pull down to reconnect. */
 @Composable
 fun SessionListPane(
     model: MainViewModel,
@@ -114,8 +114,7 @@ fun SessionListPane(
                 current == null -> PullableEmptyState(loading = true)
                 current.all.isEmpty() -> PullableEmptyState("No sessions")
                 else -> SessionColumn(
-                    SessionNavigation.visible(current.pinned, filter),
-                    SessionNavigation.visible(current.unpinned, filter),
+                    remember(current, filter) { SessionNavigation.visibleSections(current, filter) },
                     selectedId,
                     model,
                     onRename,
@@ -128,8 +127,7 @@ fun SessionListPane(
 
 @Composable
 private fun SessionColumn(
-    pinned: List<Session>,
-    recent: List<Session>,
+    sections: List<SessionNavigation.Section>,
     selectedId: String?,
     model: MainViewModel,
     onRename: (Session) -> Unit,
@@ -139,36 +137,29 @@ private fun SessionColumn(
     // Only where voice is; its activity changes would otherwise recompose the whole rail.
     val voicedId by remember(model) { model.voice.status.map { it.voicedId }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(null)
-    val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
-    val selectedPinned = pinned.any { it.id == selectedId }
+    val selectedRow = SessionNavigation.selectedRow(sections, selectedId)
     val historySelectionKey by model.historySelectionKey.collectAsStateWithLifecycle()
-    // A reopened session can be selected before its row arrives. Key on whether the row exists
-    // so it is revealed on arrival without scrolling every time its index changes.
-    LaunchedEffect(selectedId, selectedPinned, selectedIndex != null, historySelectionKey) {
-        if (selectedIndex != null) {
-            val section = if (selectedPinned) "pinned" else "recent"
-            listState.scrollIntoViewIfNeeded(selectedIndex, "$section:$selectedId")
+    // Reveal the selected session when its row arrives or moves to another section.
+    LaunchedEffect(selectedRow?.key, historySelectionKey) {
+        if (selectedRow != null) {
+            listState.scrollIntoViewIfNeeded(selectedRow.index, selectedRow.key)
         }
     }
     LazyColumn(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = Spacing.l)) {
-        if (pinned.isNotEmpty()) {
-            item(key = "pinned-header", contentType = "header") { SectionHeader("Pinned") }
-            items(pinned, key = { "pinned:${it.id}" }, contentType = { "session" }) {
-                SessionRow(it, pinned = true, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
+        sections.forEachIndexed { index, section ->
+            item(key = "${section.title}-header", contentType = "header") {
+                SectionHeader(section.title, top = if (index == 0) 16.dp else 40.dp)
             }
-        }
-        item(key = "recent-header", contentType = "header") {
-            SectionHeader("Recent", top = if (pinned.isEmpty()) 16.dp else 40.dp)
-        }
-        items(recent, key = { "recent:${it.id}" }, contentType = { "session" }) {
-            SessionRow(it, pinned = false, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
+            items(section.sessions, key = { section.rowKey(it.id) }, contentType = { "session" }) {
+                SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
+            }
         }
     }
 }
 
 /** A small-caps label, lined up with the row titles beneath it. */
 @Composable
-private fun SectionHeader(text: String, top: Dp = 16.dp) {
+private fun SectionHeader(text: String, top: Dp) {
     Text(
         text.uppercase(),
         modifier = Modifier.padding(start = Spacing.xl, top = top, bottom = Spacing.s),

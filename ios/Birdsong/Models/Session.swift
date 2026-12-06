@@ -37,6 +37,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let promptSuggestion: PromptSuggestion?
 
     var isInterrupted: Bool { interrupted ?? paused ?? false }
+    var isSnoozed: Bool { snoozedUntil != nil || snoozedPullRequest != nil }
 
     var continuationNotice: String? {
         guard let resumeAt else { return nil }

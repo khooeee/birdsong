@@ -15,7 +15,7 @@ const CHECK_POLL_MS = 60_000;
 const APPROVAL_POLL_MS = 5 * 60_000;
 const EMPTY_CHECK_GRACE_MS = 5 * CHECK_POLL_MS;
 type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
-type Wake = { session: ManagedSession; repin: boolean; notice: string };
+type Wake = { session: ManagedSession; notice: string };
 
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
   return condition === "approval" ? readPullRequestApproval(url) : readPullRequestChecks(url);
@@ -73,11 +73,12 @@ export class SessionSnoozes {
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const session = this.getSession(sessionId);
     const { snoozedUntil, snoozedPullRequest } = session;
-    const repin = this.shouldRepin(session);
-    const watch = { url: pr.url, repin, condition };
+    const { state } = this.deps;
+    const pinned = state.railLists.pinnedIds.includes(sessionId);
+    const watch = { url: pr.url, condition };
     const status = await readPullRequestStatus(watch);
     if (session !== this.getSession(sessionId) || snoozedUntil !== session.snoozedUntil ||
-        snoozedPullRequest !== session.snoozedPullRequest || repin !== this.shouldRepin(session)) {
+        snoozedPullRequest !== session.snoozedPullRequest || pinned !== state.railLists.pinnedIds.includes(sessionId)) {
       throw new Error("The session's snooze or pin state changed. Open Snooze again.");
     }
 
@@ -96,11 +97,6 @@ export class SessionSnoozes {
     if (!session) throw new Error("Session not found");
     if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
     return session;
-  }
-
-  private shouldRepin(session: ManagedSession): boolean {
-    return this.deps.state.railLists.pinnedIds.includes(session.id) ||
-      session.snoozedUntil !== undefined || session.snoozedPullRequest?.repin === true;
   }
 
   private saveSnooze(sessionId: string): Promise<void> {
@@ -129,7 +125,7 @@ export class SessionSnoozes {
         }
       } else if (until !== undefined) {
         if (until > now) next = Math.min(next, until, now + CHECK_POLL_MS);
-        else wakes.push({ session, repin: true, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
+        else wakes.push({ session, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
       }
     }
     this.wake(wakes);
@@ -181,17 +177,17 @@ export class SessionSnoozes {
     const pr = githubPullRequest(watch.url);
     if (!pr) return;
     const notice = snoozeEndedNotice({ kind: "pullRequest", label: pr.label, result: status.result });
-    this.wake([{ session, repin: watch.repin, notice }]);
+    this.wake([{ session, notice }]);
     this.check();
   }
 
   private wake(wakes: Wake[]): void {
     if (!wakes.length) return;
     const { state, persistence } = this.deps;
-    for (const { session, repin } of wakes) {
+    for (const { session } of wakes) {
       delete session.snoozedUntil;
       delete session.snoozedPullRequest;
-      if (repin) state.railLists = pinSessionInLists(state.railLists, session.id);
+      state.railLists = pinSessionInLists(state.railLists, session.id);
     }
     state.emitSessions();
     void persistence.persist().catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));

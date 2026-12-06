@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from "react";
+import { isSessionSnoozed } from "../../../shared/isSessionSnoozed";
 import type { Session } from "../../../shared/session";
 import "../settings/menus.css";
 import "../settings/settingsShortcuts.css";
@@ -37,7 +38,7 @@ export function SessionRailMenu({
   onDismiss: () => void;
 }) {
   const hint = useKeybindingHints();
-  const snoozed = session.snoozedUntil !== undefined || !!session.snoozedPullRequest;
+  const snoozed = isSessionSnoozed(session);
   useLayoutEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;

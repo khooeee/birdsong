@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { sessionMatchesFilter } from "../../../shared/tabNav/sessionMatchesFilter";
-import { flatRailSessions } from "./flatRailSessions";
+import { sessionRailSections } from "../../../shared/tabNav/sessionRailSections";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
@@ -29,7 +29,7 @@ export interface SessionListProps {
   onUnpin: (id: string) => void;
 }
 
-/** Filter, and the Pinned and Recent session sections with their context menu. */
+/** Session rail sections, filter, and context menu. */
 export function SessionList({
   pinned,
   unpinned,
@@ -51,28 +51,24 @@ export function SessionList({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [keyboardSelection, setKeyboardSelection] = useState<string | null>(null);
   const [snoozing, setSnoozing] = useState<Session | null>(null);
-  const allSessions = useMemo(() => flatRailSessions(pinned, unpinned), [pinned, unpinned]);
-  const home = useMemo(
-    () => pinned.find((session) => session.home) ?? unpinned.find((session) => session.home),
-    [pinned, unpinned],
-  );
+  const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
+  const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
+  const home = allSessions.find((session) => session.home);
   const visibleHome = home && sessionMatchesFilter(home, filter) ? home : undefined;
-  const filteredPinned = useMemo(
-    () => pinned.filter((session) => !session.home && sessionMatchesFilter(session, filter)),
-    [pinned, filter],
+  const visibleSections = useMemo(
+    () => sections.map(({ title, sessions }) => ({
+      title,
+      sessions: sessions.filter((session) => !session.home && sessionMatchesFilter(session, filter)),
+    })).filter((section) => section.sessions.length > 0),
+    [sections, filter],
   );
-  const filteredUnpinned = useMemo(
-    () => unpinned.filter((session) => !session.home && sessionMatchesFilter(session, filter)),
-    [unpinned, filter],
-  );
-  const filterActive = filter.trim().length > 0;
-  const noMatches = filterActive && !visibleHome && filteredPinned.length === 0 && filteredUnpinned.length === 0;
+  const noMatches = filter.trim().length > 0 && !visibleHome && visibleSections.length === 0;
 
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
-  const activePinned = pinned.some((session) => session.id === activeTabId);
-  useScrollActiveRailSession(scrollRef, activeTabId, activePinned, historyFocusKey);
+  const activeSection = visibleSections.find((section) => section.sessions.some((session) => session.id === activeTabId));
+  useScrollActiveRailSession(scrollRef, activeTabId, activeSection?.title, historyFocusKey);
 
   const openSessionMenu = useCallback((e: ReactMouseEvent, session: Session) => {
     e.preventDefault();
@@ -166,22 +162,14 @@ export function SessionList({
           </div>
         ) : null}
         <div className="rail-scroll" ref={scrollRef}>
-          {filteredPinned.length > 0 && (
-            <section className="rail-session-section" aria-labelledby={`${sectionId}-pinned`}>
-              <h2 className="rail-session-heading" id={`${sectionId}-pinned`}>Pinned</h2>
-              {filteredPinned.map((session) => (
-                <SessionRailRow key={session.id} {...rowProps(session, true)} />
+          {visibleSections.map(({ title, sessions }) => (
+            <section key={title} className="rail-session-section" aria-labelledby={`${sectionId}-${title}`}>
+              <h2 className="rail-session-heading" id={`${sectionId}-${title}`}>{title}</h2>
+              {sessions.map((session) => (
+                <SessionRailRow key={session.id} {...rowProps(session, title === "Pinned")} />
               ))}
             </section>
-          )}
-          {filteredUnpinned.length > 0 && (
-            <section className="rail-session-section" aria-labelledby={`${sectionId}-recent`}>
-              <h2 className="rail-session-heading" id={`${sectionId}-recent`}>Recent</h2>
-              {filteredUnpinned.map((session) => (
-                <SessionRailRow key={session.id} {...rowProps(session, false)} />
-              ))}
-            </section>
-          )}
+          ))}
           {noMatches ? <div className="rail-filter-empty">No matching tabs</div> : null}
         </div>
         <div className="rail-fade" aria-hidden="true" />
