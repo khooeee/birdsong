@@ -75,7 +75,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("Snooze Session") },
+        title = { Text("Snoozes") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (pending.isNotEmpty()) {

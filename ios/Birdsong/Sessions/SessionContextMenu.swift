@@ -45,7 +45,7 @@ final class SessionContextMenu {
     }
 
     private func snoozeAction(_ session: Session) -> UIAction {
-        let title = session.isSnoozed ? "Change Snooze…" : "Snooze…"
+        let title = session.isSnoozed ? "Edit Snoozes…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = SnoozeSessionViewController(client: client, session: session) { [weak self] pinned in

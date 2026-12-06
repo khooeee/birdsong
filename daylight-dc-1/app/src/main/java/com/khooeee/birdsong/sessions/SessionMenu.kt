@@ -47,7 +47,7 @@ fun SessionMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(if (session.isSnoozed) "Change Snooze…" else "Snooze…") },
+                text = { Text(if (session.isSnoozed) "Edit Snoozes…" else "Snooze…") },
                 onClick = { pick { onSnooze(session) } },
             )
             // Pinning ends every snooze; Home is already pinned, so this only cancels them.

@@ -66,7 +66,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
     <dialog ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
       onCancel={(event) => { if (saving) event.preventDefault(); }}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
-        <h2 id="snooze-title">Snooze session</h2>
+        <h2 id="snooze-title">Snoozes</h2>
         {pending.length > 0 && (
           <>
             <SnoozeList sessionId={session.id} snoozes={pending} disabled={saving} onError={setError} />
