@@ -8,6 +8,7 @@ struct SessionRow: Equatable {
     }
 
     let title: String
+    let folderAndAgent: String
     let home: Bool
     let notice: String?
     let snoozeNotice: String?
@@ -20,6 +21,8 @@ struct SessionRow: Equatable {
     init(_ session: Session, voice: Bool) {
         self.voice = voice
         title = session.title
+        let folder = session.cwd.split(separator: "/").last.map(String.init) ?? session.cwd
+        folderAndAgent = folder.isEmpty ? session.agent : "\(folder) (\(session.agent))"
         home = session.home == true
         notice = session.continuationNotice
         snoozeNotice = session.snoozedUntil.map { until in

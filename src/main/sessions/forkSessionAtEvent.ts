@@ -3,7 +3,6 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { Session } from "../../shared/session";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 import { AGENT_LABELS } from "../../shared/agentLabels";
-import { continueTitle } from "../../shared/continueTitle";
 import { errorMessage } from "../../shared/errorMessage";
 import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { nextForkTitle } from "../../shared/nextForkTitle";
@@ -87,7 +86,7 @@ export async function forkSessionAtEvent(
   const id = newSessionId();
   const session: ManagedSession = {
     id,
-    title: nextForkTitle(origin ? continueTitle(source.title, agent) : source.title, host.listTitles()),
+    title: nextForkTitle(source.title, host.listTitles()),
     agent,
     cwd: source.cwd,
     workingFolders: [...source.workingFolders],

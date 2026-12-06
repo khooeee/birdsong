@@ -1,5 +1,4 @@
 import type { AgentKind } from "../../shared/agentKind";
-import { continueTitle } from "../../shared/continueTitle";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import { handoffBrief } from "../handoff/handoffBrief";
@@ -69,7 +68,6 @@ async function switchAgent(
   Object.assign(session, {
     agent,
     agentSessionId: null,
-    title: continueTitle(session.title, agent),
     status: "connecting",
     error: null,
     modelConfig: undefined,

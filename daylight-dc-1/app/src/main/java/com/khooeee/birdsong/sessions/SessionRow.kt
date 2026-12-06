@@ -45,7 +45,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * A rail row: the title, any continuation or error, a mic while voice is on it, and a spinner, unread dot or warning.
+ * A rail row with the title, working folder, agent, and status.
  * Long-press for the menu.
  * The open session is inked in: a rounded, inverted block that reads at a glance without color.
  */
@@ -89,6 +89,15 @@ fun SessionRow(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = if (session.isUnread) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val folder = session.cwd.split('/').lastOrNull { it.isNotEmpty() } ?: session.cwd
+                    val folderAndAgent = if (folder.isEmpty()) session.agent else "$folder (${session.agent})"
+                    Text(
+                        folderAndAgent,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = muted,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     val notice = continuationNotice(session)

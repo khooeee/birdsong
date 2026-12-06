@@ -96,7 +96,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         } else {
             val text = name.trim().ifEmpty { null }
             val prompt = text?.takeIf { agent.generatesTitles && command == null }
-            val title = text?.takeUnless { agent.generatesTitles }?.let { folderTitle(path, it, agent) }
+            val title = text?.takeUnless { agent.generatesTitles }
             prefs.edit {
                 putBoolean(LAST_PIN, pin)
                 putBoolean(LAST_PLAN, plan)
@@ -224,9 +224,3 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 private const val LAST_PIN = "lastPin"
 private const val LAST_PLAN = "lastPlan"
 private const val LAST_AGENT = "lastAgent"
-
-/** The name with its folder and agent on the next line, as the Mac titles sessions. */
-private fun folderTitle(cwd: String, name: String, agent: SessionAgent): String {
-    val folder = cwd.split('/').lastOrNull { it.isNotEmpty() } ?: cwd
-    return "$name\n$folder (${agent.raw})"
-}

@@ -3,7 +3,6 @@ import path from "node:path";
 import { clipText } from "../../shared/clipText";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
-import { folderTitle } from "../../shared/folderTitle";
 import type { Session } from "../../shared/session";
 import { newSessionId } from "./newSessionId";
 import type { SessionDeps } from "./SessionDeps";
@@ -25,11 +24,7 @@ export async function createSession(
   const draft = input.draftId ? agents.draft.claim(input.draftId, input.agent, input.cwd) : null;
   const warm = draft ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
-  const title = input.title ?? folderTitle(
-    input.cwd,
-    clipText(input.prompt ?? input.shell ?? "", 60),
-    input.agent,
-  );
+  const title = input.title ?? (clipText(input.prompt ?? input.shell ?? "", 60) || "New session");
   const session: Session = {
     id,
     title,

@@ -4,8 +4,5 @@ import type { Session } from "../session";
 export function sessionMatchesFilter(session: Session, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  return (
-    session.title.toLowerCase().includes(needle) ||
-    session.cwd.toLowerCase().includes(needle)
-  );
+  return session.title.toLowerCase().includes(needle);
 }
