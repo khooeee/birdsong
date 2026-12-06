@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { githubPullRequest } from "../../../shared/githubPullRequest";
 import { ModalSelect } from "../modals/ModalSelect";
-import { transcriptPullRequests } from "./transcriptPullRequests";
+import { transcriptPullRequests } from "../../../shared/transcriptPullRequests";
 
 export function SnoozePullRequestFields({ sessionId, previousUrl, selectedPr, onSelectPr, url, onChangeUrl, disabled }: {
   sessionId: string;

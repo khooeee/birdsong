@@ -17,6 +17,15 @@ object BirdsongIcons {
                 "C21,5.9 20.1,5 19,5zM19,21H8V7h11V21z",
         )
     }
+    val PullRequest: ImageVector by lazy {
+        lineIcon(
+            "PullRequest",
+            "M4 18a2 2 0 1 0 4 0 2 2 0 1 0 -4 0",
+            "M4 6a2 2 0 1 0 4 0 2 2 0 1 0 -4 0",
+            "M16 18a2 2 0 1 0 4 0 2 2 0 1 0 -4 0",
+            "M6 8v8m12 0V9a3 3 0 0 0-3-3h-3m2-2-2 2 2 2",
+        )
+    }
     val Stop: ImageVector by lazy { icon("Stop", "M6,6h12v12H6z") }
     /** The desktop's gauge (arc, needle, hub), so the Usage button looks the same on every platform. */
     val Usage: ImageVector by lazy {

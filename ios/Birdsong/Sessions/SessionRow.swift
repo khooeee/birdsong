@@ -4,7 +4,7 @@ import Foundation
 struct SessionRow: Equatable {
     /// The trailing marks, in order; the spinner takes the dot's place while the agent works.
     enum Badge: Equatable {
-        case voice, unread, spinner, error, paused, snoozed
+        case voice, unread, spinner, error, paused, snoozed, checkingPullRequest
     }
 
     let title: String
@@ -22,7 +22,8 @@ struct SessionRow: Equatable {
         title = session.title
         home = session.home == true
         notice = session.continuationNotice
-        snoozeNotice = session.snoozedUntil.map { until in
+        let pr = session.snoozedPullRequest.flatMap { GitHubPullRequest($0.url) }
+        snoozeNotice = pr.map { "Waiting for checks on \($0.label)" } ?? session.snoozedUntil.map { until in
             let date = Date(timeIntervalSince1970: until / 1000)
             return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"
         }
@@ -31,7 +32,7 @@ struct SessionRow: Equatable {
         let working = session.status == .running || session.status == .connecting
         let paused = session.paused == true && !working
         badges = (voice ? [.voice] : [])
-            + (snoozeNotice == nil ? [] : [.snoozed])
+            + (snoozeNotice == nil ? [] : [pr == nil ? .snoozed : .checkingPullRequest])
             + (unread && !working && !paused ? [.unread] : [])
             + (working ? [.spinner] : paused ? [.paused] : session.status == .error ? [.error] : [])
     }

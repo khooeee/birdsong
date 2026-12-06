@@ -1,5 +1,5 @@
-import { githubPullRequest } from "../../../shared/githubPullRequest";
-import type { TranscriptTurn } from "../../../shared/transcript";
+import { githubPullRequest } from "./githubPullRequest";
+import type { TranscriptTurn } from "./transcript";
 
 /** Unique PR URLs, starting with the most recent mention in the transcript. */
 export function transcriptPullRequests(turns: TranscriptTurn[]) {

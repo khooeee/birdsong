@@ -17,7 +17,13 @@ import androidx.compose.ui.text.style.TextOverflow
 
 /** A button showing `label` that opens a menu of `choices`; `onPick` gets the picked index. */
 @Composable
-fun ChoiceButton(label: String, choices: List<String>, enabled: Boolean = true, onPick: (Int) -> Unit) {
+fun ChoiceButton(
+    label: String,
+    choices: List<String>,
+    enabled: Boolean = true,
+    disabledChoices: Set<Int> = emptySet(),
+    onPick: (Int) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { open = true }, enabled = enabled) {
@@ -28,6 +34,7 @@ fun ChoiceButton(label: String, choices: List<String>, enabled: Boolean = true, 
             choices.forEachIndexed { index, choice ->
                 DropdownMenuItem(
                     text = { Text(choice) },
+                    enabled = index !in disabledChoices,
                     onClick = {
                         open = false
                         onPick(index)

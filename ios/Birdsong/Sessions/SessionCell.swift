@@ -34,6 +34,13 @@ final class SessionCell: UICollectionViewListCell {
         return icon
     }()
 
+    private lazy var pullRequestIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "arrow.triangle.branch"))
+        icon.tintColor = .secondaryLabel
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
+        return icon
+    }()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         configurationUpdateHandler = { cell, state in
@@ -79,6 +86,7 @@ final class SessionCell: UICollectionViewListCell {
         case .error: errorIcon
         case .paused: pausedIcon
         case .snoozed: snoozeIcon
+        case .checkingPullRequest: pullRequestIcon
         }
         return .customView(configuration: .init(customView: view, placement: .trailing()))
     }

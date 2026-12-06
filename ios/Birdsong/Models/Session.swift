@@ -18,6 +18,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let createdAt: Double
     let resumeAt: Double?
     let snoozedUntil: Double?
+    let snoozedPullRequest: PullRequestSnooze?
     /// Quitting paused this session mid-turn; a prompt clears it. Absent from an older Mac app.
     let paused: Bool?
     let modelConfig: SessionModelConfig?

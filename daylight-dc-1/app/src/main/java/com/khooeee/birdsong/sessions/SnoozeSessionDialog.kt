@@ -4,16 +4,20 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
@@ -29,47 +33,85 @@ import java.time.format.FormatStyle
 import java.util.Date
 
 @Composable
-fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
-    val context = LocalContext.current
+fun SnoozeSessionDialog(client: BirdsongClient, session: Session, pinned: Boolean, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val canUseTime = pinned || session.snoozedUntil != null || session.snoozedPullRequest?.repin == true
+    var timed by remember(session.id) { mutableStateOf(canUseTime && session.snoozedPullRequest == null) }
     var due by remember(session.id) {
         mutableStateOf(session.snoozedUntil?.let { Instant.ofEpochMilli(it.toLong()).atZone(ZoneId.systemDefault()) }
             ?: ZonedDateTime.now().plusHours(24))
     }
+    val previousPr = remember(session.id) { session.snoozedPullRequest?.url?.let(GitHubPullRequest::parse) }
+    var pickedUrl by remember(session.id) { mutableStateOf(previousPr?.url) }
+    var pastedUrl by remember(session.id) { mutableStateOf("") }
+    var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(client, session.id, timed) {
+        if (timed || suggestions != null) return@LaunchedEffect
+        try {
+            suggestions = client.snoozePullRequests(session.id).mapNotNull(GitHubPullRequest::parse)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Pasting a URL is still available if suggestions could not be loaded.
+        }
+    }
+
+    val links = suggestions.orEmpty()
+    val choices = if (previousPr != null && previousPr !in links) listOf(previousPr) + links else links
+    val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
+    val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
+    val timeChoice = if (canUseTime) "a specific time" else "a specific time (pin session first)"
+    val prChoice = "PR checks finish"
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text("Snooze Session") },
         text = {
-            Column {
-                Text("Re-pin at (local time)")
-                TextButton(enabled = !saving, onClick = {
-                    DatePickerDialog(context, { _, year, month, day ->
-                        due = due.with(LocalDate.of(year, month + 1, day))
-                        error = null
-                    }, due.year, due.monthValue - 1, due.dayOfMonth).apply {
-                        datePicker.minDate = System.currentTimeMillis()
-                    }.show()
-                }) {
-                    Text(due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Snooze until")
+                ChoiceButton(
+                    if (timed) timeChoice else prChoice,
+                    listOf(timeChoice, prChoice),
+                    enabled = !saving,
+                    disabledChoices = if (canUseTime) emptySet() else setOf(0),
+                ) { index ->
+                    timed = index == 0
+                    error = null
                 }
-                TextButton(enabled = !saving, onClick = {
-                    TimePickerDialog(context, { _, hour, minute ->
-                        due = due.with(LocalTime.of(hour, minute))
+                if (timed) {
+                    SnoozeTimeFields(due, enabled = !saving) {
+                        due = it
                         error = null
-                    }, due.hour, due.minute, DateFormat.is24HourFormat(context)).show()
-                }) {
-                    Text(DateFormat.getTimeFormat(context).format(Date.from(due.toInstant())))
+                    }
+                } else {
+                    SnoozePullRequestFields(
+                        choices = choices,
+                        selectedUrl = selectedUrl,
+                        pastedUrl = pastedUrl,
+                        pullRequest = pullRequest,
+                        onSelect = {
+                            pickedUrl = it
+                            error = null
+                        },
+                        onPaste = {
+                            pickedUrl = ""
+                            pastedUrl = it
+                            error = null
+                        },
+                        onError = { error = it },
+                        enabled = !saving,
+                    )
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
-            TextButton(enabled = !saving, onClick = {
+            TextButton(enabled = !saving && (timed || pullRequest != null), onClick = {
                 val until = due.toInstant()
-                if (!until.isAfter(Instant.now())) {
+                if (timed && !until.isAfter(Instant.now())) {
                     error = "Choose a time in the future."
                     return@TextButton
                 }
@@ -77,7 +119,8 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                 error = null
                 scope.launch {
                     try {
-                        client.snoozeSession(session.id, until.toString())
+                        if (timed) client.snoozeSession(session.id, until.toString())
+                        else if (pullRequest != null) client.snoozeSessionForPullRequest(session.id, pullRequest.url)
                         onDismiss()
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -90,4 +133,26 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun SnoozeTimeFields(due: ZonedDateTime, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
+    val context = LocalContext.current
+    Text("Re-pin at (local time)")
+    TextButton(enabled = enabled, onClick = {
+        DatePickerDialog(context, { _, year, month, day ->
+            onChange(due.with(LocalDate.of(year, month + 1, day)))
+        }, due.year, due.monthValue - 1, due.dayOfMonth).apply {
+            datePicker.minDate = System.currentTimeMillis()
+        }.show()
+    }) {
+        Text(due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+    }
+    TextButton(enabled = enabled, onClick = {
+        TimePickerDialog(context, { _, hour, minute ->
+            onChange(due.with(LocalTime.of(hour, minute)))
+        }, due.hour, due.minute, DateFormat.is24HourFormat(context)).show()
+    }) {
+        Text(DateFormat.getTimeFormat(context).format(Date.from(due.toInstant())))
+    }
 }

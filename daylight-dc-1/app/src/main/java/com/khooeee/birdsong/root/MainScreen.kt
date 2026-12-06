@@ -189,7 +189,14 @@ fun MainScreen(
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
     if (showingCrons) CronsDialog(model.client, onDismiss = { showingCrons = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
-    snoozing?.let { session -> SnoozeSessionDialog(model.client, session, onDismiss = { snoozing = null }) }
+    snoozing?.let { session ->
+        SnoozeSessionDialog(
+            model.client,
+            session,
+            pinned = list?.pinned?.any { it.id == session.id } == true,
+            onDismiss = { snoozing = null },
+        )
+    }
     alert?.let {
         AlertDialog(
             onDismissRequest = model::dismissAlert,

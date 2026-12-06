@@ -151,12 +151,29 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/unpin`,
     },
     {
+      method: "GET",
+      path: "/sessions/:id/snooze",
+      auth: true,
+      summary: "List distinct GitHub PR URLs mentioned in the session, newest mentions first",
+      response: "string[] — GitHub pull request URLs",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze`,
+    },
+    {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Unpin a pinned session until the chosen time, or change an existing snooze. Pinning manually ends the snooze.",
-      body: { at: "string — future ISO 8601 date and time (desktop local time if no offset)" },
-      response: { sessionId: "string", pinned: "false", snoozedUntil: "number — epoch ms", ok: "true" },
+      summary: "Snooze until a time or until GitHub checks finish. Give exactly one trigger. Pinning manually cancels the snooze.",
+      body: {
+        at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
+        pullRequestUrl: "optional string — GitHub pull request URL",
+      },
+      response: {
+        sessionId: "string",
+        pinned: "boolean",
+        snoozedUntil: "optional number — epoch ms",
+        snoozedPullRequest: "optional { url, repin } — a PR watch that is still pending",
+        ok: "true",
+      },
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"at":"2026-12-04T15:00:00-08:00"}' ${b}/sessions/<id>/snooze`,
