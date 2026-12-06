@@ -78,10 +78,10 @@ export function SessionList({
     setMenu({ session, x: e.clientX, y: e.clientY });
   }, [setMenu]);
 
-  const selectWithKeyboard = (row: HTMLElement, source: "row" | "filter") => {
+  const selectWithKeyboard = (row: HTMLElement) => {
     const id = row.dataset.railSessionId;
     if (!id) return;
-    if (source === "filter" || id === activeTabId) {
+    if (id === activeTabId) {
       setKeyboardSelection(null);
       onSelect(id, "prompt");
       return;
@@ -102,7 +102,7 @@ export function SessionList({
 
     if (!fromFilter && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      if (!event.repeat) selectWithKeyboard(target, "row");
+      if (!event.repeat) selectWithKeyboard(target);
       return;
     }
 
@@ -116,7 +116,7 @@ export function SessionList({
     if (enterFromFilter) {
       if (rows.length !== 1) return;
       event.preventDefault();
-      selectWithKeyboard(rows[0], "filter");
+      selectWithKeyboard(rows[0]);
       return;
     }
 
