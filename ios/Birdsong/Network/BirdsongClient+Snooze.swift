@@ -13,8 +13,9 @@ extension BirdsongClient {
         try await sendSnooze(sessionId, body: ["at": until.ISO8601Format()])
     }
 
-    func snoozeSession(_ sessionId: String, pullRequest: URL) async throws -> Bool {
-        try await sendSnooze(sessionId, body: ["pullRequestUrl": pullRequest.absoluteString])
+    func snoozeSession(_ sessionId: String, pullRequest: URL, waitForApproval: Bool) async throws -> Bool {
+        let key = waitForApproval ? "pullRequestApprovalUrl" : "pullRequestUrl"
+        return try await sendSnooze(sessionId, body: [key: pullRequest.absoluteString])
     }
 
     private func sendSnooze(_ sessionId: String, body: [String: String]) async throws -> Bool {

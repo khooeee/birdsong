@@ -143,9 +143,10 @@ private fun StatusMark(session: Session) {
 private fun SnoozeBadge(session: Session, tint: Color) {
     val pr = session.snoozedPullRequest?.url?.let(GitHubPullRequest::parse)
     if (pr != null) {
+        val reason = if (session.snoozedPullRequest?.waitsForApproval == true) "approval" else "checks"
         Icon(
             BirdsongIcons.PullRequest,
-            contentDescription = "Waiting for checks on ${pr.label}",
+            contentDescription = "Waiting for $reason on ${pr.label}",
             modifier = Modifier.size(18.dp),
             tint = tint,
         )

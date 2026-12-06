@@ -1,12 +1,14 @@
 import { githubPullRequest } from "../../../shared/githubPullRequest";
+import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import { LineIcon } from "../icons/LineIcon";
 
-export function SessionSnoozeIndicator({ until, pullRequestUrl }: { until?: number; pullRequestUrl?: string }) {
-  const pr = githubPullRequest(pullRequestUrl);
+export function SessionSnoozeIndicator({ until, pullRequest }: { until?: number; pullRequest?: PullRequestSnooze }) {
+  const pr = githubPullRequest(pullRequest?.url);
   const time = until === undefined ? undefined :
     new Date(until).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   if (!pr && !time) return null;
-  const label = pr ? `Waiting for checks on ${pr.label}` : `Snoozed until ${time}`;
+  const reason = pullRequest?.condition === "approval" ? "approval" : "checks";
+  const label = pr ? `Waiting for ${reason} on ${pr.label}` : `Snoozed until ${time}`;
   return (
     <span className="rail-snooze" role="status" aria-label={label} data-tooltip={label} data-tooltip-side="right">
       <LineIcon size={16}>

@@ -15,6 +15,7 @@ import type { ThemeSettings } from "./themeSettings";
 import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
+import type { PullRequestSnooze } from "./pullRequestSnooze";
 import type { CronsSnapshot } from "./cronsSnapshot";
 import type { DirListing } from "./dirListing";
 import type { FindInFilesResult } from "./findInFilesResult";
@@ -73,7 +74,7 @@ export interface BirdsongApi {
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
   snoozeSession: (sessionId: string, at: string) => Promise<number>;
-  snoozeSessionForPullRequest: (sessionId: string, url: string) => Promise<void>;
+  snoozeSessionForPullRequest: (sessionId: string, url: string, condition: PullRequestSnooze["condition"]) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */

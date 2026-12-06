@@ -107,14 +107,18 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "snooze_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
-      if (args.pullRequestUrl !== undefined) {
-        if (args.at !== undefined || args.inMinutes !== undefined) {
-          throw new Error("Give exactly one of at, inMinutes, or pullRequestUrl.");
+      const { pullRequestUrl, pullRequestApprovalUrl } = args;
+      const useApproval = pullRequestApprovalUrl !== undefined;
+      if (pullRequestUrl !== undefined || useApproval) {
+        if (args.at !== undefined || args.inMinutes !== undefined || (useApproval && pullRequestUrl !== undefined)) {
+          throw new Error("Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl.");
         }
-        await sessions.snoozeSessionForPullRequest(sessionId, args.pullRequestUrl);
+        await sessions.snoozeSessionForPullRequest(
+          sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
+        );
         const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
         const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
-        return { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch.url } : {}) };
+        return { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch.url, pullRequestSnoozeCondition: watch.condition } : {}) };
       }
       const until = await sessions.snoozeSession(sessionId, args.at, optionalNumber(args, "inMinutes"));
       return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
