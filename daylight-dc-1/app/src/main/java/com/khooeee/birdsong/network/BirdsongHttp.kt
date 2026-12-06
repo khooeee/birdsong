@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
@@ -42,12 +43,20 @@ class BirdsongHttp(private val config: ServerConfig) {
     suspend fun send(
         path: List<String>,
         method: String = "GET",
-        json: String? = null,
+        json: JsonObject? = null,
         query: Map<String, String> = emptyMap(),
     ): String {
-        val body = json?.toRequestBody(JSON)
+        val body = json?.toString()?.toRequestBody(JSON)
         return execute(request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build())
     }
+
+    /** The reply decoded as `T`; throws `ServerError` for a non-2xx reply. */
+    suspend inline fun <reified T> sendJson(
+        path: List<String>,
+        method: String = "GET",
+        json: JsonObject? = null,
+        query: Map<String, String> = emptyMap(),
+    ): T = BirdsongJson.decodeFromString(send(path, method, json, query))
 
     /** POSTs raw bytes, such as an image, and returns the reply body; throws `ServerError` for a non-2xx reply. */
     suspend fun sendBytes(path: List<String>, bytes: ByteArray, contentType: String): String =

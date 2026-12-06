@@ -42,7 +42,7 @@ export async function handleFindRequest(
   stream.send("findProgress", { scanned: 0, total: 0, matchCount: 0 });
 
   try {
-    await sessions.streamFindInSessions(query, () => !closed && !stopped, (channel, payload) => {
+    await sessions.find.stream(query, () => !closed && !stopped, (channel, payload) => {
       if (closed) return;
       if (channel === "find:progress") {
         const { scanned, total, matchCount } = payload as { scanned: number; total: number; matchCount: number };

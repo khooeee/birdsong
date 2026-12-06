@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
 import { submitComposerEntry } from "../sessions/submitComposerEntry";
+import { snoozeUntilPullRequest } from "../sessions/snoozeUntilPullRequest";
 import { controlCatalogJson } from "./controlCatalogJson";
 import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
@@ -195,20 +196,13 @@ export async function handleControlRequest(
       return sendJson(res, 200, pullRequests.map(({ url }) => url));
     }
     if (method === "POST" && action === "snooze") {
-      const { at, pullRequestUrl, pullRequestApprovalUrl } = await readJson(req);
-      const useApproval = pullRequestApprovalUrl !== undefined;
-      if (pullRequestUrl !== undefined || useApproval) {
-        if (at !== undefined || (useApproval && pullRequestUrl !== undefined)) {
-          return sendJson(res, 400, { error: "Give exactly one of at, pullRequestUrl, or pullRequestApprovalUrl." });
-        }
-        await sessions.snoozeSessionForPullRequest(
-          sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
-        );
-        const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
+      const body = await readJson(req);
+      const pullRequest = await snoozeUntilPullRequest(sessions, sessionId, body, { at: body.at });
+      if (pullRequest) {
         const watch = sessions.getSessionPayload(sessionId)?.snoozedPullRequest;
-        return sendJson(res, 200, { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
+        return sendJson(res, 200, { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
       }
-      const snoozedUntil = await sessions.snoozeSession(sessionId, at);
+      const snoozedUntil = await sessions.snoozes.snooze(sessionId, body.at);
       return sendJson(res, 200, { sessionId, pinned: false, snoozedUntil, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {

@@ -1,5 +1,6 @@
 package com.khooeee.birdsong.network
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -21,24 +22,25 @@ class VoiceClient(private val http: BirdsongHttp) {
             put("resume", resume)
             reason?.let { put("reason", it) }
         }
-        val reply = BirdsongJson.parseToJsonElement(post("start", body.toString())).jsonObject
+        val reply = BirdsongJson.parseToJsonElement(post("start", body)).jsonObject
         return reply["iceServers"]?.jsonArray.orEmpty().map(VoiceIceServer::decode)
     }
 
     /** The tablet's SDP offer → Inworld's answer; the Mac attaches to the call before replying. */
     suspend fun answer(offer: String): String {
-        val reply = post("answer", buildJsonObject { put("sdp", offer) }.toString())
+        val reply = post("answer", buildJsonObject { put("sdp", offer) })
         return BirdsongJson.parseToJsonElement(reply).jsonObject.getValue("sdp").jsonPrimitive.content
     }
 
     /** The call's media is up, so the Mac can start speaking notices. */
     suspend fun opened() {
-        post("open", "{}")
+        post("open")
     }
 
     suspend fun stop() {
-        post("stop", "{}")
+        post("stop")
     }
 
-    private suspend fun post(route: String, json: String) = http.send(listOf("voice", route), "POST", json)
+    private suspend fun post(route: String, json: JsonObject = JsonObject(emptyMap())) =
+        http.send(listOf("voice", route), "POST", json)
 }

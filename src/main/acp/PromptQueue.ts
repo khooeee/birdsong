@@ -5,7 +5,7 @@ interface PendingMessage {
   reject: (error: unknown) => void;
 }
 
-interface PromptQueueHooks {
+export interface PromptQueueHooks {
   /** Message is waiting behind an in-flight prompt. */
   onWaiting?: (id: string) => void;
   /** Message left the queue to start running. */

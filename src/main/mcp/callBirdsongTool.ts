@@ -4,6 +4,7 @@ import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parseCreateSession } from "../control/parseCreateSession";
+import { snoozeUntilPullRequest } from "../sessions/snoozeUntilPullRequest";
 import { localIsoTime } from "../storage/localIsoTime";
 import { sessionSummary } from "./sessionSummary";
 import { waitForSessions } from "./waitForSessions";
@@ -107,20 +108,12 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "snooze_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
-      const { pullRequestUrl, pullRequestApprovalUrl } = args;
-      const useApproval = pullRequestApprovalUrl !== undefined;
-      if (pullRequestUrl !== undefined || useApproval) {
-        if (args.at !== undefined || args.inMinutes !== undefined || (useApproval && pullRequestUrl !== undefined)) {
-          throw new Error("Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl.");
-        }
-        await sessions.snoozeSessionForPullRequest(
-          sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
-        );
-        const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
+      const pullRequest = await snoozeUntilPullRequest(sessions, sessionId, args, { at: args.at, inMinutes: args.inMinutes });
+      if (pullRequest) {
         const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
-        return { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch.url, pullRequestSnoozeCondition: watch.condition } : {}) };
+        return { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch.url, pullRequestSnoozeCondition: watch.condition } : {}) };
       }
-      const until = await sessions.snoozeSession(sessionId, args.at, optionalNumber(args, "inMinutes"));
+      const until = await sessions.snoozes.snooze(sessionId, args.at, optionalNumber(args, "inMinutes"));
       return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
     }
     default:
