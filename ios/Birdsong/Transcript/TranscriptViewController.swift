@@ -51,12 +51,16 @@ final class TranscriptViewController: UIViewController {
         title = session.title.components(separatedBy: "\n").first
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.subtitle = Self.subtitle(agent: session.agent, folder: session.cwd)
-        let files = UIBarButtonItem(image: UIImage(systemName: "folder"), primaryAction: UIAction { [weak self] _ in self?.showFiles() })
-        files.accessibilityLabel = "Files"
-        let diff = UIBarButtonItem(image: UIImage(systemName: "plus.forwardslash.minus"), primaryAction: UIAction { [weak self] _ in self?.showDiff() })
-        diff.accessibilityLabel = "Diff"
+        let files = UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
+            self?.showFiles()
+        }
+        let diff = UIAction(title: "Diff", image: UIImage(systemName: "plus.forwardslash.minus")) { [weak self] _ in
+            self?.showDiff()
+        }
+        let more = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: UIMenu(children: [files, diff]))
+        more.accessibilityLabel = "More"
         // UIKit lays these out from the right edge inward.
-        navigationItem.rightBarButtonItems = [diff, files, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
+        navigationItem.rightBarButtonItems = [more, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
