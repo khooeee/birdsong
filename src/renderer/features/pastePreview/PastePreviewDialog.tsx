@@ -20,7 +20,6 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
   const result = useRef<Blob[] | null>(null);
   const { items, add, undo, redo, remove } = usePasteItems(request.images);
   const [selectedId, setSelectedId] = useState(0);
-  const [annotating, setAnnotating] = useState(false);
   const [tool, setTool] = useState<AnnotationTool>("pen");
   const [color, setColor] = useState(ANNOTATION_COLORS[0].value);
   const [busy, setBusy] = useState(false);
@@ -68,11 +67,7 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
       attach: () => void attach(),
       undo: () => undo(selected.id),
       redo: () => redo(selected.id),
-      pickTool: (next) => {
-        if (!selected.bitmap) return;
-        setAnnotating(true);
-        setTool(next);
-      },
+      pickTool: setTool,
       step,
     });
   };
@@ -85,14 +80,12 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
       onKeyDown={onKeyDown}>
       <div className="modal paste-preview-body">
         <AnnotationToolbar
-          annotating={annotating}
           canAnnotate={!!selected?.bitmap}
           tool={tool}
           color={color}
           canUndo={!!selected?.shapes.length}
           canRedo={!!selected?.undone.length}
           disabled={!ready}
-          onToggle={() => setAnnotating((on) => !on)}
           onTool={setTool}
           onColor={setColor}
           onUndo={() => selected && undo(selected.id)}
@@ -103,7 +96,7 @@ export function PastePreviewDialog({ request }: { request: PastePreviewRequest }
             key={selected.id}
             bitmap={selected.bitmap}
             shapes={selected.shapes}
-            annotating={annotating && ready}
+            annotating={ready}
             tool={tool}
             color={color}
             onAdd={(shape) => add(selected.id, shape)}

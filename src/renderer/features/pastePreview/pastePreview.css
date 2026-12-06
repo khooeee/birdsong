@@ -15,8 +15,10 @@
   background: var(--backdrop);
 }
 
+/* Nearly the whole window: a 24px margin on every side. */
 .modal.paste-preview-body {
-  width: min(1100px, 94vw);
+  width: calc(100vw - 48px);
+  height: calc(100vh - 48px);
   padding: 16px;
 }
 
@@ -61,7 +63,7 @@
 }
 
 .paste-preview-stage {
-  height: min(640px, calc(86vh - 190px));
+  flex: 1;
   min-height: 200px;
   display: grid;
   place-items: center;
