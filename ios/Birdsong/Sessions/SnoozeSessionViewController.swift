@@ -1,20 +1,29 @@
 import UIKit
 
 final class SnoozeSessionViewController: UIViewController {
-    private enum Trigger: Int {
+    private enum Trigger: CaseIterable {
         case time, checks, approval
+
+        var title: String {
+            switch self {
+            case .time: "a specific time"
+            case .checks: "GitHub PR checks finish"
+            case .approval: "PR is approved"
+            }
+        }
     }
 
     private let client: BirdsongClient
     private let session: Session
     private let onSaved: (Bool) -> Void
-    private let triggerPicker = UISegmentedControl(items: ["Specific time", "PR checks finish", "PR is approved"])
+    private let triggerPicker = UIButton(configuration: .gray())
     private let picker = UIDatePicker()
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pullRequestFields: SnoozePullRequestFields
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
+    private var trigger: Trigger
     private lazy var saveButton = UIBarButtonItem(
         title: "Snooze", primaryAction: UIAction { [weak self] _ in self?.save() }
     )
@@ -23,6 +32,7 @@ final class SnoozeSessionViewController: UIViewController {
         self.client = client
         self.session = session
         self.onSaved = onSaved
+        trigger = session.snoozedPullRequest.map { $0.waitsForApproval ? .approval : .checks } ?? .time
         pullRequestFields = SnoozePullRequestFields(previousUrl: session.snoozedPullRequest?.url)
         super.init(nibName: nil, bundle: nil)
     }
@@ -33,9 +43,12 @@ final class SnoozeSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpFormSheet(title: "Snooze Session", confirm: saveButton)
-        let initialTrigger: Trigger = session.snoozedPullRequest.map { $0.waitsForApproval ? .approval : .checks } ?? .time
-        triggerPicker.selectedSegmentIndex = initialTrigger.rawValue
-        triggerPicker.addAction(UIAction { [weak self] _ in self?.updateTrigger() }, for: .valueChanged)
+        triggerPicker.configuration?.image = UIImage(systemName: "chevron.down")
+        triggerPicker.configuration?.imagePlacement = .trailing
+        triggerPicker.configuration?.imagePadding = 8
+        triggerPicker.contentHorizontalAlignment = .fill
+        triggerPicker.showsMenuAsPrimaryAction = true
+        triggerPicker.accessibilityLabel = "Snooze until"
         picker.datePickerMode = .dateAndTime
         picker.preferredDatePickerStyle = .inline
         picker.minimumDate = .now
@@ -56,9 +69,17 @@ final class SnoozeSessionViewController: UIViewController {
         updateTrigger()
     }
 
-    private var isTimed: Bool { triggerPicker.selectedSegmentIndex == Trigger.time.rawValue }
+    private var isTimed: Bool { trigger == .time }
 
     private func updateTrigger() {
+        triggerPicker.configuration?.title = trigger.title
+        triggerPicker.accessibilityValue = trigger.title
+        triggerPicker.menu = UIMenu(children: Trigger.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == trigger ? .on : .off) { [weak self] _ in
+                self?.trigger = choice
+                self?.updateTrigger()
+            }
+        })
         if isTimed { view.endEditing(true) }
         timeLabel.isHidden = !isTimed
         picker.isHidden = !isTimed
@@ -80,7 +101,7 @@ final class SnoozeSessionViewController: UIViewController {
     private func save() {
         let until = picker.date
         let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
-        let waitForApproval = triggerPicker.selectedSegmentIndex == Trigger.approval.rawValue
+        let waitForApproval = trigger == .approval
         if isTimed && until <= .now {
             errorLabel.show("Choose a time in the future.")
             return

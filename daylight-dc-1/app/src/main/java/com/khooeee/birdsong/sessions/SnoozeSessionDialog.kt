@@ -34,7 +34,7 @@ import java.util.Date
 
 private enum class SnoozeTrigger(val title: String) {
     Time("a specific time"),
-    Checks("PR checks finish"),
+    Checks("GitHub PR checks finish"),
     Approval("PR is approved"),
 }
 
