@@ -10,13 +10,13 @@ export type PushDevice =
   | { platform: "apns"; token: string; sandbox: boolean; topic: string }
   | { platform: "fcm"; token: string };
 
-/** One saved device, or null when it is malformed. Entries saved before Android have no platform and are APNs. */
+/** One saved device, or null when it is malformed. */
 export function parsePushDevice(item: unknown): PushDevice | null {
   if (!item || typeof item !== "object") return null;
   const { platform, token, sandbox, topic } = item as Record<string, unknown>;
   if (typeof token !== "string") return null;
   if (platform === "fcm") return FCM_TOKEN.test(token) ? { platform, token } : null;
-  if (platform !== undefined && platform !== "apns") return null;
+  if (platform !== "apns") return null;
   if (!APNS_TOKEN.test(token) || typeof topic !== "string" || !APNS_TOPIC.test(topic)) return null;
   return { platform: "apns", token, sandbox: sandbox === true, topic };
 }

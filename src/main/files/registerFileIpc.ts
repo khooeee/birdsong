@@ -1,6 +1,5 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { migrateExplorerPaths } from "./migrateExplorerPaths";
 import { workingFolderRoot } from "./workingFolderRoot";
 import { BrowserWindow, ipcMain } from "electron";
 import { showFileContextMenu } from "../contextMenus/showFileContextMenu";
@@ -109,9 +108,8 @@ export function registerFileIpc(sessions: SessionManager): SessionFileWatcher {
   });
   // Session ids name folders on disk; only ids of known sessions get through.
   ipcMain.handle("files:getExplorer", async (_e, sessionId: string) => {
-    const cwd = cwdOf(sessionId);
-    const saved = await loadSessionExplorer(sessionId);
-    return saved ? migrateExplorerPaths(saved, cwd) : null;
+    cwdOf(sessionId);
+    return loadSessionExplorer(sessionId);
   });
   ipcMain.handle("files:saveExplorer", async (_e, sessionId: string, state: unknown) => {
     cwdOf(sessionId);

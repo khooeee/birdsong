@@ -38,10 +38,9 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
   };
 }
 
-function parsePortableFile(parsed: unknown): PortableState | PersistedState | null {
+function parsePortableFile(parsed: unknown): PortableState | null {
   if (!parsed || typeof parsed !== "object") return null;
-  const raw = parsed as PortableState | PersistedState;
-  if (raw.version === 1) return parsePersistedState(raw);
+  const raw = parsed as PortableState;
   return raw.version === 2 && isSettingsObject(raw.settings) ? raw : null;
 }
 
@@ -67,8 +66,7 @@ function serializePortable(settings: Partial<AppSettings>): string {
 
 function savePortable(settings: Partial<AppSettings>): Promise<void> {
   const { keybindings: _keybindings, ...preferences } = settings;
-  const legacy = keybindingSettingsStore.legacy();
-  const body = serializePortable(legacy === undefined ? preferences : { ...preferences, keybindings: legacy });
+  const body = serializePortable(preferences);
   if (portableWrite?.body === body) return portableWrite.done;
   const next = { body, done: writeFileAtomic(statePath(), body) };
   portableWrite = next;
@@ -83,50 +81,22 @@ function saveEphemeral(state: PersistedState): Promise<void> {
 }
 
 export async function loadState(): Promise<PersistedState | null> {
-  const [portableFile, localFile] = await Promise.all([
+  const [portableFile, localFile, keybindings] = await Promise.all([
     readStateFile(statePath(), parsePortableFile),
     readStateFile(ephemeralPath(), parsePersistedState),
+    keybindingSettingsStore.load(),
+    themeSettingsStore.load(),
   ]);
   canWritePortable = portableFile !== unreadable;
   canWriteEphemeral = localFile !== unreadable;
   portableWrite = undefined;
   const saved = portableFile === unreadable ? undefined : portableFile;
-  const savedLocal = localFile === unreadable ? undefined : localFile;
-  const legacy = saved?.version === 1 ? saved : undefined;
-  const local = savedLocal ?? legacy;
-  const legacySettings = saved?.settings as Partial<AppSettings> & { theme?: unknown } | undefined;
-  const { theme: legacyTheme, ...settings } = legacySettings ?? {};
-  const [themeLoaded, keybindings] = await Promise.all([
-    themeSettingsStore.load(legacyTheme),
-    keybindingSettingsStore.load(legacySettings?.keybindings),
-  ]);
-  const preferences = themeLoaded ? settings : legacySettings;
-  const { portable } = splitAppSettings(preferences);
+  const local = localFile === unreadable ? undefined : localFile;
+  const { portable } = splitAppSettings(saved?.settings);
   const { ephemeral } = splitAppSettings(local?.settings);
 
-  if (legacy) {
-    // Keep the combined file intact until its local state is safely on disk.
-    canWritePortable = false;
-    if (canWriteEphemeral) {
-      try {
-        if (!savedLocal) await saveEphemeral({ ...legacy, settings: ephemeral });
-        await savePortable(portable);
-        canWritePortable = true;
-      } catch (error) {
-        console.warn("[storage] Could not finish moving machine-local settings:", error);
-      }
-    }
-  } else if (saved) {
+  if (saved) {
     portableWrite = { body: serializePortable(saved.settings ?? {}), done: Promise.resolve() };
-    const themeMigrated = themeLoaded && legacyTheme !== undefined;
-    const keybindingsMigrated = legacySettings?.keybindings !== undefined && keybindingSettingsStore.legacy() === undefined;
-    if (themeMigrated || keybindingsMigrated) {
-      try {
-        await savePortable(preferences ?? {});
-      } catch (error) {
-        console.warn("[storage] Could not remove migrated settings from birdsong.json:", error);
-      }
-    }
   }
 
   if (!local && !saved && Object.keys(keybindings).length === 0) return null;

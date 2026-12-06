@@ -57,13 +57,7 @@ struct PairingStore {
               let data = result as? Data
         else { return nil }
 
-        if let saved = try? JSONDecoder().decode(StoredPairings.self, from: data) {
-            return saved
-        }
-        guard let legacyLink = String(data: data, encoding: .utf8),
-              ServerConfig(link: legacyLink) != nil
-        else { return nil }
-        return StoredPairings(links: [legacyLink], currentLink: legacyLink, names: nil)
+        return try? JSONDecoder().decode(StoredPairings.self, from: data)
     }
 }
 

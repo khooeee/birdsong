@@ -5,39 +5,21 @@ import { isMissingFile } from "./isMissingFile";
 import { keybindingsPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 
-let unmigrated: KeybindingOverrides | undefined;
-
 export const keybindingSettingsStore = {
-  async load(legacy: KeybindingOverrides | undefined): Promise<KeybindingOverrides> {
-    unmigrated = legacy;
-    const fallback = parseKeybindingOverrides(legacy) ?? {};
+  async load(): Promise<KeybindingOverrides> {
     try {
       const parsed = parseKeybindingOverrides(JSON.parse(await readFile(keybindingsPath(), "utf8")));
       if (!parsed) throw new Error("Invalid keybindings.");
-      unmigrated = undefined;
       return parsed;
     } catch (error) {
       if (!isMissingFile(error)) {
         console.warn("[keybindings] Could not read keybindings.json. Preserving the existing file:", error);
-        return fallback;
       }
+      return {};
     }
-    if (legacy === undefined) return fallback;
-    try {
-      await this.save(fallback);
-    } catch (error) {
-      console.warn("[keybindings] Could not create keybindings.json:", error);
-    }
-    return fallback;
-  },
-
-  /** Keep the legacy copy until the dedicated file has been read or written successfully. */
-  legacy(): KeybindingOverrides | undefined {
-    return unmigrated;
   },
 
   async save(overrides: KeybindingOverrides): Promise<void> {
     await writeFileAtomic(keybindingsPath(), JSON.stringify(overrides, null, 2) + "\n");
-    unmigrated = undefined;
   },
 };

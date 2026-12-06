@@ -12,16 +12,8 @@ const localKeys = [
   "homeAgent",
 ] as const satisfies readonly (keyof AppSettings)[];
 
-/** Drop retired fields and keep other unrecognized settings. */
 export function splitAppSettings(settings?: Partial<AppSettings>) {
-  const portable: Partial<AppSettings> & {
-    lastPrefix?: unknown;
-    apnsKeyPath?: unknown;
-    composerHeight?: unknown;
-  } = { ...settings };
-  delete portable.lastPrefix;
-  delete portable.apnsKeyPath;
-  delete portable.composerHeight;
+  const portable = { ...settings };
   const local = [];
   for (const key of localKeys) {
     if (portable[key] !== undefined) local.push([key, portable[key]] as const);

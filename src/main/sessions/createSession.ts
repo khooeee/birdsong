@@ -1,4 +1,5 @@
-import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
+import { realpath } from "node:fs/promises";
+import path from "node:path";
 import { clipText } from "../../shared/clipText";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
@@ -18,7 +19,9 @@ export async function createSession(
   focus: boolean,
   home = false,
 ): Promise<Session> {
-  const workingFolders = await loadWorkingFolders(undefined, input.cwd);
+  const cwd = input.cwd;
+  const root = cwd ? await realpath(cwd).catch(() => path.resolve(cwd)) : null;
+  const workingFolders = root ? [{ id: "session", path: root.split(path.sep).join("/") }] : [];
   const draft = input.draftId ? agents.draft.claim(input.draftId, input.agent, input.cwd) : null;
   const warm = draft ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();

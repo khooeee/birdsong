@@ -35,29 +35,21 @@ class PairingStore(context: Context) {
         val saved = StoredPairings(links.map { it.link }, current.link, links.map { it.name })
         prefs.edit {
             putString(KEY, cipher.encrypt(json.encodeToString(saved)))
-            remove(LEGACY_KEY)
         }
     }
 
     private fun read(): StoredPairings? {
-        val sealed = prefs.getString(KEY, null)
-        if (sealed != null) {
-            val plaintext = cipher.decrypt(sealed) ?: return null
-            return try {
-                json.decodeFromString<StoredPairings>(plaintext)
-            } catch (_: SerializationException) {
-                null
-            }
+        val sealed = prefs.getString(KEY, null) ?: return null
+        val plaintext = cipher.decrypt(sealed) ?: return null
+        return try {
+            json.decodeFromString<StoredPairings>(plaintext)
+        } catch (_: SerializationException) {
+            null
         }
-
-        val legacy = prefs.getString(LEGACY_KEY, null)?.let(cipher::decrypt) ?: return null
-        val config = ServerConfig.parse(legacy) ?: return null
-        return StoredPairings(listOf(config.link), config.link, null)
     }
 
     private companion object {
         const val KEY = "links"
-        const val LEGACY_KEY = "link"
     }
 }
 

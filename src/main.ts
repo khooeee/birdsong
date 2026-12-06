@@ -29,8 +29,8 @@ import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
-import { migrateSettings } from "./main/storage/migrateSettings";
 import { themeSettingsStore } from "./main/storage/themeSettingsStore";
+import { settingsDir } from "./main/storage/userDataPaths";
 import { errorMessage } from "./shared/errorMessage";
 import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
 import { resolveThemeStyle } from "./shared/resolveThemeStyle";
@@ -147,9 +147,9 @@ if (installSingleInstanceLock(() => mainWindow)) {
   void shellEnv.get();
   app.on("ready", () => {
     try {
-      migrateSettings();
+      mkdirSync(settingsDir(), { recursive: true, mode: 0o700 });
     } catch (error) {
-      dialog.showErrorBox("Could not move Birdsong settings", errorMessage(error));
+      dialog.showErrorBox("Could not open Birdsong settings", errorMessage(error));
       app.exit(1);
       return;
     }
