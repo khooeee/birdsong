@@ -62,8 +62,8 @@ export function SnoozeSessionDialog({ session, pinned, onDismiss }: {
             setKind(event.target.value);
             setError("");
           }}>
-            <option value="time" disabled={!canUseTime}>{canUseTime ? "Time" : "Time (pin session first)"}</option>
-            <option value="pullRequest">PR checks complete</option>
+            <option value="time" disabled={!canUseTime}>{canUseTime ? "a specific time" : "a specific time (pin session first)"}</option>
+            <option value="pullRequest">PR checks finish</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (
