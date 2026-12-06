@@ -71,7 +71,7 @@ export async function handleControlRequest(
     }
 
     if (await handleScheduleRequest(req, res, method, pathname)) return;
-    if (await handleAgentHealthRequest(res, method, pathname, sessions)) return;
+    if (await handleAgentHealthRequest(res, method, url, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/recent-folders") {
       return sendJson(res, 200, sessions.recentFolders());

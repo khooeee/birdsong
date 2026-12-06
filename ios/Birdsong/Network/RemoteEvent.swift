@@ -1,6 +1,7 @@
 import Foundation
 
-/// One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, or `/sessions/find`.
+/// One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, `/sessions/find`,
+/// or `/agent-health/events`.
 enum RemoteEvent: Sendable {
     case sessions(SessionList)
     case iosKeybindings([String: [String]])
@@ -12,6 +13,7 @@ enum RemoteEvent: Sendable {
     case findProgress(scanned: Int, total: Int, matchCount: Int)
     case findChunk([FindInSessionsHit])
     case findDone(stopped: Bool)
+    case agentUpdates(AgentUpdates)
 
     private struct Reset: Decodable { let turns: [RemoteTurn] }
     private struct Turn: Decodable { let turn: RemoteTurn }
@@ -37,6 +39,7 @@ enum RemoteEvent: Sendable {
             return .findChunk(try decoder.decode(FindChunk.self, from: bytes).added)
         case "findDone":
             return .findDone(stopped: try decoder.decode(FindDone.self, from: bytes).stopped)
+        case "agentUpdates": return .agentUpdates(try decoder.decode(AgentUpdates.self, from: bytes))
         default: return nil
         }
     }

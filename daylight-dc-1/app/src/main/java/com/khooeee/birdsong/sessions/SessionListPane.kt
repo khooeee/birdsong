@@ -52,6 +52,7 @@ fun SessionListPane(
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
     onShowSchedules: (ScheduleKind) -> Unit,
+    onShowAgentHealth: () -> Unit,
     onRename: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     mode: RailMode,
@@ -70,6 +71,7 @@ fun SessionListPane(
             onFindHistory = onFindHistory,
             onShowUsage = onShowUsage,
             onShowSchedules = onShowSchedules,
+            onShowAgentHealth = onShowAgentHealth,
             onConnection = onPair,
         )
         connection.notice?.takeIf { list != null }?.let {

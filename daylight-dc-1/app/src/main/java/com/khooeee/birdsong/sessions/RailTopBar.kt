@@ -18,13 +18,14 @@ import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** New Session on the left; Usage and the More menu (Find in History, schedules, Connection) on the right, as on iOS. */
+/** New Session on the left; Usage and the More menu (Find in History, schedules, Agent Health, Connection) on the right, as on iOS. */
 @Composable
 fun RailTopBar(
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
     onShowSchedules: (ScheduleKind) -> Unit,
+    onShowAgentHealth: () -> Unit,
     onConnection: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
@@ -35,6 +36,6 @@ fun RailTopBar(
         }
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onShowUsage) { Icon(BirdsongIcons.Usage, contentDescription = "Usage") }
-        RailMoreMenu(onFindHistory, onShowSchedules, onConnection)
+        RailMoreMenu(onFindHistory, onShowSchedules, onShowAgentHealth, onConnection)
     }
 }
