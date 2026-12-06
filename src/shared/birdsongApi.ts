@@ -1,3 +1,4 @@
+import type { ComposerDraft } from "./composerDraft";
 import type { WorkingFolder } from "./workingFolder";
 import type { GitDiffScope, GitDiffSnapshot, GitFilePatch } from "./gitDiff";
 import type { ActiveTabId } from "./activeTabId";
@@ -80,11 +81,14 @@ export interface BirdsongApi {
   /** Validate a Home folder and agent before saving them, asking first if that would stop a running Home turn. */
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
-  sendPrompt: (sessionId: string, text: string) => Promise<void>;
+  readComposerDraft: (sessionId: string) => Promise<ComposerDraft>;
+  saveComposerDraft: (sessionId: string, text: string) => Promise<ComposerDraft>;
+  onComposerDraft: (cb: (event: { sessionId: string; draft: ComposerDraft }) => void) => () => void;
+  sendPrompt: (sessionId: string, text: string, draftRevision?: number) => Promise<void>;
   setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
   buildPlan: (sessionId: string, eventId: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
-  runShell: (sessionId: string, command: string) => Promise<void>;
+  runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
   cancelPrompt: (sessionId: string) => Promise<void>;
   /** Send `resume` to every session quitting left paused. */

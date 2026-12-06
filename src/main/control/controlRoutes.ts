@@ -5,6 +5,7 @@ import { controlCatalogJson } from "./controlCatalogJson";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handlePlanRequest } from "./planRoutes";
+import { handleDraftRequest } from "./draftRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -41,6 +42,7 @@ export async function handleControlRequest(
 
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
 
+    if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
     if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
@@ -132,6 +134,7 @@ export async function handleControlRequest(
       const text = typeof body.text === "string" ? body.text : "";
       if (!text.trim()) return sendJson(res, 400, { error: "text is required" });
       const turnId = await sessions.enqueuePrompt(sessionId, text);
+      await sessions.composerDrafts.clearSubmitted(sessionId, body.draftRevision);
       return sendJson(res, 200, { sessionId, turnId, ok: true });
     }
     if (method === "POST" && action === "shell") {
@@ -140,6 +143,7 @@ export async function handleControlRequest(
       if (!command.trim()) return sendJson(res, 400, { error: "command is required" });
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       const turnId = await sessions.shell.run(sessionId, command);
+      await sessions.composerDrafts.clearSubmitted(sessionId, body.draftRevision);
       return sendJson(res, 200, { sessionId, turnId, ok: true });
     }
     if (method === "POST" && action === "rename") {

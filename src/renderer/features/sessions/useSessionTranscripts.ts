@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { TranscriptTurn } from "../../../shared/transcript";
-import { seedComposerDraft } from "../chat/seedComposerDraft";
+import { composerDraftStore } from "../chat/composerDraftStore";
 import { shareById } from "./shareById";
 import { shareTurn } from "./shareTurn";
 import { upsertTurn } from "./upsertTurn";
@@ -26,7 +26,7 @@ export function useSessionTranscripts(sessionId: string | undefined) {
       });
     });
     const unsubscribeReset = window.birdsong.onTranscriptReset(({ sessionId, turns, draft }) => {
-      if (draft) seedComposerDraft(sessionId, draft);
+      if (draft) composerDraftStore.edit(sessionId, draft);
       replaceTranscript(sessionId, turns);
     });
     return () => {

@@ -20,10 +20,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +33,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
@@ -41,6 +42,8 @@ import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 /**
  * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
@@ -58,27 +61,37 @@ fun Composer(
     isRunning: Boolean,
     canChangePlan: Boolean,
     onChangePlan: (Boolean) -> Unit,
-    onSend: (text: String, restore: (String) -> Unit) -> Unit,
-    onRunShell: (command: String, restore: (String) -> Unit) -> Unit,
+    onSend: suspend (String) -> Unit,
     onStop: () -> Unit,
     onAlert: (UserAlert) -> Unit,
 ) {
-    var text by remember(session.id) { mutableStateOf(drafts[session.id]) }
+    val ownDraft by remember(session.id, drafts) { drafts.text(session.id) }.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val suggestion = session.promptSuggestion
+    var dismissedSuggestion by remember(session.id) { mutableStateOf<String?>(null) }
+    var sending by remember(session.id) { mutableStateOf(false) }
+    val text = ownDraft.ifEmpty { suggestion?.takeIf { it.id != dismissedSuggestion }?.text.orEmpty() }
     val setText = { value: String ->
-        text = value
-        drafts[session.id] = value
-    }
-    LaunchedEffect(session.id, session.promptSuggestion?.id) {
-        drafts.suggest(session.id, session.promptSuggestion)?.let { text = it }
+        dismissedSuggestion = suggestion?.id
+        drafts.edit(session.id, value)
     }
     val command = shellCommand(text)
-    val canSend = command?.isNotEmpty() ?: text.isNotBlank()
+    val canSend = !sending && (command?.isNotEmpty() ?: text.isNotBlank())
     val send = {
-        val prompt = text.trim()
-        val restore = { failed: String -> if (text.isEmpty()) setText(failed) }
-        if (canSend) {
-            setText("")
-            if (command != null) onRunShell(command, restore) else onSend(prompt, restore)
+        if (canSend && !sending) {
+            sending = true
+            scope.launch {
+                try {
+                    onSend(text)
+                    dismissedSuggestion = suggestion?.id
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    onAlert(UserAlert("Couldn't reach Birdsong", error.message.orEmpty()))
+                } finally {
+                    sending = false
+                }
+            }
         }
     }
     val textScale = rememberTextScale()

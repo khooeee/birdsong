@@ -14,6 +14,7 @@ import { applyComposerHistoryEdit } from "./applyComposerHistoryEdit";
 import { applyComposerHistoryKey } from "./applyComposerHistoryKey";
 import { emptyComposerHistory, type ComposerHistoryState } from "./composerHistoryState";
 import { formatSessionUsage } from "./formatSessionUsage";
+import { composerDraftStore } from "./composerDraftStore";
 import { useComposerDraft } from "./useComposerDraft";
 import { useSelectSuggestedDraft } from "./useSelectSuggestedDraft";
 import { userPromptHistory } from "./userPromptHistory";
@@ -30,11 +31,13 @@ export function ChatComposer({
   session: Session;
   turns: TranscriptTurn[];
   promptFocus: number;
-  onSend: (text: string) => Promise<void>;
-  onRunShell: (command: string) => Promise<void>;
+  onSend: (text: string, revision?: number) => Promise<void>;
+  onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
 }) {
-  const [draft, setDraft] = useComposerDraft(session.id);
+  const draft = useComposerDraft(session.id);
+  const ownDraft = composerDraftStore.ownText(session.id);
+  const [sending, setSending] = useState<ReadonlySet<string>>(() => new Set());
   const [historyState, setHistoryState] = useState<ComposerHistoryState>(emptyComposerHistory);
   const [sendError, setSendError] = useState<{ sessionId: string; message: string } | null>(null);
   const [changingPlan, setChangingPlan] = useState<string | null>(null);
@@ -57,15 +60,16 @@ export function ChatComposer({
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
   // Commands don't need the agent, so they run while it connects.
-  const canSend = command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting" && !settingPlan;
+  const canSend = !sending.has(session.id) &&
+    (command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting" && !settingPlan);
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
-  useSelectSuggestedDraft(promptRef, session.id, draft, suggestion);
+  useSelectSuggestedDraft(promptRef, session.id, draft, ownDraft ? undefined : suggestion);
 
   const setDraftFromUser = (text: string) => {
     setHistoryState((state) => applyComposerHistoryEdit(state, text));
-    setDraft(text);
+    composerDraftStore.edit(session.id, text);
   };
 
   /** Clickable model/effort label that opens the agent's picker. */
@@ -99,12 +103,20 @@ export function ChatComposer({
   const send = () => {
     if (!canSend) return;
     const text = draft;
-    setDraft("");
+    setSending((current) => new Set(current).add(session.id));
     setHistoryState(emptyComposerHistory);
     setSendError(null);
     const verb = command !== null ? "run" : "send";
-    void (command !== null ? onRunShell(command) : onSend(text)).catch((error: unknown) => {
+    void composerDraftStore.submit(session.id, text, (revision) =>
+      command !== null ? onRunShell(command, revision) : onSend(text, revision),
+    ).catch((error: unknown) => {
       setSendError({ sessionId: session.id, message: `Could not ${verb} “${text}”: ${formatAgentError(error)}` });
+    }).finally(() => {
+      setSending((current) => {
+        const remaining = new Set(current);
+        remaining.delete(session.id);
+        return remaining;
+      });
     });
   };
 
@@ -172,13 +184,12 @@ export function ChatComposer({
           onKeyDown={(e) => {
             if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey) {
               // An untouched suggestion is not the user's text: Up still opens their history.
-              const ownDraft = draft === suggestion?.text ? "" : draft;
-              const next = applyComposerHistoryKey(historyState, e.key, ownDraft, history, suggestion?.text ?? "");
+              const next = applyComposerHistoryKey(historyState, e.key, ownDraft, history, suggestion?.text);
               if (!next) return false;
               setHistoryState(next.state);
-              setDraft(next.draft);
-              // Back on the suggestion, select it all so Enter sends it and typing replaces it.
-              const selectSuggestion = next.state.index === null && next.draft !== "" && next.draft === suggestion?.text;
+              const returning = next.state.index === null;
+              const selectSuggestion = returning && !!suggestion;
+              composerDraftStore.edit(session.id, returning ? "" : next.draft, selectSuggestion);
               requestAnimationFrame(() => {
                 const el = promptRef.current;
                 if (!el) return;

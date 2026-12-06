@@ -7,6 +7,7 @@ enum RemoteEvent: Sendable {
     case iosKeybindings([String: [String]])
     case reset([RemoteTurn])
     case turn(RemoteTurn)
+    case draft(ComposerDraft)
     case turnDetail(RemoteTurnDetail)
     /// The turn was removed, so there is nothing to reconnect to.
     case turnGone
@@ -30,6 +31,7 @@ enum RemoteEvent: Sendable {
         case "iosKeybindings": return .iosKeybindings(try decoder.decode([String: [String]].self, from: bytes))
         case "reset": return .reset(try decoder.decode(Reset.self, from: bytes).turns)
         case "turn": return .turn(try decoder.decode(Turn.self, from: bytes).turn)
+        case "draft": return .draft(try decoder.decode(ComposerDraft.self, from: bytes))
         case "turnDetail": return .turnDetail(try decoder.decode(RemoteTurnDetail.self, from: bytes))
         case "turnGone": return .turnGone
         case "findProgress":

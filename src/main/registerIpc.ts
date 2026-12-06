@@ -114,9 +114,14 @@ export function registerIpc({
   ipcMain.handle("sessions:stopFindInSessions", () => {
     sessions.stopFindInSessions();
   });
-  ipcMain.handle("session:prompt", (_e, sessionId: string, text: string) =>
-    sessions.sendPrompt(sessionId, text),
+  ipcMain.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
+  ipcMain.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
+    sessions.composerDrafts.save(sessionId, text),
   );
+  ipcMain.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
+    await sessions.enqueuePrompt(sessionId, text);
+    await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
+  });
   ipcMain.handle("session:setPlanningMode", (_e, sessionId: string, active: boolean) =>
     sessions.setPlanningMode(sessionId, active),
   );
@@ -126,8 +131,9 @@ export function registerIpc({
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
-  ipcMain.handle("session:shell", async (_e, sessionId: string, command: string) => {
+  ipcMain.handle("session:shell", async (_e, sessionId: string, command: string, draftRevision?: number) => {
     await sessions.shell.run(sessionId, command);
+    await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
   });
   ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
   ipcMain.handle("sessions:resumePaused", () => sessions.resumePaused());

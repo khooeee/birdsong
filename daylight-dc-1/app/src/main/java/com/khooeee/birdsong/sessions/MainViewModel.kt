@@ -1,5 +1,6 @@
 package com.khooeee.birdsong.sessions
 
+import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khooeee.birdsong.files.FileExplorerStore
@@ -9,6 +10,7 @@ import com.khooeee.birdsong.model.SessionList
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
+import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.root.MainShortcutBindings
 import com.khooeee.birdsong.root.RailMode
@@ -33,6 +35,7 @@ class MainViewModel(
     private val notifications: TurnNotifications,
     /** The app's voice, shared by every session's mic. */
     val voice: VoiceController,
+    draftCache: SharedPreferences,
 ) : ViewModel() {
     private val mutableList = MutableStateFlow<SessionList?>(null)
     val list: StateFlow<SessionList?> = mutableList.asStateFlow()
@@ -46,7 +49,7 @@ class MainViewModel(
     val actions = SessionActions(client, viewModelScope, onStarted = { select(it.id) }, onAlert = ::showAlert)
 
     /** Unsent prompts, kept across session switches. */
-    val drafts = Drafts()
+    val drafts = Drafts(client, viewModelScope, draftCache)
     val transcriptScrollPositions = TranscriptScrollPositions()
 
     private val mutableRailMode = MutableStateFlow(RailMode.Sessions)
@@ -71,6 +74,12 @@ class MainViewModel(
         }
     }
     val connection = subscription.state
+
+    init {
+        viewModelScope.launch {
+            connection.collect { if (it == StreamState.Live) drafts.flushCached() }
+        }
+    }
 
     private val mutableRefreshing = MutableStateFlow(false)
     /** While a pull to refresh waits on the Mac. */

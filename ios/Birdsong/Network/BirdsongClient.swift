@@ -35,6 +35,16 @@ final class BirdsongClient: Sendable {
     private let current = Mutex(HTTPConnection())
     private let shortcuts = Mutex<[String: [String]]>([:])
 
+    @MainActor private var composerDrafts: [String: ComposerDraftSync] = [:]
+
+    @MainActor
+    func composerDraft(sessionId: String) -> ComposerDraftSync {
+        if let draft = composerDrafts[sessionId] { return draft }
+        let draft = ComposerDraftSync(client: self, sessionId: sessionId)
+        composerDrafts[sessionId] = draft
+        return draft
+    }
+
     var keybindings: [String: [String]] { shortcuts.withLock { $0 } }
 
     func updateKeybindings(_ bindings: [String: [String]]) {
@@ -127,13 +137,17 @@ final class BirdsongClient: Sendable {
     }
 
     /// Sends, or steers into the running turn where the agent supports it.
-    func sendPrompt(_ text: String, sessionId: String) async throws {
-        _ = try await send(config.jsonRequest(["sessions", sessionId, "prompt"], body: ["text": text]))
+    func sendPrompt(_ text: String, sessionId: String, draftRevision: Int?) async throws {
+        struct Body: Encodable { let text: String; let draftRevision: Int? }
+        let body = Body(text: text, draftRevision: draftRevision)
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "prompt"], body: body))
     }
 
     /// Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt.
-    func runShell(_ command: String, sessionId: String) async throws {
-        _ = try await send(config.jsonRequest(["sessions", sessionId, "shell"], body: ["command": command]))
+    func runShell(_ command: String, sessionId: String, draftRevision: Int?) async throws {
+        struct Body: Encodable { let command: String; let draftRevision: Int? }
+        let body = Body(command: command, draftRevision: draftRevision)
+        _ = try await send(config.jsonRequest(["sessions", sessionId, "shell"], body: body))
     }
 
     /// The model, effort and per-model choices; the Mac connects the session's agent first if needed.

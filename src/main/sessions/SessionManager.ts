@@ -13,6 +13,7 @@ import { loadState } from "../storage/persist";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
 import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
 import { getAppSettings, hydrateAppSettings, patchAppSettings } from "../appSettings";
+import { ComposerDrafts } from "./ComposerDrafts";
 import { SessionState } from "./SessionState";
 import { SessionPersistence } from "./SessionPersistence";
 import { SessionHydration } from "./SessionHydration";
@@ -49,6 +50,10 @@ import { SessionShell } from "./SessionShell";
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
   private state = new SessionState();
+  readonly composerDrafts = new ComposerDrafts(
+    (id) => this.state.sessions.has(id),
+    (sessionId, draft) => this.state.send("composerDraft:changed", { sessionId, draft }),
+  );
   private persistence = new SessionPersistence(this.state);
   private hydration = new SessionHydration(this.state, this.persistence);
   private resumer = new UsageLimitResumer(this.state, (sessionId, text) => this.enqueuePrompt(sessionId, text));
@@ -243,10 +248,6 @@ export class SessionManager {
 
   stopFindInSessions(): void {
     this.find.stop();
-  }
-
-  async sendPrompt(sessionId: string, text: string): Promise<void> {
-    await promptSession(this.deps, sessionId, text, true);
   }
 
   async setPlanningMode(sessionId: string, active: boolean): Promise<void> {

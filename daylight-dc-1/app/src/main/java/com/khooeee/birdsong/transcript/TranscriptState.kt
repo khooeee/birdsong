@@ -13,7 +13,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** One session's prompts and replies, streaming, and the calls to send, steer or stop. */
-class TranscriptState(private val client: BirdsongClient, val sessionId: String, private val scope: CoroutineScope) {
+class TranscriptState(
+    private val client: BirdsongClient,
+    val sessionId: String,
+    private val scope: CoroutineScope,
+    private val drafts: Drafts,
+) {
     private val mutableTurns = MutableStateFlow<List<RemoteTurn>?>(null)
     /** null until the first reset arrives. */
     val turns: StateFlow<List<RemoteTurn>?> = mutableTurns.asStateFlow()
@@ -33,6 +38,7 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
     fun stop() {
         started = false
         subscription.stop()
+        drafts.flushSoon(sessionId)
     }
 
     /** Reconnects around [turnId] if the current transcript slice doesn't already include it. */
@@ -60,29 +66,12 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
         sub.state.collect { mutableConnection.value = it }
     }
 
-    /** Sends, or steers while running; `onFailed` gets the text back to restore. */
-    fun send(text: String, onFailed: (String, Exception) -> Unit) {
-        scope.launch {
-            try {
-                client.sendPrompt(text, sessionId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                onFailed(text, e)
-            }
-        }
-    }
-
-    /** Runs a `!` command on the Mac; a failure hands back the draft that ran it. */
-    fun runShell(command: String, onFailed: (String, Exception) -> Unit) {
-        scope.launch {
-            try {
-                client.runShell(command, sessionId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                onFailed("!$command", e)
-            }
+    /** Submit the composer text as a prompt or a local shell command. */
+    suspend fun submit(text: String) {
+        drafts.submit(sessionId, text) { revision ->
+            val command = shellCommand(text)
+            if (command != null) client.runShell(command, sessionId, revision)
+            else client.sendPrompt(text.trim(), sessionId, revision)
         }
     }
 
@@ -102,6 +91,7 @@ class TranscriptState(private val client: BirdsongClient, val sessionId: String,
     private fun handle(event: RemoteEvent) {
         when (event) {
             is RemoteEvent.Reset -> mutableTurns.value = event.turns
+            is RemoteEvent.Draft -> drafts.receive(sessionId, event.draft)
             is RemoteEvent.Turn -> mutableTurns.update { turns ->
                 // The reset supplies the initial transcript, including rows older than this update.
                 val current = turns ?: return@update null

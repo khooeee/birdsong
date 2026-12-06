@@ -8,10 +8,10 @@ export function useChatActions(
   askQuestion: CursorAskQuestionRequest | null,
   beforeSend: () => void,
 ) {
-  const send = useCallback(async (text: string) => {
+  const send = useCallback(async (text: string, revision?: number) => {
     if (!sessionId) return;
     beforeSend();
-    await window.birdsong.sendPrompt(sessionId, text);
+    await window.birdsong.sendPrompt(sessionId, text, revision);
   }, [sessionId, beforeSend]);
 
   const build = useCallback(async (eventId: string) => {
@@ -20,10 +20,10 @@ export function useChatActions(
     await window.birdsong.buildPlan(sessionId, eventId);
   }, [sessionId, beforeSend]);
 
-  const runShell = useCallback(async (command: string) => {
+  const runShell = useCallback(async (command: string, revision?: number) => {
     if (!sessionId) return;
     beforeSend();
-    await window.birdsong.runShell(sessionId, command);
+    await window.birdsong.runShell(sessionId, command, revision);
   }, [sessionId, beforeSend]);
 
   const interrupt = useCallback(() => {

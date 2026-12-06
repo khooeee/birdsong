@@ -43,6 +43,10 @@ function sessionDir(sessionId: string): string {
   return path.join(sessionsDir(), sessionId);
 }
 
+export function sessionDraftPath(sessionId: string): string {
+  return path.join(sessionDir(sessionId), "draft.json");
+}
+
 export function sessionTranscriptPath(sessionId: string): string {
   return path.join(sessionDir(sessionId), "transcript.jsonl");
 }
