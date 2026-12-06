@@ -52,7 +52,6 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
 
   return (
     <>
-      <h3 className="settings-section">Remote</h3>
       <label className="modal-check">
         <input
           type="checkbox"
