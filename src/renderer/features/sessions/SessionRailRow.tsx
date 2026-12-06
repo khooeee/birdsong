@@ -1,6 +1,6 @@
 import { memo, type MouseEvent as ReactMouseEvent } from "react";
 import type { Session } from "../../../shared/session";
-import { HouseIcon } from "./HouseIcon";
+import { HouseIcon } from "../icons/HouseIcon";
 import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
@@ -71,7 +71,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       }}
       onContextMenu={(e) => onOpenSessionMenu(e, session)}
     >
-      {session.home ? <HouseIcon /> : null}
+      {session.home ? <HouseIcon className="rail-home-icon" /> : null}
       <SessionRailLabel title={session.title} detail={session.home ? session.error ?? undefined : undefined} />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       {session.snoozedUntil !== undefined && <SessionSnoozeIndicator until={session.snoozedUntil} />}

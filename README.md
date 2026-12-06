@@ -67,7 +67,7 @@ Birdsong moves pane layout, recent folders, Home setup, and the session list fro
 
 ## Home
 
-Set the folder and agent in **Settings**. A blank folder turns Home off. Birdsong never creates the folder or writes into it, so whatever you keep there (a git repo or not) is yours to edit.
+Set the folder and agent in **Settings → Home**. A blank folder turns Home off. Birdsong never creates the folder or writes into it, so whatever you keep there (a git repo or not) is yours to edit.
 
 The row has a house icon and stays at the top while you scroll or filter. On iOS it is the top row, and its long-press menu does not offer Unpin.
 

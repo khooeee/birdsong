@@ -6,45 +6,21 @@ import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
 import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
-import { MicIcon } from "../voice/MicIcon";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
 import { draftFromSettings } from "./draftFromSettings";
-import { GearIcon } from "./GearIcon";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
-import { KeyboardIcon } from "./KeyboardIcon";
 import { KeybindingFields } from "./KeybindingFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
-import { PhoneIcon } from "./PhoneIcon";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
-import { ServerIcon } from "./ServerIcon";
-import { ThemeIcon } from "./ThemeIcon";
 import type { SettingsDraft } from "./SettingsDraft";
+import { settingsGroups } from "./settingsGroups";
 import "../modals/modal.css";
 import "./settingsModal.css";
-
-const settingsGroups = [
-  {
-    id: "general",
-    label: null,
-    sections: [
-      { id: "general", label: "General", Icon: GearIcon },
-      { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
-      { id: "mcp", label: "MCP servers", Icon: ServerIcon },
-      { id: "mobile", label: "Mobile", Icon: PhoneIcon },
-      { id: "voice", label: "Voice", Icon: MicIcon },
-    ],
-  },
-  {
-    id: "appearance",
-    label: "Appearance",
-    sections: [{ id: "theme", label: "Theme", Icon: ThemeIcon }],
-  },
-] as const;
 
 type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
 const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id }) => id));
@@ -133,10 +109,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       const prefs = getAppSettingsCache();
       const patch = patchFromDraft(draft, prefs);
       if (patch.homeCwd !== prefs.homeCwd || patch.homeAgent !== prefs.homeAgent) {
+        savingSection = "home";
         const check = await window.birdsong.checkHomeChange(patch.homeCwd ?? "", patch.homeAgent ?? prefs.homeAgent);
         if (!check.ok) {
           if (check.error) {
-            setSection("general");
+            setSection("home");
             setError(check.error);
           }
           setBusy(false);
@@ -144,7 +121,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         }
         patch.homeCwd = check.cwd;
       }
-      if (patch.keybindings !== undefined) savingSection = "keybindings";
+      savingSection = patch.keybindings !== undefined ? "keybindings" : "general";
       await patchAppSettings(patch);
       if (JSON.stringify(theme) !== JSON.stringify(themePreferences.get())) {
         savingSection = "theme";
@@ -207,6 +184,15 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         >
           <div className="settings-fields">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-home-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-home`}
+          hidden={section !== "home"}
+        >
+          <div className="settings-fields">
             <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </section>
