@@ -1,14 +1,10 @@
-import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { isRecord } from "../../shared/isRecord";
 
-/** Upgrade old sessions once. Saved canonical paths stay pinned, even when a folder is missing. */
-export async function loadWorkingFolders(value: unknown, cwd: string): Promise<WorkingFolder[]> {
-  if (!Array.isArray(value)) {
-    if (!cwd) return [];
-    return [{ id: "session", path: (await fs.realpath(cwd).catch(() => path.resolve(cwd))).split(path.sep).join("/") }];
-  }
+/** Saved canonical paths stay pinned, even when a folder is missing. */
+export function loadWorkingFolders(value: unknown): WorkingFolder[] {
+  if (!Array.isArray(value)) return [];
   const ids = new Set<string>();
   const paths = new Set<string>();
   return value.filter((folder): folder is WorkingFolder => {

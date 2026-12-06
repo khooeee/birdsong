@@ -63,8 +63,8 @@ export class SessionConfigOptions {
   /** Restore model first: changing it can replace the available effort options. Then reapply pinned values. */
   async restore(config: SessionModelConfig | null): Promise<void> {
     if (config) {
-      await this.restoreOption("model", config.modelValue, config.model);
-      await this.restoreOption("thought_level", config.effortValue, config.effort);
+      await this.restoreOption("model", config.modelValue);
+      await this.restoreOption("thought_level", config.effortValue);
     }
     await this.applyPinned();
   }
@@ -76,17 +76,14 @@ export class SessionConfigOptions {
     }
   }
 
-  private async restoreOption(category: string, value?: string, name?: string): Promise<void> {
+  private async restoreOption(category: string, value?: string): Promise<void> {
+    if (value === undefined) return;
     const option = this.options.find((entry) => entry.category === category);
     if (option?.type !== "select") return;
     const choices = option.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
-    // Older session metadata only contains display names.
-    const choice = choices.find((entry) => {
-      if (value !== undefined) return entry.value === value;
-      if (name === undefined) return false;
-      return entry.name === name || (entry.value === "default" && entry.description === name);
-    });
-    if (choice && choice.value !== option.currentValue) await this.set(option.id, choice.value);
+    if (value !== option.currentValue && choices.some((entry) => entry.value === value)) {
+      await this.set(option.id, value);
+    }
   }
 
   /** Select a value; the agent replies with the updated set. */

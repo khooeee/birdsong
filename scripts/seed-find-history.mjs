@@ -29,6 +29,7 @@ const messagesPerSession = Number(arg("messages", "200"));
 const token = "seed-find-token";
 const agents = ["claude", "codex", "cursor", "pi", "antigravity", "devin", "copilot", "opencode", "vibe", "kilo", "muse"];
 const root = path.join(os.homedir(), "Library", "Application Support", "Birdsong", "sessions");
+const cwd = await fs.realpath(process.cwd());
 
 function dayOffset(i) {
   const date = new Date();
@@ -45,7 +46,8 @@ async function writeSession(index) {
   const meta = {
     title,
     agent,
-    cwd: process.cwd(),
+    cwd,
+    workingFolders: [{ id: "session", path: cwd }],
     agentSessionId: null,
   };
   await fs.writeFile(path.join(dir, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);

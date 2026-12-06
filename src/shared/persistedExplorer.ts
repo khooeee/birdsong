@@ -1,4 +1,4 @@
-/** Saved file explorer; paths are absolute (older saves may use cwd-relative paths). */
+/** Saved file explorer state with absolute paths. */
 export interface PersistedExplorer {
   expanded: string[];
   collapsedRoots?: string[];

@@ -60,11 +60,11 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Birdsong moves legacy settings files from the data directory on startup. If both locations have a copy, Birdsong uses the one in `settings/` and backs up the one from the data directory in `settings/legacy-*/`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Appearance → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
-Birdsong moves pane layout, recent folders, Home setup, and the session list from older settings into `ephemeral.json` in the data directory on startup. After launching the updated app on both computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
+Birdsong stores pane layout, recent folders, Home setup, and the session list in `ephemeral.json` in the data directory. To copy preferences between computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
 
 ## Home
 
@@ -307,7 +307,7 @@ Niceties:
 
 Open **Settings → Keybindings** to find, change, clear, or reset shortcuts for Mac, iOS, Windows/Linux, and Android (Daylight). Each platform has its own column. **N/A** marks commands that the platform does not support. Android and iOS bindings update on paired devices when you save or when they reconnect. The combinations below are the Desktop defaults.
 
-Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `desktop` (Windows/Linux), `daylight` (Android), and `ios`. Within each group, `null` clears a command and an omitted command uses its default. Birdsong expands older shared overrides into the supported Mac, Windows/Linux, and Daylight columns. The iOS defaults are **⌘S** in the file editor and **⌘⇧D** anywhere in an open session.
+Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `desktop` (Windows/Linux), `daylight` (Android), and `ios`. Within each group, `null` clears a command and an omitted command uses its default. The iOS defaults are **⌘S** in the file editor and **⌘⇧D** anywhere in an open session.
 
 ### Global Shortcuts
 
