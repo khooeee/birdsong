@@ -78,9 +78,19 @@ export function SessionList({
     setMenu({ session, x: e.clientX, y: e.clientY });
   }, [setMenu]);
 
-  const selectWithKeyboard = (row: HTMLElement) => {
+  const selectWithKeyboard = (row: HTMLElement, source: "row" | "filter") => {
     const id = row.dataset.railSessionId;
     if (!id) return;
+    if (source === "filter" || id === activeTabId) {
+      setKeyboardSelection(null);
+      onFilter("");
+      onSelect(id, "prompt");
+      if (filterActive && id === activeTabId) {
+        // The active row changed position even though the session stayed the same.
+        requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
+      }
+      return;
+    }
     setKeyboardSelection(id);
     onSelect(id);
   };
@@ -97,7 +107,7 @@ export function SessionList({
 
     if (!fromFilter && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      if (!event.repeat) selectWithKeyboard(target);
+      if (!event.repeat) selectWithKeyboard(target, "row");
       return;
     }
 
@@ -109,18 +119,9 @@ export function SessionList({
     const rows = Array.from(list.querySelectorAll<HTMLElement>(SESSION_ROW));
 
     if (enterFromFilter) {
-      const [row] = rows;
-      const id = row?.dataset.railSessionId;
-      if (rows.length !== 1 || !id) return;
-
+      if (rows.length !== 1) return;
       event.preventDefault();
-      setKeyboardSelection(null);
-      onFilter("");
-      onSelect(id, "prompt");
-      if (filterActive && id === activeTabId) {
-        // The active row changed position even though the session stayed the same.
-        requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
-      }
+      selectWithKeyboard(rows[0], "filter");
       return;
     }
 
