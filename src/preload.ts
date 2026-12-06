@@ -60,7 +60,7 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("session:prompt", sessionId, text, revision),
   runShell: (sessionId, command, revision) => ipcRenderer.invoke("session:shell", sessionId, command, revision),
   cancelPrompt: (sessionId: string) => ipcRenderer.invoke("session:cancel", sessionId),
-  resumePaused: () => ipcRenderer.invoke("sessions:resumePaused"),
+  resumeInterrupted: () => ipcRenderer.invoke("sessions:resumeInterrupted"),
   respondAskQuestion: (requestId, outcome) =>
     ipcRenderer.invoke("session:askQuestion", requestId, outcome),
   pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),

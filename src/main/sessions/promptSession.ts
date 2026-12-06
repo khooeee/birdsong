@@ -25,8 +25,8 @@ export async function promptSession(
       ? await acp.prompt(prompt, { wait, messageId })
       : await acp.buildPlan(prompt.planEventId);
     if (state.agents.get(sessionId) !== acp) return turnId;
-    if (session.paused) {
-      session.paused = undefined;
+    if (session.interrupted) {
+      session.interrupted = undefined;
       state.emitSessions();
     }
     if (session.agentSessionId !== acp.sessionId) {

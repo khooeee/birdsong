@@ -15,7 +15,7 @@ export async function softCloseSession(
   if (!session) return;
   // A closed session must not prompt itself when it is reopened.
   clearUsageLimitResume(session);
-  session.paused = undefined;
+  session.interrupted = undefined;
   await saveSessionMeta(sessionId, metaFromSession(session));
   if (state.hydrated.has(sessionId)) {
     await saveTranscript(sessionId, state.transcripts.get(sessionId) ?? []);

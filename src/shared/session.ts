@@ -64,8 +64,8 @@ export interface Session {
   /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
   snoozedUntil?: number;
   snoozedPullRequest?: PullRequestSnooze;
-  /** Quitting paused this session mid-turn; a prompt clears it (persisted). */
-  paused?: boolean;
+  /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
+  interrupted?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */
   promptSuggestion?: PromptSuggestion;
   /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (persisted). */

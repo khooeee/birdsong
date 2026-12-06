@@ -14,7 +14,7 @@ import type { GitDiffFile } from "../../shared/gitDiff";
 import type { ComposerDraft } from "../../shared/composerDraft";
 import type { CronInput } from "../../shared/cronInput";
 import type { RemoteTurn } from "../remote/RemoteTurn";
-import type { Session } from "../../shared/session";
+import type { SessionState } from "../sessions/SessionState";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 
@@ -50,11 +50,12 @@ export const controlResponseTypes = {
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
     snoozedUntil: "optional number — epoch ms when the session re-pins itself",
     snoozedPullRequest: "optional { url, repin } — watch GitHub checks, then restore the previous pin state",
-    paused: "optional boolean — quitting paused this session mid-turn; a prompt clears it",
+    interrupted: "optional boolean — quitting interrupted this session mid-turn; a prompt clears it",
+    paused: "optional boolean — compatibility alias for interrupted",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",
     unread: "optional boolean — a turn finished while the session was off screen",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
-  } satisfies Record<keyof Session, string>,
+  } satisfies Record<keyof ReturnType<SessionState["sessionPayload"]>, string>,
   ConfigPickers: {
     options: "ConfigOption[] — selects in category model, thought_level (effort) or model_config (per-model setting)",
     modelConfig: "{ model?, effort?, modelValue?, effortValue? } | null — current model and effort",

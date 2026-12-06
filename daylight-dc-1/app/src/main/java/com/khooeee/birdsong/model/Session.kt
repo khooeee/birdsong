@@ -21,9 +21,9 @@ data class Session(
     /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
     val snoozedUntil: Double? = null,
     val snoozedPullRequest: PullRequestSnooze? = null,
-    /** Quitting paused this session mid-turn; a prompt clears it. Older Mac apps called this `stopped`. */
-    @JsonNames("stopped")
-    val paused: Boolean? = null,
+    /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
+    @JsonNames("paused", "stopped")
+    val interrupted: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
     /** Context window tokens; absent until the agent reports them, or from an older Mac app. */
     val usage: SessionUsage? = null,

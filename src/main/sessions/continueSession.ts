@@ -77,7 +77,7 @@ async function switchAgent(
     supportsPlanning: undefined,
     planningMode: undefined,
     promptSuggestion: undefined,
-    paused: undefined,
+    interrupted: undefined,
     handoffPending: true,
   } satisfies Partial<typeof session>);
   if (focus) await setActiveTab(deps, sessionId);

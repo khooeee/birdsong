@@ -19,8 +19,9 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let resumeAt: Double?
     let snoozedUntil: Double?
     let snoozedPullRequest: PullRequestSnooze?
-    /// Quitting paused this session mid-turn; a prompt clears it. Absent from an older Mac app.
-    let paused: Bool?
+    /// Quitting interrupted this session mid-turn. Older desktop apps send "paused".
+    private let interrupted: Bool?
+    private let paused: Bool?
     let modelConfig: SessionModelConfig?
     /// Context window tokens; absent until the agent reports them, or from an older Mac app.
     let usage: SessionUsage?
@@ -34,6 +35,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let supportsFork: Bool?
     /// The agent's predicted next prompt; absent when it has none, or from an older Mac app.
     let promptSuggestion: PromptSuggestion?
+
+    var isInterrupted: Bool { interrupted ?? paused ?? false }
 
     var continuationNotice: String? {
         guard let resumeAt else { return nil }

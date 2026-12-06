@@ -95,8 +95,8 @@ export interface BirdsongApi {
   runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
   cancelPrompt: (sessionId: string) => Promise<void>;
-  /** Send `resume` to every session quitting left paused. */
-  resumePaused: () => Promise<void>;
+  /** Send `resume` to every session interrupted by quitting. */
+  resumeInterrupted: () => Promise<void>;
   respondAskQuestion: (
     requestId: string,
     outcome:

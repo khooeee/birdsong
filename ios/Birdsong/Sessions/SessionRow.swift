@@ -4,7 +4,7 @@ import Foundation
 struct SessionRow: Equatable {
     /// The trailing marks, in order; the spinner takes the dot's place while the agent works.
     enum Badge: Equatable {
-        case voice, unread, spinner, error, paused, snoozed, checkingPullRequest
+        case voice, unread, spinner, error, interrupted, snoozed, checkingPullRequest
     }
 
     let title: String
@@ -33,10 +33,10 @@ struct SessionRow: Equatable {
         error = session.status == .error ? session.error : nil
         unread = session.unread == true
         let working = session.status == .running || session.status == .connecting
-        let paused = session.paused == true && !working
+        let interrupted = session.isInterrupted && !working
         badges = (voice ? [.voice] : [])
             + (snoozeNotice == nil ? [] : [pr == nil ? .snoozed : .checkingPullRequest])
-            + (unread && !working && !paused ? [.unread] : [])
-            + (working ? [.spinner] : paused ? [.paused] : session.status == .error ? [.error] : [])
+            + (unread && !working && !interrupted ? [.unread] : [])
+            + (working ? [.spinner] : interrupted ? [.interrupted] : session.status == .error ? [.error] : [])
     }
 }

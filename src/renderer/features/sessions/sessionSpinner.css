@@ -19,7 +19,7 @@
   background: var(--unread);
 }
 
-.rail-paused {
+.rail-interrupted {
   width: 9px;
   height: 9px;
   flex-shrink: 0;

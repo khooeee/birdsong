@@ -15,7 +15,7 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,
     resumePrompt: session.resumePrompt,
-    paused: session.paused || undefined,
+    interrupted: session.interrupted || undefined,
     unread: session.unread || undefined,
     handoffPending: session.handoffPending,
   };

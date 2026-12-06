@@ -19,7 +19,7 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,
     resumePrompt: meta?.resumePrompt,
-    paused: meta?.paused,
+    interrupted: meta?.interrupted,
     unread: meta?.unread,
     handoffPending: meta?.handoffPending,
   };
