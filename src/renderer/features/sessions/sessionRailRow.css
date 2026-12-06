@@ -56,9 +56,3 @@
 .rail-session.creating {
   opacity: 0.45;
 }
-
-.rail-snooze {
-  display: flex;
-  flex-shrink: 0;
-  color: var(--accent-2);
-}

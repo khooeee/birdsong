@@ -6,7 +6,6 @@ import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
 import { SessionResumeIndicator } from "./SessionResumeIndicator";
-import { SessionSnoozeIndicator } from "./SessionSnoozeIndicator";
 import { requestPromptFocus } from "../shortcuts/paneFocus";
 import { SessionVoiceIndicator } from "../voice/SessionVoiceIndicator";
 
@@ -76,9 +75,6 @@ export const SessionRailRow = memo(function SessionRailRow({
         detail={session.home ? session.error ?? undefined : undefined}
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
-      {(session.snoozedUntil !== undefined || session.snoozedPullRequest) && (
-        <SessionSnoozeIndicator until={session.snoozedUntil} pullRequest={session.snoozedPullRequest} />
-      )}
       <SessionVoiceIndicator sessionId={session.id} />
       <span className="rail-session-end">
         {session.status === "running" ? (

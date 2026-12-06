@@ -205,7 +205,7 @@ export async function handleControlRequest(
           sessionId, useApproval ? pullRequestApprovalUrl : pullRequestUrl, useApproval ? "approval" : "checks",
         );
         const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
-        const watch = sessions.getSession(sessionId)?.snoozedPullRequest;
+        const watch = sessions.getSessionPayload(sessionId)?.snoozedPullRequest;
         return sendJson(res, 200, { sessionId, pinned, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
       }
       const snoozedUntil = await sessions.snoozeSession(sessionId, at);

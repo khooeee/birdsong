@@ -4,7 +4,7 @@ import type { RailMode } from "../../../shared/railMode";
 import type { Session } from "../../../shared/session";
 import { neighborInOrder } from "../../../shared/tabNav/neighborInOrder";
 import { isComposerDraftEmpty } from "../chat/isComposerDraftEmpty";
-import { flatRailSessions } from "../sessions/flatRailSessions";
+import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
 import { forkSession } from "../sessions/forkSession";
 import { useSessionShortcuts } from "../sessions/useSessionShortcuts";
 import { useTabHistory } from "../sessions/useTabHistory";

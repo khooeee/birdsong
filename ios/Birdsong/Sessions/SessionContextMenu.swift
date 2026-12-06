@@ -11,19 +11,18 @@ final class SessionContextMenu {
         onStarted: onStarted,
         onFailed: { [weak self] title, message in self?.showError(title: title, message: message) }
     )
-    private let onPinned: (String, Bool) -> Void
+    private let onMoved: (SessionRowReveal) -> Void
     private let onStarted: (Session) -> Void
 
-    /// `onPinned` gets a session the Mac pinned or unpinned; `onStarted` gets the session Fork started or Continue with switched.
     init(
         client: BirdsongClient,
         presenter: UIViewController,
-        onPinned: @escaping (String, Bool) -> Void,
+        onMoved: @escaping (SessionRowReveal) -> Void,
         onStarted: @escaping (Session) -> Void
     ) {
         self.client = client
         self.presenter = presenter
-        self.onPinned = onPinned
+        self.onMoved = onMoved
         self.onStarted = onStarted
     }
 
@@ -45,12 +44,11 @@ final class SessionContextMenu {
     }
 
     private func snoozeAction(_ session: Session) -> UIAction {
-        let snoozed = session.snoozedUntil != nil || session.snoozedPullRequest != nil
-        let title = snoozed ? "Change Snooze…" : "Snooze…"
+        let title = session.isSnoozed ? "Change Snooze…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = SnoozeSessionViewController(client: client, session: session) { [weak self] pinned in
-                self?.onPinned(session.id, pinned)
+                self?.onMoved(SessionRowReveal(sessionId: session.id, section: pinned ? .pinned : .snoozed))
             }
             presenter.present(UINavigationController(rootViewController: form), animated: true)
         }
@@ -63,7 +61,7 @@ final class SessionContextMenu {
                 defer { self.pendingPinUpdates.remove(id) }
                 do {
                     try await self.client.setPinned(pin, sessionId: id)
-                    self.onPinned(id, pin)
+                    self.onMoved(SessionRowReveal(sessionId: id, section: pin ? .pinned : .recent))
                 } catch {
                     self.showError(
                         title: pin ? "Couldn't pin session" : "Couldn't unpin session",

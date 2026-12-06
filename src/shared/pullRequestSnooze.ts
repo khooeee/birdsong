@@ -1,6 +1,5 @@
-/** A GitHub PR watch, with the session's pin state before snoozing. */
+/** A GitHub PR watch that pins the session when it ends. */
 export interface PullRequestSnooze {
   url: string;
-  repin: boolean;
   condition: "checks" | "approval";
 }

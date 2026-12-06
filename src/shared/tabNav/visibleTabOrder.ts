@@ -1,4 +1,5 @@
 import type { Session } from "../session";
+import { flatRailSessions } from "./flatRailSessions";
 import { sessionMatchesFilter } from "./sessionMatchesFilter";
 
 /** Visible tab order for Ctrl+Tab: each session matching the filter. */
@@ -7,7 +8,7 @@ export function visibleTabOrder(
   unpinned: Session[],
   filterQuery: string,
 ): string[] {
-  return [...pinned, ...unpinned]
+  return flatRailSessions(pinned, unpinned)
     .filter((session) => sessionMatchesFilter(session, filterQuery))
     .map((session) => session.id);
 }

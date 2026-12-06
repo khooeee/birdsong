@@ -28,9 +28,9 @@ export async function restoreSavedState(
     const watch = saved.snoozedPullRequests?.[id];
     const pr = githubPullRequest(watch?.url);
     if (id !== state.homeId && state.railLists.unpinnedIds.includes(id)) {
-      if (pr && typeof watch?.repin === "boolean") {
-        const condition = watch.condition === "approval" ? "approval" : "checks";
-        session.snoozedPullRequest = { url: pr.url, repin: watch.repin, condition };
+      if (pr) {
+        const condition = watch?.condition === "approval" ? "approval" : "checks";
+        session.snoozedPullRequest = { url: pr.url, condition };
       } else if (typeof until === "number" && Number.isFinite(new Date(until).getTime())) {
         session.snoozedUntil = until;
       }

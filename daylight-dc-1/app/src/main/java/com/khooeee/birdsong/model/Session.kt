@@ -51,6 +51,7 @@ data class Session(
     val isWorking: Boolean get() = status == Status.Running || status == Status.Connecting
     val isUnread: Boolean get() = unread == true
     val isHome: Boolean get() = home == true
+    val isSnoozed: Boolean get() = snoozedUntil != null || snoozedPullRequest != null
 
     /** The title's first line, for headers and alerts. */
     val firstLine: String get() = title.lineSequence().firstOrNull { it.isNotBlank() } ?: title
