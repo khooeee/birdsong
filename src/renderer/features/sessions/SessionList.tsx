@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
@@ -29,7 +29,7 @@ export interface SessionListProps {
   onUnpin: (id: string) => void;
 }
 
-/** Filter, and the pinned/unpinned session rows with their context menu. */
+/** Filter, and the Pinned and Recent session sections with their context menu. */
 export function SessionList({
   pinned,
   unpinned,
@@ -45,6 +45,7 @@ export function SessionList({
   onPin,
   onUnpin,
 }: SessionListProps) {
+  const sectionId = useId();
   const filterRef = useRef<HTMLInputElement>(null);
   const sessionsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -165,15 +166,22 @@ export function SessionList({
           </div>
         ) : null}
         <div className="rail-scroll" ref={scrollRef}>
-          {filteredPinned.map((session) => (
-            <SessionRailRow key={session.id} {...rowProps(session, true)} />
-          ))}
-          {filteredPinned.length > 0 && filteredUnpinned.length > 0 && (
-            <div className="rail-pin-divider" role="separator" aria-hidden="true" />
+          {filteredPinned.length > 0 && (
+            <section className="rail-session-section" aria-labelledby={`${sectionId}-pinned`}>
+              <h2 className="rail-session-heading" id={`${sectionId}-pinned`}>Pinned</h2>
+              {filteredPinned.map((session) => (
+                <SessionRailRow key={session.id} {...rowProps(session, true)} />
+              ))}
+            </section>
           )}
-          {filteredUnpinned.map((session) => (
-            <SessionRailRow key={session.id} {...rowProps(session, false)} />
-          ))}
+          {filteredUnpinned.length > 0 && (
+            <section className="rail-session-section" aria-labelledby={`${sectionId}-recent`}>
+              <h2 className="rail-session-heading" id={`${sectionId}-recent`}>Recent</h2>
+              {filteredUnpinned.map((session) => (
+                <SessionRailRow key={session.id} {...rowProps(session, false)} />
+              ))}
+            </section>
+          )}
           {noMatches ? <div className="rail-filter-empty">No matching tabs</div> : null}
         </div>
         <div className="rail-fade" aria-hidden="true" />
