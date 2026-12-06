@@ -1,7 +1,9 @@
-import { memo, type ReactNode } from "react";
+import { memo, useContext, type ReactNode } from "react";
 import type { FileChange } from "../../../shared/fileChange";
 import type { TranscriptItem } from "../../../shared/transcript";
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
+import { MessageBookmarkButton } from "../bookmarks/MessageBookmarkButton";
+import { SessionBookmarksContext } from "../bookmarks/SessionBookmarksContext";
 import { MarkdownBody } from "../markdown/MarkdownBody";
 import { FileChanges } from "../files/FileChanges";
 import { TranscriptImages } from "../images/TranscriptImages";
@@ -17,6 +19,7 @@ import type { MessageSession } from "./useMessageSession";
 export const TranscriptMessage = memo(function TranscriptMessage({
   session,
   item,
+  bookmarkTurnId,
   onToggleDetails,
   extraFileChanges,
   extraImages,
@@ -26,6 +29,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
 }: {
   session: MessageSession;
   item: TranscriptItem;
+  bookmarkTurnId?: string;
   /** Arrow control to the right of copy — toggles the turn-details rail. */
   onToggleDetails?: () => void;
   /** The turn boundary can be forked by the agent that handled it. */
@@ -38,13 +42,15 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   /** Pill text; defaults to the role. */
   label?: string;
 }) {
+  const bookmarks = useContext(SessionBookmarksContext);
   const isPlan = !!item.planAgentSessionId;
   const text = stripCursorStreamNoise(session.agent, item.text);
   const changes = extraFileChanges?.length ? extraFileChanges : item.fileChanges;
   const markdown =
     item.role === "assistant" || item.role === "user" || item.role === "thought" || item.role === "voice";
   const copyMarkdown = markdown && text ? text : undefined;
-  const showActions = forkable || !!text || !!onToggleDetails || !!item.subagentId;
+  const canBookmark = bookmarks && bookmarkTurnId && !item.queued;
+  const showActions = forkable || !!text || !!onToggleDetails || !!item.subagentId || canBookmark;
 
   return (
     <div
@@ -93,6 +99,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
             <ForkEventButton sessionId={session.id} eventId={item.id} />
           ) : null}
           {text ? <CopyMarkdownButton text={text} label="Copy Message" /> : null}
+          {canBookmark ? <MessageBookmarkButton store={bookmarks} turnId={bookmarkTurnId} eventId={item.id} /> : null}
           {item.subagentId ? (
             <OpenSubagentButton sessionId={session.id} subagentId={item.subagentId} />
           ) : null}

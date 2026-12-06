@@ -1,7 +1,10 @@
-import type { RefObject } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { SessionBookmarksButton } from "../bookmarks/SessionBookmarksButton";
+import { SessionBookmarksContext } from "../bookmarks/SessionBookmarksContext";
+import { SessionBookmarksStore } from "../bookmarks/SessionBookmarksStore";
 import { SessionDiffStats } from "../diff/SessionDiffStats";
 import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
 import { AskQuestionBar, type AskQuestionOutcome } from "../permissions/AskQuestionBar";
@@ -51,6 +54,9 @@ export function ChatPanel({
   askQuestion,
   onAsk,
 }: Props) {
+  const bookmarks = useMemo(() => new SessionBookmarksStore(session.id), [session.id]);
+  useEffect(() => { void bookmarks.load(); }, [bookmarks]);
+
   return (
     <section className="panel relative">
       <div className="panel-header">
@@ -65,23 +71,26 @@ export function ChatPanel({
               label="Copy Session as Markdown"
             />
           ) : null}
+          <SessionBookmarksButton key={session.id} store={bookmarks} turns={turns} />
           <VoiceButton sessionId={session.id} />
           <SessionDiffStats sessionId={session.id} folders={session.workingFolders} />
         </div>
       </div>
 
       <OpenSubagentIdContext.Provider value={openSubagentId}>
-        <SessionTranscript
-          session={session}
-          turns={turns}
-          focusEventId={focusEventId}
-          focusTurnId={focusTurnId}
-          focusEventKey={focusEventKey}
-          chatRef={chatRef}
-          onBuild={onBuild}
-          onOpenRightRail={onOpenRightRail}
-          onForceOpenRightRail={onForceOpenRightRail}
-        />
+        <SessionBookmarksContext.Provider value={bookmarks}>
+          <SessionTranscript
+            session={session}
+            turns={turns}
+            focusEventId={focusEventId}
+            focusTurnId={focusTurnId}
+            focusEventKey={focusEventKey}
+            chatRef={chatRef}
+            onBuild={onBuild}
+            onOpenRightRail={onOpenRightRail}
+            onForceOpenRightRail={onForceOpenRightRail}
+          />
+        </SessionBookmarksContext.Provider>
       </OpenSubagentIdContext.Provider>
 
       {askQuestion && <AskQuestionBar request={askQuestion} onAnswer={onAsk} />}

@@ -54,6 +54,8 @@ const api: BirdsongApi = {
   readComposerDraft: (id) => ipcRenderer.invoke("composerDraft:read", id),
   saveComposerDraft: (id, text) => ipcRenderer.invoke("composerDraft:save", id, text),
   onComposerDraft: (cb) => subscribe("composerDraft:changed", cb),
+  readSessionBookmarks: (id) => ipcRenderer.invoke("bookmarks:read", id),
+  setSessionBookmark: (id, turnId, eventId, saved) => ipcRenderer.invoke("bookmarks:set", id, turnId, eventId, saved),
   sendPrompt: (sessionId, text, revision) =>
     ipcRenderer.invoke("session:prompt", sessionId, text, revision),
   runShell: (sessionId, command, revision) => ipcRenderer.invoke("session:shell", sessionId, command, revision),

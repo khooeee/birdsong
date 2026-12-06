@@ -18,6 +18,7 @@ import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
 import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
 import type { SessionManager } from "./sessions/SessionManager";
+import { SessionBookmarks } from "./sessions/SessionBookmarks";
 import { submitComposerEntry } from "./sessions/submitComposerEntry";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
@@ -52,6 +53,7 @@ export function registerIpc({
   applyWindowTheme,
 }: IpcContext): void {
   const crons = new CronsStore(cronsPath());
+  const bookmarks = new SessionBookmarks(sessions);
   ipcMain.handle("agents:available", () => availableAgents());
   ipcMain.handle("usage:agents", () => usageAgents());
   ipcMain.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
@@ -120,6 +122,10 @@ export function registerIpc({
   ipcMain.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
   ipcMain.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
     sessions.composerDrafts.save(sessionId, text),
+  );
+  ipcMain.handle("bookmarks:read", (_e, sessionId: string) => bookmarks.read(sessionId));
+  ipcMain.handle("bookmarks:set", (_e, sessionId: string, turnId: string, eventId: string, saved: boolean) =>
+    bookmarks.set(sessionId, turnId, eventId, saved),
   );
   ipcMain.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
     await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);

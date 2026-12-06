@@ -47,7 +47,7 @@ export const SessionTranscript = memo(function SessionTranscript({
     if (focusTurnId && !focusInFeed) onForceOpenRightRail(focusTurnId, focusEventId ?? undefined);
   }, [focusTurnId, focusEventId, focusEventKey, focusInFeed, onForceOpenRightRail]);
 
-  useFocusTranscriptEvent(focusInFeed ? focusEventId : null, focusEventKey, chatRef, turns);
+  useFocusTranscriptEvent(focusTurnId, focusInFeed ? focusEventId : null, focusEventKey, chatRef, turns);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
@@ -20,6 +20,7 @@ export function useAppSessionState() {
     sessionId: string;
     key: number;
   } | null>(null);
+  const nextFocusKey = useRef(0);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,12 +55,12 @@ export function useAppSessionState() {
       }),
       window.birdsong.onSessionRemoved(({ message }) => setSessionNotice(message)),
       window.birdsong.onNavigateToEvent(({ sessionId, turnId, eventId }) => {
-        setFocusEvent((prev) => ({
+        setFocusEvent({
           id: eventId,
           turnId,
           sessionId,
-          key: (prev?.key ?? 0) + 1,
-        }));
+          key: ++nextFocusKey.current,
+        });
       }),
     ];
 

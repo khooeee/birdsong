@@ -6,15 +6,17 @@ import type { MessageSession } from "./useMessageSession";
 export const TurnEvents = memo(function TurnEvents({
   session,
   events,
+  bookmarkTurnId,
 }: {
   session: MessageSession;
   events: TranscriptItem[];
+  bookmarkTurnId?: string;
 }) {
   if (events.length === 0) return null;
   return (
     <div className="turn-events">
       {events.map((item) => (
-        <TranscriptMessage key={item.id} session={session} item={item} />
+        <TranscriptMessage key={item.id} session={session} item={item} bookmarkTurnId={bookmarkTurnId} />
       ))}
     </div>
   );
