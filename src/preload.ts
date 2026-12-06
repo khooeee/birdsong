@@ -137,7 +137,11 @@ const api: BirdsongApi = {
     subscribe<{ sessionId: string; turns: TranscriptTurn[]; draft?: string }>("transcript:reset", cb),
   onQuestionSettled: (cb) => subscribe<{ requestId: string }>("question:settled", cb),
   onAskQuestion: (cb) => subscribe<CursorAskQuestionRequest>("ask-question", cb),
-  onPromptComplete: (cb) => subscribe<{ sessionId: string; announced?: boolean }>("prompt:complete", cb),
+  onPromptComplete: (cb) => {
+    const unsubscribe = subscribe<{ sessionId: string; announced?: boolean }>("prompt:complete", cb);
+    ipcRenderer.send("prompt:completionListenerReady");
+    return unsubscribe;
+  },
   toggleVoice: (sessionId) => ipcRenderer.invoke("voice:toggle", sessionId),
   getVoiceStatus: () => ipcRenderer.invoke("voice:status"),
   getVoiceKeyInfo: () => ipcRenderer.invoke("voice:keyInfo"),

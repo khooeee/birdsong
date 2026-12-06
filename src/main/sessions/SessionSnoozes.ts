@@ -19,6 +19,7 @@ type Wake = { session: ManagedSession; repin: boolean; notice: string };
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running = false;
+  private pullRequestPollingReady = false;
   private polls = new WeakMap<PullRequestSnooze, Poll>();
 
   constructor(private readonly deps: SessionDeps) {}
@@ -30,8 +31,16 @@ export class SessionSnoozes {
     this.check();
   }
 
+  /** Restored PR watches can finish on the first poll. Wait for the desktop to be able to play the sound. */
+  startPullRequestPolling(): void {
+    if (this.pullRequestPollingReady) return;
+    this.pullRequestPollingReady = true;
+    this.check();
+  }
+
   stop(): void {
     this.running = false;
+    this.pullRequestPollingReady = false;
     powerMonitor.off("resume", this.check);
     clearTimeout(this.timer);
     this.timer = undefined;
@@ -64,10 +73,11 @@ export class SessionSnoozes {
     const watch = { url: pr.url, repin };
     delete session.snoozedUntil;
     session.snoozedPullRequest = watch;
-    const poll = { nextAt: Date.now() + POLL_MS };
+    const ready = this.pullRequestPollingReady;
+    const poll: Poll = { nextAt: ready ? Date.now() + POLL_MS : 0 };
     this.polls.set(watch, poll);
     await this.saveSnooze(sessionId);
-    this.observe(session, watch, poll, status);
+    if (ready && !poll.inFlight) this.observe(session, watch, poll, status);
   }
 
   private getSession(sessionId: string): ManagedSession {
@@ -101,7 +111,7 @@ export class SessionSnoozes {
       const until = session.snoozedUntil;
       const watch = session.snoozedPullRequest;
       if (watch) {
-        next = Math.min(next, this.poll(session, watch, now, requests));
+        if (this.pullRequestPollingReady) next = Math.min(next, this.poll(session, watch, now, requests));
       } else if (until !== undefined) {
         if (until > now) next = Math.min(next, until);
         else wakes.push({ session, repin: true, notice: snoozeEndedNotice({ kind: "time", until }, new Date(now)) });
@@ -129,7 +139,8 @@ export class SessionSnoozes {
   }
 
   private observe(session: ManagedSession, watch: PullRequestSnooze, poll: Poll, status: CheckStatus): void {
-    if (!this.running || this.deps.state.sessions.get(session.id) !== session || session.snoozedPullRequest !== watch) return;
+    if (!this.running || !this.pullRequestPollingReady || this.deps.state.sessions.get(session.id) !== session ||
+        session.snoozedPullRequest !== watch) return;
     if (status.result === "empty") {
       const now = Date.now();
       if (poll.empty?.head !== status.head) poll.empty = { head: status.head, since: now };
