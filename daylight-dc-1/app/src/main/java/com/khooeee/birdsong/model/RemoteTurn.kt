@@ -16,6 +16,9 @@ data class RemoteTurn(
     val assistant: String? = null,
     /** Mid-turn steering messages, in order. Empty when the turn has none. */
     val steers: List<String> = emptyList(),
+    val steerEventIds: List<String> = emptyList(),
+    val userEventId: String? = null,
+    val assistantEventId: String? = null,
     /** "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles. */
     val activity: String? = null,
     /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */

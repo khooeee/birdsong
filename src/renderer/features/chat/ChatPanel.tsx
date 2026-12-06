@@ -55,7 +55,13 @@ export function ChatPanel({
   onAsk,
 }: Props) {
   const bookmarks = useMemo(() => new SessionBookmarksStore(session.id), [session.id]);
-  useEffect(() => { void bookmarks.load(); }, [bookmarks]);
+  useEffect(() => {
+    const unsubscribe = window.birdsong.onSessionBookmarks(({ sessionId, snapshot }) => {
+      if (sessionId === bookmarks.sessionId) bookmarks.receive(snapshot);
+    });
+    void bookmarks.load();
+    return unsubscribe;
+  }, [bookmarks]);
 
   return (
     <section className="panel relative">

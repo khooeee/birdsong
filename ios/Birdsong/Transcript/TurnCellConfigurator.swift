@@ -28,4 +28,13 @@ enum TurnCellConfigurator {
         case .reply: return turn.assistant
         }
     }
+
+    static func bookmarkEventId(_ turn: RemoteTurn, kind: TranscriptScrollAnchor.Row.Kind) -> String? {
+        switch kind {
+        case .prompt: return turn.queued == true ? nil : turn.userEventId
+        case .steer(let index): return turn.steerEventIds?.indices.contains(index) == true ? turn.steerEventIds?[index] : nil
+        case .reply: return turn.status == .running ? nil : turn.assistantEventId
+        case .handoff: return nil
+        }
+    }
 }

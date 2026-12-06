@@ -21,11 +21,12 @@ import kotlinx.coroutines.launch
 
 /** Copy and Turn Details, at the bottom right of a prompt or reply. No [onDetails], no chevron. */
 @Composable
-fun TurnActions(copyText: String?, onDetails: (() -> Unit)?) {
+fun TurnActions(copyText: String?, onDetails: (() -> Unit)?, bookmark: (@Composable () -> Unit)? = null) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val tint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        bookmark?.invoke()
         if (!copyText.isNullOrEmpty()) {
             IconButton(onClick = {
                 scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Birdsong", copyText))) }

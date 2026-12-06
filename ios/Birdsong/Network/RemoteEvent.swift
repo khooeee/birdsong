@@ -8,6 +8,7 @@ enum RemoteEvent: Sendable {
     case reset([RemoteTurn])
     case turn(RemoteTurn)
     case draft(ComposerDraft)
+    case bookmarks(SessionBookmarkSnapshot)
     case turnDetail(RemoteTurnDetail)
     /// The turn was removed, so there is nothing to reconnect to.
     case turnGone
@@ -32,6 +33,7 @@ enum RemoteEvent: Sendable {
         case "reset": return .reset(try decoder.decode(Reset.self, from: bytes).turns)
         case "turn": return .turn(try decoder.decode(Turn.self, from: bytes).turn)
         case "draft": return .draft(try decoder.decode(ComposerDraft.self, from: bytes))
+        case "bookmarks": return .bookmarks(try decoder.decode(SessionBookmarkSnapshot.self, from: bytes))
         case "turnDetail": return .turnDetail(try decoder.decode(RemoteTurnDetail.self, from: bytes))
         case "turnGone": return .turnGone
         case "findProgress":

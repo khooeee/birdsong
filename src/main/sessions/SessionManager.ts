@@ -13,6 +13,7 @@ import type { TranscriptTurn } from "../../shared/transcript";
 import { loadState } from "../storage/persist";
 import { getAppSettings, hydrateAppSettings } from "../appSettings";
 import { ComposerDrafts } from "./ComposerDrafts";
+import { SessionBookmarks } from "./SessionBookmarks";
 import { SessionState } from "./SessionState";
 import { SessionPersistence } from "./SessionPersistence";
 import { SessionHydration } from "./SessionHydration";
@@ -50,6 +51,10 @@ import { SessionShell } from "./SessionShell";
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
   private state = new SessionState();
+  readonly bookmarks = new SessionBookmarks(
+    this,
+    (sessionId, snapshot) => this.state.send("bookmarks:changed", { sessionId, snapshot }),
+  );
   readonly composerDrafts = new ComposerDrafts(
     (id) => this.state.sessions.has(id),
     (sessionId, draft) => this.state.send("composerDraft:changed", { sessionId, draft }),

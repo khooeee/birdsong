@@ -36,6 +36,7 @@ fun ReplyBlock(
     buildablePlanId: String?,
     onBuild: (eventId: String) -> Unit,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
+    bookmark: (@Composable () -> Unit)? = null,
 ) {
     var viewer by remember(turn.id) { mutableStateOf<List<String>?>(null) }
     var startIndex by remember(turn.id) { mutableStateOf(0) }
@@ -83,7 +84,7 @@ fun ReplyBlock(
                 }
             }
         }
-        TurnActions(reply, onDetails = openDetails.takeUnless { running })
+        TurnActions(reply, onDetails = openDetails.takeUnless { running }, bookmark = bookmark)
     }
     viewer?.let { names -> ImageViewerDialog(client, names, startIndex) { viewer = null } }
 }

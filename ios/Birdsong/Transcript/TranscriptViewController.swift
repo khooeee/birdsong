@@ -2,25 +2,27 @@ import UIKit
 
 /// One session's prompts, steering messages and replies, streaming, with a composer to send, steer or stop.
 final class TranscriptViewController: UIViewController {
-    private typealias Row = TranscriptScrollAnchor.Row
+    typealias Row = TranscriptScrollAnchor.Row
 
-    private let client: BirdsongClient
+    let client: BirdsongClient
     private let voice: VoiceController
-    private var session: Session
+    private(set) var session: Session
     var sessionId: String { session.id }
     private let subscription: EventSubscription
     private let sessionSubscription: EventSubscription
-    private var turns: [RemoteTurn] = []
+    private(set) var turns: [RemoteTurn] = []
     private var loaded = false
-    private let scrollPosition: TranscriptScrollPosition
+    let scrollPosition: TranscriptScrollPosition
     private var isVisible = false
-    private let composer = ComposerView()
+    let composer = ComposerView()
     private let draft: ComposerDraftSync
+    let bookmarks: TranscriptBookmarks
+    private var pendingBookmark: MessageBookmark?
     private let modelConfigBar: ModelConfigBar
-    private let planning: TranscriptPlanning
-    private var displayedBuildableTurnId: String?
-    private lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
-    private lazy var dataSource = makeDataSource()
+    let planning: TranscriptPlanning
+    var displayedBuildableTurnId: String?
+    private(set) lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
+    private(set) lazy var dataSource = makeDataSource()
 
     init(
         client: BirdsongClient,
@@ -40,6 +42,7 @@ final class TranscriptViewController: UIViewController {
         modelConfigBar = ModelConfigBar(client: client, sessionId: session.id)
         planning = TranscriptPlanning(client: client, sessionId: session.id)
         draft = client.composerDraft(sessionId: session.id)
+        bookmarks = TranscriptBookmarks(client: client, sessionId: session.id)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -60,7 +63,11 @@ final class TranscriptViewController: UIViewController {
         let more = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: UIMenu(children: [files, diff]))
         more.accessibilityLabel = "More"
         // UIKit lays these out from the right edge inward.
-        navigationItem.rightBarButtonItems = [more, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)]
+        bookmarks.presenter = self
+        bookmarks.onJump = { [weak self] bookmark in self?.jump(to: bookmark) }
+        navigationItem.rightBarButtonItems = [
+            more, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self), bookmarks.header
+        ]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
@@ -156,6 +163,8 @@ final class TranscriptViewController: UIViewController {
             apply(changed: next.filter { previous[$0.id] != nil && previous[$0.id] != $0 }.map(\.id))
         case .draft(let snapshot):
             draft.receive(snapshot)
+        case .bookmarks(let snapshot):
+            bookmarks.receive(snapshot)
         case .turn(let turn):
             if let index = turns.firstIndex(where: { $0.id == turn.id }) {
                 guard turns[index] != turn else { return }
@@ -201,27 +210,6 @@ final class TranscriptViewController: UIViewController {
         }
     }
 
-    private func apply(changed: [String]) {
-        var snapshot = NSDiffableDataSourceSnapshot<Int, Row>()
-        snapshot.appendSections([0])
-        let rows = Row.rows(for: turns)
-        snapshot.appendItems(rows)
-        let previous = dataSource.snapshot()
-        var changedIds = Set(changed)
-        let buildableTurnId = planning.buildableTurnId(session: session, turns: turns)
-        if buildableTurnId != displayedBuildableTurnId {
-            changedIds.formUnion([buildableTurnId, displayedBuildableTurnId].compactMap { $0 })
-            displayedBuildableTurnId = buildableTurnId
-        }
-        let stale = rows.filter { changedIds.contains($0.turnId) && previous.indexOfItem($0) != nil }
-        if !stale.isEmpty { snapshot.reconfigureItems(stale) }
-        dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
-            self?.updateScrollPosition()
-        }
-        composer.isRunning = turns.contains { $0.status == .running && $0.queued != true }
-        setNeedsUpdateContentUnavailableConfiguration()
-    }
-
     private func send(_ text: String) {
         scrollPosition.followEnd()
         composer.isSending = true
@@ -248,12 +236,6 @@ final class TranscriptViewController: UIViewController {
         }
     }
 
-    private func buildPlan(_ turn: RemoteTurn) {
-        guard turn.id == planning.buildableTurnId(session: session, turns: turns), let plan = turn.plan else { return }
-        scrollPosition.followEnd()
-        planning.build(plan)
-    }
-
     private func showFiles() {
         let files = FolderViewController(client: client, sessionId: session.id, location: .workingFolders, title: "Files")
         navigationController?.pushViewController(files, animated: true)
@@ -270,7 +252,7 @@ final class TranscriptViewController: UIViewController {
     }
 
     /// A sheet, so this screen's streams stay open underneath and keep the session read.
-    private func showDetails(_ turnId: String, openAtEnd: Bool) {
+    func showDetails(_ turnId: String, openAtEnd: Bool) {
         let details = TurnDetailsViewController(client: client, sessionId: session.id, turnId: turnId, openAtEnd: openAtEnd)
         present(UINavigationController(rootViewController: details), animated: true)
     }
@@ -283,70 +265,31 @@ final class TranscriptViewController: UIViewController {
         showAlert(title: title, message: message)
     }
 
-    private func updateScrollPosition() {
+    func updateScrollPosition() {
+        if isVisible, loaded, let bookmark = pendingBookmark {
+            pendingBookmark = nil
+            let row = turn(bookmark.turnId).flatMap { Row.bookmark(bookmark, in: $0) }
+            if let row, scrollPosition.showBookmark(row, in: collectionView, dataSource: dataSource) { return }
+            bookmarks.showList(unavailable: bookmark)
+            return
+        }
         scrollPosition.update(in: collectionView, dataSource: dataSource, canRestore: isVisible && loaded) { turnId in
             showDetails(turnId, openAtEnd: false)
         }
     }
 
-    private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Row> {
-        let prompt = UICollectionView.CellRegistration<TranscriptPromptCell, Row> { [weak self] cell, _, row in
-            guard let turn = self?.turn(row.turnId) else { return }
-            TurnCellConfigurator.configure(cell, turn: turn, kind: row.kind)
-            cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: false) }
-        }
-        let reply = UICollectionView.CellRegistration<TranscriptReplyCell, Row> { [weak self] cell, _, row in
-            guard let turn = self?.turn(row.turnId), let self else { return }
-            cell.configure(with: turn, client: self.client, canBuild: row.turnId == self.displayedBuildableTurnId)
-            cell.onBuild = { [weak self] in self?.buildPlan(turn) }
-            cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
-            cell.onOpenImage = { [weak self] name, siblings in self?.presentImage(name, siblings: siblings) }
-        }
-        let handoff = UICollectionView.CellRegistration<TranscriptHandoffCell, Row> { [weak self] cell, _, row in
-            guard let turn = self?.turn(row.turnId) else { return }
-            cell.configure(text: turn.user)
-            cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
-        }
-        return UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, row in
-            switch row.kind {
-            case .reply: collectionView.dequeueConfiguredReusableCell(using: reply, for: indexPath, item: row)
-            case .handoff: collectionView.dequeueConfiguredReusableCell(using: handoff, for: indexPath, item: row)
-            case .prompt, .steer: collectionView.dequeueConfiguredReusableCell(using: prompt, for: indexPath, item: row)
-            }
+    private func jump(to bookmark: MessageBookmark) {
+        pendingBookmark = bookmark
+        scrollPosition.prepareBookmarkJump()
+        if !loaded || turn(bookmark.turnId) == nil {
+            loaded = false
+            subscription.updateQuery([URLQueryItem(name: "aroundTurnId", value: bookmark.turnId)])
+        } else {
+            updateScrollPosition()
         }
     }
 
-    private func turn(_ id: String) -> RemoteTurn? {
+    func turn(_ id: String) -> RemoteTurn? {
         turns.last { $0.id == id }
-    }
-
-    private func presentImage(_ name: String, siblings: [String]) {
-        ImageViewerPresenter.present(names: siblings, startIndex: siblings.firstIndex(of: name) ?? 0, client: client, from: self)
-    }
-}
-
-extension TranscriptViewController: UICollectionViewDelegate {
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard scrollView.isTracking || scrollView.isDecelerating else { return }
-        scrollPosition.didScroll(collectionView)
-    }
-
-    func collectionView(
-        _ collectionView: UICollectionView,
-        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
-        point: CGPoint
-    ) -> UIContextMenuConfiguration? {
-        guard let row = indexPaths.first.flatMap(dataSource.itemIdentifier(for:)),
-              let turn = turn(row.turnId)
-        else { return nil }
-        let details = UIAction(title: "Turn Details", image: UIImage(systemName: "info.circle")) { [weak self] _ in
-            self?.showDetails(row.turnId, openAtEnd: row.opensDetailsAtEnd)
-        }
-        let copy = TurnCellConfigurator.copyText(turn, kind: row.kind).map { text in
-            UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { _ in UIPasteboard.general.string = text }
-        }
-        return UIContextMenuConfiguration(actionProvider: { _ in
-            UIMenu(children: [copy, details].compactMap { $0 })
-        })
     }
 }

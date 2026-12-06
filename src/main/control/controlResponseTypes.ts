@@ -12,6 +12,8 @@ import type { FileChange } from "../../shared/fileChange";
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
 import type { ComposerDraft } from "../../shared/composerDraft";
+import type { MessageBookmark } from "../../shared/messageBookmark";
+import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import type { CronInput } from "../../shared/cronInput";
 import type { RemoteTurn } from "../remote/RemoteTurn";
 import type { Session } from "../../shared/session";
@@ -97,18 +99,32 @@ export const controlResponseTypes = {
     text: "string — unsent composer text, empty when cleared",
     revision: "number — increases when this session's draft changes",
   } satisfies Record<keyof ComposerDraft, string>,
+  SessionBookmarkSnapshot: {
+    bookmarks: "MessageBookmark[] — newest first",
+    revision: "number — increases when this session's bookmarks change",
+  } satisfies Record<keyof SessionBookmarkSnapshot, string>,
+  MessageBookmark: {
+    turnId: "string — transcript turn id",
+    eventId: "string — exact message id within the turn",
+    role: "user | assistant",
+    preview: "string — clipped message text",
+    at: "number — message timestamp in epoch ms",
+  } satisfies Record<keyof MessageBookmark, string>,
   RemoteTurn: {
     id: "string — transcript turn id",
     at: "number — epoch ms when the turn started",
     status: "running | complete | stopped",
     user: "string — opening prompt or local activity label",
+    userEventId: "optional string — opening prompt event id",
     agentStarted: "optional true — no user prompt for this turn",
     queued: "optional boolean — waiting behind an in-flight turn",
     assistant: "string | null — Markdown reply",
+    assistantEventId: "optional string — latest reply event id",
     plan: "optional { eventId, agentSessionId } — proposal shown in assistant; pass eventId to build-plan",
     nonAgent: "optional true — local shell command, voice turn or Continue with divider",
     handoff: "optional true — Continue with moved the session to another agent; user names it",
     steers: "optional string[] — mid-turn steering messages",
+    steerEventIds: "optional string[] — event ids in the same order as steers",
     activity: "optional string — running indicator",
     imageNames: "optional string[] — saved tool images",
   } satisfies Record<keyof RemoteTurn, string>,

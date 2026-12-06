@@ -15,9 +15,11 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let at: Double
     let status: Status
     let user: String
+    let userEventId: String?
     let agentStarted: Bool?
     let queued: Bool?
     let assistant: String?
+    let assistantEventId: String?
     let plan: Plan?
     /// Shell commands, voice turns and Continue with dividers do not supersede an agent's plan.
     let nonAgent: Bool?
@@ -25,6 +27,7 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let handoff: Bool?
     /// Mid-turn steering messages, in order. Absent when the turn has none.
     let steers: [String]?
+    let steerEventIds: [String]?
     /// "Thinking" for the whole running turn. The transcript shimmers it instead of showing tool titles.
     let activity: String?
     /// Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes with `BirdsongClient.imageData`.
