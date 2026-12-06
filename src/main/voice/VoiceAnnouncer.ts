@@ -20,7 +20,11 @@ export class VoiceAnnouncer implements SessionObserver {
     private readonly voicedId: () => string | null,
   ) {}
 
-  promptComplete(sessionId: string): boolean {
+  promptComplete(sessionId: string, notice?: string): boolean {
+    if (this.isVoiced(sessionId) && notice) {
+      this.notices.push(voiceNoticeText.sessionNotice(notice));
+      return true;
+    }
     if (this.isVoiced(sessionId)) {
       void this.sessions.getTranscript(sessionId).then((turns) => {
         const turn = agentTurns(turns).at(-1);

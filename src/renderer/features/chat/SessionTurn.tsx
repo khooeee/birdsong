@@ -1,7 +1,9 @@
 import { memo, useMemo } from "react";
+import { isNoticeTurn } from "../../../shared/isNoticeTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { NoticeTurn } from "./NoticeTurn";
 import { PlanBuildButton } from "./PlanBuildButton";
 import { steerEvents } from "./steerEvents";
 import { ShellTurn } from "./ShellTurn";
@@ -18,7 +20,7 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 
 /**
  * Compact session turn: user + steers + subagents + assistant. Other mid-turn events live in the right
- * rail. A `!` command and a voice exchange show their own blocks.
+ * rail. A `!` command, a voice exchange and a Birdsong notice show their own blocks.
  */
 export const SessionTurn = memo(function SessionTurn({
   session,
@@ -40,6 +42,7 @@ export const SessionTurn = memo(function SessionTurn({
 
   if (isShellTurn(turn)) return <ShellTurn session={session} turn={turn} />;
   if (isVoiceTurn(turn)) return <VoiceTurn session={session} turn={turn} />;
+  if (isNoticeTurn(turn)) return <NoticeTurn turn={turn} />;
 
   return (
     <div className="session-turn" data-turn-id={turn.id}>

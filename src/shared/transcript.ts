@@ -14,7 +14,9 @@ export type TranscriptRole =
   /** A `!` command from the composer, run on the Mac: the command is its turn's `user`, the output its `assistant`. */
   | "shell"
   /** Voice on this session: what the user said is its turn's `user`, what voice said back its `assistant`. */
-  | "voice";
+  | "voice"
+  /** A note Birdsong added itself, such as a snooze ending: its turn's `assistant`, never sent to the agent. */
+  | "notice";
 
 export interface TranscriptItem {
   id: string;

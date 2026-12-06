@@ -1,5 +1,7 @@
 import { powerMonitor } from "electron";
+import { addSessionNotice } from "./addSessionNotice";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
+import { snoozeEndedNotice } from "./snoozeEndedNotice";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
@@ -51,7 +53,7 @@ export class SessionSnoozes {
     const { state, persistence } = this.deps;
     const now = Date.now();
     let next = Infinity;
-    let repinned = false;
+    const repinned: { id: string; until: number }[] = [];
     for (const session of state.sessions.values()) {
       const until = session.snoozedUntil;
       if (until === undefined) continue;
@@ -61,11 +63,16 @@ export class SessionSnoozes {
       }
       delete session.snoozedUntil;
       state.railLists = pinSessionInLists(state.railLists, session.id);
-      repinned = true;
+      repinned.push({ id: session.id, until });
     }
-    if (repinned) {
+    if (repinned.length) {
       state.emitSessions();
       void persistence.persistStateFile().catch((error) => console.warn("[snooze] Could not save re-pinned sessions:", error));
+    }
+    // Each re-pinned session says why it is back, and alerts like a finished turn.
+    for (const { id, until } of repinned) {
+      const text = snoozeEndedNotice({ kind: "time", until }, new Date(now));
+      void addSessionNotice(this.deps, id, text).catch((error) => console.warn("[snooze] Could not note the re-pin:", error));
     }
     clearTimeout(this.timer);
     this.timer = next === Infinity ? undefined : setTimeout(this.check, Math.min(MAX_WAIT_MS, next - now));
