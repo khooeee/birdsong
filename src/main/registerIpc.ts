@@ -1,5 +1,4 @@
 import { BrowserWindow, ipcMain } from "electron";
-import { openTranscriptsFolder } from "./files/openTranscriptsFolder";
 import { CronsStore } from "./crons/CronsStore";
 import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
@@ -145,7 +144,6 @@ export function registerIpc({
   ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
     confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
   );
-  ipcMain.handle("fs:openTranscriptsFolder", () => openTranscriptsFolder());
   ipcMain.handle("crons:get", () => crons.read());
   ipcMain.handle("crons:save", (_e, entries: CronInput[], revision: string) => crons.save(entries, revision));
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {

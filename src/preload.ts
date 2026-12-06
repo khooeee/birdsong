@@ -58,7 +58,6 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("session:askQuestion", requestId, outcome),
   pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),
   confirmCreateFolder: (path: string) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
-  openTranscriptsFolder: () => ipcRenderer.invoke("fs:openTranscriptsFolder"),
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
   getSettings: () => ipcRenderer.invoke("settings:get"),

@@ -102,7 +102,6 @@ export interface BirdsongApi {
   pickFolder: (startPath?: string) => Promise<string | null>;
   /** Ask to create `path` when it doesn't exist; false when the user declines. */
   confirmCreateFolder: (path: string) => Promise<boolean>;
-  openTranscriptsFolder: () => Promise<void>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
   getSettings: () => Promise<AppSettings>;
