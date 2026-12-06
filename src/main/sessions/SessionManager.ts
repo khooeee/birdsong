@@ -140,6 +140,10 @@ export class SessionManager {
     return this.snoozes.snooze(sessionId, at, inMinutes);
   }
 
+  snoozeSessionForPullRequest(sessionId: string, url: unknown): Promise<void> {
+    return this.snoozes.snoozeForPullRequest(sessionId, url);
+  }
+
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */
   recentFolders(): string[] {
     return recentFolders(this.state);

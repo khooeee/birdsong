@@ -97,6 +97,8 @@ export function registerIpc({
     sessions.unpinSession(sessionId);
   });
   ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozeSession(sessionId, at));
+  ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string) =>
+    sessions.snoozeSessionForPullRequest(sessionId, url));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

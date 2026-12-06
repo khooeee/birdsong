@@ -14,5 +14,6 @@ export function sessionSummary(session: Session, callerId: string) {
     ...(session.id === callerId ? { self: true } : {}),
     ...(session.home ? { home: true } : {}),
     ...(session.snoozedUntil === undefined ? {} : { snoozedUntil: localIsoTime(new Date(session.snoozedUntil)) }),
+    ...(session.snoozedPullRequest ? { snoozedPullRequest: session.snoozedPullRequest.url } : {}),
   };
 }

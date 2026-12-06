@@ -2,6 +2,7 @@ import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
+import type { PullRequestSnooze } from "./pullRequestSnooze";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -62,6 +63,7 @@ export interface Session {
   resumeAt?: number;
   /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
   snoozedUntil?: number;
+  snoozedPullRequest?: PullRequestSnooze;
   /** Quitting paused this session mid-turn; a prompt clears it (persisted). */
   paused?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */

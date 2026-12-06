@@ -16,7 +16,7 @@ export async function enforceSessionListMax(deps: SessionDeps, keepId?: string):
   if (state.activeTabId) protect.add(state.activeTabId);
   if (keepId) protect.add(keepId);
   for (const session of state.sessions.values()) {
-    if (isBusy(session) || session.snoozedUntil !== undefined) protect.add(session.id);
+    if (isBusy(session) || session.snoozedUntil !== undefined || session.snoozedPullRequest) protect.add(session.id);
   }
   const max = getAppSettings().sessionListMax;
   const unpinnedCap = Math.max(0, max - state.railLists.pinnedIds.length);

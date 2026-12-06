@@ -1,3 +1,4 @@
+import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PersistedState } from "../../shared/persistedState";
 import { loadSessionMeta } from "../storage/sessionMeta";
 import { sessionFromMeta } from "../storage/sessionFromMeta";
@@ -24,8 +25,14 @@ export async function restoreSavedState(
     if (!meta) return;
     const session = sessionFromMeta(id, meta);
     const until = saved.snoozedUntil?.[id];
-    if (typeof until === "number" && Number.isFinite(new Date(until).getTime()) && state.railLists.unpinnedIds.includes(id)) {
-      session.snoozedUntil = until;
+    const watch = saved.snoozedPullRequests?.[id];
+    const pr = githubPullRequest(watch?.url);
+    if (id !== state.homeId && state.railLists.unpinnedIds.includes(id)) {
+      if (pr && typeof watch?.repin === "boolean") {
+        session.snoozedPullRequest = { url: pr.url, repin: watch.repin };
+      } else if (typeof until === "number" && Number.isFinite(new Date(until).getTime())) {
+        session.snoozedUntil = until;
+      }
     }
     state.sessions.set(id, session);
   });

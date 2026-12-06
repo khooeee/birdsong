@@ -127,7 +127,8 @@ export function SessionList({
           />,
           document.body,
         )}
-      {snoozing && <SnoozeSessionDialog session={snoozing} onDismiss={() => setSnoozing(null)} />}
+      {snoozing && <SnoozeSessionDialog session={snoozing}
+        pinned={pinned.some((session) => session.id === snoozing.id)} onDismiss={() => setSnoozing(null)} />}
     </div>
   );
 }
