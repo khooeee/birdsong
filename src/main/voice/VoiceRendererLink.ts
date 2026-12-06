@@ -15,7 +15,7 @@ export class VoiceRendererLink {
   }
 
   openSettings(): void {
-    this.post("settings:open");
+    this.post("settings:open", "voice");
   }
 
   private post(channel: string, payload?: unknown): void {

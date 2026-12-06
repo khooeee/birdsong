@@ -12,7 +12,7 @@ import "./voice.css";
 /**
  * Session header mic (hidden without a key): starts voice on this session (moving it from any other), shows its
  * state while voice is here, outlines itself while voice is on another session, and stops it; right-click opens
- * Settings.
+ * Voice settings.
  */
 export function VoiceButton({ sessionId }: { sessionId: string }) {
   const live = useSyncExternalStore(voiceStatusStore.subscribe, voiceStatusStore.getSnapshot);
@@ -34,7 +34,7 @@ export function VoiceButton({ sessionId }: { sessionId: string }) {
       onClick={() => void window.birdsong.toggleVoice(sessionId)}
       onContextMenu={(event) => {
         event.preventDefault();
-        window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT));
+        window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: "voice" }));
       }}
     >
       <MicIcon />
