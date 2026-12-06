@@ -2,18 +2,18 @@ import { useEffect, type RefObject } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 
 /**
- * Keep the active session row visible inside the rail scroll container: when it becomes active,
- * and when pinning or unpinning moves it to the other group.
+ * Reveal the active row on selection, on pin changes, and when jumping to a history match.
  */
 export function useScrollActiveRailSession(
   scrollRef: RefObject<HTMLElement | null>,
   activeSessionId: ActiveTabId,
   activePinned: boolean,
+  historyFocusKey: number | undefined,
 ): void {
   useEffect(() => {
     if (!activeSessionId) return;
     scrollRef.current
       ?.querySelector<HTMLElement>(".rail-session.active")
       ?.scrollIntoView({ block: "nearest" });
-  }, [scrollRef, activeSessionId, activePinned]);
+  }, [scrollRef, activeSessionId, activePinned, historyFocusKey]);
 }

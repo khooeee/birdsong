@@ -3,9 +3,7 @@ import UIKit
 /// The desktop rail, live: pinned then recent, with a spinner on running sessions and a dot on unread ones.
 /// Pull to reconnect, which brings the rail fresh.
 final class SessionListViewController: UIViewController {
-    private enum Section: Hashable {
-        case pinned, recent
-    }
+    private typealias Section = SessionListSnapshot.Section
 
     private let client: BirdsongClient
     private let voice: VoiceController
@@ -22,6 +20,7 @@ final class SessionListViewController: UIViewController {
         onStarted: { [weak self] session in self?.openIfOnRail(session) }
     )
     private var pinReveal: PinReveal?
+    private var historyRevealId: String?
     private var filter = ""
     private var transcriptAnchors: [String: TranscriptScrollAnchor] = [:]
     /// A notification tap that arrived before the rail did.
@@ -79,6 +78,11 @@ final class SessionListViewController: UIViewController {
         subscription.start()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        revealHistoryRow()
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         contentView.searchBar.resignFirstResponder()
@@ -109,6 +113,9 @@ final class SessionListViewController: UIViewController {
     }
 
     private func openHistoryHit(_ hit: FindInSessionsHit) {
+        filter = ""
+        contentView.searchBar.text = ""
+        applySnapshot()
         dismiss(animated: true)
         if let session = sessionsById[hit.sessionId] {
             present(session, targetHit: hit)
@@ -164,6 +171,7 @@ final class SessionListViewController: UIViewController {
             self?.transcriptAnchors[session.id] = anchor
         }
         navigationController?.pushViewController(transcript, animated: true)
+        historyRevealId = targetHit?.sessionId
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.
@@ -185,7 +193,14 @@ final class SessionListViewController: UIViewController {
         if let next { pinReveal = next }
         guard let pending = pinReveal, let list, pending.landed(in: list) else { return }
         pinReveal = nil
-        pending.scroll(collectionView, to: dataSource.indexPath(for: pending.sessionId))
+        collectionView.revealSessionRow(at: dataSource.indexPath(for: pending.sessionId), animated: true)
+    }
+
+    /// Reveals the matched row on return, once the live list includes it.
+    private func revealHistoryRow() {
+        guard let id = historyRevealId, view.window != nil, navigationController?.topViewController === self,
+              collectionView.revealSessionRow(at: dataSource.indexPath(for: id), animated: false) else { return }
+        historyRevealId = nil
     }
 
     private func apply(_ next: SessionList) {
@@ -208,34 +223,15 @@ final class SessionListViewController: UIViewController {
     }
 
     private func applySnapshot(changed: [String] = []) {
-        let visible = { (sessions: [Session]) in
-            sessions.filter { $0.home == true || self.filter.isEmpty || $0.title.localizedCaseInsensitiveContains(self.filter) }.map(\.id)
-        }
-        var snapshot = NSDiffableDataSourceSnapshot<Section, String>()
-        let pinned = visible(list?.pinned ?? [])
-        let recent = visible(list?.unpinned ?? [])
-        if !pinned.isEmpty {
-            snapshot.appendSections([.pinned])
-            snapshot.appendItems(pinned, toSection: .pinned)
-        }
-        snapshot.appendSections([.recent])
-        snapshot.appendItems(recent, toSection: .recent)
-        let reconfigured = changed.filter { snapshot.indexOfItem($0) != nil }
-        snapshot.reconfigureItems(reconfigured)
-
+        let snapshot = SessionListSnapshot.make(list: list, filter: filter, changed: changed)
         let previous = dataSource.snapshot()
-        if reconfigured.isEmpty, Self.sameRows(previous, snapshot) { return }
+        if SessionListSnapshot.isUnchanged(snapshot, from: previous) { return }
         // UIKit can draw the moving row over the section header during an animated unpin.
         let previouslyPinned = previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : []
-        let movedToRecent = !Set(previouslyPinned).isDisjoint(with: recent)
-        dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedToRecent)
-    }
-
-    private static func sameRows(
-        _ a: NSDiffableDataSourceSnapshot<Section, String>, _ b: NSDiffableDataSourceSnapshot<Section, String>
-    ) -> Bool {
-        a.sectionIdentifiers == b.sectionIdentifiers
-            && a.sectionIdentifiers.allSatisfy { a.itemIdentifiers(inSection: $0) == b.itemIdentifiers(inSection: $0) }
+        let movedToRecent = !Set(previouslyPinned).isDisjoint(with: snapshot.itemIdentifiers(inSection: .recent))
+        dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedToRecent) { [weak self] in
+            self?.revealHistoryRow()
+        }
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, String> {
@@ -284,6 +280,7 @@ extension SessionListViewController: UICollectionViewDelegate {
 
 extension SessionListViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        historyRevealId = nil
         filter = searchText.trimmingCharacters(in: .whitespaces)
         applySnapshot()
     }

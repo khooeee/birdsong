@@ -141,10 +141,14 @@ private fun SessionColumn(
         .collectAsStateWithLifecycle(null)
     val selectedIndex = SessionNavigation.selectedListIndex(pinned, recent, selectedId)
     val selectedPinned = pinned.any { it.id == selectedId }
-    // Keep the selected row visible when selection moves (e.g. Ctrl+Tab next session), and when pinning
-    // or unpinning moves it to the other section. Other rows moving around it don't scroll the rail.
-    LaunchedEffect(selectedId, selectedPinned) {
-        if (selectedIndex != null) listState.scrollIntoViewIfNeeded(selectedIndex)
+    val historySelectionKey by model.historySelectionKey.collectAsStateWithLifecycle()
+    // A reopened session can be selected before its row arrives. Key on whether the row exists
+    // so it is revealed on arrival without scrolling every time its index changes.
+    LaunchedEffect(selectedId, selectedPinned, selectedIndex != null, historySelectionKey) {
+        if (selectedIndex != null) {
+            val section = if (selectedPinned) "pinned" else "recent"
+            listState.scrollIntoViewIfNeeded(selectedIndex, "$section:$selectedId")
+        }
     }
     LazyColumn(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = Spacing.l)) {
         if (pinned.isNotEmpty()) {

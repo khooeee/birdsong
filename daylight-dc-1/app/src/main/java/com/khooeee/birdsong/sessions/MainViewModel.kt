@@ -59,6 +59,8 @@ class MainViewModel(
     private val mutableTargetHit = MutableStateFlow<FindInSessionsHit?>(null)
     /** Pending Find in History match to scroll to (and open details for if a step). */
     val targetHit: StateFlow<FindInSessionsHit?> = mutableTargetHit.asStateFlow()
+    private val mutableHistorySelectionKey = MutableStateFlow(0)
+    val historySelectionKey = mutableHistorySelectionKey.asStateFlow()
 
     /** Each session's folders and open file, kept across session and mode switches. */
     val files = FileExplorerStore(client.files, viewModelScope, ::showAlert)
@@ -135,14 +137,20 @@ class MainViewModel(
         mutableRailMode.value = RailMode.Sessions
         transcriptScrollPositions.clear(hit.sessionId)
         mutableTargetHit.value = hit
+
+        fun selectMatch(id: String) {
+            select(id)
+            mutableHistorySelectionKey.value++
+        }
+
         if (mutableList.value?.all?.any { it.id == hit.sessionId } == true) {
-            select(hit.sessionId)
+            selectMatch(hit.sessionId)
             return
         }
         viewModelScope.launch {
             try {
                 val session = client.reopenSession(hit.sessionId)
-                select(session.id)
+                selectMatch(session.id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

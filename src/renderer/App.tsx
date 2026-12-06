@@ -151,6 +151,7 @@ export function App() {
           pinned={pinnedSessions}
           unpinned={unpinnedSessions}
           activeTabId={activeTabId}
+          historyFocusKey={focusEvent?.sessionId === activeTabId ? focusEvent.key : undefined}
           filter={sessionFilter}
           onFilter={setSessionFilter}
           onSelect={selectTab}
@@ -235,6 +236,8 @@ export function App() {
           onCancel={() => setShowFindInSessions(false)}
           onSelect={(hit) => {
             setShowFindInSessions(false);
+            setSessionFilter("");
+            railModeStore.set("sessions");
             void window.birdsong.navigateToEvent(hit.sessionId, hit.turnId, hit.eventId);
           }}
         />
