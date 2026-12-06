@@ -2,8 +2,8 @@ import type { BrowserWindow } from "electron";
 import { cronLabel } from "../../shared/cronLabel";
 import { revealSession } from "../lifecycle/revealSession";
 import type { PushSender } from "../push/PushSender";
-import { reminderToasts } from "../reminders/reminderToasts";
-import { showNotification } from "../reminders/showNotification";
+import { alertToasts } from "../notifications/alertToasts";
+import { showNotification } from "../notifications/showNotification";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { CronJob } from "./CronJob";
 import { formatCronTitle } from "./formatCronTitle";
@@ -32,7 +32,7 @@ export function notifyCronFailed(
     body: failure.error,
     onClick: () => revealSession(getWindow, sessions, failure.sessionId),
   };
-  showNotification(alert, () => reminderToasts.show(alert));
+  showNotification(alert, () => alertToasts.show(alert));
   void push.send(async () => ({
     kind: "cron",
     alert: { title: `Cron failed: ${label}`, body: failure.error },

@@ -23,14 +23,7 @@ object BirdsongIcons {
         lineIcon("Usage", "M4.5 18a9 9 0 1 1 15 0", "m12 14 4-5", "M10.75 14a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0")
     }
     val ArrowUp: ImageVector by lazy { icon("ArrowUp", "M4,12l1.41,1.41L11,7.83V20h2V7.83l5.58,5.59L20,12l-8,-8 -8,8z") }
-    /** The rail's More menu glyphs: Reminders (bell), CRONs (clock) and Connection (radio waves), as on iOS. */
-    val Reminders: ImageVector by lazy {
-        lineIcon(
-            "Reminders",
-            "M10.268 21a2 2 0 0 0 3.464 0",
-            "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
-        )
-    }
+    /** The rail's More menu glyphs: Agent Health (heartbeat), CRONs (clock) and Connection (radio waves), as on iOS. */
     val AgentHealth: ImageVector by lazy {
         lineIcon(
             "AgentHealth",

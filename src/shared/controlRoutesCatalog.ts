@@ -124,33 +124,6 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
         `-d '{"agent":"claude","cron":"0 9 * * 1-5","cwd":"/path","prompt":"Review"}' ${b}/crons`,
     },
     {
-      method: "GET",
-      path: "/reminders",
-      auth: true,
-      summary: "List reminders: pending soonest first, triggered newest first, plus any reminders.json errors",
-      response: { reminders: "Reminder[]", done: "Reminder[]", errors: "string[]" },
-      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/reminders`,
-    },
-    {
-      method: "POST",
-      path: "/reminders",
-      auth: true,
-      summary: "Add one reminder due at an ISO 8601 time in the future; edit or cancel it in Birdsong's Settings on the Mac",
-      body: { message: "string", dueAt: "ISO 8601 time, e.g. 2026-11-13T15:00:00-08:00" },
-      response: "Reminder — the one added",
-      example:
-        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"message":"Call Sam","dueAt":"2026-11-13T15:00:00-08:00"}' ${b}/reminders`,
-    },
-    {
-      method: "DELETE",
-      path: "/reminders/:id",
-      auth: true,
-      summary: "Delete a reminder that already fired; 404 when no triggered reminder has that id",
-      response: "Reminder — the one deleted",
-      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/reminders/<id>`,
-    },
-    {
       method: "POST",
       path: "/sessions",
       auth: true,

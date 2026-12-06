@@ -1,4 +1,3 @@
-import { isReminderTurn } from "../../shared/isReminderTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import { turnImages } from "../../shared/turnImages";
@@ -28,19 +27,16 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
       agentStarted: turn.user ? undefined : true, assistant: turn.assistant ? `🔊 ${turn.assistant.text}` : null, nonAgent: true,
     };
   }
-  const reminder = isReminderTurn(turn) ? turn.user : null;
   const reply = turn.assistant;
   return {
     id: turn.id,
     at: turn.at,
     status: turn.status,
-    // The iOS app has no reminder row; label it so it doesn't read as a prompt.
-    user: reminder ? `⏰ Reminder: ${reminder.text}` : turn.user?.text ?? "Claude started a turn",
+    user: turn.user?.text ?? "Claude started a turn",
     agentStarted: turn.user ? undefined : true,
     queued: turn.user?.queued || undefined,
     assistant: reply?.text ?? null,
     plan: reply?.planAgentSessionId ? { eventId: reply.id, agentSessionId: reply.planAgentSessionId } : undefined,
-    nonAgent: reminder ? true : undefined,
     steers: steerTexts(turn),
     activity: turn.status === "running" ? "Thinking" : undefined,
     imageNames: imageNamesOrUndefined(turn),

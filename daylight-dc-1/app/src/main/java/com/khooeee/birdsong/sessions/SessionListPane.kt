@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.root.RailMode
-import com.khooeee.birdsong.schedules.ScheduleKind
 import com.khooeee.birdsong.ui.PullableEmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,7 +50,7 @@ fun SessionListPane(
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
-    onShowSchedules: (ScheduleKind) -> Unit,
+    onShowCrons: () -> Unit,
     onShowAgentHealth: () -> Unit,
     onRename: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
@@ -70,7 +69,7 @@ fun SessionListPane(
             onNewSession = onNewSession,
             onFindHistory = onFindHistory,
             onShowUsage = onShowUsage,
-            onShowSchedules = onShowSchedules,
+            onShowCrons = onShowCrons,
             onShowAgentHealth = onShowAgentHealth,
             onConnection = onPair,
         )

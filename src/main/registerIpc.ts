@@ -5,11 +5,6 @@ import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
 import type { CronInput } from "../shared/cronInput";
-import { listReminders } from "./reminders/listReminders";
-import { saveReminder } from "./reminders/saveReminder";
-import { cancelReminder } from "./reminders/cancelReminder";
-import { deleteTriggeredReminder } from "./reminders/deleteTriggeredReminder";
-import type { ReminderInput } from "../shared/reminderInput";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
 import { availableAgents } from "./acp/availableAgents";
@@ -153,10 +148,6 @@ export function registerIpc({
   ipcMain.handle("fs:openTranscriptsFolder", () => openTranscriptsFolder());
   ipcMain.handle("crons:get", () => crons.read());
   ipcMain.handle("crons:save", (_e, entries: CronInput[], revision: string) => crons.save(entries, revision));
-  ipcMain.handle("reminders:list", () => listReminders());
-  ipcMain.handle("reminders:save", (_e, input: ReminderInput) => saveReminder(input));
-  ipcMain.handle("reminders:cancel", (_e, id: string) => cancelReminder(id));
-  ipcMain.handle("reminders:delete", (_e, id: string) => deleteTriggeredReminder(id));
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });

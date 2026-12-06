@@ -19,7 +19,7 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let queued: Bool?
     let assistant: String?
     let plan: Plan?
-    /// Shell commands and reminders do not supersede an agent's plan.
+    /// Shell commands and voice turns do not supersede an agent's plan.
     let nonAgent: Bool?
     /// Mid-turn steering messages, in order. Absent when the turn has none.
     let steers: [String]?

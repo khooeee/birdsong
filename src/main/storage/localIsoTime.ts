@@ -1,4 +1,4 @@
-import { localDateStamp } from "../storage/localDateStamp";
+import { localDateStamp } from "./localDateStamp";
 
 function pad(n: number): string {
   return String(Math.trunc(Math.abs(n))).padStart(2, "0");

@@ -152,11 +152,6 @@ html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(
   text-transform: uppercase;
 }
 
-.message.reminder .kind-pill {
-  background: color-mix(in srgb, var(--accent-2) 18%, transparent);
-  color: var(--accent-2);
-}
-
 /* Voice: what the user said on the prompt's card, what voice said back on the page. */
 .message.voice .kind-pill {
   background: color-mix(in srgb, var(--accent-2) 18%, transparent);

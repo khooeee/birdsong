@@ -3,7 +3,7 @@ import themeCss from "../../renderer/features/theme/theme.css?raw";
 import themeLightCss from "../../renderer/features/theme/themeLight.css?raw";
 import paletteCss from "../../renderer/features/theme/palette.css?raw";
 import type { resolveThemeStyle } from "../../shared/resolveThemeStyle";
-import type { ReminderAlert } from "./ReminderAlert";
+import type { DesktopAlert } from "./DesktopAlert";
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -13,7 +13,7 @@ function escapeHtml(text: string): string {
  * The toast page, styled with the app's own theme tokens. Clicks report back by setting the title to
  * `open` or `dismiss`; there is no preload.
  */
-export function reminderToastHtml(alert: ReminderAlert, theme: ReturnType<typeof resolveThemeStyle>): string {
+export function alertToastHtml(alert: DesktopAlert, theme: ReturnType<typeof resolveThemeStyle>): string {
   const head = [alert.title, alert.subtitle].filter(Boolean).map((part) => escapeHtml(part!)).join(" · ");
   const colors = Object.entries(theme.properties).filter(([, value]) => value)
     .map(([property, value]) => `${property}: ${value}`).join("; ");

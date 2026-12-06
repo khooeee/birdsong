@@ -12,7 +12,6 @@ import type { FileChange } from "../../shared/fileChange";
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import type { GitDiffFile } from "../../shared/gitDiff";
 import type { CronInput } from "../../shared/cronInput";
-import type { Reminder } from "../../shared/reminder";
 import type { RemoteTurn } from "../remote/RemoteTurn";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
@@ -78,7 +77,7 @@ export const controlResponseTypes = {
   } satisfies Record<keyof TranscriptTurn, string>,
   TranscriptItem: {
     id: "string",
-    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
+    role: "user | assistant | thought | tool | system | stopped | subagent | shell",
     text: "string",
     at: "number — epoch ms",
     queued: "optional boolean — waiting behind an in-flight prompt",
@@ -100,7 +99,7 @@ export const controlResponseTypes = {
     queued: "optional boolean — waiting behind an in-flight turn",
     assistant: "string | null — Markdown reply",
     plan: "optional { eventId, agentSessionId } — proposal shown in assistant; pass eventId to build-plan",
-    nonAgent: "optional true — local shell command or reminder",
+    nonAgent: "optional true — local shell command",
     steers: "optional string[] — mid-turn steering messages",
     activity: "optional string — running indicator",
     imageNames: "optional string[] — saved tool images",
@@ -171,14 +170,6 @@ export const controlResponseTypes = {
     prompt: "string — the prompt each run sends",
     title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; absent for home crons",
   } satisfies Record<keyof CronInput, string>,
-  Reminder: {
-    id: "string",
-    dueAt: "string — ISO 8601 with a UTC offset",
-    message: "string",
-    sessionId: "optional string — session opened by the notification, if any",
-    done: "optional boolean — set once fired",
-    triggeredAt: "optional string — ISO 8601 with a UTC offset; when it fired",
-  } satisfies Record<keyof Reminder, string>,
   FileChange: {
     path: "string",
     kind: "created | updated | deleted | moved",
@@ -202,7 +193,7 @@ export const controlResponseTypes = {
     eventId: "string",
     title: "string",
     agent: AGENT_KINDS.join(" | "),
-    role: "user | assistant | thought | tool | system | stopped | subagent | reminder | shell",
+    role: "user | assistant | thought | tool | system | stopped | subagent | shell",
     snippet: "string — matched excerpt",
     at: "number — epoch ms",
   } satisfies Record<keyof FindInSessionsHit, string>,

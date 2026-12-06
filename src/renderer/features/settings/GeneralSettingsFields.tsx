@@ -11,7 +11,7 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           disabled={busy}
           onChange={(e) => onChange({ soundEnabled: e.target.checked })}
         />
-        Play a sound when a turn finishes or a reminder is due
+        Play a sound when a turn finishes
       </label>
       <label className="modal-check">
         <input

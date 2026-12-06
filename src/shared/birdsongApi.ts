@@ -19,8 +19,6 @@ import type { FindInFilesResult } from "./findInFilesResult";
 import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
-import type { Reminder } from "./reminder";
-import type { ReminderInput } from "./reminderInput";
 import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
@@ -107,11 +105,6 @@ export interface BirdsongApi {
   openTranscriptsFolder: () => Promise<void>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
-  listReminders: () => Promise<{ reminders: Reminder[]; done: Reminder[]; errors: string[] }>;
-  saveReminder: (input: ReminderInput) => Promise<Reminder>;
-  cancelReminder: (id: string) => Promise<Reminder | undefined>;
-  /** Remove a reminder that already fired. */
-  deleteTriggeredReminder: (id: string) => Promise<Reminder | undefined>;
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
@@ -243,8 +236,6 @@ export interface BirdsongApi {
   onAskQuestion: (cb: (req: CursorAskQuestionRequest) => void) => () => void;
   /** `announced`: the voice agent will speak about it, so skip the completion sound. */
   onPromptComplete: (cb: (payload: { sessionId: string; announced?: boolean }) => void) => () => void;
-  /** A reminder is due and the voice agent won't read it out. */
-  onReminderChime: (cb: () => void) => () => void;
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
   toggleVoice: (sessionId: string) => Promise<void>;
   getVoiceStatus: () => Promise<VoiceStatus>;

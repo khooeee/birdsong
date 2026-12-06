@@ -23,7 +23,6 @@ export async function sendFcmPush(input: FcmPush): Promise<FcmResult> {
     data.body = alert.body;
   }
   if (sessionId) data.sessionId = sessionId;
-  if (input.reminderId) data.reminderId = input.reminderId;
   if (unreadIds) data.unreadIds = unreadIds.join(",");
   const android = alert ? { priority: "HIGH" } : { priority: "NORMAL", collapse_key: "unread" };
   const response = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(input.projectId)}/messages:send`, {

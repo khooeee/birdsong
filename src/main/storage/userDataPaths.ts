@@ -30,11 +30,6 @@ export function cronsPath(): string {
   return path.join(settingsDir(), "crons.json");
 }
 
-/** Pending reminders; agents add them over MCP and the user may edit them by hand. */
-export function remindersPath(): string {
-  return path.join(settingsDir(), "reminders.json");
-}
-
 /** Custom MCP servers for every session, in the common `mcpServers` format; also editable by hand. */
 export function mcpServersPath(): string {
   return path.join(settingsDir(), "mcp.json");

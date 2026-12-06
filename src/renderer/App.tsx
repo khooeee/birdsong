@@ -19,7 +19,6 @@ import { NewSessionModal } from "./features/sessions/NewSessionModal";
 import { useSessionRailActions } from "./features/sessions/useSessionRailActions";
 import { useAgentQuestions } from "./features/permissions/useAgentQuestions";
 import { useCompletionSound } from "./features/sound/useCompletionSound";
-import { useReminderChime } from "./features/sound/useReminderChime";
 import { useVoiceConnection } from "./features/voice/useVoiceConnection";
 import { useVoiceOnChime } from "./features/voice/useVoiceOnChime";
 import { SubagentOpenContext } from "./features/subagents/SubagentOpenContext";
@@ -39,7 +38,6 @@ const NO_TURNS: TranscriptTurn[] = [];
 
 export function App() {
   useCompletionSound();
-  useReminderChime();
   useVoiceConnection();
   useVoiceOnChime();
   useFileShortcuts();

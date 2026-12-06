@@ -1,5 +1,5 @@
 import { powerMonitor } from "electron";
-import { resolveDueAt } from "../reminders/resolveDueAt";
+import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
@@ -35,7 +35,7 @@ export class SessionSnoozes {
     if (session.snoozedUntil === undefined && !state.railLists.pinnedIds.includes(sessionId)) {
       throw new Error("Pin this session before snoozing it.");
     }
-    const until = resolveDueAt(at, inMinutes).getTime();
+    const until = resolveSnoozeUntil(at, inMinutes).getTime();
     if (!Number.isFinite(until)) throw new Error("Choose a valid time to re-pin the session.");
 
     session.snoozedUntil = until;

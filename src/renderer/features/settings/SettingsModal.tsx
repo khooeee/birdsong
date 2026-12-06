@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { CronsSettings } from "../crons/CronsSettings";
-import { RemindersSettings } from "../reminders/RemindersSettings";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
 import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
@@ -11,7 +10,6 @@ import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
-import { BellIcon } from "./BellIcon";
 import { CalendarIcon } from "./CalendarIcon";
 import { draftFromSettings } from "./draftFromSettings";
 import { GearIcon } from "./GearIcon";
@@ -47,10 +45,7 @@ const settingsGroups = [
   {
     id: "schedule",
     label: "Schedule",
-    sections: [
-      { id: "crons", label: "CRONs", Icon: CalendarIcon },
-      { id: "reminders", label: "Reminders", Icon: BellIcon },
-    ],
+    sections: [{ id: "crons", label: "CRONs", Icon: CalendarIcon }],
   },
 ] as const;
 
@@ -68,7 +63,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const isScheduleSection = section === "crons" || section === "reminders";
+  const isScheduleSection = section === "crons";
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -268,14 +263,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           hidden={section !== "crons"}
         >
           <CronsSettings active={section === "crons"} busy={busy} setBusy={setBusy} />
-        </section>
-        <section
-          id={`${titleId}-reminders-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-reminders`}
-          hidden={section !== "reminders"}
-        >
-          <RemindersSettings active={section === "reminders"} busy={busy} setBusy={setBusy} />
         </section>
       </div>
       <footer className="settings-footer">

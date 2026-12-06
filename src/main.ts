@@ -17,8 +17,6 @@ import { ControlServer } from "./main/control/ControlServer";
 import { CronScheduler } from "./main/crons/CronScheduler";
 import { notifyCronFailed } from "./main/crons/notifyCronFailed";
 import { runCron } from "./main/crons/runCron";
-import { ReminderScheduler } from "./main/reminders/ReminderScheduler";
-import { fireReminder } from "./main/reminders/fireReminder";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
@@ -68,9 +66,6 @@ const voice = new VoiceAgent({
 });
 const control = new ControlServer(sessions, voice);
 sessions.setObserver(voice.observer);
-const reminders = new ReminderScheduler((reminder) =>
-  fireReminder(reminder, { sessions, voice, push: control.push, getWindow: () => mainWindow }),
-);
 
 const railMode = () => sessions.getSettings().railMode;
 const hasSessions = () => {
@@ -175,7 +170,6 @@ if (installSingleInstanceLock(() => mainWindow)) {
     void createWindow().then(() => {
       installDockBadge(sessions);
       crons.start();
-      reminders.start();
       void control.apply(sessions.getSettings());
     });
   });
@@ -197,7 +191,6 @@ if (installSingleInstanceLock(() => mainWindow)) {
       voice.stop();
       fileWatcher?.dispose();
       crons.stop();
-      reminders.stop();
       await sessions.disposeAll(interrupted);
       await control.stop();
     },

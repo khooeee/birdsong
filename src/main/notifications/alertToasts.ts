@@ -1,8 +1,8 @@
 import { BrowserWindow, nativeTheme, screen, type Rectangle } from "electron";
 import { resolveThemeStyle } from "../../shared/resolveThemeStyle";
 import { themeSettingsStore } from "../storage/themeSettingsStore";
-import type { ReminderAlert } from "./ReminderAlert";
-import { reminderToastHtml } from "./reminderToastHtml";
+import type { DesktopAlert } from "./DesktopAlert";
+import { alertToastHtml } from "./alertToastHtml";
 
 const WIDTH = 360;
 const HEIGHT = 100;
@@ -20,11 +20,11 @@ function layout(): void {
 }
 
 /**
- * Small always-on-top popups for reminders the OS won't show as notifications. They never take focus
- * and stay until clicked (opens the reminder) or dismissed.
+ * Small always-on-top popups for alerts the OS won't show as notifications. They never take focus
+ * and stay until clicked (opens the alert's session) or dismissed.
  */
-export const reminderToasts = {
-  show(alert: ReminderAlert): void {
+export const alertToasts = {
+  show(alert: DesktopAlert): void {
     const theme = resolveThemeStyle(themeSettingsStore.get(), nativeTheme.shouldUseDarkColors);
     const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
     const win = new BrowserWindow({
@@ -62,6 +62,6 @@ export const reminderToasts = {
     });
     open.push({ win, area });
     layout();
-    void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(reminderToastHtml(alert, theme))}`);
+    void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(alertToastHtml(alert, theme))}`);
   },
 };

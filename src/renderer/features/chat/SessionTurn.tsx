@@ -1,5 +1,4 @@
 import { memo, useMemo } from "react";
-import { isReminderTurn } from "../../../shared/isReminderTurn";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { isVoiceTurn } from "../../../shared/isVoiceTurn";
 import type { TranscriptTurn } from "../../../shared/transcript";
@@ -18,7 +17,7 @@ import { useTurnRailOpeners } from "./useTurnRailOpeners";
 
 /**
  * Compact session turn: user + steers + subagents + assistant. Other mid-turn events live in the right
- * rail. A reminder turn is just its marker; a `!` command and a voice exchange show their own blocks.
+ * rail. A `!` command and a voice exchange show their own blocks.
  */
 export const SessionTurn = memo(function SessionTurn({
   session,
@@ -40,14 +39,6 @@ export const SessionTurn = memo(function SessionTurn({
 
   if (isShellTurn(turn)) return <ShellTurn session={session} turn={turn} />;
   if (isVoiceTurn(turn)) return <VoiceTurn session={session} turn={turn} />;
-
-  if (isReminderTurn(turn)) {
-    return (
-      <div className="session-turn" data-turn-id={turn.id}>
-        <TranscriptMessage session={session} item={turn.user} />
-      </div>
-    );
-  }
 
   return (
     <div className="session-turn" data-turn-id={turn.id}>
