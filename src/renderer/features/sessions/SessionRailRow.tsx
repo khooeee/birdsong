@@ -58,15 +58,10 @@ export const SessionRailRow = memo(function SessionRailRow({
       role="button"
       tabIndex={0}
       className={`rail-session ${active ? "active" : ""} ${session.status === "connecting" ? "creating" : ""}`}
+      data-rail-session-id={session.id}
       data-tooltip={`${session.title}\n${session.cwd}`}
       data-tooltip-side="right"
       onClick={() => onSelect(session.id)}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        onSelect(session.id);
-      }}
       onDoubleClick={(event) => {
         if ((event.target as HTMLElement).closest(".rail-pin-btn")) return;
         event.preventDefault();

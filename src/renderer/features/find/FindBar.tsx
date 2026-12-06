@@ -1,4 +1,5 @@
 import { isBareEscape } from "../shortcuts/isBareEscape";
+import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { FindOptionToggles } from "./FindOptionToggles";
 import { findFocusMemory } from "./findFocusMemory";
@@ -52,11 +53,13 @@ export function FindBar({
       inputRef.current?.select();
     };
     // Mount-only: a tab switch keeps whatever had focus when the tab was left.
-    if (!fromTabSwitch || findFocusMemory.has(focusKey)) focus();
+    if (!fromTabSwitch || (findFocusMemory.has(focusKey) && !sessionListKeepsFocus(focusKey))) focus();
     window.addEventListener("birdsong:find", focus);
     return () => {
       window.removeEventListener("birdsong:find", focus);
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected && !sessionListKeepsFocus()) {
+        previousFocus.focus();
+      }
     };
   }, []);
 

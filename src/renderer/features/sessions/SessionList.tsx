@@ -11,7 +11,7 @@ import { SnoozeSessionDialog } from "./SnoozeSessionDialog";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
 
-const SESSION_ROW = ".rail-session[role='button']";
+const SESSION_ROW = "[data-rail-session-id]";
 
 export interface SessionListProps {
   pinned: Session[];
@@ -45,8 +45,10 @@ export function SessionList({
   onPin,
   onUnpin,
 }: SessionListProps) {
+  const filterRef = useRef<HTMLInputElement>(null);
   const sessionsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [keyboardSelection, setKeyboardSelection] = useState<string | null>(null);
   const [snoozing, setSnoozing] = useState<Session | null>(null);
   const allSessions = useMemo(() => flatRailSessions(pinned, unpinned), [pinned, unpinned]);
   const home = useMemo(
@@ -62,8 +64,7 @@ export function SessionList({
     [unpinned, filter],
   );
   const filterActive = filter.trim().length > 0;
-  const matchCount = filteredPinned.length + filteredUnpinned.length;
-  const noMatches = filterActive && matchCount === 0;
+  const noMatches = filterActive && filteredPinned.length === 0 && filteredUnpinned.length === 0;
 
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
@@ -76,32 +77,60 @@ export function SessionList({
     setMenu({ session, x: e.clientX, y: e.clientY });
   }, [setMenu]);
 
+  const selectWithKeyboard = (row: HTMLElement) => {
+    const id = row.dataset.railSessionId;
+    if (!id) return;
+    setKeyboardSelection(id);
+    onSelect(id);
+  };
+
   const onNavigationKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.defaultPrevented || event.nativeEvent.isComposing ||
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    const fromFilter = target instanceof HTMLInputElement && target === event.currentTarget;
+    const fromFilter = target === filterRef.current;
+    if (fromFilter && event.repeat) return;
     if (!fromFilter && !target.matches(SESSION_ROW)) return;
 
-    if (event.key === "Enter" && fromFilter && filterActive && matchCount === 1 && !event.repeat) {
-      const match = filteredPinned[0] ?? filteredUnpinned[0];
+    if (!fromFilter && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      onFilter("");
-      onSelect(match.id);
+      if (!event.repeat) selectWithKeyboard(target);
       return;
     }
 
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const enterFromFilter = fromFilter && event.key === "Enter";
+    if (!enterFromFilter && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
     const list = filterActive ? scrollRef.current : sessionsRef.current;
     if (!list) return;
     const rows = Array.from(list.querySelectorAll<HTMLElement>(SESSION_ROW));
+
+    if (enterFromFilter) {
+      if (rows.length !== 1) return;
+      event.preventDefault();
+      const [row] = rows;
+      row.focus({ preventScroll: true });
+      onFilter("");
+      selectWithKeyboard(row);
+      // Clearing the filter can change the row's position before the next paint.
+      requestAnimationFrame(() => {
+        if (document.activeElement === row) row.scrollIntoView({ block: "nearest" });
+      });
+      return;
+    }
+
+    const down = event.key === "ArrowDown";
+    const index = rows.indexOf(target);
+    if (!fromFilter && !down && index <= 0) {
+      event.preventDefault();
+      filterRef.current?.focus();
+      return;
+    }
     if (rows.length === 0) return;
 
     event.preventDefault();
-    const down = event.key === "ArrowDown";
-    const index = rows.indexOf(target);
     const next = index < 0 ? rows.at(down ? 0 : -1) : rows[index + (down ? 1 : -1)];
     next?.focus({ preventScroll: true });
     next?.scrollIntoView({ block: "nearest" });
@@ -121,8 +150,15 @@ export function SessionList({
   });
 
   return (
-    <div className="rail-session-list">
-      <SessionRailFilter value={filter} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
+    <div
+      className="rail-session-list"
+      data-keyboard-selected-session={keyboardSelection ?? undefined}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardSelection(null);
+      }}
+      onPointerDownCapture={() => setKeyboardSelection(null)}
+    >
+      <SessionRailFilter inputRef={filterRef} value={filter} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
       <div className="rail-sessions" ref={sessionsRef} onKeyDown={onNavigationKeyDown}>
         {home ? (
           <div className="rail-home">

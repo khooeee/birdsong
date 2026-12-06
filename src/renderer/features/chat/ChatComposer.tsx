@@ -7,6 +7,7 @@ import { isShellTurn } from "../../../shared/isShellTurn";
 import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
+import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
 import { ComposerPrompt } from "./ComposerPrompt";
 import { ComposerResumeNotice } from "./ComposerResumeNotice";
 import { applyPromptImagePaste } from "./applyPromptImagePaste";
@@ -134,14 +135,15 @@ export function ChatComposer({
   useEffect(() => {
     // A tab whose find bar had focus when it was left gets it back instead.
     const frame = requestAnimationFrame(() => {
-      if (!findBarHasFocus()) promptRef.current?.focus();
+      if (!findBarHasFocus() && !sessionListKeepsFocus(session.id)) promptRef.current?.focus();
     });
     return () => cancelAnimationFrame(frame);
   }, [session.id]);
 
   useEffect(() => {
     const previous = previousSession.current;
-    if (previous.id === session.id && previous.status === "connecting" && session.status === "ready") {
+    if (previous.id === session.id && previous.status === "connecting" && session.status === "ready" &&
+        !sessionListKeepsFocus(session.id)) {
       promptRef.current?.focus();
     }
     previousSession.current = { id: session.id, status: session.status };
