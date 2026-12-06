@@ -24,12 +24,13 @@
   font-size: var(--font-ui-size);
 }
 
-/* Matches the chat composer's prompt. */
+/* Matches the chat composer's prompt. The Title field uses the same size, so switching agents keeps the modal still. */
 .modal.new-session-modal .composer-prompt {
   width: 100%;
 }
 
 .modal.new-session-modal textarea.new-session-prompt {
+  display: block;
   width: 100%;
   font-family: var(--font-prose);
   font-size: var(--font-prose-size);

@@ -178,8 +178,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           ) : (
             <textarea
               ref={fieldRef}
+              className="new-session-prompt"
               value={title}
-              rows={2}
               disabled={busy}
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={createOnEnter}
