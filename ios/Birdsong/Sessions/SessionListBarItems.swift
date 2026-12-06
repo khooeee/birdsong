@@ -20,7 +20,7 @@ enum SessionListBarItems {
                 },
                 UIMenu(options: .displayInline, children: [
                     UIAction(title: "Agent Health", image: UIImage(systemName: "stethoscope")) { _ in agentHealth() },
-                    UIAction(title: "CRONs", image: UIImage(systemName: "clock")) { _ in crons() },
+                    UIAction(title: "Crons", image: UIImage(systemName: "clock")) { _ in crons() },
                     UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { _ in
                         connection()
                     },

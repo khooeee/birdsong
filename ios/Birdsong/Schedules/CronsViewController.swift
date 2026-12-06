@@ -9,7 +9,7 @@ final class CronsViewController: StackSheetViewController {
     init(client: BirdsongClient) {
         self.client = client
         super.init(nibName: nil, bundle: nil)
-        title = "CRONs"
+        title = "Crons"
     }
 
     @available(*, unavailable)

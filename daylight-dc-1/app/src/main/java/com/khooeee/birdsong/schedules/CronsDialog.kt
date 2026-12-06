@@ -38,13 +38,13 @@ fun CronsDialog(client: BirdsongClient, onDismiss: () -> Unit) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = e.message ?: "Couldn't read CRONs."
+            error = e.message ?: "Couldn't read Crons."
         }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("CRONs") },
+        title = { Text("Crons") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val loaded = crons

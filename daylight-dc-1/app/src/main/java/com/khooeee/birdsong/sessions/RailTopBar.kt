@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** New Session on the left; Usage and the More menu (Find in History, Agent Health, CRONs, Connection) on the right, as on iOS. */
+/** New Session on the left; Usage and the More menu (Find in History, Agent Health, Crons, Connection) on the right, as on iOS. */
 @Composable
 fun RailTopBar(
     onNewSession: () -> Unit,
