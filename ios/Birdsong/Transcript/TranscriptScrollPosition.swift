@@ -40,6 +40,31 @@ final class TranscriptScrollPosition {
         if followsEnd { list.scrollToFeedEnd() }
     }
 
+    func prepareBookmarkJump() {
+        anchor = nil
+        targetHit = nil
+        followsEnd = false
+    }
+
+    func showBookmark(_ row: TranscriptScrollAnchor.Row, in list: UICollectionView, dataSource: DataSource) -> Bool {
+        guard let indexPath = dataSource.indexPath(for: row) else { return false }
+        prepareBookmarkJump()
+        list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        list.layoutIfNeeded()
+        if let cell = list.cellForItem(at: indexPath) {
+            let highlight = UIView(frame: cell.bounds)
+            highlight.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            highlight.backgroundColor = UIColor(resource: .accent).withAlphaComponent(0.18)
+            highlight.isUserInteractionEnabled = false
+            highlight.accessibilityElementsHidden = true
+            cell.addSubview(highlight)
+            UIView.animate(withDuration: 0.45, delay: 0.45, animations: { highlight.alpha = 0 }) { _ in
+                highlight.removeFromSuperview()
+            }
+        }
+        return true
+    }
+
     func update(in list: UICollectionView, dataSource: DataSource, canRestore: Bool, openDetails: (String) -> Void) {
         if canRestore {
             if let hit = targetHit {

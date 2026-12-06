@@ -5,6 +5,7 @@ import com.khooeee.birdsong.model.ComposerDraft
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.RemoteTurnDetail
+import com.khooeee.birdsong.model.SessionBookmarkSnapshot
 import com.khooeee.birdsong.model.SessionList
 import kotlinx.serialization.Serializable
 
@@ -18,6 +19,7 @@ sealed interface RemoteEvent {
     data class Reset(val turns: List<RemoteTurn>) : RemoteEvent
     data class Turn(val turn: RemoteTurn) : RemoteEvent
     data class Draft(val draft: ComposerDraft) : RemoteEvent
+    data class Bookmarks(val snapshot: SessionBookmarkSnapshot) : RemoteEvent
     data class TurnDetail(val detail: RemoteTurnDetail) : RemoteEvent
     data class FindProgress(val scanned: Int, val total: Int, val matchCount: Int) : RemoteEvent
     data class FindChunk(val added: List<FindInSessionsHit>) : RemoteEvent
@@ -50,6 +52,7 @@ sealed interface RemoteEvent {
             "reset" -> Reset(BirdsongJson.decodeFromString<ResetBody>(data).turns)
             "turn" -> Turn(BirdsongJson.decodeFromString<TurnBody>(data).turn)
             "draft" -> Draft(BirdsongJson.decodeFromString<ComposerDraft>(data))
+            "bookmarks" -> Bookmarks(BirdsongJson.decodeFromString<SessionBookmarkSnapshot>(data))
             "turnDetail" -> TurnDetail(BirdsongJson.decodeFromString<RemoteTurnDetail>(data))
             "turnGone" -> TurnGone
             "findProgress" -> {

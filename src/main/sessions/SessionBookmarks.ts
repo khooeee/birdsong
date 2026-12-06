@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { findTranscriptMessage } from "../../shared/findTranscriptMessage";
 import type { MessageBookmark } from "../../shared/messageBookmark";
+import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import { stripCursorStreamNoise } from "../../shared/cursorStreamNoise";
 import { isMissingFile } from "../storage/isMissingFile";
 import { sessionBookmarksPath } from "../storage/userDataPaths";
@@ -11,22 +12,27 @@ import type { SessionManager } from "./SessionManager";
 export class SessionBookmarks {
   private readonly writes = new Map<string, Promise<void>>();
 
-  constructor(private readonly sessions: Pick<SessionManager, "getSession" | "getTranscript">) {}
+  constructor(
+    private readonly sessions: Pick<SessionManager, "getSession" | "getTranscript">,
+    private readonly changed: (sessionId: string, snapshot: SessionBookmarkSnapshot) => void,
+  ) {}
 
-  async read(sessionId: string): Promise<MessageBookmark[]> {
+  async read(sessionId: string): Promise<SessionBookmarkSnapshot> {
     await this.writes.get(sessionId);
     return this.load(sessionId);
   }
 
-  set(sessionId: string, turnId: string, eventId: string, saved: boolean): Promise<MessageBookmark[]> {
+  set(sessionId: string, turnId: string, eventId: string, saved: boolean): Promise<SessionBookmarkSnapshot> {
     const write = (this.writes.get(sessionId) ?? Promise.resolve()).then(async () => {
       const current = await this.load(sessionId);
-      const exists = current.some((bookmark) => bookmark.turnId === turnId && bookmark.eventId === eventId);
+      const exists = current.bookmarks.some((bookmark) => bookmark.turnId === turnId && bookmark.eventId === eventId);
       if (exists === saved) return current;
-      const next = saved
-        ? [await this.create(sessionId, turnId, eventId), ...current]
-        : current.filter((bookmark) => bookmark.turnId !== turnId || bookmark.eventId !== eventId);
+      const bookmarks = saved
+        ? [await this.create(sessionId, turnId, eventId), ...current.bookmarks]
+        : current.bookmarks.filter((bookmark) => bookmark.turnId !== turnId || bookmark.eventId !== eventId);
+      const next = { bookmarks, revision: current.revision + 1 };
       await writeFileAtomic(sessionBookmarksPath(sessionId), JSON.stringify(next), 0o600);
+      this.changed(sessionId, next);
       return next;
     });
     const settled = write.then(() => {}, () => {});
@@ -37,16 +43,19 @@ export class SessionBookmarks {
     return write;
   }
 
-  private async load(sessionId: string): Promise<MessageBookmark[]> {
+  private async load(sessionId: string): Promise<SessionBookmarkSnapshot> {
     if (!this.sessions.getSession(sessionId)) throw new Error("Session not found.");
     try {
-      const bookmarks = JSON.parse(await readFile(sessionBookmarksPath(sessionId), "utf8"));
-      if (!Array.isArray(bookmarks) || !bookmarks.every(isMessageBookmark)) {
+      const value = JSON.parse(await readFile(sessionBookmarksPath(sessionId), "utf8"));
+      // Desktop-only bookmarks were saved as a bare array.
+      const { bookmarks, revision } = Array.isArray(value) ? { bookmarks: value, revision: 0 } : value ?? {};
+      if (!Array.isArray(bookmarks) || !bookmarks.every(isMessageBookmark) ||
+          !Number.isSafeInteger(revision) || revision < 0) {
         throw new Error("Invalid session bookmarks.");
       }
-      return bookmarks;
+      return { bookmarks, revision };
     } catch (error) {
-      if (isMissingFile(error)) return [];
+      if (isMissingFile(error)) return { bookmarks: [], revision: 0 };
       throw error;
     }
   }

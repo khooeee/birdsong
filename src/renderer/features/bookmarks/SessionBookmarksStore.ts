@@ -1,12 +1,14 @@
 import { errorMessage } from "../../../shared/errorMessage";
 import { listenerSet } from "../../../shared/listenerSet";
 import type { MessageBookmark } from "../../../shared/messageBookmark";
+import type { SessionBookmarkSnapshot } from "../../../shared/sessionBookmarkSnapshot";
 
 type Snapshot = { bookmarks?: readonly MessageBookmark[]; error?: string };
 
 /** One open session's bookmark state, independent of transcript updates. */
 export class SessionBookmarksStore {
   private snapshot: Snapshot = {};
+  private revision = -1;
   private loading = false;
   private readonly changes = listenerSet();
 
@@ -20,17 +22,22 @@ export class SessionBookmarksStore {
     this.loading = true;
     this.update({});
     try {
-      this.update({ bookmarks: await window.birdsong.readSessionBookmarks(this.sessionId) });
+      this.receive(await window.birdsong.readSessionBookmarks(this.sessionId));
     } catch (error) {
-      this.update({ error: errorMessage(error) });
+      if (!this.snapshot.bookmarks) this.update({ error: errorMessage(error) });
     } finally {
       this.loading = false;
     }
   }
 
   async set(turnId: string, eventId: string, saved: boolean): Promise<void> {
-    const bookmarks = await window.birdsong.setSessionBookmark(this.sessionId, turnId, eventId, saved);
-    this.update({ bookmarks });
+    this.receive(await window.birdsong.setSessionBookmark(this.sessionId, turnId, eventId, saved));
+  }
+
+  receive(snapshot: SessionBookmarkSnapshot): void {
+    if (snapshot.revision <= this.revision) return;
+    this.revision = snapshot.revision;
+    this.update({ bookmarks: snapshot.bookmarks });
   }
 
   private update(snapshot: Snapshot): void {

@@ -4,9 +4,11 @@ export interface RemoteTurn {
   at: number;
   status: "running" | "complete" | "stopped";
   user: string;
+  userEventId?: string;
   agentStarted?: true;
   queued?: boolean;
   assistant: string | null;
+  assistantEventId?: string;
   /** The reply is a plan; Build must name the proposal event and match its agent session. */
   plan?: { eventId: string; agentSessionId: string };
   /** Turns outside the agent conversation do not supersede a plan. */
@@ -15,6 +17,8 @@ export interface RemoteTurn {
   handoff?: true;
   /** Mid-turn steering messages, in order. Omitted when the turn has none. */
   steers?: string[];
+  /** Event IDs in the same order as steers. */
+  steerEventIds?: string[];
   /** "Thinking" for the whole running turn. Phones shimmer it instead of showing tool titles. */
   activity?: string;
   /** Saved image names a turn's tools returned, aggregated like the reply on desktop; fetch bytes from `GET /images/:name`. */

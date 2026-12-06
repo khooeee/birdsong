@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 
 /** Material glyphs that material-icons-core leaves out. */
 object BirdsongIcons {
+    val Bookmark: ImageVector by lazy { lineIcon("Bookmark", "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4Z") }
+    val BookmarkFilled: ImageVector by lazy { icon("BookmarkFilled", "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4Z") }
     val Copy: ImageVector by lazy {
         icon(
             "Copy",

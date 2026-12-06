@@ -1,7 +1,10 @@
 package com.khooeee.birdsong.transcript
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -16,8 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
+import kotlinx.coroutines.delay
 
 /**
  * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
@@ -36,8 +41,14 @@ fun TranscriptList(
     scrollToBottomRequest: Int = 0,
     targetRowKey: String? = null,
     onTargetScrolled: () -> Unit = {},
+    bookmarks: List<MessageBookmark>? = null,
+    onSetBookmark: (turnId: String, eventId: String, saved: Boolean) -> Unit = { _, _, _ -> },
+    highlightTarget: Boolean = false,
 ) {
     val rows = remember(turns) { transcriptRows(turns) }
+    val savedIds = remember(bookmarks) { bookmarks?.mapTo(hashSetOf()) { it.turnId to it.eventId } }
+    var highlight by remember { mutableStateOf<String?>(null) }
+    var highlightRequest by remember { mutableStateOf(0) }
     val anchor = remember { positions[sessionId] }
     val anchorIndex = remember { rows.indexOfFirst { it.key == anchor?.key } }
     val listState = remember {
@@ -64,6 +75,10 @@ fun TranscriptList(
         if (index >= 0) {
             followsEnd = false
             listState.scrollToItem(index)
+            if (highlightTarget) {
+                highlight = key
+                highlightRequest++
+            }
             onTargetScrolled()
         }
     }
@@ -76,6 +91,12 @@ fun TranscriptList(
             listState.scrollToItem(0)
         }
     }
+    LaunchedEffect(highlightRequest) {
+        if (highlight != null) {
+            delay(1200)
+            highlight = null
+        }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
@@ -83,17 +104,33 @@ fun TranscriptList(
         contentPadding = PaddingValues(vertical = 12.dp),
     ) {
         items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
-            when (row) {
-                is TranscriptRow.Reply -> ReplyBlock(client, row.turn, buildablePlanId, onBuild, onDetails)
-                is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true) {
-                    onDetails(row.turn.id, false)
+            val eventId = row.bookmarkEventId
+            val bookmark: (@Composable () -> Unit)? = if (savedIds != null && eventId != null) {
+                val saved = (row.turnId to eventId) in savedIds
+                val button: @Composable () -> Unit = {
+                    BookmarkButton(saved, if (saved) "Remove Bookmark" else "Bookmark Message") {
+                        onSetBookmark(row.turnId, eventId, !saved)
+                    }
                 }
-                is TranscriptRow.Handoff -> HandoffDivider(row.turn.user) { onDetails(row.turn.id, true) }
-                is TranscriptRow.Steer -> PromptCard(
-                    row.text,
-                    // Mid-grey: the desktop's soft accent would wash out on the reflective screen.
-                    modifier = Modifier.steerRail(MaterialTheme.colorScheme.outline, row.joinsAbove, row.joinsBelow),
-                ) { onDetails(row.turnId, false) }
+                button
+            } else null
+            val background = if (highlight == row.key) {
+                Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
+            } else Modifier
+            Box(Modifier.fillMaxWidth().then(background)) {
+                when (row) {
+                    is TranscriptRow.Reply -> ReplyBlock(client, row.turn, buildablePlanId, onBuild, onDetails, bookmark)
+                    is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true, bookmark = bookmark) {
+                        onDetails(row.turn.id, false)
+                    }
+                    is TranscriptRow.Handoff -> HandoffDivider(row.turn.user) { onDetails(row.turn.id, true) }
+                    is TranscriptRow.Steer -> PromptCard(
+                        row.text,
+                        // Mid-grey: the desktop's soft accent would wash out on the reflective screen.
+                        modifier = Modifier.steerRail(MaterialTheme.colorScheme.outline, row.joinsAbove, row.joinsBelow),
+                        bookmark = bookmark,
+                    ) { onDetails(row.turnId, false) }
+                }
             }
         }
     }

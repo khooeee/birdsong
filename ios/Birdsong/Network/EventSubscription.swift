@@ -29,7 +29,7 @@ final class EventSubscription {
 
     private let client: BirdsongClient
     private let path: [String]
-    private let query: [URLQueryItem]
+    private var query: [URLQueryItem]
     private var task: Task<Void, Never>?
     private var foregroundObserver: (any NSObjectProtocol)?
     private var state: State?
@@ -66,6 +66,12 @@ final class EventSubscription {
     func refresh() {
         guard task != nil else { return }
         reconnect()
+    }
+
+    /// Request a different transcript slice without retiring the shared HTTP connection.
+    func updateQuery(_ query: [URLQueryItem]) {
+        self.query = query
+        if task != nil { connect() }
     }
 
     private func reconnect() {

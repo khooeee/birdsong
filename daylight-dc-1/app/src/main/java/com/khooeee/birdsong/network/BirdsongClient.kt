@@ -28,6 +28,7 @@ class BirdsongClient(val config: ServerConfig) {
     val diff = DiffClient(http)
 
     val drafts = DraftClient(http)
+    val bookmarks = BookmarkClient(http)
 
     /** Saves photos and sketches on the Mac for the prompt. */
     val images = ImageClient(http)

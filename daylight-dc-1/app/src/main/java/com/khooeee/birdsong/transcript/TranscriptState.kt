@@ -1,6 +1,8 @@
 package com.khooeee.birdsong.transcript
 
+import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.RemoteTurn
+import com.khooeee.birdsong.model.SessionBookmarkSnapshot
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
@@ -22,6 +24,8 @@ class TranscriptState(
     private val mutableTurns = MutableStateFlow<List<RemoteTurn>?>(null)
     /** null until the first reset arrives. */
     val turns: StateFlow<List<RemoteTurn>?> = mutableTurns.asStateFlow()
+    private val mutableBookmarks = MutableStateFlow<SessionBookmarkSnapshot?>(null)
+    val bookmarks = mutableBookmarks.asStateFlow()
 
     private var aroundTurnId: String? = null
     private var started = false
@@ -66,6 +70,21 @@ class TranscriptState(
         sub.state.collect { mutableConnection.value = it }
     }
 
+    suspend fun readBookmarks(): List<MessageBookmark> {
+        if (mutableBookmarks.value == null) receiveBookmarks(client.bookmarks.read(sessionId))
+        return mutableBookmarks.value?.bookmarks.orEmpty()
+    }
+
+    suspend fun setBookmark(turnId: String, eventId: String, saved: Boolean) {
+        receiveBookmarks(client.bookmarks.set(sessionId, turnId, eventId, saved))
+    }
+
+    private fun receiveBookmarks(snapshot: SessionBookmarkSnapshot) {
+        mutableBookmarks.update { current ->
+            if (current == null || snapshot.revision > current.revision) snapshot else current
+        }
+    }
+
     /** Submit the composer text as a prompt or a local shell command. */
     suspend fun submit(text: String) {
         drafts.submit(sessionId, text) { revision ->
@@ -92,6 +111,7 @@ class TranscriptState(
         when (event) {
             is RemoteEvent.Reset -> mutableTurns.value = event.turns
             is RemoteEvent.Draft -> drafts.receive(sessionId, event.draft)
+            is RemoteEvent.Bookmarks -> receiveBookmarks(event.snapshot)
             is RemoteEvent.Turn -> mutableTurns.update { turns ->
                 // The reset supplies the initial transcript, including rows older than this update.
                 val current = turns ?: return@update null

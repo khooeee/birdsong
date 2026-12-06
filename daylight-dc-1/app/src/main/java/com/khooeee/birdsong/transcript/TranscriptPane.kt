@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.FindInSessionsHit
+import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
@@ -51,6 +52,10 @@ fun TranscriptPane(
     }
     val turns by state.turns.collectAsStateWithLifecycle()
     val connection by state.connection.collectAsStateWithLifecycle()
+    val bookmarkSnapshot by state.bookmarks.collectAsStateWithLifecycle()
+    var showingBookmarks by remember { mutableStateOf(false) }
+    var bookmarkJump by remember { mutableStateOf<MessageBookmark?>(null) }
+    var unavailableBookmark by remember { mutableStateOf<MessageBookmark?>(null) }
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var scrollToBottomRequest by remember { mutableStateOf(0) }
     var planPending by remember(session.id) { mutableStateOf(false) }
@@ -77,10 +82,56 @@ fun TranscriptPane(
             }
         }
     }
-    LaunchedEffect(targetHit?.turnId) {
-        targetHit?.let { state.ensureTurnLoaded(it.turnId) }
+    fun jumpToBookmark(bookmark: MessageBookmark) {
+        showingBookmarks = false
+        state.ensureTurnLoaded(bookmark.turnId)
+        bookmarkJump = bookmark
     }
-    val targetRowKey = remember(targetHit, turns) {
+    fun showBookmarkError(title: String, error: Exception) {
+        if (error is CancellationException) throw error
+        onAlert(UserAlert(title, error.message.orEmpty()))
+    }
+    fun openBookmarks() {
+        scope.launch {
+            try {
+                val only = state.readBookmarks().singleOrNull()
+                if (only == null) {
+                    unavailableBookmark = null
+                    showingBookmarks = true
+                } else {
+                    jumpToBookmark(only)
+                }
+            } catch (error: Exception) {
+                showBookmarkError("Couldn't load bookmarks", error)
+            }
+        }
+    }
+    fun setBookmark(turnId: String, eventId: String, saved: Boolean) {
+        scope.launch {
+            try {
+                state.setBookmark(turnId, eventId, saved)
+            } catch (error: Exception) {
+                showBookmarkError("Couldn't update bookmark", error)
+            }
+        }
+    }
+    LaunchedEffect(targetHit?.turnId, bookmarkJump) {
+        if (bookmarkJump == null) targetHit?.let { state.ensureTurnLoaded(it.turnId) }
+    }
+    LaunchedEffect(bookmarkJump, turns) {
+        val bookmark = bookmarkJump ?: return@LaunchedEffect
+        val current = state.turns.value ?: return@LaunchedEffect
+        if (bookmarkRowKey(current.firstOrNull { it.id == bookmark.turnId }, bookmark) == null) {
+            unavailableBookmark = bookmark
+            bookmarkJump = null
+            showingBookmarks = true
+        }
+    }
+    val targetRowKey = remember(targetHit, bookmarkJump, turns) {
+        val bookmark = bookmarkJump
+        if (bookmark != null) {
+            return@remember bookmarkRowKey(turns?.firstOrNull { it.id == bookmark.turnId }, bookmark)
+        }
         val hit = targetHit ?: return@remember null
         val turn = turns?.firstOrNull { it.id == hit.turnId } ?: return@remember null
         if (hit.role == "user" && turn.agentStarted != true) "prompt:${hit.turnId}" else "reply:${hit.turnId}"
@@ -92,6 +143,7 @@ fun TranscriptPane(
         Column(modifier) {
             PaneHeader(session.firstLine, subtitle = connection.notice ?: sessionSubtitle(session)) {
                 ZoomControls(textScale)
+                BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
                 VoiceButton(voice, client.voice, session.id)
             }
             Box(Modifier.weight(1f)) {
@@ -118,12 +170,19 @@ fun TranscriptPane(
                         scrollToBottomRequest = scrollToBottomRequest,
                         targetRowKey = targetRowKey,
                         onTargetScrolled = {
-                            val hit = targetHit
-                            if (hit != null && hit.role != "user" && hit.role != "assistant") {
-                                details = hit.turnId to false
+                            if (bookmarkJump != null) {
+                                bookmarkJump = null
+                            } else {
+                                val hit = targetHit
+                                if (hit != null && hit.role != "user" && hit.role != "assistant") {
+                                    details = hit.turnId to false
+                                }
+                                onTargetHitConsumed()
                             }
-                            onTargetHitConsumed()
                         },
+                        bookmarks = bookmarkSnapshot?.bookmarks,
+                        onSetBookmark = ::setBookmark,
+                        highlightTarget = bookmarkJump != null,
                     )
                 }
             }
@@ -147,6 +206,15 @@ fun TranscriptPane(
         }
         details?.let { (turnId, atEnd) ->
             TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
+        }
+        if (showingBookmarks) {
+            SessionBookmarksDialog(
+                bookmarks = bookmarkSnapshot?.bookmarks.orEmpty(),
+                unavailable = unavailableBookmark,
+                onJump = ::jumpToBookmark,
+                onRemove = { setBookmark(it.turnId, it.eventId, false) },
+                onDismiss = { showingBookmarks = false },
+            )
         }
     }
 }

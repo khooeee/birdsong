@@ -7,12 +7,6 @@ import type { TranscriptTurn } from "../../shared/transcript";
 import type { RemoteTurn } from "./RemoteTurn";
 import { shellReplyMarkdown } from "./shellReplyMarkdown";
 
-/** User messages sent into a running turn. The opening prompt lives on `turn.user`, not here. */
-function steerTexts(turn: TranscriptTurn): string[] | undefined {
-  const texts = turn.events.filter((event) => event.role === "user" && event.text).map((event) => event.text);
-  return texts.length ? texts : undefined;
-}
-
 /** Drop thoughts, tool calls and file diffs so streaming a turn to a phone stays small. */
 export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
   // A divider on phones; older apps show it as a prompt with no reply.
@@ -41,16 +35,20 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     };
   }
   const reply = turn.assistant;
+  const steers = turn.events.filter((event) => event.role === "user" && event.text);
   return {
     id: turn.id,
     at: turn.at,
     status: turn.status,
     user: turn.user?.text ?? "Claude started a turn",
+    userEventId: turn.user?.id,
     agentStarted: turn.user ? undefined : true,
     queued: turn.user?.queued || undefined,
     assistant: reply?.text ?? null,
+    assistantEventId: reply?.id,
     plan: reply?.planAgentSessionId ? { eventId: reply.id, agentSessionId: reply.planAgentSessionId } : undefined,
-    steers: steerTexts(turn),
+    steers: steers.length ? steers.map((event) => event.text) : undefined,
+    steerEventIds: steers.length ? steers.map((event) => event.id) : undefined,
     activity: turn.status === "running" ? "Thinking" : undefined,
     imageNames: imageNamesOrUndefined(turn),
   };

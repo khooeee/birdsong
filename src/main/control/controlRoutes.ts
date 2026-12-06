@@ -8,6 +8,7 @@ import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handlePlanRequest } from "./planRoutes";
 import { handleDraftRequest } from "./draftRoutes";
+import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -45,6 +46,7 @@ export async function handleControlRequest(
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
 
     if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
+    if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
     if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {

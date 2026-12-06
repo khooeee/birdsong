@@ -18,7 +18,13 @@ import com.khooeee.birdsong.ui.theme.Spacing
  * LCD), with Copy and Turn Details at the bottom right.
  */
 @Composable
-fun PromptCard(text: String, queued: Boolean = false, modifier: Modifier = Modifier, onDetails: () -> Unit) {
+fun PromptCard(
+    text: String,
+    queued: Boolean = false,
+    modifier: Modifier = Modifier,
+    bookmark: (@Composable () -> Unit)? = null,
+    onDetails: () -> Unit,
+) {
     val textScale = rememberTextScale()
     Column(
         modifier
@@ -33,6 +39,6 @@ fun PromptCard(text: String, queued: Boolean = false, modifier: Modifier = Modif
         if (queued) {
             Text("Queued", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TurnActions(text, onDetails)
+        TurnActions(text, onDetails, bookmark)
     }
 }

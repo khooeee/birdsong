@@ -18,6 +18,20 @@ struct TranscriptScrollAnchor {
             return false
         }
 
+        static func bookmark(_ bookmark: MessageBookmark, in turn: RemoteTurn) -> Row? {
+            let kind: Kind
+            if turn.userEventId == bookmark.eventId {
+                kind = .prompt
+            } else if turn.assistantEventId == bookmark.eventId {
+                kind = .reply
+            } else if let index = turn.steerEventIds?.firstIndex(of: bookmark.eventId) {
+                kind = .steer(index)
+            } else {
+                return nil
+            }
+            return Row(turnId: turn.id, kind: kind)
+        }
+
         /// Prompt, then each steer, then the reply. An agent-started turn has no prompt; a Continue with divider is one row.
         static func rows(for turns: [RemoteTurn]) -> [Row] {
             turns.flatMap { turn in

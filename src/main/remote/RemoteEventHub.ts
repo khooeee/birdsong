@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { ComposerDraft } from "../../shared/composerDraft";
+import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
 import { AgentUpdateStreams } from "./AgentUpdateStreams";
@@ -68,6 +69,11 @@ export class RemoteEventHub {
     } catch (error) {
       console.warn("[remote] Could not read composer draft:", error);
     }
+    try {
+      stream.send("bookmarks", await this.sessions.bookmarks.read(sessionId));
+    } catch (error) {
+      console.warn("[remote] Could not read session bookmarks:", error);
+    }
   }
 
   closeAll(): void {
@@ -85,6 +91,10 @@ export class RemoteEventHub {
     if (channel === "composerDraft:changed") {
       const { sessionId, draft } = payload as { sessionId: string; draft: ComposerDraft };
       this.broadcast(sessionId, "draft", draft);
+    }
+    if (channel === "bookmarks:changed") {
+      const { sessionId, snapshot } = payload as { sessionId: string; snapshot: SessionBookmarkSnapshot };
+      this.broadcast(sessionId, "bookmarks", snapshot);
     }
     if (channel === "transcript") {
       const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };

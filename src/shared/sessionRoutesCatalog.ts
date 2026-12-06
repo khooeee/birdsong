@@ -252,6 +252,24 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" "${b}/sessions/<id>/transcript?last=1"`,
     },
     {
+      method: "GET",
+      path: "/sessions/:id/bookmarks",
+      auth: true,
+      summary: "Read this session's message bookmarks",
+      response: "SessionBookmarkSnapshot",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/bookmarks`,
+    },
+    {
+      method: "PUT",
+      path: "/sessions/:id/bookmarks",
+      auth: true,
+      summary: "Save or remove an exact message bookmark and broadcast the new snapshot on the session event stream",
+      body: { turnId: "string", eventId: "string", saved: "boolean" },
+      response: "SessionBookmarkSnapshot",
+      example: `curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"turnId":"TURN_ID","eventId":"EVENT_ID","saved":true}' ${b}/sessions/<id>/bookmarks`,
+    },
+    {
       method: "PUT",
       path: "/sessions/:id/draft",
       auth: true,
