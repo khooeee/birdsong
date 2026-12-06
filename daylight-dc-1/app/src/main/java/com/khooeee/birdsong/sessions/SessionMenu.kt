@@ -39,15 +39,24 @@ fun SessionMenu(
             ContinueWithItems(session, model, onBack = { showAgents = false }, onPicked = onDismiss)
             return@DropdownMenu
         }
-        if (!session.isHome && session.id !in pinUpdates) {
-            DropdownMenuItem(
-                text = { Text(if (pinned) "Unpin" else "Pin") },
-                onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
-            )
+        if (session.id !in pinUpdates) {
+            if (!session.isHome) {
+                DropdownMenuItem(
+                    text = { Text(if (pinned) "Unpin" else "Pin") },
+                    onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(if (session.isSnoozed) "Change Snooze…" else "Snooze…") },
                 onClick = { pick { onSnooze(session) } },
             )
+            // Pinning ends a snooze; Home is already pinned, so this only cancels it.
+            if (session.isHome && session.isSnoozed) {
+                DropdownMenuItem(
+                    text = { Text("Cancel Snooze") },
+                    onClick = { pick { model.actions.setPinned(true, session.id) } },
+                )
+            }
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
         val unread = !session.isUnread

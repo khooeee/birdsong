@@ -56,7 +56,9 @@ final class SnoozeSessionViewController: UIViewController {
         picker.minimumDate = .now
         picker.date = session.snoozedUntil.map { Date(timeIntervalSince1970: $0 / 1000) }
             ?? .now.addingTimeInterval(24 * 60 * 60)
-        picker.accessibilityLabel = "Pin at"
+        let wakeLabel = session.home == true ? "Wake at" : "Pin at"
+        timeLabel.text = "\(wakeLabel) (local time)"
+        picker.accessibilityLabel = wakeLabel
         pullRequestFields.onChange = { [weak self] in
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()

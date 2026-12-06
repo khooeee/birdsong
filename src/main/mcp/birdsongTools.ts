@@ -63,7 +63,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given, led by the PR result. Can change a pending snooze. Pinning manually ends the snooze early. Home stays pinned.",
+    "Snooze a pinned or unpinned session. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. When the snooze ends, Birdsong pins the session and sends the matching prompt, if given, led by the PR result. Can change a pending snooze. Pinning manually ends the snooze early. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },

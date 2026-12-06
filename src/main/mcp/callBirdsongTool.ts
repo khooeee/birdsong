@@ -115,7 +115,8 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       }
       const prompts = { prompt: args.prompt, ifPassed: args.promptIfPassed, ifFailed: args.promptIfFailed };
       const until = await sessions.snoozes.snooze(sessionId, args.at, optionalNumber(args, "inMinutes"), prompts);
-      return { sessionId, pinned: false, snoozedUntil: localIsoTime(new Date(until)) };
+      const pinned = sessions.home.current()?.id === sessionId;
+      return { sessionId, pinned, snoozedUntil: localIsoTime(new Date(until)) };
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

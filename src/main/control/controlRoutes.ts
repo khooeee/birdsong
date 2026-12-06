@@ -204,7 +204,8 @@ export async function handleControlRequest(
       }
       const prompts = { prompt: body.prompt, ifPassed: body.promptIfPassed, ifFailed: body.promptIfFailed };
       const snoozedUntil = await sessions.snoozes.snooze(sessionId, body.at, undefined, prompts);
-      return sendJson(res, 200, { sessionId, pinned: false, snoozedUntil, ok: true });
+      const pinned = sessions.home.current()?.id === sessionId;
+      return sendJson(res, 200, { sessionId, pinned, snoozedUntil, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });

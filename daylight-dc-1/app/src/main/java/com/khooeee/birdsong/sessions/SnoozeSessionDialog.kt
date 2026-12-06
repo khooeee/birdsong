@@ -94,7 +94,8 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                     error = null
                 }
                 if (timed) {
-                    SnoozeTimeFields(due, enabled = !saving) {
+                    val label = if (session.isHome) "Wake at (local time)" else "Pin at (local time)"
+                    SnoozeTimeFields(due, label, enabled = !saving) {
                         due = it
                         error = null
                     }
@@ -154,9 +155,9 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
 }
 
 @Composable
-private fun SnoozeTimeFields(due: ZonedDateTime, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
+private fun SnoozeTimeFields(due: ZonedDateTime, label: String, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
     val context = LocalContext.current
-    Text("Pin at (local time)")
+    Text(label)
     TextButton(enabled = enabled, onClick = {
         DatePickerDialog(context, { _, year, month, day ->
             onChange(due.with(LocalDate.of(year, month + 1, day)))

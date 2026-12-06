@@ -81,6 +81,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 - The two swap between each other on Home: Cmd/Ctrl+2 from Home's chat opens its files, and Cmd/Ctrl+1 from Home's files opens its chat.
 - Both are in the Session menu.
 - Home can't be closed or unpinned. Right-click it and choose **Start Fresh** to open a new chat; Find in History still has the old one.
+- Home can be snoozed like any session, but it stays at the top: when the snooze ends it gets the notice and prompt without moving. Choose **Cancel Snooze** to drop a pending one.
 - Saving a new folder or agent starts a new Home chat right away. If a turn is running, Birdsong asks before it stops the turn.
 - If the folder goes missing, the row stays and shows the error.
 - Other sessions can see which session is Home, so "add milk to my todo" can be sent there; for voice, turn it on in Home itself. Forks of Home are ordinary sessions.
