@@ -4,6 +4,7 @@ import { flashEventElement } from "./flashEventElement";
 
 /** Scroll to and flash a main transcript event once per focus key. */
 export function useFocusTranscriptEvent(
+  focusTurnId: string | null,
   focusEventId: string | null,
   focusEventKey: number,
   scrollRef: RefObject<HTMLElement | null>,
@@ -12,10 +13,10 @@ export function useFocusTranscriptEvent(
   const flashedKey = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!focusEventId || flashedKey.current === focusEventKey) return;
-    const el = scrollRef.current?.querySelector(
-      `[data-event-id="${CSS.escape(focusEventId)}"]`,
-    ) as HTMLElement | null;
+    if (!focusTurnId || !focusEventId || flashedKey.current === focusEventKey) return;
+    const el = scrollRef.current?.querySelector<HTMLElement>(
+      `[data-turn-id="${CSS.escape(focusTurnId)}"] [data-event-id="${CSS.escape(focusEventId)}"]`,
+    );
     // Transcript may not be painted yet; retry when turns arrive.
     if (!el) return;
 
@@ -31,5 +32,5 @@ export function useFocusTranscriptEvent(
       cancelAnimationFrame(mark);
       if (!marked) stop();
     };
-  }, [focusEventId, focusEventKey, scrollRef, turns]);
+  }, [focusTurnId, focusEventId, focusEventKey, scrollRef, turns]);
 }

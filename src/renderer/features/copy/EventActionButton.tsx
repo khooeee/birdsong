@@ -8,19 +8,21 @@ type Props = {
   className?: string;
   disabled?: boolean;
   pressed?: boolean;
+  hasPopup?: "dialog";
   /** Runs on click; the click never reaches the message or header beneath. */
   onAction: (event: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
 };
 
 /** Small icon button for message and panel-header actions, with an instant centered tooltip. */
-export function EventActionButton({ label, className, disabled, pressed, onAction, children }: Props) {
+export function EventActionButton({ label, className, disabled, pressed, hasPopup, onAction, children }: Props) {
   return (
     <button
       type="button"
       className={className ? `event-action ${className}` : "event-action"}
       aria-label={label}
       aria-pressed={pressed}
+      aria-haspopup={hasPopup}
       data-tooltip={label}
       data-tooltip-align="center"
       disabled={disabled}

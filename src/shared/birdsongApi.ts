@@ -1,4 +1,5 @@
 import type { ComposerDraft } from "./composerDraft";
+import type { MessageBookmark } from "./messageBookmark";
 import type { WorkingFolder } from "./workingFolder";
 import type { GitDiffScope, GitDiffSnapshot, GitFilePatch } from "./gitDiff";
 import type { ActiveTabId } from "./activeTabId";
@@ -85,6 +86,8 @@ export interface BirdsongApi {
   readComposerDraft: (sessionId: string) => Promise<ComposerDraft>;
   saveComposerDraft: (sessionId: string, text: string) => Promise<ComposerDraft>;
   onComposerDraft: (cb: (event: { sessionId: string; draft: ComposerDraft }) => void) => () => void;
+  readSessionBookmarks: (sessionId: string) => Promise<MessageBookmark[]>;
+  setSessionBookmark: (sessionId: string, turnId: string, eventId: string, saved: boolean) => Promise<MessageBookmark[]>;
   sendPrompt: (sessionId: string, text: string, draftRevision?: number) => Promise<void>;
   setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
   buildPlan: (sessionId: string, eventId: string) => Promise<void>;

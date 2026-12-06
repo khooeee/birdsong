@@ -47,6 +47,10 @@ export function sessionDraftPath(sessionId: string): string {
   return path.join(sessionDir(sessionId), "draft.json");
 }
 
+export function sessionBookmarksPath(sessionId: string): string {
+  return path.join(sessionDir(sessionId), "bookmarks.json");
+}
+
 export function sessionTranscriptPath(sessionId: string): string {
   return path.join(sessionDir(sessionId), "transcript.jsonl");
 }

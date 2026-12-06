@@ -52,15 +52,17 @@ export const SessionTurn = memo(function SessionTurn({
   return (
     <div className="session-turn" data-turn-id={turn.id}>
       {turn.user ? (
-        <TranscriptMessage session={session} item={turn.user} onToggleDetails={openUser} forkable={forkable} />
+        <TranscriptMessage session={session} item={turn.user} bookmarkTurnId={turn.id}
+          onToggleDetails={openUser} forkable={forkable} />
       ) : null}
-      <TurnEvents session={session} events={steers} />
+      <TurnEvents session={session} events={steers} bookmarkTurnId={turn.id} />
       <SubagentChips sessionId={session.id} rows={subagents} />
       {running ? <ThinkingIndicator onActivate={openLatest} /> : null}
       {!running && turn.assistant ? (
         <TranscriptMessage
           session={session}
           item={turn.assistant}
+          bookmarkTurnId={turn.status !== "running" ? turn.id : undefined}
           onToggleDetails={openAssistant}
           extraFileChanges={turn.fileChanges}
           extraImages={images}
