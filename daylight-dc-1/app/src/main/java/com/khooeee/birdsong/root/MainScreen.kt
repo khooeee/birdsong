@@ -179,6 +179,7 @@ fun MainScreen(
             initialQuery = filter,
             onSelect = { hit ->
                 findingHistory = false
+                filter = ""
                 model.openHistoryHit(hit)
             },
             onDismiss = { findingHistory = false },

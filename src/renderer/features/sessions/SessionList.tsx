@@ -15,6 +15,7 @@ export interface SessionListProps {
   pinned: Session[];
   unpinned: Session[];
   activeTabId: ActiveTabId;
+  historyFocusKey?: number;
   filter: string;
   onFilter: (value: string) => void;
   onSelect: (id: string) => void;
@@ -31,6 +32,7 @@ export function SessionList({
   pinned,
   unpinned,
   activeTabId,
+  historyFocusKey,
   filter,
   onFilter,
   onSelect,
@@ -62,7 +64,8 @@ export function SessionList({
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
-  useScrollActiveRailSession(scrollRef, activeTabId, pinned.some((session) => session.id === activeTabId));
+  const activePinned = pinned.some((session) => session.id === activeTabId);
+  useScrollActiveRailSession(scrollRef, activeTabId, activePinned, historyFocusKey);
 
   const openSessionMenu = useCallback((e: ReactMouseEvent, session: Session) => {
     e.preventDefault();
