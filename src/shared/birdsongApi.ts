@@ -110,6 +110,8 @@ export interface BirdsongApi {
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
+  /** Chords (as `keyChord` writes them) the renderer handles itself until cleared with `[]`; menu accelerators skip them. */
+  claimMenuShortcuts: (chords: string[]) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
   getThemeSettings: () => Promise<ThemeSettings>;
   updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;
@@ -143,7 +145,8 @@ export interface BirdsongApi {
     sessionId: string | null,
     image: { mimeType: string; bytes: Uint8Array },
   ) => Promise<string>;
-  saveClipboardImage: (sessionId: string | null) => Promise<string | null>;
+  /** PNG bytes of the clipboard image, for pastes whose DataTransfer carries no image file. */
+  readClipboardImage: () => Promise<Uint8Array | null>;
   /** Popup native Copy (+ Copy Link / Copy Code / Copy Message / Find / Turn Details) at the cursor. */
   showEditContextMenu: (opts?: EditContextMenuOptions) => Promise<void>;
   /** Native Copy / Save… menu for a stored transcript image. */

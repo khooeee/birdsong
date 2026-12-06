@@ -65,6 +65,7 @@ const api: BirdsongApi = {
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
   getSettings: () => ipcRenderer.invoke("settings:get"),
   setKeybindingRecording: (recording: boolean) => ipcRenderer.send("settings:keybinding-recording", recording),
+  claimMenuShortcuts: (chords: string[]) => ipcRenderer.send("shortcuts:claim", chords),
   updateSettings: (patch: Partial<AppSettings>) => ipcRenderer.invoke("settings:update", patch),
   getThemeSettings: () => ipcRenderer.invoke("theme:get"),
   updateThemeSettings: (patch) => ipcRenderer.invoke("theme:update", patch),
@@ -81,7 +82,7 @@ const api: BirdsongApi = {
   rotateControlToken: () => ipcRenderer.invoke("control:rotateToken"),
   savePastedImage: (sessionId, image) =>
     ipcRenderer.invoke("images:savePaste", sessionId, image.mimeType, image.bytes),
-  saveClipboardImage: (sessionId) => ipcRenderer.invoke("images:saveClipboard", sessionId),
+  readClipboardImage: () => ipcRenderer.invoke("images:readClipboard"),
   showEditContextMenu: (opts) => ipcRenderer.invoke("edit:contextMenu", opts),
   showComposerContextMenu: (opts) => ipcRenderer.invoke("composer:contextMenu", opts),
   showImageContextMenu: (name) => ipcRenderer.invoke("image:contextMenu", name),

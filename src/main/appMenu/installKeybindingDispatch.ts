@@ -2,6 +2,7 @@ import type { WebContents } from "electron";
 import { bindingScope, keybindingIds, type KeybindingOverrides } from "../../shared/keybindings/keybindings";
 import { keyChord } from "../../shared/keybindings/keyChord";
 import { resolveKeybinding } from "../../shared/keybindings/resolveKeybinding";
+import { claimedMenuShortcuts } from "./claimedMenuShortcuts";
 
 const recording = new WeakSet<WebContents>();
 
@@ -23,9 +24,12 @@ export function installKeybindingDispatch(contents: WebContents, getBindings: ()
       chords = new Set(ids.flatMap((id) => resolveKeybinding(id, bindings, platform)));
     }
     const chord = keyChord(input);
-    contents.setIgnoreMenuShortcuts(recording.has(contents) || (chord !== null && chords.has(chord)));
+    contents.setIgnoreMenuShortcuts(recording.has(contents)
+      || (chord !== null && (chords.has(chord) || claimedMenuShortcuts.has(contents, chord))));
   });
   contents.on("did-start-navigation", ({ isMainFrame }) => {
-    if (isMainFrame) setKeybindingRecording(contents, false);
+    if (!isMainFrame) return;
+    setKeybindingRecording(contents, false);
+    claimedMenuShortcuts.set(contents, []);
   });
 }

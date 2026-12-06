@@ -301,6 +301,7 @@ Speed optimizations:
 Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
+- Pasting an image into a prompt shows it first. **Attach** (Enter) adds it; **Cancel** (Escape) drops it. **Annotate** marks it up before attaching: pen (P), arrow (A), box (B), text (T) and redact (R), in six colors, with Cmd/Ctrl+Z to undo and Shift+Cmd/Ctrl+Z to redo. A marked image attaches as a full-size PNG; an unmarked one attaches unchanged.
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 
 ## Shortcuts

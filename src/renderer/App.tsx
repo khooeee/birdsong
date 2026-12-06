@@ -32,6 +32,7 @@ import { useQuitGuard } from "./features/editor/useQuitGuard";
 import { DiffView } from "./features/diff/DiffView";
 import { ImageViewer } from "./features/images/ImageViewer";
 import { imageViewer } from "./features/images/imageViewerStore";
+import { PastePreviewHost } from "./features/pastePreview/PastePreviewHost";
 
 /** Stable fallback so memoized SessionTranscript does not re-render on a new `[]`. */
 const NO_TURNS: TranscriptTurn[] = [];
@@ -222,6 +223,8 @@ export function App() {
             onClose={closeRightRail}
           />
         ) : null}
+
+        <PastePreviewHost />
 
         {showNewSession && (
           <NewSessionModal

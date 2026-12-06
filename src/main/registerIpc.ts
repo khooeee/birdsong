@@ -22,6 +22,7 @@ import { submitComposerEntry } from "./sessions/submitComposerEntry";
 import { continueSession } from "./sessions/continueSession";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
+import { claimedMenuShortcuts } from "./appMenu/claimedMenuShortcuts";
 import type { AppSettings } from "../shared/appSettings";
 import type { AgentKind } from "../shared/agentKind";
 import type { ConfigMenuCategory } from "../shared/configMenuCategory";
@@ -154,6 +155,11 @@ export function registerIpc({
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });
+  ipcMain.on("shortcuts:claim", (event, chords: unknown) => {
+    if (Array.isArray(chords) && chords.every((chord) => typeof chord === "string")) {
+      claimedMenuShortcuts.set(event.sender, chords);
+    }
+  });
   ipcMain.handle("settings:get", () => sessions.getSettings());
   ipcMain.handle("theme:get", () => themeSettingsStore.get());
   ipcMain.handle("theme:update", async (_event, patch: Partial<ThemeSettings>) => {
@@ -187,11 +193,9 @@ export function registerIpc({
     if (sessionId) requireSession(sessionId);
     return savePastedImage(bytes, mimeType);
   });
-  ipcMain.handle("images:saveClipboard", async (_e, sessionId: string | null) => {
-    if (sessionId) requireSession(sessionId);
+  ipcMain.handle("images:readClipboard", async () => {
     const png = await readClipboardPng();
-    if (!png) return null;
-    return savePastedImage(png, "image/png");
+    return png ? new Uint8Array(png) : null;
   });
   ipcMain.handle("transcript:get", (_e, sessionId: string) => sessions.getTranscript(sessionId));
   ipcMain.handle("subagent:transcript", (_e, sessionId: string, subagentId: string) =>
