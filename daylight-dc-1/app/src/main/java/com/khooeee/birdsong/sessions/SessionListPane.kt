@@ -92,7 +92,7 @@ fun SessionListPane(
             singleLine = true,
             shape = CircleShape,
             colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),
-            placeholder = { Text("Search") },
+            placeholder = { Text("Filter sessions") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
                 if (filter.isNotEmpty()) {
