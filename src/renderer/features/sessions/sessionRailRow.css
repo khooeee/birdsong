@@ -50,7 +50,7 @@
 }
 
 .rail-session:focus-visible {
-  box-shadow: var(--ring);
+  box-shadow: inset var(--ring);
 }
 
 .rail-session.creating {

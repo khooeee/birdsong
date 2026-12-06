@@ -2,7 +2,7 @@ import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, type KeyboardEventHandler, type RefObject } from "react";
 import "./sessionRailFilter.css";
 
-/** Filter field for the session rail list (title / cwd). Cmd/Ctrl+P focuses it with the text selected. */
+/** Filter sessions by title. Cmd/Ctrl+P focuses the field and selects its text. */
 export function SessionRailFilter({
   inputRef,
   value,

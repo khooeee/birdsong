@@ -76,6 +76,11 @@ export function ComposerPrompt({
         onPaste={onPaste}
         onContextMenu={onComposerContextMenu}
         onKeyDown={(e) => {
+          // Enter held while opening a filter result can repeat in the newly focused prompt.
+          if (e.key === "Enter" && e.repeat && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            return;
+          }
           if (open) {
             if (e.key === "ArrowDown") {
               e.preventDefault();
