@@ -20,6 +20,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let picker = UIDatePicker()
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pullRequestFields: SnoozePullRequestFields
+    private let promptFields: SnoozePromptFields
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
@@ -34,6 +35,7 @@ final class SnoozeSessionViewController: UIViewController {
         self.onSaved = onSaved
         trigger = session.snoozedPullRequest.map { $0.waitsForApproval ? .approval : .checks } ?? .time
         pullRequestFields = SnoozePullRequestFields(previousUrl: session.snoozedPullRequest?.url)
+        promptFields = SnoozePromptFields(prompts: session.snoozePrompts)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -61,7 +63,8 @@ final class SnoozeSessionViewController: UIViewController {
         }
 
         let stack = UIStackView(arrangedSubviews: [
-            UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields, errorLabel,
+            UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
+            errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -84,6 +87,7 @@ final class SnoozeSessionViewController: UIViewController {
         timeLabel.isHidden = !isTimed
         picker.isHidden = !isTimed
         pullRequestFields.isHidden = isTimed
+        promptFields.showChecks(trigger == .checks)
         errorLabel.isHidden = true
         updateSaveButton()
         guard !isTimed, !loadedCandidates else { return }
@@ -102,6 +106,7 @@ final class SnoozeSessionViewController: UIViewController {
         let until = picker.date
         let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
         let waitForApproval = trigger == .approval
+        let prompts = promptFields.prompts(checks: trigger == .checks)
         if isTimed && until <= .now {
             errorLabel.show("Choose a time in the future.")
             return
@@ -113,9 +118,11 @@ final class SnoozeSessionViewController: UIViewController {
             do {
                 let pinned: Bool
                 if let pullRequest {
-                    pinned = try await client.snoozeSession(session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval)
+                    pinned = try await client.snoozeSession(
+                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompts: prompts
+                    )
                 } else {
-                    pinned = try await client.snoozeSession(session.id, until: until)
+                    pinned = try await client.snoozeSession(session.id, until: until, prompts: prompts)
                 }
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved(pinned) }
@@ -133,6 +140,7 @@ final class SnoozeSessionViewController: UIViewController {
         triggerPicker.isEnabled = !saving
         picker.isEnabled = !saving
         pullRequestFields.setEnabled(!saving)
+        promptFields.setEnabled(!saving)
         updateSaveButton()
     }
 }

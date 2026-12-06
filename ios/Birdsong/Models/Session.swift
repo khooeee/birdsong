@@ -19,6 +19,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let resumeAt: Double?
     let snoozedUntil: Double?
     let snoozedPullRequest: PullRequestSnooze?
+    /// Sent to the agent when the snooze ends; absent when there are none, or from an older Mac app.
+    let snoozePrompts: SnoozePrompts?
     /// Quitting interrupted this session mid-turn. Older desktop apps send "paused".
     private let interrupted: Bool?
     private let paused: Bool?

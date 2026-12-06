@@ -202,7 +202,8 @@ export async function handleControlRequest(
         const watch = sessions.getSessionPayload(sessionId)?.snoozedPullRequest;
         return sendJson(res, 200, { sessionId, ...pullRequest, ...(watch ? { snoozedPullRequest: watch } : {}), ok: true });
       }
-      const snoozedUntil = await sessions.snoozes.snooze(sessionId, body.at);
+      const prompts = { prompt: body.prompt, ifPassed: body.promptIfPassed, ifFailed: body.promptIfFailed };
+      const snoozedUntil = await sessions.snoozes.snooze(sessionId, body.at, undefined, prompts);
       return sendJson(res, 200, { sessionId, pinned: false, snoozedUntil, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {

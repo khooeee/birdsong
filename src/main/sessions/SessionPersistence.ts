@@ -59,6 +59,12 @@ export class SessionPersistence {
         return watch ? [[id, watch] as const] : [];
       }),
     );
+    const snoozePrompts = Object.fromEntries(
+      this.state.railLists.unpinnedIds.flatMap((id) => {
+        const prompts = this.state.sessions.get(id)?.snoozePrompts;
+        return prompts ? [[id, prompts] as const] : [];
+      }),
+    );
     const state: PersistedState = {
       version: 1,
       activeTabId: this.state.activeTabId ?? "",
@@ -67,6 +73,7 @@ export class SessionPersistence {
       unpinned: [...this.state.railLists.unpinnedIds],
       ...(Object.keys(snoozedUntil).length ? { snoozedUntil } : {}),
       ...(Object.keys(snoozedPullRequests).length ? { snoozedPullRequests } : {}),
+      ...(Object.keys(snoozePrompts).length ? { snoozePrompts } : {}),
       ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);

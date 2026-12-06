@@ -110,8 +110,11 @@ export class PromptRunner {
     this.host.callbacks().onStatus(status === "active" ? "running" : status === "idle" ? "ready" : "error");
   }
 
-  /** Pass `{ wait: false }` to return the turn id before the turn finishes. */
-  async prompt(text: string, options?: { wait?: boolean; displayText?: string; messageId?: string }): Promise<string> {
+  /** Pass `{ wait: false }` to return the turn id before the turn finishes, `{ queue: true }` to never steer. */
+  async prompt(
+    text: string,
+    options?: { wait?: boolean; displayText?: string; messageId?: string; queue?: boolean },
+  ): Promise<string> {
     const { host } = this;
     if (!host.sessionId() || host.isDisposed()) throw new Error("Session not ready");
     host.showUpdates();
@@ -120,7 +123,7 @@ export class PromptRunner {
     };
     // A steer uses the active turn. A prompt opens its own before requesting output.
     this.enqueuing += 1;
-    const decision = await this.delivery.enqueue(text).finally(() => { this.enqueuing -= 1; });
+    const decision = await this.delivery.enqueue(text, options?.queue).finally(() => { this.enqueuing -= 1; });
     let turnId: string;
     let completion: Promise<void>;
     if (decision.mode === "injected") {

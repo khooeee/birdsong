@@ -3,6 +3,7 @@ import type { AgentKind } from "./agentKind";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
 import type { PullRequestSnooze } from "./pullRequestSnooze";
+import type { SnoozePrompts } from "./snoozePrompts";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -64,6 +65,8 @@ export interface Session {
   /** When a snoozed session returns to the pinned rail, in epoch milliseconds. */
   snoozedUntil?: number;
   snoozedPullRequest?: PullRequestSnooze;
+  /** Sent to the agent, queued behind any running turn, when the snooze ends. */
+  snoozePrompts?: SnoozePrompts;
   /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
   interrupted?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */

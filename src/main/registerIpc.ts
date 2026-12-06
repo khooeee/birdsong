@@ -100,9 +100,11 @@ export function registerIpc({
   ipcMain.handle("sessions:unpin", (_e, sessionId: string) => {
     sessions.unpinSession(sessionId);
   });
-  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string) => sessions.snoozes.snooze(sessionId, at));
-  ipcMain.handle("sessions:snoozeForPullRequest", (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"]) =>
-    sessions.snoozes.snoozeForPullRequest(sessionId, url, condition));
+  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string, prompts?: unknown) =>
+    sessions.snoozes.snooze(sessionId, at, undefined, prompts));
+  ipcMain.handle("sessions:snoozeForPullRequest",
+    (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: unknown) =>
+      sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompts));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });
