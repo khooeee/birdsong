@@ -45,6 +45,10 @@
   padding-inline: var(--space-1);
 }
 
+.message.assistant > .event-actions {
+  margin-inline-end: calc(var(--space-4) - var(--space-1));
+}
+
 .session-turn {
   display: flex;
   flex-direction: column;
