@@ -49,7 +49,14 @@ export function AgentRadioGrid({ agents, value, steering, disabled, onChange, on
       })}
       {known && (
         <div className="new-session-agent-legend">
-          Key: <span className="steers">Steers</span> · <span>Queues</span>
+          <span className="new-session-agent-legend-item">
+            <span className="new-session-agent-swatch steers" aria-hidden="true" />
+            Steers
+          </span>
+          <span className="new-session-agent-legend-item">
+            <span className="new-session-agent-swatch" aria-hidden="true" />
+            Queues
+          </span>
         </div>
       )}
     </fieldset>
