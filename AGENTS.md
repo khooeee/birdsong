@@ -25,7 +25,7 @@ On desktop and Daylight, Enter in a multiline prompt or title field submits its 
 
 - Desktop: handle `onKeyDown` and call `event.currentTarget.form?.requestSubmit()`, so Enter runs the same validation as the submit button (see `sessions/SnoozeSessionDialog.tsx`).
 - Daylight: add `Modifier.submitOnEnter` (`ui/SubmitOnEnter.kt`), enabled by the same condition as the confirm button.
-- Exceptions: fields that hold code or config, such as `mcp.json` and the file editor, where Enter inserts a newline. On iOS, Return always inserts a newline.
+- Exceptions, where Enter inserts a newline: every field in Settings, and fields that hold code or config, such as `mcp.json` and the file editor. On iOS, Return always inserts a newline.
 
 # Code map
 
