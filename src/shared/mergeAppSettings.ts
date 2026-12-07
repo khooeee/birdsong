@@ -1,7 +1,17 @@
 import type { AppSettings } from "./appSettings";
+import { AGENT_KINDS, type AgentKind } from "./agentKind";
 import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides";
 import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
+
+/** Keep only known agents with a boolean answer from a saved settings file. */
+function parseAgentSteering(value: unknown): Partial<Record<AgentKind, boolean>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const saved = value as Record<string, unknown>;
+  return Object.fromEntries(
+    AGENT_KINDS.filter((kind) => typeof saved[kind] === "boolean").map((kind) => [kind, saved[kind]]),
+  );
+}
 
 export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSettings {
   const defaults = defaultAppSettings();
@@ -9,6 +19,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     ...defaults,
     ...partial,
     keybindings: parseKeybindingOverrides(partial?.keybindings) ?? {},
+    agentSteering: parseAgentSteering(partial?.agentSteering),
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
   };

@@ -17,6 +17,7 @@ export function defaultAppSettings(): AppSettings {
     lastPlan: false,
     lastPin: false,
     lastAgentConfig: {},
+    agentSteering: {},
     homeCwd: "",
     homeAgent: "claude",
     sessionListMax: 200,

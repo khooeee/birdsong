@@ -99,6 +99,23 @@
   white-space: nowrap;
 }
 
+/* Steering known from the agent's last connection; unknown agents get no chip. */
+.new-session-agent-steer {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.85em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.new-session-agent-steer.queues {
+  background: var(--chip-bg);
+  color: var(--text);
+}
+
 /* Sits right after its agent's name, so it never reads as the next column's shortcut. */
 .new-session-agent-key {
   flex: none;

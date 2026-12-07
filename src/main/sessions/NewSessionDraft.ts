@@ -22,7 +22,11 @@ function configChoices(acp: AcpSession): SessionConfigSelect[] {
 }
 
 function draftChoices(acp: AcpSession): NewSessionDraftChoices {
-  return { options: configChoices(acp), supportsPlanning: acp.config.planning.available };
+  return {
+    options: configChoices(acp),
+    supportsPlanning: acp.config.planning.available,
+    supportsSteering: getAppSettings().agentSteering[acp.agent],
+  };
 }
 
 /** Holds the modal's unprompted agent session until it is created or abandoned. */
