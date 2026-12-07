@@ -1,16 +1,16 @@
 import { isRecord } from "../../shared/isRecord";
 import { formatAgentError } from "../../shared/formatAgentError";
-import { claudeSessionLimitResetAt } from "./claudeSessionLimitResetAt";
-import { readClaudeFiveHourReset } from "../usage/claude/readClaudeFiveHourReset";
+import { claudeLimitResetAt } from "./claudeLimitResetAt";
+import { readClaudeLimitReset } from "../usage/claude/readClaudeLimitReset";
 import type { UsageLimitResolver } from "./UsageLimitResolver";
 
 /** Resolve a Claude quota failure, including a refusal that contains only the window name. */
 export const claudeUsageLimitResume: UsageLimitResolver = async (error) => {
   const message = formatAgentError(error).trim();
-  const retryPrompt = /^(?:Internal error:\s*)?You've hit your 5-hour limit\.?$/iu.test(message);
-  const resetAt = reportedResetAt(error) ?? claudeSessionLimitResetAt(message, Date.now())
-    ?? (retryPrompt ? await readClaudeFiveHourReset() : null);
-  return resetAt === null ? null : { resetAt, retryPrompt };
+  const bare = /^(?:Internal error:\s*)?You've hit your (.+?) limit\.?$/iu.exec(message);
+  const resetAt = reportedResetAt(error) ?? claudeLimitResetAt(message, Date.now())
+    ?? (bare ? await readClaudeLimitReset(windowFor(bare[1])) : null);
+  return resetAt === null ? null : { resetAt, retryPrompt: bare !== null };
 };
 
 /** claude-agent-acp attaches the turn's latest `rate_limit_event` to the error. */
@@ -24,4 +24,11 @@ function reportedResetAt(error: unknown): number | null {
     }
   }
   return null;
+}
+
+function windowFor(name: string): "five_hour" | "seven_day" | "seven_day_opus" | "seven_day_sonnet" {
+  if (/opus/i.test(name)) return "seven_day_opus";
+  if (/sonnet/i.test(name)) return "seven_day_sonnet";
+  if (/week|7-day|seven/i.test(name)) return "seven_day";
+  return "five_hour";
 }
