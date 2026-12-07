@@ -2,6 +2,7 @@ import {
   keybindingIds, keybindingPlatforms,
   type KeybindingOverrides, type PlatformKeybindings,
 } from "./keybindings";
+import { unbindShadowedDefaults } from "./unbindShadowedDefaults";
 import { keybindingError } from "./validateKeybindings";
 
 function isMap(value: unknown): value is Record<string, unknown> {
@@ -24,5 +25,6 @@ export function parseKeybindingOverrides(value: unknown): KeybindingOverrides | 
     }
     if (Object.keys(bindings).length) overrides[platform] = bindings;
   }
-  return keybindingError(overrides) ? null : overrides;
+  const resolved = unbindShadowedDefaults(overrides);
+  return keybindingError(resolved) ? null : resolved;
 }
