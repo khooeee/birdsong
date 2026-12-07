@@ -13,13 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import com.khooeee.birdsong.model.SessionSnooze
-import com.khooeee.birdsong.model.SnoozePrompts
-
-private fun promptPreview(prompts: SnoozePrompts?): String? = listOfNotNull(
-    prompts?.prompt?.let { "Prompt: $it" },
-    prompts?.ifPassed?.let { "If passed: $it" },
-    prompts?.ifFailed?.let { "If failed: $it" },
-).joinToString(" · ").ifEmpty { null }
 
 /** A session's pending snoozes in the snooze dialog, each with a button that cancels it. */
 @Composable
@@ -30,9 +23,9 @@ internal fun SnoozeList(snoozes: List<SessionSnooze>, enabled: Boolean, onCancel
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(label)
-                promptPreview(snooze.prompts)?.let {
+                snooze.prompt?.let {
                     Text(
-                        it,
+                        "Prompt: $it",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,

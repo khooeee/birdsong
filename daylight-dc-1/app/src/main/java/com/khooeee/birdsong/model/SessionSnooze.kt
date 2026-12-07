@@ -9,5 +9,5 @@ data class SessionSnooze(
     /** A timed snooze's end, in epoch milliseconds. */
     val until: Double? = null,
     val pullRequest: PullRequestSnooze? = null,
-    val prompts: SnoozePrompts? = null,
+    val prompt: String? = null,
 )

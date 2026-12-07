@@ -56,10 +56,10 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
       if (kind === "time") {
         const date = due === initial.input ? initial.date : new Date(due);
         if (!(date.getTime() > Date.now())) throw new Error("Choose a time in the future.");
-        await window.birdsong.snoozeSession(session.id, date.toISOString(), { prompt });
+        await window.birdsong.snoozeSession(session.id, date.toISOString(), prompt);
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
-        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind, { prompt }, pastedUrl !== null);
+        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind, prompt, pastedUrl !== null);
       }
       dialog.current?.close();
     } catch (error) {

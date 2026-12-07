@@ -25,7 +25,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Add a snooze to a pinned or unpinned session: until a time, until GitHub checks finish, or until a PR is approved. A session can have any number. Each sends its prompt, if given, when it ends; the session stays in Snoozed until the last one ends, then Birdsong pins it. Home stays pinned. Give exactly one trigger; the same time, or the same PR and condition, replaces that snooze's prompts. Pinning cancels every snooze, including on Home.",
+      summary: "Add a snooze to a pinned or unpinned session: until a time, until GitHub checks finish, or until a PR is approved. A session can have any number. Each sends its prompt, if given, when it ends; the session stays in Snoozed until the last one ends, then Birdsong pins it. Home stays pinned. Give exactly one trigger; the same time, or the same PR and condition, replaces that snooze's prompt. Pinning cancels every snooze, including on Home.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         inMinutes: "optional number — minutes from now",
@@ -33,8 +33,6 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
         pullRequestApprovalUrl: "optional string — GitHub pull request URL to watch for approval",
         rememberPullRequest: "optional boolean — remember a pasted PR URL in the session (default true)",
         prompt: "optional string — queues behind any running turn at the chosen time, on approval, or when checks pass or fail",
-        promptIfPassed: "optional legacy string — with pullRequestUrl and no prompt: sent if the checks pass",
-        promptIfFailed: "optional legacy string — with pullRequestUrl and no prompt: sent if the checks fail",
       },
       response: {
         sessionId: "string",

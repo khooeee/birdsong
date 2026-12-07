@@ -41,9 +41,9 @@ final class SnoozeListView: UIStackView {
         title.numberOfLines = 0
         let text = UIStackView(arrangedSubviews: [title])
         text.axis = .vertical
-        if let preview = promptPreview(snooze.prompts) {
+        if let promptText = snooze.prompt {
             let prompt = UILabel()
-            prompt.text = preview
+            prompt.text = "Prompt: \(promptText)"
             prompt.font = .preferredFont(forTextStyle: .footnote)
             prompt.adjustsFontForContentSizeCategory = true
             prompt.textColor = .secondaryLabel
@@ -61,14 +61,5 @@ final class SnoozeListView: UIStackView {
         row.alignment = .center
         row.spacing = 8
         return row
-    }
-
-    private func promptPreview(_ prompts: SnoozePrompts?) -> String? {
-        let parts = [
-            prompts?.prompt.map { "Prompt: \($0)" },
-            prompts?.ifPassed.map { "If passed: \($0)" },
-            prompts?.ifFailed.map { "If failed: \($0)" },
-        ].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

@@ -1,12 +1,12 @@
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PersistedState } from "../../shared/persistedState";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
-import { cleanSnoozePrompts } from "./cleanSnoozePrompts";
+import { cleanSnoozePrompt } from "./cleanSnoozePrompt";
 import { newSnoozeId } from "./newSnoozeId";
 
 function savedSnooze(raw: unknown): SessionSnooze | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const { id, until, pullRequest, prompts } = raw as Record<string, unknown>;
+  const { id, until, pullRequest, prompt, prompts } = raw as Record<string, unknown>;
   const watch = pullRequest && typeof pullRequest === "object" ? pullRequest as Record<string, unknown> : undefined;
   const pr = githubPullRequest(watch?.url);
   const snoozeId = typeof id === "string" && id ? id : newSnoozeId();
@@ -15,10 +15,11 @@ function savedSnooze(raw: unknown): SessionSnooze | undefined {
   else if (typeof until === "number" && Number.isFinite(new Date(until).getTime())) snooze = { id: snoozeId, until };
   else return undefined;
   try {
-    const wakePrompts = cleanSnoozePrompts(prompts, snooze.pullRequest?.condition ?? "time");
-    if (wakePrompts) snooze.prompts = wakePrompts;
+    const legacyPrompt = prompts && typeof prompts === "object" ? (prompts as Record<string, unknown>).prompt : undefined;
+    const wakePrompt = cleanSnoozePrompt(prompt ?? legacyPrompt);
+    if (wakePrompt) snooze.prompt = wakePrompt;
   } catch {
-    // A damaged entry only loses its prompts; the snooze still wakes the session.
+    // A damaged entry only loses its prompt; the snooze still wakes the session.
   }
   return snooze;
 }
@@ -28,7 +29,7 @@ function legacySnooze(saved: PersistedState, id: string): unknown[] {
   const pullRequest = saved.snoozedPullRequests?.[id];
   const until = saved.snoozedUntil?.[id];
   if (!pullRequest && until === undefined) return [];
-  return [{ ...(pullRequest ? { pullRequest } : { until }), prompts: saved.snoozePrompts?.[id] }];
+  return [{ ...(pullRequest ? { pullRequest } : { until }), prompt: saved.snoozePrompts?.[id]?.prompt }];
 }
 
 /** A session's saved snoozes, without damaged ones; undefined when none remain. */

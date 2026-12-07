@@ -63,7 +63,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. Each snooze sends its own prompt, if given, when it ends, led by the PR result. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, or the same PR and condition, replaces that snooze's prompts. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
+    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, or pullRequestApprovalUrl. Each snooze sends its own prompt, if given, when it ends, led by the PR result. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, or the same PR and condition, replaces that snooze's prompt. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
@@ -71,8 +71,6 @@ export const BIRDSONG_TOOLS = [
       pullRequestUrl: { type: "string", description: "GitHub pull request URL; waits for checks on the latest commit" },
       pullRequestApprovalUrl: { type: "string", description: "GitHub pull request URL; waits for approval" },
       prompt: { type: "string", description: "Queues behind any running turn at the chosen time, on approval, or when checks pass or fail" },
-      promptIfPassed: { type: "string", deprecated: true, description: "With pullRequestUrl and no prompt: sent if the checks pass" },
-      promptIfFailed: { type: "string", deprecated: true, description: "With pullRequestUrl and no prompt: sent if the checks fail" },
     },
   ),
   tool(
