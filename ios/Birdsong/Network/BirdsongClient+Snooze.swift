@@ -5,6 +5,10 @@ extension BirdsongClient {
         let pinned: Bool
     }
 
+    private struct PullRequestLinksReply: Decodable {
+        let pullRequestUrls: [String]
+    }
+
     private struct SnoozeBody: Encodable {
         var at: String?
         var pullRequestUrl: String?
@@ -15,6 +19,11 @@ extension BirdsongClient {
 
     func snoozePullRequests(_ sessionId: String) async throws -> [String] {
         try await sendJSON(config.request(["sessions", sessionId, "snooze"]), as: [String].self)
+    }
+
+    func addSessionPullRequest(sessionId: String, url: String) async throws -> [String] {
+        let request = try config.jsonRequest(["sessions", sessionId, "pull-requests"], body: ["url": url])
+        return try await sendJSON(request, as: PullRequestLinksReply.self).pullRequestUrls
     }
 
     func removeSessionPullRequest(sessionId: String, url: URL) async throws {

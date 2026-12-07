@@ -1,30 +1,26 @@
 import UIKit
 
 final class SessionPullRequestLinks: UIStackView {
-    private let row = UIStackView()
-    private let open = UIButton(configuration: .plain())
+    private let visibleLimit = 3
+    private let linkRow = UIStackView()
     private let manage = UIButton(configuration: .plain())
     private var links: [GitHubPullRequest] = []
-    var onRemove: (@MainActor (GitHubPullRequest) -> Void)?
+    private weak var manager: SessionPullRequestsViewController?
+    weak var presenter: TranscriptViewController?
 
     init() {
         super.init(frame: .zero)
         axis = .vertical
-        row.spacing = 4
-        open.contentHorizontalAlignment = .leading
-        open.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        open.addAction(UIAction { [weak self] _ in
-            guard let url = self?.links.first?.url else { return }
-            UIApplication.shared.open(url)
-        }, for: .touchUpInside)
-        manage.configuration?.image = UIImage(systemName: "ellipsis")
-        manage.accessibilityLabel = "Manage pull requests"
-        manage.showsMenuAsPrimaryAction = true
+        linkRow.distribution = .fillEqually
+        manage.accessibilityLabel = "Add pull request"
+        manage.configuration?.title = "Add PR"
         manage.setContentHuggingPriority(.required, for: .horizontal)
-        row.addArrangedSubview(open)
-        row.addArrangedSubview(manage)
+        manage.setContentCompressionResistancePriority(.required, for: .horizontal)
+        manage.addAction(UIAction { [weak self] _ in self?.showManager() }, for: .touchUpInside)
+        let row = UIStackView(arrangedSubviews: [linkRow, manage])
+        row.alignment = .center
+        row.spacing = 4
         addArrangedSubview(row)
-        row.isHidden = true
     }
 
     @available(*, unavailable)
@@ -45,18 +41,30 @@ final class SessionPullRequestLinks: UIStackView {
         let next = (urls ?? []).compactMap(GitHubPullRequest.init)
         guard next != links else { return }
         links = next
-        row.isHidden = next.isEmpty
-        open.configuration?.title = next.first?.label
-        manage.configuration?.title = next.count > 1 ? "+\(next.count - 1) more" : nil
-        manage.configuration?.image = next.count > 1 ? nil : UIImage(systemName: "ellipsis")
-        manage.menu = UIMenu(title: "Pull requests", children: next.map { pr in
-            let open = UIAction(title: "Open in GitHub", image: UIImage(systemName: "arrow.up.right")) { _ in
+        manager?.update(next)
+
+        linkRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for pr in next.prefix(visibleLimit) {
+            var configuration = UIButton.Configuration.plain()
+            configuration.title = pr.label
+            configuration.titleLineBreakMode = .byTruncatingMiddle
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 2, bottom: 4, trailing: 2)
+            let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in
                 UIApplication.shared.open(pr.url)
-            }
-            let remove = UIAction(title: "Remove", image: UIImage(systemName: "xmark"), attributes: .destructive) {
-                [weak self] _ in self?.onRemove?(pr)
-            }
-            return UIMenu(title: pr.label, options: next.count == 1 ? .displayInline : [], children: [open, remove])
-        })
+            })
+            button.accessibilityLabel = pr.label
+            button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            linkRow.addArrangedSubview(button)
+        }
+        let overflow = next.count - visibleLimit
+        manage.accessibilityLabel = next.isEmpty ? "Add pull request" : "Manage pull requests"
+        manage.configuration?.title = overflow > 0 ? "+\(overflow) more" : next.isEmpty ? "Add PR" : "Manage"
+    }
+
+    private func showManager() {
+        guard let presenter else { return }
+        let manager = SessionPullRequestsViewController(client: presenter.client, sessionId: presenter.sessionId, links: links)
+        self.manager = manager
+        presenter.present(UINavigationController(rootViewController: manager), animated: true)
     }
 }

@@ -158,6 +158,10 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun snoozePullRequests(sessionId: String): List<String> =
         http.sendJson(listOf("sessions", sessionId, "snooze"))
 
+    suspend fun addSessionPullRequest(sessionId: String, url: String) {
+        http.send(listOf("sessions", sessionId, "pull-requests"), "POST", buildJsonObject { put("url", url) })
+    }
+
     suspend fun removeSessionPullRequest(sessionId: String, url: String) {
         http.send(listOf("sessions", sessionId, "pull-requests"), "DELETE", buildJsonObject { put("url", url) })
     }

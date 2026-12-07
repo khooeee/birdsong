@@ -106,6 +106,8 @@ export function registerIpc({
     (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl?: boolean) =>
       sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompt, rememberUrl));
   ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
+  ipcMain.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>
+    sessions.pullRequests.add(sessionId, url));
   ipcMain.handle("sessions:removePullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.remove(sessionId, url));
   ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string, snoozeId: string) =>
