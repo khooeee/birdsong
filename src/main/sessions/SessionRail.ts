@@ -1,11 +1,17 @@
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
+import { enforceSessionListMax } from "./enforceSessionListMax";
 import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
 
-/** Pin, unpin, rename and close sessions in the rail. Home stays: it can't be unpinned or closed. */
+/** Manage sessions in the rail. Home stays: it can't be unpinned or closed. */
 export class SessionRail {
   constructor(private readonly deps: SessionDeps) {}
+
+  /** Keep the rail under sessionListMax after it grows. */
+  async trim(keepId?: string): Promise<void> {
+    if (await enforceSessionListMax(this.deps, keepId)) await this.deps.persistence.persistStateFile();
+  }
 
   pin(sessionId: string): boolean {
     const { state, persistence } = this.deps;

@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
+import type { PlanningMode } from "../../shared/planningMode";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
@@ -19,6 +21,7 @@ type Deps = {
   agent: AgentKind;
   cwd: string;
   modelConfig?: SessionModelConfig;
+  savedPlanningMode?: PlanningMode;
   owner: AcpSession;
   /** The adopted callbacks, read on each call so a warm session can rebind them. */
   sessionCallbacks: () => SessionCallbacks;
@@ -31,8 +34,6 @@ type Deps = {
   slashCommands: () => readonly SlashCommand[];
   showUpdates: () => void;
   renewSession: () => Promise<void>;
-  finishPending: (status: string) => void;
-  noteSystem: (text: string, turnId?: string) => void;
   mirroring: () => boolean;
   setMirrorUpdates: (value: boolean) => void;
 };
@@ -59,8 +60,17 @@ export function sessionPipeline(deps: Deps) {
     onModelConfig: (config) => sessionCallbacks().onModelConfig(config),
     onPlanningMode: (available, mode) => sessionCallbacks().onPlanningMode?.(available, mode),
     pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
-  }, deps.modelConfig);
+  }, deps.modelConfig, deps.savedPlanningMode);
   const planning = new SessionPlanning(deps.agent, config.planning, turns, deps.sessionId);
+  const noteSystem = (text: string, turnId?: string) => {
+    if (deps.isDisposed() || !deps.mirroring()) return;
+    turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
+  };
+  const finishPending = (status: string) => {
+    questions.cancel();
+    output.finish(status);
+    updates.subagents.finish();
+  };
   const runner = new PromptRunner({
     turns,
     output,
@@ -74,8 +84,8 @@ export function sessionPipeline(deps: Deps) {
     isDisposed: deps.isDisposed,
     showUpdates: deps.showUpdates,
     renewSession: deps.renewSession,
-    finishPending: deps.finishPending,
-    noteSystem: deps.noteSystem,
+    finishPending,
+    noteSystem,
     usageLimitResume: USAGE_LIMIT_RESOLVERS[deps.agent],
     worksUnprompted: deps.agent === "claude",
   });
@@ -99,5 +109,5 @@ export function sessionPipeline(deps: Deps) {
     onCurrentMode: (modeId) => config.planning.noteCurrentMode(modeId),
     owner: deps.owner,
   });
-  return { questions, output, turns, runner, config, planning, updates };
+  return { questions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
 }

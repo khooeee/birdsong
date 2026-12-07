@@ -13,6 +13,8 @@ type ConfigDeps = {
   pinned?: Record<string, string>;
 };
 
+type RestoreConfig = { model: SessionModelConfig | null; planning?: PlanningMode };
+
 /** The agent's session config options (model, effort, ...): latest reported set, and changing one. */
 export class SessionConfigOptions {
   private options: acp.SessionConfigOption[] = [];
@@ -20,13 +22,40 @@ export class SessionConfigOptions {
   /** Last model/effort sent to callbacks; unchanged reports are skipped (each one emits and persists). */
   private reported: SessionModelConfig | null = null;
 
-  constructor(private readonly deps: ConfigDeps, initial?: SessionModelConfig) {
+  constructor(
+    private readonly deps: ConfigDeps,
+    initial?: SessionModelConfig,
+    private savedPlanningMode?: PlanningMode,
+  ) {
     this.reported = initial ?? null;
     this.planning = new PlanModeConfig((id, value) => this.set(id, value), deps.onPlanningMode);
   }
 
   snapshot(): SessionModelConfig | null {
     return this.reported;
+  }
+
+  get pendingPlanningMode(): PlanningMode | undefined {
+    return this.savedPlanningMode;
+  }
+
+  snapshotForRestore(): RestoreConfig {
+    return { model: this.snapshot(), planning: this.planning.snapshot() ?? this.savedPlanningMode };
+  }
+
+  async restoreSession(
+    options: acp.SessionConfigOption[] | null | undefined,
+    { model, planning }: RestoreConfig,
+  ): Promise<void> {
+    const load = () => {
+      this.note(options);
+      return this.restore(model);
+    };
+    if (!planning) return load();
+    // Keep the saved mode until confirmed so a failed restore can be retried before prompting.
+    this.savedPlanningMode = planning;
+    await this.planning.restore(planning, load);
+    this.savedPlanningMode = undefined;
   }
 
   list(): acp.SessionConfigOption[] {

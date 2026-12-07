@@ -124,17 +124,15 @@ export class PromptRunner {
     // A steer uses the active turn. A prompt opens its own before requesting output.
     this.enqueuing += 1;
     const decision = await this.delivery.enqueue(text, options?.queue).finally(() => { this.enqueuing -= 1; });
+    if (decision.mode !== "prompt") host.output.reset();
     let turnId: string;
-    let completion: Promise<void>;
     if (decision.mode === "injected") {
-      host.output.reset();
       host.turns.apply(userItem);
       turnId = host.turns.activeTurnId() ?? userItem.id;
-      completion = decision.completion;
-    } else if (decision.mode === "startedNewTurn") {
-      host.output.reset();
-      const turn = host.turns.open(userItem);
-      turnId = turn.id;
+    } else {
+      turnId = host.turns.open(userItem).id;
+    }
+    if (decision.mode === "startedNewTurn") {
       this.promptTurnId = turnId;
       this.completion.detached();
       host.turns.activateLatestRunning();
@@ -142,13 +140,9 @@ export class PromptRunner {
         this.turnRunning = true;
         host.callbacks().onStatus("running");
       }
-      completion = decision.completion;
-    } else {
-      const turn = host.turns.open(userItem);
-      turnId = turn.id;
-      completion = this.delivery.startPrompt(text, userItem.id);
     }
 
+    const completion = decision.mode === "prompt" ? this.delivery.startPrompt(text, userItem.id) : decision.completion;
     const finished = completion.then(
       () => {
         if (decision.mode === "injected") return;

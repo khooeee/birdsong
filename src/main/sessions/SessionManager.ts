@@ -27,7 +27,6 @@ import type { SessionDeps } from "./SessionDeps";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionEventListener } from "./SessionEventListener";
 import { restoreSavedState } from "./restoreSavedState";
-import { enforceSessionListMax } from "./enforceSessionListMax";
 import { createSession } from "./createSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
 import { recentFolders } from "./recentFolders";
@@ -107,7 +106,7 @@ export class SessionManager {
     hydrateAppSettings(saved?.settings);
     if (saved) await restoreSavedState(this.deps, saved);
     this.snoozes.start();
-    await this.trimRail();
+    await this.rail.trim();
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
     this.resumer.start();
@@ -161,7 +160,7 @@ export class SessionManager {
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron) rememberRecentFolder(input.cwd);
     const session = await createSession(this.deps, input, focus);
-    await this.trimRail(session.id);
+    await this.rail.trim(session.id);
     if (input.prompt && session.status !== "error") await this.enqueuePrompt(session.id, input.prompt);
     // Commands don't need the agent, so they run even if it failed to start.
     if (input.shell) await this.shell.run(session.id, input.shell);
@@ -175,18 +174,13 @@ export class SessionManager {
     { focus = true }: { focus?: boolean } = {},
   ): Promise<Session> {
     const session = await forkSession(this.deps, sessionId, eventId, focus);
-    await this.trimRail(session.id);
+    await this.rail.trim(session.id);
     return session;
   }
 
   /** Continue with: switch the session to `agent` in place; `focus: false` keeps the current view (control API). */
   continueWith(sessionId: string, agent: AgentKind, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
     return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, focus);
-  }
-
-  /** Keep the rail under sessionListMax after it grows. */
-  private async trimRail(keepId?: string): Promise<void> {
-    if (await enforceSessionListMax(this.deps, keepId)) await this.persistence.persistStateFile();
   }
 
   closeSession(sessionId: string): Promise<void> {

@@ -214,7 +214,7 @@ final class BirdsongClient: Sendable {
     }
 
     /// The reply body, or a `ServerError` for a non-2xx status.
-    private func send(_ request: URLRequest) async throws -> Data {
+    func send(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await connection.data(for: request)
         try ServerError.requireSuccess(response, body: data)
         return data

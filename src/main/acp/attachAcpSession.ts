@@ -18,8 +18,7 @@ type AttachHost = {
   setSessionId: (sessionId: string) => void;
   clearSessionId: () => void;
   resetOutput: () => void;
-  onReady: () => void;
-  onConfigOptions: (options: acp.SessionConfigOption[] | null | undefined) => Promise<void>;
+  onAttached: (options: acp.SessionConfigOption[] | null | undefined) => Promise<void>;
   createAgentSession: () => Promise<void>;
 };
 
@@ -72,8 +71,7 @@ export async function attachAcpSession(
       continue;
     }
     // Config failures must not be treated as missing history and create a replacement session.
-    await host.onConfigOptions(configOptions);
-    host.onReady();
+    await host.onAttached(configOptions);
     return;
   }
   const detail = errors.join("; ");
