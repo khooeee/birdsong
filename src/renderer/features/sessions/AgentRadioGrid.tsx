@@ -7,7 +7,7 @@ import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 interface Props {
   agents: readonly AgentKind[];
   value: AgentKind | undefined;
-  /** Last-known steering per agent; absent kinds have not connected yet, so no chip. */
+  /** Last-known steering per agent; absent kinds have not connected yet, so no accent. */
   steering: Partial<Record<AgentKind, boolean>>;
   disabled: boolean;
   onChange: (agent: AgentKind) => void;
@@ -17,12 +17,18 @@ interface Props {
 /** The New Session agent picker: one radio per installed agent, each labeled with its Choose shortcut. */
 export function AgentRadioGrid({ agents, value, steering, disabled, onChange, onKeyDown }: Props) {
   const hint = useKeybindingHints();
+  const known = agents.some((kind) => steering[kind] !== undefined);
   return (
     <fieldset className="new-session-agents" disabled={disabled}>
       <legend>Agent</legend>
       {agents.length === 0 && <div className="new-session-config-note">No ACP agents installed</div>}
       {agents.map((kind) => {
         const { shortcut, keys } = hint(agentKeybinding[kind]);
+        const title = steering[kind] === true
+          ? "Steers a running turn: a message sent while it works is injected mid-turn"
+          : steering[kind] === false
+            ? "Queues behind a running turn: a message sent while it works waits as its own turn"
+            : undefined;
         return (
           <label key={kind} className="new-session-agent">
             <input
@@ -34,27 +40,18 @@ export function AgentRadioGrid({ agents, value, steering, disabled, onChange, on
               onChange={() => onChange(kind)}
               onKeyDown={onKeyDown}
             />
-            <span className="new-session-agent-name">{AGENT_LABELS[kind]}</span>
-            {steering[kind] === true && (
-              <span
-                className="new-session-agent-steer"
-                title="Steers a running turn: a message sent while it works is injected mid-turn"
-              >
-                Steers
-              </span>
-            )}
-            {steering[kind] === false && (
-              <span
-                className="new-session-agent-steer queues"
-                title="Queues behind a running turn: a message sent while it works waits as its own turn"
-              >
-                Queues
-              </span>
-            )}
+            <span className={steering[kind] ? "new-session-agent-name steers" : "new-session-agent-name"} title={title}>
+              {AGENT_LABELS[kind]}
+            </span>
             {shortcut && <kbd className="new-session-agent-key">{shortcut}</kbd>}
           </label>
         );
       })}
+      {known && (
+        <div className="new-session-agent-legend">
+          <span className="steers">Steers</span> mid-turn · <span>Queues</span> behind the running turn
+        </div>
+      )}
     </fieldset>
   );
 }
