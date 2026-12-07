@@ -19,6 +19,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let resumeAt: Double?
     /// Pending snoozes in the order added; absent when there are none, or from an older Mac app.
     let snoozes: [SessionSnooze]?
+    let pullRequestUrls: [String]?
     /// Quitting interrupted this session mid-turn. Older desktop apps send "paused".
     private let interrupted: Bool?
     private let paused: Bool?

@@ -16,6 +16,7 @@ import type { SessionEventListener } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
 import type { ManagedSession } from "./ManagedSession";
+import { refreshSessionPullRequests } from "./refreshSessionPullRequests";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
@@ -84,7 +85,9 @@ export class SessionState {
 
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
   sessionPayload(session: ManagedSession): Session {
-    const { resumePrompt: _resumePrompt, handoffPending: _handoffPending, ...summary } = session;
+    const {
+      resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits, ...summary
+    } = session;
     const offersPlanning = session.supportsPlanning ??
       (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
     return {
@@ -112,8 +115,14 @@ export class SessionState {
     this.send("sessions:changed", this.sessionListPayload());
   }
 
+  refreshPullRequests(sessionId: string): boolean {
+    const session = this.sessions.get(sessionId);
+    return !!session && refreshSessionPullRequests(session, this.transcripts.get(sessionId) ?? []);
+  }
+
   /** Push the in-memory transcript so the renderer cannot show a stale empty list. */
   pushTranscript(sessionId: string): void {
+    if (this.refreshPullRequests(sessionId)) this.emitSessions();
     this.send("transcript:reset", {
       sessionId,
       turns: this.transcripts.get(sessionId) ?? [],

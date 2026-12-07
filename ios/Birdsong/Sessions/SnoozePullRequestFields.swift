@@ -9,8 +9,10 @@ final class SnoozePullRequestFields: UIStackView {
     private let openButton = UIButton(type: .system)
     var onChange: (() -> Void)?
 
+    var isPasting: Bool { usesPaste || candidates.isEmpty && selection == nil }
+
     var pullRequest: GitHubPullRequest? {
-        if usesPaste || candidates.isEmpty && selection == nil {
+        if isPasting {
             return GitHubPullRequest(urlField.text ?? "")
         }
         return selection ?? candidates.first

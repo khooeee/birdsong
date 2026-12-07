@@ -1,7 +1,6 @@
 import type { PersistedState } from "../../shared/persistedState";
 import { saveState } from "../storage/persist";
 import { getAppSettings } from "../appSettings";
-import { metaFromSession } from "../storage/metaFromSession";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import type { SessionState } from "./SessionState";
@@ -30,7 +29,7 @@ export class SessionPersistence {
     await state.subagentTranscripts.flush();
     await Promise.all(
       [...state.sessions.values()].map(async (session) => {
-        await saveSessionMeta(session.id, metaFromSession(session));
+        await saveSessionMeta(session);
         if (!state.hydrated.has(session.id)) return;
         await saveTranscript(session.id, state.transcripts.get(session.id) ?? []);
       }),

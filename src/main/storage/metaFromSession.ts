@@ -18,5 +18,6 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     interrupted: session.interrupted || undefined,
     unread: session.unread || undefined,
     handoffPending: session.handoffPending,
+    pullRequestEdits: session.pullRequestEdits,
   };
 }

@@ -1,12 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { transcriptPullRequests } from "../../shared/transcriptPullRequests";
 import { addRequestedSnooze } from "../sessions/addRequestedSnooze";
 import type { SessionManager } from "../sessions/SessionManager";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
 /**
- * A session's snoozes: GET lists the PRs its transcript links, POST adds a snooze, and DELETE with a snooze id
+ * A session's snoozes: GET lists the session's PR links, POST adds a snooze, and DELETE with a snooze id
  * cancels one. Returns false for any other request.
  */
 export async function handleSnoozeRequest(
@@ -22,7 +21,7 @@ export async function handleSnoozeRequest(
   const snoozeId = match[2] && decodeURIComponent(match[2]);
   if (method === "GET" && !snoozeId) {
     if (!sessions.getSession(sessionId)) sendJson(res, 404, { error: "Session not found" });
-    else sendJson(res, 200, transcriptPullRequests(await sessions.getTranscript(sessionId)).map(({ url }) => url));
+    else sendJson(res, 200, await sessions.pullRequests.list(sessionId));
   } else if (method === "POST" && !snoozeId) {
     sendJson(res, 200, { sessionId, ...(await addRequestedSnooze(sessions, sessionId, await readJson(req))), ok: true });
   } else if (method === "DELETE" && snoozeId) {

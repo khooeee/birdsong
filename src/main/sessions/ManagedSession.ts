@@ -6,4 +6,6 @@ export type ManagedSession = Session & {
   resumePrompt?: string;
   /** Continue with switched agents; the next prompt carries the brief to the new one (persisted in session meta). */
   handoffPending?: true;
+  /** Explicit additions and removals, keyed by canonical URL (persisted in session meta). */
+  pullRequestEdits?: Record<string, "added" | "removed">;
 };

@@ -13,6 +13,7 @@ import { OpenSubagentIdContext } from "../subagents/OpenSubagentIdContext";
 import { VoiceButton } from "../voice/VoiceButton";
 import { SessionTranscript } from "./SessionTranscript";
 import { ChatComposer } from "./ChatComposer";
+import { SessionPullRequestLinks } from "./SessionPullRequestLinks";
 import { SessionTitle } from "./SessionTitle";
 import "./transcript.css";
 
@@ -69,6 +70,7 @@ export function ChatPanel({
         <div className="session-header-heading">
           <SessionTitle sessionId={session.id} cwd={session.cwd} title={session.title} />
           <div className="meta">{session.cwd}</div>
+          <SessionPullRequestLinks key={session.id} sessionId={session.id} urls={session.pullRequestUrls} />
         </div>
         <div className="session-header-actions">
           {turns.length ? (

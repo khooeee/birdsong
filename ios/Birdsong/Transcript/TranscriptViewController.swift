@@ -18,6 +18,7 @@ final class TranscriptViewController: UIViewController {
     private let draft: ComposerDraftSync
     let bookmarks: TranscriptBookmarks
     private var pendingBookmark: MessageBookmark?
+    private let pullRequests = SessionPullRequestLinks()
     private let modelConfigBar: ModelConfigBar
     let planning: TranscriptPlanning
     var displayedBuildableTurnId: String?
@@ -89,12 +90,20 @@ final class TranscriptViewController: UIViewController {
         updatePlanning()
         composer.addAccessory(modelConfigBar)
         PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
+        pullRequests.onRemove = { [weak self] pr in
+            guard let self else { return }
+            Task { @MainActor in
+                do { try await client.removeSessionPullRequest(sessionId: sessionId, url: pr.url) }
+                catch { showError(error) }
+            }
+        }
+        pullRequests.update(session.pullRequestUrls)
         for subview in [collectionView, composer] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
         }
+        pullRequests.install(in: view, above: collectionView)
         NSLayoutConstraint.activate([
-            collectionView.topAnchor.constraint(equalTo: view.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: composer.topAnchor),
@@ -180,6 +189,7 @@ final class TranscriptViewController: UIViewController {
             composer.suggest(current?.promptSuggestion)
             if let current {
                 session = current
+                pullRequests.update(current.pullRequestUrls)
                 modelConfigBar.modelConfig = current.modelConfig
                 modelConfigBar.usage = current.usage
                 updatePlanning()

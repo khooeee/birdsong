@@ -1,29 +1,16 @@
-import { useEffect, useState } from "react";
 import { githubPullRequest } from "../../../shared/githubPullRequest";
 import { ModalSelect } from "../modals/ModalSelect";
-import { transcriptPullRequests } from "../../../shared/transcriptPullRequests";
 
-export function SnoozePullRequestFields({ sessionId, selectedPr, onSelectPr, url, onChangeUrl, disabled }: {
-  sessionId: string;
+export function SnoozePullRequestFields({ urls, selectedPr, onSelectPr, url, onChangeUrl, disabled }: {
+  urls: string[] | undefined;
   selectedPr: string | undefined;
   onSelectPr: (url: string) => void;
   url: string;
   onChangeUrl: (url: string) => void;
   disabled: boolean;
 }) {
-  const [links, setLinks] = useState<ReturnType<typeof transcriptPullRequests>>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void window.birdsong.getTranscript(sessionId).then((turns) => {
-      if (!cancelled) setLinks(transcriptPullRequests(turns));
-    }).catch(() => {
-      // The URL field also works when the transcript is unavailable.
-    });
-    return () => { cancelled = true; };
-  }, [sessionId]);
-
-  const selected = selectedPr ?? links[0]?.url ?? "";
+  const links = (urls ?? []).flatMap((url) => githubPullRequest(url) ?? []);
+  const selected = selectedPr ?? "";
   const preview = githubPullRequest(selected || url);
 
   return (
@@ -41,7 +28,7 @@ export function SnoozePullRequestFields({ sessionId, selectedPr, onSelectPr, url
       {!selected && (
         <label>
           GitHub pull request URL
-          <input name="pullRequestUrl" type="url" placeholder="https://github.com/owner/repo/pull/123"
+          <input name="pastedPullRequestUrl" type="url" placeholder="https://github.com/owner/repo/pull/123"
             value={url} required disabled={disabled} onChange={(event) => {
               onSelectPr("");
               onChangeUrl(event.target.value);

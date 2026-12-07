@@ -103,8 +103,11 @@ export function registerIpc({
   ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string, prompts?: unknown) =>
     sessions.snoozes.snooze(sessionId, at, undefined, prompts));
   ipcMain.handle("sessions:snoozeForPullRequest",
-    (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: unknown) =>
-      sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompts));
+    (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: unknown, rememberUrl?: boolean) =>
+      sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompts, rememberUrl));
+  ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
+  ipcMain.handle("sessions:removePullRequest", (_e, sessionId: string, url: unknown) =>
+    sessions.pullRequests.remove(sessionId, url));
   ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string, snoozeId: string) =>
     sessions.snoozes.cancel(sessionId, snoozeId));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {

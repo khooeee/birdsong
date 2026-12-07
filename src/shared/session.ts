@@ -66,6 +66,8 @@ export interface Session {
    * the session stays in Snoozed until the last one ends, then wakes into Pinned.
    */
   snoozes?: SessionSnooze[];
+  /** Pull request links shown on the session and suggested for snoozes. */
+  pullRequestUrls?: string[];
   /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
   interrupted?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */

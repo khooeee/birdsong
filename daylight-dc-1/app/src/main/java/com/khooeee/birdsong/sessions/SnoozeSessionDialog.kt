@@ -165,7 +165,9 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                     try {
                         if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
                         else if (pullRequest != null) {
-                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval, wakePrompt)
+                            client.snoozeSessionForPullRequest(
+                                session.id, pullRequest.url, waitForApproval, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
+                            )
                         }
                         onDismiss()
                     } catch (cancelled: CancellationException) {
