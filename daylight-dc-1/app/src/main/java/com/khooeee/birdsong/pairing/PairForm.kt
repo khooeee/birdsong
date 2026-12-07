@@ -53,6 +53,10 @@ fun PairForm(
     val scope = rememberCoroutineScope()
 
     val connect = connect@{
+        if (name.isBlank()) {
+            error = "Enter a server name."
+            return@connect
+        }
         val config = ServerConfig.parse(link, name)
         if (config == null) {
             error = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
@@ -81,7 +85,7 @@ fun PairForm(
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
             singleLine = true,
-            placeholder = { Text("Server name (optional)") },
+            placeholder = { Text("Server name (required)") },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
         OutlinedTextField(

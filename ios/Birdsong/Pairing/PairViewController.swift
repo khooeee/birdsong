@@ -52,11 +52,13 @@ final class PairViewController: UIViewController {
         linkField.returnKeyType = .go
         linkField.addAction(UIAction { [weak self] _ in self?.connect() }, for: .editingDidEndOnExit)
 
-        nameField.placeholder = "Server name (optional)"
+        nameField.placeholder = "Server name (required)"
         nameField.borderStyle = .roundedRect
         nameField.backgroundColor = UIColor(resource: .raised)
         nameField.autocorrectionType = .no
         nameField.clearButtonMode = .whileEditing
+        nameField.returnKeyType = .next
+        nameField.addAction(UIAction { [weak self] _ in self?.linkField.becomeFirstResponder() }, for: .editingDidEndOnExit)
 
         errorLabel.numberOfLines = 0
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
@@ -106,6 +108,10 @@ final class PairViewController: UIViewController {
     }
 
     private func connect() {
+        guard let name = nameField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+            errorLabel.text = "Enter a server name."
+            return
+        }
         guard let config = ServerConfig(link: linkField.text ?? "", name: nameField.text) else {
             errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
             return
