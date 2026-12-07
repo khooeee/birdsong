@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import type { Session } from "../../../shared/session";
@@ -7,7 +7,7 @@ import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozeList } from "./SnoozeList";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
-import "../modals/modal.css";
+import { Modal } from "../modals/Modal";
 import "./snoozeSessionDialog.css";
 
 type Trigger = "time" | PullRequestSnooze["condition"];
@@ -33,8 +33,6 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
 
   const pending = session.snoozes ?? [];
 
-  useEffect(() => { dialog.current?.showModal(); }, []);
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
@@ -58,8 +56,8 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
   };
 
   return (
-    <dialog ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
-      onCancel={(event) => { if (saving) event.preventDefault(); }}>
+    <Modal ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
+      dismissDisabled={saving}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snoozes</h2>
         {pending.length > 0 && (
@@ -101,6 +99,6 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
           <button type="submit" className="btn primary" disabled={saving}>{saving ? "Saving…" : pending.length ? "Add Snooze" : "Snooze"}</button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

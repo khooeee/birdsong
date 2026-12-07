@@ -15,7 +15,7 @@
   flex-direction: column;
 }
 
-.go-to-file::backdrop {
+.app-modal.go-to-file::backdrop {
   background: transparent;
 }
 

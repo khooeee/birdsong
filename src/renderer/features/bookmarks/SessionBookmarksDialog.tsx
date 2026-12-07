@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import { findTranscriptMessage } from "../../../shared/findTranscriptMessage";
 import type { MessageBookmark } from "../../../shared/messageBookmark";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
 import type { SessionBookmarksStore } from "./SessionBookmarksStore";
-import "../modals/modal.css";
+import { Modal } from "../modals/Modal";
 
 export function SessionBookmarksDialog({ store, turns, initialError = "", onDismiss }: {
   store: SessionBookmarksStore;
@@ -18,8 +18,6 @@ export function SessionBookmarksDialog({ store, turns, initialError = "", onDism
   const turnsById = useMemo(() => new Map(turns.map((turn) => [turn.id, turn])), [turns]);
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => { dialog.current?.showModal(); }, []);
 
   async function act(bookmark: MessageBookmark, remove: boolean) {
     setBusy(true);
@@ -40,7 +38,7 @@ export function SessionBookmarksDialog({ store, turns, initialError = "", onDism
   }
 
   return (
-    <dialog ref={dialog} className="session-bookmarks-dialog" aria-labelledby="session-bookmarks-title" onClose={onDismiss}>
+    <Modal ref={dialog} className="session-bookmarks-dialog" aria-labelledby="session-bookmarks-title" onClose={onDismiss}>
       <div className="modal">
         <h2 id="session-bookmarks-title">Bookmarks</h2>
         {loadError && (
@@ -78,6 +76,6 @@ export function SessionBookmarksDialog({ store, turns, initialError = "", onDism
           <button type="button" className="btn" autoFocus onClick={() => dialog.current?.close()}>Close</button>
         </div>
       </div>
-    </dialog>
+    </Modal>
   );
 }

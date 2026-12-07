@@ -19,7 +19,7 @@ import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
 import type { SettingsDraft } from "./SettingsDraft";
 import { settingsGroups } from "./settingsGroups";
-import "../modals/modal.css";
+import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
 
 type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
@@ -57,10 +57,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     document.getElementById(`${titleId}-${next}`)?.focus();
   };
 
-  useLayoutEffect(() => {
-    dialogRef.current?.showModal();
-    return () => themePreferences.restore();
-  }, []);
+  useLayoutEffect(() => () => themePreferences.restore(), []);
 
   useLayoutEffect(() => {
     themePreferences.preview(theme, section === "theme" ? previewAppearance : undefined);
@@ -136,11 +133,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   };
 
   return (
-    <dialog
+    <Modal
       ref={dialogRef}
       className="modal settings-modal"
       aria-labelledby={titleId}
-      closedby={busy ? "none" : "any"}
+      dismissDisabled={busy}
       onKeyDown={onKeyDown}
       onClose={() => {
         lastSettingsSection = section;
@@ -273,6 +270,6 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           Save
         </button>
       </footer>
-    </dialog>
+    </Modal>
   );
 }

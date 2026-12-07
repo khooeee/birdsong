@@ -5,10 +5,6 @@
   color: var(--text);
 }
 
-.snooze-dialog::backdrop {
-  background: var(--backdrop);
-}
-
 .snooze-dialog h2,
 .snooze-dialog h3,
 .snooze-error {

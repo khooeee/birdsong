@@ -10,10 +10,6 @@
   color: var(--text);
 }
 
-.session-bookmarks-dialog::backdrop {
-  background: var(--backdrop);
-}
-
 .session-bookmarks-dialog .modal {
   width: min(480px, 90vw);
 }

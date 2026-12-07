@@ -2,6 +2,7 @@ import type { WorkingFolder } from "../../../shared/workingFolder";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { revealPath } from "../explorer/revealPath";
 import { useExplorerState } from "../explorer/useExplorerState";
+import { Modal } from "../modals/Modal";
 import { GoToFileRow } from "./GoToFileRow";
 import { toPathEntry } from "./toPathEntry";
 import { rankEntries } from "./rankEntries";
@@ -98,15 +99,12 @@ export function GoToFile({ sessionId, folders }: { sessionId: string; folders: W
   else if (deferredQuery.trim()) empty = "No matching files or folders.";
 
   return (
-    <dialog
+    <Modal
       ref={dialogRef}
+      openOnMount={false}
       className="go-to-file"
       aria-label="Go to File"
       onClose={onClose}
-      // A press outside the box lands on the dialog itself (its backdrop).
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}
     >
       <input
         value={query}
@@ -138,6 +136,6 @@ export function GoToFile({ sessionId, folders }: { sessionId: string; folders: W
         ))}
         {results.length === 0 ? <div className="go-to-file-empty">{empty}</div> : null}
       </div>
-    </dialog>
+    </Modal>
   );
 }

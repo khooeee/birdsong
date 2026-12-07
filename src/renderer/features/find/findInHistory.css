@@ -1,7 +1,6 @@
 .modal.find-sessions-modal {
   width: max(560px, 50vw);
-  align-self: start;
-  margin-top: 3vh;
+  margin: 3vh auto auto;
   padding: 0;
   gap: 0;
   border: none;
