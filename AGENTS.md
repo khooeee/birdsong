@@ -19,6 +19,14 @@ Transcript lists rely on `React.memo` so streaming a turn does not re-render eve
 - Prefer `(id) => void` props from parents; let the memoized child close over its own id.
 - If you add a new memoized row/card, check its props on every stream update — a new function or array reference each time defeats memo for the whole list.
 
+## Multiline text fields
+
+On desktop and Daylight, Enter in a multiline prompt or title field submits its form and Shift+Enter inserts a newline, like the chat composer. Ignore Enter during IME composition, and submit once when Enter is held down.
+
+- Desktop: handle `onKeyDown` and call `event.currentTarget.form?.requestSubmit()`, so Enter runs the same validation as the submit button (see `sessions/SnoozeSessionDialog.tsx`).
+- Daylight: add `Modifier.submitOnEnter` (`ui/SubmitOnEnter.kt`), enabled by the same condition as the confirm button.
+- Exceptions: fields that hold code or config, such as `mcp.json` and the file editor, where Enter inserts a newline. On iOS, Return always inserts a newline.
+
 # Code map
 
 Read this before searching. When you add, move or rename a feature area, update this map in the same PR.
