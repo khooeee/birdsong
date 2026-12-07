@@ -32,6 +32,11 @@ export function sessionConnectionHandlers({
   interruptSiblingTurns,
   routerFor,
 }: SessionConnectionHost): Omit<ConnectHandlers, "agent" | "cwd" | "mcpServers" | "quiet" | "onConnect"> {
+  const interruptTurns = (error: string) => {
+    runner.interruptAutonomousTurn();
+    interruptSiblingTurns(error);
+    finishPending("interrupted");
+  };
   return {
     isDisposed,
     onStatus: (status, message) => {
@@ -56,17 +61,13 @@ export function sessionConnectionHandlers({
     onAutonomousTurnUpdate: (update) => routerFor(update.sessionId)?.autonomousTurn(update),
     onProcessExit: (code) => {
       const error = `Agent exited (code ${code ?? "?"})`;
-      runner.interruptAutonomousTurn();
-      interruptSiblingTurns(error);
-      finishPending("interrupted");
+      interruptTurns(error);
       closeConnection();
       callbacks().onStatus("error", error);
     },
     onConnectionAbort: () => {
       const error = "Agent connection closed";
-      runner.interruptAutonomousTurn();
-      interruptSiblingTurns(error);
-      finishPending("interrupted");
+      interruptTurns(error);
       if (!isDisposed()) callbacks().onStatus("error", error);
     },
     onForkSupport: (supported) => callbacks().onForkSupport(supported),

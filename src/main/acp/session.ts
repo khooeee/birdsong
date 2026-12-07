@@ -1,19 +1,14 @@
-import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { PlanningMode } from "../../shared/planningMode";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";
 import type { TranscriptTurn } from "../../shared/transcript";
-import type { SessionOutput } from "./SessionOutput";
 import type { SessionCallbacks } from "./SessionCallbacks";
-import type { PromptRunner } from "./PromptRunner";
-import type { PendingQuestions } from "./PendingQuestions";
 import { forkAcpSession } from "./forkAcpSession";
 import { resumeAcpSession } from "./resumeAcpSession";
 import type { AirForkPoint } from "./airForkPoint";
 import { sessionRoutes } from "./sessionRoutes";
-import type { TurnBuilder } from "./TurnBuilder";
 import { connectAcpAgent } from "./connectAcpAgent";
 import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
@@ -25,7 +20,6 @@ import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
 import { withLoginHint } from "./withLoginHint";
-import type { SessionPlanning } from "./SessionPlanning";
 
 export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
@@ -36,12 +30,7 @@ export class AcpSession extends SharedAgentConnection {
   private canResume = false;
   private hasBirdsongTools = false;
   private initializationMeta: unknown;
-  private questions: PendingQuestions;
-  private output: SessionOutput;
-  private turns: TurnBuilder;
-  private updates: SessionUpdateRouter;
-  private runner: PromptRunner;
-  private planning: SessionPlanning;
+  private readonly pipeline: ReturnType<typeof sessionPipeline>;
   private disposed = false;
   private commandListeners = listenerSet<[commands: readonly SlashCommand[]]>();
   /** When false, session updates are not mirrored to the transcript (load/resume replay). */
@@ -54,14 +43,15 @@ export class AcpSession extends SharedAgentConnection {
     readonly cwd: string,
     private cb: SessionCallbacks,
     modelConfig?: SessionModelConfig,
-    private savedPlanningMode?: PlanningMode,
+    savedPlanningMode?: PlanningMode,
   ) {
     super();
-    const core = sessionPipeline({
+    this.pipeline = sessionPipeline({
       id,
       agent,
       cwd,
       modelConfig,
+      savedPlanningMode,
       owner: this,
       sessionCallbacks: () => this.cb,
       callbacks: () => this.callbacks(),
@@ -69,45 +59,37 @@ export class AcpSession extends SharedAgentConnection {
       sessionId: () => this.sessionId,
       isDisposed: () => this.disposed,
       hasBirdsongTools: () => this.hasBirdsongTools,
-      slashCommands: () => this.updates.availableCommands,
+      slashCommands: () => this.pipeline.updates.availableCommands,
       showUpdates: () => { this.mirrorUpdates = true; },
       renewSession: () => {
         this.clearSessionId();
         return this.startOnce(() => this.createAgentSession());
       },
-      finishPending: (status) => this.finishPending(status),
-      noteSystem: (text, turnId) => this.noteSystem(text, turnId),
       mirroring: () => this.mirrorUpdates,
       setMirrorUpdates: (value) => { this.mirrorUpdates = value; },
     });
-    this.questions = core.questions;
-    this.output = core.output;
-    this.turns = core.turns;
-    this.runner = core.runner;
-    this.config = core.config;
-    this.planning = core.planning;
-    this.updates = core.updates;
+    this.config = this.pipeline.config;
   }
 
   /** Current slash commands, plus later `available_commands_update`s. Replays immediately. */
   watchSlashCommands(listener: (commands: readonly SlashCommand[]) => void): () => void {
     const unsubscribe = this.commandListeners.subscribe(listener);
-    listener([...this.updates.availableCommands]);
+    listener([...this.pipeline.updates.availableCommands]);
     return unsubscribe;
   }
 
   /** Replace in-memory turns after hydrate/fork (does not emit). */
   restoreTurns(turns: TranscriptTurn[]): void {
-    this.turns.restore(turns);
+    this.pipeline.turns.restore(turns);
   }
 
   /** Rebind callbacks after claiming from the warm pool; the session keeps its id. */
   adopt(cb: SessionCallbacks): void {
     this.cb = cb;
     // Steering support was reported to the warm no-op callbacks; replay it to the new owner.
-    this.runner.configureDelivery(this.initializationMeta);
+    this.pipeline.runner.configureDelivery(this.initializationMeta);
     this.config.replay();
-    this.cb.onAvailableCommands([...this.updates.availableCommands]);
+    this.cb.onAvailableCommands([...this.pipeline.updates.availableCommands]);
   }
 
   start(options?: { quiet?: boolean }): Promise<void> {
@@ -125,12 +107,11 @@ export class AcpSession extends SharedAgentConnection {
   /** Concurrent start/attach calls share one in-flight connect. */
   private startOnce(run: () => Promise<void>): Promise<void> {
     if (this.starting) return this.starting;
-    const savedMode = this.savedPlanningMode;
+    const savedMode = this.config.pendingPlanningMode;
     if (this.sessionId && !savedMode) return Promise.resolve();
-    const open = this.sessionId ? async () => {
-      await this.restoreConfig(undefined, this.config.snapshot(), savedMode);
-      this.runner.reportReady();
-    } : run;
+    const open = this.sessionId
+      ? () => this.finishOpening(undefined, { model: this.config.snapshot(), planning: savedMode })
+      : run;
     this.starting = open()
       .catch((error: unknown) => { throw withLoginHint(this.agent, error); })
       .finally(() => { this.starting = null; });
@@ -138,24 +119,19 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   /** Allocate a new agent session on the current connection. */
-  private async createAgentSession(
-    config = this.config.snapshot(),
-    planning = this.config.planning.snapshot() ?? this.savedPlanningMode,
-  ): Promise<void> {
+  private async createAgentSession(config = this.config.snapshotForRestore()): Promise<void> {
     const mcpServers = await sessionMcpServers(this.id, this.agent);
     if (this.disposed || !this.connection) throw new Error("Session closed");
-    this.runner.markIdle();
+    this.pipeline.runner.markIdle();
     const session = await createAcpSession(this.connection, this.cwd, mcpServers);
     if (this.disposed) throw new Error("Session closed");
     this.hasBirdsongTools = includesBirdsongServer(mcpServers);
     this.setSessionId(session.sessionId);
-    await this.restoreConfig(session.configOptions, config, planning);
-    this.runner.reportReady();
+    await this.finishOpening(session.configOptions, config);
   }
 
   private async attachSession(sessionId: string, options?: { quiet?: boolean }): Promise<void> {
-    const config = this.config.snapshot();
-    const planning = this.config.planning.snapshot() ?? this.savedPlanningMode;
+    const config = this.config.snapshotForRestore();
     const mcpServers = await sessionMcpServers(this.id, this.agent);
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
@@ -165,32 +141,23 @@ export class AcpSession extends SharedAgentConnection {
       resumesWithoutReplay: this.agent === "claude",
       cwd: this.cwd,
       mcpServers,
-      turnCount: () => this.turns.count,
+      turnCount: () => this.pipeline.turns.count,
       setMirrorUpdates: (value) => { this.mirrorUpdates = value; },
-      markIdle: () => this.runner.markIdle(),
+      markIdle: () => this.pipeline.runner.markIdle(),
       setSessionId: (id) => this.setSessionId(id),
       clearSessionId: () => this.clearSessionId(),
-      resetOutput: () => this.output.reset(),
-      onReady: () => this.runner.reportReady(),
-      onConfigOptions: (options) => this.restoreConfig(options, config, planning),
-      createAgentSession: () => this.createAgentSession(config, planning),
+      resetOutput: () => this.pipeline.output.reset(),
+      onAttached: (options) => this.finishOpening(options, config),
+      createAgentSession: () => this.createAgentSession(config),
     }, sessionId);
   }
 
-  private async restoreConfig(
+  private async finishOpening(
     options: acp.SessionConfigOption[] | null | undefined,
-    model: SessionModelConfig | null,
-    planning?: PlanningMode,
+    config: ReturnType<SessionConfigOptions["snapshotForRestore"]>,
   ): Promise<void> {
-    const load = () => {
-      this.config.note(options);
-      return this.config.restore(model);
-    };
-    if (!planning) return load();
-    // Keep the saved mode until it is confirmed. A failed restore must be retried before prompting.
-    this.savedPlanningMode = planning;
-    await this.config.planning.restore(planning, load);
-    this.savedPlanningMode = undefined;
+    await this.config.restoreSession(options, config);
+    this.pipeline.runner.reportReady();
   }
 
   /** Fork on this connection and return a sibling session sharing the agent process. */
@@ -202,12 +169,12 @@ export class AcpSession extends SharedAgentConnection {
     const child = new AcpSession(id, this.agent, this.cwd, cb);
     if (turns) child.restoreTurns(turns);
     child.hasBirdsongTools = includesBirdsongServer(mcpServers);
-    child.updates.availableCommands = this.updates.availableCommands;
-    child.cb.onAvailableCommands([...child.updates.availableCommands]);
+    child.pipeline.updates.availableCommands = this.pipeline.updates.availableCommands;
+    child.cb.onAvailableCommands([...child.pipeline.updates.availableCommands]);
     this.shareConnectionWith(child);
     child.setSessionId(forked.sessionId);
     child.initializationMeta = this.initializationMeta;
-    child.runner.configureDelivery(this.initializationMeta);
+    child.pipeline.runner.configureDelivery(this.initializationMeta);
     // The fork's session record already copies the parent's model/effort; only report what differs.
     child.config.inherit(this.config);
     child.config.note(forked.configOptions);
@@ -225,7 +192,7 @@ export class AcpSession extends SharedAgentConnection {
       await child.dispose();
       throw error;
     }
-    child.runner.reportReady();
+    child.pipeline.runner.reportReady();
     return child;
   }
 
@@ -262,21 +229,21 @@ export class AcpSession extends SharedAgentConnection {
       },
       ...sessionConnectionHandlers({
         callbacks: () => this.cb,
-        questions: this.questions,
+        questions: this.pipeline.questions,
         reviewPlan: (params) => {
           const target = sessionRoutes.forUpdate(params.sessionId, this);
-          const record = !target.disposed && target.mirrorUpdates && !target.runner.stopRequested &&
+          const record = !target.disposed && target.mirrorUpdates && !target.pipeline.runner.stopRequested &&
             target.sessionId === params.sessionId;
-          return target.planning.review(params, record);
+          return target.pipeline.planning.review(params, record);
         },
-        runner: this.runner,
+        runner: this.pipeline.runner,
         isDisposed: () => this.disposed,
-        noteSystem: (text) => this.noteSystem(text),
-        finishPending: (status) => this.finishPending(status),
+        noteSystem: this.pipeline.noteSystem,
+        finishPending: this.pipeline.finishPending,
         closeConnection: () => this.connection?.close(),
         interruptSiblingTurns: (error) => {
           for (const sibling of sessionRoutes.siblingsOf(this)) {
-            if (sibling.runner.interruptAutonomousTurn()) sibling.cb.onStatus("error", error);
+            if (sibling.pipeline.runner.interruptAutonomousTurn()) sibling.cb.onStatus("error", error);
           }
         },
         routerFor: (sessionId) => this.routerFor(sessionId),
@@ -292,48 +259,37 @@ export class AcpSession extends SharedAgentConnection {
   /** Fork siblings share this connection, so an update may belong to another AcpSession. */
   private routerFor(sessionId: string): SessionUpdateRouter | null {
     const target = sessionRoutes.forUpdate(sessionId, this);
-    return target.disposed ? null : target.updates;
+    return target.disposed ? null : target.pipeline.updates;
   }
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */
   prompt(text: string, options?: { wait?: boolean; messageId?: string; queue?: boolean }): Promise<string> {
-    if (this.planning.changingMode) return Promise.reject(new Error("Wait for Plan mode to change"));
-    return this.runner.prompt(text, options);
+    if (this.pipeline.planning.changingMode) return Promise.reject(new Error("Wait for Plan mode to change"));
+    return this.pipeline.runner.prompt(text, options);
   }
 
   setPlanningMode(active: boolean): Promise<void> {
-    return this.planning.setActive(active, this.runner.busy);
+    return this.pipeline.planning.setActive(active, this.pipeline.runner.busy);
   }
 
   buildPlan(eventId: string): Promise<string> {
-    return this.planning.build(eventId, this.runner);
+    return this.pipeline.planning.build(eventId, this.pipeline.runner);
   }
 
   cancel(): Promise<void> {
-    return this.runner.cancel();
+    return this.pipeline.runner.cancel();
   }
 
   respondAskQuestion(requestId: string, outcome: unknown): void {
-    this.questions.respond(requestId, outcome);
-  }
-
-  private finishPending(status: string): void {
-    this.questions.cancel();
-    this.output.finish(status);
-    this.updates.subagents.finish();
-  }
-
-  private noteSystem(text: string, turnId?: string): void {
-    if (this.disposed || !this.mirrorUpdates) return;
-    this.turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
+    this.pipeline.questions.respond(requestId, outcome);
   }
 
   async dispose(): Promise<void> {
     if (this.disposed) return;
-    this.finishPending("interrupted");
+    this.pipeline.finishPending("interrupted");
     this.disposed = true;
-    this.runner.dispose();
-    this.updates.dispose();
+    this.pipeline.runner.dispose();
+    this.pipeline.updates.dispose();
     this.clearSessionId();
     this.releaseConnection();
   }

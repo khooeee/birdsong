@@ -22,6 +22,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.coroutines.executeAsync
 
 /** Requests and event streams to the paired Mac, with its bearer token. */
@@ -47,7 +48,8 @@ class BirdsongHttp(private val config: ServerConfig) {
         query: Map<String, String> = emptyMap(),
     ): String {
         val body = json?.toString()?.toRequestBody(JSON)
-        return execute(request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build())
+        val request = request(path, query).method(method, body ?: if (method == "GET") null else EMPTY).build()
+        return execute(request, ResponseBody::string)
     }
 
     /** The reply decoded as `T`; throws `ServerError` for a non-2xx reply. */
@@ -59,25 +61,20 @@ class BirdsongHttp(private val config: ServerConfig) {
     ): T = BirdsongJson.decodeFromString(send(path, method, json, query))
 
     /** POSTs raw bytes, such as an image, and returns the reply body; throws `ServerError` for a non-2xx reply. */
-    suspend fun sendBytes(path: List<String>, bytes: ByteArray, contentType: String): String =
-        execute(request(path).post(bytes.toRequestBody(contentType.toMediaType())).build())
+    suspend fun sendBytes(path: List<String>, bytes: ByteArray, contentType: String): String {
+        val request = request(path).post(bytes.toRequestBody(contentType.toMediaType())).build()
+        return execute(request, ResponseBody::string)
+    }
 
     /** Returns the raw reply body; throws `ServerError` for a non-2xx reply. */
     suspend fun sendRaw(path: List<String>): ByteArray =
-        withContext(Dispatchers.IO) {
-            client.newCall(request(path).build()).executeAsync().use { response ->
-                val bytes = response.body.bytes()
-                if (!response.isSuccessful) throw ServerError.from(response.code, bytes.decodeToString())
-                bytes
-            }
-        }
+        execute(request(path).build(), ResponseBody::bytes)
 
-    private suspend fun execute(request: Request): String =
+    private suspend fun <T> execute(request: Request, readBody: (ResponseBody) -> T): T =
         withContext(Dispatchers.IO) {
             client.newCall(request).executeAsync().use { response ->
-                val text = response.body.string()
-                if (!response.isSuccessful) throw ServerError.from(response.code, text)
-                text
+                if (!response.isSuccessful) throw ServerError.from(response.code, response.body.string())
+                readBody(response.body)
             }
         }
 
