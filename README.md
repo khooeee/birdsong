@@ -387,9 +387,9 @@ Each installed agent is a radio button labeled with its shortcut, which picks it
 
 **Cmd/Ctrl+4**: Copilot
 
-**Cmd/Ctrl+5**: Grok Build
+**Cmd/Ctrl+5**: Devin
 
-**Cmd/Ctrl+6**: Devin
+**Cmd/Ctrl+6**: Grok Build
 
 **Cmd/Ctrl+7**: Kilo
 
