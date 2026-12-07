@@ -2,28 +2,45 @@
   color: var(--accent-text);
 }
 
-.session-bookmarks-dialog {
-  padding: 0;
-  border: 0;
-  border-radius: 18px;
-  background: transparent;
+.session-bookmarks {
+  position: relative;
+  display: flex;
+}
+
+.session-bookmarks-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  padding: 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-md) + 2px);
+  box-shadow: var(--shadow-lg);
   color: var(--text);
 }
 
-.session-bookmarks-dialog .modal {
-  width: min(480px, 90vw);
+.session-bookmarks-popover h2,
+.session-bookmarks-popover p {
+  margin: 0;
 }
 
-.session-bookmarks-dialog h2,
-.session-bookmarks-dialog p {
-  margin: 0;
+.session-bookmarks-popover h2 {
+  margin-bottom: 8px;
+  color: var(--emphasized-text);
+  font-size: 13px;
+}
+
+.session-bookmarks-popover > .btn {
+  padding: 5px 10px;
 }
 
 .session-bookmarks-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: min(48vh, 400px);
+  max-height: min(50vh, 340px);
   overflow: auto;
 }
 
@@ -33,6 +50,10 @@
   gap: 8px;
   padding-block: 6px;
   border-bottom: 1px solid var(--border);
+}
+
+.session-bookmarks-list li:last-child {
+  border-bottom: 0;
 }
 
 .session-bookmarks-jump {
@@ -57,6 +78,12 @@
   background: var(--accent-soft);
 }
 
+.session-bookmarks-remove {
+  flex: none;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
 .session-bookmarks-meta {
   color: var(--text-dim);
   font-size: var(--font-mono-size);
@@ -68,9 +95,4 @@
 
 .session-bookmarks-error {
   color: var(--danger-text);
-}
-
-.session-bookmarks-footer {
-  display: flex;
-  justify-content: flex-end;
 }
