@@ -8,7 +8,6 @@ import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
-import com.khooeee.birdsong.model.SnoozePrompts
 import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -143,10 +142,10 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST")
     }
 
-    suspend fun snoozeSession(sessionId: String, at: String, prompts: SnoozePrompts) {
+    suspend fun snoozeSession(sessionId: String, at: String, prompt: String) {
         val body = buildJsonObject {
             put("at", at)
-            putSnoozePrompts(prompts)
+            put("prompt", prompt)
         }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
@@ -159,11 +158,11 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun snoozePullRequests(sessionId: String): List<String> =
         http.sendJson(listOf("sessions", sessionId, "snooze"))
 
-    suspend fun snoozeSessionForPullRequest(sessionId: String, url: String, waitForApproval: Boolean, prompts: SnoozePrompts) {
+    suspend fun snoozeSessionForPullRequest(sessionId: String, url: String, waitForApproval: Boolean, prompt: String) {
         val key = if (waitForApproval) "pullRequestApprovalUrl" else "pullRequestUrl"
         val body = buildJsonObject {
             put(key, url)
-            putSnoozePrompts(prompts)
+            put("prompt", prompt)
         }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }

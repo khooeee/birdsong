@@ -23,7 +23,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pendingList: SnoozeListView
     private let pullRequestFields = SnoozePullRequestFields()
-    private let promptFields = SnoozePromptFields()
+    private let promptField = PlaceholderTextView()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
@@ -60,6 +60,8 @@ final class SnoozeSessionViewController: UIViewController {
         let wakeLabel = session.home == true ? "Wake at" : "Pin at"
         timeLabel.text = "\(wakeLabel) (local time)"
         picker.accessibilityLabel = wakeLabel
+        promptField.placeholder = "Optional"
+        promptField.accessibilityLabel = "Prompt"
         pullRequestFields.onChange = { [weak self] in
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
@@ -71,8 +73,8 @@ final class SnoozeSessionViewController: UIViewController {
         addHeading.accessibilityTraits = .header
 
         let stack = UIStackView(arrangedSubviews: [
-            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields, promptFields,
-            errorLabel,
+            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields,
+            UILabel.formLabel("Prompt"), promptField, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -98,7 +100,6 @@ final class SnoozeSessionViewController: UIViewController {
         timeLabel.isHidden = !isTimed
         picker.isHidden = !isTimed
         pullRequestFields.isHidden = isTimed
-        promptFields.showChecks(trigger == .checks)
         errorLabel.isHidden = true
         updateSaveButton()
         guard !isTimed, !loadedCandidates else { return }
@@ -117,7 +118,7 @@ final class SnoozeSessionViewController: UIViewController {
         let until = picker.date
         let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
         let waitForApproval = trigger == .approval
-        let prompts = promptFields.prompts(checks: trigger == .checks)
+        let prompt = promptField.text
         if isTimed && until <= .now {
             errorLabel.show("Choose a time in the future.")
             return
@@ -130,10 +131,10 @@ final class SnoozeSessionViewController: UIViewController {
                 let pinned: Bool
                 if let pullRequest {
                     pinned = try await client.snoozeSession(
-                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompts: prompts
+                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompt: prompt
                     )
                 } else {
-                    pinned = try await client.snoozeSession(session.id, until: until, prompts: prompts)
+                    pinned = try await client.snoozeSession(session.id, until: until, prompt: prompt)
                 }
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved(pinned) }
@@ -178,7 +179,7 @@ final class SnoozeSessionViewController: UIViewController {
         triggerPicker.isEnabled = !saving
         picker.isEnabled = !saving
         pullRequestFields.setEnabled(!saving)
-        promptFields.setEnabled(!saving)
+        promptField.isEditable = !saving
         updateSaveButton()
     }
 }
