@@ -47,6 +47,7 @@ final class SessionListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.backButtonTitle = "Sessions"
+        navigationItem.title = client.config.displayName
         navigationItem.leftBarButtonItem = SessionListBarItems.newSession { [weak self] in self?.showNewSession() }
         navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
