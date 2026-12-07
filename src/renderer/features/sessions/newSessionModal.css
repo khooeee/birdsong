@@ -106,13 +106,30 @@
 
 .new-session-agent-legend {
   grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
   margin-top: 4px;
   color: var(--text);
   font-size: 0.85em;
 }
 
-.new-session-agent-legend .steers {
-  color: var(--accent-text);
+.new-session-agent-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Filled square in the agent-name color it keys: accent steers, plain queues. */
+.new-session-agent-swatch {
+  width: 8px;
+  height: 8px;
+  background: var(--text);
+}
+
+.new-session-agent-swatch.steers {
+  background: var(--accent-text);
 }
 
 /* Sits right after its agent's name, so it never reads as the next column's shortcut. */
