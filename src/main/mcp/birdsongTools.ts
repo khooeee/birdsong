@@ -70,9 +70,9 @@ export const BIRDSONG_TOOLS = [
       inMinutes: { type: "number", description: "Minutes from now" },
       pullRequestUrl: { type: "string", description: "GitHub pull request URL; waits for checks on the latest commit" },
       pullRequestApprovalUrl: { type: "string", description: "GitHub pull request URL; waits for approval" },
-      prompt: { type: "string", description: "Prompt to send when a time or approval snooze ends; queued behind any running turn" },
-      promptIfPassed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks pass" },
-      promptIfFailed: { type: "string", description: "With pullRequestUrl: prompt to send if the checks fail" },
+      prompt: { type: "string", description: "Queues behind any running turn at the chosen time, on approval, or when checks pass or fail" },
+      promptIfPassed: { type: "string", deprecated: true, description: "With pullRequestUrl and no prompt: sent if the checks pass" },
+      promptIfFailed: { type: "string", deprecated: true, description: "With pullRequestUrl and no prompt: sent if the checks fail" },
     },
   ),
   tool(

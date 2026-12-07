@@ -168,9 +168,9 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         inMinutes: "optional number — minutes from now",
         pullRequestUrl: "optional string — GitHub pull request URL to watch for finished checks",
         pullRequestApprovalUrl: "optional string — GitHub pull request URL to watch for approval",
-        prompt: "optional string — with at, inMinutes or pullRequestApprovalUrl: sent when the snooze ends (on approval only), queued behind any running turn",
-        promptIfPassed: "optional string — with pullRequestUrl: sent if the checks pass",
-        promptIfFailed: "optional string — with pullRequestUrl: sent if the checks fail",
+        prompt: "optional string — queues behind any running turn at the chosen time, on approval, or when checks pass or fail",
+        promptIfPassed: "optional legacy string — with pullRequestUrl and no prompt: sent if the checks pass",
+        promptIfFailed: "optional legacy string — with pullRequestUrl and no prompt: sent if the checks fail",
       },
       response: {
         sessionId: "string",

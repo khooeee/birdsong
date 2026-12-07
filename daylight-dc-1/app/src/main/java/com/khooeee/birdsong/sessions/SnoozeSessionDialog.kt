@@ -4,11 +4,13 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +25,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.Session
-import com.khooeee.birdsong.model.SnoozePrompts
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
@@ -52,7 +53,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
-    var prompts by remember(session.id) { mutableStateOf(SnoozePrompts()) }
+    var prompt by remember(session.id) { mutableStateOf("") }
     var cancelled by remember(session.id) { mutableStateOf(setOf<String>()) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -137,7 +138,15 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                         enabled = !saving,
                     )
                 }
-                SnoozePromptFields(trigger == SnoozeTrigger.Checks, prompts, { prompts = it }, enabled = !saving)
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    label = { Text("Prompt") },
+                    placeholder = { Text("Optional") },
+                    minLines = 3,
+                    enabled = !saving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -151,13 +160,12 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                 saving = true
                 error = null
                 val waitForApproval = trigger == SnoozeTrigger.Approval
-                val sent = if (trigger == SnoozeTrigger.Checks) prompts.copy(prompt = null)
-                else SnoozePrompts(prompt = prompts.prompt)
+                val wakePrompt = prompt
                 scope.launch {
                     try {
-                        if (timed) client.snoozeSession(session.id, until.toString(), sent)
+                        if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
                         else if (pullRequest != null) {
-                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval, sent)
+                            client.snoozeSessionForPullRequest(session.id, pullRequest.url, waitForApproval, wakePrompt)
                         }
                         onDismiss()
                     } catch (cancelled: CancellationException) {

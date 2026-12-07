@@ -9,8 +9,8 @@ function text(raw: Record<string, unknown>, key: keyof SnoozePrompts, field: str
 }
 
 /**
- * Trims a snooze's wake prompts and drops empty ones; undefined when none remain. A checks snooze takes one prompt
- * per result, a time or approval snooze takes `prompt`. Errors name the control API and MCP fields.
+ * Trims a snooze's wake prompts and drops empty ones. Older checks snoozes can still supply prompts by result.
+ * Errors name the control API and MCP fields.
  */
 export function cleanSnoozePrompts(
   raw: unknown,
@@ -22,9 +22,9 @@ export function cleanSnoozePrompts(
   const prompt = text(fields, "prompt", "prompt");
   const ifPassed = text(fields, "ifPassed", "promptIfPassed");
   const ifFailed = text(fields, "ifFailed", "promptIfFailed");
-  if (trigger === "checks" && prompt) throw new Error("A checks snooze takes promptIfPassed and promptIfFailed, not prompt.");
-  if (trigger !== "checks" && (ifPassed || ifFailed)) {
-    throw new Error("promptIfPassed and promptIfFailed only apply to a checks snooze; use prompt.");
+  if (ifPassed || ifFailed) {
+    if (trigger !== "checks") throw new Error("promptIfPassed and promptIfFailed only apply to a checks snooze; use prompt.");
+    if (prompt) throw new Error("Use prompt by itself or supply the legacy prompts by result.");
   }
   const prompts = { ...(prompt && { prompt }), ...(ifPassed && { ifPassed }), ...(ifFailed && { ifFailed }) };
   return Object.keys(prompts).length ? prompts : undefined;
