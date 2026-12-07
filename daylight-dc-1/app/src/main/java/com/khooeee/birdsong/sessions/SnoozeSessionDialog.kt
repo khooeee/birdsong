@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -73,6 +74,35 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     val choices = suggestions.orEmpty()
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
+
+    val canSnooze = !saving && (timed || pullRequest != null)
+    fun snooze() {
+        val until = due.toInstant()
+        if (timed && !until.isAfter(Instant.now())) {
+            error = "Choose a time in the future."
+            return
+        }
+        saving = true
+        error = null
+        val waitForApproval = trigger == SnoozeTrigger.Approval
+        val wakePrompt = prompt
+        scope.launch {
+            try {
+                if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
+                else if (pullRequest != null) {
+                    client.snoozeSessionForPullRequest(
+                        session.id, pullRequest.url, waitForApproval, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
+                    )
+                }
+                onDismiss()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                saving = false
+                error = failure.message ?: "Couldn't snooze session."
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -145,39 +175,15 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                     placeholder = { Text("Optional") },
                     minLines = 3,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
-            TextButton(enabled = !saving && (timed || pullRequest != null), onClick = {
-                val until = due.toInstant()
-                if (timed && !until.isAfter(Instant.now())) {
-                    error = "Choose a time in the future."
-                    return@TextButton
-                }
-                saving = true
-                error = null
-                val waitForApproval = trigger == SnoozeTrigger.Approval
-                val wakePrompt = prompt
-                scope.launch {
-                    try {
-                        if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
-                        else if (pullRequest != null) {
-                            client.snoozeSessionForPullRequest(
-                                session.id, pullRequest.url, waitForApproval, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
-                            )
-                        }
-                        onDismiss()
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        saving = false
-                        error = failure.message ?: "Couldn't snooze session."
-                    }
-                }
-            }) { Text(if (saving) "Saving…" else if (pending.isEmpty()) "Snooze" else "Add Snooze") }
+            TextButton(enabled = canSnooze, onClick = ::snooze) {
+                Text(if (saving) "Saving…" else if (pending.isEmpty()) "Snooze" else "Add Snooze")
+            }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )

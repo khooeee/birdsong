@@ -104,7 +104,12 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         <label>
           Prompt
           <textarea rows={3} placeholder="Optional" value={prompt} disabled={saving}
-            onChange={(event) => setPrompt(event.target.value)} />
+            onChange={(event) => setPrompt(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (!event.repeat) event.currentTarget.form?.requestSubmit();
+            }} />
         </label>
         {error && <p className="snooze-error" role="alert">{error}</p>}
         <div className="snooze-actions">
