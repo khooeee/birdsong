@@ -7,12 +7,19 @@ export async function handlePullRequestRequest(
   req: IncomingMessage, res: ServerResponse, method: string, pathname: string, sessions: SessionManager,
 ): Promise<boolean> {
   const match = /^\/sessions\/([^/]+)\/pull-requests$/.exec(pathname);
-  if (method !== "DELETE" || !match) return false;
+  if (!match || (method !== "POST" && method !== "DELETE")) return false;
   const sessionId = decodeURIComponent(match[1]!);
   if (!sessions.getSession(sessionId)) sendJson(res, 404, { error: "Session not found" });
   else {
-    await sessions.pullRequests.remove(sessionId, (await readJson(req)).url);
-    sendJson(res, 200, { ok: true });
+    const { url } = await readJson(req);
+    if (method === "POST") {
+      await sessions.pullRequests.add(sessionId, url);
+      const pullRequestUrls = sessions.getSession(sessionId)?.pullRequestUrls ?? [];
+      sendJson(res, 200, { ok: true, pullRequestUrls });
+    } else {
+      await sessions.pullRequests.remove(sessionId, url);
+      sendJson(res, 200, { ok: true });
+    }
   }
   return true;
 }

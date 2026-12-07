@@ -90,13 +90,7 @@ final class TranscriptViewController: UIViewController {
         updatePlanning()
         composer.addAccessory(modelConfigBar)
         PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
-        pullRequests.onRemove = { [weak self] pr in
-            guard let self else { return }
-            Task { @MainActor in
-                do { try await client.removeSessionPullRequest(sessionId: sessionId, url: pr.url) }
-                catch { showError(error) }
-            }
-        }
+        pullRequests.presenter = self
         pullRequests.update(session.pullRequestUrls)
         for subview in [collectionView, composer] {
             subview.translatesAutoresizingMaskIntoConstraints = false

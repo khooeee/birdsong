@@ -3,6 +3,8 @@ import { saveSessionMeta } from "../storage/sessionMeta";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionDeps } from "./SessionDeps";
 
+type PullRequestEdit = NonNullable<ManagedSession["pullRequestEdits"]>[string] | undefined;
+
 export class SessionPullRequests {
   constructor(private readonly deps: SessionDeps) {}
 
@@ -10,12 +12,27 @@ export class SessionPullRequests {
     return (await this.deps.hydration.ensure(sessionId))?.pullRequestUrls ?? [];
   }
 
+  async add(sessionId: string, url: unknown): Promise<void> {
+    const { session, canonicalUrl } = this.editTarget(sessionId, url);
+    return this.addUrl(session, canonicalUrl);
+  }
+
   /** Keep a pasted URL independently of the transcript unless the user removed it in the meantime. */
-  async remember(
-    session: ManagedSession, url: string, previous: "added" | "removed" | undefined,
-  ): Promise<void> {
+  remember(session: ManagedSession, url: string, previous: PullRequestEdit): Promise<void> {
+    return this.addUrl(session, url, (current) => current === previous);
+  }
+
+  async remove(sessionId: string, url: unknown): Promise<void> {
+    const { session, canonicalUrl } = this.editTarget(sessionId, url);
+    await saveSessionMeta(session, (current) =>
+      current?.[canonicalUrl] === "removed" ? current : { ...current, [canonicalUrl]: "removed" });
+    this.publish(sessionId);
+  }
+
+  private async addUrl(session: ManagedSession, url: string, shouldAdd = (_current: PullRequestEdit) => true) {
     await saveSessionMeta(session, (current) => {
-      if (current?.[url] !== previous || previous === "added") return current;
+      const edit = current?.[url];
+      if (edit === "added" || !shouldAdd(edit)) return current;
       const edits = { ...current };
       delete edits[url];
       return { ...edits, [url]: "added" };
@@ -23,15 +40,12 @@ export class SessionPullRequests {
     this.publish(session.id);
   }
 
-  async remove(sessionId: string, url: unknown): Promise<void> {
+  private editTarget(sessionId: string, url: unknown) {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const session = this.deps.state.sessions.get(sessionId);
     if (!session) throw new Error("Session not found");
-
-    await saveSessionMeta(session, (current) =>
-      current?.[pr.url] === "removed" ? current : { ...current, [pr.url]: "removed" });
-    this.publish(sessionId);
+    return { session, canonicalUrl: pr.url };
   }
 
   private publish(sessionId: string): void {

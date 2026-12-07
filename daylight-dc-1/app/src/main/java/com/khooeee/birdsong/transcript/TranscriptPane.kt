@@ -146,7 +146,7 @@ fun TranscriptPane(
                 BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
                 VoiceButton(voice, client.voice, session.id)
             }
-            SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty(), onAlert)
+            SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty())
             Box(Modifier.weight(1f)) {
                 val current = turns
                 when {

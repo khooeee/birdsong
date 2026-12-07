@@ -11,6 +11,17 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze`,
     },
     {
+      method: "POST",
+      path: "/sessions/:id/pull-requests",
+      auth: true,
+      summary: "Add a GitHub PR link to the session and its snooze suggestions",
+      body: { url: "string — GitHub pull request URL" },
+      response: { ok: "true", pullRequestUrls: "string[] — current session PR URLs" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"url":"https://github.com/owner/repo/pull/123"}' ${b}/sessions/<id>/pull-requests`,
+    },
+    {
       method: "DELETE",
       path: "/sessions/:id/pull-requests",
       auth: true,
