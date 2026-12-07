@@ -3,7 +3,9 @@ import * as fs from "node:fs/promises";
 import { isAgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig, SessionUsage } from "../../shared/session";
 import type { ManagedSession } from "../sessions/ManagedSession";
+import { metaFromSession } from "./metaFromSession";
 import { isMissingFile } from "./isMissingFile";
+import { readPullRequestEdits } from "./readPullRequestEdits";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 
@@ -25,6 +27,7 @@ export type SessionMeta = Pick<
   | "interrupted"
   | "unread"
   | "handoffPending"
+  | "pullRequestEdits"
 >;
 
 function readUsage(value: unknown): SessionUsage | undefined {
@@ -80,6 +83,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       interrupted: (parsed.interrupted ?? parsed.paused) === true || undefined,
       unread: parsed.unread === true || undefined,
       handoffPending: parsed.handoffPending === true || undefined,
+      pullRequestEdits: readPullRequestEdits(parsed.pullRequestEdits),
     };
   } catch (err) {
     if (isMissingFile(err)) return null;
@@ -87,6 +91,28 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
   }
 }
 
-export async function saveSessionMeta(sessionId: string, meta: SessionMeta): Promise<void> {
-  await writeFileAtomic(sessionMetaPath(sessionId), JSON.stringify(meta, null, 2));
+const pendingSaves = new Map<string, Promise<void>>();
+
+export async function saveSessionMeta(
+  session: ManagedSession,
+  editPullRequests?: (current: SessionMeta["pullRequestEdits"]) => SessionMeta["pullRequestEdits"],
+): Promise<void> {
+  const { id } = session;
+  // Compute and publish the edit inside the same queue as everyday metadata saves.
+  const save = (pendingSaves.get(id) ?? Promise.resolve()).then(async () => {
+    const meta = metaFromSession(session);
+    if (editPullRequests) {
+      meta.pullRequestEdits = editPullRequests(meta.pullRequestEdits);
+      if (meta.pullRequestEdits === session.pullRequestEdits) return;
+    }
+    await writeFileAtomic(sessionMetaPath(id), JSON.stringify(meta, null, 2));
+    if (editPullRequests) session.pullRequestEdits = meta.pullRequestEdits;
+  });
+  const settled = save.catch(() => undefined);
+  pendingSaves.set(id, settled);
+  try {
+    await save;
+  } finally {
+    if (pendingSaves.get(id) === settled) pendingSaves.delete(id);
+  }
 }

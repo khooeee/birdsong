@@ -118,6 +118,7 @@ final class SnoozeSessionViewController: UIViewController {
         let until = picker.date
         let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
         let waitForApproval = trigger == .approval
+        let rememberUrl = pullRequestFields.isPasting
         let prompt = promptField.text
         if isTimed && until <= .now {
             errorLabel.show("Choose a time in the future.")
@@ -131,7 +132,7 @@ final class SnoozeSessionViewController: UIViewController {
                 let pinned: Bool
                 if let pullRequest {
                     pinned = try await client.snoozeSession(
-                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompt: prompt
+                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompt: prompt, rememberUrl: rememberUrl
                     )
                 } else {
                     pinned = try await client.snoozeSession(session.id, until: until, prompt: prompt)

@@ -78,8 +78,10 @@ export interface BirdsongApi {
   /** Adds a snooze; one with the same trigger takes the new prompts instead. */
   snoozeSession: (sessionId: string, at: string, prompts?: SnoozePrompts) => Promise<SessionSnooze>;
   snoozeSessionForPullRequest: (
-    sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: SnoozePrompts,
+    sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: SnoozePrompts, rememberUrl?: boolean,
   ) => Promise<SessionSnooze>;
+  sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
+  removeSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
   /** Cancels one snooze; cancelling the last pins the session. */
   cancelSnooze: (sessionId: string, snoozeId: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;

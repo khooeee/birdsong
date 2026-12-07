@@ -22,5 +22,6 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     interrupted: meta?.interrupted,
     unread: meta?.unread,
     handoffPending: meta?.handoffPending,
+    pullRequestEdits: meta?.pullRequestEdits,
   };
 }

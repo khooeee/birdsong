@@ -1,6 +1,5 @@
 import { nextActiveAfterClose } from "../railLists/nextActiveAfterClose";
 import { removeSessionFromLists } from "../railLists/removeSessionFromLists";
-import { metaFromSession } from "../storage/metaFromSession";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import { clearUsageLimitResume } from "./clearUsageLimitResume";
@@ -16,7 +15,7 @@ export async function softCloseSession(
   // A closed session must not prompt itself when it is reopened.
   clearUsageLimitResume(session);
   session.interrupted = undefined;
-  await saveSessionMeta(sessionId, metaFromSession(session));
+  await saveSessionMeta(session);
   if (state.hydrated.has(sessionId)) {
     await saveTranscript(sessionId, state.transcripts.get(sessionId) ?? []);
   }

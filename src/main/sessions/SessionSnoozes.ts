@@ -11,6 +11,7 @@ import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { ManagedSession } from "./ManagedSession";
+import type { SessionPullRequests } from "./SessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
 
 /** How long a timed snooze waits between looks, so a changed clock or a missed timer still ends it. */
@@ -43,7 +44,10 @@ export class SessionSnoozes {
     () => this.check(),
   );
 
-  constructor(private readonly deps: SessionDeps) {}
+  constructor(
+    private readonly deps: SessionDeps,
+    private readonly sessionPullRequests: SessionPullRequests,
+  ) {}
 
   start(): void {
     if (this.running) return;
@@ -83,7 +87,7 @@ export class SessionSnoozes {
    * condition takes the new prompts instead. A PR that has already finished ends the snooze at once.
    */
   async snoozeForPullRequest(
-    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompts?: unknown,
+    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompts?: unknown, rememberUrl = true,
   ): Promise<SessionSnooze> {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
@@ -91,11 +95,18 @@ export class SessionSnoozes {
     const session = this.getSession(sessionId);
     const pins = this.cleared.get(session);
     const watch = { url: pr.url, condition };
+    const previousEdit = session.pullRequestEdits?.[pr.url];
+    const ensureUnchanged = () => {
+      if (session !== this.getSession(sessionId) || pins !== this.cleared.get(session)) {
+        throw new Error("The session was pinned while setting the snooze. Snooze it again.");
+      }
+    };
     const status = await this.pullRequests.read(watch);
-    if (session !== this.getSession(sessionId) || pins !== this.cleared.get(session)) {
-      throw new Error("The session was pinned while setting the snooze. Snooze it again.");
+    ensureUnchanged();
+    if (rememberUrl) {
+      await this.sessionPullRequests.remember(session, pr.url, previousEdit);
+      ensureUnchanged();
     }
-
     const snooze = this.add(session, { id: newSnoozeId(), pullRequest: watch, ...(wakePrompts && { prompts: wakePrompts }) });
     const ready = this.pullRequestPollingReady;
     this.pullRequests.track(snooze, ready);

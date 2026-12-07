@@ -25,6 +25,7 @@ export async function forkSession(
     addSession: (session, transcript) => {
       state.prependSession(session, pin);
       state.transcripts.set(session.id, transcript);
+      state.refreshPullRequests(session.id);
       state.hydrated.add(session.id);
       void state.subagentTranscripts.copySession(sessionId, session.id).catch(() => undefined);
     },

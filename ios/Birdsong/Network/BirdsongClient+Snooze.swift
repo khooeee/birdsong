@@ -5,19 +5,39 @@ extension BirdsongClient {
         let pinned: Bool
     }
 
+    private struct SnoozeBody: Encodable {
+        var at: String?
+        var pullRequestUrl: String?
+        var pullRequestApprovalUrl: String?
+        var rememberPullRequest: Bool?
+        var prompt: String?
+    }
+
     func snoozePullRequests(_ sessionId: String) async throws -> [String] {
         try await sendJSON(config.request(["sessions", sessionId, "snooze"]), as: [String].self)
     }
 
+    func removeSessionPullRequest(sessionId: String, url: URL) async throws {
+        let request = try config.jsonRequest(
+            ["sessions", sessionId, "pull-requests"], method: "DELETE", body: ["url": url.absoluteString]
+        )
+        _ = try await sendJSON(request, as: [String: Bool].self)
+    }
+
     func snoozeSession(_ sessionId: String, until: Date, prompt: String?) async throws -> Bool {
-        try await sendSnooze(sessionId, body: ["at": until.ISO8601Format()], prompt: prompt)
+        try await sendSnooze(sessionId, body: SnoozeBody(at: until.ISO8601Format(), prompt: prompt))
     }
 
     func snoozeSession(
-        _ sessionId: String, pullRequest: URL, waitForApproval: Bool, prompt: String?
+        _ sessionId: String, pullRequest: URL, waitForApproval: Bool, prompt: String?, rememberUrl: Bool
     ) async throws -> Bool {
-        let key = waitForApproval ? "pullRequestApprovalUrl" : "pullRequestUrl"
-        return try await sendSnooze(sessionId, body: [key: pullRequest.absoluteString], prompt: prompt)
+        let url = pullRequest.absoluteString
+        return try await sendSnooze(sessionId, body: SnoozeBody(
+            pullRequestUrl: waitForApproval ? nil : url,
+            pullRequestApprovalUrl: waitForApproval ? url : nil,
+            rememberPullRequest: rememberUrl,
+            prompt: prompt
+        ))
     }
 
     /// Cancels one snooze; true when it was the last, which pins the session.
@@ -26,9 +46,7 @@ extension BirdsongClient {
         return try await sendJSON(request, as: SnoozeReply.self).pinned
     }
 
-    private func sendSnooze(_ sessionId: String, body: [String: String], prompt: String?) async throws -> Bool {
-        var body = body
-        body["prompt"] = prompt
+    private func sendSnooze(_ sessionId: String, body: SnoozeBody) async throws -> Bool {
         let request = try config.jsonRequest(["sessions", sessionId, "snooze"], body: body)
         return try await sendJSON(request, as: SnoozeReply.self).pinned
     }

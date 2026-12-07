@@ -1,7 +1,6 @@
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
 import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { saveSessionMeta } from "../storage/sessionMeta";
-import { metaFromSession } from "../storage/metaFromSession";
 import type { BrowserWindow } from "electron";
 import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
@@ -21,6 +20,7 @@ import { SessionAgents } from "./SessionAgents";
 import { UsageLimitResumer } from "./UsageLimitResumer";
 import { SessionFind } from "./SessionFind";
 import { SessionRail } from "./SessionRail";
+import { SessionPullRequests } from "./SessionPullRequests";
 import { SessionSnoozes } from "./SessionSnoozes";
 import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
@@ -67,7 +67,7 @@ export class SessionManager {
   readonly workingFolders = new SessionWorkingFolders({
     getSession: (id) => this.state.sessions.get(id),
     ensure: (id) => this.hydration.ensure(id),
-    save: (session) => saveSessionMeta(session.id, metaFromSession(session)),
+    save: saveSessionMeta,
     emit: () => this.state.emitSessions(),
   });
   private worktrees = new AgentWorktrees(this.workingFolders);
@@ -81,8 +81,9 @@ export class SessionManager {
     agents: this.agents,
   };
   private rail = new SessionRail(this.deps);
+  readonly pullRequests = new SessionPullRequests(this.deps);
   /** Timed and pull request snoozes; a snoozed session leaves Pinned until its last snooze ends. */
-  readonly snoozes = new SessionSnoozes(this.deps);
+  readonly snoozes = new SessionSnoozes(this.deps, this.pullRequests);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
 

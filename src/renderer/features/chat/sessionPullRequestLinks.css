@@ -1,0 +1,58 @@
+.session-header-heading:has(.session-pr-links) { min-width: 0; }
+
+.session-pr-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.session-pr-links a,
+.session-pr-list a {
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-pr-manage {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.session-pr-manage:hover { background: var(--bg-3); }
+
+.session-pr-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+}
+
+.session-pr-dialog::backdrop { background: var(--backdrop); }
+
+.session-pr-list {
+  display: grid;
+  gap: 8px;
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.session-pr-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.session-pr-done { align-self: flex-end; }

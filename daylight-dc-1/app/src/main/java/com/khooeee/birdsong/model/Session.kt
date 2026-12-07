@@ -20,6 +20,7 @@ data class Session(
     val resumeAt: Double? = null,
     /** Pending snoozes in the order added; absent when there are none, or from an older Mac app. */
     val snoozes: List<SessionSnooze>? = null,
+    val pullRequestUrls: List<String>? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
     @JsonNames("paused", "stopped")
     val interrupted: Boolean? = null,

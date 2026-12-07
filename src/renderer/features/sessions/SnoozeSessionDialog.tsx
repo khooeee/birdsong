@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import type { Session } from "../../../shared/session";
@@ -32,11 +32,24 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
   const [error, setError] = useState("");
 
   const pending = session.snoozes ?? [];
+  const urls = session.pullRequestUrls;
+
+  // Keep the default the user saw, even as new links arrive during a streamed turn.
+  if (kind !== "time") {
+    if (selectedPr === undefined && urls?.[0]) setSelectedPr(urls[0]);
+    else if (selectedPr && !urls?.includes(selectedPr)) setSelectedPr("");
+  }
+
+  useEffect(() => {
+    if (kind !== "time") void window.birdsong.sessionPullRequestUrls(session.id).catch(() => undefined);
+  }, [kind, session.id]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
-    const pullRequestUrl = new FormData(event.currentTarget).get("pullRequestUrl");
+    const fields = new FormData(event.currentTarget);
+    const pastedUrl = fields.get("pastedPullRequestUrl");
+    const pullRequestUrl = pastedUrl ?? fields.get("pullRequestUrl");
     setSaving(true);
     setError("");
     try {
@@ -46,7 +59,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         await window.birdsong.snoozeSession(session.id, date.toISOString(), { prompt });
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
-        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind, { prompt });
+        await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind, { prompt }, pastedUrl !== null);
       }
       dialog.current?.close();
     } catch (error) {
@@ -84,7 +97,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
               onChange={(event) => setDue(event.target.value)} />
           </label>
         ) : (
-          <SnoozePullRequestFields sessionId={session.id}
+          <SnoozePullRequestFields urls={urls}
             selectedPr={selectedPr} onSelectPr={setSelectedPr}
             url={url} onChangeUrl={setUrl} disabled={saving} />
         )}
