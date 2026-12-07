@@ -52,7 +52,6 @@ export const controlResponseTypes = {
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",
     snoozes: 'optional [{ id, until?: epoch ms, pullRequest?: { url, condition: "checks" | "approval" }, prompts?: { prompt?, ifPassed?, ifFailed? } }] — pending snoozes in the order added; each sends its prompt when it ends, and the last one to end pins the session',
     interrupted: "optional boolean — quitting interrupted this session mid-turn; a prompt clears it",
-    paused: "optional boolean — compatibility alias for interrupted",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",
     unread: "optional boolean — a turn finished while the session was off screen",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
