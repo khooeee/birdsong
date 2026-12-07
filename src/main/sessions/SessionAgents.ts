@@ -105,6 +105,7 @@ export class SessionAgents {
     const callbacks: SessionCallbacks = {
       ...warmCallbacks,
       onForkSupport: (supported) => this.noteForkSupport(agent, supported),
+      onSteeringSupport: (supported) => this.noteSteeringSupport(agent, supported),
     };
     return new AcpSession(newSessionId(), agent, cwd, callbacks);
   }
@@ -130,6 +131,7 @@ export class SessionAgents {
       },
       emitSessions: () => state.emitSessions(),
       noteForkSupport: (agent, supported) => this.noteForkSupport(agent, supported),
+      noteSteeringSupport: (agent, supported) => this.noteSteeringSupport(agent, supported),
       queuePersist: () => persistence.queuePersist(),
       scheduleResume: (session, resetAt, retryPrompt) => this.resumer.schedule(session, resetAt, retryPrompt),
       cancelResume: (sessionId) => this.resumer.cancel(sessionId),
@@ -157,6 +159,10 @@ export class SessionAgents {
 
   private noteForkSupport(agent: AgentKind, supported: boolean): void {
     if (this.state.forkSupport.record(agent, supported)) this.state.emitSessions();
+  }
+
+  private noteSteeringSupport(agent: AgentKind, supported: boolean): void {
+    if (this.state.steeringSupport.record(agent, supported)) this.persistence.queuePersist();
   }
 
   private async refreshCommands(session: Session): Promise<void> {

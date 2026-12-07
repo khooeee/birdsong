@@ -38,6 +38,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const available = useAvailableAgents();
+  const [learnedSteering, setLearnedSteering] = useState(prefs.agentSteering);
   const agentOptions = useMemo(
     () => AGENT_KINDS.filter((kind) => available === null || available.includes(kind)),
     [available],
@@ -45,6 +46,22 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
   const draft = useNewSessionDraft(selectedAgent, cwd);
+  // Persisted from each agent's last connection; the selected agent's draft corrects it live.
+  const steering = useMemo(
+    () => (selectedAgent && draft.supportsSteering !== undefined
+      ? { ...learnedSteering, [selectedAgent]: draft.supportsSteering }
+      : learnedSteering),
+    [learnedSteering, selectedAgent, draft.supportsSteering],
+  );
+
+  useEffect(() => {
+    let live = true;
+    void window.birdsong.getSettings().then(
+      (settings) => { if (live) setLearnedSteering(settings.agentSteering); },
+      () => undefined,
+    );
+    return () => { live = false; };
+  }, []);
   const planUnavailable = draft.supportsPlanning === false;
   // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
@@ -108,6 +125,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       <AgentRadioGrid
         agents={agentOptions}
         value={selectedAgent}
+        steering={steering}
         disabled={busy}
         onChange={setAgent}
         onKeyDown={createOnEnter}

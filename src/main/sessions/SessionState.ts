@@ -6,6 +6,7 @@ import type { AcpSession } from "../acp/session";
 import { WarmSessionPool } from "../acp/WarmSessionPool";
 import { agentOffersPlanning } from "../acp/agentOffersPlanning";
 import { AgentForkSupport } from "../acp/AgentForkSupport";
+import { AgentSteeringSupport } from "../acp/AgentSteeringSupport";
 import { prependPinnedInLists } from "../railLists/prependPinnedInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { keepHomeFirst } from "../railLists/keepHomeFirst";
@@ -35,6 +36,7 @@ export class SessionState {
   askOwners = new Map<string, string>();
   warm = new WarmSessionPool<AcpSession>();
   forkSupport = new AgentForkSupport();
+  steeringSupport = new AgentSteeringSupport();
   observer: SessionObserver | null = null;
   /** Main-process taps on every renderer event (remote clients). */
   listeners = listenerSet<Parameters<SessionEventListener>>();

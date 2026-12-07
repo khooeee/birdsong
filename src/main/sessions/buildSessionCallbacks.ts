@@ -17,6 +17,7 @@ type CallbackDeps = {
   noteUnread: (sessionId: string) => void;
   emitSessions: () => void;
   noteForkSupport: (agent: AgentKind, supported: boolean) => void;
+  noteSteeringSupport: (agent: AgentKind, supported: boolean) => void;
   queuePersist: () => void;
   scheduleResume: (session: Session, resetAt: number, retryPrompt?: string) => void;
   cancelResume: (sessionId: string) => boolean;
@@ -53,6 +54,7 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
     onStatus: (status, error) => deps.setStatus(session.id, status, error ?? null),
     onSteeringSupport: (supported) => {
       session.supportsSteering = supported;
+      deps.noteSteeringSupport(session.agent, supported);
       deps.emitSessions();
     },
     onForkSupport: (supported) => deps.noteForkSupport(session.agent, supported),

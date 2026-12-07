@@ -28,6 +28,8 @@ export interface AppSettings {
   lastPin: boolean;
   /** Model and effort each agent last created a session with from the new session modal. */
   lastAgentConfig: Partial<Record<AgentKind, SessionModelConfig>>;
+  /** Whether each agent steered on its last connection; absent until it first connects. */
+  agentSteering: Partial<Record<AgentKind, boolean>>;
   /** Folder of the Home session at the top of the rail; empty turns Home off. */
   homeCwd: string;
   /** Agent the Home session runs. */
