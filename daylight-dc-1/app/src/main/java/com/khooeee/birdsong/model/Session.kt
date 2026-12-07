@@ -2,7 +2,6 @@ package com.khooeee.birdsong.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonNames
 
 /** One desktop session as the rail lists it. */
 @Serializable
@@ -22,7 +21,6 @@ data class Session(
     val snoozes: List<SessionSnooze>? = null,
     val pullRequestUrls: List<String>? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
-    @JsonNames("paused", "stopped")
     val interrupted: Boolean? = null,
     val modelConfig: SessionModelConfig? = null,
     /** Context window tokens; absent until the agent reports them, or from an older Mac app. */

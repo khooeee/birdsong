@@ -20,9 +20,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     /// Pending snoozes in the order added; absent when there are none, or from an older Mac app.
     let snoozes: [SessionSnooze]?
     let pullRequestUrls: [String]?
-    /// Quitting interrupted this session mid-turn. Older desktop apps send "paused".
+    /// Quitting interrupted this session mid-turn.
     private let interrupted: Bool?
-    private let paused: Bool?
     let modelConfig: SessionModelConfig?
     /// Context window tokens; absent until the agent reports them, or from an older Mac app.
     let usage: SessionUsage?
@@ -37,7 +36,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     /// The agent's predicted next prompt; absent when it has none, or from an older Mac app.
     let promptSuggestion: PromptSuggestion?
 
-    var isInterrupted: Bool { interrupted ?? paused ?? false }
+    var isInterrupted: Bool { interrupted ?? false }
     var isSnoozed: Bool { !(snoozes ?? []).isEmpty }
 
     var continuationNotice: String? {
