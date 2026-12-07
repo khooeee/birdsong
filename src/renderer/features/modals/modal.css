@@ -1,10 +1,5 @@
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
+.app-modal::backdrop {
   background: var(--backdrop);
-  display: grid;
-  place-items: center;
-  z-index: 40;
 }
 
 .modal {
@@ -17,6 +12,14 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.modal.app-modal:not([open]) {
+  display: none;
+}
+
+.modal:where(.app-modal) {
+  color: inherit;
 }
 
 .modal label {

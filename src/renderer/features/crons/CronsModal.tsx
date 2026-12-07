@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import { cronLabel } from "../../../shared/cronLabel";
@@ -6,7 +6,7 @@ import type { CronsSnapshot } from "../../../shared/cronsSnapshot";
 import { errorMessage } from "../../../shared/errorMessage";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { CronForm } from "./CronForm";
-import "../modals/modal.css";
+import { Modal } from "../modals/Modal";
 import "./crons.css";
 
 /** The Crons window from the rail's More menu: list, add, edit, enable, disable and delete crons. */
@@ -19,8 +19,6 @@ export function CronsModal({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const blocked = busy || !snapshot || snapshot.errors.length > 0;
-
-  useLayoutEffect(() => { dialogRef.current?.showModal(); }, []);
 
   useEffect(() => {
     let stopped = false;
@@ -57,8 +55,8 @@ export function CronsModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <dialog ref={dialogRef} className="crons-dialog" aria-labelledby="crons-title"
-      closedby={busy ? "none" : "any"} onClose={onClose}
+    <Modal ref={dialogRef} className="crons-dialog" aria-labelledby="crons-title"
+      dismissDisabled={busy} onClose={onClose}
       onKeyDown={(event) => {
         // Escape leaves the form first; a second Escape closes the window.
         if (event.key === "Escape" && editing !== null && !busy && !event.nativeEvent.isComposing) {
@@ -114,6 +112,6 @@ export function CronsModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </dialog>
+    </Modal>
   );
 }

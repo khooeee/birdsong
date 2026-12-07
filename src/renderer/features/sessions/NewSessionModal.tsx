@@ -6,7 +6,7 @@ import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
-import { useModalKeyboard } from "../modals/useModalKeyboard";
+import { Modal } from "../modals/Modal";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
@@ -17,7 +17,6 @@ import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
 import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
 import { useRecentFolders } from "./useRecentFolders";
-import "../modals/modal.css";
 import "./newSessionModal.css";
 
 interface Props {
@@ -37,7 +36,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const available = useAvailableAgents();
   const agentOptions = useMemo(
     () => AGENT_KINDS.filter((kind) => available === null || available.includes(kind)),
@@ -94,136 +93,134 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     void create();
   };
 
-  useModalKeyboard(dialogRef, busy ? null : onCancel);
   useModalPromptFocusShortcut(fieldRef);
   useAgentShortcuts(agentOptions, setAgent, busy);
 
   return (
-    <div
-      className="modal-backdrop"
-      onClick={() => {
-        if (!busy) onCancel();
-      }}
+    <Modal
+      ref={dialogRef}
+      className="modal new-session-modal"
+      aria-labelledby="new-session-title"
+      dismissDisabled={busy}
+      onClose={onCancel}
     >
-      <div ref={dialogRef} className="modal new-session-modal" onClick={(e) => e.stopPropagation()}>
-        <h2>New agent session</h2>
-        <AgentRadioGrid
-          agents={agentOptions}
-          value={selectedAgent}
-          disabled={busy}
-          onChange={setAgent}
-          onKeyDown={createOnEnter}
+      <h2 id="new-session-title">New agent session</h2>
+      <AgentRadioGrid
+        agents={agentOptions}
+        value={selectedAgent}
+        disabled={busy}
+        onChange={setAgent}
+        onKeyDown={createOnEnter}
+      />
+      <div className="new-session-config">
+        <NewSessionConfigSelect
+          label="Model"
+          config={draft.options.find((option) => option.category === "model")}
+          loading={draft.loading}
+          disabled={busy || draft.updating}
+          onChange={(value) => void draft.select("model", value)}
         />
-        <div className="new-session-config">
-          <NewSessionConfigSelect
-            label="Model"
-            config={draft.options.find((option) => option.category === "model")}
-            loading={draft.loading}
-            disabled={busy || draft.updating}
-            onChange={(value) => void draft.select("model", value)}
-          />
-          <NewSessionConfigSelect
-            label="Effort"
-            config={draft.options.find((option) => option.category === "thought_level")}
-            loading={draft.loading}
-            disabled={busy || draft.updating}
-            onChange={(value) => void draft.select("thought_level", value)}
-          />
-          {draft.error && <div className="new-session-config-error" role="status">{draft.error}</div>}
-          {draft.missingFolder && (
-            <div className="new-session-config-note" role="status">
-              This folder doesn't exist yet. You'll be asked to create it.
-            </div>
-          )}
-        </div>
-        <label>
-          Session Folder
-          <SessionFolderField
-            value={cwd}
-            recent={recentFolders}
-            disabled={busy}
-            onChange={setCwd}
-            onSubmit={() => void create()}
-          />
-        </label>
-        <label>
-          {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
-          {asksPrompt ? (
-            <ComposerPrompt
-              className={command !== null ? "new-session-prompt shell" : "new-session-prompt"}
-              draft={prompt}
-              placeholder="Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
-              promptRef={fieldRef}
-              commands={draft.commands}
-              disabled={busy}
-              onDraftChange={setPrompt}
-              onPaste={(e) => {
-                void applyPromptImagePaste({
-                  event: e.nativeEvent,
-                  sessionId: null,
-                  draft: prompt,
-                  textarea: e.currentTarget,
-                  onDraftChange: setPrompt,
-                  onError: setError,
-                });
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  void create();
-                  return true;
-                }
-                return false;
-              }}
-            />
-          ) : (
-            <textarea
-              ref={fieldRef}
-              className="new-session-prompt"
-              value={title}
-              disabled={busy}
-              onChange={(e) => setTitle(e.target.value)}
-              onKeyDown={createOnEnter}
-              spellCheck={false}
-            />
-          )}
-        </label>
-        <div className="modal-checks">
-          <label className="modal-check" title={planUnavailable ? "This agent doesn't offer Plan mode" : undefined}>
-            <input
-              type="checkbox"
-              checked={plan && !planUnavailable}
-              disabled={busy || !selectedAgent || planUnavailable}
-              onChange={(e) => setPlan(e.target.checked)}
-              onKeyDown={createOnEnter}
-            />
-            Plan
-          </label>
-          <label className="modal-check">
-            <input
-              type="checkbox"
-              checked={pin}
-              disabled={busy}
-              onChange={(e) => setPin(e.target.checked)}
-              onKeyDown={createOnEnter}
-            />
-            Pin
-          </label>
-        </div>
-        {error && <div style={{ color: "var(--danger)" }}>{error}</div>}
-        <div className="composer-actions" style={{ justifyContent: "flex-end" }}>
-          <button type="button" className="btn" disabled={busy} onClick={onCancel}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="btn primary"
-            disabled={!canCreate}
-            onClick={() => void create()}
-          >
-            {busy ? "Starting…" : "Create"}
-          </button>
-        </div>
+        <NewSessionConfigSelect
+          label="Effort"
+          config={draft.options.find((option) => option.category === "thought_level")}
+          loading={draft.loading}
+          disabled={busy || draft.updating}
+          onChange={(value) => void draft.select("thought_level", value)}
+        />
+        {draft.error && <div className="new-session-config-error" role="status">{draft.error}</div>}
+        {draft.missingFolder && (
+          <div className="new-session-config-note" role="status">
+            This folder doesn't exist yet. You'll be asked to create it.
+          </div>
+        )}
       </div>
-    </div>
+      <label>
+        Session Folder
+        <SessionFolderField
+          value={cwd}
+          recent={recentFolders}
+          disabled={busy}
+          onChange={setCwd}
+          onSubmit={() => void create()}
+        />
+      </label>
+      <label>
+        {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
+        {asksPrompt ? (
+          <ComposerPrompt
+            className={command !== null ? "new-session-prompt shell" : "new-session-prompt"}
+            draft={prompt}
+            placeholder="Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+            promptRef={fieldRef}
+            commands={draft.commands}
+            disabled={busy}
+            onDraftChange={setPrompt}
+            onPaste={(e) => {
+              void applyPromptImagePaste({
+                event: e.nativeEvent,
+                sessionId: null,
+                draft: prompt,
+                textarea: e.currentTarget,
+                onDraftChange: setPrompt,
+                onError: setError,
+              });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                void create();
+                return true;
+              }
+              return false;
+            }}
+          />
+        ) : (
+          <textarea
+            ref={fieldRef}
+            className="new-session-prompt"
+            value={title}
+            disabled={busy}
+            onChange={(e) => setTitle(e.target.value)}
+            onKeyDown={createOnEnter}
+            spellCheck={false}
+          />
+        )}
+      </label>
+      <div className="modal-checks">
+        <label className="modal-check" title={planUnavailable ? "This agent doesn't offer Plan mode" : undefined}>
+          <input
+            type="checkbox"
+            checked={plan && !planUnavailable}
+            disabled={busy || !selectedAgent || planUnavailable}
+            onChange={(e) => setPlan(e.target.checked)}
+            onKeyDown={createOnEnter}
+          />
+          Plan
+        </label>
+        <label className="modal-check">
+          <input
+            type="checkbox"
+            checked={pin}
+            disabled={busy}
+            onChange={(e) => setPin(e.target.checked)}
+            onKeyDown={createOnEnter}
+          />
+          Pin
+        </label>
+      </div>
+      {error && <div style={{ color: "var(--danger)" }}>{error}</div>}
+      <div className="composer-actions" style={{ justifyContent: "flex-end" }}>
+        <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!canCreate}
+          onClick={() => void create()}
+        >
+          {busy ? "Starting…" : "Create"}
+        </button>
+      </div>
+    </Modal>
   );
 }

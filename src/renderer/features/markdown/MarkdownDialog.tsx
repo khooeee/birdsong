@@ -1,7 +1,6 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useModalKeyboard } from "../modals/useModalKeyboard";
-import "../modals/modal.css";
+import { Modal } from "../modals/Modal";
 import "./markdownDialog.css";
 
 export function MarkdownDialog({
@@ -19,32 +18,26 @@ export function MarkdownDialog({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-  useModalKeyboard(dialogRef, onClose);
-
   return createPortal(
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className={`modal markdown-dialog ${className}`}
-        role="dialog"
-        aria-label={label}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="markdown-dialog-header">
-          {heading}
-          <button ref={closeRef} type="button" className="btn" aria-label={closeLabel} data-tooltip="Close" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        {children}
+    <Modal
+      ref={dialogRef}
+      initialFocusRef={closeRef}
+      className={`modal markdown-dialog ${className}`}
+      aria-label={label}
+      onClose={onClose}
+    >
+      <div className="markdown-dialog-header">
+        {heading}
+        <button ref={closeRef} type="button" className="btn" aria-label={closeLabel} data-tooltip="Close"
+          onClick={() => dialogRef.current?.close()}>
+          ✕
+        </button>
       </div>
-    </div>,
+      {children}
+    </Modal>,
     document.body,
   );
 }

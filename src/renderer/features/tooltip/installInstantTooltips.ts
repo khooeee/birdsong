@@ -26,6 +26,9 @@ export function installInstantTooltips(): void {
     active = el;
     watcher.disconnect();
     watcher.observe(el, { attributes: true, attributeFilter: ["data-tooltip"] });
+    // Tooltips for native dialogs need to render in the same top layer.
+    const container = el.closest("dialog[open]") ?? document.body;
+    if (tip.parentElement !== container) container.appendChild(tip);
     tip.textContent = text;
     tip.hidden = false;
     const rect = el.getBoundingClientRect();

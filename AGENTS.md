@@ -67,6 +67,8 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Agents (ACP) | `acp/`, with the bundled [Pi steering patch](vendor/pi-acp/README.md) under `vendor/pi-acp/` | `sessions/NewSessionModal.tsx`, `sessions/AgentRadioGrid.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
 | Custom MCP servers | `mcp/` | `mcp/` | — | — |
 
+Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation.
+
 ## Recipes
 
 **Add an ACP agent** (see #94):

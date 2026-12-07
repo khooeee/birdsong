@@ -12,14 +12,6 @@
   overflow: hidden;
 }
 
-.settings-modal::backdrop {
-  background: var(--backdrop);
-}
-
-.modal.settings-modal:not([open]) {
-  display: none;
-}
-
 .settings-modal > h2,
 .settings-footer {
   padding: var(--space-4) var(--space-5);

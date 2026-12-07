@@ -26,7 +26,6 @@
   background: transparent;
   color: var(--text);
 }
-.crons-dialog::backdrop { background: var(--backdrop); }
 .modal.crons-modal { width: min(760px, calc(100vw - 32px)); max-height: 85vh; }
 .crons-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .crons-header h2 { margin: 0; }
