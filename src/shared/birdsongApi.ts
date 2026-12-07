@@ -17,7 +17,6 @@ import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
 import type { PullRequestSnooze } from "./pullRequestSnooze";
 import type { SessionSnooze } from "./sessionSnooze";
-import type { SnoozePrompts } from "./snoozePrompts";
 import type { CronsSnapshot } from "./cronsSnapshot";
 import type { DirListing } from "./dirListing";
 import type { FindInFilesResult } from "./findInFilesResult";
@@ -75,10 +74,10 @@ export interface BirdsongApi {
   renameSession: (sessionId: string, title: string) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
-  /** Adds a snooze; one with the same trigger takes the new prompts instead. */
-  snoozeSession: (sessionId: string, at: string, prompts?: SnoozePrompts) => Promise<SessionSnooze>;
+  /** Adds a snooze; one with the same trigger takes the new prompt instead. */
+  snoozeSession: (sessionId: string, at: string, prompt?: string) => Promise<SessionSnooze>;
   snoozeSessionForPullRequest: (
-    sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompts?: SnoozePrompts, rememberUrl?: boolean,
+    sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: string, rememberUrl?: boolean,
   ) => Promise<SessionSnooze>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
   removeSessionPullRequest: (sessionId: string, url: string) => Promise<void>;

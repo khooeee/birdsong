@@ -3,16 +3,6 @@ import { errorMessage } from "../../../shared/errorMessage";
 import type { SessionSnooze } from "../../../shared/sessionSnooze";
 import { snoozeLabel } from "./snoozeLabel";
 
-function promptPreview({ prompts }: SessionSnooze): string | undefined {
-  if (!prompts) return undefined;
-  const parts = [
-    prompts.prompt && `Prompt: ${prompts.prompt}`,
-    prompts.ifPassed && `If passed: ${prompts.ifPassed}`,
-    prompts.ifFailed && `If failed: ${prompts.ifFailed}`,
-  ];
-  return parts.filter(Boolean).join(" · ") || undefined;
-}
-
 /** A session's pending snoozes, each with a button that cancels it at once. */
 export function SnoozeList({ sessionId, snoozes, disabled, onError }: {
   sessionId: string;
@@ -38,7 +28,7 @@ export function SnoozeList({ sessionId, snoozes, disabled, onError }: {
     <ul className="snooze-list" aria-label="Pending snoozes">
       {snoozes.map((snooze) => {
         const label = snoozeLabel(snooze);
-        const preview = promptPreview(snooze);
+        const preview = snooze.prompt && `Prompt: ${snooze.prompt}`;
         return (
           <li key={snooze.id}>
             <span className="snooze-list-text">

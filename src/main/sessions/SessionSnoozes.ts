@@ -2,7 +2,7 @@ import { powerMonitor } from "electron";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
-import { cleanSnoozePrompts } from "./cleanSnoozePrompts";
+import { cleanSnoozePrompt } from "./cleanSnoozePrompt";
 import { endSnoozes } from "./endSnoozes";
 import { newSnoozeId } from "./newSnoozeId";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
@@ -37,7 +37,7 @@ export class SessionSnoozes {
   private readonly pullRequests = new PullRequestSnoozePolls(
     (session, snooze) => this.isPending(session, snooze),
     (session, snooze, label, result) => {
-      const prompt = pullRequestWakePrompt(snooze.prompts, label, result);
+      const prompt = pullRequestWakePrompt(snooze.prompt, label, result);
       endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result }, prompt }]);
       this.check();
     },
@@ -71,27 +71,27 @@ export class SessionSnoozes {
     this.timer = undefined;
   }
 
-  /** Adds a timed snooze. A pending one for the same time takes the new prompts instead. */
-  async snooze(sessionId: string, at: unknown, inMinutes?: number, prompts?: unknown): Promise<SessionSnooze> {
+  /** Adds a timed snooze. A pending one for the same time takes the new prompt instead. */
+  async snooze(sessionId: string, at: unknown, inMinutes?: number, prompt?: unknown): Promise<SessionSnooze> {
     const session = this.getSession(sessionId);
     const until = resolveSnoozeUntil(at, inMinutes).getTime();
     if (!Number.isFinite(until)) throw new Error("Choose a valid time to pin the session.");
-    const wakePrompts = cleanSnoozePrompts(prompts, "time");
-    const snooze = this.add(session, { id: newSnoozeId(), until, ...(wakePrompts && { prompts: wakePrompts }) });
+    const wakePrompt = cleanSnoozePrompt(prompt);
+    const snooze = this.add(session, { id: newSnoozeId(), until, ...(wakePrompt && { prompt: wakePrompt }) });
     await this.save(sessionId);
     return snooze;
   }
 
   /**
    * Adds a snooze until the pull request's checks finish or it is approved. A pending one for the same PR and
-   * condition takes the new prompts instead. A PR that has already finished ends the snooze at once.
+   * condition takes the new prompt instead. A PR that has already finished ends the snooze at once.
    */
   async snoozeForPullRequest(
-    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompts?: unknown, rememberUrl = true,
+    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl = true,
   ): Promise<SessionSnooze> {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
-    const wakePrompts = cleanSnoozePrompts(prompts, condition);
+    const wakePrompt = cleanSnoozePrompt(prompt);
     const session = this.getSession(sessionId);
     const pins = this.cleared.get(session);
     const watch = { url: pr.url, condition };
@@ -107,7 +107,7 @@ export class SessionSnoozes {
       await this.sessionPullRequests.remember(session, pr.url, previousEdit);
       ensureUnchanged();
     }
-    const snooze = this.add(session, { id: newSnoozeId(), pullRequest: watch, ...(wakePrompts && { prompts: wakePrompts }) });
+    const snooze = this.add(session, { id: newSnoozeId(), pullRequest: watch, ...(wakePrompt && { prompt: wakePrompt }) });
     const ready = this.pullRequestPollingReady;
     this.pullRequests.track(snooze, ready);
     await this.save(sessionId);
@@ -187,7 +187,7 @@ export class SessionSnoozes {
           next = Math.min(next, this.pullRequests.poll(session, snooze, now, requests, force));
         } else if (until !== undefined) {
           if (until > now) next = Math.min(next, until, now + TIME_RECHECK_MS);
-          else ended.push({ session, snooze, end: { kind: "time", until }, prompt: snooze.prompts?.prompt });
+          else ended.push({ session, snooze, end: { kind: "time", until }, prompt: snooze.prompt });
         }
       }
     }

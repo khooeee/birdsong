@@ -34,14 +34,11 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
   if (raw.version !== 1 || typeof raw.activeTabId !== "string") return null;
   if (!Array.isArray(raw.pinned) || !Array.isArray(raw.unpinned)) return null;
   if (!isSettingsObject(raw.settings)) return null;
-  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozes, snoozedUntil, snoozedPullRequests, snoozePrompts } = raw;
+  const { version, activeTabId, settings, pinned, unpinned, homeId, snoozes } = raw;
   return {
     version, activeTabId, settings, pinned, unpinned,
     homeId: typeof homeId === "string" ? homeId : undefined,
     snoozes: isRecord(snoozes) ? snoozes : undefined,
-    snoozedUntil: isRecord(snoozedUntil) ? snoozedUntil : undefined,
-    snoozedPullRequests: isRecord(snoozedPullRequests) ? snoozedPullRequests : undefined,
-    snoozePrompts: isRecord(snoozePrompts) ? snoozePrompts : undefined,
   };
 }
 

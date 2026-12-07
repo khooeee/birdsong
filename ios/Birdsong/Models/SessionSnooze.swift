@@ -6,7 +6,7 @@ struct SessionSnooze: Decodable, Sendable, Hashable, Identifiable {
     /// A timed snooze's end, in epoch milliseconds.
     let until: Double?
     let pullRequest: PullRequestSnooze?
-    let prompts: SnoozePrompts?
+    let prompt: String?
 
     /// What it waits for: "Snoozed until …" or "Waiting for checks on owner/repo#12".
     var label: String {
