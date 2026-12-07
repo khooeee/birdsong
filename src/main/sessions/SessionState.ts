@@ -83,14 +83,12 @@ export class SessionState {
   }
 
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
-  sessionPayload(session: ManagedSession): Session & { paused?: boolean } {
+  sessionPayload(session: ManagedSession): Session {
     const { resumePrompt: _resumePrompt, handoffPending: _handoffPending, ...summary } = session;
     const offersPlanning = session.supportsPlanning ??
       (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
     return {
       ...summary,
-      // Older mobile clients read the interruption flag as "paused".
-      paused: session.interrupted,
       planActive: offersPlanning ? !!session.planningMode : undefined,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),
