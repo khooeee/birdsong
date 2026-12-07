@@ -12,6 +12,6 @@ export interface PersistedState {
   unpinned: string[];
   /** Pending snoozes by unpinned session id. */
   snoozes?: Record<string, SessionSnooze[]>;
-  /** The Home session, which is also first in `pinned` so older builds still show it on top. */
+  /** The Home session; not in `pinned`, though the rail shows it first. */
   homeId?: string;
 }

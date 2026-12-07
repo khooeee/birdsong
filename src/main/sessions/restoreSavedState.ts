@@ -11,7 +11,8 @@ export async function restoreSavedState(
   { state, hydration }: SessionDeps,
   saved: PersistedState,
 ): Promise<void> {
-  const { lists, openIds: savedIds } = loadListsFromPersisted(saved.pinned, saved.unpinned);
+  const pinned = saved.homeId ? [saved.homeId, ...saved.pinned] : saved.pinned;
+  const { lists, openIds: savedIds } = loadListsFromPersisted(pinned, saved.unpinned);
   const metas = await Promise.all(savedIds.map((id) => loadSessionMeta(id)));
   // No meta (missing, or an agent Birdsong no longer runs): hydration would drop it on open, so drop it now.
   const openIds = savedIds.filter((_, i) => metas[i]);

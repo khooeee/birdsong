@@ -5,13 +5,6 @@ import UIKit
 final class IOSShortcut {
     enum Command: String {
         case saveFile, selectDiff
-
-        var defaultChord: String {
-            switch self {
-            case .saveFile: "Meta+S"
-            case .selectDiff: "Shift+Meta+D"
-            }
-        }
     }
 
     private let command: Command
@@ -27,8 +20,8 @@ final class IOSShortcut {
     }
 
     func update(on controller: UIViewController, using bindings: [String: [String]], enabled: Bool = true) {
-        // An empty list clears the command. An older desktop leaves it at the built-in shortcut.
-        let chords = enabled ? bindings[command.rawValue] ?? [command.defaultChord] : []
+        // No chords, or none received yet, clears the command.
+        let chords = enabled ? bindings[command.rawValue] ?? [] : []
         guard current != chords else { return }
         current = chords
         installed.forEach(controller.removeKeyCommand)
