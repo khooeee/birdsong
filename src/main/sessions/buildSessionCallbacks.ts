@@ -101,7 +101,9 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
     onPermissionRequest: (request) => {
       session.permissionRequest = request ?? undefined;
       deps.emitSessions();
-      if (request) deps.send("permission:requested", { sessionId: session.id, request });
+      if (!request) return;
+      deps.send("permission:requested", { sessionId: session.id, request });
+      deps.observer()?.permissionRequested(session.id, request);
     },
     getSessionTitle: () => session.title,
     takePromptContext: () => deps.takePromptContext(session.id),

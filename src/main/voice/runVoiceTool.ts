@@ -1,4 +1,5 @@
 import { errorMessage } from "../../shared/errorMessage";
+import { answerPermissionTool } from "./tools/answerPermissionTool";
 import { answerQuestionTool } from "./tools/answerQuestionTool";
 import { getStatusTool } from "./tools/getStatusTool";
 import { readTurnsTool } from "./tools/readTurnsTool";
@@ -17,12 +18,13 @@ const HANDLERS: Record<string, Handler> = {
   send_prompt: sendPromptTool,
   stop_session: stopSessionTool,
   answer_question: answerQuestionTool,
+  answer_permission: answerPermissionTool,
   web_search: webSearchTool,
   stop_voice: stopVoiceTool,
 };
 
 /** Tools that change the session; refused unless the user's own speech triggered the response. */
-const USER_ONLY = new Set(["send_prompt", "stop_session", "answer_question"]);
+const USER_ONLY = new Set(["send_prompt", "stop_session", "answer_question", "answer_permission"]);
 
 /** Run one tool call and return the `function_call_output` string, in full. */
 export async function runVoiceTool(

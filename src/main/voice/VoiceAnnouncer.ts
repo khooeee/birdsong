@@ -1,3 +1,4 @@
+import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import { agentTurns } from "../../shared/agentTurns";
 import type { SessionManager } from "../sessions/SessionManager";
@@ -6,7 +7,7 @@ import { voiceNoticeText } from "./voiceNoticeText";
 import type { VoiceNotices } from "./VoiceNotices";
 
 /**
- * Turns the voice's own session events into voice notices: finished turns, questions and errors.
+ * Turns the voice's own session events into voice notices: finished turns, questions, approval requests and errors.
  * Other sessions are never announced, so their finished turns play the usual completion sound.
  */
 export class VoiceAnnouncer implements SessionObserver {
@@ -42,6 +43,10 @@ export class VoiceAnnouncer implements SessionObserver {
 
   questionSettled(requestId: string): void {
     this.questions.delete(requestId);
+  }
+
+  permissionRequested(sessionId: string, request: AgentPermissionRequest): void {
+    if (this.isVoiced(sessionId)) this.notices.push(voiceNoticeText.permission(request));
   }
 
   sessionError(sessionId: string, error: string): void {
