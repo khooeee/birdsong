@@ -1,6 +1,7 @@
 import { loadWorkingFolders } from "../workingFolders/loadWorkingFolders";
 import * as fs from "node:fs/promises";
 import { isAgentKind } from "../../shared/agentKind";
+import { readNameList } from "../../shared/readNameList";
 import type { SessionModelConfig, SessionUsage } from "../../shared/session";
 import type { ManagedSession } from "../sessions/ManagedSession";
 import { metaFromSession } from "./metaFromSession";
@@ -20,6 +21,7 @@ export type SessionMeta = Pick<
   | "usage"
   | "modelConfig"
   | "planningMode"
+  | "mcpServersOff"
   | "cron"
   | "autoTitle"
   | "resumeAt"
@@ -74,6 +76,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       modelConfig: readModelConfig(parsed.modelConfig),
       planningMode: typeof parsed.planningMode?.configId === "string" && typeof parsed.planningMode.previousValue === "string"
         ? parsed.planningMode : undefined,
+      mcpServersOff: readNameList(parsed.mcpServersOff),
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,
       resumeAt: Number.isFinite(parsed.resumeAt) ? parsed.resumeAt : undefined,

@@ -11,6 +11,7 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     usage: session.usage,
     modelConfig: session.modelConfig,
     planningMode: session.planningMode,
+    mcpServersOff: session.mcpServersOff,
     cron: session.cron,
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,

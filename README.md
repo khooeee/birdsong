@@ -124,7 +124,7 @@ Choose **Crons** from the rail's **…** menu to add, edit, enable, disable, or 
 
 ## MCP servers
 
-Every session gets the MCP servers you list in **Settings** → **MCP**, whichever agent it runs:
+Sessions get the MCP servers you list in **Settings** → **MCP**, whichever agent they run:
 
 ```json
 {
@@ -132,8 +132,7 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
     "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp"] },
     "tracker": {
       "url": "https://example.com/mcp",
-      "headers": { "Authorization": "Bearer ${TRACKER_TOKEN}" },
-      "enabled": true
+      "headers": { "Authorization": "Bearer ${TRACKER_TOKEN}" }
     }
   }
 }
@@ -141,7 +140,7 @@ Every session gets the MCP servers you list in **Settings** → **MCP**, whichev
 
 - A server has either `command` (with optional `args` and `env`) or `url` (streamable HTTP, with optional `headers`). SSE is not supported.
 - Names use letters, digits, `_` and `-`. `birdsong` is taken by Birdsong's own server.
-- `enabled: false` keeps an entry without connecting it.
+- **New Session** has a checkbox for each server, Birdsong's own included. Unchecked ones are left out of that session for good, including when it resumes, forks or continues with another agent. The next New Session starts with the same choices, and so do sessions started by crons, phones or other sessions.
 - `${VAR}` and `${VAR:-default}` read your terminal's environment. Use them for secrets: Claude Code's servers go on its command line, where other users of the computer could read a plain value. A server whose variable is not set is skipped; Settings says which.
 - Saving applies to new sessions. Open sessions get the change when they reconnect, e.g. after restarting Birdsong.
 - If Codex or Pi has a server with the same name in its own config, that one is used.

@@ -1,4 +1,4 @@
-import { formatMcpJson } from "./formatMcpJson";
+import { formatMcpJson } from "../../../shared/formatMcpJson";
 import { isPlainObject } from "./isPlainObject";
 import type { McpServerItem } from "./McpServerItem";
 

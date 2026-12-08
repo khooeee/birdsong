@@ -6,5 +6,4 @@ export type McpServerFields = {
   env: Record<string, string>;
   url: string;
   headers: Record<string, string>;
-  enabled: boolean;
 };

@@ -7,14 +7,16 @@ import { warmCallbacks } from "../sessions/warmCallbacks";
 /**
  * Reopen the agent session Continue with moved away from, so a fork from before the switch can branch from it.
  * `turns` are the transcript up to the fork point; the caller disposes the result after forking.
+ * It leaves out the session's `mcpServersOff`, which the fork inherits.
  */
 export async function attachPriorAgent(
   { agent, agentSessionId }: NonNullable<TranscriptItem["handoffFrom"]>,
   cwd: string,
   turns: TranscriptTurn[],
+  mcpServersOff: readonly string[] = [],
 ): Promise<AcpSession> {
   if (!agentSessionId) throw new Error(`${AGENT_LABELS[agent]} has no session to fork from here`);
-  const acp = new AcpSession(newSessionId(), agent, cwd, warmCallbacks);
+  const acp = new AcpSession(newSessionId(), agent, cwd, warmCallbacks, { mcpServersOff: [...mcpServersOff] });
   // A session with no turns is treated as never prompted and replaced instead of reopened.
   acp.restoreTurns(turns);
   try {

@@ -3,7 +3,6 @@ import { ChevronIcon } from "../explorer/ChevronIcon";
 import { joinCommandLine } from "./joinCommandLine";
 import { McpServerForm } from "./McpServerForm";
 import type { McpServerItem } from "./McpServerItem";
-import { patchRecord } from "./patchRecord";
 import { readMcpServerFields } from "./readMcpServerFields";
 
 type Props = {
@@ -18,22 +17,14 @@ type Props = {
   onRemove: () => void;
 };
 
-/** One server: a switch, its name and what it runs, its problems, and the form when expanded. */
+/** One server: its name and what it runs, its problems, and the form when expanded. */
 export function McpServerCard({ item, otherNames, problems, expanded, justAdded, disabled, onToggle, onChange, onRemove }: Props) {
   const fields = readMcpServerFields(item.raw);
   const summary = fields.kind === "url" ? fields.url : joinCommandLine(fields.words);
 
   return (
-    <li className={fields.enabled ? "mcp-card" : "mcp-card off"}>
+    <li className="mcp-card">
       <div className="mcp-card-header">
-        <input
-          type="checkbox"
-          checked={fields.enabled}
-          disabled={disabled}
-          aria-label={`Connect ${item.name}`}
-          title={fields.enabled ? "Connected in new sessions" : "Off: kept here, not connected"}
-          onChange={(e) => onChange({ ...item, raw: patchRecord(item.raw, { enabled: e.target.checked ? undefined : false }) })}
-        />
         <button type="button" className="mcp-card-toggle" aria-expanded={expanded} onClick={onToggle}>
           <span className="mcp-card-name">{item.name || "Unnamed"}</span>
           <span className="mcp-card-summary">{summary || (fields.kind === "url" ? "No URL yet" : "No command yet")}</span>

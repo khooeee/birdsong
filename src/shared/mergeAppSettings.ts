@@ -3,6 +3,7 @@ import { AGENT_KINDS, type AgentKind } from "./agentKind";
 import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides";
 import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
+import { readNameList } from "./readNameList";
 
 /** Keep only known agents with a boolean answer from a saved settings file. */
 function parseAgentSteering(value: unknown): Partial<Record<AgentKind, boolean>> {
@@ -20,6 +21,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     ...partial,
     keybindings: parseKeybindingOverrides(partial?.keybindings) ?? {},
     agentSteering: parseAgentSteering(partial?.agentSteering),
+    lastMcpServersOff: readNameList(partial?.lastMcpServersOff) ?? [],
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
   };

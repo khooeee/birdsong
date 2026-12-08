@@ -59,15 +59,6 @@
   padding-left: 10px;
 }
 
-.modal .mcp-card-header input[type="checkbox"] {
-  width: auto;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  accent-color: var(--accent, #8a9299);
-}
-
 .mcp-card-toggle {
   flex: 1;
   min-width: 0;
@@ -121,13 +112,8 @@
   transform: rotate(90deg);
 }
 
-.mcp-card.off .mcp-card-name,
-.mcp-card.off .mcp-card-summary {
-  opacity: 0.45;
-}
-
 .mcp-card-problem {
-  padding: 0 10px 9px 33px;
+  padding: 0 10px 9px;
   overflow-wrap: anywhere;
 }
 

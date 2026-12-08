@@ -1,6 +1,7 @@
 import type { AgentKind } from "../../shared/agentKind";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { NewSessionDraftChoices } from "../../shared/newSessionDraftChoices";
+import { sameNameSet } from "../../shared/sameNameSet";
 import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { WarmSessionPool } from "../acp/WarmSessionPool";
 import type { AcpSession } from "../acp/session";
@@ -36,16 +37,17 @@ export class NewSessionDraft {
 
   constructor(
     private readonly warm: WarmSessionPool<AcpSession>,
-    private readonly open: (agent: AgentKind, cwd: string) => AcpSession,
+    private readonly open: (agent: AgentKind, cwd: string, mcpServersOff: string[]) => AcpSession,
     private readonly send: (channel: string, payload: unknown) => void,
   ) {}
 
   /** The agent's available choices, or null when `cwd` doesn't exist yet. */
-  async start(id: string, agent: AgentKind, cwd: string): Promise<NewSessionDraftChoices | null> {
+  async start(id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]): Promise<NewSessionDraftChoices | null> {
     void this.discard().catch(() => undefined);
     if (await isMissingFolder(cwd)) return null;
-    const warm = this.warm.take(agent, cwd);
-    const acp = warm?.acp ?? this.open(agent, cwd);
+    // Warm sessions leave out the last choices; other choices need their own agent session.
+    const warm = sameNameSet(mcpServersOff, getAppSettings().lastMcpServersOff) ? this.warm.take(agent, cwd) : null;
+    const acp = warm?.acp ?? this.open(agent, cwd, mcpServersOff);
     const draft = { id, acp, ready: false, updating: false };
     this.draft = draft;
     this.watchCommands(draft, acp);
@@ -80,9 +82,11 @@ export class NewSessionDraft {
     }
   }
 
-  claim(id: string, agent: AgentKind, cwd: string): AcpSession {
+  claim(id: string, agent: AgentKind, cwd: string, mcpServersOff: readonly string[]): AcpSession {
     const draft = this.requireReady(id);
-    if (draft.acp.agent !== agent || draft.acp.cwd !== cwd) throw new Error("Agent or folder changed");
+    if (draft.acp.agent !== agent || draft.acp.cwd !== cwd || !sameNameSet(draft.acp.mcpServersOff, mcpServersOff)) {
+      throw new Error("Agent, folder or MCP servers changed");
+    }
     this.stopWatchingCommands();
     this.draft = undefined;
     rememberAgentConfig(agent, draft.acp.config.snapshot());

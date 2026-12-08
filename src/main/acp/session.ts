@@ -1,7 +1,6 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
-import type { PlanningMode } from "../../shared/planningMode";
 import type { AgentKind } from "../../shared/agentKind";
-import type { SessionModelConfig, SlashCommand } from "../../shared/session";
+import type { Session, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionCallbacks } from "./SessionCallbacks";
@@ -25,6 +24,8 @@ export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
   /** Model, effort and other agent config options. */
   readonly config: SessionConfigOptions;
+  /** MCP servers this session leaves out, by name. */
+  readonly mcpServersOff: readonly string[];
 
   private canLoad = false;
   private canResume = false;
@@ -42,16 +43,16 @@ export class AcpSession extends SharedAgentConnection {
     readonly agent: AgentKind,
     readonly cwd: string,
     private cb: SessionCallbacks,
-    modelConfig?: SessionModelConfig,
-    savedPlanningMode?: PlanningMode,
+    saved: Pick<Session, "modelConfig" | "planningMode" | "mcpServersOff"> = {},
   ) {
     super();
+    this.mcpServersOff = saved.mcpServersOff ?? [];
     this.pipeline = sessionPipeline({
       id,
       agent,
       cwd,
-      modelConfig,
-      savedPlanningMode,
+      modelConfig: saved.modelConfig,
+      savedPlanningMode: saved.planningMode,
       owner: this,
       sessionCallbacks: () => this.cb,
       callbacks: () => this.callbacks(),
@@ -94,7 +95,7 @@ export class AcpSession extends SharedAgentConnection {
 
   start(options?: { quiet?: boolean }): Promise<void> {
     return this.startOnce(async () => {
-      await this.connectAgent(await sessionMcpServers(this.id, this.agent), options);
+      await this.connectAgent(await sessionMcpServers(this.id, this.agent, this.mcpServersOff), options);
       await this.createAgentSession();
     });
   }
@@ -120,7 +121,7 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Allocate a new agent session on the current connection. */
   private async createAgentSession(config = this.config.snapshotForRestore()): Promise<void> {
-    const mcpServers = await sessionMcpServers(this.id, this.agent);
+    const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.pipeline.runner.markIdle();
     const session = await createAcpSession(this.connection, this.cwd, mcpServers);
@@ -132,7 +133,7 @@ export class AcpSession extends SharedAgentConnection {
 
   private async attachSession(sessionId: string, options?: { quiet?: boolean }): Promise<void> {
     const config = this.config.snapshotForRestore();
-    const mcpServers = await sessionMcpServers(this.id, this.agent);
+    const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
       connection: this.connection,
@@ -163,10 +164,10 @@ export class AcpSession extends SharedAgentConnection {
   /** Fork on this connection and return a sibling session sharing the agent process. */
   async forkSibling(id: string, cb: SessionCallbacks, forkPoint?: AirForkPoint, turns?: TranscriptTurn[]): Promise<AcpSession> {
     // The fork's own MCP servers: they name its new Birdsong session id.
-    const mcpServers = await sessionMcpServers(id, this.agent);
+    const mcpServers = await sessionMcpServers(id, this.agent, this.mcpServersOff);
     if (!this.connection || !this.sessionId || this.disposed) throw new Error("Session not ready to fork");
     const forked = await forkAcpSession(this.connection, this.sessionId, this.cwd, forkPoint, mcpServers);
-    const child = new AcpSession(id, this.agent, this.cwd, cb);
+    const child = new AcpSession(id, this.agent, this.cwd, cb, { mcpServersOff: [...this.mcpServersOff] });
     if (turns) child.restoreTurns(turns);
     child.hasBirdsongTools = includesBirdsongServer(mcpServers);
     child.pipeline.updates.availableCommands = this.pipeline.updates.availableCommands;

@@ -74,7 +74,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Home session | `home/` | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
 | Agents (ACP) | `acp/`, with the bundled [Pi steering patch](vendor/pi-acp/README.md) under `vendor/pi-acp/` | `sessions/NewSessionModal.tsx`, `sessions/AgentRadioGrid.tsx` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionDialog.kt` |
-| Custom MCP servers | `mcp/` | `mcp/` | — | — |
+| Custom MCP servers, and turning them on or off per session | `mcp/` (per-session choices in `sessionMcpServers.ts`) | `mcp/`, `sessions/NewSessionMcpServers.tsx` | — | — |
 
 Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation.
 

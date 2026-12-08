@@ -11,6 +11,7 @@ import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { loadState } from "../storage/persist";
 import { getAppSettings, hydrateAppSettings } from "../appSettings";
+import { migrateMcpEnabled } from "../mcp/custom/migrateMcpEnabled";
 import { ComposerDrafts } from "./ComposerDrafts";
 import { SessionBookmarks } from "./SessionBookmarks";
 import { SessionState } from "./SessionState";
@@ -105,6 +106,8 @@ export class SessionManager {
     const saved = await loadState();
     hydrateAppSettings(saved?.settings);
     if (saved) await restoreSavedState(this.deps, saved);
+    // After the restore: saving settings also saves the rail, which would be empty before it.
+    await migrateMcpEnabled(() => this.persistence.persistStateFile());
     this.snoozes.start();
     await this.rail.trim();
     this.agents.ensureWarm(getAppSettings().lastCwd);

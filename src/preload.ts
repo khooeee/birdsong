@@ -25,7 +25,8 @@ const api: BirdsongApi = {
   consumeCodexResetCredit: (creditId) => ipcRenderer.invoke("usage:consumeCodexReset", creditId),
   readAgentHealth: (agent) => ipcRenderer.invoke("agentHealth:read", agent),
   updateAgentCli: (agent) => ipcRenderer.invoke("agentHealth:update", agent),
-  startSessionDraft: (id, agent, cwd) => ipcRenderer.invoke("sessionDraft:start", id, agent, cwd),
+  startSessionDraft: (id, agent, cwd, mcpServersOff) =>
+    ipcRenderer.invoke("sessionDraft:start", id, agent, cwd, mcpServersOff),
   selectSessionDraftConfig: (id, category, value) => ipcRenderer.invoke("sessionDraft:select", id, category, value),
   discardSessionDraft: (id) => ipcRenderer.invoke("sessionDraft:discard", id),
   onSessionDraftCommands: (cb) =>
@@ -78,6 +79,7 @@ const api: BirdsongApi = {
   getThemeSettings: () => ipcRenderer.invoke("theme:get"),
   updateThemeSettings: (patch) => ipcRenderer.invoke("theme:update", patch),
   getMcpServers: () => ipcRenderer.invoke("mcp:get"),
+  listSessionMcpServers: () => ipcRenderer.invoke("mcp:sessionServers"),
   checkMcpServers: (text) => ipcRenderer.invoke("mcp:check", text),
   saveMcpServers: (text) => ipcRenderer.invoke("mcp:save", text),
   getRemoteStatus: () => ipcRenderer.invoke("remote:status"),

@@ -16,6 +16,7 @@ export function defaultAppSettings(): AppSettings {
     recentCwds: [],
     lastPlan: false,
     lastPin: false,
+    lastMcpServersOff: [],
     lastAgentConfig: {},
     agentSteering: {},
     homeCwd: "",
