@@ -13,7 +13,7 @@ final class SessionPullRequestLinks: UIStackView {
         axis = .vertical
         linkRow.distribution = .fillEqually
         manage.accessibilityLabel = "Add pull request"
-        manage.configuration?.title = "Add PR"
+        manage.configuration?.title = "Add PR link"
         manage.setContentHuggingPriority(.required, for: .horizontal)
         manage.setContentCompressionResistancePriority(.required, for: .horizontal)
         manage.addAction(UIAction { [weak self] _ in self?.showManager() }, for: .touchUpInside)
@@ -58,7 +58,7 @@ final class SessionPullRequestLinks: UIStackView {
         }
         let overflow = next.count - visibleLimit
         manage.accessibilityLabel = next.isEmpty ? "Add pull request" : "Manage pull requests"
-        manage.configuration?.title = overflow > 0 ? "+\(overflow) more" : next.isEmpty ? "Add PR" : "Manage"
+        manage.configuration?.title = overflow > 0 ? "+\(overflow) more" : next.isEmpty ? "Add PR link" : "Manage"
     }
 
     private func showManager() {

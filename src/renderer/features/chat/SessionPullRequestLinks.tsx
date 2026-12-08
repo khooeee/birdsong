@@ -43,7 +43,7 @@ export function SessionPullRequestLinks({ sessionId, urls }: { sessionId: string
         <button type="button" className="session-pr-manage" aria-haspopup="dialog"
           aria-label={links.length ? "Manage pull requests" : "Add pull request"}
           onClick={() => dialog.current?.showModal()}>
-          {overflow > 0 ? `+${overflow} more` : links.length ? "Manage" : "Add PR"}
+          {overflow > 0 ? `+${overflow} more` : links.length ? "Manage" : "Add PR link"}
         </button>
       </div>
       <Modal ref={dialog} className="session-pr-dialog" aria-labelledby="session-pr-title"
