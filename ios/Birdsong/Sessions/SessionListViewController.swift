@@ -49,6 +49,8 @@ final class SessionListViewController: UIViewController {
         super.viewDidLoad()
         navigationItem.backButtonTitle = "Sessions"
         navigationItem.title = client.config.displayName
+        // Leading-aligned title: the connection name sits on the left, the actions on the right.
+        navigationItem.style = .editor
         navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
             newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },

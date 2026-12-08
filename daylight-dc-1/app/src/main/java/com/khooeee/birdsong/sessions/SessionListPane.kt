@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,20 +66,13 @@ fun SessionListPane(
         val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
         RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
         RailTopBar(
+            connectionName = model.client.config.displayName,
             onNewSession = onNewSession,
             onFindHistory = onFindHistory,
             onShowUsage = onShowUsage,
             onShowCrons = onShowCrons,
             onShowAgentHealth = onShowAgentHealth,
             onConnection = onPair,
-        )
-        Text(
-            "Connected to ${model.client.config.displayName}",
-            modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.xs),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         connection.notice?.takeIf { list != null }?.let {
             Text(
