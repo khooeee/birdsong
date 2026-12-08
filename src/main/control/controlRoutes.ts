@@ -18,6 +18,7 @@ import { errorMessage } from "../../shared/errorMessage";
 import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
 import { orList } from "../../shared/orList";
 import { availableAgents } from "../acp/availableAgents";
+import { sessionMcpChoices } from "../mcp/sessionMcpChoices";
 import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
 import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit";
@@ -86,6 +87,10 @@ export async function handleControlRequest(
       return sendJson(res, 200, sessions.recentFolders());
     }
 
+    if (method === "GET" && pathname === "/mcp-servers") {
+      return sendJson(res, 200, await sessionMcpChoices());
+    }
+
     if (method === "POST" && pathname === "/sessions") {
       const body = await readJson(req);
       const input = parseCreateSession(body);
@@ -94,6 +99,8 @@ export async function handleControlRequest(
         if (body.createFolder !== true) return sendJson(res, 409, { error: `Folder does not exist: ${input.cwd}` });
         await fs.mkdir(input.cwd, { recursive: true });
       }
+      // Like the Mac's New Session, a phone's MCP choices start the next new session.
+      if (input.mcpServersOff) await sessions.updateSettings({ lastMcpServersOff: input.mcpServersOff });
       // Agents create children in the background; keep the user's current view.
       const session = await sessions.createSession(input, { focus: false });
       return sendJson(res, 200, sessions.getSessionPayload(session.id) ?? session);

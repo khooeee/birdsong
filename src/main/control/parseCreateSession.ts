@@ -1,6 +1,7 @@
 import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { orList } from "../../shared/orList";
+import { readNameList } from "../../shared/readNameList";
 
 /** Validate a POST /sessions body. */
 export function parseCreateSession(body: Record<string, unknown>): CreateSessionInput {
@@ -16,5 +17,6 @@ export function parseCreateSession(body: Record<string, unknown>): CreateSession
   const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt : undefined;
   const shell = typeof body.shell === "string" && body.shell.trim() ? body.shell.trim() : undefined;
   const autoTitle = body.autoTitle === true || undefined;
-  return { agent, cwd, title, pin, plan, prompt, shell, autoTitle };
+  const mcpServersOff = Array.isArray(body.mcpServersOff) ? readNameList(body.mcpServersOff) ?? [] : undefined;
+  return { agent, cwd, title, pin, plan, prompt, shell, autoTitle, mcpServersOff };
 }

@@ -23,7 +23,7 @@ import type { FindInFilesResult } from "./findInFilesResult";
 import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
-import type { SessionMcpServer } from "./sessionMcpServer";
+import type { SessionMcpChoices } from "./sessionMcpChoices";
 import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
@@ -136,8 +136,8 @@ export interface BirdsongApi {
   updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;
   /** Custom MCP servers as mcp.json text; empty when there are none. */
   getMcpServers: () => Promise<string>;
-  /** Servers a new session can turn on or off: Birdsong's own, then the custom ones. */
-  listSessionMcpServers: () => Promise<SessionMcpServer[]>;
+  /** MCP servers a new session can turn on or off, and the ones the last new session left out. */
+  getSessionMcpChoices: () => Promise<SessionMcpChoices>;
   /** Problems with `text`: errors that block saving it, and servers sessions would leave out. */
   checkMcpServers: (text: string) => Promise<McpProblem[]>;
   /** Rejects invalid text. New sessions use the saved servers. */
