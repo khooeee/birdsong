@@ -1,15 +1,19 @@
 import Foundation
 
-/// One of a session's pending snoozes: a time or a GitHub PR watch, and what the Mac sends the agent when it ends.
+/// One of a session's pending snoozes: a time, a GitHub PR watch or another session, and what the Mac sends the agent
+/// when it ends.
 struct SessionSnooze: Decodable, Sendable, Hashable, Identifiable {
     let id: String
     /// A timed snooze's end, in epoch milliseconds.
     let until: Double?
     let pullRequest: PullRequestSnooze?
+    /// Absent from an older Mac app.
+    let afterSession: SessionFinishSnooze?
     let prompt: String?
 
-    /// What it waits for: "Snoozed until …" or "Waiting for checks on owner/repo#12".
+    /// What it waits for: "Snoozed until …", "Waiting for checks on owner/repo#12" or "Waiting for … to finish".
     var label: String {
+        if let afterSession { return "Waiting for \(afterSession.title) to finish" }
         if let pullRequest {
             let pr = GitHubPullRequest(pullRequest.url)?.label ?? pullRequest.url
             return "Waiting for \(pullRequest.waitsForApproval ? "approval" : "checks") on \(pr)"

@@ -195,7 +195,8 @@ export function SessionList({
           />,
           document.body,
         )}
-      {snoozingSession && <SnoozeSessionDialog session={snoozingSession} onDismiss={() => setSnoozing(null)} />}
+      {snoozingSession && <SnoozeSessionDialog session={snoozingSession} sessions={allSessions}
+        onDismiss={() => setSnoozing(null)} />}
     </div>
   );
 }

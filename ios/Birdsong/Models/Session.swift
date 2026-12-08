@@ -38,6 +38,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
 
     var isInterrupted: Bool { interrupted ?? false }
     var isSnoozed: Bool { !(snoozes ?? []).isEmpty }
+    /// Starting or mid-turn, as the desktop reports it.
+    var isBusy: Bool { status == .running || status == .connecting }
 
     var continuationNotice: String? {
         guard let resumeAt else { return nil }

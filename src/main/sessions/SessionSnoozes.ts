@@ -8,11 +8,17 @@ import { newSnoozeId } from "./newSnoozeId";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
 import { pullRequestWakePrompt } from "./pullRequestWakePrompt";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
+import { SessionFinishWatches } from "./SessionFinishWatches";
+import { sessionTitleLine } from "../../shared/sessionTitleLine";
+import { sessionWakePrompt } from "./sessionWakePrompt";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionPullRequests } from "./SessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionFinish } from "./SessionFinish";
+
+type Ended = Parameters<typeof endSnoozes>[1][number];
 
 /** How long a timed snooze waits between looks, so a changed clock or a missed timer still ends it. */
 const TIME_RECHECK_MS = 60_000;
@@ -21,17 +27,20 @@ function sameTrigger(a: SessionSnooze, b: SessionSnooze): boolean {
   if (a.pullRequest && b.pullRequest) {
     return a.pullRequest.url === b.pullRequest.url && a.pullRequest.condition === b.pullRequest.condition;
   }
+  if (a.afterSession && b.afterSession) return a.afterSession.sessionId === b.afterSession.sessionId;
   return a.until !== undefined && a.until === b.until;
 }
 
 /**
- * A session's snoozes: any number of times and GitHub PR watches. Each ends on its own with its notice and prompt;
- * the session leaves Pinned while any is pending and wakes into Pinned when the last one ends.
+ * A session's snoozes: any number of times, GitHub PR watches and other sessions to finish. Each ends on its own with
+ * its notice and prompt; the session leaves Pinned while any is pending and wakes into Pinned when the last one ends.
  */
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running = false;
-  private pullRequestPollingReady = false;
+  /** Watches that can end at once wait for the desktop to be able to play the sound. */
+  private watchesReady = false;
+  private checkQueued = false;
   /** Counts each session's Pins, so a PR snooze set across one doesn't come back. */
   private cleared = new WeakMap<ManagedSession, number>();
   private readonly pullRequests = new PullRequestSnoozePolls(
@@ -43,30 +52,37 @@ export class SessionSnoozes {
     },
     () => this.check(),
   );
+  private readonly finishes: SessionFinishWatches;
 
   constructor(
     private readonly deps: SessionDeps,
     private readonly sessionPullRequests: SessionPullRequests,
-  ) {}
+  ) {
+    this.finishes = new SessionFinishWatches(deps.state, () => this.queueCheck());
+  }
 
   start(): void {
     if (this.running) return;
     this.running = true;
     powerMonitor.on("resume", this.resume);
+    this.finishes.start();
     this.check();
   }
 
-  /** Restored PR watches can finish on the first poll. Wait for the desktop to be able to play the sound. */
-  startPullRequestPolling(): void {
-    if (this.pullRequestPollingReady) return;
-    this.pullRequestPollingReady = true;
+  /**
+   * Restored PR and session watches can finish on the first look. Wait for the desktop to be able to play the sound.
+   */
+  startWatches(): void {
+    if (this.watchesReady) return;
+    this.watchesReady = true;
     this.check();
   }
 
   stop(): void {
     this.running = false;
-    this.pullRequestPollingReady = false;
+    this.watchesReady = false;
     powerMonitor.off("resume", this.resume);
+    this.finishes.stop();
     clearTimeout(this.timer);
     this.timer = undefined;
   }
@@ -108,10 +124,29 @@ export class SessionSnoozes {
       ensureUnchanged();
     }
     const snooze = this.add(session, { id: newSnoozeId(), pullRequest: watch, ...(wakePrompt && { prompt: wakePrompt }) });
-    const ready = this.pullRequestPollingReady;
+    const ready = this.watchesReady;
     this.pullRequests.track(snooze, ready);
     await this.save(sessionId);
     this.pullRequests.settle(session, snooze, status, ready);
+    return snooze;
+  }
+
+  /**
+   * Adds a snooze until another session finishes its work. A pending one on the same session takes the new prompt
+   * instead. A session that is already done ends the snooze at once.
+   */
+  async snoozeAfterSession(sessionId: string, afterSessionId: unknown, prompt?: unknown): Promise<SessionSnooze> {
+    if (typeof afterSessionId !== "string" || !afterSessionId) throw new Error("Choose a session to wait for.");
+    if (afterSessionId === sessionId) throw new Error("A session can't wait for itself; choose another one.");
+    const wakePrompt = cleanSnoozePrompt(prompt);
+    const session = this.getSession(sessionId);
+    const watched = this.deps.state.sessions.get(afterSessionId);
+    if (!watched) throw new Error("The session to wait for was not found.");
+    const afterSession = { sessionId: afterSessionId, title: sessionTitleLine(watched.title) };
+    const snooze = this.add(session, { id: newSnoozeId(), afterSession, ...(wakePrompt && { prompt: wakePrompt }) });
+    await this.save(sessionId);
+    const finish = this.watchesReady ? this.finishes.read(snooze) : undefined;
+    if (finish) endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)]);
     return snooze;
   }
 
@@ -166,23 +201,46 @@ export class SessionSnoozes {
   }
 
   private isPending(session: ManagedSession, snooze: SessionSnooze): boolean {
-    return this.running && this.pullRequestPollingReady && this.deps.state.sessions.get(session.id) === session &&
+    return this.running && this.watchesReady && this.deps.state.sessions.get(session.id) === session &&
       !!session.snoozes?.includes(snooze);
   }
 
+  /** Names the watched session by its title now, unless it was closed. */
+  private afterSessionEnded(session: ManagedSession, snooze: SessionSnooze, result: SessionFinish): Ended {
+    const watched = this.deps.state.sessions.get(snooze.afterSession!.sessionId);
+    const watch = { ...snooze.afterSession!, ...(watched && { title: sessionTitleLine(watched.title) }) };
+    const prompt = sessionWakePrompt(snooze.prompt, watch, result);
+    return { session, snooze, end: { kind: "session", title: watch.title, result }, prompt };
+  }
+
   private resume = (): void => this.check(true);
+
+  /** Session events arrive while a check is ending snoozes; run the next check after it instead of inside it. */
+  private queueCheck(): void {
+    if (this.checkQueued) return;
+    this.checkQueued = true;
+    queueMicrotask(() => {
+      this.checkQueued = false;
+      this.check();
+    });
+  }
 
   private check = (resuming = false): void => {
     if (!this.running) return;
     const now = Date.now();
     let next = Infinity;
-    const ended: Parameters<typeof endSnoozes>[1] = [];
+    const ended: Ended[] = [];
     const requests = new Map();
     for (const session of this.deps.state.sessions.values()) {
       for (const snooze of session.snoozes ?? []) {
-        const { until, pullRequest } = snooze;
-        if (pullRequest) {
-          if (!this.pullRequestPollingReady) continue;
+        const { until, pullRequest, afterSession } = snooze;
+        if (afterSession) {
+          if (!this.watchesReady) continue;
+          const look = this.finishes.look(snooze, now);
+          if ("nextAt" in look) next = Math.min(next, look.nextAt);
+          else ended.push(this.afterSessionEnded(session, snooze, look.finish));
+        } else if (pullRequest) {
+          if (!this.watchesReady) continue;
           const force = resuming && pullRequest.condition === "approval";
           next = Math.min(next, this.pullRequests.poll(session, snooze, now, requests, force));
         } else if (until !== undefined) {

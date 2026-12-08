@@ -5,16 +5,19 @@ import type { Session } from "../../../shared/session";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { initialSnoozeDate } from "./initialSnoozeDate";
+import { SnoozeAfterSessionField } from "./SnoozeAfterSessionField";
 import { SnoozeList } from "./SnoozeList";
+import { snoozeTargetSessions } from "./snoozeTargetSessions";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import { Modal } from "../modals/Modal";
 import "./snoozeSessionDialog.css";
 
-type Trigger = "time" | PullRequestSnooze["condition"];
+type Trigger = "time" | PullRequestSnooze["condition"] | "session";
 
-/** Lists a session's pending snoozes, each cancellable, and adds another. */
-export function SnoozeSessionDialog({ session, onDismiss }: {
+/** Lists a session's pending snoozes, each cancellable, and adds another. `sessions` are the ones it can wait for. */
+export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
   session: Session;
+  sessions: Session[];
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,6 +29,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
   });
   const [due, setDue] = useState(initial.input);
   const [selectedPr, setSelectedPr] = useState<string>();
+  const [afterSessionId, setAfterSessionId] = useState<string>();
   const [url, setUrl] = useState("");
   const [prompt, setPrompt] = useState("");
   const [saving, setSaving] = useState(false);
@@ -35,13 +39,18 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
   const urls = session.pullRequestUrls;
 
   // Keep the default the user saw, even as new links arrive during a streamed turn.
-  if (kind !== "time") {
+  if (kind === "checks" || kind === "approval") {
     if (selectedPr === undefined && urls?.[0]) setSelectedPr(urls[0]);
     else if (selectedPr && !urls?.includes(selectedPr)) setSelectedPr("");
   }
+  // Likewise keep the session picked by default, though running sessions sort first as they start and stop.
+  const targets = snoozeTargetSessions(sessions, session.id);
+  if (kind === "session" && !targets.some((target) => target.session.id === afterSessionId) && targets[0]) {
+    setAfterSessionId(targets[0].session.id);
+  }
 
   useEffect(() => {
-    if (kind !== "time") void window.birdsong.sessionPullRequestUrls(session.id).catch(() => undefined);
+    if (kind === "checks" || kind === "approval") void window.birdsong.sessionPullRequestUrls(session.id).catch(() => undefined);
   }, [kind, session.id]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -50,6 +59,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
     const fields = new FormData(event.currentTarget);
     const pastedUrl = fields.get("pastedPullRequestUrl");
     const pullRequestUrl = pastedUrl ?? fields.get("pullRequestUrl");
+    const waitFor = fields.get("afterSessionId");
     setSaving(true);
     setError("");
     try {
@@ -57,6 +67,9 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
         const date = due === initial.input ? initial.date : new Date(due);
         if (!(date.getTime() > Date.now())) throw new Error("Choose a time in the future.");
         await window.birdsong.snoozeSession(session.id, date.toISOString(), prompt);
+      } else if (kind === "session") {
+        if (typeof waitFor !== "string") throw new Error("Choose a session to wait for.");
+        await window.birdsong.snoozeSessionAfterSession(session.id, waitFor, prompt);
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
         await window.birdsong.snoozeSessionForPullRequest(session.id, pullRequestUrl, kind, prompt, pastedUrl !== null);
@@ -88,6 +101,7 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
             <option value="time">a specific time</option>
             <option value="checks">GitHub PR checks finish</option>
             <option value="approval">GitHub PR is approved</option>
+            <option value="session">another session finishes</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (
@@ -96,6 +110,9 @@ export function SnoozeSessionDialog({ session, onDismiss }: {
             <input type="datetime-local" required value={due} disabled={saving}
               onChange={(event) => setDue(event.target.value)} />
           </label>
+        ) : kind === "session" ? (
+          <SnoozeAfterSessionField targets={targets} value={afterSessionId} onChange={setAfterSessionId}
+            disabled={saving} />
         ) : (
           <SnoozePullRequestFields urls={urls}
             selectedPr={selectedPr} onSelectPr={setSelectedPr}

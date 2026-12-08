@@ -1,0 +1,52 @@
+import type { SessionSnooze } from "../../shared/sessionSnooze";
+import { mayEndTurn } from "./mayEndTurn";
+import { readSessionFinish } from "./readSessionFinish";
+import type { SessionFinish } from "./SessionFinish";
+import type { SessionState } from "./SessionState";
+
+/**
+ * How long a watched session must stay done, so the gap before a queued prompt or a usage-limit resume opens its
+ * turn doesn't end the snooze.
+ */
+const SETTLE_MS = 3_000;
+
+type Look = { finish: SessionFinish } | { nextAt: number };
+
+/**
+ * Watches the sessions that snoozes wait on. Session events call `recheck` instead of polling; a snooze ends once its
+ * session has stayed done for a moment.
+ */
+export class SessionFinishWatches {
+  private doneSince = new WeakMap<SessionSnooze, number>();
+  private unsubscribe: (() => void) | undefined;
+
+  constructor(private readonly state: SessionState, private readonly recheck: () => void) {}
+
+  start(): void {
+    this.unsubscribe ??= this.state.listeners.subscribe((channel, payload) => {
+      if (mayEndTurn(channel, payload)) this.recheck();
+    });
+  }
+
+  stop(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+  }
+
+  /** How the watched session ended, read at once, as when setting the snooze; undefined while it works. */
+  read(snooze: SessionSnooze): SessionFinish | undefined {
+    return snooze.afterSession && readSessionFinish(this.state, snooze.afterSession.sessionId);
+  }
+
+  /** How the watched session ended once it has stayed done, else when to look again; Infinity waits for an event. */
+  look(snooze: SessionSnooze, now: number): Look {
+    const finish = this.read(snooze);
+    if (!finish) {
+      this.doneSince.delete(snooze);
+      return { nextAt: Infinity };
+    }
+    const since = this.doneSince.get(snooze) ?? now;
+    this.doneSince.set(snooze, since);
+    return now - since >= SETTLE_MS ? { finish } : { nextAt: since + SETTLE_MS };
+  }
+}

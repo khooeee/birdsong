@@ -193,6 +193,7 @@ fun MainScreen(
         SnoozeSessionDialog(
             model.client,
             session,
+            sessions = list?.let { it.pinned + it.unpinned }.orEmpty(),
             onDismiss = { snoozing = null },
         )
     }

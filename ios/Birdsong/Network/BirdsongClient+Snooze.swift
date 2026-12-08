@@ -13,6 +13,7 @@ extension BirdsongClient {
         var at: String?
         var pullRequestUrl: String?
         var pullRequestApprovalUrl: String?
+        var afterSessionId: String?
         var rememberPullRequest: Bool?
         var prompt: String?
     }
@@ -47,6 +48,11 @@ extension BirdsongClient {
             rememberPullRequest: rememberUrl,
             prompt: prompt
         ))
+    }
+
+    /// Waits for another session to finish; one that is already idle ends the snooze at once.
+    func snoozeSession(_ sessionId: String, afterSession: String, prompt: String?) async throws -> Bool {
+        try await sendSnooze(sessionId, body: SnoozeBody(afterSessionId: afterSession, prompt: prompt))
     }
 
     /// Cancels one snooze; true when it was the last, which pins the session.
