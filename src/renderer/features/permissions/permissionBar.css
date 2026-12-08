@@ -1,8 +1,5 @@
-/* A card above the composer, lined up with its left edge and only as wide as its content. */
+/* A card above the composer, as wide as the composer's box (the composer pads its sides by --space-5). */
 .permission-bar {
-  align-self: flex-start;
-  width: fit-content;
-  max-width: min(720px, calc(100% - 2 * var(--space-5)));
   margin: var(--space-2) var(--space-5);
   border: 1px solid var(--accent);
   border-radius: 14px;
