@@ -1,18 +1,10 @@
 import UIKit
 
-/// The rail's New Session button and the actions on the right.
+/// The rail's right-side actions: New Session, Usage and the meatball menu.
 @MainActor
 enum SessionListBarItems {
-    static func newSession(_ action: @escaping () -> Void) -> UIBarButtonItem {
-        var config = UIButton.Configuration.plain()
-        config.title = "New Session"
-        config.image = UIImage(systemName: "plus")
-        config.imagePadding = 6
-        let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
-        return UIBarButtonItem(customView: button)
-    }
-
     static func rightItems(
+        newSession: @escaping () -> Void,
         usage: @escaping () -> Void,
         findHistory: @escaping () -> Void,
         crons: @escaping () -> Void,
@@ -38,6 +30,12 @@ enum SessionListBarItems {
         more.accessibilityLabel = "More"
         let usageItem = UIBarButtonItem(image: UIImage(resource: .usage), primaryAction: UIAction { _ in usage() })
         usageItem.accessibilityLabel = "Usage"
-        return [more, usageItem]
+        let newSessionItem = UIBarButtonItem(
+            image: UIImage(systemName: "plus"),
+            primaryAction: UIAction { _ in newSession() }
+        )
+        newSessionItem.accessibilityLabel = "New Session"
+        // Right bar items run right to left.
+        return [more, usageItem, newSessionItem]
     }
 }

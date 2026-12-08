@@ -49,8 +49,8 @@ final class SessionListViewController: UIViewController {
         super.viewDidLoad()
         navigationItem.backButtonTitle = "Sessions"
         navigationItem.title = client.config.displayName
-        navigationItem.leftBarButtonItem = SessionListBarItems.newSession { [weak self] in self?.showNewSession() }
         navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
+            newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },
             crons: { [weak self] in self?.showSheet(CronsViewController.init(client:)) },
