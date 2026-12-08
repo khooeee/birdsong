@@ -1,12 +1,16 @@
 import type { AppSettings } from "../../shared/appSettings";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
+import { sameNameSet } from "../../shared/sameNameSet";
 import { getAppSettings, patchAppSettings } from "../appSettings";
 import type { HomeSession } from "../home/HomeSession";
 import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
 import type { SessionDeps } from "./SessionDeps";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 
-/** A new Home folder or agent replaces the Home chat; toggling prompt suggestions restarts warm agents. */
+/**
+ * A new Home folder or agent replaces the Home chat. Toggling prompt suggestions or changing which MCP servers
+ * new sessions leave out restarts warm agents.
+ */
 export async function updateSessionSettings(
   { state, persistence, agents }: SessionDeps,
   home: HomeSession,
@@ -27,5 +31,6 @@ export async function updateSessionSettings(
   if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
     promptSuggestionsChanged(state, agents);
   }
+  if (!sameNameSet(next.lastMcpServersOff, previous.lastMcpServersOff)) agents.restartWarm();
   return next;
 }

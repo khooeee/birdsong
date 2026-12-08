@@ -14,9 +14,11 @@ import { useAgentShortcuts } from "./useAgentShortcuts";
 import { useAvailableAgents } from "./useAvailableAgents";
 import { useModalPromptFocusShortcut } from "./useModalPromptFocusShortcut";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
+import { NewSessionMcpServers } from "./NewSessionMcpServers";
 import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
 import { useRecentFolders } from "./useRecentFolders";
+import { useSessionMcpServers } from "./useSessionMcpServers";
 import "./newSessionModal.css";
 
 interface Props {
@@ -33,6 +35,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [title, setTitle] = useState(randomSessionTitle);
   const [plan, setPlan] = useState(prefs.lastPlan);
   const [pin, setPin] = useState(prefs.lastPin);
+  const [mcpOff, setMcpOff] = useState(prefs.lastMcpServersOff);
+  const mcpServers = useSessionMcpServers();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -45,7 +49,9 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   );
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
-  const draft = useNewSessionDraft(selectedAgent, cwd);
+  // Forget servers that are gone from Settings, so a new one with the same name starts on.
+  const listedOff = mcpServers ? mcpOff.filter((name) => mcpServers.some((server) => server.name === name)) : mcpOff;
+  const draft = useNewSessionDraft(selectedAgent, cwd, listedOff);
   // Persisted from each agent's last connection; the selected agent's draft corrects it live.
   const steering = useMemo(
     () => (selectedAgent && draft.supportsSteering !== undefined
@@ -96,8 +102,17 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         lastCwd: cwd,
         lastPlan: plan,
         lastPin: pin,
+        lastMcpServersOff: listedOff,
       });
-      await onCreate({ agent: selectedAgent, cwd, pin, plan: plan && !planUnavailable, draftId: draft.id, ...named });
+      await onCreate({
+        agent: selectedAgent,
+        cwd,
+        pin,
+        plan: plan && !planUnavailable,
+        mcpServersOff: listedOff,
+        draftId: draft.id,
+        ...named,
+      });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -152,6 +167,15 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           </div>
         )}
       </div>
+      {mcpServers && (
+        <NewSessionMcpServers
+          servers={mcpServers}
+          off={listedOff}
+          disabled={busy}
+          onChange={setMcpOff}
+          onKeyDown={createOnEnter}
+        />
+      )}
       <label>
         Session Folder
         <SessionFolderField

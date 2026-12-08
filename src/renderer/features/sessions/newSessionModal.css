@@ -146,3 +146,23 @@
   line-height: 1.5;
   white-space: nowrap;
 }
+
+/* MCP servers the new session gets; unchecked ones are left out. */
+.new-session-mcp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+  font-size: var(--font-ui-size);
+}
+
+.new-session-mcp-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+/* Hover says why: e.g. a variable not set in the shell. */
+.modal.new-session-modal .new-session-mcp-list label.modal-check.unavailable {
+  opacity: 0.45;
+}

@@ -3,7 +3,9 @@ import path from "node:path";
 import { clipText } from "../../shared/clipText";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
+import { sameNameSet } from "../../shared/sameNameSet";
 import type { Session } from "../../shared/session";
+import { getAppSettings } from "../appSettings";
 import { newSessionId } from "./newSessionId";
 import type { SessionDeps } from "./SessionDeps";
 import { setSessionStatus } from "./setSessionStatus";
@@ -21,8 +23,11 @@ export async function createSession(
   const cwd = input.cwd;
   const root = cwd ? await realpath(cwd).catch(() => path.resolve(cwd)) : null;
   const workingFolders = root ? [{ id: "session", path: root.split(path.sep).join("/") }] : [];
-  const draft = input.draftId ? agents.draft.claim(input.draftId, input.agent, input.cwd) : null;
-  const warm = draft ? null : state.warm.take(input.agent, input.cwd);
+  const lastOff = getAppSettings().lastMcpServersOff;
+  const mcpServersOff = input.mcpServersOff ?? lastOff;
+  const draft = input.draftId ? agents.draft.claim(input.draftId, input.agent, input.cwd, mcpServersOff) : null;
+  // Warm sessions leave out the last choices; other choices need their own agent session.
+  const warm = draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
   const title = input.title ?? (clipText(input.prompt ?? input.shell ?? "", 60) || "New session");
   const session: Session = {
@@ -37,6 +42,7 @@ export async function createSession(
     createdAt: Date.now(),
     cron: input.cron || undefined,
     autoTitle: input.autoTitle || undefined,
+    mcpServersOff: mcpServersOff.length ? [...mcpServersOff] : undefined,
   };
   if (home) state.homeId = id;
   state.prependSession(session, input.pin === true);

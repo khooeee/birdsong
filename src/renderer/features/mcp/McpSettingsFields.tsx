@@ -63,7 +63,7 @@ export function McpSettingsFields({ draft, busy, onChange }: SettingsFieldsProps
         </>
       )}
       <div className="settings-note">
-        {"Every agent gets these. New sessions get them on Save; open ones when they reconnect. Keep secrets in your shell and write ${VAR}."}
+        {"Every agent gets these; turn them off per session in New Session. New sessions get changes on Save; open ones when they reconnect. Keep secrets in your shell and write ${VAR}."}
       </div>
     </>
   );

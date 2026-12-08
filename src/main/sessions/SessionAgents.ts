@@ -3,6 +3,7 @@ import { turnsSinceHandoff } from "../handoff/turnsSinceHandoff";
 import type { AgentKind } from "../../shared/agentKind";
 import type { Session } from "../../shared/session";
 import { availableAgents } from "../acp/availableAgents";
+import { getAppSettings } from "../appSettings";
 import { AcpSession } from "../acp/session";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
 import { buildSessionCallbacks } from "./buildSessionCallbacks";
@@ -36,7 +37,7 @@ export class SessionAgents {
   ) {
     this.draft = new NewSessionDraft(
       state.warm,
-      (agent, cwd) => this.openWarm(agent, cwd),
+      (agent, cwd, mcpServersOff) => this.openWarm(agent, cwd, mcpServersOff),
       (channel, payload) => state.send(channel, payload),
     );
   }
@@ -78,7 +79,7 @@ export class SessionAgents {
 
   openSession(session: Session): AcpSession {
     const callbacks = this.callbacksFor(session);
-    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session.modelConfig, session.planningMode);
+    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session);
     const turns = this.state.transcripts.get(session.id);
     if (turns?.length) acp.restoreTurns(agentTurns(turnsSinceHandoff(turns)));
     return acp;
@@ -100,14 +101,14 @@ export class SessionAgents {
     this.ensureWarm(this.warmCwd);
   }
 
-  /** A claimed warm session keeps this id, which its MCP server URL names. */
-  private openWarm(agent: AgentKind, cwd: string): AcpSession {
+  /** A claimed warm session keeps this id, which its MCP server URL names. Warm ones leave out the last choices. */
+  private openWarm(agent: AgentKind, cwd: string, mcpServersOff = getAppSettings().lastMcpServersOff): AcpSession {
     const callbacks: SessionCallbacks = {
       ...warmCallbacks,
       onForkSupport: (supported) => this.noteForkSupport(agent, supported),
       onSteeringSupport: (supported) => this.noteSteeringSupport(agent, supported),
     };
-    return new AcpSession(newSessionId(), agent, cwd, callbacks);
+    return new AcpSession(newSessionId(), agent, cwd, callbacks, { mcpServersOff });
   }
 
   refreshCommandsIfNeeded(sessionId: string): void {

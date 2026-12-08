@@ -34,8 +34,7 @@ export function parseMcpServers(text: string): ParsedMcpServers {
       if (nameKey(name) === nameKey(BIRDSONG_SERVER_NAME)) throw new Error("reserved for Birdsong's own server");
       if (taken.has(nameKey(name))) throw new Error("this name is already used");
       taken.add(nameKey(name));
-      const entry = parseMcpServerEntry(name, value);
-      if (entry) servers.push(entry);
+      servers.push(parseMcpServerEntry(name, value));
     } catch (error) {
       errors.push({ server: name, message: errorMessage(error) });
     }

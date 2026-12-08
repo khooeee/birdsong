@@ -55,6 +55,8 @@ export interface Session {
   planningMode?: PlanningMode;
   /** Plan chip state in a session payload. Absent if Plan mode isn't offered. */
   planActive?: boolean;
+  /** MCP servers this session leaves out, by name; absent when it gets every one (persisted). */
+  mcpServersOff?: string[];
   /** Started by a cron run (persisted); forks of it are the user's own. */
   cron?: boolean;
   /** Take the agent's generated title (persisted); cleared when the user renames the session. */

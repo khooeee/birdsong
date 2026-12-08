@@ -20,6 +20,5 @@ export function readMcpServerFields(raw: Record<string, unknown>): McpServerFiel
     env: textRecord(raw.env),
     url: text(raw.url),
     headers: textRecord(raw.headers),
-    enabled: raw.enabled !== false,
   };
 }

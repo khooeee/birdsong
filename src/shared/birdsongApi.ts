@@ -23,6 +23,7 @@ import type { FindInFilesResult } from "./findInFilesResult";
 import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
+import type { SessionMcpServer } from "./sessionMcpServer";
 import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
@@ -58,8 +59,13 @@ export interface BirdsongApi {
   readAgentHealth: (agent: AgentKind) => Promise<AgentHealth>;
   /** Updates the agent's CLI through whatever installed it; updates run one at a time. */
   updateAgentCli: (agent: AgentKind) => Promise<AgentUpdateResult>;
-  /** Null when `cwd` doesn't exist yet, so no agent starts there. */
-  startSessionDraft: (id: string, agent: AgentKind, cwd: string) => Promise<NewSessionDraftChoices | null>;
+  /** Null when `cwd` doesn't exist yet, so no agent starts there. The agent leaves out `mcpServersOff`. */
+  startSessionDraft: (
+    id: string,
+    agent: AgentKind,
+    cwd: string,
+    mcpServersOff: string[],
+  ) => Promise<NewSessionDraftChoices | null>;
   selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<NewSessionDraftChoices>;
   discardSessionDraft: (id: string) => Promise<void>;
   /** Slash commands for the new-session draft, including ones that arrive after it starts. */
@@ -130,6 +136,8 @@ export interface BirdsongApi {
   updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;
   /** Custom MCP servers as mcp.json text; empty when there are none. */
   getMcpServers: () => Promise<string>;
+  /** Servers a new session can turn on or off: Birdsong's own, then the custom ones. */
+  listSessionMcpServers: () => Promise<SessionMcpServer[]>;
   /** Problems with `text`: errors that block saving it, and servers sessions would leave out. */
   checkMcpServers: (text: string) => Promise<McpProblem[]>;
   /** Rejects invalid text. New sessions use the saved servers. */

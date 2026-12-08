@@ -47,6 +47,7 @@ export const controlResponseTypes = {
     supportsPlanning: "optional boolean — the connected agent offers Plan mode",
     planningMode: "optional { configId, previousValue } — present while Plan mode is active",
     planActive: "optional boolean — whether Plan mode is active; absent when Plan isn't offered",
+    mcpServersOff: "optional string[] — MCP servers this session leaves out, by name; absent when it gets every one",
     cron: "optional boolean — started by a cron run",
     autoTitle: "optional boolean — title follows the agent's generated title until renamed",
     resumeAt: "optional number — epoch ms when a turn stopped by its usage limit continues by itself; a prompt or cancel clears it",

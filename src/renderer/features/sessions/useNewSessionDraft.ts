@@ -9,6 +9,8 @@ type DraftState = {
   id: string;
   agent: AgentKind;
   cwd: string;
+  /** The MCP servers it leaves out, sorted and joined, so a change starts a new draft. */
+  mcpKey: string;
   choices: NewSessionDraftChoices | null;
   commands: SlashCommand[];
   updating: boolean;
@@ -16,9 +18,10 @@ type DraftState = {
   error?: string;
 };
 
-export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
+export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string, mcpServersOff: readonly string[]) {
   const [state, setState] = useState<DraftState | null>(null);
-  const draft = state?.agent === agent && state?.cwd === cwd ? state : null;
+  const mcpKey = [...new Set(mcpServersOff)].sort().join("\n");
+  const draft = state?.agent === agent && state?.cwd === cwd && state?.mcpKey === mcpKey ? state : null;
 
   useEffect(() => window.birdsong.onSessionDraftCommands(({ id, commands }) => {
     setState((current) => current?.id === id ? { ...current, commands } : current);
@@ -27,7 +30,7 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
   useEffect(() => {
     if (!agent || !cwd.trim()) return;
     const id = crypto.randomUUID();
-    const initial = { id, agent, cwd, choices: null, commands: [] as SlashCommand[], updating: false };
+    const initial = { id, agent, cwd, mcpKey, choices: null, commands: [] as SlashCommand[], updating: false };
     let active = true;
     let started = false;
     const finish = (result: Partial<DraftState>) => {
@@ -39,10 +42,10 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
       }));
     };
     setState(initial);
-    // Wait for folder edits to settle before starting an agent process.
+    // Wait for folder edits and MCP toggles to settle before starting an agent process.
     const timer = setTimeout(() => {
       started = true;
-      void window.birdsong.startSessionDraft(id, agent, cwd).then(
+      void window.birdsong.startSessionDraft(id, agent, cwd, mcpKey ? mcpKey.split("\n") : []).then(
         (choices) => finish(choices ? { choices } : { missingFolder: true }),
         (error) => finish({ error: errorMessage(error) }),
       );
@@ -52,7 +55,7 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string) {
       clearTimeout(timer);
       if (started) void window.birdsong.discardSessionDraft(id).catch(() => undefined);
     };
-  }, [agent, cwd]);
+  }, [agent, cwd, mcpKey]);
 
   const select = async (category: ConfigMenuCategory, value: string) => {
     if (!draft?.choices || draft.updating) return;

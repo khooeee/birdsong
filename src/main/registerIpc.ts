@@ -30,6 +30,7 @@ import type { EditContextMenuOptions } from "../shared/editContextMenuOptions";
 import { checkMcpServers } from "./mcp/custom/checkMcpServers";
 import { readMcpServersFile } from "./mcp/custom/readMcpServersFile";
 import { saveMcpServersFile } from "./mcp/custom/saveMcpServersFile";
+import { listSessionMcpServers } from "./mcp/listSessionMcpServers";
 import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
 import type { VoiceAgent } from "./voice/VoiceAgent";
@@ -60,8 +61,8 @@ export function registerIpc({
   ipcMain.handle("agentHealth:read", (_e, agent: AgentKind) => readAgentHealth(agent));
   ipcMain.handle("agentHealth:update", (_e, agent: AgentKind) =>
     updateAgentCli(agent, () => sessions.restartWarmAgents()));
-  ipcMain.handle("sessionDraft:start", (_e, id: string, agent: AgentKind, cwd: string) =>
-    sessions.newSessionDraft.start(id, agent, cwd),
+  ipcMain.handle("sessionDraft:start", (_e, id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]) =>
+    sessions.newSessionDraft.start(id, agent, cwd, mcpServersOff),
   );
   ipcMain.handle("sessionDraft:select", (_e, id: string, category: ConfigMenuCategory, value: string) =>
     sessions.newSessionDraft.select(id, category, value),
@@ -188,6 +189,7 @@ export function registerIpc({
     return next;
   });
   ipcMain.handle("mcp:get", () => readMcpServersFile());
+  ipcMain.handle("mcp:sessionServers", () => listSessionMcpServers());
   ipcMain.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
   ipcMain.handle("mcp:save", async (_e, text: string) => {
     await saveMcpServersFile(text);

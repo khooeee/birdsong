@@ -24,7 +24,12 @@ interface ForkSessionHost {
   listTitles(): string[];
   ensureSession(session: Session): Promise<AcpSession>;
   /** Reopen the agent session Continue with moved away from; the caller disposes it. */
-  attachPriorAgent(from: NonNullable<TranscriptItem["handoffFrom"]>, cwd: string, turns: TranscriptTurn[]): Promise<AcpSession>;
+  attachPriorAgent(
+    from: NonNullable<TranscriptItem["handoffFrom"]>,
+    cwd: string,
+    turns: TranscriptTurn[],
+    mcpServersOff?: readonly string[],
+  ): Promise<AcpSession>;
   forkSupport(agent: AgentKind): Pick<Session, "supportsFork" | "supportsForkAtMessage">;
   callbacksFor(session: Session): SessionCallbacks;
   setSession(sessionId: string, session: AcpSession): void;
@@ -95,6 +100,7 @@ export async function forkSessionAtEvent(
     error: null,
     createdAt: Date.now(),
     modelConfig: origin ? undefined : source.modelConfig,
+    mcpServersOff: source.mcpServersOff,
     // A fork with none of the current agent's history needs the brief from the last switch.
     handoffPending: forkPoint ? undefined : cut ? (clipped.some(isHandoffTurn) || undefined) : source.handoffPending,
   };
@@ -116,7 +122,7 @@ export async function forkSessionAtEvent(
     else {
       // From before a switch: reopen the earlier agent session just long enough to branch from it.
       const agentHistory = agentTurns(turnsSinceHandoff(clipped));
-      const from = sourceSession ?? await host.attachPriorAgent(origin!, source.cwd, agentHistory);
+      const from = sourceSession ?? await host.attachPriorAgent(origin!, source.cwd, agentHistory, source.mcpServersOff);
       try {
         acp = await from.forkSibling(id, host.callbacksFor(session), forkPoint, agentHistory);
       } finally {

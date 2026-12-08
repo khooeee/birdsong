@@ -25,11 +25,10 @@ function textRecord(value: unknown, field: string): Record<string, string> {
   return value as Record<string, string>;
 }
 
-/** Validate one `mcpServers` entry; null when `enabled` is false. Only stdio and HTTP work in every agent. */
-export function parseMcpServerEntry(name: string, value: unknown): McpServerEntry | null {
+/** Validate one `mcpServers` entry. Only stdio and HTTP work in every agent. */
+export function parseMcpServerEntry(name: string, value: unknown): McpServerEntry {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("expected an object");
   const raw = value as Record<string, unknown>;
-  if (raw.enabled !== undefined && typeof raw.enabled !== "boolean") throw new Error("enabled must be true or false");
   // Codex refuses the whole session over one SSE server, and Pi can't connect to it.
   if (raw.type === "sse") throw new Error("SSE is not supported; use the server's HTTP URL");
   const isHttp = raw.url !== undefined;
@@ -37,14 +36,11 @@ export function parseMcpServerEntry(name: string, value: unknown): McpServerEntr
   const typeMatches = raw.type === undefined
     || (isHttp ? HTTP_TYPES.has(String(raw.type)) : raw.type === "stdio");
   if (!typeMatches) throw new Error(`type ${JSON.stringify(raw.type)} does not fit ${isHttp ? "url" : "command"}`);
-  let entry: McpServerEntry;
   if (isHttp) {
     const url = text(raw.url, "url");
     // A URL with variables is checked once they are known.
     if (!url.includes("${") && !isHttpUrl(url)) throw new Error("url must start with http:// or https://");
-    entry = { name, url, headers: textRecord(raw.headers, "headers") };
-  } else {
-    entry = { name, command: text(raw.command, "command"), args: textList(raw.args, "args"), env: textRecord(raw.env, "env") };
+    return { name, url, headers: textRecord(raw.headers, "headers") };
   }
-  return raw.enabled === false ? null : entry;
+  return { name, command: text(raw.command, "command"), args: textList(raw.args, "args"), env: textRecord(raw.env, "env") };
 }
