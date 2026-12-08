@@ -38,7 +38,7 @@ internal fun SessionPullRequestLinks(client: BirdsongClient, sessionId: String, 
             val overflow = links.size - VisibleLimit
             Text(when {
                 overflow > 0 -> "+${overflow} more"
-                links.isEmpty() -> "Add PR"
+                links.isEmpty() -> "Add PR link"
                 else -> "Manage"
             })
         }
