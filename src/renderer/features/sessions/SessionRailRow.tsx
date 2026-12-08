@@ -79,7 +79,11 @@ export const SessionRailRow = memo(function SessionRailRow({
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       <SessionVoiceIndicator sessionId={session.id} />
       <span className="rail-session-end">
-        {session.status === "running" ? (
+        {session.permissionRequest ? (
+          <span className="rail-approval" role="status" aria-label="Needs approval" data-tooltip="Needs approval" data-tooltip-side="right">
+            !
+          </span>
+        ) : session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />
         ) : session.interrupted ? (
           <span className="rail-interrupted" role="status" aria-label="Interrupted" data-tooltip="Interrupted" data-tooltip-side="right" />

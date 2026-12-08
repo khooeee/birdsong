@@ -27,6 +27,20 @@
   background: var(--accent);
 }
 
+.rail-approval {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-2);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .rail-session-end .rail-spinner {
   margin-left: 0;
 }

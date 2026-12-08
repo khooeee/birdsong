@@ -49,6 +49,7 @@ import { setSessionUnread } from "./setSessionUnread";
 import { setSessionPlanningMode } from "./setSessionPlanningMode";
 import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
+import { SessionPermissions } from "./SessionPermissions";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
@@ -86,6 +87,7 @@ export class SessionManager {
   readonly snoozes = new SessionSnoozes(this.deps, this.pullRequests);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
+  readonly permissions = new SessionPermissions(this.state);
 
   setWindow(win: BrowserWindow): void {
     this.state.window = win;
@@ -292,8 +294,6 @@ export class SessionManager {
     await this.persist();
     await this.newSessionDraft.discard();
     await this.state.warm.dispose();
-    for (const s of this.state.agents.values()) {
-      await s.dispose();
-    }
+    for (const agent of this.state.agents.values()) await agent.dispose();
   }
 }

@@ -1,5 +1,8 @@
+import { getAppSettings } from "../appSettings";
 import { answerPermission } from "./answerPermission";
+import { askUserPermission } from "./askUserPermission";
 import type { ConnectHandlers } from "./connectAcpAgent";
+import type { PendingPermissions } from "./PendingPermissions";
 import type { PendingQuestions } from "./PendingQuestions";
 import type { PromptRunner } from "./PromptRunner";
 import type { SessionCallbacks } from "./SessionCallbacks";
@@ -16,7 +19,12 @@ type SessionConnectionHost = {
   finishPending: (status: string) => void;
   closeConnection: () => void;
   interruptSiblingTurns: (error: string) => void;
-  routerFor: (sessionId: string) => SessionUpdateRouter | null;
+  /** The session an ACP session id belongs to: this one or a fork sibling sharing its connection. */
+  pipelineFor: (sessionId: string) => {
+    updates: SessionUpdateRouter;
+    permissions: PendingPermissions;
+    noteSystem: (text: string) => void;
+  } | null;
 };
 
 /** How an AcpSession responds to its agent connection: requests, updates, and disconnects. */
@@ -30,7 +38,7 @@ export function sessionConnectionHandlers({
   finishPending,
   closeConnection,
   interruptSiblingTurns,
-  routerFor,
+  pipelineFor,
 }: SessionConnectionHost): Omit<ConnectHandlers, "agent" | "cwd" | "mcpServers" | "quiet" | "onConnect"> {
   const interruptTurns = (error: string) => {
     runner.interruptAutonomousTurn();
@@ -43,9 +51,13 @@ export function sessionConnectionHandlers({
       if (status === "connecting") callbacks().onStatus("connecting");
       else callbacks().onStatus("error", message);
     },
-    onPermission: async (params) => {
+    onPermission: async (params, signal) => {
       const plan = reviewPlan(params);
       if (plan) return plan;
+      if (getAppSettings().askAgentPermissions) {
+        const target = pipelineFor(params.sessionId);
+        return target ? askUserPermission(target, params, signal) : { outcome: { outcome: "cancelled" } };
+      }
       const { note, response } = answerPermission(params);
       noteSystem(note);
       return response;
@@ -56,9 +68,9 @@ export function sessionConnectionHandlers({
       return questions.request(params, signal);
     },
     onTodosUpdated: () => noteSystem("Todos updated"),
-    onSessionUpdate: (sessionId, update) => routerFor(sessionId)?.update(sessionId, update),
-    onSubagentUpdate: (sessionId, update) => routerFor(sessionId)?.lifecycle(sessionId, update),
-    onAutonomousTurnUpdate: (update) => routerFor(update.sessionId)?.autonomousTurn(update),
+    onSessionUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.update(sessionId, update),
+    onSubagentUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.lifecycle(sessionId, update),
+    onAutonomousTurnUpdate: (update) => pipelineFor(update.sessionId)?.updates.autonomousTurn(update),
     onProcessExit: (code) => {
       const error = `Agent exited (code ${code ?? "?"})`;
       interruptTurns(error);

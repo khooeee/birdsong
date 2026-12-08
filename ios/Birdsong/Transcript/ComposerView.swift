@@ -1,7 +1,7 @@
 import UIKit
 
-/// Growing prompt field with Attach, Send, Stop, and cancellation of scheduled continuations. A `!` first switches
-/// it to the shell: monospace and no autocorrect.
+/// Growing prompt field with Attach, Send, Stop, cancellation of scheduled continuations, and the tool call waiting
+/// for approval. A `!` first switches it to the shell: monospace and no autocorrect.
 final class ComposerView: UIView, UITextViewDelegate {
     /// The exact composer text, including whitespace and any leading `!`.
     var onSend: ((String) -> Void)?
@@ -53,6 +53,7 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let textView = UITextView()
     private let placeholder = UILabel()
     private let resumeNoticeView = ResumeNoticeView()
+    let permissionBar = PermissionBarView()
     private let stack = UIStackView()
     private let planOutline = UIView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
@@ -106,7 +107,7 @@ final class ComposerView: UIView, UITextViewDelegate {
         let row = UIStackView(arrangedSubviews: [attachButton, textView, stopButton, sendButton])
         row.alignment = .bottom
         row.spacing = 8
-        for view in [resumeNoticeView, row] { stack.addArrangedSubview(view) }
+        for view in [permissionBar, resumeNoticeView, row] { stack.addArrangedSubview(view) }
         stack.axis = .vertical
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -129,6 +130,13 @@ final class ComposerView: UIView, UITextViewDelegate {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// What the session shows above the prompt field: a pending quota retry, a waiting approval, and the prediction.
+    func show(_ session: Session?) {
+        resumeNotice = session?.continuationNotice
+        permissionBar.request = session?.permissionRequest
+        suggest(session?.promptSuggestion)
+    }
 
     /// A row below the prompt field, such as the model and effort pills.
     func addAccessory(_ view: UIView) {

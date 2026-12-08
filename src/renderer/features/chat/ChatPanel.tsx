@@ -8,6 +8,7 @@ import { SessionBookmarksStore } from "../bookmarks/SessionBookmarksStore";
 import { SessionDiffStats } from "../diff/SessionDiffStats";
 import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
 import { AskQuestionBar, type AskQuestionOutcome } from "../permissions/AskQuestionBar";
+import { PermissionBar } from "../permissions/PermissionBar";
 import { sessionMarkdown } from "../sessions/sessionMarkdown";
 import { OpenSubagentIdContext } from "../subagents/OpenSubagentIdContext";
 import { VoiceButton } from "../voice/VoiceButton";
@@ -102,6 +103,7 @@ export function ChatPanel({
       </OpenSubagentIdContext.Provider>
 
       {askQuestion && <AskQuestionBar request={askQuestion} onAnswer={onAsk} />}
+      {session.permissionRequest && <PermissionBar sessionId={session.id} request={session.permissionRequest} />}
 
       <ChatComposer
         session={session}

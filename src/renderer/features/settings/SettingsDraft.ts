@@ -7,6 +7,7 @@ export type SettingsDraft = {
   keybindings: KeybindingOverrides | null;
   soundEnabled: boolean;
   promptSuggestions: boolean;
+  askAgentPermissions: boolean;
   sessionListMax: string;
   snoozeNextDayEnabled: boolean;
   snoozeNextDayTime: string;

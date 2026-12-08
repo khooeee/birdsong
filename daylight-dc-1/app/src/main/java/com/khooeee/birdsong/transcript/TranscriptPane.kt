@@ -187,6 +187,7 @@ fun TranscriptPane(
                     )
                 }
             }
+            session.permissionRequest?.let { PermissionBar(client.permissions, session.id, it, onAlert) }
             Composer(
                 client = client,
                 session = session,

@@ -11,6 +11,8 @@ export interface AppSettings {
   soundEnabled: boolean;
   /** Fill an empty composer with the next prompt Claude or Codex predicts after a turn. */
   promptSuggestions: boolean;
+  /** Ask the user before agents run tools or edit files, instead of approving every request. */
+  askAgentPermissions: boolean;
   railWidth: number;
   /** Main area shows the session's chat or its files. */
   railMode: RailMode;

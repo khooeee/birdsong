@@ -1,4 +1,5 @@
 import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
+import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
 import type { PlanningMode } from "../../shared/planningMode";
@@ -29,6 +30,8 @@ export interface SessionCallbacks {
   onSubagentTurn?: (subagentId: string, turn: TranscriptTurn) => void;
   onStatus: (status: "connecting" | "ready" | "running" | "error" | "idle", error?: string | null) => void;
   onAskQuestion: (req: CursorAskQuestionRequest) => void;
+  /** The oldest permission request waiting for the user changed; null when none is left. */
+  onPermissionRequest?: (request: AgentPermissionRequest | null) => void;
   getSessionTitle: () => string;
   /** Context handed over once, with the next prompt: the brief after Continue with, and the user's `!` commands since the last prompt. */
   takePromptContext?: () => { text: string; settle?: (delivered: boolean) => void } | null;

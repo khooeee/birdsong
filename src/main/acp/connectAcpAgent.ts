@@ -32,7 +32,7 @@ export type ConnectHandlers = {
   isDisposed: () => boolean;
   onConnect: (proc: ChildProcessWithoutNullStreams, connection: acp.ClientConnection) => void;
   onStatus: (status: "connecting" | "error", message?: string) => void;
-  onPermission: (params: acp.RequestPermissionRequest) => Promise<acp.RequestPermissionResponse>;
+  onPermission: (params: acp.RequestPermissionRequest, signal: AbortSignal) => Promise<acp.RequestPermissionResponse>;
   onAskQuestion: (
     params: unknown,
     signal: AbortSignal,
@@ -90,7 +90,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   const connection = acp
     .client({ name: "birdsong" })
     .onRequest(acp.methods.client.session.requestPermission, async (ctx) => {
-      return handlers.onPermission(ctx.params);
+      return handlers.onPermission(ctx.params, ctx.signal);
     })
     .onRequest("cursor/ask_question", (params: unknown) => params as Record<string, unknown>, async (ctx) => {
       return handlers.onAskQuestion(ctx.params, ctx.signal);

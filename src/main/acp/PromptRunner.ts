@@ -169,11 +169,13 @@ export class PromptRunner {
       // Claude Code answers a finished background command on its own; cancel that unreported work too.
       if (!host.worksUnprompted) return;
       host.questions.cancel();
+      host.permissions.cancel();
       await connection.agent.notify(acp.methods.agent.session.cancel, { sessionId });
       return;
     }
     this.stopping = true;
     host.questions.cancel();
+    host.permissions.cancel();
     const autonomousId = this.autonomousTurnId;
     const turnId = host.turns.activeTurnId();
     if (autonomousId) {

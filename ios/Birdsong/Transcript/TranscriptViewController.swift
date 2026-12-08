@@ -79,8 +79,9 @@ final class TranscriptViewController: UIViewController {
         draft.onChange = { [weak self] text in self?.composer.setDraft(text) }
         composer.setDraft(draft.text)
         composer.onStop = { [weak self] in self?.stop() }
-        composer.resumeNotice = session.continuationNotice
-        composer.suggest(session.promptSuggestion)
+        composer.show(session)
+        composer.permissionBar.connect(client: client, sessionId: session.id)
+        composer.permissionBar.onError = { [weak self] error in self?.showError(error) }
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.usage = session.usage
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
@@ -179,8 +180,7 @@ final class TranscriptViewController: UIViewController {
         case .sessions(let list):
             AppBadge.show(list.pinned + list.unpinned)
             let current = (list.pinned + list.unpinned).first { $0.id == session.id }
-            composer.resumeNotice = current?.continuationNotice
-            composer.suggest(current?.promptSuggestion)
+            composer.show(current)
             if let current {
                 session = current
                 pullRequests.update(current.pullRequestUrls)

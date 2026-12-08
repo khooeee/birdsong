@@ -2,9 +2,10 @@ import Foundation
 
 /// What a rail row shows of a session. The list reconfigures a row only when this changes.
 struct SessionRow: Equatable {
-    /// The trailing marks, in order; the spinner takes the dot's place while the agent works.
+    /// The trailing marks, in order; the spinner takes the dot's place while the agent works, and the approval
+    /// mark takes the spinner's while a tool call waits for the user.
     enum Badge: Equatable {
-        case voice, unread, spinner, error, interrupted
+        case voice, unread, spinner, approval, error, interrupted
     }
 
     let title: String
@@ -30,8 +31,9 @@ struct SessionRow: Equatable {
         unread = session.unread == true
         let working = session.status == .running || session.status == .connecting
         let interrupted = session.isInterrupted && !working
+        let waiting: [Badge] = session.permissionRequest != nil ? [.approval] : working ? [.spinner] : []
         badges = (voice ? [.voice] : [])
             + (unread && !working && !interrupted ? [.unread] : [])
-            + (working ? [.spinner] : interrupted ? [.interrupted] : session.status == .error ? [.error] : [])
+            + (!waiting.isEmpty ? waiting : interrupted ? [.interrupted] : session.status == .error ? [.error] : [])
     }
 }

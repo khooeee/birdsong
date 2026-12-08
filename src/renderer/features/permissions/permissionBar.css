@@ -1,0 +1,24 @@
+.permission-bar {
+  border-top: 1px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.permission-bar-title {
+  color: var(--emphasized-text);
+  overflow-wrap: anywhere;
+}
+
+.permission-bar-detail {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

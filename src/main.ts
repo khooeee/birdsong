@@ -16,6 +16,7 @@ import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
 import { ControlServer } from "./main/control/ControlServer";
 import { CronScheduler } from "./main/crons/CronScheduler";
 import { notifyCronFailed } from "./main/crons/notifyCronFailed";
+import { PermissionAlerts } from "./main/notifications/PermissionAlerts";
 import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
@@ -65,6 +66,7 @@ const voice = new VoiceAgent({
   getWindow: () => mainWindow,
 });
 const control = new ControlServer(sessions, voice);
+new PermissionAlerts(sessions, control.push, () => mainWindow);
 sessions.setObserver(voice.observer);
 
 const railMode = () => sessions.getSettings().railMode;

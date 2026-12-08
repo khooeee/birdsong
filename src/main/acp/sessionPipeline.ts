@@ -6,6 +6,7 @@ import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
 import type { SessionCallbacks } from "./SessionCallbacks";
+import { PendingPermissions } from "./PendingPermissions";
 import { PendingQuestions } from "./PendingQuestions";
 import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
@@ -38,7 +39,7 @@ type Deps = {
   setMirrorUpdates: (value: boolean) => void;
 };
 
-/** Turns, prompts, questions, and update routing for one AcpSession. */
+/** Turns, prompts, questions, permission requests, and update routing for one AcpSession. */
 export function sessionPipeline(deps: Deps) {
   const sessionCallbacks = deps.sessionCallbacks;
   const questions = new PendingQuestions(
@@ -46,6 +47,7 @@ export function sessionPipeline(deps: Deps) {
     (req) => sessionCallbacks().onAskQuestion(req),
     (requestId) => sessionCallbacks().onQuestionSettled?.(requestId),
   );
+  const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
@@ -68,6 +70,7 @@ export function sessionPipeline(deps: Deps) {
   };
   const finishPending = (status: string) => {
     questions.cancel();
+    permissions.cancel();
     output.finish(status);
     updates.subagents.finish();
   };
@@ -75,6 +78,7 @@ export function sessionPipeline(deps: Deps) {
     turns,
     output,
     questions,
+    permissions,
     planning,
     callbacks: deps.sessionCallbacks,
     connection: deps.connection,
@@ -109,5 +113,5 @@ export function sessionPipeline(deps: Deps) {
     onCurrentMode: (modeId) => config.planning.noteCurrentMode(modeId),
     owner: deps.owner,
   });
-  return { questions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
+  return { questions, permissions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
 }
