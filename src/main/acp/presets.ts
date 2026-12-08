@@ -6,6 +6,7 @@ import { ACP_ADAPTER_PACKAGES } from "./acpAdapterPackages";
 import { packageBin } from "./packageBin";
 import { resolvePathCommand } from "./resolvePathCommand";
 import { shellEnv } from "../shellEnv/shellEnv";
+import { getAppSettings } from "../appSettings";
 import { subagentCapabilityMeta } from "./subagents/subagentCapabilityMeta";
 
 interface AgentPreset {
@@ -38,6 +39,11 @@ function claudeCommand(): string {
 
 function codexCommand(): string {
   return shellEnv.current().CODEX_PATH || "codex";
+}
+
+/** Agent permissions set to Ask: launch without the flags and settings that approve everything. */
+function asksPermission(): boolean {
+  return getAppSettings().askAgentPermissions;
 }
 
 /** The user's own install of an agent CLI; the app does not bundle Claude Code or Codex. */
@@ -81,7 +87,9 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     get command() {
       return resolvePathCommand("copilot");
     },
-    args: ["--acp", "--allow-all"],
+    get args() {
+      return asksPermission() ? ["--acp"] : ["--acp", "--allow-all"];
+    },
     loginHint: "Copilot is not signed in. Run `copilot login` in a terminal, then try again.",
   },
   grok: {
@@ -100,7 +108,9 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
       return resolvePathCommand("agy");
     },
     // Each session in its own worker: agy only connects HTTP MCP servers (Birdsong's own) that way.
-    args: ["acp", "--dangerously-skip-permissions", "--process-per-session"],
+    get args() {
+      return ["acp", ...(asksPermission() ? [] : ["--dangerously-skip-permissions"]), "--process-per-session"];
+    },
     loginHint: "Antigravity is not signed in. Run `agy acp --login` in a terminal, then try again.",
   },
   devin: {
@@ -136,7 +146,9 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     // Muse's ACP server is still experimental; the ACP registry entry sets this too.
     env: { MUSE_EXPERIMENTAL_ACP: "on" },
     // `muse acp` has no approval flag: the approval mode is a per-session config option.
-    pinnedConfig: { mode: "allowAll" },
+    get pinnedConfig() {
+      return asksPermission() ? undefined : { mode: "allowAll" };
+    },
     loginHint: "Muse Code is not signed in. Run `muse login` in a terminal, then try again.",
   },
   opencode: {

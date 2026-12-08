@@ -158,6 +158,8 @@ export function registerIpc({
   ipcMain.handle("session:askQuestion", (_e, requestId: string, outcome: unknown) => {
     sessions.respondAskQuestion(requestId, outcome);
   });
+  ipcMain.handle("session:answerPermission", (_e, sessionId: string, requestId: string, optionId: string) =>
+    sessions.permissions.answer(sessionId, requestId, optionId));
   ipcMain.handle("fs:pickFolder", async (_e, startPath?: string) => {
     const defaultPath = await resolveFolderPickerStart(startPath);
     return windowDialog.pickOne(getMainWindow(), {

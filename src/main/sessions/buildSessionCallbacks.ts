@@ -98,6 +98,13 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.send("ask-question", req);
       deps.observer()?.askQuestion(req);
     },
+    onPermissionRequest: (request) => {
+      session.permissionRequest = request ?? undefined;
+      deps.emitSessions();
+      if (!request) return;
+      deps.send("permission:requested", { sessionId: session.id, request });
+      deps.observer()?.permissionRequested(session.id, request);
+    },
     getSessionTitle: () => session.title,
     takePromptContext: () => deps.takePromptContext(session.id),
   };

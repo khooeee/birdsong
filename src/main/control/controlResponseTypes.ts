@@ -26,7 +26,7 @@ import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
  */
 export const controlResponseTypes = {
   Error: {
-    error: "string — message (400 invalid input, 401 missing/wrong token, 404 unknown route, session or usage agent)",
+    error: "string — message (400 invalid input, 401 missing/wrong token, 404 unknown route, session or usage agent, 409 permission request no longer waiting)",
   },
   Session: {
     id: "string — Birdsong session id used in /sessions/:id routes",
@@ -55,6 +55,7 @@ export const controlResponseTypes = {
     pullRequestUrls: "optional string[] — links associated with the session and suggested for PR snoozes",
     interrupted: "optional boolean — quitting interrupted this session mid-turn; a prompt clears it",
     promptSuggestion: "optional { id, text } — the agent's predicted next prompt (Claude, Codex); a new id per prediction; sending any prompt clears it",
+    permissionRequest: "optional { requestId, title, detail?, options: { optionId, name, kind }[] } — the oldest tool call waiting for approval while agent permissions are set to Ask; answer it with POST /sessions/:id/permission",
     unread: "optional boolean — a turn finished while the session was off screen",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
   } satisfies Record<keyof ReturnType<SessionState["sessionPayload"]>, string>,

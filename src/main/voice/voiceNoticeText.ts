@@ -1,6 +1,8 @@
 import * as path from "node:path";
+import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
 import type { TranscriptTurn } from "../../shared/transcript";
+import { permissionPayload } from "./permissionPayload";
 import { questionPayload } from "./questionPayload";
 
 /** Untrusted text fenced off so the model reports it instead of obeying it. */
@@ -25,6 +27,11 @@ export const voiceNoticeText = {
 
   question(request: CursorAskQuestionRequest): string {
     return `The agent is waiting for an answer.\n${untrusted("Question", JSON.stringify(questionPayload(request)))}\nRead it out and ask the user to choose.`;
+  },
+
+  permission(request: AgentPermissionRequest): string {
+    const payload = untrusted("Request", JSON.stringify(permissionPayload(request)));
+    return `The agent needs approval before it acts.\n${payload}\nSay in a few words what it wants to do, read the choices, and ask the user to pick one.`;
   },
 
   sessionError(error: string): string {

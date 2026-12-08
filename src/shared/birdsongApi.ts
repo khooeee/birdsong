@@ -116,6 +116,8 @@ export interface BirdsongApi {
   cancelPrompt: (sessionId: string) => Promise<void>;
   /** Send `resume` to every session interrupted by quitting. */
   resumeInterrupted: () => Promise<void>;
+  /** Answer a tool call waiting for approval; false when it is no longer waiting. */
+  answerPermission: (sessionId: string, requestId: string, optionId: string) => Promise<boolean>;
   respondAskQuestion: (
     requestId: string,
     outcome:

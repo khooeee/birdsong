@@ -138,6 +138,20 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
     },
     {
       method: "POST",
+      path: "/sessions/:id/permission",
+      auth: true,
+      summary: "Answer the tool call the session is waiting on while agent permissions are set to Ask",
+      body: {
+        requestId: "string — Session.permissionRequest.requestId",
+        optionId: "string — one of Session.permissionRequest.options[].optionId",
+      },
+      response: { ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"requestId":"<request-id>","optionId":"<option-id>"}' ${b}/sessions/<id>/permission`,
+    },
+    {
+      method: "POST",
       path: "/sessions/:id/pin",
       auth: true,
       summary: "Pin a session to the top of the rail",

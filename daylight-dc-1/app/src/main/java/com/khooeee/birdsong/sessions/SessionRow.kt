@@ -1,6 +1,7 @@
 package com.khooeee.birdsong.sessions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,8 @@ fun SessionRow(
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics {
-                    if (session.interrupted == true && !session.isWorking) stateDescription = "Interrupted"
+                    if (session.permissionRequest != null) stateDescription = "Needs approval"
+                    else if (session.interrupted == true && !session.isWorking) stateDescription = "Interrupted"
                     else if (session.isUnread) stateDescription = "Unread"
                 },
             verticalAlignment = Alignment.CenterVertically,
@@ -120,11 +122,20 @@ fun SessionRow(
     }
 }
 
-/** Spinner while the agent works, then a square for a quit stop, a warning, or the unread dot. */
+/**
+ * A ringed `!` while a tool call waits for approval, a spinner while the agent works, then a square for a quit stop,
+ * a warning, or the unread dot.
+ */
 @Composable
 private fun StatusMark(session: Session) {
     val ink = LocalContentColor.current
     when {
+        session.permissionRequest != null -> Box(
+            Modifier.size(18.dp).border(2.dp, ink, CircleShape).semantics { contentDescription = "Needs approval" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("!", color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        }
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
         session.interrupted == true -> Box(
             Modifier.size(9.dp).background(ink, RoundedCornerShape(2.dp)).semantics { contentDescription = "Stopped" },

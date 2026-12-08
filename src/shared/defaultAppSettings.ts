@@ -6,6 +6,7 @@ export function defaultAppSettings(): AppSettings {
     zenMode: true,
     soundEnabled: true,
     promptSuggestions: true,
+    askAgentPermissions: false,
     railWidth: 160,
     railMode: "sessions",
     explorerWidth: 240,

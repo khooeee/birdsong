@@ -22,6 +22,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     keybindings: parseKeybindingOverrides(partial?.keybindings) ?? {},
     agentSteering: parseAgentSteering(partial?.agentSteering),
     lastMcpServersOff: readNameList(partial?.lastMcpServersOff) ?? [],
+    askAgentPermissions: partial?.askAgentPermissions === true,
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
   };

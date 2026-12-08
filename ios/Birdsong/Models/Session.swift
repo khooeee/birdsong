@@ -35,6 +35,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let supportsFork: Bool?
     /// The agent's predicted next prompt; absent when it has none, or from an older Mac app.
     let promptSuggestion: PromptSuggestion?
+    /// The oldest tool call waiting for approval; absent when none is, or from an older Mac app.
+    let permissionRequest: PermissionRequest?
 
     var isInterrupted: Bool { interrupted ?? false }
     var isSnoozed: Bool { !(snoozes ?? []).isEmpty }

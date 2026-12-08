@@ -21,6 +21,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     ...(draft.keybindings === null ? {} : { keybindings: draft.keybindings }),
     soundEnabled: draft.soundEnabled,
     promptSuggestions: draft.promptSuggestions,
+    askAgentPermissions: draft.askAgentPermissions,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
     snoozeNextDayEnabled: draft.snoozeNextDayEnabled,
     snoozeNextDayTime: isLocalTime(draft.snoozeNextDayTime) ? draft.snoozeNextDayTime : prefs.snoozeNextDayTime,

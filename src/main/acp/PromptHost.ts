@@ -3,6 +3,7 @@ import type { SlashCommand } from "../../shared/session";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import type { SessionOutput } from "./SessionOutput";
 import type { TurnBuilder } from "./TurnBuilder";
+import type { PendingPermissions } from "./PendingPermissions";
 import type { PendingQuestions } from "./PendingQuestions";
 import type { SessionPlanning } from "./SessionPlanning";
 import type { UsageLimitResolver } from "./UsageLimitResolver";
@@ -12,6 +13,7 @@ export type PromptHost = {
   turns: TurnBuilder;
   output: SessionOutput;
   questions: PendingQuestions;
+  permissions: PendingPermissions;
   planning: SessionPlanning;
   callbacks: () => SessionCallbacks;
   connection: () => acp.ClientConnection | null;

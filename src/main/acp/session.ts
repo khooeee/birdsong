@@ -12,7 +12,6 @@ import { connectAcpAgent } from "./connectAcpAgent";
 import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
-import type { SessionUpdateRouter } from "./SessionUpdateRouter";
 import type { SessionConfigOptions } from "./SessionConfigOptions";
 import { sessionConnectionHandlers } from "./sessionConnectionHandlers";
 import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
@@ -247,7 +246,7 @@ export class AcpSession extends SharedAgentConnection {
             if (sibling.pipeline.runner.interruptAutonomousTurn()) sibling.cb.onStatus("error", error);
           }
         },
-        routerFor: (sessionId) => this.routerFor(sessionId),
+        pipelineFor: (sessionId) => this.pipelineFor(sessionId),
       }),
     });
     if (this.disposed) throw new Error("Session closed");
@@ -257,10 +256,10 @@ export class AcpSession extends SharedAgentConnection {
     this.initializationMeta = result.initializationMeta;
   }
 
-  /** Fork siblings share this connection, so an update may belong to another AcpSession. */
-  private routerFor(sessionId: string): SessionUpdateRouter | null {
+  /** Fork siblings share this connection, so an update or a permission request may belong to another AcpSession. */
+  private pipelineFor(sessionId: string): ReturnType<typeof sessionPipeline> | null {
     const target = sessionRoutes.forUpdate(sessionId, this);
-    return target.disposed ? null : target.pipeline.updates;
+    return target.disposed ? null : target.pipeline;
   }
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */
@@ -283,6 +282,10 @@ export class AcpSession extends SharedAgentConnection {
 
   respondAskQuestion(requestId: string, outcome: unknown): void {
     this.pipeline.questions.respond(requestId, outcome);
+  }
+
+  answerPermission(requestId: string, optionId: string): boolean {
+    return this.pipeline.permissions.answer(requestId, optionId);
   }
 
   async dispose(): Promise<void> {

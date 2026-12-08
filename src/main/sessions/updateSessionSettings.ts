@@ -8,8 +8,8 @@ import type { SessionDeps } from "./SessionDeps";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 
 /**
- * A new Home folder or agent replaces the Home chat. Toggling prompt suggestions or changing which MCP servers
- * new sessions leave out restarts warm agents.
+ * A new Home folder or agent replaces the Home chat. Toggling prompt suggestions or agent permissions, or changing
+ * which MCP servers new sessions leave out, restarts warm agents.
  */
 export async function updateSessionSettings(
   { state, persistence, agents }: SessionDeps,
@@ -31,6 +31,7 @@ export async function updateSessionSettings(
   if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
     promptSuggestionsChanged(state, agents);
   }
-  if (!sameNameSet(next.lastMcpServersOff, previous.lastMcpServersOff)) agents.restartWarm();
+  const askChanged = next.askAgentPermissions !== previous.askAgentPermissions;
+  if (askChanged || !sameNameSet(next.lastMcpServersOff, previous.lastMcpServersOff)) agents.restartWarm();
   return next;
 }

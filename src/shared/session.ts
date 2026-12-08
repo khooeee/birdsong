@@ -1,5 +1,6 @@
 import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
+import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
 import type { SessionSnooze } from "./sessionSnooze";
@@ -74,6 +75,8 @@ export interface Session {
   interrupted?: boolean;
   /** The agent's predicted next prompt, filled into empty composers; sending any prompt clears it (not persisted). */
   promptSuggestion?: PromptSuggestion;
+  /** The oldest tool call waiting for the user's approval; later ones show after it is answered (not persisted). */
+  permissionRequest?: AgentPermissionRequest;
   /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (persisted). */
   unread?: boolean;
   /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
