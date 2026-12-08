@@ -13,15 +13,19 @@ final class SessionContextMenu {
     )
     private let onMoved: (SessionRowReveal) -> Void
     private let onStarted: (Session) -> Void
+    /// The rail's sessions, which a snooze can wait for.
+    private let sessions: () -> [Session]
 
     init(
         client: BirdsongClient,
         presenter: UIViewController,
+        sessions: @escaping () -> [Session],
         onMoved: @escaping (SessionRowReveal) -> Void,
         onStarted: @escaping (Session) -> Void
     ) {
         self.client = client
         self.presenter = presenter
+        self.sessions = sessions
         self.onMoved = onMoved
         self.onStarted = onStarted
     }
@@ -48,7 +52,7 @@ final class SessionContextMenu {
         let title = session.isSnoozed ? "Edit Snoozes…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
-            let form = SnoozeSessionViewController(client: client, session: session) { [weak self] pinned in
+            let form = SnoozeSessionViewController(client: client, session: session, sessions: sessions()) { [weak self] pinned in
                 self?.onMoved(SessionRowReveal(sessionId: session.id, section: pinned ? .pinned : .snoozed))
             }
             presenter.present(UINavigationController(rootViewController: form), animated: true)

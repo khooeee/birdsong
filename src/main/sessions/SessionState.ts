@@ -18,6 +18,7 @@ import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
 import type { ManagedSession } from "./ManagedSession";
 import { refreshSessionPullRequests } from "./refreshSessionPullRequests";
+import { withLiveSnoozeTitles } from "./withLiveSnoozeTitles";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
@@ -92,8 +93,10 @@ export class SessionState {
     } = session;
     const offersPlanning = session.supportsPlanning ??
       (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
+    const snoozes = withLiveSnoozeTitles(session.snoozes, this.sessions);
     return {
       ...summary,
+      ...(snoozes && { snoozes }),
       planActive: offersPlanning ? !!session.planningMode : undefined,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),

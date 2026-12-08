@@ -85,6 +85,8 @@ export interface BirdsongApi {
   snoozeSessionForPullRequest: (
     sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: string, rememberUrl?: boolean,
   ) => Promise<SessionSnooze>;
+  /** Adds a snooze until another session finishes its work; one already done ends it at once. */
+  snoozeSessionAfterSession: (sessionId: string, afterSessionId: string, prompt?: string) => Promise<SessionSnooze>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
   addSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
   removeSessionPullRequest: (sessionId: string, url: string) => Promise<void>;

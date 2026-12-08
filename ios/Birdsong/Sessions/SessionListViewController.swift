@@ -16,6 +16,7 @@ final class SessionListViewController: UIViewController {
     private lazy var contextMenu = SessionContextMenu(
         client: client,
         presenter: self,
+        sessions: { [weak self] in (self?.list?.pinned ?? []) + (self?.list?.unpinned ?? []) },
         onMoved: { [weak self] move in self?.revealMovedRow(move) },
         onStarted: { [weak self] session in self?.openIfOnRail(session) }
     )

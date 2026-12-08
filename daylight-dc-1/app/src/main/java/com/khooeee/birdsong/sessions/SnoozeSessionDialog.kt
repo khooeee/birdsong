@@ -42,14 +42,24 @@ private enum class SnoozeTrigger(val title: String) {
     Time("a specific time"),
     Checks("GitHub PR checks finish"),
     Approval("GitHub PR is approved"),
+    AfterSession("another session finishes"),
 }
 
-/** Lists a session's pending snoozes, each cancellable, and adds another. */
+/** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */
 @Composable
-fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
+fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List<Session>, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var trigger by remember(session.id) { mutableStateOf(SnoozeTrigger.Time) }
     val timed = trigger == SnoozeTrigger.Time
+    val watchesPullRequest = trigger == SnoozeTrigger.Checks || trigger == SnoozeTrigger.Approval
+    val targets = sessions.filter { it.id != session.id && it.isWorking }
+    var pickedSessionId by remember(session.id) { mutableStateOf<String?>(null) }
+    // Keep the session picked by default as others start and stop; pick again if it stops.
+    LaunchedEffect(trigger) {
+        if (trigger == SnoozeTrigger.AfterSession && pickedSessionId == null) pickedSessionId = targets.firstOrNull()?.id
+    }
+    val afterSessionId = (pickedSessionId?.takeIf { id -> targets.any { it.id == id } } ?: targets.firstOrNull()?.id)
+        .takeIf { trigger == SnoozeTrigger.AfterSession }
     var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
     var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
@@ -60,8 +70,8 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     var error by remember { mutableStateOf<String?>(null) }
     val pending = session.snoozes.orEmpty().filter { it.id !in cancelled }
 
-    LaunchedEffect(client, session.id, timed) {
-        if (timed || suggestions != null) return@LaunchedEffect
+    LaunchedEffect(client, session.id, watchesPullRequest) {
+        if (!watchesPullRequest || suggestions != null) return@LaunchedEffect
         try {
             suggestions = client.snoozePullRequests(session.id).mapNotNull(GitHubPullRequest::parse)
         } catch (cancelled: CancellationException) {
@@ -75,7 +85,11 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 
-    val canSnooze = !saving && (timed || pullRequest != null)
+    val canSnooze = !saving && when (trigger) {
+        SnoozeTrigger.Time -> true
+        SnoozeTrigger.Checks, SnoozeTrigger.Approval -> pullRequest != null
+        SnoozeTrigger.AfterSession -> afterSessionId != null
+    }
     fun snooze() {
         val until = due.toInstant()
         if (timed && !until.isAfter(Instant.now())) {
@@ -89,6 +103,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
         scope.launch {
             try {
                 if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
+                else if (afterSessionId != null) client.snoozeSessionAfterSession(session.id, afterSessionId, wakePrompt)
                 else if (pullRequest != null) {
                     client.snoozeSessionForPullRequest(
                         session.id, pullRequest.url, waitForApproval, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
@@ -149,6 +164,11 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, onDismiss: () 
                         due = it
                         error = null
                     }
+                } else if (trigger == SnoozeTrigger.AfterSession) {
+                    SnoozeAfterSessionFields(targets, afterSessionId, onSelect = {
+                        pickedSessionId = it
+                        error = null
+                    }, enabled = !saving)
                 } else {
                     SnoozePullRequestFields(
                         choices = choices,

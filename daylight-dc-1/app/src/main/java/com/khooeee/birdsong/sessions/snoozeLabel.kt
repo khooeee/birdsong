@@ -6,8 +6,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** What one snooze waits for: "Snoozed until …" or "Waiting for checks on owner/repo#12". */
+/** What one snooze waits for: "Snoozed until …", "Waiting for checks on owner/repo#12" or "Waiting for … to finish". */
 internal fun SessionSnooze.label(): String {
+    afterSession?.let { return "Waiting for ${it.title} to finish" }
     pullRequest?.let { watch ->
         val pr = GitHubPullRequest.parse(watch.url)?.label ?: watch.url
         return "Waiting for ${if (watch.waitsForApproval) "approval" else "checks"} on $pr"

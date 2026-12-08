@@ -3,16 +3,21 @@ import type { PersistedState } from "../../shared/persistedState";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { cleanSnoozePrompt } from "./cleanSnoozePrompt";
 import { newSnoozeId } from "./newSnoozeId";
+import { sessionTitleLine } from "../../shared/sessionTitleLine";
 
 function savedSnooze(raw: unknown): SessionSnooze | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const { id, until, pullRequest, prompt } = raw as Record<string, unknown>;
+  const { id, until, pullRequest, afterSession, prompt } = raw as Record<string, unknown>;
   const watch = pullRequest && typeof pullRequest === "object" ? pullRequest as Record<string, unknown> : undefined;
   const pr = githubPullRequest(watch?.url);
+  const after = afterSession && typeof afterSession === "object" ? afterSession as Record<string, unknown> : undefined;
   const snoozeId = typeof id === "string" && id ? id : newSnoozeId();
   let snooze: SessionSnooze;
   if (pr) snooze = { id: snoozeId, pullRequest: { url: pr.url, condition: watch?.condition === "approval" ? "approval" : "checks" } };
-  else if (typeof until === "number" && Number.isFinite(new Date(until).getTime())) snooze = { id: snoozeId, until };
+  else if (typeof after?.sessionId === "string" && after.sessionId) {
+    const title = typeof after.title === "string" ? sessionTitleLine(after.title) : sessionTitleLine("");
+    snooze = { id: snoozeId, afterSession: { sessionId: after.sessionId, title } };
+  } else if (typeof until === "number" && Number.isFinite(new Date(until).getTime())) snooze = { id: snoozeId, until };
   else return undefined;
   try {
     const wakePrompt = cleanSnoozePrompt(prompt);

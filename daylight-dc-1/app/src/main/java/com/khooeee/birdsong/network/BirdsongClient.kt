@@ -186,6 +186,15 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 
+    /** Waits for another session to finish; one that is already idle ends the snooze at once. */
+    suspend fun snoozeSessionAfterSession(sessionId: String, afterSessionId: String, prompt: String) {
+        val body = buildJsonObject {
+            put("afterSessionId", afterSessionId)
+            put("prompt", prompt)
+        }
+        http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
+    }
+
     /** Shows or clears the unread dot, here and on the Mac. */
     suspend fun setUnread(unread: Boolean, sessionId: String) {
         http.send(listOf("sessions", sessionId, if (unread) "unread" else "read"), "POST")

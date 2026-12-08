@@ -3,13 +3,14 @@ import UIKit
 /// Lists a session's pending snoozes, each cancellable, and adds another.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
-        case time, checks, approval
+        case time, checks, approval, session
 
         var title: String {
             switch self {
             case .time: "a specific time"
             case .checks: "GitHub PR checks finish"
             case .approval: "GitHub PR is approved"
+            case .session: "another session finishes"
             }
         }
     }
@@ -23,6 +24,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pendingList: SnoozeListView
     private let pullRequestFields = SnoozePullRequestFields()
+    private let afterSessionFields: SnoozeAfterSessionFields
     private let promptField = PlaceholderTextView()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
@@ -33,11 +35,13 @@ final class SnoozeSessionViewController: UIViewController {
         title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
     )
 
-    init(client: BirdsongClient, session: Session, onSaved: @escaping (Bool) -> Void) {
+    /// `sessions` are the rail's sessions, which this one can wait for.
+    init(client: BirdsongClient, session: Session, sessions: [Session], onSaved: @escaping (Bool) -> Void) {
         self.client = client
         self.session = session
         self.onSaved = onSaved
         pendingList = SnoozeListView(session.snoozes ?? [])
+        afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -74,7 +78,7 @@ final class SnoozeSessionViewController: UIViewController {
 
         let stack = UIStackView(arrangedSubviews: [
             pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields,
-            UILabel.formLabel("Prompt"), promptField, errorLabel,
+            afterSessionFields, UILabel.formLabel("Prompt"), promptField, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -86,6 +90,7 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private var isTimed: Bool { trigger == .time }
+    private var watchesPullRequest: Bool { trigger == .checks || trigger == .approval }
 
     private func updateTrigger() {
         triggerPicker.configuration?.title = trigger.title
@@ -99,10 +104,11 @@ final class SnoozeSessionViewController: UIViewController {
         if isTimed { view.endEditing(true) }
         timeLabel.isHidden = !isTimed
         picker.isHidden = !isTimed
-        pullRequestFields.isHidden = isTimed
+        pullRequestFields.isHidden = !watchesPullRequest
+        afterSessionFields.isHidden = trigger != .session
         errorLabel.isHidden = true
         updateSaveButton()
-        guard !isTimed, !loadedCandidates else { return }
+        guard watchesPullRequest, !loadedCandidates else { return }
         loadedCandidates = true
         Task { [weak self, client, session] in
             let urls = (try? await client.snoozePullRequests(session.id)) ?? []
@@ -111,12 +117,18 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private func updateSaveButton() {
-        saveButton.isEnabled = !isSaving && (isTimed || pullRequestFields.pullRequest != nil)
+        let chosen = switch trigger {
+        case .time: true
+        case .checks, .approval: pullRequestFields.pullRequest != nil
+        case .session: afterSessionFields.sessionId != nil
+        }
+        saveButton.isEnabled = !isSaving && chosen
     }
 
     private func save() {
         let until = picker.date
-        let pullRequest = isTimed ? nil : pullRequestFields.pullRequest
+        let pullRequest = watchesPullRequest ? pullRequestFields.pullRequest : nil
+        let afterSession = trigger == .session ? afterSessionFields.sessionId : nil
         let waitForApproval = trigger == .approval
         let rememberUrl = pullRequestFields.isPasting
         let prompt = promptField.text
@@ -124,13 +136,15 @@ final class SnoozeSessionViewController: UIViewController {
             errorLabel.show("Choose a time in the future.")
             return
         }
-        guard !isSaving, isTimed || pullRequest != nil else { return }
+        guard !isSaving, isTimed || pullRequest != nil || afterSession != nil else { return }
         setSaving(true)
         errorLabel.isHidden = true
         Task { [weak self, client, session] in
             do {
                 let pinned: Bool
-                if let pullRequest {
+                if let afterSession {
+                    pinned = try await client.snoozeSession(session.id, afterSession: afterSession, prompt: prompt)
+                } else if let pullRequest {
                     pinned = try await client.snoozeSession(
                         session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompt: prompt, rememberUrl: rememberUrl
                     )
@@ -180,6 +194,7 @@ final class SnoozeSessionViewController: UIViewController {
         triggerPicker.isEnabled = !saving
         picker.isEnabled = !saving
         pullRequestFields.setEnabled(!saving)
+        afterSessionFields.setEnabled(!saving)
         promptField.isEditable = !saving
         updateSaveButton()
     }

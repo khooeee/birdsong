@@ -84,7 +84,7 @@ export function registerIpc({
     },
   );
   ipcMain.on("prompt:completionListenerReady", ({ sender }) => {
-    if (sender === getMainWindow()?.webContents) sessions.snoozes.startPullRequestPolling();
+    if (sender === getMainWindow()?.webContents) sessions.snoozes.startWatches();
   });
   ipcMain.handle("sessions:list", () => sessions.list());
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
@@ -106,6 +106,8 @@ export function registerIpc({
   ipcMain.handle("sessions:snoozeForPullRequest",
     (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl?: boolean) =>
       sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompt, rememberUrl));
+  ipcMain.handle("sessions:snoozeAfterSession", (_e, sessionId: string, afterSessionId: string, prompt?: unknown) =>
+    sessions.snoozes.snoozeAfterSession(sessionId, afterSessionId, prompt));
   ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
   ipcMain.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.add(sessionId, url));
