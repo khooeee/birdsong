@@ -8,12 +8,15 @@ import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
+import com.khooeee.birdsong.model.SessionMcpChoices
 import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** The desktop app's remote API: sessions, prompts, settings and event streams. */
 class BirdsongClient(val config: ServerConfig) {
@@ -52,6 +55,7 @@ class BirdsongClient(val config: ServerConfig) {
         title: String? = null,
         plan: Boolean? = null,
         shell: String? = null,
+        mcpServersOff: List<String>? = null,
     ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
@@ -63,9 +67,13 @@ class BirdsongClient(val config: ServerConfig) {
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
             put("autoTitle", agent.generatesTitles && title == null)
+            mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
         }
         return http.sendJson(listOf("sessions"), "POST", body)
     }
+
+    /** MCP servers a new session can turn on or off, and the last choices. Macs without GET /mcp-servers throw. */
+    suspend fun sessionMcpChoices(): SessionMcpChoices = http.sendJson(listOf("mcp-servers"))
 
     /** Session Folders the Mac suggests for new sessions, most recent first, including ones picked on the Mac. */
     suspend fun recentFolders(): List<String> = http.sendJson(listOf("recent-folders"))

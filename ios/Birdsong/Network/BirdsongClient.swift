@@ -13,6 +13,7 @@ final class BirdsongClient: Sendable {
         let shell: String?
         let title: String?
         let autoTitle: Bool
+        let mcpServersOff: [String]?
     }
 
     private struct ContinueBody: Encodable {
@@ -76,11 +77,13 @@ final class BirdsongClient: Sendable {
     /// Without a `title`, agents that title sessions replace the placeholder one.
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
-        prompt: String? = nil, shell: String? = nil, title: String? = nil, plan: Bool? = nil
+        prompt: String? = nil, shell: String? = nil, title: String? = nil, plan: Bool? = nil,
+        mcpServersOff: [String]? = nil
     ) async throws -> Session {
         let body = CreateSessionBody(
             agent: agent.rawValue, cwd: cwd, pin: pin, plan: plan, createFolder: createFolder,
-            prompt: prompt, shell: shell, title: title, autoTitle: agent.generatesTitles && title == nil
+            prompt: prompt, shell: shell, title: title, autoTitle: agent.generatesTitles && title == nil,
+            mcpServersOff: mcpServersOff
         )
         return try await sendJSON(config.jsonRequest(["sessions"], body: body), as: Session.self)
     }

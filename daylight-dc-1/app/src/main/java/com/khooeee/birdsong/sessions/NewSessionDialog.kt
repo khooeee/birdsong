@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Checkbox
@@ -35,6 +37,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
+import com.khooeee.birdsong.model.SessionMcpChoices
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.transcript.ShellKeyboard
@@ -66,6 +69,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var plan by remember { mutableStateOf(prefs.getBoolean(LAST_PLAN, false)) }
     var planAgents by remember(client) { mutableStateOf<Set<SessionAgent>?>(null) }
     var loadingPlanAgents by remember(client) { mutableStateOf(true) }
+    // Null until the Mac lists its servers; older Macs never do, and the dialog leaves the choice to them.
+    var mcpChoices by remember(client) { mutableStateOf<SessionMcpChoices?>(null) }
+    var pickedMcpOff by remember { mutableStateOf<List<String>?>(null) }
+    val mcpOff = pickedMcpOff ?: mcpChoices?.off.orEmpty()
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var missingFolder by remember { mutableStateOf<String?>(null) }
@@ -78,6 +85,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     LaunchedEffect(client) {
         planAgents = runCatching { client.planningAgents() }.getOrNull()
         loadingPlanAgents = false
+    }
+
+    LaunchedEffect(client) {
+        mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
     }
 
     // Swaps the rail's folders for the Mac's list; replaces the prefilled folder only while untouched.
@@ -108,6 +119,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                 try {
                     val session = client.createSession(
                         agent, path, pin, createFolder, prompt, title, plan = plan.takeIf { planSupported }, shell = command,
+                        mcpServersOff = mcpOff.takeIf { mcpChoices != null },
                     )
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
@@ -131,7 +143,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         properties = DialogProperties(dismissOnClickOutside = !creating),
         title = { Text("New Session") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The MCP servers can make it taller than the screen.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Agent", style = MaterialTheme.typography.titleSmall)
                 ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !creating) { index ->
                     agent = SessionAgent.entries[index]
@@ -194,6 +207,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     }
                     Checkbox(checked = pin, onCheckedChange = { pin = it }, enabled = !creating)
                     Text("Pin")
+                }
+                mcpChoices?.let { choices ->
+                    NewSessionMcpServers(choices.servers, mcpOff, enabled = !creating) { pickedMcpOff = it }
                 }
                 error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }

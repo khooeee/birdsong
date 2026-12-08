@@ -30,7 +30,7 @@ import type { EditContextMenuOptions } from "../shared/editContextMenuOptions";
 import { checkMcpServers } from "./mcp/custom/checkMcpServers";
 import { readMcpServersFile } from "./mcp/custom/readMcpServersFile";
 import { saveMcpServersFile } from "./mcp/custom/saveMcpServersFile";
-import { listSessionMcpServers } from "./mcp/listSessionMcpServers";
+import { sessionMcpChoices } from "./mcp/sessionMcpChoices";
 import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
 import type { VoiceAgent } from "./voice/VoiceAgent";
@@ -189,7 +189,7 @@ export function registerIpc({
     return next;
   });
   ipcMain.handle("mcp:get", () => readMcpServersFile());
-  ipcMain.handle("mcp:sessionServers", () => listSessionMcpServers());
+  ipcMain.handle("mcp:sessionChoices", () => sessionMcpChoices());
   ipcMain.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
   ipcMain.handle("mcp:save", async (_e, text: string) => {
     await saveMcpServersFile(text);

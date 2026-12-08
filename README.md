@@ -140,7 +140,7 @@ Sessions get the MCP servers you list in **Settings** → **MCP**, whichever age
 
 - A server has either `command` (with optional `args` and `env`) or `url` (streamable HTTP, with optional `headers`). SSE is not supported.
 - Names use letters, digits, `_` and `-`. `birdsong` is taken by Birdsong's own server.
-- **New Session** has a checkbox for each server, Birdsong's own included. Unchecked ones are left out of that session for good, including when it resumes, forks or continues with another agent. The next New Session starts with the same choices, and so do sessions started by crons, phones or other sessions.
+- **New Session** on the Mac, the iPhone and the Daylight tablet has a checkbox for each server, Birdsong's own included. Unchecked ones are left out of that session for good, including when it resumes, forks or continues with another agent. The Mac remembers the last choices from any of them: the next New Session starts with them, and so do sessions started by crons or other sessions. A server that can't run, such as one whose variable is not set, shows unchecked with the reason.
 - `${VAR}` and `${VAR:-default}` read your terminal's environment. Use them for secrets: Claude Code's servers go on its command line, where other users of the computer could read a plain value. A server whose variable is not set is skipped; Settings says which.
 - Saving applies to new sessions. Open sessions get the change when they reconnect, e.g. after restarting Birdsong.
 - If Codex or Pi has a server with the same name in its own config, that one is used.

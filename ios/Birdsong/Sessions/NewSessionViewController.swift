@@ -16,6 +16,7 @@ final class NewSessionViewController: UIViewController {
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
     private let planCheckbox = UIButton.checkbox(title: "Plan")
+    private let mcpChecks = McpServerChecks()
     private var planAgents: Set<SessionAgent>?
     private var loadingPlanAgents = true
     private var preferredPlan = UserDefaults.standard.bool(forKey: NewSessionViewController.lastPlanKey)
@@ -85,12 +86,13 @@ final class NewSessionViewController: UIViewController {
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
         let stack = UIStackView(arrangedSubviews: [
-            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, checks, errorLabel,
+            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, checks, mcpChecks, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
         stack.setCustomSpacing(20, after: agentButton)
         stack.setCustomSpacing(20, after: folderRow)
+        stack.setCustomSpacing(20, after: checks)
         embedFormStack(stack)
         NSLayoutConstraint.activate([
             agentButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
@@ -103,6 +105,11 @@ final class NewSessionViewController: UIViewController {
             planAgents = try? await client.planningAgents()
             loadingPlanAgents = false
             updatePlanCheckbox()
+        }
+        Task {
+            guard let choices = try? await client.sessionMcpChoices() else { return }
+            mcpChecks.show(choices)
+            mcpChecks.setEnabled(!isCreating)
         }
     }
 
@@ -191,7 +198,8 @@ final class NewSessionViewController: UIViewController {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, shell: shell, title: title, plan: plan
+                    prompt: prompt, shell: shell, title: title, plan: plan,
+                    mcpServersOff: mcpChecks.isHidden ? nil : mcpChecks.off
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -233,5 +241,6 @@ final class NewSessionViewController: UIViewController {
         recentButton.isEnabled = !creating
         nameField.isEditable = !creating
         pinCheckbox.isEnabled = !creating
+        mcpChecks.setEnabled(!creating)
     }
 }

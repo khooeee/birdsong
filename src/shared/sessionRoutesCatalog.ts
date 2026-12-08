@@ -19,6 +19,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         autoTitle: "optional boolean — replace the title with the agent's generated one",
         plan: "optional boolean — set Plan mode before the first prompt",
         pin: "optional boolean — pin the session at the top of the rail",
+        mcpServersOff: "optional string[] — MCP servers to leave out (see GET /mcp-servers), remembered for the next new session; absent leaves out the last ones",
         createFolder: "optional boolean — create cwd if it doesn't exist; otherwise a missing cwd is a 409",
       },
       response: "Session",

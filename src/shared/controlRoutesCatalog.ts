@@ -87,6 +87,17 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
+      path: "/mcp-servers",
+      auth: true,
+      summary: "MCP servers a new session can turn on or off, for POST /sessions mcpServersOff",
+      response: {
+        servers: "{ name, problem: string | null }[] — Birdsong's own server first, then Settings → MCP; problem says why sessions would leave it out even when on",
+        off: "string[] — the listed servers the last new session left out; start New Session with these off",
+      },
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/mcp-servers`,
+    },
+    {
+      method: "GET",
       path: "/crons",
       auth: true,
       summary: "List crons from crons.json, with a revision for POST /crons and any file errors",
