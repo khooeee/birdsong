@@ -4,7 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.khooeee.birdsong.model.Session
 
-/** Picks the session a snooze waits for, marking the running ones. */
+/** Picks the running session a snooze waits for. */
 @Composable
 internal fun SnoozeAfterSessionFields(
     targets: List<Session>,
@@ -13,14 +13,13 @@ internal fun SnoozeAfterSessionFields(
     enabled: Boolean,
 ) {
     if (targets.isEmpty()) {
-        Text("No other sessions to wait for.")
+        Text("No running sessions to wait for.")
         return
     }
-    fun label(session: Session) = if (session.isWorking) "${session.firstLine} (running)" else session.firstLine
     Text("Session")
     ChoiceButton(
-        targets.firstOrNull { it.id == selectedId }?.let(::label).orEmpty(),
-        targets.map(::label),
+        targets.firstOrNull { it.id == selectedId }?.firstLine.orEmpty(),
+        targets.map { it.firstLine },
         enabled = enabled,
     ) { index -> onSelect(targets[index].id) }
 }

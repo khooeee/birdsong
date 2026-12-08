@@ -1,6 +1,6 @@
 import UIKit
 
-/// Picks the session a snooze waits for: the rail's other sessions, running ones first and marked.
+/// Picks the session a snooze waits for: the rail's other running sessions.
 final class SnoozeAfterSessionFields: UIStackView {
     private var targets: [Session] = []
     private var selection: String?
@@ -14,8 +14,7 @@ final class SnoozeAfterSessionFields: UIStackView {
 
     init(sessions: [Session], excluding sessionId: String) {
         super.init(frame: .zero)
-        let others = sessions.filter { $0.id != sessionId }
-        targets = others.filter(\.isBusy) + others.filter { !$0.isBusy }
+        targets = sessions.filter { $0.id != sessionId && $0.isBusy }
         axis = .vertical
         spacing = 8
         menuButton.configuration?.image = UIImage(systemName: "chevron.down")
@@ -24,7 +23,7 @@ final class SnoozeAfterSessionFields: UIStackView {
         menuButton.contentHorizontalAlignment = .fill
         menuButton.showsMenuAsPrimaryAction = true
         menuButton.accessibilityLabel = "Session"
-        emptyLabel.text = "No other sessions to wait for."
+        emptyLabel.text = "No running sessions to wait for."
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
         emptyLabel.numberOfLines = 0
@@ -56,7 +55,6 @@ final class SnoozeAfterSessionFields: UIStackView {
 
     private static func title(_ session: Session) -> String {
         let line = session.title.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? ""
-        let name = line.trimmingCharacters(in: .whitespaces).isEmpty ? "Untitled session" : line
-        return session.isBusy ? "\(name) (running)" : name
+        return line.trimmingCharacters(in: .whitespaces).isEmpty ? "Untitled session" : line
     }
 }

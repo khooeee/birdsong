@@ -14,7 +14,7 @@ import "./snoozeSessionDialog.css";
 
 type Trigger = "time" | PullRequestSnooze["condition"] | "session";
 
-/** Lists a session's pending snoozes, each cancellable, and adds another. `sessions` are the ones it can wait for. */
+/** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */
 export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
   session: Session;
   sessions: Session[];
@@ -43,10 +43,10 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
     if (selectedPr === undefined && urls?.[0]) setSelectedPr(urls[0]);
     else if (selectedPr && !urls?.includes(selectedPr)) setSelectedPr("");
   }
-  // Likewise keep the session picked by default, though running sessions sort first as they start and stop.
+  // Likewise keep the session picked by default as others start and stop; pick again if it stops.
   const targets = snoozeTargetSessions(sessions, session.id);
-  if (kind === "session" && !targets.some((target) => target.session.id === afterSessionId) && targets[0]) {
-    setAfterSessionId(targets[0].session.id);
+  if (kind === "session" && !targets.some((target) => target.id === afterSessionId) && targets[0]) {
+    setAfterSessionId(targets[0].id);
   }
 
   useEffect(() => {

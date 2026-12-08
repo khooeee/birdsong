@@ -45,17 +45,16 @@ private enum class SnoozeTrigger(val title: String) {
     AfterSession("another session finishes"),
 }
 
-/** Lists a session's pending snoozes, each cancellable, and adds another. `sessions` are the ones it can wait for. */
+/** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */
 @Composable
 fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List<Session>, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var trigger by remember(session.id) { mutableStateOf(SnoozeTrigger.Time) }
     val timed = trigger == SnoozeTrigger.Time
     val watchesPullRequest = trigger == SnoozeTrigger.Checks || trigger == SnoozeTrigger.Approval
-    val others = sessions.filter { it.id != session.id }
-    val targets = others.filter { it.isWorking } + others.filterNot { it.isWorking }
+    val targets = sessions.filter { it.id != session.id && it.isWorking }
     var pickedSessionId by remember(session.id) { mutableStateOf<String?>(null) }
-    // Keep the session picked by default, though running sessions sort first as they start and stop.
+    // Keep the session picked by default as others start and stop; pick again if it stops.
     LaunchedEffect(trigger) {
         if (trigger == SnoozeTrigger.AfterSession && pickedSessionId == null) pickedSessionId = targets.firstOrNull()?.id
     }
