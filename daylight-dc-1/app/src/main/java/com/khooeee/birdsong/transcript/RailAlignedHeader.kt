@@ -7,8 +7,9 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * Stacks [header] over [links], exactly [height] tall so this pane's divider lines up with the rail's.
- * [links] centers in the space [header] leaves, shrinking from its 48dp touch target to no less than a
- * button's height; past that the stack grows instead. With no [height] (rail collapsed), both keep their own heights.
+ * [links] sits at the bottom, like the rail's connection-name row, so the two rows line up. It may overlap
+ * the bottom of [header] by up to its own 48dp touch target less a button's height, which is within the
+ * header's bottom padding; past that the stack grows instead. With no [height] (rail collapsed), both keep their own heights.
  */
 @Composable
 internal fun RailAlignedHeader(height: Dp, header: @Composable () -> Unit, links: @Composable () -> Unit) {
@@ -18,15 +19,15 @@ internal fun RailAlignedHeader(height: Dp, header: @Composable () -> Unit, links
         val bottom = linkMeasurables.map { it.measure(loose) }
         val topHeight = top.sumOf { it.height }
         val linksHeight = bottom.maxOfOrNull { it.height } ?: 0
-        val linksSpace = if (height.value > 0f) {
-            maxOf(height.roundToPx() - topHeight, ButtonDefaults.MinHeight.roundToPx())
+        val total = if (height.value > 0f) {
+            maxOf(height.roundToPx(), topHeight + minOf(linksHeight, ButtonDefaults.MinHeight.roundToPx()))
         } else {
-            linksHeight
+            topHeight + linksHeight
         }
-        layout(constraints.maxWidth, topHeight + linksSpace) {
+        layout(constraints.maxWidth, total) {
             var y = 0
             top.forEach { it.place(0, y); y += it.height }
-            bottom.forEach { it.place(0, topHeight + (linksSpace - it.height) / 2) }
+            bottom.forEach { it.place(0, total - it.height) }
         }
     }
 }
