@@ -47,6 +47,7 @@ fun SessionListPane(
     onSnooze: (Session) -> Unit,
     mode: RailMode,
     onMode: (RailMode) -> Unit,
+    onCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list by model.list.collectAsStateWithLifecycle()
@@ -64,6 +65,7 @@ fun SessionListPane(
             onShowCrons = onShowCrons,
             onShowAgentHealth = onShowAgentHealth,
             onConnection = onPair,
+            onCollapse = onCollapse,
         )
         connection.notice?.takeIf { list != null }?.let {
             Text(

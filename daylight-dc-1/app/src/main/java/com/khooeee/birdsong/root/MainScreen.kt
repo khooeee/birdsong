@@ -43,6 +43,7 @@ import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.schedules.CronsDialog
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
+import com.khooeee.birdsong.sessions.RailExpandStrip
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
@@ -75,6 +76,7 @@ fun MainScreen(
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
+    var railCollapsed by rememberSaveable { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
@@ -150,23 +152,28 @@ fun MainScreen(
         // About 320dp of a portrait DC-1's ~900dp, and 380dp of landscape's ~1200dp.
         val railWidth = (maxWidth * 0.34f).coerceIn(280.dp, 380.dp)
         Row(Modifier.fillMaxSize()) {
-            SessionListPane(
-                model = model,
-                onPair = onPair,
-                filter = filter,
-                onFilterChange = { filter = it },
-                searchFocus = searchFocus,
-                onNewSession = { creating = true },
-                onFindHistory = { findingHistory = true },
-                onShowUsage = { showingUsage = true },
-                onShowCrons = { showingCrons = true },
-                onShowAgentHealth = { showingAgentHealth = true },
-                onRename = { renaming = it },
-                onSnooze = { snoozing = it },
-                mode = railMode,
-                onMode = model::setRailMode,
-                modifier = Modifier.width(railWidth).fillMaxHeight(),
-            )
+            if (railCollapsed) {
+                RailExpandStrip(onExpand = { railCollapsed = false }, modifier = Modifier.fillMaxHeight())
+            } else {
+                SessionListPane(
+                    model = model,
+                    onPair = onPair,
+                    filter = filter,
+                    onFilterChange = { filter = it },
+                    searchFocus = searchFocus,
+                    onNewSession = { creating = true },
+                    onFindHistory = { findingHistory = true },
+                    onShowUsage = { showingUsage = true },
+                    onShowCrons = { showingCrons = true },
+                    onShowAgentHealth = { showingAgentHealth = true },
+                    onRename = { renaming = it },
+                    onSnooze = { snoozing = it },
+                    mode = railMode,
+                    onMode = model::setRailMode,
+                    onCollapse = { railCollapsed = true },
+                    modifier = Modifier.width(railWidth).fillMaxHeight(),
+                )
+            }
             // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
             VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             DetailPane(
