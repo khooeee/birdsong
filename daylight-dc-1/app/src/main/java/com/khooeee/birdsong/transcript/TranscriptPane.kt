@@ -2,7 +2,6 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +47,7 @@ fun TranscriptPane(
     onTargetHitConsumed: () -> Unit = {},
     autofocusPrompt: Boolean = false,
     onAutofocusConsumed: () -> Unit = {},
-    headerMinHeight: Dp = 0.dp,
+    headerHeight: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -155,20 +154,22 @@ fun TranscriptPane(
 
     ProvideTextScale(textScale) {
         Column(modifier) {
-            // At least as tall as the rail's header, so the two dividers line up.
-            Column(Modifier.heightIn(min = headerMinHeight)) {
-                PaneHeader(
-                    session.firstLine,
-                    subtitle = connection.notice ?: sessionSubtitle(session),
-                    titleStart = TranscriptTextStart,
-                    divider = false,
-                ) {
-                    ZoomControls(textScale)
-                    BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
-                    VoiceButton(voice, client.voice, session.id)
-                }
-                SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty())
-            }
+            RailAlignedHeader(
+                headerHeight,
+                header = {
+                    PaneHeader(
+                        session.firstLine,
+                        subtitle = connection.notice ?: sessionSubtitle(session),
+                        titleStart = TranscriptTextStart,
+                        divider = false,
+                    ) {
+                        ZoomControls(textScale)
+                        BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
+                        VoiceButton(voice, client.voice, session.id)
+                    }
+                },
+                links = { SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty()) },
+            )
             HorizontalDivider()
             Box(Modifier.weight(1f)) {
                 val current = turns

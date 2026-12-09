@@ -24,7 +24,7 @@ fun DetailPane(
     promptFocus: FocusRequester,
     modifier: Modifier = Modifier,
     focusPromptSessionId: String? = null,
-    headerMinHeight: Dp = 0.dp,
+    headerHeight: Dp = 0.dp,
     onPromptFocusConsumed: () -> Unit = {},
 ) {
     val list by model.list.collectAsStateWithLifecycle()
@@ -58,7 +58,7 @@ fun DetailPane(
                 onTargetHitConsumed = { model.consumeTargetHit(session.id) },
                 autofocusPrompt = session.id == focusPromptSessionId,
                 onAutofocusConsumed = onPromptFocusConsumed,
-                headerMinHeight = headerMinHeight,
+                headerHeight = headerHeight,
                 modifier = modifier,
             )
         }
