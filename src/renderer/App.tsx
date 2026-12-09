@@ -29,6 +29,7 @@ import { FilesView } from "./features/explorer/FilesView";
 import { useRailMode } from "./features/explorer/useRailMode";
 import { railModeStore } from "./features/explorer/railModeStore";
 import { useFileShortcuts } from "./features/explorer/useFileShortcuts";
+import { useFinderFiles } from "./features/explorer/useFinderFiles";
 import { useRailModeShortcuts } from "./features/explorer/useRailModeShortcuts";
 import { useQuitGuard } from "./features/editor/useQuitGuard";
 import { DiffView } from "./features/diff/DiffView";
@@ -43,6 +44,7 @@ export function App() {
   useVoiceConnection();
   useVoiceOnChime();
   useFileShortcuts();
+  useFinderFiles();
   useRailModeShortcuts();
   useMenuCommands();
   useQuitGuard();

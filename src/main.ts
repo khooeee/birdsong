@@ -21,6 +21,7 @@ import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
+import { installFinderOpen } from "./main/files/installFinderOpen";
 import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
 import { confirmRendererUnsaved } from "./main/files/confirmRendererUnsaved";
 import { installKeybindingDispatch } from "./main/appMenu/installKeybindingDispatch";
@@ -145,6 +146,8 @@ function applyWindowTheme(): void {
 }
 
 if (installSingleInstanceLock(() => mainWindow)) {
+  // Finder sends files before `ready` when they launch Birdsong.
+  installFinderOpen(sessions, () => mainWindow);
   // Agents start from the user's shell environment; read it while the window loads.
   void shellEnv.get();
   app.on("ready", () => {
