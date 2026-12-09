@@ -1,4 +1,4 @@
-/// What the rail shows: titles containing `text`, and under `unreadOnly` only unread sessions plus `openId`,
+/// What the rail shows: titles containing `text`, and under `unreadOnly` only unread or running sessions plus `openId`,
 /// the last one opened, which opening marks read. Home always shows.
 struct SessionListFilter {
     var text = ""
@@ -7,7 +7,7 @@ struct SessionListFilter {
 
     func shows(_ session: Session) -> Bool {
         if session.home == true { return true }
-        if unreadOnly && session.unread != true && session.id != openId { return false }
+        if unreadOnly && session.unread != true && !session.isBusy && session.id != openId { return false }
         return text.isEmpty || session.title.localizedCaseInsensitiveContains(text)
     }
 }
