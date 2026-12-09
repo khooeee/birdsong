@@ -6,7 +6,7 @@ export function UnreadOnlyToggle({ on, onToggle }: { on: boolean; onToggle: () =
       className="rail-filter-unread"
       aria-pressed={on}
       aria-label="Unread only"
-      data-tooltip={on ? "Show all sessions" : "Show unread only"}
+      data-tooltip={on ? "Show all sessions" : "Show unread and running"}
       onClick={onToggle}
     >
       <span className="rail-filter-unread-dot" aria-hidden="true" />
