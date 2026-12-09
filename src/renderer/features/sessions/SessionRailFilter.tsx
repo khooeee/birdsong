@@ -40,7 +40,7 @@ export function SessionRailFilter({
             event.stopPropagation();
             onChange("");
           } else if (event.key !== "Escape") {
-            event.stopPropagation();
+            // App shortcuts such as Cmd+N still bubble to the window; their handlers skip keys a text field needs.
             onKeyDown(event);
           }
         }}

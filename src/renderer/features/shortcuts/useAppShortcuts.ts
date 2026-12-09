@@ -15,6 +15,7 @@ import { railModeStore } from "../explorer/railModeStore";
 import { useRailMode } from "../explorer/useRailMode";
 import { toggleDetailsVisible } from "../settings/details";
 import { dialogOpen } from "./dialogOpen";
+import { isTextEntry } from "./isTextEntry";
 import { matchesKeybinding } from "./desktopKeybindings";
 import { listenForShortcutKey } from "./shortcutKeyListeners";
 import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
@@ -176,8 +177,9 @@ export function useAppShortcuts({
 
       // Ctrl+D on empty draft: a pinned or snoozed session hands focus to its rail neighbor, then moves to Recent:
       // pinned unpins, snoozed cancels every snooze. Recent sessions and Home ignore it. Not from File Explorer mode,
-      // where the chat is hidden.
-      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession")) {
+      // where the chat is hidden. Not from other text fields, such as the session filter, where Ctrl+D deletes forward.
+      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession") &&
+          !isTextEntry(event.target)) {
         const id = activeId.current;
         if (blockedRef.current || !id || !isComposerDraftEmpty(id)) return;
         event.preventDefault();
