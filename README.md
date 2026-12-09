@@ -349,7 +349,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 ### Sessions mode
 
-**Ctrl+D**: On empty prompt, unpin a pinned session (focus moves to the next session, else the previous) or close an unpinned one
+**Ctrl+D**: On empty prompt, move a pinned or snoozed session to Recent, unpinning it or cancelling all its snoozes (focus moves to the next session, else the previous)
 
 **Cmd/Ctrl+F**: Find in current session
 

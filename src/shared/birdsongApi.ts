@@ -92,6 +92,8 @@ export interface BirdsongApi {
   removeSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
   /** Cancels one snooze; cancelling the last pins the session. */
   cancelSnooze: (sessionId: string, snoozeId: string) => Promise<void>;
+  /** Cancels every snooze and moves the session to the top of Recent, not Pinned. */
+  cancelSnoozesToRecent: (sessionId: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */
