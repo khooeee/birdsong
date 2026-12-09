@@ -43,7 +43,7 @@ import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.schedules.CronsDialog
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
-import com.khooeee.birdsong.sessions.RailExpandStrip
+import com.khooeee.birdsong.sessions.RailExpandNotch
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
@@ -153,7 +153,7 @@ fun MainScreen(
         val railWidth = (maxWidth * 0.34f).coerceIn(280.dp, 380.dp)
         Row(Modifier.fillMaxSize()) {
             if (railCollapsed) {
-                RailExpandStrip(onExpand = { railCollapsed = false }, modifier = Modifier.fillMaxHeight())
+                RailExpandNotch(onExpand = { railCollapsed = false }, modifier = Modifier.fillMaxHeight())
             } else {
                 SessionListPane(
                     model = model,
