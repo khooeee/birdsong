@@ -47,8 +47,9 @@ export class SessionSnoozes {
   private readonly pullRequests = new PullRequestSnoozePolls(
     (session, snooze) => this.isPending(session, snooze),
     (session, snooze, label, result) => {
-      const prompt = pullRequestWakePrompt(snooze.prompt, label, result);
-      endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result }, prompt }]);
+      const condition = snooze.pullRequest?.condition;
+      const prompt = pullRequestWakePrompt(snooze.prompt, label, result, condition);
+      endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }]);
       this.check();
     },
     () => this.check(),
@@ -100,8 +101,8 @@ export class SessionSnoozes {
   }
 
   /**
-   * Adds a snooze until the pull request's checks finish or it is approved. A pending one for the same PR and
-   * condition takes the new prompt instead. A PR that has already finished ends the snooze at once.
+   * Adds a snooze until the pull request's checks finish, it is approved, or it merges or closes. A pending one for
+   * the same PR and condition takes the new prompt instead. A PR that has already finished ends the snooze at once.
    */
   async snoozeForPullRequest(
     sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl = true,

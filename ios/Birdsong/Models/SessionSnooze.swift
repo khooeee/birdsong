@@ -11,12 +11,17 @@ struct SessionSnooze: Decodable, Sendable, Hashable, Identifiable {
     let afterSession: SessionFinishSnooze?
     let prompt: String?
 
-    /// What it waits for: "Snoozed until …", "Waiting for checks on owner/repo#12" or "Waiting for … to finish".
+    /// What it waits for: "Snoozed until …", "Waiting for checks on owner/repo#12", "Waiting for owner/repo#12 to
+    /// merge or close" or "Waiting for … to finish".
     var label: String {
         if let afterSession { return "Waiting for \(afterSession.title) to finish" }
         if let pullRequest {
             let pr = GitHubPullRequest(pullRequest.url)?.label ?? pullRequest.url
-            return "Waiting for \(pullRequest.waitsForApproval ? "approval" : "checks") on \(pr)"
+            return switch pullRequest.condition {
+            case "approval": "Waiting for approval on \(pr)"
+            case "merge": "Waiting for \(pr) to merge or close"
+            default: "Waiting for checks on \(pr)"
+            }
         }
         let date = Date(timeIntervalSince1970: (until ?? 0) / 1000)
         return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"

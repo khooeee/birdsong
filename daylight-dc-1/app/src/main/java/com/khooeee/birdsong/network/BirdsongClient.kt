@@ -175,10 +175,15 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "pull-requests"), "DELETE", buildJsonObject { put("url", url) })
     }
 
+    /** Watches a PR for `condition`: "checks", "approval" or "merge" (merged or closed). */
     suspend fun snoozeSessionForPullRequest(
-        sessionId: String, url: String, waitForApproval: Boolean, prompt: String, rememberUrl: Boolean,
+        sessionId: String, url: String, condition: String, prompt: String, rememberUrl: Boolean,
     ) {
-        val key = if (waitForApproval) "pullRequestApprovalUrl" else "pullRequestUrl"
+        val key = when (condition) {
+            "approval" -> "pullRequestApprovalUrl"
+            "merge" -> "pullRequestMergeUrl"
+            else -> "pullRequestUrl"
+        }
         val body = buildJsonObject {
             put(key, url)
             put("prompt", prompt)

@@ -13,7 +13,13 @@ function savedSnooze(raw: unknown): SessionSnooze | undefined {
   const after = afterSession && typeof afterSession === "object" ? afterSession as Record<string, unknown> : undefined;
   const snoozeId = typeof id === "string" && id ? id : newSnoozeId();
   let snooze: SessionSnooze;
-  if (pr) snooze = { id: snoozeId, pullRequest: { url: pr.url, condition: watch?.condition === "approval" ? "approval" : "checks" } };
+  const condition = watch?.condition;
+  if (pr) {
+    snooze = {
+      id: snoozeId,
+      pullRequest: { url: pr.url, condition: condition === "approval" || condition === "merge" ? condition : "checks" },
+    };
+  }
   else if (typeof after?.sessionId === "string" && after.sessionId) {
     const title = typeof after.title === "string" ? sessionTitleLine(after.title) : sessionTitleLine("");
     snooze = { id: snoozeId, afterSession: { sessionId: after.sessionId, title } };
