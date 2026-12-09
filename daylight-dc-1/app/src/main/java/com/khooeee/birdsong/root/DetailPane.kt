@@ -9,6 +9,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.diff.DiffPane
 import com.khooeee.birdsong.files.FilesPane
@@ -22,6 +24,7 @@ fun DetailPane(
     promptFocus: FocusRequester,
     modifier: Modifier = Modifier,
     focusPromptSessionId: String? = null,
+    headerMinHeight: Dp = 0.dp,
     onPromptFocusConsumed: () -> Unit = {},
 ) {
     val list by model.list.collectAsStateWithLifecycle()
@@ -55,6 +58,7 @@ fun DetailPane(
                 onTargetHitConsumed = { model.consumeTargetHit(session.id) },
                 autofocusPrompt = session.id == focusPromptSessionId,
                 onAutofocusConsumed = onPromptFocusConsumed,
+                headerMinHeight = headerMinHeight,
                 modifier = modifier,
             )
         }
