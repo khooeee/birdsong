@@ -24,6 +24,7 @@ import "./settingsShortcuts.css";
 export function SettingsMenu() {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
+  const settings = hint("openSettings");
   const findHistory = hint("findHistory");
   const usage = hint("openUsage");
   const [open, setOpen] = useState(false);
@@ -156,6 +157,7 @@ export function SettingsMenu() {
               type="button"
               role="menuitem"
               className="settings-item"
+              aria-keyshortcuts={settings.keys}
               onClick={closeThen(async () => {
                 focusMore();
                 setSettingsSection(undefined);
@@ -164,6 +166,7 @@ export function SettingsMenu() {
             >
               <GearIcon size={16} />
               Settings
+              {settings.shortcut && <kbd className="settings-shortcut">{settings.shortcut}</kbd>}
             </button>
             <button
               type="button"
