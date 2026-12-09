@@ -152,9 +152,7 @@ fun MainScreen(
         // About 320dp of a portrait DC-1's ~900dp, and 380dp of landscape's ~1200dp.
         val railWidth = (maxWidth * 0.34f).coerceIn(280.dp, 380.dp)
         Row(Modifier.fillMaxSize()) {
-            if (railCollapsed) {
-                RailExpandNotch(onExpand = { railCollapsed = false }, modifier = Modifier.fillMaxHeight())
-            } else {
+            if (!railCollapsed) {
                 SessionListPane(
                     model = model,
                     onPair = onPair,
@@ -173,9 +171,9 @@ fun MainScreen(
                     onCollapse = { railCollapsed = true },
                     modifier = Modifier.width(railWidth).fillMaxHeight(),
                 )
+                // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
+                VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             }
-            // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
-            VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             DetailPane(
                 model,
                 promptFocus,
@@ -183,6 +181,8 @@ fun MainScreen(
                 focusPromptSessionId,
             ) { focusPromptSessionId = null }
         }
+        // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
+        if (railCollapsed) RailExpandNotch(onExpand = { railCollapsed = false })
     }
 
     if (creating) {
