@@ -4,24 +4,21 @@ import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { PlusIcon } from "./PlusIcon";
 import "./railTopBar.css";
 
-/** The rail's right-aligned icons: New Session, Usage and Settings. */
+/** New Session, with the Usage and Settings icons to its right. */
 export function RailTopBar({ onAdd }: { onAdd: () => void }) {
   const hint = useKeybindingHints()("newSession", "New Session");
   return (
     <div className="rail-top">
-      <div className="rail-new-session">
-        <button
-          type="button"
-          className="rail-session"
-          data-tooltip={hint.tooltip}
-          aria-keyshortcuts={hint.keys}
-          data-tooltip-align="center"
-          aria-label="New Session"
-          onClick={onAdd}
-        >
-          <PlusIcon />
-        </button>
-      </div>
+      <button
+        type="button"
+        className="rail-session rail-new-session"
+        data-tooltip={hint.tooltip}
+        aria-keyshortcuts={hint.keys}
+        onClick={onAdd}
+      >
+        <PlusIcon />
+        <span className="rail-label">New Session</span>
+      </button>
       <UsageButton />
       <SettingsMenu />
     </div>
