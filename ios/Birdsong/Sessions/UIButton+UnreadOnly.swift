@@ -5,13 +5,13 @@ extension UIButton {
     static func unreadOnlyToggle() -> UIButton {
         let button = UIButton(configuration: .plain())
         button.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 15, weight: .semibold)
+        button.configuration?.baseForegroundColor = UIColor(resource: .unread)
         button.changesSelectionAsPrimaryAction = true
         button.accessibilityLabel = "Unread only"
         button.accessibilityTraits.insert(.toggleButton)
         button.configurationUpdateHandler = { button in
             let on = button.isSelected
             button.configuration?.image = UIImage(systemName: on ? "circle.fill" : "circle")
-            button.configuration?.baseForegroundColor = on ? UIColor(resource: .unread) : .secondaryLabel
             button.configuration?.background.backgroundColorTransformer = .init { _ in on ? .tertiarySystemFill : .clear }
             button.accessibilityValue = on ? "On" : "Off"
         }

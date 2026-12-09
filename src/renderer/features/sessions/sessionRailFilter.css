@@ -66,12 +66,10 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: color-mix(in srgb, var(--text) 70%, transparent);
   cursor: pointer;
 }
 
 .rail-filter-unread:hover {
-  color: var(--emphasized-text);
   background: var(--bg-2);
 }
 
@@ -84,11 +82,10 @@
   width: 10px;
   height: 10px;
   box-sizing: border-box;
-  border: 1.5px solid currentColor;
+  border: 1.5px solid var(--unread);
   border-radius: 50%;
 }
 
 .rail-filter-unread[aria-pressed="true"] .rail-filter-unread-dot {
-  border-color: var(--unread);
   background: var(--unread);
 }
