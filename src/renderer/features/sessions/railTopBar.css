@@ -3,11 +3,10 @@
   width: calc(100% - 16px);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 4px;
 }
 
-/* Icon buttons shrink a little in a narrow rail. */
+/* Icon buttons give up a little width before New Session loses its plus. */
 .rail-top > div {
   flex: 0 1 40px;
   min-width: 32px;
@@ -17,14 +16,32 @@
   width: 100%;
 }
 
-.rail-new-session {
-  position: relative;
-  display: flex;
+.rail-session.rail-new-session {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 32px;
+  color: var(--accent-text);
+  font-weight: 600;
+  /* Too narrow for the label: it wraps onto a clipped second line, leaving just the plus. */
+  height: calc(var(--rail-session-pad) * 2 + var(--rail-session-end) + 2px);
+  flex-wrap: wrap;
+  align-content: flex-start;
+  row-gap: var(--rail-session-end);
+  overflow: hidden;
 }
 
-.rail-new-session .rail-session {
-  width: 40px;
+.rail-session.rail-new-session:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Every flex line is one row tall, so the plus stays centered when the label wraps away. */
+.rail-new-session > svg {
+  height: var(--rail-session-end);
+}
+
+.rail-new-session > .rail-label {
   flex: none;
-  justify-content: center;
-  padding: 0;
+  white-space: nowrap;
+  line-height: var(--rail-session-end);
 }
