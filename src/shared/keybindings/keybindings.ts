@@ -44,7 +44,7 @@ const keybindings = {
     label: "Next Session in History", keys: ["Alt+ArrowRight"], macKeys: ["Primary+ArrowRight"], desktop: "all",
   },
   closeSession: { label: "Close Session", keys: ["Primary+W"], desktop: "session-or-diff" },
-  unpinEmptySession: { label: "Unpin or Close Session on Empty Prompt", keys: ["Control+D"], desktop: "sessions" },
+  unpinEmptySession: { label: "Unpin or Unsnooze Session on Empty Prompt", keys: ["Control+D"], desktop: "sessions" },
   stopAgent: { label: "Stop Agent", keys: ["Escape"], desktop: "sessions", daylight: "all" },
   pageUp: { label: "Page Up in Transcript", keys: ["Control+ArrowUp"], daylight: "all" },
   pageDown: { label: "Page Down in Transcript", keys: ["Control+ArrowDown"], daylight: "all" },

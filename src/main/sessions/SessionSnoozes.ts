@@ -12,6 +12,7 @@ import { SessionFinishWatches } from "./SessionFinishWatches";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { sessionWakePrompt } from "./sessionWakePrompt";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
+import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionPullRequests } from "./SessionPullRequests";
@@ -162,6 +163,18 @@ export class SessionSnoozes {
       this.clear(sessionId);
       state.railLists = pinSessionInLists(state.railLists, sessionId);
     }
+    state.emitSessions();
+    this.check();
+    return persistence.persist();
+  }
+
+  /** Ends every pending snooze without a notice and moves the session to the top of Recent, not Pinned. */
+  cancelToRecent(sessionId: string): Promise<void> {
+    const session = this.getSession(sessionId);
+    if (!session.snoozes?.length || sessionId === this.deps.state.homeId) return Promise.resolve();
+    this.clear(sessionId);
+    const { state, persistence } = this.deps;
+    state.railLists = prependUnpinnedInLists(state.railLists, sessionId);
     state.emitSessions();
     this.check();
     return persistence.persist();
