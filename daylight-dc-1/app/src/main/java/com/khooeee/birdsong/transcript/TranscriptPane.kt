@@ -2,6 +2,7 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -154,12 +155,14 @@ fun TranscriptPane(
                 session.firstLine,
                 subtitle = connection.notice ?: sessionSubtitle(session),
                 titleStart = TranscriptTextStart,
+                divider = false,
             ) {
                 ZoomControls(textScale)
                 BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
                 VoiceButton(voice, client.voice, session.id)
             }
             SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty())
+            HorizontalDivider()
             Box(Modifier.weight(1f)) {
                 val current = turns
                 when {

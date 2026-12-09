@@ -15,13 +15,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** A pane's title bar: an optional back button, a one-line title (at [titleStart] when there's no back button), an optional subtitle, and actions at the end. */
+/** A pane's title bar: an optional back button, a one-line title (at [titleStart] when there's no back button), an optional subtitle, actions at the end, and a divider below unless [divider] is false. */
 @Composable
 fun PaneHeader(
     title: String,
     subtitle: String?,
     navigation: (@Composable () -> Unit)? = null,
     titleStart: Dp = 20.dp,
+    divider: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column {
@@ -44,6 +45,6 @@ fun PaneHeader(
             }
             actions()
         }
-        HorizontalDivider()
+        if (divider) HorizontalDivider()
     }
 }
