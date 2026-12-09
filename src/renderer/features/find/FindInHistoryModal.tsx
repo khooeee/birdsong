@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
 import { Modal } from "../modals/Modal";
 import { FindInHistoryResults } from "./FindInHistoryResults";
@@ -14,6 +14,13 @@ interface Props {
 export function FindInHistoryModal({ open, onCancel, onSelect }: Props) {
   const search = useFindInHistorySearch(open);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // The query survives closing, so select it on open; typing then replaces it.
+  // Runs after Modal's own layout effect calls showModal().
+  useLayoutEffect(() => {
+    if (open) inputRef.current?.select();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -53,6 +60,7 @@ export function FindInHistoryModal({ open, onCancel, onSelect }: Props) {
   return (
     <Modal className="modal find-sessions-modal" aria-label="Find in History" onClose={onCancel} onKeyDown={onKeyDown}>
       <input
+        ref={inputRef}
         value={search.query}
         spellCheck={false}
         placeholder="Search entire session history…"
