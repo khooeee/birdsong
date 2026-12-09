@@ -41,10 +41,10 @@ import java.util.Date
 /** `pullRequestCondition` is the PR condition the Mac watches; null when the trigger does not watch a PR. */
 private enum class SnoozeTrigger(val title: String, val pullRequestCondition: String? = null) {
     Time("a specific time"),
+    AfterSession("another session finishes"),
     Checks("GitHub PR checks finish", "checks"),
     Approval("GitHub PR is approved", "approval"),
     Merge("GitHub PR is merged/closed", "merge"),
-    AfterSession("another session finishes"),
 }
 
 /** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */

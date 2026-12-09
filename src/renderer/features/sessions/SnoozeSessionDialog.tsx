@@ -100,10 +100,10 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
             setError("");
           }}>
             <option value="time">a specific time</option>
+            <option value="session">another session finishes</option>
             <option value="checks">GitHub PR checks finish</option>
             <option value="approval">GitHub PR is approved</option>
             <option value="merge">GitHub PR is merged/closed</option>
-            <option value="session">another session finishes</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (

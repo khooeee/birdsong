@@ -3,15 +3,15 @@ import UIKit
 /// Lists a session's pending snoozes, each cancellable, and adds another.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
-        case time, checks, approval, merge, session
+        case time, session, checks, approval, merge
 
         var title: String {
             switch self {
             case .time: "a specific time"
+            case .session: "another session finishes"
             case .checks: "GitHub PR checks finish"
             case .approval: "GitHub PR is approved"
             case .merge: "GitHub PR is merged/closed"
-            case .session: "another session finishes"
             }
         }
 
