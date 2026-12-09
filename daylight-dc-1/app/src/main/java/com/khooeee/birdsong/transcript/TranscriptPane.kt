@@ -42,6 +42,8 @@ fun TranscriptPane(
     scrollPositions: TranscriptScrollPositions,
     targetHit: FindInSessionsHit? = null,
     onTargetHitConsumed: () -> Unit = {},
+    autofocusPrompt: Boolean = false,
+    onAutofocusConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -138,6 +140,13 @@ fun TranscriptPane(
     }
     val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
     val textScale = rememberTextScale()
+    if (autofocusPrompt) {
+        // Runs once the new session's composer is composed, even if the rail lists it a beat later.
+        LaunchedEffect(Unit) {
+            promptFocus.requestFocus()
+            onAutofocusConsumed()
+        }
+    }
 
     ProvideTextScale(textScale) {
         Column(modifier) {

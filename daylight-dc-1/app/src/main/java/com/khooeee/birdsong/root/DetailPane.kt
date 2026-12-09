@@ -21,6 +21,8 @@ fun DetailPane(
     model: MainViewModel,
     promptFocus: FocusRequester,
     modifier: Modifier = Modifier,
+    focusPromptSessionId: String? = null,
+    onPromptFocusConsumed: () -> Unit = {},
 ) {
     val list by model.list.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
@@ -51,6 +53,8 @@ fun DetailPane(
                 scrollPositions = model.transcriptScrollPositions,
                 targetHit = targetHit?.takeIf { it.sessionId == session.id },
                 onTargetHitConsumed = { model.consumeTargetHit(session.id) },
+                autofocusPrompt = session.id == focusPromptSessionId,
+                onAutofocusConsumed = onPromptFocusConsumed,
                 modifier = modifier,
             )
         }
