@@ -2,6 +2,7 @@ import type { AgentKind } from "../../shared/agentKind";
 import { readAntigravityUsage } from "./antigravity/readAntigravityUsage";
 import { readClaudeUsage } from "./claude/readClaudeUsage";
 import { readCodexUsage } from "./codex/readCodexUsage";
+import { readGrokUsage } from "./grok/readGrokUsage";
 import { readKiloUsage } from "./kilo/readKiloUsage";
 import { readMuseUsage } from "./muse/readMuseUsage";
 import { readOpencodeUsage } from "./opencode/readOpencodeUsage";
@@ -12,6 +13,7 @@ export const USAGE_READERS: Partial<Record<AgentKind, () => Promise<UsageReading
   antigravity: readAntigravityUsage,
   claude: readClaudeUsage,
   codex: readCodexUsage,
+  grok: readGrokUsage,
   kilo: readKiloUsage,
   muse: readMuseUsage,
   opencode: readOpencodeUsage,

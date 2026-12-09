@@ -7,7 +7,6 @@ import type { UsagePage } from "./usagePage";
  */
 export const USAGE_PAGES: Partial<Record<AgentKind, UsagePage>> = {
   copilot: { url: "https://github.com/settings/copilot" },
-  grok: { url: "https://cursor.com/dashboard/spending" },
   devin: { url: "https://app.devin.ai/settings/usage" },
   vibe: { url: "https://chat.mistral.ai/code", hint: "Click on user account on bottom left → select Limits" },
 };
