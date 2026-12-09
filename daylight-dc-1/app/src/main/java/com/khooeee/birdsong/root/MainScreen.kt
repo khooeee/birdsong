@@ -70,6 +70,7 @@ fun MainScreen(
         onStopOrDispose { model.stop() }
     }
     val list by model.list.collectAsStateWithLifecycle()
+    val selectedId by model.selectedId.collectAsStateWithLifecycle()
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
@@ -81,6 +82,8 @@ fun MainScreen(
     var showingCrons by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
+    // A session just created: its composer takes focus once the rail lists it.
+    var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
@@ -89,6 +92,10 @@ fun MainScreen(
     LaunchedEffect(tappedSession) {
         tappedSession?.let(model::select)
         requests.sessionId.value = null
+    }
+    // Opening another session first drops the pending focus, so it never lands late.
+    LaunchedEffect(selectedId) {
+        if (focusPromptSessionId != null && focusPromptSessionId != selectedId) focusPromptSessionId = null
     }
     val shortcutAction: (MainShortcut) -> Unit = { shortcut ->
         when (shortcut) {
@@ -162,7 +169,12 @@ fun MainScreen(
             )
             // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
             VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
-            DetailPane(model, promptFocus, Modifier.weight(1f).fillMaxHeight())
+            DetailPane(
+                model,
+                promptFocus,
+                Modifier.weight(1f).fillMaxHeight(),
+                focusPromptSessionId,
+            ) { focusPromptSessionId = null }
         }
     }
 
@@ -170,7 +182,11 @@ fun MainScreen(
         NewSessionDialog(
             client = model.client,
             recent = list?.let { it.unpinned + it.pinned }.orEmpty(),
-            onCreated = { model.select(it.id) },
+            onCreated = {
+                model.select(it.id)
+                model.setRailMode(RailMode.Sessions)
+                focusPromptSessionId = it.id
+            },
             onDismiss = { creating = false },
         )
     }
