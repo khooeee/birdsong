@@ -73,6 +73,14 @@ const config: ForgeConfig = {
     extraResource: ["./assets/icon.png", "./assets/pi-mcp"],
     extendInfo: {
       NSMicrophoneUsageDescription: "Birdsong listens for voice commands while the voice agent is on.",
+      // Lists Birdsong under Finder's Open With for any file, and accepts drops on the Dock icon.
+      // `Alternate` never makes Birdsong a file's default app.
+      CFBundleDocumentTypes: [{
+        CFBundleTypeName: "File",
+        CFBundleTypeRole: "Editor",
+        LSHandlerRank: "Alternate",
+        LSItemContentTypes: ["public.data"],
+      }],
     },
     // Electron signs after applying fuses and enables the hardened runtime and audio input by default.
     osxSign: signingIdentity ? {

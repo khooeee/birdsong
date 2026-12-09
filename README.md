@@ -82,6 +82,7 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 - **Cmd/Ctrl+2** opens Home's file explorer. From there it switches back to that session's files.
 - The two swap between each other on Home: Cmd/Ctrl+2 from Home's chat opens its files, and Cmd/Ctrl+1 from Home's files opens its chat.
 - Both are in the Session menu.
+- On macOS, files opened with Birdsong from Finder (**Open With** or a drop on the Dock icon) open as tabs in Home's file explorer. If Home is off, Birdsong asks you to set a Home folder first.
 - Home can't be closed or unpinned. Right-click it and choose **Start Fresh** to open a new chat; Find in History still has the old one.
 - Home can be snoozed like any session, but it stays at the top: when a snooze ends it gets the notice and prompt without moving. Choose **Cancel Snooze** to drop every pending one.
 - Saving a new folder or agent starts a new Home chat right away. If a turn is running, Birdsong asks before it stops the turn.

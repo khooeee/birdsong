@@ -58,7 +58,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `control/planRoutes.ts` | `chat/`, `sessions/NewSessionModal.tsx` | `Transcript/`, `Sessions/NewSessionViewController.swift` | `transcript/`, `sessions/NewSessionDialog.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
-| Files: tree and editor | `files/`, `workingFolders/` | `explorer/`, `editor/`, `files/` | `Files/` | `files/` |
+| Files: tree and editor, and opening files from Finder into Home | `files/` (Finder: `installFinderOpen.ts`), `workingFolders/`; Finder registration in `forge.config.ts` | `explorer/` (Finder: `useFinderFiles.ts`), `editor/`, `files/` | `Files/` | `files/` |
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
 | Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |

@@ -28,6 +28,7 @@ import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
 import type { FileContent } from "./fileContent";
+import type { FinderFiles } from "./finderFiles";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
@@ -204,6 +205,9 @@ export interface BirdsongApi {
     scope: GitDiffScope, fullContext: boolean) => Promise<GitFilePatch>;
   /** Native Open File dialog; returns an absolute path, null when cancelled. */
   pickSessionFile: (sessionId: string) => Promise<string | null>;
+  /** Files opened from Finder, sent once `finderReady` says the renderer is listening. */
+  onFinderFiles: (cb: (payload: FinderFiles) => void) => () => void;
+  finderReady: () => Promise<void>;
   /** Editor paths are absolute; legacy relative input still resolves against cwd. */
   readSessionFile: (sessionId: string, relPath: string) => Promise<FileContent>;
   /** Save editor text; `baseMtimeMs` null overwrites even when the file changed on disk. */
