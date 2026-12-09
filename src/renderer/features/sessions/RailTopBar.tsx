@@ -1,10 +1,9 @@
 import { SettingsMenu } from "../settings/SettingsMenu";
-import { UsageButton } from "../usage/UsageButton";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { PlusIcon } from "./PlusIcon";
 import "./railTopBar.css";
 
-/** New Session, with the Usage and Settings icons to its right. */
+/** New Session, with the More menu to its right. */
 export function RailTopBar({ onAdd }: { onAdd: () => void }) {
   const hint = useKeybindingHints()("newSession", "New Session");
   return (
@@ -19,7 +18,6 @@ export function RailTopBar({ onAdd }: { onAdd: () => void }) {
         <PlusIcon />
         <span className="rail-label">New Session</span>
       </button>
-      <UsageButton />
       <SettingsMenu />
     </div>
   );
