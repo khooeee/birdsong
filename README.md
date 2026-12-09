@@ -308,6 +308,7 @@ Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
+- The dot button beside **Filter sessions** shows only unread sessions, on desktop, iOS and Daylight. The open session stays listed after opening marks it read, until you move to another; Ctrl+Tab steps through what the rail shows. It resets when the app restarts.
 
 ## Shortcuts
 

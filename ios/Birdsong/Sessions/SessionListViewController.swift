@@ -22,7 +22,7 @@ final class SessionListViewController: UIViewController {
     )
     private var rowReveal: SessionRowReveal?
     private var historyRevealId: String?
-    private var filter = ""
+    private var filter = SessionListFilter()
     private var transcriptAnchors: [String: TranscriptScrollAnchor] = [:]
     /// A notification tap that arrived before the rail did.
     private var pendingSessionId: String?
@@ -30,7 +30,10 @@ final class SessionListViewController: UIViewController {
     private var voiced: VoicedSessionTracker?
     private let contentView = SessionListContentView()
     private var collectionView: UICollectionView { contentView.collectionView }
-    private lazy var dataSource = makeDataSource()
+    private lazy var dataSource = SessionListDataSource.make(collectionView: collectionView) { [weak self] id in
+        guard let self, let session = sessionsById[id] else { return nil }
+        return SessionRow(session, voice: id == voiced?.sessionId)
+    }
 
     init(client: BirdsongClient, voice: VoiceController, onPairTapped: @escaping () -> Void) {
         self.client = client
@@ -58,6 +61,12 @@ final class SessionListViewController: UIViewController {
             connection: { [weak self] in self?.onPairTapped() }
         )
         contentView.searchBar.delegate = self
+        contentView.unreadOnlyButton.addAction(UIAction { [weak self] action in
+            guard let self, let button = action.sender as? UIButton else { return }
+            historyRevealId = nil
+            filter.unreadOnly = button.isSelected
+            applySnapshot()
+        }, for: .primaryActionTriggered)
         collectionView.delegate = self
         collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak self] _ in
             self?.subscription.refresh()
@@ -108,14 +117,14 @@ final class SessionListViewController: UIViewController {
     }
 
     private func showFindInHistory() {
-        let modal = FindInHistoryViewController(client: client, initialQuery: filter) { [weak self] hit in
+        let modal = FindInHistoryViewController(client: client, initialQuery: filter.text) { [weak self] hit in
             self?.openHistoryHit(hit)
         }
         present(UINavigationController(rootViewController: modal), animated: true)
     }
 
     private func openHistoryHit(_ hit: FindInSessionsHit) {
-        filter = ""
+        filter.text = ""
         contentView.searchBar.text = ""
         applySnapshot()
         dismiss(animated: true)
@@ -165,6 +174,7 @@ final class SessionListViewController: UIViewController {
     }
 
     private func openSession(_ session: Session, targetHit: FindInSessionsHit? = nil) {
+        filter.openId = session.id
         clearUnread(session.id)
         let transcript = TranscriptViewController(
             client: client, voice: voice, session: session, scrollAnchor: transcriptAnchors[session.id],
@@ -177,17 +187,19 @@ final class SessionListViewController: UIViewController {
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.
+    /// Also hides the session opened before this one, if Unread only kept it.
     private func clearUnread(_ id: String) {
-        guard sessionsById[id]?.unread == true else { return }
-        sessionsById[id]?.unread = false
-        applySnapshot(changed: [id])
+        let unread = sessionsById[id]?.unread == true
+        if unread { sessionsById[id]?.unread = false }
+        applySnapshot(changed: unread ? [id] : [])
     }
 
     private func updateEmptyState() {
-        let emptyState = contentView.emptyState
-        emptyState.isHidden = !sessionsById.isEmpty
-        guard sessionsById.isEmpty else { return }
-        emptyState.configuration = RailEmptyState.configuration(connection: connection, loaded: list != nil)
+        let config = RailEmptyState.configuration(
+            sessions: sessionsById.values, filter: filter, connection: connection, loaded: list != nil
+        )
+        contentView.emptyState.isHidden = config == nil
+        if let config { contentView.emptyState.configuration = config }
     }
 
     /// Scrolls a row the user moved into view once it appears in its destination.
@@ -216,7 +228,6 @@ final class SessionListViewController: UIViewController {
             guard let old = previous[id], SessionRow(old, voice: voice) != SessionRow(session, voice: voice) else { return nil }
             return id
         })
-        updateEmptyState()
         if let id = pendingSessionId {
             pendingSessionId = nil
             if let session = sessionsById[id] { present(session) }
@@ -224,6 +235,7 @@ final class SessionListViewController: UIViewController {
     }
 
     private func applySnapshot(changed: [String] = []) {
+        updateEmptyState()
         let snapshot = SessionListSnapshot.make(list: list, filter: filter, changed: changed)
         let previous = dataSource.snapshot()
         if SessionListSnapshot.isUnchanged(snapshot, from: previous) { return }
@@ -236,29 +248,6 @@ final class SessionListViewController: UIViewController {
             self?.revealMovedRow()
             self?.revealHistoryRow()
         }
-    }
-
-    private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, String> {
-        let cell = UICollectionView.CellRegistration<SessionCell, String> { [weak self] cell, _, id in
-            guard let self, let session = sessionsById[id] else { return }
-            cell.configure(with: SessionRow(session, voice: id == voiced?.sessionId))
-        }
-        let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
-            elementKind: UICollectionView.elementKindSectionHeader
-        ) { [weak self] view, _, indexPath in
-            let section = self?.dataSource.sectionIdentifier(for: indexPath.section)
-            var content = UIListContentConfiguration.header()
-            content.text = section?.rawValue
-            view.contentConfiguration = content
-        }
-        let dataSource = UICollectionViewDiffableDataSource<Section, String>(collectionView: collectionView) {
-            collectionView, indexPath, id in
-            collectionView.dequeueConfiguredReusableCell(using: cell, for: indexPath, item: id)
-        }
-        dataSource.supplementaryViewProvider = { collectionView, _, indexPath in
-            collectionView.dequeueConfiguredReusableSupplementary(using: header, for: indexPath)
-        }
-        return dataSource
     }
 }
 
@@ -285,7 +274,7 @@ extension SessionListViewController: UICollectionViewDelegate {
 extension SessionListViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         historyRevealId = nil
-        filter = searchText.trimmingCharacters(in: .whitespaces)
+        filter.text = searchText.trimmingCharacters(in: .whitespaces)
         applySnapshot()
     }
 

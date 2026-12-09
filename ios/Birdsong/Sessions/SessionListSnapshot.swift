@@ -9,11 +9,9 @@ enum SessionListSnapshot {
 
     typealias Data = NSDiffableDataSourceSnapshot<Section, String>
 
-    static func make(list: SessionList?, filter: String, changed: [String]) -> Data {
+    static func make(list: SessionList?, filter: SessionListFilter, changed: [String]) -> Data {
         func visibleIDs(_ sessions: [Session]) -> [String] {
-            sessions.filter {
-                $0.home == true || filter.isEmpty || $0.title.localizedCaseInsensitiveContains(filter)
-            }.map(\.id)
+            sessions.filter(filter.shows).map(\.id)
         }
 
         var snapshot = Data()

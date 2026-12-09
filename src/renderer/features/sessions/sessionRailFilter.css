@@ -55,3 +55,40 @@
   font-size: var(--font-ui-size);
   color: var(--text);
 }
+
+.rail-filter-unread {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  cursor: pointer;
+}
+
+.rail-filter-unread:hover {
+  color: var(--emphasized-text);
+  background: var(--bg-2);
+}
+
+.rail-filter-unread[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--accent-soft);
+}
+
+.rail-filter-unread-dot {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.rail-filter-unread[aria-pressed="true"] .rail-filter-unread-dot {
+  border-color: var(--unread);
+  background: var(--unread);
+}

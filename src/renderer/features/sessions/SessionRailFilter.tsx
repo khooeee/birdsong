@@ -1,8 +1,10 @@
 import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, type KeyboardEventHandler, type RefObject } from "react";
+import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
+import { UnreadOnlyToggle } from "./UnreadOnlyToggle";
 import "./sessionRailFilter.css";
 
-/** Filter sessions by title. Cmd/Ctrl+P focuses the field and selects its text. */
+/** Filter sessions by title, and to unread ones. Cmd/Ctrl+P focuses the field and selects its text. */
 export function SessionRailFilter({
   inputRef,
   value,
@@ -10,8 +12,8 @@ export function SessionRailFilter({
   onKeyDown,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
-  value: string;
-  onChange: (value: string) => void;
+  value: SessionFilter;
+  onChange: (value: SessionFilter) => void;
   onKeyDown: KeyboardEventHandler<HTMLInputElement>;
 }) {
   useEffect(() => {
@@ -23,42 +25,46 @@ export function SessionRailFilter({
     return () => window.removeEventListener("birdsong:focus-filter", focus);
   }, [inputRef]);
 
+  const { query } = value;
+  const setQuery = (next: string) => onChange({ ...value, query: next });
+
   return (
     <div className="rail-filter">
       <input
         ref={inputRef}
         type="text"
-        value={value}
+        value={query}
         placeholder="Filter sessions"
         aria-label="Filter sessions"
         spellCheck={false}
         autoComplete="off"
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => {
-          if (isBareEscape(event) && value) {
+          if (isBareEscape(event) && query) {
             event.preventDefault();
             event.stopPropagation();
-            onChange("");
+            setQuery("");
           } else if (event.key !== "Escape") {
             // App shortcuts such as Cmd+N still bubble to the window; their handlers skip keys a text field needs.
             onKeyDown(event);
           }
         }}
       />
-      {value ? (
+      {query ? (
         <button
           type="button"
           className="rail-filter-clear"
           aria-label="Clear filter"
           data-tooltip="Clear"
           onClick={() => {
-            onChange("");
+            setQuery("");
             inputRef.current?.focus();
           }}
         >
           ✕
         </button>
       ) : null}
+      <UnreadOnlyToggle on={value.unreadOnly} onToggle={() => onChange({ ...value, unreadOnly: !value.unreadOnly })} />
     </div>
   );
 }

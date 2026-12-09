@@ -1,6 +1,7 @@
 import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
+import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
 import { useEffect } from "react";
 import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
@@ -25,10 +26,10 @@ export function useSessionShortcuts(
   selectTab: (id: string) => void,
   disabled: boolean,
   stepDisabled: boolean,
-  filterQuery = "",
+  filter: SessionFilter,
 ) {
   useEffect(() => {
-    const order = visibleTabOrder(pinned, unpinned, filterQuery);
+    const order = visibleTabOrder(pinned, unpinned, filter, activeTabId);
     const step = (delta: number) => {
       if (disabled || stepDisabled || order.length === 0) return;
       const index = activeTabId ? order.indexOf(activeTabId) : -1;
@@ -69,5 +70,5 @@ export function useSessionShortcuts(
       for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
       stopListening();
     };
-  }, [pinned, unpinned, activeTabId, selectTab, disabled, stepDisabled, filterQuery]);
+  }, [pinned, unpinned, activeTabId, selectTab, disabled, stepDisabled, filter]);
 }

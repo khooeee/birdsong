@@ -2,6 +2,7 @@ import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import { useEffect, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
+import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { visibleTabOrder } from "../../../shared/tabNav/visibleTabOrder";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { isMac } from "../shortcuts/isMac";
@@ -19,7 +20,7 @@ export function useTabHistory(
   activeTabId: ActiveTabId,
   selectTab: (id: string) => void,
   disabled: boolean,
-  filterQuery: string,
+  filter: SessionFilter,
 ): void {
   const [history] = useState(() => new TabHistory());
 
@@ -30,7 +31,7 @@ export function useTabHistory(
   useEffect(() => {
     const go = (delta: 1 | -1) => {
       if (disabled) return;
-      const id = history.step(delta, activeTabId, visibleTabOrder(pinned, unpinned, filterQuery));
+      const id = history.step(delta, activeTabId, visibleTabOrder(pinned, unpinned, filter, activeTabId));
       if (id) selectTab(id);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -53,5 +54,5 @@ export function useTabHistory(
       window.removeEventListener("birdsong:session-forward", forward);
       stopListening();
     };
-  }, [history, pinned, unpinned, activeTabId, selectTab, disabled, filterQuery]);
+  }, [history, pinned, unpinned, activeTabId, selectTab, disabled, filter]);
 }

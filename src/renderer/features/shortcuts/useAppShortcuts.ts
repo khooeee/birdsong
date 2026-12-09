@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { RailMode } from "../../../shared/railMode";
 import type { Session } from "../../../shared/session";
+import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { neighborInOrder } from "../../../shared/tabNav/neighborInOrder";
 import { isComposerDraftEmpty } from "../chat/isComposerDraftEmpty";
 import { isSessionSnoozed } from "../../../shared/isSessionSnoozed";
@@ -53,7 +54,7 @@ export function useAppShortcuts({
   showFindInSessions: boolean;
   findOpen: boolean;
   rightRailOpen: boolean;
-  sessionFilter: string;
+  sessionFilter: SessionFilter;
   setFindOpen: (open: boolean) => void;
   setFindQuery: (query: string) => void;
   setShowNewSession: (open: boolean) => void;

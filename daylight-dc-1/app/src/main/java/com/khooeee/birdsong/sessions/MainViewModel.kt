@@ -204,7 +204,7 @@ class MainViewModel(
         SessionNavigation.homeToggleTarget(current, mutableSelected.value, lastNonHomeId)?.let(::select)
     }
 
-    fun stepSession(delta: Int, filter: String) {
+    fun stepSession(delta: Int, filter: SessionFilter) {
         val current = mutableList.value ?: return
         SessionNavigation.stepTarget(current, mutableSelected.value, delta, filter)?.let(::select)
     }
