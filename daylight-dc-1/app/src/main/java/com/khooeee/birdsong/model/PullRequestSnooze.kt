@@ -2,7 +2,6 @@ package com.khooeee.birdsong.model
 
 import kotlinx.serialization.Serializable
 
+/** `condition` is "checks", "approval" or "merge" (merged or closed); an older Mac app only watched checks. */
 @Serializable
-data class PullRequestSnooze(val url: String, val condition: String = "checks") {
-    val waitsForApproval: Boolean get() = condition == "approval"
-}
+data class PullRequestSnooze(val url: String, val condition: String = "checks")

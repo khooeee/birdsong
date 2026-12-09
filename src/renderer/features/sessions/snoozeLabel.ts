@@ -2,13 +2,14 @@ import { githubPullRequest } from "../../../shared/githubPullRequest";
 import type { SessionSnooze } from "../../../shared/sessionSnooze";
 
 /**
- * What one snooze waits for: "Snoozed until 3:00 PM", with the date when not today, "Waiting for checks on …", or
- * "Waiting for … to finish".
+ * What one snooze waits for: "Snoozed until 3:00 PM", with the date when not today, "Waiting for checks on …",
+ * "Waiting for … to merge or close", or "Waiting for … to finish".
  */
 export function snoozeLabel({ until, pullRequest, afterSession }: SessionSnooze, now = new Date()): string {
   if (afterSession) return `Waiting for ${afterSession.title} to finish`;
   if (pullRequest) {
     const label = githubPullRequest(pullRequest.url)?.label ?? pullRequest.url;
+    if (pullRequest.condition === "merge") return `Waiting for ${label} to merge or close`;
     return `Waiting for ${pullRequest.condition === "approval" ? "approval" : "checks"} on ${label}`;
   }
   const at = new Date(until ?? 0);

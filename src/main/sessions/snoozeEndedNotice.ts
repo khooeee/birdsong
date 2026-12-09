@@ -1,3 +1,4 @@
+import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionFinish } from "./SessionFinish";
 
 const pullRequestEnd = {
@@ -18,7 +19,7 @@ const sessionEnd: Record<SessionFinish, readonly [string, string]> = {
 
 type SnoozeEnd =
   | { kind: "time"; until: number }
-  | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd }
+  | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd; condition?: PullRequestSnooze["condition"] }
   | { kind: "session"; title: string; result: SessionFinish };
 
 /** The time the snooze was set for; the day too when it was not today, since a sleeping Mac re-pins late. */
@@ -32,7 +33,8 @@ function snoozeEndReason(end: SnoozeEnd, now: Date): readonly [string, string] {
   if (end.kind === "time") return ["⏰", snoozeTimeLabel(end.until, now)];
   if (end.kind === "session") return [sessionEnd[end.result][0], `${end.title} ${sessionEnd[end.result][1]}`];
   const [icon, reason] = pullRequestEnd[end.result];
-  return [icon, `${reason} ${end.label}`];
+  // A merge is what a merge snooze waits for.
+  return [end.condition === "merge" && end.result === "merged" ? "✅" : icon, `${reason} ${end.label}`];
 }
 
 /**

@@ -3,6 +3,7 @@ import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { readPullRequestApproval } from "./readPullRequestApproval";
 import { readPullRequestChecks } from "./readPullRequestChecks";
+import { readPullRequestMerge } from "./readPullRequestMerge";
 import type { ManagedSession } from "./ManagedSession";
 
 const CHECK_POLL_MS = 60_000;
@@ -11,12 +12,15 @@ const EMPTY_CHECK_GRACE_MS = 5 * CHECK_POLL_MS;
 type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
 
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
-  return condition === "approval" ? readPullRequestApproval(url) : readPullRequestChecks(url);
+  if (condition === "approval") return readPullRequestApproval(url);
+  if (condition === "merge") return readPullRequestMerge(url);
+  return readPullRequestChecks(url);
 }
 
 type PullRequestStatus = Awaited<ReturnType<typeof readPullRequestStatus>>;
 type Finished = Exclude<PullRequestStatus["result"], "pending">;
 
+/** Merges poll as often as checks, since the next step often waits on them. */
 function pollInterval(watch: PullRequestSnooze): number {
   return watch.condition === "approval" ? APPROVAL_POLL_MS : CHECK_POLL_MS;
 }

@@ -13,6 +13,7 @@ extension BirdsongClient {
         var at: String?
         var pullRequestUrl: String?
         var pullRequestApprovalUrl: String?
+        var pullRequestMergeUrl: String?
         var afterSessionId: String?
         var rememberPullRequest: Bool?
         var prompt: String?
@@ -38,16 +39,18 @@ extension BirdsongClient {
         try await sendSnooze(sessionId, body: SnoozeBody(at: until.ISO8601Format(), prompt: prompt))
     }
 
+    /// Watches a PR for `condition`: "checks", "approval" or "merge" (merged or closed).
     func snoozeSession(
-        _ sessionId: String, pullRequest: URL, waitForApproval: Bool, prompt: String?, rememberUrl: Bool
+        _ sessionId: String, pullRequest: URL, condition: String, prompt: String?, rememberUrl: Bool
     ) async throws -> Bool {
         let url = pullRequest.absoluteString
-        return try await sendSnooze(sessionId, body: SnoozeBody(
-            pullRequestUrl: waitForApproval ? nil : url,
-            pullRequestApprovalUrl: waitForApproval ? url : nil,
-            rememberPullRequest: rememberUrl,
-            prompt: prompt
-        ))
+        var body = SnoozeBody(rememberPullRequest: rememberUrl, prompt: prompt)
+        switch condition {
+        case "approval": body.pullRequestApprovalUrl = url
+        case "merge": body.pullRequestMergeUrl = url
+        default: body.pullRequestUrl = url
+        }
+        return try await sendSnooze(sessionId, body: body)
     }
 
     /// Waits for another session to finish; one that is already idle ends the snooze at once.

@@ -37,9 +37,10 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
 
   const pending = session.snoozes ?? [];
   const urls = session.pullRequestUrls;
+  const watchesPullRequest = kind !== "time" && kind !== "session";
 
   // Keep the default the user saw, even as new links arrive during a streamed turn.
-  if (kind === "checks" || kind === "approval") {
+  if (watchesPullRequest) {
     if (selectedPr === undefined && urls?.[0]) setSelectedPr(urls[0]);
     else if (selectedPr && !urls?.includes(selectedPr)) setSelectedPr("");
   }
@@ -50,8 +51,8 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
   }
 
   useEffect(() => {
-    if (kind === "checks" || kind === "approval") void window.birdsong.sessionPullRequestUrls(session.id).catch(() => undefined);
-  }, [kind, session.id]);
+    if (watchesPullRequest) void window.birdsong.sessionPullRequestUrls(session.id).catch(() => undefined);
+  }, [watchesPullRequest, session.id]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -101,6 +102,7 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
             <option value="time">a specific time</option>
             <option value="checks">GitHub PR checks finish</option>
             <option value="approval">GitHub PR is approved</option>
+            <option value="merge">GitHub PR is merged/closed</option>
             <option value="session">another session finishes</option>
           </ModalSelect>
         </label>

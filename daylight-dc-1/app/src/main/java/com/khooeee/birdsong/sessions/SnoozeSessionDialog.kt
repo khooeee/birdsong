@@ -38,10 +38,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
 
-private enum class SnoozeTrigger(val title: String) {
+/** `pullRequestCondition` is the PR condition the Mac watches; null when the trigger does not watch a PR. */
+private enum class SnoozeTrigger(val title: String, val pullRequestCondition: String? = null) {
     Time("a specific time"),
-    Checks("GitHub PR checks finish"),
-    Approval("GitHub PR is approved"),
+    Checks("GitHub PR checks finish", "checks"),
+    Approval("GitHub PR is approved", "approval"),
+    Merge("GitHub PR is merged/closed", "merge"),
     AfterSession("another session finishes"),
 }
 
@@ -51,7 +53,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
     val scope = rememberCoroutineScope()
     var trigger by remember(session.id) { mutableStateOf(SnoozeTrigger.Time) }
     val timed = trigger == SnoozeTrigger.Time
-    val watchesPullRequest = trigger == SnoozeTrigger.Checks || trigger == SnoozeTrigger.Approval
+    val watchesPullRequest = trigger.pullRequestCondition != null
     val targets = sessions.filter { it.id != session.id && it.isWorking }
     var pickedSessionId by remember(session.id) { mutableStateOf<String?>(null) }
     // Keep the session picked by default as others start and stop; pick again if it stops.
@@ -87,7 +89,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
 
     val canSnooze = !saving && when (trigger) {
         SnoozeTrigger.Time -> true
-        SnoozeTrigger.Checks, SnoozeTrigger.Approval -> pullRequest != null
+        SnoozeTrigger.Checks, SnoozeTrigger.Approval, SnoozeTrigger.Merge -> pullRequest != null
         SnoozeTrigger.AfterSession -> afterSessionId != null
     }
     fun snooze() {
@@ -98,7 +100,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
         }
         saving = true
         error = null
-        val waitForApproval = trigger == SnoozeTrigger.Approval
+        val condition = trigger.pullRequestCondition ?: "checks"
         val wakePrompt = prompt
         scope.launch {
             try {
@@ -106,7 +108,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
                 else if (afterSessionId != null) client.snoozeSessionAfterSession(session.id, afterSessionId, wakePrompt)
                 else if (pullRequest != null) {
                     client.snoozeSessionForPullRequest(
-                        session.id, pullRequest.url, waitForApproval, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
+                        session.id, pullRequest.url, condition, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
                     )
                 }
                 onDismiss()

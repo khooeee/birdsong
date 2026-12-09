@@ -3,14 +3,25 @@ import UIKit
 /// Lists a session's pending snoozes, each cancellable, and adds another.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
-        case time, checks, approval, session
+        case time, checks, approval, merge, session
 
         var title: String {
             switch self {
             case .time: "a specific time"
             case .checks: "GitHub PR checks finish"
             case .approval: "GitHub PR is approved"
+            case .merge: "GitHub PR is merged/closed"
             case .session: "another session finishes"
+            }
+        }
+
+        /// The PR condition the Mac watches; nil when this trigger does not watch a PR.
+        var pullRequestCondition: String? {
+            switch self {
+            case .checks: "checks"
+            case .approval: "approval"
+            case .merge: "merge"
+            case .time, .session: nil
             }
         }
     }
@@ -90,7 +101,7 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private var isTimed: Bool { trigger == .time }
-    private var watchesPullRequest: Bool { trigger == .checks || trigger == .approval }
+    private var watchesPullRequest: Bool { trigger.pullRequestCondition != nil }
 
     private func updateTrigger() {
         triggerPicker.configuration?.title = trigger.title
@@ -119,7 +130,7 @@ final class SnoozeSessionViewController: UIViewController {
     private func updateSaveButton() {
         let chosen = switch trigger {
         case .time: true
-        case .checks, .approval: pullRequestFields.pullRequest != nil
+        case .checks, .approval, .merge: pullRequestFields.pullRequest != nil
         case .session: afterSessionFields.sessionId != nil
         }
         saveButton.isEnabled = !isSaving && chosen
@@ -129,7 +140,7 @@ final class SnoozeSessionViewController: UIViewController {
         let until = picker.date
         let pullRequest = watchesPullRequest ? pullRequestFields.pullRequest : nil
         let afterSession = trigger == .session ? afterSessionFields.sessionId : nil
-        let waitForApproval = trigger == .approval
+        let condition = trigger.pullRequestCondition ?? "checks"
         let rememberUrl = pullRequestFields.isPasting
         let prompt = promptField.text
         if isTimed && until <= .now {
@@ -146,7 +157,7 @@ final class SnoozeSessionViewController: UIViewController {
                     pinned = try await client.snoozeSession(session.id, afterSession: afterSession, prompt: prompt)
                 } else if let pullRequest {
                     pinned = try await client.snoozeSession(
-                        session.id, pullRequest: pullRequest.url, waitForApproval: waitForApproval, prompt: prompt, rememberUrl: rememberUrl
+                        session.id, pullRequest: pullRequest.url, condition: condition, prompt: prompt, rememberUrl: rememberUrl
                     )
                 } else {
                     pinned = try await client.snoozeSession(session.id, until: until, prompt: prompt)
