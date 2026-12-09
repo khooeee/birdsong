@@ -11,10 +11,8 @@ object SessionNavigation {
 
     data class RowPosition(val index: Int, val key: String)
 
-    fun visibleSections(list: SessionList, filter: String): List<Section> {
-        val needle = filter.trim()
-        fun visible(sessions: List<Session>) =
-            sessions.filter { it.isHome || needle.isEmpty() || it.title.contains(needle, ignoreCase = true) }
+    fun visibleSections(list: SessionList, filter: SessionFilter, openId: String?): List<Section> {
+        fun visible(sessions: List<Session>) = sessions.filter { filter.shows(it, openId) }
 
         val pinned = visible(list.pinned)
         val (snoozed, recent) = visible(list.unpinned).partition { it.isSnoozed }
@@ -25,8 +23,8 @@ object SessionNavigation {
         }
     }
 
-    fun stepTarget(list: SessionList, selectedId: String?, delta: Int, filter: String): String? {
-        val order = visibleSections(list, filter).flatMap { it.sessions }
+    fun stepTarget(list: SessionList, selectedId: String?, delta: Int, filter: SessionFilter): String? {
+        val order = visibleSections(list, filter, selectedId).flatMap { it.sessions }
         if (order.isEmpty()) return null
         val index = order.indexOfFirst { it.id == selectedId }
         if (index < 0) return if (delta > 0) order.first().id else order.last().id

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CreateSessionInput } from "../shared/createSessionInput";
+import type { SessionFilter } from "../shared/tabNav/SessionFilter";
 import type { TranscriptTurn } from "../shared/transcript";
 import { SessionRail } from "./features/sessions/SessionRail";
 import { SessionNotice } from "./features/sessions/SessionNotice";
@@ -66,7 +67,7 @@ export function App() {
   useEffect(() => { imageViewer.close(); }, [activeTabId, mode]);
 
   const [showNewSession, setShowNewSession] = useState(false);
-  const [sessionFilter, setSessionFilter] = useState("");
+  const [sessionFilter, setSessionFilter] = useState<SessionFilter>({ query: "", unreadOnly: false });
   const [promptFocusSessionId, setPromptFocusSessionId] = useState<string | null>(null);
   const {
     showFindInSessions,
@@ -248,7 +249,7 @@ export function App() {
           onCancel={() => setShowFindInSessions(false)}
           onSelect={(hit) => {
             setShowFindInSessions(false);
-            setSessionFilter("");
+            setSessionFilter((filter) => ({ ...filter, query: "" }));
             railModeStore.set("sessions");
             void window.birdsong.navigateToEvent(hit.sessionId, hit.turnId, hit.eventId);
           }}

@@ -2,8 +2,10 @@ import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type
 import { createPortal } from "react-dom";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
+import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { sessionMatchesFilter } from "../../../shared/tabNav/sessionMatchesFilter";
 import { sessionRailSections } from "../../../shared/tabNav/sessionRailSections";
+import { railEmptyNotice } from "./railEmptyNotice";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
@@ -18,8 +20,8 @@ export interface SessionListProps {
   unpinned: Session[];
   activeTabId: ActiveTabId;
   historyFocusKey?: number;
-  filter: string;
-  onFilter: (value: string) => void;
+  filter: SessionFilter;
+  onFilter: (value: SessionFilter) => void;
   onSelect: (id: string, focus?: "prompt") => void;
   onCloseSession: (id: string) => void;
   onStop: (id: string) => void;
@@ -54,15 +56,15 @@ export function SessionList({
   const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
   const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
   const home = allSessions.find((session) => session.home);
-  const visibleHome = home && sessionMatchesFilter(home, filter) ? home : undefined;
+  const visibleHome = home && sessionMatchesFilter(home, filter, activeTabId) ? home : undefined;
   const visibleSections = useMemo(
     () => sections.map(({ title, sessions }) => ({
       title,
-      sessions: sessions.filter((session) => !session.home && sessionMatchesFilter(session, filter)),
+      sessions: sessions.filter((session) => !session.home && sessionMatchesFilter(session, filter, activeTabId)),
     })).filter((section) => section.sessions.length > 0),
-    [sections, filter],
+    [sections, filter, activeTabId],
   );
-  const noMatches = filter.trim().length > 0 && !visibleHome && visibleSections.length === 0;
+  const emptyNotice = railEmptyNotice(filter, !!visibleHome, visibleSections.length > 0);
 
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
@@ -172,7 +174,7 @@ export function SessionList({
               ))}
             </section>
           ))}
-          {noMatches ? <div className="rail-filter-empty">No matching tabs</div> : null}
+          {emptyNotice ? <div className="rail-filter-empty">{emptyNotice}</div> : null}
         </div>
         <div className="rail-fade" aria-hidden="true" />
       </div>

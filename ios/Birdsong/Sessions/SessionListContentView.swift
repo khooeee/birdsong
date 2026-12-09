@@ -2,6 +2,7 @@ import UIKit
 
 final class SessionListContentView: UIView {
     let searchBar = UISearchBar()
+    let unreadOnlyButton = UIButton.unreadOnlyToggle()
     let emptyState = UIContentUnavailableView(configuration: .loading())
     let collectionView: UICollectionView
 
@@ -23,7 +24,7 @@ final class SessionListContentView: UIView {
         // The clear list sits over the empty state so pull-to-refresh works there too.
         collectionView.alwaysBounceVertical = true
 
-        for subview in [searchBar, emptyState, collectionView] {
+        for subview in [searchBar, unreadOnlyButton, emptyState, collectionView] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             addSubview(subview)
         }
@@ -31,7 +32,9 @@ final class SessionListContentView: UIView {
         NSLayoutConstraint.activate([
             searchBar.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
             searchBar.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 8),
-            searchBar.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -8),
+            searchBar.trailingAnchor.constraint(equalTo: unreadOnlyButton.leadingAnchor),
+            unreadOnlyButton.centerYAnchor.constraint(equalTo: searchBar.centerYAnchor),
+            unreadOnlyButton.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -12),
             collectionView.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
             collectionView.leadingAnchor.constraint(equalTo: leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: trailingAnchor),

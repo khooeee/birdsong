@@ -7,16 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -25,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -40,13 +31,13 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** The desktop session rail, filtered by title. Home always shows. Pull down to reconnect. */
+/** The desktop session rail, filtered by title and to unread sessions. Home always shows. Pull down to reconnect. */
 @Composable
 fun SessionListPane(
     model: MainViewModel,
     onPair: () -> Unit,
-    filter: String,
-    onFilterChange: (String) -> Unit,
+    filter: SessionFilter,
+    onFilterChange: (SessionFilter) -> Unit,
     searchFocus: FocusRequester,
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
@@ -91,26 +82,7 @@ fun SessionListPane(
             )
         }
         HorizontalDivider()
-        OutlinedTextField(
-            value = filter,
-            onValueChange = onFilterChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Spacing.s, end = Spacing.s, top = Spacing.m, bottom = Spacing.xs)
-                .focusRequester(searchFocus),
-            singleLine = true,
-            shape = CircleShape,
-            colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),
-            placeholder = { Text("Filter sessions") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-            trailingIcon = {
-                if (filter.isNotEmpty()) {
-                    IconButton(onClick = { onFilterChange("") }) {
-                        Icon(Icons.Filled.Clear, contentDescription = "Clear search")
-                    }
-                }
-            },
-        )
+        SessionFilterField(filter, onFilterChange, searchFocus)
         val refreshing by model.refreshing.collectAsStateWithLifecycle()
         PullToRefreshBox(refreshing, onRefresh = model::refresh, modifier = Modifier.weight(1f)) {
             val current = list
@@ -122,13 +94,15 @@ fun SessionListPane(
                 )
                 current == null -> PullableEmptyState(loading = true)
                 current.all.isEmpty() -> PullableEmptyState("No sessions")
-                else -> SessionColumn(
-                    remember(current, filter) { SessionNavigation.visibleSections(current, filter) },
-                    selectedId,
-                    model,
-                    onRename,
-                    onSnooze,
-                )
+                else -> {
+                    val sections = remember(current, filter, selectedId) {
+                        SessionNavigation.visibleSections(current, filter, selectedId)
+                    }
+                    // Home may stay as the open session; still say nothing else is unread.
+                    val noneUnread = filter.unreadOnly && filter.query.isBlank() &&
+                        sections.none { section -> section.sessions.any { !it.isHome } }
+                    SessionColumn(sections, selectedId, model, onRename, onSnooze, if (noneUnread) "No unread sessions" else null)
+                }
             }
         }
     }
@@ -141,6 +115,7 @@ private fun SessionColumn(
     model: MainViewModel,
     onRename: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
+    notice: String?,
 ) {
     val listState = rememberLazyListState()
     // Only where voice is; its activity changes would otherwise recompose the whole rail.
@@ -161,6 +136,16 @@ private fun SessionColumn(
             }
             items(section.sessions, key = { section.rowKey(it.id) }, contentType = { "session" }) {
                 SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
+            }
+        }
+        if (notice != null) {
+            item(key = "notice", contentType = "notice") {
+                Text(
+                    notice,
+                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.m),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

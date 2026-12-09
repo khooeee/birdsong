@@ -44,6 +44,7 @@ import com.khooeee.birdsong.schedules.CronsDialog
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RenameDialog
+import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
 import com.khooeee.birdsong.sessions.SnoozeSessionDialog
 import com.khooeee.birdsong.ui.theme.Spacing
@@ -72,7 +73,7 @@ fun MainScreen(
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
-    var filter by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
     var creating by remember { mutableStateOf(false) }
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
@@ -176,10 +177,10 @@ fun MainScreen(
     if (findingHistory) {
         FindInHistoryDialog(
             client = model.client,
-            initialQuery = filter,
+            initialQuery = filter.query,
             onSelect = { hit ->
                 findingHistory = false
-                filter = ""
+                filter = filter.copy(query = "")
                 model.openHistoryHit(hit)
             },
             onDismiss = { findingHistory = false },
