@@ -150,7 +150,11 @@ fun TranscriptPane(
 
     ProvideTextScale(textScale) {
         Column(modifier) {
-            PaneHeader(session.firstLine, subtitle = connection.notice ?: sessionSubtitle(session)) {
+            PaneHeader(
+                session.firstLine,
+                subtitle = connection.notice ?: sessionSubtitle(session),
+                titleStart = TranscriptTextStart,
+            ) {
                 ZoomControls(textScale)
                 BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
                 VoiceButton(voice, client.voice, session.id)

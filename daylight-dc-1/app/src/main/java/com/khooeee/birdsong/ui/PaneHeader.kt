@@ -12,19 +12,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** A pane's title bar: an optional back button, a one-line title, an optional subtitle, and actions at the end. */
+/** A pane's title bar: an optional back button, a one-line title (at [titleStart] when there's no back button), an optional subtitle, and actions at the end. */
 @Composable
 fun PaneHeader(
     title: String,
     subtitle: String?,
     navigation: (@Composable () -> Unit)? = null,
+    titleStart: Dp = 20.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column {
         Row(
-            Modifier.heightIn(min = 64.dp).padding(start = if (navigation != null) 8.dp else 20.dp, end = 8.dp),
+            Modifier.heightIn(min = 64.dp).padding(start = if (navigation != null) 8.dp else titleStart, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             navigation?.invoke()
