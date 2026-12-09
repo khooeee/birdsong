@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.GitHubPullRequest
+import com.khooeee.birdsong.ui.theme.Spacing
 
 private const val VisibleLimit = 3
 
@@ -26,7 +27,8 @@ internal fun SessionPullRequestLinks(client: BirdsongClient, sessionId: String, 
     val uriHandler = LocalUriHandler.current
     var managing by remember(sessionId) { mutableStateOf(false) }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        // The wide start clears the collapsed rail's expand notch, which floats at this height.
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.xxxl, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         links.take(VisibleLimit).forEach { pr ->
