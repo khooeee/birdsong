@@ -44,7 +44,7 @@ fun ReplyBlock(
     val running = turn.status == RemoteTurn.Status.Running
     val textScale = rememberTextScale()
     val openDetails = { onDetails(turn.id, true) }
-    Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp, top = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = TranscriptTextStart, end = 20.dp, top = 12.dp)) {
         reply?.let {
             SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge, scale = textScale.scale) }
         }
