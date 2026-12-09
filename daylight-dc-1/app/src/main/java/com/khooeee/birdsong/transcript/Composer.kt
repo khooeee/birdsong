@@ -96,6 +96,11 @@ fun Composer(
     }
     val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
+    val fieldStyle = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale).let {
+        if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
+    }
+    // Bottom-aligned buttons, raised to center on a one-line field; as the field grows they stay by its last line.
+    val buttonLift = Modifier.padding(bottom = ((oneLineFieldHeight(fieldStyle) - ButtonSize) / 2).coerceAtLeast(0.dp))
     val planning = session.planActive == true
     val composerPadding = if (planning) Spacing.s else Spacing.xs
     val outline = if (planning) {
@@ -127,7 +132,13 @@ fun Composer(
             }
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            AttachButton(client, session.id, onAttached = { paths -> setText(appendPromptPaths(text, paths)) }, onAlert)
+            AttachButton(
+                client,
+                session.id,
+                onAttached = { paths -> setText(appendPromptPaths(text, paths)) },
+                onAlert,
+                modifier = buttonLift,
+            )
             OutlinedTextField(
                 value = text,
                 onValueChange = setText,
@@ -150,17 +161,19 @@ fun Composer(
                 label = if (command != null) ({ Text("Shell") }) else null,
                 shape = MaterialTheme.shapes.medium,
                 colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = ink, focusedBorderColor = ink),
-                textStyle = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale).let {
-                    if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
-                },
+                textStyle = fieldStyle,
                 keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions.Default,
             )
             if (isRunning) {
-                OutlinedIconButton(onClick = onStop, modifier = Modifier.size(56.dp), border = BorderStroke(Spacing.ink, ink)) {
+                OutlinedIconButton(
+                    onClick = onStop,
+                    modifier = buttonLift.size(ButtonSize),
+                    border = BorderStroke(Spacing.ink, ink),
+                ) {
                     Icon(BirdsongIcons.Stop, contentDescription = "Stop", modifier = Modifier.size(22.dp))
                 }
             }
-            FilledIconButton(onClick = send, enabled = canSend, modifier = Modifier.size(56.dp)) {
+            FilledIconButton(onClick = send, enabled = canSend, modifier = buttonLift.size(ButtonSize)) {
                 if (command != null) {
                     Icon(BirdsongIcons.Terminal, contentDescription = "Run command", modifier = Modifier.size(28.dp))
                 } else {
@@ -171,3 +184,5 @@ fun Composer(
         ModelConfigBar(client, session.id, session.modelConfig, session.planActive, session.usage, canChangePlan, onChangePlan, onAlert)
     }
 }
+
+private val ButtonSize = 56.dp

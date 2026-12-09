@@ -37,7 +37,13 @@ import kotlinx.coroutines.withContext
  * the prompt, like pasting an image on the desktop.
  */
 @Composable
-fun AttachButton(client: BirdsongClient, sessionId: String, onAttached: (List<String>) -> Unit, onAlert: (UserAlert) -> Unit) {
+fun AttachButton(
+    client: BirdsongClient,
+    sessionId: String,
+    onAttached: (List<String>) -> Unit,
+    onAlert: (UserAlert) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
@@ -62,7 +68,7 @@ fun AttachButton(client: BirdsongClient, sessionId: String, onAttached: (List<St
         if (uris.isNotEmpty()) attach { uris.map { loadPickedImage(resolver, it) } }
     }
     val ink = MaterialTheme.colorScheme.onSurface
-    Box {
+    Box(modifier) {
         OutlinedIconButton(
             onClick = { menuOpen = true },
             enabled = !uploading,
