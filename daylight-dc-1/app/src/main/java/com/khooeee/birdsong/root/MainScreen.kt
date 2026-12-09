@@ -181,7 +181,7 @@ fun MainScreen(
                 promptFocus,
                 Modifier.weight(1f).fillMaxHeight(),
                 focusPromptSessionId,
-                headerMinHeight = if (railCollapsed) 0.dp else railHeaderHeight,
+                headerHeight = if (railCollapsed) 0.dp else railHeaderHeight,
             ) { focusPromptSessionId = null }
         }
         // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
