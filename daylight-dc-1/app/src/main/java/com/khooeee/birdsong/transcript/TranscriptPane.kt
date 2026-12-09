@@ -2,6 +2,7 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +48,7 @@ fun TranscriptPane(
     onTargetHitConsumed: () -> Unit = {},
     autofocusPrompt: Boolean = false,
     onAutofocusConsumed: () -> Unit = {},
+    headerMinHeight: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -151,17 +155,20 @@ fun TranscriptPane(
 
     ProvideTextScale(textScale) {
         Column(modifier) {
-            PaneHeader(
-                session.firstLine,
-                subtitle = connection.notice ?: sessionSubtitle(session),
-                titleStart = TranscriptTextStart,
-                divider = false,
-            ) {
-                ZoomControls(textScale)
-                BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
-                VoiceButton(voice, client.voice, session.id)
+            // At least as tall as the rail's header, so the two dividers line up.
+            Column(Modifier.heightIn(min = headerMinHeight)) {
+                PaneHeader(
+                    session.firstLine,
+                    subtitle = connection.notice ?: sessionSubtitle(session),
+                    titleStart = TranscriptTextStart,
+                    divider = false,
+                ) {
+                    ZoomControls(textScale)
+                    BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
+                    VoiceButton(voice, client.voice, session.id)
+                }
+                SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty())
             }
-            SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty())
             HorizontalDivider()
             Box(Modifier.weight(1f)) {
                 val current = turns

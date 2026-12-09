@@ -77,6 +77,7 @@ fun MainScreen(
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
     var railCollapsed by rememberSaveable { mutableStateOf(false) }
+    var railHeaderHeight by remember { mutableStateOf(0.dp) }
     var creating by remember { mutableStateOf(false) }
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
@@ -169,6 +170,7 @@ fun MainScreen(
                     mode = railMode,
                     onMode = model::setRailMode,
                     onCollapse = { railCollapsed = true },
+                    onHeaderHeight = { railHeaderHeight = it },
                     modifier = Modifier.width(railWidth).fillMaxHeight(),
                 )
                 // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
@@ -179,6 +181,7 @@ fun MainScreen(
                 promptFocus,
                 Modifier.weight(1f).fillMaxHeight(),
                 focusPromptSessionId,
+                headerMinHeight = if (railCollapsed) 0.dp else railHeaderHeight,
             ) { focusPromptSessionId = null }
         }
         // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.

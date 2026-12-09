@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,7 @@ fun SessionListPane(
     mode: RailMode,
     onMode: (RailMode) -> Unit,
     onCollapse: () -> Unit,
+    onHeaderHeight: (Dp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list by model.list.collectAsStateWithLifecycle()
@@ -56,24 +59,28 @@ fun SessionListPane(
 
     Column(modifier) {
         val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
-        RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
-        RailTopBar(
-            connectionName = model.client.config.displayName,
-            onNewSession = onNewSession,
-            onFindHistory = onFindHistory,
-            onShowUsage = onShowUsage,
-            onShowCrons = onShowCrons,
-            onShowAgentHealth = onShowAgentHealth,
-            onConnection = onPair,
-            onCollapse = onCollapse,
-        )
-        connection.notice?.takeIf { list != null }?.let {
-            Text(
-                it,
-                modifier = Modifier.padding(horizontal = Spacing.xl),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val density = LocalDensity.current
+        // Reports how far down the divider sits, so the transcript can line its own up with it.
+        Column(Modifier.onSizeChanged { onHeaderHeight(with(density) { it.height.toDp() }) }) {
+            RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
+            RailTopBar(
+                connectionName = model.client.config.displayName,
+                onNewSession = onNewSession,
+                onFindHistory = onFindHistory,
+                onShowUsage = onShowUsage,
+                onShowCrons = onShowCrons,
+                onShowAgentHealth = onShowAgentHealth,
+                onConnection = onPair,
+                onCollapse = onCollapse,
             )
+            connection.notice?.takeIf { list != null }?.let {
+                Text(
+                    it,
+                    modifier = Modifier.padding(horizontal = Spacing.xl),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         HorizontalDivider()
         SessionFilterField(filter, onFilterChange, searchFocus)
