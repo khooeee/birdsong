@@ -16,7 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** The connection name on the left; New Session, Usage and the More menu (Find in History, Agent Health, Crons, Connection) on the right, as on iOS. */
+/** The connection name on the left; New Session, Usage, the More menu (Find in History, Agent Health, Crons, Connection) and Collapse on the right, as on iOS. */
 @Composable
 fun RailTopBar(
     connectionName: String,
@@ -26,6 +26,7 @@ fun RailTopBar(
     onShowCrons: () -> Unit,
     onShowAgentHealth: () -> Unit,
     onConnection: () -> Unit,
+    onCollapse: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -38,5 +39,6 @@ fun RailTopBar(
         IconButton(onClick = onNewSession) { Icon(Icons.Filled.Add, contentDescription = "New Session") }
         IconButton(onClick = onShowUsage) { Icon(BirdsongIcons.Usage, contentDescription = "Usage") }
         RailMoreMenu(onFindHistory, onShowCrons, onShowAgentHealth, onConnection)
+        IconButton(onClick = onCollapse) { Icon(BirdsongIcons.ChevronLeft, contentDescription = "Collapse session list") }
     }
 }
