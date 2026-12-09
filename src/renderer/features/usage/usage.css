@@ -1,15 +1,3 @@
-.rail-usage {
-  position: relative;
-  display: flex;
-}
-
-.rail-usage .rail-session {
-  width: 40px;
-  flex: none;
-  justify-content: center;
-  padding: 0;
-}
-
 .usage-modal {
   width: min(680px, 90vw);
   max-height: 85vh;
