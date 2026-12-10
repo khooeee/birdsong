@@ -199,6 +199,14 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 
 Pi is not shown.
 
+## Traces
+
+Birdsong can send a trace of each agent turn to an OpenTelemetry server that accepts OTLP over HTTP. Put its address in **Settings** → **General** → **OpenTelemetry server**, for example `http://127.0.0.1:4318`. It is empty by default, which sends nothing.
+
+Each turn is an `invoke_agent` span with the agent, model and session id, and an `execute_tool` span under it for each tool call. A subagent's turns are nested under the turn that started it. Session errors are sent as logs on the turn they happened in. The names follow OpenTelemetry's [GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai), which are still in development and may change.
+
+Prompts, replies, commands and file contents are never sent. An agent's error message is sent as it is.
+
 ## Agent Health
 
 Choose **Agent Health** in the **…** menu right of **New Session** or from the View menu to see every agent's CLI on this computer. It puts outdated agents first and shows installed and latest versions side by side, with separate columns for install source, bundled ACP adapter version, sign-in status, and updates. Like Usage, it is checked when the window opens or you click **Refresh**.

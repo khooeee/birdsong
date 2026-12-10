@@ -21,6 +21,7 @@ import { warmCallbacks } from "./warmCallbacks";
 import { NewSessionDraft } from "./NewSessionDraft";
 import { takeHandoffBrief } from "../handoff/takeHandoffBrief";
 import type { AgentWorktrees } from "../workingFolders/AgentWorktrees";
+import { withTelemetry } from "../telemetry/withTelemetry";
 
 /** Starts, attaches and pre-warms ACP agent connections for sessions. */
 export class SessionAgents {
@@ -119,7 +120,7 @@ export class SessionAgents {
 
   callbacksFor(session: Session): SessionCallbacks {
     const { state, persistence } = this;
-    return buildSessionCallbacks({
+    return withTelemetry(session, buildSessionCallbacks({
       session,
       send: (channel, payload) => state.send(channel, payload),
       handleTurn: (sessionId, turn) => recordTurn(state, sessionId, turn),
@@ -140,7 +141,7 @@ export class SessionAgents {
       observer: () => state.observer,
       takePromptContext: (sessionId) => this.takePromptContext(sessionId),
       noteToolCall: (session, tool) => this.worktrees.note(session, tool),
-    });
+    }));
   }
 
   /** The brief after Continue with, until the new agent has had it, then the user's `!` commands since the last prompt. */

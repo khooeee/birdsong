@@ -41,6 +41,7 @@ export class SubagentSessions {
     private readonly rootTurns: TurnBuilder,
     private readonly onTurn: (subagentId: string, turn: TranscriptTurn) => void,
     private readonly onSession: (subagentSessionId: string) => void,
+    private readonly onTool: (subagentId: string, tool: acp.ToolCallUpdate) => void,
   ) {}
 
   owns(sessionId: string): boolean {
@@ -106,7 +107,12 @@ export class SubagentSessions {
     const subagent: Subagent = {
       id,
       turns,
-      output: new SessionOutput(this.agent, this.cwd, (item, replaceId) => turns.apply(item, replaceId)),
+      output: new SessionOutput(
+        this.agent,
+        this.cwd,
+        (item, replaceId) => turns.apply(item, replaceId),
+        (tool) => this.onTool(id, tool),
+      ),
       live: false,
       row: null,
       rowParent: null,

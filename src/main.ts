@@ -34,6 +34,7 @@ import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
+import { telemetry } from "./main/telemetry/telemetry";
 import { themeSettingsStore } from "./main/storage/themeSettingsStore";
 import { settingsDir } from "./main/storage/userDataPaths";
 import { errorMessage } from "./shared/errorMessage";
@@ -203,6 +204,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       fileWatcher?.dispose();
       crons.stop();
       await sessions.disposeAll(interrupted);
+      await telemetry.stop();
       await control.stop();
     },
   );

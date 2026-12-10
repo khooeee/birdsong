@@ -26,7 +26,7 @@ export class ToolOutput {
     const previous = this.tools.get(update.toolCallId);
     const tool: ToolCallUpdate = { ...previous?.tool, toolCallId: update.toolCallId };
     // ACP updates are partial: omitted and null fields retain their old values.
-    for (const key of ["title", "kind", "status", "content", "locations", "rawInput"] as const) {
+    for (const key of ["title", "name", "kind", "status", "content", "locations", "rawInput"] as const) {
       const value = update[key];
       if (value != null) Object.assign(tool, { [key]: value });
     }
