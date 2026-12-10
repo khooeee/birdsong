@@ -60,7 +60,6 @@ fun SessionMenu(
             }
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
-        DropdownMenuItem(text = { Text("Tags…") }, onClick = { pick { onTags(session) } })
         val unread = !session.isUnread
         DropdownMenuItem(
             text = { Text(if (unread) "Mark as Unread" else "Mark as Read") },
@@ -71,6 +70,7 @@ fun SessionMenu(
             enabled = session.supportsFork != false,
             onClick = { pick { model.actions.fork(session) } },
         )
+        DropdownMenuItem(text = { Text("Tag…") }, onClick = { pick { onTags(session) } })
         DropdownMenuItem(
             text = { Text("Continue with") },
             enabled = session.cwd.isNotBlank(),

@@ -48,6 +48,7 @@ export function SessionTagsDialog({ session, sessions, onDismiss }: {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (typed) void add(text);
+    else dialog.current?.close();
   };
 
   // Done keeps a tag that was typed but not entered.

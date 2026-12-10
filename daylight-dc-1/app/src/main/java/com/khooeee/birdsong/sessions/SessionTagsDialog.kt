@@ -84,7 +84,9 @@ fun SessionTagsDialog(client: BirdsongClient, session: Session, tagsInUse: List<
                         label = { Text("Add a tag") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { addTyped() }),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (text.isBlank()) { if (!saving) onDismiss() } else addTyped()
+                        }),
                         modifier = Modifier.weight(1f).focusRequester(focus),
                     )
                     TextButton(enabled = !saving && text.isNotBlank(), onClick = { addTyped() }) { Text("Add") }
