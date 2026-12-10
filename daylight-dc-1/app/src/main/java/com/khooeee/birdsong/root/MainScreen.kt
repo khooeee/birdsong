@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,10 +38,12 @@ import com.khooeee.birdsong.agenthealth.AgentHealthDialog
 import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
 import com.khooeee.birdsong.find.FindInHistoryDialog
+import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.schedules.CronsDialog
+import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RailExpandNotch
@@ -88,6 +91,8 @@ fun MainScreen(
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
+    // The pull request the Snooze dialog starts with; null when opened from the rail.
+    var snoozePrefill by remember { mutableStateOf<PullRequestSnooze?>(null) }
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
@@ -170,7 +175,10 @@ fun MainScreen(
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
-                    onSnooze = { snoozing = it },
+                    onSnooze = {
+                        snoozePrefill = null
+                        snoozing = it
+                    },
                     mode = railMode,
                     onMode = model::setRailMode,
                     onCollapse = { railCollapsed = true },
@@ -180,13 +188,19 @@ fun MainScreen(
                 // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
                 VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             }
-            DetailPane(
-                model,
-                promptFocus,
-                Modifier.weight(1f).fillMaxHeight(),
-                focusPromptSessionId,
-                headerHeight = if (railCollapsed) 0.dp else railHeaderHeight,
-            ) { focusPromptSessionId = null }
+            val snoozePullRequest: (PullRequestSnooze) -> Unit = {
+                snoozePrefill = it
+                snoozing = model.activeSession()
+            }
+            CompositionLocalProvider(LocalPullRequestSnooze provides snoozePullRequest) {
+                DetailPane(
+                    model,
+                    promptFocus,
+                    Modifier.weight(1f).fillMaxHeight(),
+                    focusPromptSessionId,
+                    headerHeight = if (railCollapsed) 0.dp else railHeaderHeight,
+                ) { focusPromptSessionId = null }
+            }
         }
         // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
         if (railCollapsed) RailExpandNotch(onExpand = { railCollapsed = false })
@@ -228,6 +242,7 @@ fun MainScreen(
             model.client,
             session,
             sessions = list?.let { it.pinned + it.unpinned }.orEmpty(),
+            prefill = snoozePrefill,
             onDismiss = { snoozing = null },
         )
     }

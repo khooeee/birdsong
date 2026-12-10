@@ -3,7 +3,6 @@ package com.khooeee.birdsong.markdown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,7 +30,7 @@ fun MarkdownText(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         blocks.forEach { block ->
             when (block) {
-                is MarkdownBlock.Prose -> Text(block.text, style = scaledStyle)
+                is MarkdownBlock.Prose -> MarkdownProse(block.text, scaledStyle)
                 is MarkdownBlock.Table -> MarkdownTableBlock(block.table, scaledStyle)
             }
         }

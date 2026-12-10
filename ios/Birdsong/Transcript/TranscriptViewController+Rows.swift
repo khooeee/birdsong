@@ -50,6 +50,14 @@ extension TranscriptViewController {
         }
     }
 
+    /// A sheet, so this screen's streams stay open underneath and keep the session read.
+    func showDetails(_ turnId: String, openAtEnd: Bool) {
+        let details = TurnDetailsViewController(
+            client: client, sessionId: session.id, turnId: turnId, snoozeMenu: snoozeMenu, openAtEnd: openAtEnd
+        )
+        present(UINavigationController(rootViewController: details), animated: true)
+    }
+
     private func buildPlan(_ turn: RemoteTurn) {
         guard turn.id == planning.buildableTurnId(session: session, turns: turns), let plan = turn.plan else { return }
         scrollPosition.followEnd()

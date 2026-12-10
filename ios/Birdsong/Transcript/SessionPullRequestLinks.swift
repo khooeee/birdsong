@@ -53,6 +53,10 @@ final class SessionPullRequestLinks: UIStackView {
                 UIApplication.shared.open(pr.url)
             })
             button.accessibilityLabel = pr.label
+            if let presenter {
+                button.menu = UIMenu(children: presenter.snoozeMenu.actions(for: pr, from: presenter))
+                button.preferredMenuElementOrder = .fixed
+            }
             button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             linkRow.addArrangedSubview(button)
         }

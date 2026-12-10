@@ -28,6 +28,7 @@ final class SnoozeSessionViewController: UIViewController {
 
     private let client: BirdsongClient
     private let session: Session
+    private let prefill: PullRequestSnooze?
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UIButton(configuration: .gray())
     private let picker = UIDatePicker()
@@ -46,10 +47,15 @@ final class SnoozeSessionViewController: UIViewController {
         title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
     )
 
-    /// `sessions` are the rail's sessions, which this one can wait for.
-    init(client: BirdsongClient, session: Session, sessions: [Session], onSaved: @escaping (Bool) -> Void) {
+    /// `sessions` are the rail's sessions, which this one can wait for. `prefill` starts the form on a pull request
+    /// and condition.
+    init(
+        client: BirdsongClient, session: Session, sessions: [Session], prefill: PullRequestSnooze? = nil,
+        onSaved: @escaping (Bool) -> Void
+    ) {
         self.client = client
         self.session = session
+        self.prefill = prefill
         self.onSaved = onSaved
         pendingList = SnoozeListView(session.snoozes ?? [])
         afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
@@ -97,6 +103,10 @@ final class SnoozeSessionViewController: UIViewController {
         stack.setCustomSpacing(40, after: pendingList)
         embedFormStack(stack)
         updatePending()
+        if let prefill, let pr = GitHubPullRequest(prefill.url) {
+            trigger = Trigger.allCases.first { $0.pullRequestCondition == prefill.condition } ?? .checks
+            pullRequestFields.choose(pr, from: session.pullRequestUrls ?? [])
+        }
         updateTrigger()
     }
 
@@ -122,7 +132,7 @@ final class SnoozeSessionViewController: UIViewController {
         guard watchesPullRequest, !loadedCandidates else { return }
         loadedCandidates = true
         Task { [weak self, client, session] in
-            let urls = (try? await client.snoozePullRequests(session.id)) ?? []
+            guard let urls = try? await client.snoozePullRequests(session.id) else { return }
             self?.pullRequestFields.setCandidates(urls)
         }
     }

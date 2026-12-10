@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.submitOnEnter
@@ -38,20 +39,25 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
 
-/** `pullRequestCondition` is the PR condition the Mac watches; null when the trigger does not watch a PR. */
-private enum class SnoozeTrigger(val title: String, val pullRequestCondition: String? = null) {
-    Time("a specific time"),
-    AfterSession("another session finishes"),
-    Checks("GitHub PR checks finish", "checks"),
-    Approval("GitHub PR is approved", "approval"),
-    Merge("GitHub PR is merged/closed", "merge"),
-}
-
-/** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */
+/**
+ * Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`.
+ * `prefill` starts it on a pull request and condition.
+ */
 @Composable
-fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List<Session>, onDismiss: () -> Unit) {
+fun SnoozeSessionDialog(
+    client: BirdsongClient,
+    session: Session,
+    sessions: List<Session>,
+    prefill: PullRequestSnooze?,
+    onDismiss: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    var trigger by remember(session.id) { mutableStateOf(SnoozeTrigger.Time) }
+    var trigger by remember(session.id) {
+        mutableStateOf(
+            SnoozeTrigger.entries.firstOrNull { prefill != null && it.pullRequestCondition == prefill.condition }
+                ?: SnoozeTrigger.Time,
+        )
+    }
     val timed = trigger == SnoozeTrigger.Time
     val watchesPullRequest = trigger.pullRequestCondition != null
     val targets = sessions.filter { it.id != session.id && it.isWorking }
@@ -63,8 +69,11 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
     val afterSessionId = (pickedSessionId?.takeIf { id -> targets.any { it.id == id } } ?: targets.firstOrNull()?.id)
         .takeIf { trigger == SnoozeTrigger.AfterSession }
     var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
-    var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
-    var pastedUrl by remember(session.id) { mutableStateOf("") }
+    val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse) }
+    // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
+    val unsavedUrl = prefill?.url?.takeIf { url -> saved.none { it.url == url } }
+    var pickedUrl by remember(session.id) { mutableStateOf(if (unsavedUrl != null) "" else prefill?.url) }
+    var pastedUrl by remember(session.id) { mutableStateOf(unsavedUrl.orEmpty()) }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
     var prompt by remember(session.id) { mutableStateOf("") }
     var cancelled by remember(session.id) { mutableStateOf(setOf<String>()) }
@@ -83,7 +92,7 @@ fun SnoozeSessionDialog(client: BirdsongClient, session: Session, sessions: List
         }
     }
 
-    val choices = suggestions.orEmpty()
+    val choices = suggestions ?: saved
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 

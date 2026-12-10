@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import { githubPullRequest } from "../../../shared/githubPullRequest";
+import { onEditContextMenu } from "../copy/onEditContextMenu";
 import { Modal } from "../modals/Modal";
 import "./sessionPullRequestLinks.css";
 
@@ -36,7 +37,8 @@ export function SessionPullRequestLinks({ sessionId, urls }: { sessionId: string
     <>
       <div className="session-pr-links">
         {links.slice(0, visibleLimit).map((pr) => (
-          <a key={pr.url} href={pr.url} target="_blank" rel="noopener noreferrer" title={pr.label} aria-label={pr.label}>
+          <a key={pr.url} href={pr.url} target="_blank" rel="noopener noreferrer" title={pr.label} aria-label={pr.label}
+            onContextMenu={onEditContextMenu}>
             <span>{pr.label.slice(0, pr.label.lastIndexOf("#"))}</span>#{pr.number}
           </a>
         ))}
