@@ -29,6 +29,7 @@ export const FileTreeRow = memo(function FileTreeRow({
   onContextMenu,
   onRename,
 }: Props) {
+  const pathTip = error ? `${path}\n${error}` : path;
   return (
     <div
       role="treeitem"
@@ -39,7 +40,8 @@ export const FileTreeRow = memo(function FileTreeRow({
       aria-expanded={kind === "dir" ? expanded : undefined}
       data-path={path}
       data-row-id={id}
-      title={error ?? path}
+      data-tooltip={kind === "dir" && !renaming ? pathTip : undefined}
+      title={kind === "dir" ? undefined : error ?? path}
       onClick={renaming ? undefined : () => onClick(id)}
       onDoubleClick={renaming ? undefined : () => onDoubleClick(id)}
       onContextMenu={(event) => {

@@ -31,6 +31,7 @@ export const WorkingFolderRow = memo(function WorkingFolderRow({
   const remove = useCallback(() => onRemove(rootId), [onRemove, rootId]);
   const moveUp = useCallback(() => onMove(rootId, previousId), [onMove, rootId, previousId]);
   const moveDown = useCallback(() => onMove(rootId, afterNextId), [onMove, rootId, afterNextId]);
+  const pathTip = error ? `${path}\nUnavailable: ${error}` : path;
   const dragOver = (event: DragEvent) => {
     if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;
     event.preventDefault();
@@ -47,7 +48,6 @@ export const WorkingFolderRow = memo(function WorkingFolderRow({
       className={`explorer-row working-folder-row${selected ? " selected" : ""}${error ? " error" : ""}${missing ? " missing" : ""}${dropTarget ? ` drop-${dropTarget}` : ""}`}
       data-path={path}
       data-row-id={id}
-      title={error ? `${path}\nUnavailable: ${error}` : path}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = "move";
@@ -65,7 +65,7 @@ export const WorkingFolderRow = memo(function WorkingFolderRow({
         } catch { /* Ignore unrelated drags. */ }
       }}
     >
-      <button type="button" className="working-folder-toggle" onClick={toggle} aria-label={missing ? `${path}, folder missing` : `${expanded ? "Collapse" : "Expand"} ${path}`}>
+      <button type="button" className="working-folder-toggle" data-tooltip={pathTip} onClick={toggle} aria-label={missing ? `${path}, folder missing` : `${expanded ? "Collapse" : "Expand"} ${path}`}>
         {missing ? null : <span className="explorer-chevron"><ChevronIcon /></span>}
         <span className="explorer-name">{name}</span>
         {error ? <span className="working-folder-unavailable">{missing ? "Folder missing" : "Unavailable"}</span> : null}
