@@ -190,6 +190,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
                 modelConfigBar.modelConfig = current.modelConfig
                 modelConfigBar.usage = current.usage
                 updatePlanning()
+                updateComposer()
             }
             if current?.unread == true { markRead() }
         case .iosKeybindings:

@@ -33,6 +33,8 @@ data class Session(
     val home: Boolean? = null,
     /** False when the agent can't fork; absent until one of its kind connects, or from an older Mac app. */
     val supportsFork: Boolean? = null,
+    /** False when a message sent while it works waits as its own turn; absent until one of its kind connects, or from an older Mac app. */
+    val supportsSteering: Boolean? = null,
     /** The agent's predicted next prompt; absent when it has none, or from an older Mac app. */
     val promptSuggestion: PromptSuggestion? = null,
     /** The oldest tool call waiting for approval; absent when none is, or from an older Mac app. */

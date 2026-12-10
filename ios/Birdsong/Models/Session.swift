@@ -35,6 +35,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let home: Bool?
     /// False when the agent can't fork; absent until one of its kind connects, or from an older Mac app.
     let supportsFork: Bool?
+    /// False when a message sent while it works waits as its own turn; absent until one of its kind connects, or from an older Mac app.
+    let supportsSteering: Bool?
     /// The agent's predicted next prompt; absent when it has none, or from an older Mac app.
     let promptSuggestion: PromptSuggestion?
     /// The oldest tool call waiting for approval; absent when none is, or from an older Mac app.

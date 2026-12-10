@@ -37,6 +37,10 @@ final class ComposerView: UIView, UITextViewDelegate {
             updatePlaceholder()
         }
     }
+    /// The running turn can take a mid-turn message. Grok Build and the other agents that cannot steer leave this false.
+    var canSteer = false {
+        didSet { updatePlaceholder() }
+    }
     var isPlanning = false {
         didSet {
             planOutline.isHidden = !isPlanning
@@ -225,8 +229,10 @@ final class ComposerView: UIView, UITextViewDelegate {
     private func updatePlaceholder() {
         if isPlanning {
             placeholder.text = isRunning ? "Queue a follow-up…" : "Describe or revise the plan…"
+        } else if isRunning {
+            placeholder.text = canSteer ? "Steer…" : "Queue a follow-up…"
         } else {
-            placeholder.text = isRunning ? "Steer…" : "Message"
+            placeholder.text = "Message"
         }
     }
 

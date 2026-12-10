@@ -19,8 +19,15 @@ extension TranscriptViewController {
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
             self?.updateScrollPosition()
         }
-        composer.isRunning = turns.contains { $0.status == .running && $0.queued != true }
+        updateComposer()
         setNeedsUpdateContentUnavailableConfiguration()
+    }
+
+    /// Queue a follow-up unless this agent steers and the running turn has a prompt to steer into.
+    func updateComposer() {
+        composer.isRunning = turns.contains { $0.status == .running && $0.queued != true }
+        let agentTurn = turns.last { $0.status == .running && $0.queued != true && $0.nonAgent != true }
+        composer.canSteer = session.supportsSteering == true && agentTurn?.agentStarted != true
     }
 
     func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Row> {

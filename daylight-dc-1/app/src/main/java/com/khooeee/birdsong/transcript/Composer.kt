@@ -59,6 +59,7 @@ fun Composer(
     drafts: Drafts,
     promptFocus: FocusRequester,
     isRunning: Boolean,
+    canSteer: Boolean,
     canChangePlan: Boolean,
     onChangePlan: (Boolean) -> Unit,
     onSend: suspend (String) -> Unit,
@@ -150,7 +151,7 @@ fun Composer(
                 placeholder = {
                     Text(
                         when {
-                            isRunning && planning -> "Queue a follow-up…"
+                            isRunning && (planning || !canSteer) -> "Queue a follow-up…"
                             isRunning -> "Steer…"
                             planning -> "Describe or revise the plan…"
                             else -> "Message"

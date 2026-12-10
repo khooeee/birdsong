@@ -218,6 +218,10 @@ fun TranscriptPane(
                 drafts = drafts,
                 promptFocus = promptFocus,
                 isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
+                canSteer = session.supportsSteering == true &&
+                    turns.orEmpty().lastOrNull {
+                        it.status == RemoteTurn.Status.Running && it.queued != true && it.nonAgent != true
+                    }?.agentStarted != true,
                 canChangePlan = !planPending && !session.isWorking,
                 onChangePlan = { active ->
                     runPlanAction("Couldn't change Plan mode") { client.setPlanMode(active, session.id) }
