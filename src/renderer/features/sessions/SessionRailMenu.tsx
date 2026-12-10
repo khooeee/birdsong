@@ -74,7 +74,6 @@ export function SessionRailMenu({
         onSelect={() => onRename(session)}
         onDismiss={onDismiss}
       />
-      <SessionRailMenuItem label="Tags…" onSelect={() => onTags(session)} onDismiss={onDismiss} />
       <SessionRailMenuItem
         label={session.unread ? "Mark as Read" : "Mark as Unread"}
         {...hint("toggleUnread")}
@@ -95,6 +94,7 @@ export function SessionRailMenu({
           onDismiss={onDismiss}
         />
       )}
+      <SessionRailMenuItem label="Tag..." onSelect={() => onTags(session)} onDismiss={onDismiss} />
       <ResumeElsewhereItem session={session} onDismiss={onDismiss} />
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem

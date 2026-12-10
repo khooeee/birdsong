@@ -155,9 +155,9 @@ final class SessionTagsViewController: UITableViewController {
 }
 
 extension SessionTagsViewController: UITextFieldDelegate {
-    /// Keeps the keyboard up, to add several in a row.
+    /// Adds the typed tag and keeps the keyboard up. An empty field closes the sheet.
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        addTyped()
+        if typed.isEmpty { dismiss(animated: true) } else { addTyped() }
         return false
     }
 }

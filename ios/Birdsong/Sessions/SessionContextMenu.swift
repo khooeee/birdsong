@@ -39,9 +39,9 @@ final class SessionContextMenu {
         }
         actions += [
             renameAction(session),
-            tagsAction(session),
             unreadAction(session),
             forkAction(session),
+            tagsAction(session),
             continueWith.element(for: session),
         ]
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
@@ -101,7 +101,7 @@ final class SessionContextMenu {
     }
 
     private func tagsAction(_ session: Session) -> UIAction {
-        UIAction(title: "Tags…", image: UIImage(systemName: "tag")) { [weak self] _ in
+        UIAction(title: "Tag…", image: UIImage(systemName: "tag")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = SessionTagsViewController(client: client, session: session, tagsInUse: sessions().tagsInUse)
             presenter.present(UINavigationController(rootViewController: form), animated: true)
