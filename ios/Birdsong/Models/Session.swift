@@ -29,6 +29,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let planActive: Bool?
     /// A turn finished while the session was off screen; absent from an older Mac app.
     var unread: Bool?
+    /// Labels the rail filters by; absent when there are none, or from an older Mac app.
+    let tags: [String]?
     /// The Home session, pinned above the others. Absent from an older Mac app.
     let home: Bool?
     /// False when the agent can't fork; absent until one of its kind connects, or from an older Mac app.

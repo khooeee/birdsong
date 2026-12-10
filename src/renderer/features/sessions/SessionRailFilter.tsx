@@ -1,18 +1,21 @@
 import { isBareEscape } from "../shortcuts/isBareEscape";
 import { useEffect, type KeyboardEventHandler, type RefObject } from "react";
 import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
+import { TagFilterMenu } from "./TagFilterMenu";
 import { UnreadOnlyToggle } from "./UnreadOnlyToggle";
 import "./sessionRailFilter.css";
 
-/** Filter sessions by title, and to unread ones. Cmd/Ctrl+P focuses the field and selects its text. */
+/** Filter sessions by title, by the `tags` in use, and to unread ones. Cmd/Ctrl+P focuses the field and selects its text. */
 export function SessionRailFilter({
   inputRef,
   value,
+  tags,
   onChange,
   onKeyDown,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
   value: SessionFilter;
+  tags: string[];
   onChange: (value: SessionFilter) => void;
   onKeyDown: KeyboardEventHandler<HTMLInputElement>;
 }) {
@@ -64,6 +67,9 @@ export function SessionRailFilter({
           ✕
         </button>
       ) : null}
+      {tags.length > 0 && (
+        <TagFilterMenu tags={tags} selected={value.tags} onChange={(selected) => onChange({ ...value, tags: selected })} />
+      )}
       <UnreadOnlyToggle on={value.unreadOnly} onToggle={() => onChange({ ...value, unreadOnly: !value.unreadOnly })} />
     </div>
   );

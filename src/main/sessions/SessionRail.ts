@@ -1,6 +1,7 @@
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import { enforceSessionListMax } from "./enforceSessionListMax";
+import { parseSessionTags } from "./parseSessionTags";
 import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
 
@@ -41,6 +42,18 @@ export class SessionRail {
     session.title = title;
     state.emitSessions();
     void persistence.persist();
+  }
+
+  /** Replaces a session's tags and returns them as saved; an invalid list throws. */
+  setTags(sessionId: string, value: unknown): string[] {
+    const { state, persistence } = this.deps;
+    const session = state.sessions.get(sessionId);
+    if (!session) throw new Error("Session not found");
+    const tags = parseSessionTags(value);
+    session.tags = tags.length ? tags : undefined;
+    state.emitSessions();
+    void persistence.persist();
+    return tags;
   }
 
   async close(sessionId: string): Promise<void> {

@@ -32,7 +32,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** The desktop session rail, filtered by title and to unread sessions. Home always shows. Pull down to reconnect. */
+/** The desktop session rail, filtered by title, by tags and to unread sessions. Home always shows. Pull down to reconnect. */
 @Composable
 fun SessionListPane(
     model: MainViewModel,
@@ -46,6 +46,7 @@ fun SessionListPane(
     onShowCrons: () -> Unit,
     onShowAgentHealth: () -> Unit,
     onRename: (Session) -> Unit,
+    onTags: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     mode: RailMode,
     onMode: (RailMode) -> Unit,
@@ -83,7 +84,13 @@ fun SessionListPane(
             }
         }
         HorizontalDivider()
-        SessionFilterField(filter, onFilterChange, searchFocus)
+        val tags = remember(list) { list?.all?.tagsInUse() }
+        // A selected tag drops out once no session in the rail has it.
+        LaunchedEffect(tags) {
+            val inUse = filter.tags.filter { tags?.hasTag(it) != false }
+            if (inUse != filter.tags) onFilterChange(filter.copy(tags = inUse))
+        }
+        SessionFilterField(filter, tags.orEmpty(), onFilterChange, searchFocus)
         val refreshing by model.refreshing.collectAsStateWithLifecycle()
         PullToRefreshBox(refreshing, onRefresh = model::refresh, modifier = Modifier.weight(1f)) {
             val current = list
@@ -99,10 +106,14 @@ fun SessionListPane(
                     val sections = remember(current, filter, selectedId) {
                         SessionNavigation.visibleSections(current, filter, selectedId)
                     }
-                    // Home may stay as the open session; still say nothing else is unread.
-                    val noneUnread = filter.unreadOnly && filter.query.isBlank() &&
-                        sections.none { section -> section.sessions.any { !it.isHome } }
-                    SessionColumn(sections, selectedId, model, onRename, onSnooze, if (noneUnread) "No unread sessions" else null)
+                    val notice = when {
+                        // Home always stays; still say when nothing else matches.
+                        sections.any { section -> section.sessions.any { !it.isHome } } || filter.query.isNotBlank() -> null
+                        filter.tags.isNotEmpty() -> "No matching sessions"
+                        filter.unreadOnly -> "No unread sessions"
+                        else -> null
+                    }
+                    SessionColumn(sections, selectedId, model, onRename, onTags, onSnooze, notice)
                 }
             }
         }
@@ -115,6 +126,7 @@ private fun SessionColumn(
     selectedId: String?,
     model: MainViewModel,
     onRename: (Session) -> Unit,
+    onTags: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     notice: String?,
 ) {
@@ -136,7 +148,7 @@ private fun SessionColumn(
                 SectionHeader(section.title, top = if (index == 0) 16.dp else 40.dp)
             }
             items(section.sessions, key = { section.rowKey(it.id) }, contentType = { "session" }) {
-                SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onSnooze)
+                SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onTags, onSnooze)
             }
         }
         if (notice != null) {

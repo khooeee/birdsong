@@ -27,6 +27,8 @@ data class Session(
     val usage: SessionUsage? = null,
     /** A turn finished while the session was off screen; absent from an older Mac app. */
     val unread: Boolean? = null,
+    /** Labels the rail filters by; absent when there are none, or from an older Mac app. */
+    val tags: List<String>? = null,
     /** The Home session, pinned above the others. Absent from an older Mac app. */
     val home: Boolean? = null,
     /** False when the agent can't fork; absent until one of its kind connects, or from an older Mac app. */

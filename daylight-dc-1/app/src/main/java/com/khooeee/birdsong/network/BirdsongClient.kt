@@ -33,6 +33,7 @@ class BirdsongClient(val config: ServerConfig) {
     val drafts = DraftClient(http)
     val permissions = PermissionClient(http)
     val bookmarks = BookmarkClient(http)
+    val tags = TagClient(http)
 
     /** Saves photos and sketches on the Mac for the prompt. */
     val images = ImageClient(http)

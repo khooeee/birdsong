@@ -95,6 +95,9 @@ export function registerIpc({
   ipcMain.handle("sessions:rename", (_e, sessionId: string, title: string) => {
     sessions.renameSession(sessionId, title);
   });
+  ipcMain.handle("sessions:setTags", (_e, sessionId: string, tags: string[]) => {
+    sessions.setSessionTags(sessionId, tags);
+  });
   ipcMain.handle("sessions:pin", (_e, sessionId: string) => {
     sessions.pinSession(sessionId);
   });

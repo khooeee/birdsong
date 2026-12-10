@@ -22,6 +22,7 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     resumePrompt: meta?.resumePrompt,
     interrupted: meta?.interrupted,
     unread: meta?.unread,
+    tags: meta?.tags,
     handoffPending: meta?.handoffPending,
     pullRequestEdits: meta?.pullRequestEdits,
   };

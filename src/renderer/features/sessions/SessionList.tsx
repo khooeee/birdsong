@@ -5,10 +5,12 @@ import type { Session } from "../../../shared/session";
 import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { sessionMatchesFilter } from "../../../shared/tabNav/sessionMatchesFilter";
 import { sessionRailSections } from "../../../shared/tabNav/sessionRailSections";
+import { tagsInUse } from "../../../shared/tabNav/tagsInUse";
 import { railEmptyNotice } from "./railEmptyNotice";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
+import { SessionTagsDialog } from "./SessionTagsDialog";
 import { SnoozeSessionDialog } from "./SnoozeSessionDialog";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
@@ -53,8 +55,10 @@ export function SessionList({
   const sessionsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [keyboardSelection, setKeyboardSelection] = useState<string | null>(null);
+  const [tagging, setTagging] = useState<Session | null>(null);
   const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
   const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
+  const tags = useMemo(() => tagsInUse(allSessions), [allSessions]);
   const home = allSessions.find((session) => session.home);
   const visibleHome = home && sessionMatchesFilter(home, filter, activeTabId) ? home : undefined;
   const visibleSections = useMemo(
@@ -70,6 +74,8 @@ export function SessionList({
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
   const { snoozing, openSnooze, dismissSnooze } = useSnoozeDialog(activeTabId, allSessions);
+  // Live too, so the tag dialog's list follows changes made while it is open.
+  const taggingSession = tagging && (allSessions.find((session) => session.id === tagging.id) ?? tagging);
   const activeSection = visibleSections.find((section) => section.sessions.some((session) => session.id === activeTabId));
   useScrollActiveRailSession(scrollRef, activeTabId, activeSection?.title, historyFocusKey);
 
@@ -157,7 +163,7 @@ export function SessionList({
       }}
       onPointerDownCapture={() => setKeyboardSelection(null)}
     >
-      <SessionRailFilter inputRef={filterRef} value={filter} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
+      <SessionRailFilter inputRef={filterRef} value={filter} tags={tags} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
       <div className="rail-sessions" ref={sessionsRef} onKeyDown={onNavigationKeyDown}>
         {visibleHome ? (
           <div className="rail-home">
@@ -186,6 +192,7 @@ export function SessionList({
             x={menu.x}
             y={menu.y}
             onRename={setRename}
+            onTags={setTagging}
             onFork={onFork}
             onPin={onPin}
             onUnpin={onUnpin}
@@ -198,6 +205,8 @@ export function SessionList({
         )}
       {snoozing && <SnoozeSessionDialog session={snoozing.session} sessions={allSessions}
         prefill={snoozing.prefill} onDismiss={dismissSnooze} />}
+      {taggingSession && <SessionTagsDialog session={taggingSession} sessions={allSessions}
+        onDismiss={() => setTagging(null)} />}
     </div>
   );
 }

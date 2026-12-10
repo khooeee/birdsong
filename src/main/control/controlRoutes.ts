@@ -12,6 +12,7 @@ import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
 import { handleSnoozeRequest } from "./snoozeRoutes";
+import { handleTagRequest } from "./tagRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -54,6 +55,7 @@ export async function handleControlRequest(
     if (await handlePermissionRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
+    if (await handleTagRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
       return sendJson(res, 200, sessions.list());

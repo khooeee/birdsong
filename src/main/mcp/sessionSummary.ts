@@ -10,6 +10,7 @@ export function sessionSummary(session: Session, callerId: string) {
     cwd: session.cwd,
     workingFolders: session.workingFolders,
     status: session.status,
+    ...(session.tags?.length ? { tags: session.tags } : {}),
     ...(session.error ? { error: session.error } : {}),
     ...(session.id === callerId ? { self: true } : {}),
     ...(session.home ? { home: true } : {}),

@@ -101,6 +101,7 @@ export async function forkSessionAtEvent(
     createdAt: Date.now(),
     modelConfig: origin ? undefined : source.modelConfig,
     mcpServersOff: source.mcpServersOff,
+    tags: source.tags,
     // A fork with none of the current agent's history needs the brief from the last switch.
     handoffPending: forkPoint ? undefined : cut ? (clipped.some(isHandoffTurn) || undefined) : source.handoffPending,
   };

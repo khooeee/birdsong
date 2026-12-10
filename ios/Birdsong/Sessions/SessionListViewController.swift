@@ -16,10 +16,11 @@ final class SessionListViewController: UIViewController {
     private lazy var contextMenu = SessionContextMenu(
         client: client,
         presenter: self,
-        sessions: { [weak self] in (self?.list?.pinned ?? []) + (self?.list?.unpinned ?? []) },
+        sessions: { [weak self] in self?.railSessions ?? [] },
         onMoved: { [weak self] move in self?.revealMovedRow(move) },
         onStarted: { [weak self] session in self?.openIfOnRail(session) }
     )
+    private var railSessions: [Session] { (list?.pinned ?? []) + (list?.unpinned ?? []) }
     private var rowReveal: SessionRowReveal?
     private var historyRevealId: String?
     private var filter = SessionListFilter()
@@ -69,6 +70,13 @@ final class SessionListViewController: UIViewController {
             filter.unreadOnly = button.isSelected
             applySnapshot()
         }, for: .primaryActionTriggered)
+        contentView.tagFilterButton.onChange = { [weak self] tags in
+            self?.historyRevealId = nil
+            self?.filter.tags = tags
+            // No session is open here, so the last one opened need not match.
+            self?.filter.openId = nil
+            self?.applySnapshot()
+        }
         collectionView.delegate = self
         collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak self] _ in
             self?.subscription.refresh()
@@ -189,7 +197,7 @@ final class SessionListViewController: UIViewController {
     }
 
     /// The transcript tells the Mac; this keeps the dot from showing until the rail reconnects on the way back.
-    /// Also hides the session opened before this one, if Unread only kept it.
+    /// Also hides the session opened before this one, if Unread only or tags kept it.
     private func clearUnread(_ id: String) {
         let unread = sessionsById[id]?.unread == true
         if unread { sessionsById[id]?.unread = false }
@@ -223,6 +231,8 @@ final class SessionListViewController: UIViewController {
         let previous = sessionsById
         list = next
         collectionView.refreshControl?.endRefreshing()
+        let tagsInUse = railSessions.tagsInUse
+        filter.tags.removeAll { !tagsInUse.containsTag($0) }
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
         applySnapshot(changed: sessionsById.compactMap { id, session in
@@ -238,6 +248,7 @@ final class SessionListViewController: UIViewController {
 
     private func applySnapshot(changed: [String] = []) {
         updateEmptyState()
+        contentView.tagFilterButton.show(tags: railSessions.tagsInUse, checked: filter.tags)
         let snapshot = SessionListSnapshot.make(list: list, filter: filter, changed: changed)
         let previous = dataSource.snapshot()
         if SessionListSnapshot.isUnchanged(snapshot, from: previous) { return }

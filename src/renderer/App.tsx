@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CreateSessionInput } from "../shared/createSessionInput";
-import type { SessionFilter } from "../shared/tabNav/SessionFilter";
 import type { TranscriptTurn } from "../shared/transcript";
 import { SessionRail } from "./features/sessions/SessionRail";
 import { SessionNotice } from "./features/sessions/SessionNotice";
@@ -18,6 +17,7 @@ import { FindBar } from "./features/find/FindBar";
 import { FindInHistoryModal } from "./features/find/FindInHistoryModal";
 import { useFindUiState } from "./features/find/useFindUiState";
 import { NewSessionModal } from "./features/sessions/NewSessionModal";
+import { useSessionFilter } from "./features/sessions/useSessionFilter";
 import { useSessionRailActions } from "./features/sessions/useSessionRailActions";
 import { useAgentQuestions } from "./features/permissions/useAgentQuestions";
 import { useCompletionSound } from "./features/sound/useCompletionSound";
@@ -69,7 +69,7 @@ export function App() {
   useEffect(() => { imageViewer.close(); }, [activeTabId, mode]);
 
   const [showNewSession, setShowNewSession] = useState(false);
-  const [sessionFilter, setSessionFilter] = useState<SessionFilter>({ query: "", unreadOnly: false });
+  const [sessionFilter, setSessionFilter] = useSessionFilter(pinnedSessions, unpinnedSessions);
   const [promptFocusSessionId, setPromptFocusSessionId] = useState<string | null>(null);
   const {
     showFindInSessions,

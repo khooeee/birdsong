@@ -43,6 +43,7 @@ export async function createSession(
     cron: input.cron || undefined,
     autoTitle: input.autoTitle || undefined,
     mcpServersOff: mcpServersOff.length ? [...mcpServersOff] : undefined,
+    tags: input.tags?.length ? input.tags : undefined,
   };
   if (home) state.homeId = id;
   state.prependSession(session, input.pin === true);

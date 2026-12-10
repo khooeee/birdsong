@@ -12,6 +12,14 @@ import androidx.compose.ui.unit.dp
 object BirdsongIcons {
     val Bookmark: ImageVector by lazy { lineIcon("Bookmark", "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4Z") }
     val BookmarkFilled: ImageVector by lazy { icon("BookmarkFilled", "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4Z") }
+    /** The desktop's tag: a label with a hole, for the rail's tag filter. */
+    val Tag: ImageVector by lazy {
+        lineIcon(
+            "Tag",
+            "M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z",
+            "M7.5 7.5h.01",
+        )
+    }
     val Copy: ImageVector by lazy {
         icon(
             "Copy",
