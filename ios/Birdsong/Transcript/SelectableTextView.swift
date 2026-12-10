@@ -36,7 +36,7 @@ extension SelectableTextView: UITextViewDelegate {
               let pr = GitHubPullRequest(url.absoluteString),
               let screen = snoozingScreen
         else { return UITextItem.MenuConfiguration(menu: defaultMenu) }
-        let snoozes = UIMenu(options: .displayInline, children: screen.snoozeMenu.actions(for: pr, from: screen))
+        let snoozes = screen.snoozeMenu.menu(for: pr, from: screen)
         return UITextItem.MenuConfiguration(menu: defaultMenu.replacingChildren(defaultMenu.children + [snoozes]))
     }
 }

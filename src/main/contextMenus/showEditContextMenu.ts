@@ -2,7 +2,7 @@ import { BrowserWindow, clipboard, Menu } from "electron";
 import type { EditContextMenuOptions } from "../../shared/editContextMenuOptions";
 import { pullRequestSnoozeItems } from "./pullRequestSnoozeItems";
 
-/** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Find / Turn Details / Snooze Until PR…). */
+/** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Find / Turn Details / Snooze until). */
 export function showEditContextMenu(
   win: BrowserWindow | null,
   opts: EditContextMenuOptions = {},
