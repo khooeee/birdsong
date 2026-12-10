@@ -1,7 +1,7 @@
 import UIKit
 
 /// One session's prompts, steering messages and replies, streaming, with a composer to send, steer or stop.
-final class TranscriptViewController: UIViewController {
+final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     typealias Row = TranscriptScrollAnchor.Row
 
     let client: BirdsongClient
@@ -19,6 +19,7 @@ final class TranscriptViewController: UIViewController {
     let bookmarks: TranscriptBookmarks
     private var pendingBookmark: MessageBookmark?
     private let pullRequests = SessionPullRequestLinks()
+    private(set) lazy var snoozeMenu = PullRequestSnoozeMenu(client: client, session: session)
     private let modelConfigBar: ModelConfigBar
     let planning: TranscriptPlanning
     var displayedBuildableTurnId: String?
@@ -178,8 +179,10 @@ final class TranscriptViewController: UIViewController {
             }
             apply(changed: [turn.id])
         case .sessions(let list):
-            AppBadge.show(list.pinned + list.unpinned)
-            let current = (list.pinned + list.unpinned).first { $0.id == session.id }
+            let sessions = list.pinned + list.unpinned
+            AppBadge.show(sessions)
+            snoozeMenu.update(sessions: sessions)
+            let current = sessions.first { $0.id == session.id }
             composer.show(current)
             if let current {
                 session = current
@@ -253,12 +256,6 @@ final class TranscriptViewController: UIViewController {
 
     private func showDiff() {
         (navigationController as? SessionNavigationController)?.showDiff()
-    }
-
-    /// A sheet, so this screen's streams stay open underneath and keep the session read.
-    func showDetails(_ turnId: String, openAtEnd: Bool) {
-        let details = TurnDetailsViewController(client: client, sessionId: session.id, turnId: turnId, openAtEnd: openAtEnd)
-        present(UINavigationController(rootViewController: details), animated: true)
     }
 
     private func showError(_ error: any Error) {

@@ -15,8 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.sessions.GitHubPullRequest
@@ -26,7 +24,6 @@ private const val VisibleLimit = 3
 @Composable
 internal fun SessionPullRequestLinks(client: BirdsongClient, sessionId: String, urls: List<String>) {
     val links = remember(urls) { urls.mapNotNull(GitHubPullRequest::parse) }
-    val uriHandler = LocalUriHandler.current
     var managing by remember(sessionId) { mutableStateOf(false) }
     // Less the button's own inset, so the first label starts where message text does.
     val start = TranscriptTextStart - ButtonDefaults.TextButtonContentPadding.calculateStartPadding(LocalLayoutDirection.current)
@@ -35,9 +32,7 @@ internal fun SessionPullRequestLinks(client: BirdsongClient, sessionId: String, 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         links.take(VisibleLimit).forEach { pr ->
-            TextButton(onClick = { uriHandler.openUri(pr.url) }, modifier = Modifier.weight(1f, fill = false)) {
-                Text(pr.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            }
+            SessionPullRequestLink(pr, Modifier.weight(1f, fill = false))
         }
         TextButton(onClick = { managing = true }) {
             val overflow = links.size - VisibleLimit

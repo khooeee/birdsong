@@ -62,6 +62,14 @@ final class SnoozePullRequestFields: UIStackView {
         update()
     }
 
+    /// Chooses `pr` from `urls`, or as if pasted when it isn't among them.
+    func choose(_ pr: GitHubPullRequest, from urls: [String]) {
+        candidates = urls.compactMap(GitHubPullRequest.init)
+        usesPaste = !candidates.contains(pr)
+        if usesPaste { urlField.text = pr.url.absoluteString } else { selection = pr }
+        update()
+    }
+
     func setEnabled(_ enabled: Bool) {
         menuButton.isEnabled = enabled
         urlField.isEnabled = enabled

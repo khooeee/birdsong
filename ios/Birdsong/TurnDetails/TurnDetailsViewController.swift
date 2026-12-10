@@ -1,8 +1,9 @@
 import UIKit
 
 /// One turn in full, live: the prompt, thoughts, tool calls, steers, subagents and the reply.
-final class TurnDetailsViewController: UIViewController {
+final class TurnDetailsViewController: UIViewController, PullRequestSnoozing {
     private let client: BirdsongClient
+    let snoozeMenu: PullRequestSnoozeMenu
     private let subscription: EventSubscription
     private var items: [String: RemoteTurnItem] = [:]
     private var status: RemoteTurn.Status?
@@ -13,8 +14,11 @@ final class TurnDetailsViewController: UIViewController {
     private lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private lazy var dataSource = makeDataSource()
 
-    init(client: BirdsongClient, sessionId: String, turnId: String, openAtEnd: Bool = false) {
+    init(
+        client: BirdsongClient, sessionId: String, turnId: String, snoozeMenu: PullRequestSnoozeMenu, openAtEnd: Bool = false
+    ) {
         self.client = client
+        self.snoozeMenu = snoozeMenu
         subscription = EventSubscription(client: client, path: ["sessions", sessionId, "turns", turnId, "events"])
         followsEnd = openAtEnd
         super.init(nibName: nil, bundle: nil)
