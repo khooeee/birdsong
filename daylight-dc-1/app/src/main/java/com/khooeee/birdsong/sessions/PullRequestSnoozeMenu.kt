@@ -1,25 +1,32 @@
 package com.khooeee.birdsong.sessions
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.PullRequestSnooze
-
-private val items = listOf(
-    "Snooze Until PR Checks Finish…" to "checks",
-    "Snooze Until PR Is Approved…" to "approval",
-    "Snooze Until PR Is Merged/Closed…" to "merge",
-)
 
 /** A pull request link's long-press menu. Each item opens the Snooze dialog filled in for that PR. */
 @Composable
 internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: () -> Unit) {
     val snooze = LocalPullRequestSnooze.current ?: return
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        items.forEach { (label, condition) ->
+        Text(
+            "Snooze until",
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { heading() },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SnoozeTrigger.entries.forEach { trigger ->
+            val condition = trigger.pullRequestCondition ?: return@forEach
             DropdownMenuItem(
-                text = { Text(label) },
+                text = { Text("${trigger.title}…") },
                 onClick = {
                     onDismiss()
                     snooze(PullRequestSnooze(url, condition))

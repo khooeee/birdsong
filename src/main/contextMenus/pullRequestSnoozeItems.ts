@@ -3,17 +3,18 @@ import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 
 const LABELS: Record<PullRequestSnooze["condition"], string> = {
-  checks: "Snooze Until PR Checks Finish…",
-  approval: "Snooze Until PR Is Approved…",
-  merge: "Snooze Until PR Is Merged/Closed…",
+  checks: "GitHub PR checks finish…",
+  approval: "GitHub PR is approved…",
+  merge: "GitHub PR is merged/closed…",
 };
 
-/** For a GitHub pull request link, items that open the Snooze dialog filled in for that PR. */
+/** For a GitHub pull request link, a submenu whose items open the Snooze dialog filled in for that PR. */
 export function pullRequestSnoozeItems(win: BrowserWindow, link: string | undefined): MenuItemConstructorOptions[] {
   const pr = githubPullRequest(link);
   if (!pr) return [];
-  return Object.entries(LABELS).map(([condition, label]) => ({
+  const submenu = Object.entries(LABELS).map(([condition, label]) => ({
     label,
     click: () => win.webContents.send("snooze:pull-request", { url: pr.url, condition }),
   }));
+  return [{ label: "Snooze until", submenu }];
 }
