@@ -12,6 +12,7 @@ import { SessionRailRow } from "./SessionRailRow";
 import { SnoozeSessionDialog } from "./SnoozeSessionDialog";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
+import { useSnoozeDialog } from "./useSnoozeDialog";
 
 const SESSION_ROW = "[data-rail-session-id]";
 
@@ -52,7 +53,6 @@ export function SessionList({
   const sessionsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [keyboardSelection, setKeyboardSelection] = useState<string | null>(null);
-  const [snoozing, setSnoozing] = useState<Session | null>(null);
   const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
   const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
   const home = allSessions.find((session) => session.home);
@@ -69,8 +69,7 @@ export function SessionList({
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
-  // Live too, so the snooze dialog's list follows snoozes that end or are cancelled while it is open.
-  const snoozingSession = snoozing && (allSessions.find((session) => session.id === snoozing.id) ?? snoozing);
+  const { snoozing, openSnooze, dismissSnooze } = useSnoozeDialog(activeTabId, allSessions);
   const activeSection = visibleSections.find((section) => section.sessions.some((session) => session.id === activeTabId));
   useScrollActiveRailSession(scrollRef, activeTabId, activeSection?.title, historyFocusKey);
 
@@ -190,15 +189,15 @@ export function SessionList({
             onFork={onFork}
             onPin={onPin}
             onUnpin={onUnpin}
-            onSnooze={setSnoozing}
+            onSnooze={openSnooze}
             onStop={onStop}
             onClose={onCloseSession}
             onDismiss={() => setMenu(null)}
           />,
           document.body,
         )}
-      {snoozingSession && <SnoozeSessionDialog session={snoozingSession} sessions={allSessions}
-        onDismiss={() => setSnoozing(null)} />}
+      {snoozing && <SnoozeSessionDialog session={snoozing.session} sessions={allSessions}
+        prefill={snoozing.prefill} onDismiss={dismissSnooze} />}
     </div>
   );
 }

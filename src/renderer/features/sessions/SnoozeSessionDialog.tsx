@@ -14,23 +14,30 @@ import "./snoozeSessionDialog.css";
 
 type Trigger = "time" | PullRequestSnooze["condition"] | "session";
 
-/** Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`. */
-export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
+/**
+ * Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`.
+ * `prefill` starts it on a pull request and condition.
+ */
+export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
   session: Session;
   sessions: Session[];
+  prefill?: PullRequestSnooze;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [kind, setKind] = useState<Trigger>("time");
+  const promptField = useRef<HTMLTextAreaElement>(null);
+  const [kind, setKind] = useState<Trigger>(prefill?.condition ?? "time");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(getAppSettingsCache());
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return { date, input: local.toISOString().slice(0, 16) };
   });
   const [due, setDue] = useState(initial.input);
-  const [selectedPr, setSelectedPr] = useState<string>();
+  // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
+  const prefillSaved = !!prefill && !!session.pullRequestUrls?.includes(prefill.url);
+  const [selectedPr, setSelectedPr] = useState(prefillSaved ? prefill.url : prefill && "");
   const [afterSessionId, setAfterSessionId] = useState<string>();
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(prefill && !prefillSaved ? prefill.url : "");
   const [prompt, setPrompt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +91,7 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
 
   return (
     <Modal ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
-      dismissDisabled={saving}>
+      dismissDisabled={saving} initialFocusRef={prefill && promptField}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snoozes</h2>
         {pending.length > 0 && (
@@ -122,7 +129,7 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
         )}
         <label>
           Prompt
-          <textarea rows={3} placeholder="Optional" value={prompt} disabled={saving}
+          <textarea ref={promptField} rows={3} placeholder="Optional" value={prompt} disabled={saving}
             onChange={(event) => setPrompt(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
