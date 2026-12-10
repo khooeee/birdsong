@@ -12,6 +12,8 @@ export interface CreateSessionInput {
   mcpServersOff?: string[];
   /** When true, add the session to the top of the pinned rail section. */
   pin?: boolean;
+  /** Tags the session starts with. */
+  tags?: string[];
   /** Started by a cron run, not the user. */
   cron?: boolean;
   /** Replace `title` with the agent's generated title once it has one. */

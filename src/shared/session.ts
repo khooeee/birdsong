@@ -79,6 +79,8 @@ export interface Session {
   permissionRequest?: AgentPermissionRequest;
   /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (persisted). */
   unread?: boolean;
+  /** Labels the rail filters by, unique ignoring case; absent when there are none (persisted). */
+  tags?: string[];
   /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
   home?: boolean;
 }

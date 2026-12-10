@@ -100,8 +100,12 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     case "update_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
       const pinned = typeof args.pinned === "boolean" ? args.pinned : undefined;
-      if (args.title === undefined && pinned === undefined) throw new Error("title or pinned is required");
-      if (args.title !== undefined) sessions.renameSession(sessionId, text(args, "title").trim());
+      if (args.title === undefined && args.tags === undefined && pinned === undefined) {
+        throw new Error("title, tags or pinned is required");
+      }
+      const title = args.title === undefined ? undefined : text(args, "title").trim();
+      if (args.tags !== undefined) sessions.setSessionTags(sessionId, args.tags);
+      if (title !== undefined) sessions.renameSession(sessionId, title);
       if (pinned === true) sessions.pinSession(sessionId);
       if (pinned === false) sessions.unpinSession(sessionId);
       return { ...summary(sessionId), ...(pinned === undefined ? {} : { pinned }) };

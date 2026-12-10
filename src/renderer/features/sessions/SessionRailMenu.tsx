@@ -15,6 +15,7 @@ export function SessionRailMenu({
   x,
   y,
   onRename,
+  onTags,
   onFork,
   onPin,
   onUnpin,
@@ -29,6 +30,7 @@ export function SessionRailMenu({
   x: number;
   y: number;
   onRename: (session: Session) => void;
+  onTags: (session: Session) => void;
   onFork: (id: string) => void;
   onPin: (id: string) => void;
   onUnpin: (id: string) => void;
@@ -72,6 +74,7 @@ export function SessionRailMenu({
         onSelect={() => onRename(session)}
         onDismiss={onDismiss}
       />
+      <SessionRailMenuItem label="Tags…" onSelect={() => onTags(session)} onDismiss={onDismiss} />
       <SessionRailMenuItem
         label={session.unread ? "Mark as Read" : "Mark as Unread"}
         {...hint("toggleUnread")}

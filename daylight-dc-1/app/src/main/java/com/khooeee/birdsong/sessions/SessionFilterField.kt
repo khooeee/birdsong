@@ -29,9 +29,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** The rail's title filter, then the Unread only switch: a dot, hollow when off and filled when on. */
+/** The rail's title filter, the [tags] in use to filter by, then the Unread only switch: a dot, hollow when off and filled when on. */
 @Composable
-fun SessionFilterField(filter: SessionFilter, onFilterChange: (SessionFilter) -> Unit, searchFocus: FocusRequester) {
+fun SessionFilterField(
+    filter: SessionFilter,
+    tags: List<String>,
+    onFilterChange: (SessionFilter) -> Unit,
+    searchFocus: FocusRequester,
+) {
     Row(
         Modifier.fillMaxWidth().padding(start = Spacing.s, end = Spacing.xs, top = Spacing.m, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -53,6 +58,7 @@ fun SessionFilterField(filter: SessionFilter, onFilterChange: (SessionFilter) ->
                 }
             },
         )
+        if (tags.isNotEmpty()) TagFilterButton(tags, filter.tags) { onFilterChange(filter.copy(tags = it)) }
         IconToggleButton(
             checked = filter.unreadOnly,
             onCheckedChange = { onFilterChange(filter.copy(unreadOnly = it)) },

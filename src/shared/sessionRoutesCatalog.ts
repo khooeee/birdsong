@@ -19,6 +19,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         autoTitle: "optional boolean — replace the title with the agent's generated one",
         plan: "optional boolean — set Plan mode before the first prompt",
         pin: "optional boolean — pin the session at the top of the rail",
+        tags: "optional string[] — see POST /sessions/:id/tags",
         mcpServersOff: "optional string[] — MCP servers to leave out (see GET /mcp-servers), remembered for the next new session; absent leaves out the last ones",
         createFolder: "optional boolean — create cwd if it doesn't exist; otherwise a missing cwd is a 409",
       },
@@ -94,6 +95,17 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"title":"My session"}' ${b}/sessions/<id>/rename`,
+    },
+    {
+      method: "POST",
+      path: "/sessions/:id/tags",
+      auth: true,
+      summary: "Replace a session's tags",
+      body: { tags: "string[] — up to 12 one-line tags of at most 40 characters; [] clears them" },
+      response: { sessionId: "string", tags: "string[]", ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"tags":["urgent"]}' ${b}/sessions/<id>/tags`,
     },
     {
       method: "GET",

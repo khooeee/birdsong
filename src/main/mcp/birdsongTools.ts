@@ -1,6 +1,7 @@
 import { AGENT_KINDS } from "../../shared/agentKind";
 
 const sessionId = { type: "string", description: "Birdsong session id" };
+const tags = { type: "array", items: { type: "string" } };
 
 function tool(name: string, description: string, properties: Record<string, unknown> = {}, required: string[] = []) {
   return { name, description, inputSchema: { type: "object", properties, required } };
@@ -21,6 +22,7 @@ export const BIRDSONG_TOOLS = [
       cwd: { type: "string", description: "Absolute workspace path" },
       title: { type: "string" },
       pin: { type: "boolean", description: "Pin it at the top of the sidebar; default true" },
+      tags: { ...tags, description: "Short labels the user can filter the sidebar by" },
       prompt: { type: "string", description: "First prompt; returns without waiting for the reply" },
     },
     ["agent", "cwd"],
@@ -54,10 +56,14 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "update_session",
-    "Rename, pin or unpin a session, including this one. Titles can be multiline, and URLs in them become links. Home can't be unpinned.",
+    "Rename, tag, pin or unpin a session, including this one. Titles can be multiline, and URLs in them become links. Home can't be unpinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       title: { type: "string" },
+      tags: {
+        ...tags,
+        description: "Replaces all of the session's tags, short labels the user can filter the sidebar by; [] clears them",
+      },
       pinned: { type: "boolean", description: "Pin it at the top of the sidebar" },
     },
   ),

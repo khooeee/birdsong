@@ -311,6 +311,7 @@ Niceties:
 - Preview Markdown files like how they would appear in GitHub
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
 - The dot button beside **Filter sessions** shows only unread sessions, on desktop, iOS and Daylight. The open session stays listed after opening marks it read, until you move to another; Ctrl+Tab steps through what the rail shows. It resets when the app restarts.
+- Tag sessions with **Tags…** in a session's right-click menu on desktop or long-press menu on iOS and Daylight, then filter by them with the tag button beside **Filter sessions**, which appears once a session has a tag. Checking several tags shows only the sessions with all of them, and the open session. Tags ignore case; a session can have up to 12, and forks keep them. Agents can set them with `create_session` and `update_session`.
 
 ## Shortcuts
 

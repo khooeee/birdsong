@@ -196,6 +196,10 @@ export class SessionManager {
     this.rail.rename(sessionId, title);
   }
 
+  setSessionTags(sessionId: string, tags: unknown): string[] {
+    return this.rail.setTags(sessionId, tags);
+  }
+
   setSessionUnread(sessionId: string, unread: boolean): void {
     setSessionUnread(this.deps, sessionId, unread);
   }

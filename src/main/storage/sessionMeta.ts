@@ -28,6 +28,7 @@ export type SessionMeta = Pick<
   | "resumePrompt"
   | "interrupted"
   | "unread"
+  | "tags"
   | "handoffPending"
   | "pullRequestEdits"
 >;
@@ -85,6 +86,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
         : undefined,
       interrupted: parsed.interrupted === true || undefined,
       unread: parsed.unread === true || undefined,
+      tags: readNameList(parsed.tags),
       handoffPending: parsed.handoffPending === true || undefined,
       pullRequestEdits: readPullRequestEdits(parsed.pullRequestEdits),
     };

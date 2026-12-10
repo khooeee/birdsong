@@ -47,7 +47,9 @@ import com.khooeee.birdsong.sessions.RailExpandNotch
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
+import com.khooeee.birdsong.sessions.SessionTagsDialog
 import com.khooeee.birdsong.sessions.SnoozeSessionDialog
+import com.khooeee.birdsong.sessions.tagsInUse
 import com.khooeee.birdsong.ui.theme.Spacing
 import com.khooeee.birdsong.usage.UsageDialog
 import kotlinx.coroutines.launch
@@ -84,6 +86,7 @@ fun MainScreen(
     var showingAgentHealth by remember { mutableStateOf(false) }
     var showingCrons by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
+    var tagging by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
@@ -130,7 +133,7 @@ fun MainScreen(
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
         shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth && !showingCrons &&
-            renaming == null && snoozing == null && alert == null,
+            renaming == null && tagging == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -166,6 +169,7 @@ fun MainScreen(
                     onShowCrons = { showingCrons = true },
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
+                    onTags = { tagging = it },
                     onSnooze = { snoozing = it },
                     mode = railMode,
                     onMode = model::setRailMode,
@@ -216,6 +220,9 @@ fun MainScreen(
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
     if (showingCrons) CronsDialog(model.client, onDismiss = { showingCrons = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
+    tagging?.let { session ->
+        SessionTagsDialog(model.client, session, list?.all.orEmpty().tagsInUse(), onDismiss = { tagging = null })
+    }
     snoozing?.let { session ->
         SnoozeSessionDialog(
             model.client,

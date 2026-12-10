@@ -79,6 +79,7 @@ export interface BirdsongApi {
   continueSession: (sessionId: string, agent: AgentKind) => Promise<Session>;
   closeSession: (sessionId: string) => Promise<void>;
   renameSession: (sessionId: string, title: string) => Promise<void>;
+  setSessionTags: (sessionId: string, tags: string[]) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
   /** Adds a snooze; one with the same trigger takes the new prompt instead. */

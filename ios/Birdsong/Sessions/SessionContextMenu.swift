@@ -13,7 +13,7 @@ final class SessionContextMenu {
     )
     private let onMoved: (SessionRowReveal) -> Void
     private let onStarted: (Session) -> Void
-    /// The rail's sessions, which a snooze can wait for.
+    /// The rail's sessions, which a snooze can wait for and tags are suggested from.
     private let sessions: () -> [Session]
 
     init(
@@ -39,6 +39,7 @@ final class SessionContextMenu {
         }
         actions += [
             renameAction(session),
+            tagsAction(session),
             unreadAction(session),
             forkAction(session),
             continueWith.element(for: session),
@@ -95,6 +96,14 @@ final class SessionContextMenu {
         UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = RenameSessionViewController(client: client, session: session)
+            presenter.present(UINavigationController(rootViewController: form), animated: true)
+        }
+    }
+
+    private func tagsAction(_ session: Session) -> UIAction {
+        UIAction(title: "Tags…", image: UIImage(systemName: "tag")) { [weak self] _ in
+            guard let self, let presenter = availablePresenter() else { return }
+            let form = SessionTagsViewController(client: client, session: session, tagsInUse: sessions().tagsInUse)
             presenter.present(UINavigationController(rootViewController: form), animated: true)
         }
     }

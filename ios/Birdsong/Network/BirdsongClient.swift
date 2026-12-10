@@ -134,6 +134,13 @@ final class BirdsongClient: Sendable {
         _ = try await send(config.jsonRequest(["sessions", sessionId, "rename"], body: ["title": title]))
     }
 
+    /// Replaces the session's tags and returns them as the Mac saved them.
+    func setTags(_ tags: [String], sessionId: String) async throws -> [String] {
+        struct Reply: Decodable { let tags: [String] }
+        let request = try config.jsonRequest(["sessions", sessionId, "tags"], body: ["tags": tags])
+        return try await sendJSON(request, as: Reply.self).tags
+    }
+
     /// Sends, or steers into the running turn where the agent supports it.
     func sendPrompt(_ text: String, sessionId: String, draftRevision: Int?) async throws {
         struct Body: Encodable { let text: String; let draftRevision: Int? }

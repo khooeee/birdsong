@@ -1,6 +1,6 @@
 import UIKit
 
-/// What the rail shows over its list: offline, still loading, no sessions on the Mac, or none unread under Unread only.
+/// What the rail shows over its list: offline, still loading, no sessions on the Mac, or none under Unread only or tags.
 /// Nil when there are rows to show.
 enum RailEmptyState {
     static func configuration(
@@ -10,10 +10,10 @@ enum RailEmptyState {
         loaded: Bool
     ) -> UIContentUnavailableConfiguration? {
         if sessions.isEmpty { return configuration(connection: connection, loaded: loaded) }
-        guard filter.unreadOnly, filter.text.isEmpty,
+        guard filter.unreadOnly || !filter.tags.isEmpty, filter.text.isEmpty,
               !sessions.contains(where: { $0.home != true && filter.shows($0) }) else { return nil }
         var config = UIContentUnavailableConfiguration.empty()
-        config.text = "No unread sessions"
+        config.text = filter.tags.isEmpty ? "No unread sessions" : "No matching sessions"
         return config
     }
 
