@@ -33,6 +33,14 @@ final class FileEditorViewController: UIViewController {
     }
     private var loadTask: Task<Void, Never>?
     private lazy var saveButton = UIBarButtonItem(title: "Save", primaryAction: UIAction { [weak self] _ in self?.save() })
+    /// Prettify and Stringify, for a JSON file.
+    private lazy var formatButton: UIBarButtonItem = {
+        let prettify = UIAction(title: "Prettify") { [weak self] _ in self?.formatJSON(pretty: true) }
+        let stringify = UIAction(title: "Stringify") { [weak self] _ in self?.formatJSON(pretty: false) }
+        let button = UIBarButtonItem(image: UIImage(systemName: "curlybraces"), menu: UIMenu(children: [prettify, stringify]))
+        button.accessibilityLabel = "Format JSON"
+        return button
+    }()
     /// Stands in for the back button while there are unsaved changes, so leaving asks first.
     private lazy var backButton = UIBarButtonItem(
         image: UIImage(systemName: "chevron.backward"),
@@ -40,6 +48,7 @@ final class FileEditorViewController: UIViewController {
     )
 
     private var fileName: String { (path as NSString).lastPathComponent }
+    private var isJSON: Bool { (path as NSString).pathExtension.lowercased() == "json" }
 
     init(client: BirdsongClient, sessionId: String, path: String) {
         self.client = client
@@ -200,6 +209,23 @@ final class FileEditorViewController: UIViewController {
         }
     }
 
+    /// Lays out the text as currently edited, as one undoable edit. Invalid JSON stays as it is.
+    private func formatJSON(pretty: Bool) {
+        let text = textView.text
+        do {
+            let formatted = try JSONFormatter.format(text, pretty: pretty)
+            guard formatted != text else { return }
+            let all = NSRange(location: 0, length: text.utf16.count)
+            textView.replaceText(in: BatchReplaceSet(replacements: [.init(range: all, text: formatted)]))
+            // The old cursor may be past the new end.
+            let start = NSRange(location: 0, length: 0)
+            textView.selectedRange = start
+            textView.scrollRangeToVisible(start)
+        } catch {
+            showAlert(title: "Couldn't format \(fileName)", message: error.localizedDescription)
+        }
+    }
+
     private func showConflict(thenLeave: Bool) {
         let alert = UIAlertController(
             title: "Changed on your Mac",
@@ -230,9 +256,9 @@ final class FileEditorViewController: UIViewController {
     private func updateBarItems() {
         guard isViewLoaded else { return }
         if case .text = display {
-            navigationItem.rightBarButtonItem = saveButton
+            navigationItem.rightBarButtonItems = isJSON ? [saveButton, formatButton] : [saveButton]
         } else {
-            navigationItem.rightBarButtonItem = nil
+            navigationItem.rightBarButtonItems = nil
         }
         saveButton.isEnabled = hasChanges && !saving
         navigationItem.hidesBackButton = hasChanges
