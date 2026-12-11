@@ -42,7 +42,7 @@ final class SessionContextMenu {
             unreadAction(session),
             forkAction(session),
             tagsAction(session),
-            continueWith.element(for: session),
+            continueWith.submenu(for: session),
         ]
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
         configuration.preferredMenuElementOrder = .fixed
