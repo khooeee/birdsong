@@ -89,7 +89,7 @@ fun SnoozeSessionDialog(
 
     val canSnooze = !saving && when (trigger) {
         SnoozeTrigger.Time -> true
-        SnoozeTrigger.Checks, SnoozeTrigger.Approval, SnoozeTrigger.Merge -> pullRequest != null
+        SnoozeTrigger.Checks, SnoozeTrigger.Approval, SnoozeTrigger.Merge, SnoozeTrigger.CommitStatus -> pullRequest != null
         SnoozeTrigger.AfterSession -> afterSessionId != null
     }
     fun snooze() {

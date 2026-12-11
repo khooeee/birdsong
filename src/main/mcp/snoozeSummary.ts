@@ -6,6 +6,7 @@ export function snoozeSummary({ id, until, pullRequest, afterSession, prompt }: 
   const prKey =
     pullRequest?.condition === "approval" ? "pullRequestApprovalUrl" :
     pullRequest?.condition === "merge" ? "pullRequestMergeUrl" :
+    pullRequest?.condition === "commitStatus" ? "pullRequestCommitStatusUrl" :
     "pullRequestUrl";
   return {
     id,

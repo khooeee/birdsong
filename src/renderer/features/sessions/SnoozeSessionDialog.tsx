@@ -114,6 +114,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
             <option value="checks">GitHub PR checks finish</option>
             <option value="approval">GitHub PR is approved</option>
             <option value="merge">GitHub PR is merged/closed</option>
+            <option value="commitStatus">GitHub commit status changes</option>
           </ModalSelect>
         </label>
         {kind === "time" ? (

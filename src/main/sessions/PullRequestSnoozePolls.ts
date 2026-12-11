@@ -3,6 +3,7 @@ import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { readPullRequestApproval } from "./readPullRequestApproval";
 import { readPullRequestChecks } from "./readPullRequestChecks";
+import { readPullRequestCommitStatus } from "./readPullRequestCommitStatus";
 import { readPullRequestMerge } from "./readPullRequestMerge";
 import type { ManagedSession } from "./ManagedSession";
 
@@ -14,6 +15,7 @@ type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since:
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
   if (condition === "approval") return readPullRequestApproval(url);
   if (condition === "merge") return readPullRequestMerge(url);
+  if (condition === "commitStatus") return readPullRequestCommitStatus(url);
   return readPullRequestChecks(url);
 }
 

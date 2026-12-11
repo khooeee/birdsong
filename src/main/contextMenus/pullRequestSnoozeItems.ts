@@ -6,6 +6,7 @@ const LABELS: Record<PullRequestSnooze["condition"], string> = {
   checks: "GitHub PR checks finish…",
   approval: "GitHub PR is approved…",
   merge: "GitHub PR is merged/closed…",
+  commitStatus: "GitHub commit status changes…",
 };
 
 /** For a GitHub pull request link, a submenu whose items open the Snooze dialog filled in for that PR. */
