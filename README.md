@@ -204,7 +204,7 @@ Tap the chevron at the bottom right of a prompt or a reply, to see that turn's t
 
 ### Files on the iPhone
 
-Tap the folder icon in a session to browse its working folders on the Mac. Tap a folder to open it and a file to edit it in a syntax-highlighted editor. **Save** writes it back. If the file changed on the Mac since you opened it, choose **Overwrite** or **Reload**. Leaving with unsaved edits asks first. Images open read-only; binary files and text over 2 MB don't open. Only files inside the session's working folders are reachable.
+Tap the folder icon in a session to browse its working folders on the Mac. Tap a folder to open it and a file to edit it in a syntax-highlighted editor. **Save** writes it back. If the file changed on the Mac since you opened it, choose **Overwrite** or **Reload**. Leaving with unsaved edits asks first. Images open read-only; binary files and text over 2 MB don't open. In a `.json` file, the braces button has **Prettify** (2-space indents) and **Stringify** (one line). Only files inside the session's working folders are reachable.
 
 ### Diff on the iPhone
 
@@ -251,7 +251,7 @@ Build and install
 
 ### Files on the Daylight
 
-The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. Unsaved edits stay while you switch sessions or modes, until the app closes.
+The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. In a `.json` file, **Format** has **Prettify** and **Stringify**. Unsaved edits stay while you switch sessions or modes, until the app closes.
 
 In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to review its patch. The refresh button reloads the changed-file list.
 
@@ -426,6 +426,8 @@ Mistral Vibe and Muse Code start without a shortcut; assign one in **Settings â†
 **Ctrl+Tab**: Go to next open file
 
 **Ctrl+Shift+Tab**: Go to previous open file
+
+In a `.json` file, **Prettify** above the editor indents it by 2 spaces and **Stringify** puts it on one line. Either is one undoable, unsaved edit.
 
 ### Diff mode
 

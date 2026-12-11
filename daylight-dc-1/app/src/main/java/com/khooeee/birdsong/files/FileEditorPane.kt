@@ -18,7 +18,7 @@ import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
 import com.khooeee.birdsong.ui.theme.Spacing
 
-/** The open file filling the pane: back to the folders, its name and Save, then the editor, the image, or why not. */
+/** The open file filling the pane: back to the folders, its name, Format (JSON) and Save, then the editor, the image, or why not. */
 @Composable
 fun FileEditorPane(editor: OpenFileState, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val display = editor.display
@@ -32,6 +32,7 @@ fun FileEditorPane(editor: OpenFileState, onBack: () -> Unit, modifier: Modifier
         }
         PaneHeader(editor.fileName ?: "Files", subtitle, navigation = back) {
             if (display is OpenFileState.Display.Text) {
+                if (editor.isJson) FormatJsonButton(onFormat = editor::formatJson)
                 TextButton(onClick = { editor.save() }, enabled = editor.hasChanges && !editor.saving) {
                     Text(if (editor.saving) "Saving…" else "Save")
                 }

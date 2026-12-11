@@ -56,8 +56,11 @@ class OpenFileState(
         private set
     /** Reads the on-screen editor's text; null while no editor shows this file. */
     var liveText: (() -> String)? = null
+    /** Replaces the on-screen editor's text as one undoable edit; null while no editor shows this file. */
+    var replaceText: ((String) -> Unit)? = null
 
     val fileName: String? get() = path?.substringAfterLast('/')
+    val isJson: Boolean get() = path.orEmpty().endsWith(".json", ignoreCase = true)
 
     private var baseMtimeMs: Double? = null
     private var generation by mutableIntStateOf(0)
@@ -124,6 +127,17 @@ class OpenFileState(
             } finally {
                 saving = false
             }
+        }
+    }
+
+    /** Lays out the JSON on screen, indented or on one line. Invalid JSON stays as it is and alerts why. */
+    fun formatJson(pretty: Boolean) {
+        val text = liveText?.invoke() ?: return
+        try {
+            val formatted = JsonFormatter(text, pretty).format()
+            if (formatted != text) replaceText?.invoke(formatted)
+        } catch (e: IllegalArgumentException) {
+            onAlert(UserAlert("Couldn't format ${fileName.orEmpty()}", e.message.orEmpty()))
         }
     }
 

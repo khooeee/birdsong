@@ -44,11 +44,17 @@ fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = M
                     if (event.action != ContentChangeEvent.ACTION_SET_NEW_TEXT) state.markChanged()
                 }
                 state.liveText = { text.toString() }
+                state.replaceText = { newText ->
+                    val end = text.lineCount - 1
+                    text.replace(0, 0, end, text.getColumnCount(end), newText)
+                    setSelection(0, 0)
+                }
             }
         },
         onRelease = { editor ->
             state.keepDraft(editor.text.toString(), editor.currentPosition(generation))
             state.liveText = null
+            state.replaceText = null
             editor.release()
         },
         modifier = modifier,
