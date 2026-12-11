@@ -329,6 +329,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+Shift+U**: Open Usage
 
+**Cmd/Ctrl+Shift+B**: Open or close the selected session's bookmarks, or jump straight to the only one. **Up/Down** moves between bookmarks and **Enter** jumps to one.
+
 **Cmd/Ctrl+I**: Focus on prompt, including the New Session dialog's prompt
 
 **Cmd/Ctrl+Shift+N**: Fork selected session

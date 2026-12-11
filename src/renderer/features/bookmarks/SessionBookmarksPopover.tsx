@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import { findTranscriptMessage } from "../../../shared/findTranscriptMessage";
 import type { MessageBookmark } from "../../../shared/messageBookmark";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
+import { dialogOpen } from "../shortcuts/dialogOpen";
 import { isBareEscape } from "../shortcuts/isBareEscape";
 import type { SessionBookmarksStore } from "./SessionBookmarksStore";
+import { useSessionBookmarksFocus } from "./useSessionBookmarksFocus";
 
 export function SessionBookmarksPopover({ containerRef, store, turns, initialError = "", onDismiss }: {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -18,21 +20,25 @@ export function SessionBookmarksPopover({ containerRef, store, turns, initialErr
   const turnsById = useMemo(() => new Map(turns.map((turn) => [turn.id, turn])), [turns]);
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const listFocus = useSessionBookmarksFocus(popoverRef, bookmarks, busy);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) onDismiss();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (!isBareEscape(event)) return;
+      if (!isBareEscape(event) || dialogOpen()) return;
       event.preventDefault();
+      event.stopPropagation();
       onDismiss();
     };
     window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKey);
+    // Captured, so this Escape never reaches the app's own, which would stop the agent.
+    window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [containerRef, onDismiss]);
 
@@ -55,7 +61,7 @@ export function SessionBookmarksPopover({ containerRef, store, turns, initialErr
   }
 
   return (
-    <div className="session-bookmarks-popover" role="dialog" aria-label="Bookmarks">
+    <div ref={popoverRef} className="session-bookmarks-popover" role="dialog" aria-label="Bookmarks" tabIndex={-1}>
       <h2>Bookmarks</h2>
       {loadError && (
         <>
@@ -66,7 +72,7 @@ export function SessionBookmarksPopover({ containerRef, store, turns, initialErr
       {!bookmarks && !loadError && <p role="status">Loading bookmarks…</p>}
       {bookmarks?.length === 0 && <p>No bookmarks in this session.</p>}
       {!!bookmarks?.length && (
-        <ul className="session-bookmarks-list">
+        <ul className="session-bookmarks-list" {...listFocus}>
           {bookmarks.map((bookmark) => {
             const available = !!findTranscriptMessage(turnsById.get(bookmark.turnId), bookmark.eventId);
             return (
