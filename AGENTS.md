@@ -78,7 +78,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Agent permissions: auto-approve, or ask the user (Ask mode) | `acp/` (`PendingPermissions.ts`, `askUserPermission.ts`, launch flags in `presets.ts`), `sessions/SessionPermissions.ts`, `control/permissionRoutes.ts`, `notifications/PermissionAlerts.ts` | `permissions/PermissionBar.tsx`, `sessions/SessionRailRow.tsx`, `settings/GeneralSettingsFields.tsx` | `Transcript/PermissionBarView.swift`, `Sessions/SessionRow.swift` | `transcript/PermissionBar.kt`, `sessions/SessionRow.kt` |
 | Custom MCP servers, and turning them on or off per session | `mcp/` (per-session choices in `sessionMcpServers.ts`, New Session's list and last choices in `sessionMcpChoices.ts`), `control/controlRoutes.ts` | `mcp/`, `sessions/NewSessionMcpServers.tsx` | `Sessions/McpServerChecks.swift`, `Network/BirdsongClient+Mcp.swift` | `sessions/NewSessionMcpServers.kt` |
 
-Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation.
+Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation. Date and time fields use `src/renderer/features/dateTimePicker/DateTimeField.tsx`.
 
 ## Recipes
 

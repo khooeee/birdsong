@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import type { Session } from "../../../shared/session";
+import { DateTimeField } from "../dateTimePicker/DateTimeField";
+import { dateTimeInputValue } from "../dateTimePicker/dateTimeInputValue";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { initialSnoozeDate } from "./initialSnoozeDate";
@@ -29,10 +31,10 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
   const [kind, setKind] = useState<Trigger>(prefill?.condition ?? "time");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(getAppSettingsCache());
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return { date, input: local.toISOString().slice(0, 16) };
+    return { date, input: dateTimeInputValue(date) };
   });
   const [due, setDue] = useState(initial.input);
+  const [pickerOpen, setPickerOpen] = useState(false);
   // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
   const prefillSaved = !!prefill && !!session.pullRequestUrls?.includes(prefill.url);
   const [selectedPr, setSelectedPr] = useState(prefillSaved ? prefill.url : prefill && "");
@@ -91,7 +93,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
 
   return (
     <Modal ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
-      dismissDisabled={saving} initialFocusRef={prefill && promptField}>
+      dismissDisabled={saving || pickerOpen} initialFocusRef={prefill && promptField}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snoozes</h2>
         {pending.length > 0 && (
@@ -114,11 +116,8 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
           </ModalSelect>
         </label>
         {kind === "time" ? (
-          <label>
-            {session.home ? "Wake at (local time)" : "Pin at (local time)"}
-            <input type="datetime-local" required value={due} disabled={saving}
-              onChange={(event) => setDue(event.target.value)} />
-          </label>
+          <DateTimeField label={session.home ? "Wake at (local time)" : "Pin at (local time)"}
+            value={due} onChange={setDue} disabled={saving} pickerOpen={pickerOpen} onPickerOpenChange={setPickerOpen} />
         ) : kind === "session" ? (
           <SnoozeAfterSessionField targets={targets} value={afterSessionId} onChange={setAfterSessionId}
             disabled={saving} />
