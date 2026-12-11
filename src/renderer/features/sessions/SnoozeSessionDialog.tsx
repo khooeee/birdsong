@@ -9,6 +9,7 @@ import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozeAfterSessionField } from "./SnoozeAfterSessionField";
 import { SnoozeList } from "./SnoozeList";
+import { SnoozePresets } from "./SnoozePresets";
 import { snoozeTargetSessions } from "./snoozeTargetSessions";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import { Modal } from "../modals/Modal";
@@ -117,6 +118,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
         </label>
         {kind === "time" ? (
           <DateTimeField label={session.home ? "Wake at (local time)" : "Pin at (local time)"}
+            actions={<SnoozePresets value={due} onChange={setDue} disabled={saving} />}
             value={due} onChange={setDue} disabled={saving} pickerOpen={pickerOpen} onPickerOpenChange={setPickerOpen} />
         ) : kind === "session" ? (
           <SnoozeAfterSessionField targets={targets} value={afterSessionId} onChange={setAfterSessionId}

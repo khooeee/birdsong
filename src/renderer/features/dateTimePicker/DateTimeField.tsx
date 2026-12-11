@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { CalendarIcon } from "../settings/CalendarIcon";
 import { DateTimePopup } from "./DateTimePopup";
 import "./dateTimeField.css";
@@ -6,10 +6,11 @@ import "./dateTimePicker.css";
 
 /**
  * A `datetime-local` input with Birdsong's own picker. Chromium's picker sends no event when the user clicks the value
- * already selected, so it can't close on that click.
+ * already selected, so it can't close on that click. `actions` sit beside the label.
  */
-export function DateTimeField({ label, value, onChange, disabled, pickerOpen, onPickerOpenChange }: {
+export function DateTimeField({ label, actions, value, onChange, disabled, pickerOpen, onPickerOpenChange }: {
   label: string;
+  actions?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   disabled: boolean;
@@ -28,7 +29,10 @@ export function DateTimeField({ label, value, onChange, disabled, pickerOpen, on
 
   return (
     <div className="date-time-field">
-      <label htmlFor={inputId}>{label}</label>
+      <div className="date-time-label">
+        <label htmlFor={inputId}>{label}</label>
+        {actions}
+      </div>
       <div className="date-time-control">
         <input ref={input} id={inputId} type="datetime-local" required value={value} disabled={disabled}
           onChange={(event) => onChange(event.target.value)} onKeyDown={onKeyDown} />

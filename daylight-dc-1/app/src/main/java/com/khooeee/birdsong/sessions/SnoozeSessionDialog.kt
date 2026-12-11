@@ -1,8 +1,5 @@
 package com.khooeee.birdsong.sessions
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.PullRequestSnooze
@@ -32,12 +28,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Date
 
 /**
  * Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`.
@@ -218,26 +209,4 @@ fun SnoozeSessionDialog(
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
     )
-}
-
-@Composable
-private fun SnoozeTimeFields(due: ZonedDateTime, label: String, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
-    val context = LocalContext.current
-    Text(label)
-    TextButton(enabled = enabled, onClick = {
-        DatePickerDialog(context, { _, year, month, day ->
-            onChange(due.with(LocalDate.of(year, month + 1, day)))
-        }, due.year, due.monthValue - 1, due.dayOfMonth).apply {
-            datePicker.minDate = System.currentTimeMillis()
-        }.show()
-    }) {
-        Text(due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
-    }
-    TextButton(enabled = enabled, onClick = {
-        TimePickerDialog(context, { _, hour, minute ->
-            onChange(due.with(LocalTime.of(hour, minute)))
-        }, due.hour, due.minute, DateFormat.is24HourFormat(context)).show()
-    }) {
-        Text(DateFormat.getTimeFormat(context).format(Date.from(due.toInstant())))
-    }
 }
