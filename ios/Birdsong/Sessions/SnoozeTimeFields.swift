@@ -1,6 +1,6 @@
 import UIKit
 
-/// Picks when a timed snooze ends. The presets beside the label jump a week or a month from today.
+/// Picks when a timed snooze ends. The presets beside the label jump a day, a week or a month from today.
 final class SnoozeTimeFields: UIStackView {
     private let picker = UIDatePicker()
     private let labelRow = UIStackView()
@@ -19,13 +19,14 @@ final class SnoozeTimeFields: UIStackView {
         picker.accessibilityLabel = label
 
         presetButtons = [
+            presetButton("1 day", DateComponents(day: 1)),
             presetButton("1 week", DateComponents(day: 7)),
             presetButton("1 month", DateComponents(month: 1)),
         ]
         let presets = UIStackView(arrangedSubviews: presetButtons)
         presets.spacing = 8
         presets.setContentHuggingPriority(.required, for: .horizontal)
-        [UILabel.formLabel("\(label) (local time)"), presets].forEach(labelRow.addArrangedSubview)
+        [UILabel.formLabel(label), presets].forEach(labelRow.addArrangedSubview)
         labelRow.spacing = 8
         updateLabelRow()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: Self, _) in view.updateLabelRow() }

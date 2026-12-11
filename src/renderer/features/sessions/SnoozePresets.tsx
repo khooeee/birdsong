@@ -2,11 +2,12 @@ import { dateTimeInputValue } from "../dateTimePicker/dateTimeInputValue";
 import { snoozePresetDate, type SnoozePreset } from "./snoozePresetDate";
 
 const PRESETS: { preset: SnoozePreset; label: string }[] = [
+  { preset: "day", label: "1 day" },
   { preset: "week", label: "1 week" },
   { preset: "month", label: "1 month" },
 ];
 
-/** Buttons that set a snooze's `datetime-local` value a week or a month from today, keeping its time of day. */
+/** Buttons that set a snooze's `datetime-local` value a day, a week or a month from today, keeping its time of day. */
 export function SnoozePresets({ value, onChange, disabled }: {
   value: string;
   onChange: (value: string) => void;

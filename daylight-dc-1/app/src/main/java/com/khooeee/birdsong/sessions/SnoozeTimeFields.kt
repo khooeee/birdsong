@@ -24,7 +24,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
 
-/** Picks when a timed snooze ends. The presets beside `label` jump a week or a month from today, keeping the time. */
+/**
+ * Picks when a timed snooze ends. The presets beside `label` jump a day, a week or a month from today, keeping the
+ * time.
+ */
 @Composable
 internal fun SnoozeTimeFields(due: ZonedDateTime, label: String, enabled: Boolean, onChange: (ZonedDateTime) -> Unit) {
     val context = LocalContext.current
@@ -35,6 +38,7 @@ internal fun SnoozeTimeFields(due: ZonedDateTime, label: String, enabled: Boolea
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(label, Modifier.weight(1f))
+        PresetButton("1 day", enabled) { onChange(due.with(today.plusDays(1))) }
         PresetButton("1 week", enabled) { onChange(due.with(today.plusWeeks(1))) }
         PresetButton("1 month", enabled) { onChange(due.with(today.plusMonths(1))) }
     }
