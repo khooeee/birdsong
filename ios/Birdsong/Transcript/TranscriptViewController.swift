@@ -67,7 +67,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         let more = TranscriptMoreMenu.barButtonItem(
             files: { [weak self] in self?.showFiles() },
             diff: { [weak self] in (self?.navigationController as? SessionNavigationController)?.showDiff() },
-            continueWith: { [weak self] in self.map { $0.continueWith.element(for: $0.session) } ?? UIMenu() }
+            continueWith: continueWith.section { [weak self] in self?.session }
         )
         // UIKit lays these out from the right edge inward.
         bookmarks.presenter = self

@@ -1,6 +1,6 @@
 import UIKit
 
-/// The Continue with submenu, in a rail row's long-press menu and the chat's meatball menu: the Mac's other installed
+/// Continue with, in a rail row's long-press menu and the chat's meatball menu: the Mac's other installed
 /// agents, alphabetically. Picking one switches the session to that agent, which gets a brief of the work so far
 /// with the next prompt.
 @MainActor
@@ -9,7 +9,7 @@ final class ContinueWithMenu {
     private let onPicked: () -> Void
     private let onStarted: (Session) -> Void
     private let onFailed: (_ title: String, _ message: String) -> Void
-    /// The Mac's last answer, so reopening the submenu doesn't wait on it.
+    /// The Mac's last answer, so reopening the menu doesn't wait on it.
     private var agents: [SessionAgent]?
 
     init(
@@ -24,34 +24,55 @@ final class ContinueWithMenu {
         self.onFailed = onFailed
     }
 
-    func element(for session: Session) -> UIMenuElement {
+    /// A submenu, for a rail row's long-press menu.
+    func submenu(for session: Session) -> UIMenuElement {
         let image = UIImage(systemName: "arrow.turn.up.right")
-        guard !session.cwd.trimmingCharacters(in: .whitespaces).isEmpty else {
+        guard hasFolder(session) else {
             return UIAction(title: "Continue with", image: image, attributes: .disabled) { _ in }
         }
-        let agents = UIDeferredMenuElement.uncached { [weak self] completion in
-            guard let self else { return completion([]) }
+        return UIMenu(title: "Continue with", image: image, children: [agentItems { session }])
+    }
+
+    /// A titled section, for the chat's meatball menu. A submenu there shows only three agents at a time.
+    func section(for session: @escaping () -> Session?) -> UIMenu {
+        // Ask ahead of the first opening, so the menu opens at its full height.
+        Task { await loadAgents() }
+        return UIMenu(title: "Continue with", options: .displayInline, children: [agentItems(session)])
+    }
+
+    /// Built on each opening, since it leaves out the session's current agent.
+    private func agentItems(_ current: @escaping () -> Session?) -> UIMenuElement {
+        UIDeferredMenuElement.uncached { [weak self] completion in
+            guard let self, let session = current() else { return completion([]) }
             if let agents {
                 completion(actions(agents, session: session))
-                Task { self.agents = try? await self.client.availableAgents() }
+                Task { await self.loadAgents() }
                 return
             }
             Task {
-                do {
-                    let agents = try await self.client.availableAgents()
-                    self.agents = agents
-                    completion(self.actions(agents, session: session))
-                } catch {
-                    completion([UIAction(title: "Couldn't reach your Mac", attributes: .disabled) { _ in }])
-                }
+                await self.loadAgents()
+                let items = self.agents.map { self.actions($0, session: session) }
+                completion(items ?? [self.note("Couldn't reach your Mac")])
             }
         }
-        return UIMenu(title: "Continue with", image: image, children: [agents])
+    }
+
+    private func loadAgents() async {
+        agents = try? await client.availableAgents()
+    }
+
+    private func hasFolder(_ session: Session) -> Bool {
+        !session.cwd.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private func note(_ title: String) -> UIAction {
+        UIAction(title: title, attributes: .disabled) { _ in }
     }
 
     private func actions(_ agents: [SessionAgent], session: Session) -> [UIMenuElement] {
+        guard hasFolder(session) else { return [note("No folder to continue in")] }
         let others = agents.filter { $0.rawValue != session.agent }
-        guard !others.isEmpty else { return [UIAction(title: "No other agents installed", attributes: .disabled) { _ in }] }
+        guard !others.isEmpty else { return [note("No other agents installed")] }
         return others.sorted { $0.label.localizedCompare($1.label) == .orderedAscending }.map { agent in
             UIAction(title: agent.label) { [weak self] _ in self?.start(agent, from: session) }
         }
