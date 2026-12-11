@@ -19,15 +19,3 @@
 .cron-form { display: flex; flex-direction: column; gap: 12px; }
 .cron-folder input { flex: 1; min-width: 0; }
 .crons-error { color: var(--danger); overflow-wrap: anywhere; margin-bottom: 12px; }
-
-.crons-dialog {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-}
-.modal.crons-modal { width: min(760px, calc(100vw - 32px)); max-height: 85vh; }
-.crons-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.crons-header h2 { margin: 0; }
-.crons-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
-.crons-body > .btn { align-self: flex-start; }

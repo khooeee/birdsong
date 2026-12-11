@@ -42,7 +42,6 @@ import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
-import com.khooeee.birdsong.schedules.CronsDialog
 import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
@@ -87,7 +86,6 @@ fun MainScreen(
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
     var showingAgentHealth by remember { mutableStateOf(false) }
-    var showingCrons by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
@@ -137,7 +135,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth && !showingCrons &&
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth &&
             renaming == null && tagging == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
@@ -171,7 +169,6 @@ fun MainScreen(
                     onNewSession = { creating = true },
                     onFindHistory = { findingHistory = true },
                     onShowUsage = { showingUsage = true },
-                    onShowCrons = { showingCrons = true },
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
@@ -232,7 +229,6 @@ fun MainScreen(
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
-    if (showingCrons) CronsDialog(model.client, onDismiss = { showingCrons = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     tagging?.let { session ->
         SessionTagsDialog(model.client, session, list?.all.orEmpty().tagsInUse(), onDismiss = { tagging = null })

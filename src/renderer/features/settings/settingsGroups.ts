@@ -1,5 +1,6 @@
 import { HouseIcon } from "../icons/HouseIcon";
 import { MicIcon } from "../voice/MicIcon";
+import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
 import { KeyboardIcon } from "./KeyboardIcon";
 import { PhoneIcon } from "./PhoneIcon";
@@ -16,12 +17,13 @@ export const settingsGroups = [
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
       { id: "mobile", label: "Mobile", Icon: PhoneIcon },
+      { id: "theme", label: "Theme", Icon: ThemeIcon },
       { id: "voice", label: "Voice", Icon: MicIcon },
     ],
   },
   {
-    id: "appearance",
-    label: "Appearance",
-    sections: [{ id: "theme", label: "Theme", Icon: ThemeIcon }],
+    id: "scheduling",
+    label: "Scheduling",
+    sections: [{ id: "crons", label: "Crons", Icon: CalendarIcon }],
   },
 ] as const;

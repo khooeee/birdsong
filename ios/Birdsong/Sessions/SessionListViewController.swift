@@ -59,7 +59,6 @@ final class SessionListViewController: UIViewController {
             newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },
-            crons: { [weak self] in self?.showSheet(CronsViewController.init(client:)) },
             agentHealth: { [weak self] in self?.showSheet(AgentHealthViewController.init(client:)) },
             connection: { [weak self] in self?.onPairTapped() }
         )

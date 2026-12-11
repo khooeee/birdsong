@@ -3,7 +3,6 @@ package com.khooeee.birdsong.network
 import com.khooeee.birdsong.model.AgentHealth
 import com.khooeee.birdsong.model.AgentUpdates
 import com.khooeee.birdsong.model.AgentUsage
-import com.khooeee.birdsong.model.CronsSnapshot
 import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
@@ -114,33 +113,6 @@ class BirdsongClient(val config: ServerConfig) {
     /** Starts updating one agent's CLI on the Mac and answers at once; the result arrives on `agent-health/events`. */
     suspend fun startAgentUpdate(agent: String): AgentUpdates =
         http.sendJson(listOf("agent-health", agent, "update"), "POST", query = mapOf("wait" to "false"))
-
-    /** Every cron in the Mac's crons.json, in file order. */
-    suspend fun crons(): CronsSnapshot = http.sendJson(listOf("crons"))
-
-    /**
-     * Adds one cron on the Mac and returns the full list after adding. A `home` cron sends its prompt to Home,
-     * so `agent`, `cwd` and `pin` are left out.
-     */
-    suspend fun addCron(
-        home: Boolean, agent: SessionAgent, cwd: String, pin: Boolean,
-        cron: String, prompt: String, title: String?, enabled: Boolean,
-    ): CronsSnapshot {
-        val body = buildJsonObject {
-            if (home) {
-                put("target", "home")
-            } else {
-                put("agent", agent.raw)
-                put("cwd", cwd)
-                put("pin", pin)
-            }
-            put("cron", cron)
-            put("prompt", prompt)
-            title?.let { put("title", it) }
-            put("enabled", enabled)
-        }
-        return http.sendJson(listOf("crons"), "POST", body)
-    }
 
     /** Continue with: the same session carries on with `agent`, which gets a brief of the work so far. */
     suspend fun continueSession(sessionId: String, agent: SessionAgent): Session {
