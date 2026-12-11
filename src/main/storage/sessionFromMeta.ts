@@ -25,5 +25,6 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     tags: meta?.tags,
     handoffPending: meta?.handoffPending,
     pullRequestEdits: meta?.pullRequestEdits,
+    workflowRun: meta?.workflowRun,
   };
 }

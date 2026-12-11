@@ -6,6 +6,7 @@ import { KeyboardIcon } from "./KeyboardIcon";
 import { PhoneIcon } from "./PhoneIcon";
 import { ServerIcon } from "./ServerIcon";
 import { ThemeIcon } from "./ThemeIcon";
+import { WorkflowIcon } from "./WorkflowIcon";
 
 export const settingsGroups = [
   {
@@ -24,6 +25,9 @@ export const settingsGroups = [
   {
     id: "scheduling",
     label: "Scheduling",
-    sections: [{ id: "crons", label: "Crons", Icon: CalendarIcon }],
+    sections: [
+      { id: "crons", label: "Crons", Icon: CalendarIcon },
+      { id: "workflows", label: "Workflows", Icon: WorkflowIcon },
+    ],
   },
 ] as const;

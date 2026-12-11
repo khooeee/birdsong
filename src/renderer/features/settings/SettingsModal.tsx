@@ -8,6 +8,8 @@ import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
 import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
 import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
+import { useWorkflowsEditor } from "../workflows/useWorkflowsEditor";
+import { WorkflowsSettingsFields } from "../workflows/WorkflowsSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
@@ -43,7 +45,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
   const [saving, setSaving] = useState(false);
   const crons = useCronsEditor();
-  const busy = saving || crons.busy;
+  const workflows = useWorkflowsEditor();
+  const busy = saving || crons.busy || workflows.busy;
+  // Lists that save on their own: an entry being edited must be saved or cancelled first.
+  const lists = [{ id: "crons", name: "cron", editor: crons }, { id: "workflows", name: "workflow", editor: workflows }] as const;
+  const list = lists.find(({ id }) => id === section);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -51,10 +57,10 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.defaultPrevented) return;
-    // Escape leaves the cron form first; a second Escape closes Settings.
-    if (event.key === "Escape" && section === "crons" && crons.editing !== null && !busy && !event.nativeEvent.isComposing) {
+    // Escape leaves the cron or workflow form first; a second Escape closes Settings.
+    if (event.key === "Escape" && list && list.editor.editing !== null && !busy && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      crons.cancelEdit();
+      list.editor.cancelEdit();
       return;
     }
     const chord = chordFromEvent(event.nativeEvent);
@@ -98,10 +104,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   };
 
   const save = async () => {
-    if (crons.editing !== null) {
-      setSection("crons");
+    const unsaved = lists.find(({ editor }) => editor.editing !== null);
+    if (unsaved) {
+      setSection(unsaved.id);
       setError(null);
-      crons.setError("Save or cancel the cron you’re editing first.");
+      unsaved.editor.setError(`Save or cancel the ${unsaved.name} you’re editing first.`);
       return;
     }
     if (draft.keybindings && keybindingError(draft.keybindings)) {
@@ -149,7 +156,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     }
   };
 
-  const shownError = error ?? (section === "crons" ? crons.error : null);
+  const shownError = error ?? list?.editor.error;
 
   return (
     <Modal
@@ -262,6 +269,16 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         >
           <div className="settings-fields">
             <CronsSettingsFields editor={crons} busy={busy} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-workflows-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-workflows`}
+          hidden={section !== "workflows"}
+        >
+          <div className="settings-fields">
+            <WorkflowsSettingsFields editor={workflows} busy={busy} />
           </div>
         </section>
       </div>

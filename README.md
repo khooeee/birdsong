@@ -69,7 +69,7 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `workflows.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
@@ -139,6 +139,17 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
 - `title` is the new session's optional title; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without one, the cron list and failure alerts name the cron by its prompt's first line.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
 - When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
+
+## Workflows
+
+A workflow sends an agent one prompt after another, with waits, branches and loops. Create them in **Settings → Workflows** on the desktop app, then pick one in **New Session**. They are saved in `settings/workflows.json`. A workflow has four kinds of step:
+
+- **Prompt** runs in the workflow's session, or in a new session of any agent. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Needs my OK**, it can't end the step until you have replied.
+- **Wait** snoozes the session for some time, or until its pull request's checks finish, it is approved, it merges or closes, or its merge commit's status changes. It watches the pull request a step's result named last, else the one the session mentioned last.
+- **If** runs the steps inside it when the last outcome matches. Outcomes come from prompts, where you list them under **Ends as** and the agent picks one, and from waits, such as `passed` or `failed`.
+- **Repeat** runs the steps inside it until one ends as the outcome you pick, then leaves the loop right away. If that doesn't happen within its limit, the workflow pauses.
+
+A bar above the composer shows the current step. Click it to see the finished ones. **Skip** goes to the next step, **Stop** ends the workflow, and **Retry** runs the current step again when the agent has stopped or something failed. A run continues after a restart. Editing a workflow doesn't change runs already going, and closing the session ends its run. Workflows need the session's `birdsong` MCP server on.
 
 ## MCP servers
 

@@ -121,6 +121,8 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
       return { sessionId, pinned, snoozes: (sessions.getSession(sessionId)?.snoozes ?? []).map(snoozeSummary) };
     }
+    case "finish_step":
+      return sessions.workflows.finishStep(callerId, args.outcome, args.result);
     default:
       throw new Error(`Unknown tool: ${name}`);
   }

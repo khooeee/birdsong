@@ -1,0 +1,68 @@
+.workflow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workflow-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.workflow-step.drop-before { box-shadow: 0 -2px var(--accent); }
+.workflow-step.drop-after { box-shadow: 0 2px var(--accent); }
+
+.workflow-step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflow-step-handle {
+  padding: 2px 4px;
+  color: var(--text-dim);
+  cursor: grab;
+}
+
+.workflow-step-buttons {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.workflow-step-buttons .btn {
+  padding: 2px 8px;
+}
+
+.workflow-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-fields {
+  display: flex;
+  gap: 8px;
+}
+
+.workflow-fields > label:first-child {
+  flex: 1;
+}
+
+.workflow-fields input[type="number"] {
+  width: 88px;
+}
+
+.workflow-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workflow-add.drop-last {
+  box-shadow: 0 -2px var(--accent);
+}

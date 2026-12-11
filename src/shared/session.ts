@@ -4,6 +4,7 @@ import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
 import type { SessionSnooze } from "./sessionSnooze";
+import type { WorkflowProgress } from "./workflowProgress";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -81,6 +82,8 @@ export interface Session {
   unread?: boolean;
   /** Labels the rail filters by, unique ignoring case; absent when there are none (persisted). */
   tags?: string[];
+  /** The workflow it is running (set in lists; the run itself is persisted). */
+  workflow?: WorkflowProgress;
   /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
   home?: boolean;
 }

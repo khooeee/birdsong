@@ -8,6 +8,7 @@ import { newSnoozeId } from "./newSnoozeId";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
 import { pullRequestWakePrompt } from "./pullRequestWakePrompt";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
+import { sameSnoozeTrigger } from "./sameSnoozeTrigger";
 import { SessionFinishWatches } from "./SessionFinishWatches";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { sessionWakePrompt } from "./sessionWakePrompt";
@@ -23,14 +24,6 @@ type Ended = Parameters<typeof endSnoozes>[1][number];
 
 /** How long a timed snooze waits between looks, so a changed clock or a missed timer still ends it. */
 const TIME_RECHECK_MS = 60_000;
-
-function sameTrigger(a: SessionSnooze, b: SessionSnooze): boolean {
-  if (a.pullRequest && b.pullRequest) {
-    return a.pullRequest.url === b.pullRequest.url && a.pullRequest.condition === b.pullRequest.condition;
-  }
-  if (a.afterSession && b.afterSession) return a.afterSession.sessionId === b.afterSession.sessionId;
-  return a.until !== undefined && a.until === b.until;
-}
 
 /**
  * A session's snoozes: any number of times, GitHub PR watches and other sessions to finish. Each ends on its own with
@@ -49,7 +42,7 @@ export class SessionSnoozes {
     (session, snooze, label, result) => {
       const condition = snooze.pullRequest?.condition;
       const prompt = pullRequestWakePrompt(snooze.prompt, label, result, condition);
-      endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }]);
+      endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }], this.workflow);
       this.check();
     },
     () => this.check(),
@@ -59,6 +52,8 @@ export class SessionSnoozes {
   constructor(
     private readonly deps: SessionDeps,
     private readonly sessionPullRequests: SessionPullRequests,
+    /** What carries on a workflow that waited on a snooze. */
+    private readonly workflow: Parameters<typeof endSnoozes>[2],
   ) {
     this.finishes = new SessionFinishWatches(deps.state, () => this.queueCheck());
   }
@@ -148,7 +143,7 @@ export class SessionSnoozes {
     const snooze = this.add(session, { id: newSnoozeId(), afterSession, ...(wakePrompt && { prompt: wakePrompt }) });
     await this.save(sessionId);
     const finish = this.watchesReady ? this.finishes.read(snooze) : undefined;
-    if (finish) endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)]);
+    if (finish) endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)], this.workflow);
     return snooze;
   }
 
@@ -192,7 +187,7 @@ export class SessionSnoozes {
   /** Each snooze replaces a pending one with the same trigger, keeping its id, so repeated calls don't pile up. */
   private add(session: ManagedSession, snooze: SessionSnooze): SessionSnooze {
     const pending = session.snoozes ?? [];
-    const same = pending.find((other) => sameTrigger(other, snooze));
+    const same = pending.find((other) => sameSnoozeTrigger(other, snooze));
     const added = same ? { ...snooze, id: same.id } : snooze;
     session.snoozes = same ? pending.map((other) => (other === same ? added : other)) : [...pending, added];
     return added;
@@ -263,7 +258,7 @@ export class SessionSnoozes {
         }
       }
     }
-    endSnoozes(this.deps, ended);
+    endSnoozes(this.deps, ended, this.workflow);
     clearTimeout(this.timer);
     this.timer = next === Infinity ? undefined : setTimeout(this.check, next - now);
   };
