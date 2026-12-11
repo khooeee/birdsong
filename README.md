@@ -83,12 +83,25 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 - **Cmd/Ctrl+2** opens Home's file explorer. From there it switches back to that session's files.
 - The two swap between each other on Home: Cmd/Ctrl+2 from Home's chat opens its files, and Cmd/Ctrl+1 from Home's files opens its chat.
 - Both are in the Session menu.
-- On macOS, files opened with Birdsong from Finder (**Open With** or a drop on the Dock icon) open as tabs in Home's file explorer. If Home is off, Birdsong asks you to set a Home folder first.
+- On macOS, files opened with Birdsong from Finder (**Open With** or a drop on the Dock icon) or with the [`birdsong` command](#open-files-from-the-terminal) open as tabs in Home's file explorer. If Home is off, Birdsong asks you to set a Home folder first.
 - Home can't be closed or unpinned. Right-click it and choose **Start Fresh** to open a new chat; Find in History still has the old one.
 - Home can be snoozed like any session, but it stays at the top: when a snooze ends it gets the notice and prompt without moving. Choose **Cancel Snooze** to drop every pending one.
 - Saving a new folder or agent starts a new Home chat right away. If a turn is running, Birdsong asks before it stops the turn.
 - If the folder goes missing, the row stays and shows the error.
 - Other sessions can see which session is Home, so "add milk to my todo" can be sent there; for voice, turn it on in Home itself. Forks of Home are ordinary sessions.
+
+## Open files from the terminal
+
+On macOS, `birdsong` opens files as tabs in Home's file explorer, and `bs` is a shorter name for it. If Birdsong isn't running, the installed app starts. The command needs Node.js on `PATH`.
+
+Install it once with **Settings → General → Install Command Line Tool**. It links both names into the first of `~/.local/bin`, `~/bin` and `/opt/homebrew/bin` that is on your `PATH` and writable, or else into `/usr/local/bin`, which asks for your password. It never replaces another command with the same name. Then:
+
+```bash
+birdsong notes.md src/main.ts
+bs notes.md
+```
+
+The links point at the Birdsong that installed them. From source, that is your checkout, and you start Birdsong yourself.
 
 ## Crons
 

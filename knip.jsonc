@@ -5,7 +5,9 @@
     // Run by hand; documented in CONTRIBUTING.md and the scripts' own headers.
     "scripts/*.mjs",
     // Pi extension loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
-    "assets/pi-mcp/*.js"
+    "assets/pi-mcp/*.js",
+    // The `birdsong` command, run from a terminal.
+    "assets/cli/*.mjs"
   ],
   // ACP adapters are spawned as `node <bin>` at runtime, never imported.
   "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp"],

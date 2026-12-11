@@ -1,4 +1,6 @@
+import { isMac } from "../shortcuts/isMac";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
+import { TerminalCommandFields } from "./TerminalCommandFields";
 
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
@@ -67,6 +69,7 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           onChange={(e) => onChange({ snoozeNextDayTime: e.target.value })}
         />
       </label>
+      {isMac && <TerminalCommandFields busy={busy} />}
     </>
   );
 }
