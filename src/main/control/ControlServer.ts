@@ -44,6 +44,7 @@ export class ControlServer {
   constructor(
     private sessions: SessionManager,
     private voice: VoiceAgent,
+    private openFiles: (paths: string[]) => void,
   ) {
     this.hub = new RemoteEventHub(sessions);
     this.push = new PushSender(sessions);
@@ -155,6 +156,7 @@ export class ControlServer {
         sessions: this.sessions,
         hub: this.hub,
         voice: this.voice,
+        openFiles: this.openFiles,
         devices: this.push.devices,
         remoteEnabled: () => this.remoteEnabled,
       }).catch((error) => {

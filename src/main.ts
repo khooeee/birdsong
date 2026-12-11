@@ -21,6 +21,7 @@ import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
+import { FileOpenQueue } from "./main/files/FileOpenQueue";
 import { installFinderOpen } from "./main/files/installFinderOpen";
 import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
 import { confirmRendererUnsaved } from "./main/files/confirmRendererUnsaved";
@@ -66,7 +67,8 @@ const voice = new VoiceAgent({
   sessions,
   getWindow: () => mainWindow,
 });
-const control = new ControlServer(sessions, voice);
+const fileOpens = new FileOpenQueue(sessions, () => mainWindow);
+const control = new ControlServer(sessions, voice, (paths) => fileOpens.add(paths));
 new PermissionAlerts(sessions, control.push, () => mainWindow);
 sessions.setObserver(voice.observer);
 
@@ -147,7 +149,7 @@ function applyWindowTheme(): void {
 
 if (installSingleInstanceLock(() => mainWindow)) {
   // Finder sends files before `ready` when they launch Birdsong.
-  installFinderOpen(sessions, () => mainWindow);
+  installFinderOpen(fileOpens);
   // Agents start from the user's shell environment; read it while the window loads.
   void shellEnv.get();
   app.on("ready", () => {

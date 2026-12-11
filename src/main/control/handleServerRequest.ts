@@ -9,6 +9,7 @@ import { allowedHost } from "./allowedHost";
 import { bearerAuthorized } from "./bearerAuthorized";
 import { handleControlRequest } from "./controlRoutes";
 import { handleFindRequest } from "./findRoutes";
+import { handleOpenFiles } from "./openFilesRoute";
 import { requestAuthorized } from "./requestAuthorized";
 import { sendJson } from "./sendJson";
 import { viaTailscaleServe } from "./viaTailscaleServe";
@@ -24,6 +25,7 @@ type ServerContext = {
   sessions: SessionManager;
   hub: RemoteEventHub;
   voice: VoiceAgent;
+  openFiles: (paths: string[]) => void;
   devices: PushDevices;
   remoteEnabled: () => boolean;
 };
@@ -35,7 +37,7 @@ type ServerContext = {
 export async function handleServerRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  { localToken, remoteToken, baseUrl, sessions, hub, voice, devices, remoteEnabled }: ServerContext,
+  { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, remoteEnabled }: ServerContext,
 ): Promise<void> {
   if (!allowedHost(req.headers.host)) {
     return sendJson(res, 403, { error: "Unexpected Host header" });
@@ -67,6 +69,11 @@ export async function handleServerRequest(
   if (pathname === "/sessions/find" || pathname === "/sessions/find/stop") {
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });
     return handleFindRequest(req, res, url, sessions);
+  }
+  if (req.method === "POST" && pathname === "/files/open") {
+    // Local only: it acts on this computer's screen.
+    if (!authorized || viaTailscaleServe(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    return handleOpenFiles(req, res, openFiles);
   }
   if (req.method === "GET" && pathname === "/agent-health/events") {
     if (!authorized) return sendJson(res, 401, { error: "Unauthorized" });

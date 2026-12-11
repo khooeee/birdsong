@@ -1,6 +1,6 @@
 import type { CatalogRoute } from "./CatalogRoute";
 
-/** GET / catalog entries for the file routes the mobile apps' file explorer uses. */
+/** GET / catalog entries for the file routes: the mobile apps' file explorer and the `birdsong` command. */
 export function fileRoutesCatalog(b: string): CatalogRoute[] {
   return [
     {
@@ -36,6 +36,17 @@ export function fileRoutesCatalog(b: string): CatalogRoute[] {
       example:
         `curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"path":"/abs/file.md","text":"hi","baseMtimeMs":null}' ${b}/sessions/<id>/file`,
+    },
+    {
+      method: "POST",
+      path: "/files/open",
+      auth: true,
+      summary: "Show files on this computer's screen as tabs in Home's file explorer; refused over Tailscale",
+      body: { paths: "string[] — absolute file paths; anything that isn't a file is skipped" },
+      response: "{ ok: true }",
+      example:
+        `curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"paths":["/abs/file.md"]}' ${b}/files/open`,
     },
   ];
 }

@@ -3,7 +3,7 @@ import type { CursorAskQuestionRequest } from "./shared/agentRequests";
 import type { AppSettings } from "./shared/appSettings";
 import type { CreateSessionInput } from "./shared/createSessionInput";
 import type { FindInSessionsHit } from "./shared/findInSessionsHit";
-import type { FinderFiles } from "./shared/finderFiles";
+import type { HomeFiles } from "./shared/homeFiles";
 import type { SessionListPayload, BirdsongApi } from "./shared/birdsongApi";
 import type { SlashCommand } from "./shared/session";
 import type { TranscriptTurn } from "./shared/transcript";
@@ -118,8 +118,8 @@ const api: BirdsongApi = {
   getGitPatch: (sessionId, root, path, oldPath, scope, fullContext) =>
     ipcRenderer.invoke("git:patch", sessionId, root, path, oldPath, scope, fullContext),
   pickSessionFile: (sessionId) => ipcRenderer.invoke("files:pick", sessionId),
-  onFinderFiles: (cb) => subscribe<FinderFiles>("files:fromFinder", cb),
-  finderReady: () => ipcRenderer.invoke("files:finderReady"),
+  onHomeFiles: (cb) => subscribe<HomeFiles>("files:openInHome", cb),
+  homeFilesReady: () => ipcRenderer.invoke("files:homeFilesReady"),
   readSessionFile: (sessionId, relPath) => ipcRenderer.invoke("files:read", sessionId, relPath),
   writeSessionFile: (sessionId, relPath, text, baseMtimeMs) =>
     ipcRenderer.invoke("files:write", sessionId, relPath, text, baseMtimeMs),

@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import type { BrowserWindow } from "electron";
-import type { FinderFiles } from "../../shared/finderFiles";
+import type { HomeFiles } from "../../shared/homeFiles";
 import { revealWindow } from "../lifecycle/revealWindow";
 import type { SessionManager } from "../sessions/SessionManager";
 import { confirmSetHome } from "./confirmSetHome";
@@ -9,8 +9,8 @@ async function isFile(file: string): Promise<boolean> {
   return !!(await fs.stat(file).catch(() => null))?.isFile();
 }
 
-/** Show files from Finder as tabs in Home's Files view; when Home is off, point to Settings → Home instead. */
-export async function openFinderFiles(
+/** Show files from outside the app as tabs in Home's Files view; when Home is off, point to Settings → Home instead. */
+export async function openFilesInHome(
   sessions: SessionManager,
   win: BrowserWindow | null,
   paths: readonly string[],
@@ -24,6 +24,6 @@ export async function openFinderFiles(
     if (await confirmSetHome(win)) win.webContents.send("settings:open", "home");
     return;
   }
-  const payload: FinderFiles = { sessionId: home.id, paths: files };
-  win.webContents.send("files:fromFinder", payload);
+  const payload: HomeFiles = { sessionId: home.id, paths: files };
+  win.webContents.send("files:openInHome", payload);
 }
