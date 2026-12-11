@@ -6,6 +6,7 @@ final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
     private static let lastPlanKey = "newSession.lastPlan"
+    private static let lastAgentKey = "newSession.lastAgent"
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
@@ -31,7 +32,12 @@ final class NewSessionViewController: UIViewController {
     init(client: BirdsongClient, recent: [Session], onCreated: @escaping (Session) -> Void) {
         self.client = client
         self.onCreated = onCreated
-        agentButton = AgentMenuButton(agent: recent.first.flatMap { SessionAgent(rawValue: $0.agent) } ?? .claude)
+        // Last agent picked on this device wins; fall back to the newest session's agent, then Claude.
+        agentButton = AgentMenuButton(
+            agent: UserDefaults.standard.string(forKey: Self.lastAgentKey).flatMap(SessionAgent.init(rawValue:))
+                ?? recent.first.flatMap { SessionAgent(rawValue: $0.agent) }
+                ?? .claude
+        )
         var seen = Set<String>()
         let folders = recent.map(\.cwd).filter { $0.hasPrefix("/") && seen.insert($0).inserted }
         super.init(nibName: nil, bundle: nil)
@@ -48,7 +54,8 @@ final class NewSessionViewController: UIViewController {
         // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
         createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
 
-        agentButton.onPick = { [weak self] _ in
+        agentButton.onPick = { [weak self] agent in
+            UserDefaults.standard.set(agent.rawValue, forKey: Self.lastAgentKey)
             self?.updateNameField()
             self?.updatePlanCheckbox()
             self?.clearError()
@@ -191,6 +198,7 @@ final class NewSessionViewController: UIViewController {
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
         UserDefaults.standard.set(preferredPlan, forKey: Self.lastPlanKey)
+        UserDefaults.standard.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
         let plan: Bool? = planSupported ? preferredPlan : nil
         clearError()
         setCreating(true)
