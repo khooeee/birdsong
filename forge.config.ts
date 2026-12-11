@@ -70,7 +70,7 @@ const config: ForgeConfig = {
     name: "Birdsong",
     icon: "./assets/icon",
     // `pi-mcp` runs outside the asar: pi-acp spawns its wrapper and Pi loads its extension.
-    // `cli` is the `birdsong` command, which users symlink onto their `PATH`.
+    // `cli` is the `birdsong` command, which Settings links onto the user's `PATH`.
     extraResource: ["./assets/icon.png", "./assets/pi-mcp", "./assets/cli"],
     extendInfo: {
       NSMicrophoneUsageDescription: "Birdsong listens for voice commands while the voice agent is on.",

@@ -92,23 +92,16 @@ The row has a house icon and stays at the top while you scroll or filter. On iOS
 
 ## Open files from the terminal
 
-On macOS, `birdsong` opens files as tabs in Home's file explorer, and `bs` is a shorter name for it. If Birdsong isn't running, the installed app starts. The command needs Node.js on `PATH`. Link both names once:
+On macOS, `birdsong` opens files as tabs in Home's file explorer, and `bs` is a shorter name for it. If Birdsong isn't running, the installed app starts. The command needs Node.js on `PATH`.
 
-```bash
-cli=/Applications/Birdsong.app/Contents/Resources/cli/birdsong.mjs
-sudo mkdir -p /usr/local/bin
-sudo ln -sf "$cli" /usr/local/bin/birdsong
-sudo ln -sf "$cli" /usr/local/bin/bs
-```
-
-Then:
+Install it once with **Settings → General → Install Command Line Tool**. It links both names into the first of `~/.local/bin`, `~/bin` and `/opt/homebrew/bin` that is on your `PATH` and writable, or else into `/usr/local/bin`, which asks for your password. It never replaces another command with the same name. Then:
 
 ```bash
 birdsong notes.md src/main.ts
 bs notes.md
 ```
 
-When you run Birdsong from source, link `assets/cli/birdsong.mjs` in your checkout instead, and start Birdsong yourself.
+The links point at the Birdsong that installed them. From source, that is your checkout, and you start Birdsong yourself.
 
 ## Crons
 

@@ -120,6 +120,8 @@ const api: BirdsongApi = {
   pickSessionFile: (sessionId) => ipcRenderer.invoke("files:pick", sessionId),
   onHomeFiles: (cb) => subscribe<HomeFiles>("files:openInHome", cb),
   homeFilesReady: () => ipcRenderer.invoke("files:homeFilesReady"),
+  getTerminalCommands: () => ipcRenderer.invoke("terminalCommand:read"),
+  installTerminalCommands: () => ipcRenderer.invoke("terminalCommand:install"),
   readSessionFile: (sessionId, relPath) => ipcRenderer.invoke("files:read", sessionId, relPath),
   writeSessionFile: (sessionId, relPath, text, baseMtimeMs) =>
     ipcRenderer.invoke("files:write", sessionId, relPath, text, baseMtimeMs),

@@ -29,6 +29,7 @@ import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
 import type { FileContent } from "./fileContent";
 import type { HomeFiles } from "./homeFiles";
+import type { TerminalCommand } from "./terminalCommand";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
@@ -209,6 +210,9 @@ export interface BirdsongApi {
   /** Files from Finder or the `birdsong` command, sent once `homeFilesReady` says the renderer is listening. */
   onHomeFiles: (cb: (payload: HomeFiles) => void) => () => void;
   homeFilesReady: () => Promise<void>;
+  /** The `birdsong` terminal command's names; installing links the missing ones onto PATH. */
+  getTerminalCommands: () => Promise<TerminalCommand[]>;
+  installTerminalCommands: () => Promise<TerminalCommand[]>;
   /** Editor paths are absolute; legacy relative input still resolves against cwd. */
   readSessionFile: (sessionId: string, relPath: string) => Promise<FileContent>;
   /** Save editor text; `baseMtimeMs` null overwrites even when the file changed on disk. */

@@ -21,6 +21,7 @@ import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
+import { registerTerminalCommandIpc } from "./main/terminalCommand/registerTerminalCommandIpc";
 import { FileOpenQueue } from "./main/files/FileOpenQueue";
 import { installFinderOpen } from "./main/files/installFinderOpen";
 import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
@@ -172,6 +173,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     });
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
+    registerTerminalCommandIpc();
     fileWatcher = registerFileIpc(sessions);
     nativeTheme.on("updated", applyWindowTheme);
     void createWindow().then(() => {
