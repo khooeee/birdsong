@@ -20,6 +20,16 @@
   color: var(--danger);
 }
 
+.snooze-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.snooze-presets .btn {
+  padding: 3px 10px;
+  font-size: var(--font-ui-size);
+}
+
 .snooze-pr-link {
   align-self: flex-start;
   font-size: var(--font-ui-size);

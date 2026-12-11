@@ -31,10 +31,9 @@ final class SnoozeSessionViewController: UIViewController {
     private let prefill: PullRequestSnooze?
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UIButton(configuration: .gray())
-    private let picker = UIDatePicker()
     private let addHeading = UILabel()
-    private let timeLabel = UILabel.formLabel("Pin at (local time)")
     private let pendingList: SnoozeListView
+    private let timeFields: SnoozeTimeFields
     private let pullRequestFields = SnoozePullRequestFields()
     private let afterSessionFields: SnoozeAfterSessionFields
     private let promptField = PlaceholderTextView()
@@ -58,6 +57,7 @@ final class SnoozeSessionViewController: UIViewController {
         self.prefill = prefill
         self.onSaved = onSaved
         pendingList = SnoozeListView(session.snoozes ?? [])
+        timeFields = SnoozeTimeFields(label: session.home == true ? "Wake at" : "Pin at")
         afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
         super.init(nibName: nil, bundle: nil)
     }
@@ -74,13 +74,6 @@ final class SnoozeSessionViewController: UIViewController {
         triggerPicker.contentHorizontalAlignment = .fill
         triggerPicker.showsMenuAsPrimaryAction = true
         triggerPicker.accessibilityLabel = "Snooze until"
-        picker.datePickerMode = .dateAndTime
-        picker.preferredDatePickerStyle = .inline
-        picker.minimumDate = .now
-        picker.date = .now.addingTimeInterval(24 * 60 * 60)
-        let wakeLabel = session.home == true ? "Wake at" : "Pin at"
-        timeLabel.text = "\(wakeLabel) (local time)"
-        picker.accessibilityLabel = wakeLabel
         promptField.placeholder = "Optional"
         promptField.accessibilityLabel = "Prompt"
         pullRequestFields.onChange = { [weak self] in
@@ -94,7 +87,7 @@ final class SnoozeSessionViewController: UIViewController {
         addHeading.accessibilityTraits = .header
 
         let stack = UIStackView(arrangedSubviews: [
-            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeLabel, picker, pullRequestFields,
+            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeFields, pullRequestFields,
             afterSessionFields, UILabel.formLabel("Prompt"), promptField, errorLabel,
         ])
         stack.axis = .vertical
@@ -123,8 +116,7 @@ final class SnoozeSessionViewController: UIViewController {
             }
         })
         if isTimed { view.endEditing(true) }
-        timeLabel.isHidden = !isTimed
-        picker.isHidden = !isTimed
+        timeFields.isHidden = !isTimed
         pullRequestFields.isHidden = !watchesPullRequest
         afterSessionFields.isHidden = trigger != .session
         errorLabel.isHidden = true
@@ -147,7 +139,7 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private func save() {
-        let until = picker.date
+        let until = timeFields.date
         let pullRequest = watchesPullRequest ? pullRequestFields.pullRequest : nil
         let afterSession = trigger == .session ? afterSessionFields.sessionId : nil
         let condition = trigger.pullRequestCondition ?? "checks"
@@ -213,7 +205,7 @@ final class SnoozeSessionViewController: UIViewController {
         setFormSubmitting(saving, confirmTitle: saving ? "Saving…" : confirmTitle)
         pendingList.setEnabled(!saving)
         triggerPicker.isEnabled = !saving
-        picker.isEnabled = !saving
+        timeFields.setEnabled(!saving)
         pullRequestFields.setEnabled(!saving)
         afterSessionFields.setEnabled(!saving)
         promptField.isEditable = !saving
