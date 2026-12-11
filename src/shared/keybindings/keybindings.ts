@@ -20,6 +20,7 @@ const keybindings = {
   openHomeFiles: { label: "Go to Home Files", keys: ["Primary+2"], desktop: "all", daylight: "all" },
   openSettings: { label: "Open Settings", keys: ["Primary+Comma"], desktop: "all" },
   openUsage: { label: "Open Usage", keys: ["Primary+Shift+U"], desktop: "all" },
+  openBookmarks: { label: "Open Bookmarks", keys: ["Primary+Shift+B"], desktop: "all" },
   zenMode: { label: "Toggle Zen Mode", keys: ["Primary+Slash"], desktop: "all" },
   focusPrompt: { label: "Focus Prompt", keys: ["Primary+I"], desktop: "all", daylight: "sessions" },
   filterSessions: { label: "Filter Sessions", keys: ["Primary+P"], desktop: "sessions", daylight: "all" },

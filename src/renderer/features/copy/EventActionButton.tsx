@@ -2,8 +2,12 @@ import type { MouseEvent, ReactNode } from "react";
 import "./eventActionButton.css";
 
 type Props = {
-  /** Tooltip and accessible name. */
+  /** Accessible name, and the tooltip unless `tooltip` is set. */
   label: string;
+  /** Tooltip that says more than the label, such as a shortcut. */
+  tooltip?: string;
+  /** `aria-keyshortcuts` value, e.g. "Meta+R Control+R". */
+  keys?: string;
   /** Classes after `event-action`: a state such as `copied` or `error`, or a variant. */
   className?: string;
   disabled?: boolean;
@@ -16,7 +20,9 @@ type Props = {
 };
 
 /** Small icon button for message and panel-header actions, with an instant centered tooltip. */
-export function EventActionButton({ label, className, disabled, pressed, hasPopup, expanded, onAction, children }: Props) {
+export function EventActionButton({
+  label, tooltip = label, keys, className, disabled, pressed, hasPopup, expanded, onAction, children,
+}: Props) {
   return (
     <button
       type="button"
@@ -25,7 +31,8 @@ export function EventActionButton({ label, className, disabled, pressed, hasPopu
       aria-pressed={pressed}
       aria-haspopup={hasPopup}
       aria-expanded={expanded}
-      data-tooltip={label}
+      aria-keyshortcuts={keys}
+      data-tooltip={tooltip}
       data-tooltip-align="center"
       disabled={disabled}
       onClick={(event) => {

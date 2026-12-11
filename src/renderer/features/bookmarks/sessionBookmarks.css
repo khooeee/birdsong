@@ -21,6 +21,10 @@
   color: var(--text);
 }
 
+.session-bookmarks-popover:focus {
+  outline: none;
+}
+
 .session-bookmarks-popover h2,
 .session-bookmarks-popover p {
   margin: 0;
