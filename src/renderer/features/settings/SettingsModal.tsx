@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "re
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
+import { CronsSettingsFields } from "../crons/CronsSettingsFields";
+import { useCronsEditor } from "../crons/useCronsEditor";
 import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
 import { themePreferences } from "../theme/themePreferences";
 import { McpSettingsFields } from "../mcp/McpSettingsFields";
@@ -19,10 +21,11 @@ import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
 import type { SettingsDraft } from "./SettingsDraft";
 import { settingsGroups } from "./settingsGroups";
+import type { SettingsSection } from "./SettingsSection";
+import { SettingsSidebar } from "./SettingsSidebar";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
 
-type SettingsSection = (typeof settingsGroups)[number]["sections"][number]["id"];
 const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id }) => id));
 
 let lastSettingsSection: SettingsSection = "general";
@@ -38,7 +41,9 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [theme, setTheme] = useState(() => themePreferences.get());
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const crons = useCronsEditor();
+  const busy = saving || crons.busy;
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -46,6 +51,12 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.defaultPrevented) return;
+    // Escape leaves the cron form first; a second Escape closes Settings.
+    if (event.key === "Escape" && section === "crons" && crons.editing !== null && !busy && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      crons.cancelEdit();
+      return;
+    }
     const chord = chordFromEvent(event.nativeEvent);
     if (chord !== "Control+Tab" && chord !== "Control+Shift+Tab") return;
     event.preventDefault();
@@ -74,7 +85,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     setPreviewAppearance(undefined);
     setTheme({ ...theme, preset });
     if (preset === "custom" && !themePreferences.get().custom) return;
-    setBusy(true);
+    setSaving(true);
     try {
       await themePreferences.save({ preset });
     } catch (err) {
@@ -82,16 +93,22 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       setPreviewAppearance(previousAppearance);
       setError(ipcErrorMessage(err));
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
 
   const save = async () => {
+    if (crons.editing !== null) {
+      setSection("crons");
+      setError(null);
+      crons.setError("Save or cancel the cron you’re editing first.");
+      return;
+    }
     if (draft.keybindings && keybindingError(draft.keybindings)) {
       setSection("keybindings");
       return;
     }
-    setBusy(true);
+    setSaving(true);
     setError(null);
     let savingSection: SettingsSection = "mcp";
     try {
@@ -113,7 +130,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
             setSection("home");
             setError(check.error);
           }
-          setBusy(false);
+          setSaving(false);
           return;
         }
         patch.homeCwd = check.cwd;
@@ -128,9 +145,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     } catch (err) {
       setSection(savingSection);
       setError(ipcErrorMessage(err));
-      setBusy(false);
+      setSaving(false);
     }
   };
+
+  const shownError = error ?? (section === "crons" ? crons.error : null);
 
   return (
     <Modal
@@ -147,32 +166,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     >
       <h2 id={titleId}>Settings</h2>
       <div className="settings-body">
-        <nav className="settings-sidebar" aria-label="Settings sections">
-          {settingsGroups.map((group) => (
-            <div
-              key={group.id}
-              className="settings-nav-group"
-              role="group"
-              aria-labelledby={group.label ? `${titleId}-${group.id}-group` : undefined}
-            >
-              {group.label && <h3 id={`${titleId}-${group.id}-group`}>{group.label}</h3>}
-              {group.sections.map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  id={`${titleId}-${id}`}
-                  type="button"
-                  aria-current={section === id ? "true" : undefined}
-                  aria-controls={`${titleId}-${id}-panel`}
-                  disabled={busy}
-                  onClick={() => setSection(id)}
-                >
-                  <Icon />
-                  {label}
-                </button>
-              ))}
-            </div>
-          ))}
-        </nav>
+        <SettingsSidebar titleId={titleId} section={section} busy={busy} onSelect={setSection} />
         <section
           id={`${titleId}-general-panel`}
           className="settings-panel"
@@ -229,16 +223,6 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           </div>
         </section>
         <section
-          id={`${titleId}-voice-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-voice`}
-          hidden={section !== "voice"}
-        >
-          <div className="settings-fields">
-            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </section>
-        <section
           id={`${titleId}-theme-panel`}
           className="settings-panel"
           aria-labelledby={`${titleId}-theme`}
@@ -260,9 +244,29 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
             </div>
           )}
         </section>
+        <section
+          id={`${titleId}-voice-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-voice`}
+          hidden={section !== "voice"}
+        >
+          <div className="settings-fields">
+            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </section>
+        <section
+          id={`${titleId}-crons-panel`}
+          className="settings-panel"
+          aria-labelledby={`${titleId}-crons`}
+          hidden={section !== "crons"}
+        >
+          <div className="settings-fields">
+            <CronsSettingsFields editor={crons} busy={busy} />
+          </div>
+        </section>
       </div>
       <footer className="settings-footer">
-        {error && <div className="settings-warning" role="alert">{error}</div>}
+        {shownError && <div className="settings-warning" role="alert">{shownError}</div>}
         <button type="button" className="btn" disabled={busy} onClick={close}>
           Cancel
         </button>

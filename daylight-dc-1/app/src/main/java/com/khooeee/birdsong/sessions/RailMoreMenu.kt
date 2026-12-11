@@ -15,12 +15,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.khooeee.birdsong.ui.BirdsongIcons
 
-/** The rail's meatball menu, as on iOS: Find in History and Usage, a separator, then Agent Health, Crons and Connection. */
+/** The rail's meatball menu, as on iOS: Find in History and Usage, a separator, then Agent Health and Connection. */
 @Composable
 fun RailMoreMenu(
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
-    onShowCrons: () -> Unit,
     onShowAgentHealth: () -> Unit,
     onConnection: () -> Unit,
 ) {
@@ -34,7 +33,6 @@ fun RailMoreMenu(
             MenuItem("Usage", BirdsongIcons.Usage, close, onShowUsage)
             HorizontalDivider()
             MenuItem("Agent Health", BirdsongIcons.AgentHealth, close, onShowAgentHealth)
-            MenuItem("Crons", BirdsongIcons.Crons, close, onShowCrons)
             MenuItem("Connection", BirdsongIcons.Connection, close, onConnection)
         }
     }

@@ -69,7 +69,7 @@ npm start
 
 On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
-In **Settings → Appearance → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
+In **Settings → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
 Birdsong stores pane layout, recent folders, Home setup, and the session list in `ephemeral.json` in the data directory. To copy preferences between computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
 
@@ -105,7 +105,7 @@ The links point at the Birdsong that installed them. From source, that is your c
 
 ## Crons
 
-Choose **Crons** from the rail's **…** menu to add, edit, enable, disable, or delete crons in the app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings → Crons** to add, edit, enable, disable, or delete crons in the desktop app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
 
 ```json
 {

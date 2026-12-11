@@ -6,7 +6,7 @@ import { cronsPath } from "../storage/userDataPaths";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
-/** Crons for the mobile apps: list them or add one. Other edits stay in Mac Settings. */
+/** Crons over the control API: list them or add one. Other edits stay in Mac Settings. */
 export async function handleScheduleRequest(
   req: IncomingMessage,
   res: ServerResponse,

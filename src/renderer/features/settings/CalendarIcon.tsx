@@ -1,6 +1,6 @@
 import { LineIcon } from "../icons/LineIcon";
 
-/** A calendar: the More menu's Crons item. */
+/** A calendar: Settings → Crons, and date fields. */
 export function CalendarIcon() {
   return (
     <LineIcon size={16}>
