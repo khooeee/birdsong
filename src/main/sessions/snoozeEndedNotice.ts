@@ -32,6 +32,11 @@ function snoozeTimeLabel(until: number, now: Date): string {
 function snoozeEndReason(end: SnoozeEnd, now: Date): readonly [string, string] {
   if (end.kind === "time") return ["⏰", snoozeTimeLabel(end.until, now)];
   if (end.kind === "session") return [sessionEnd[end.result][0], `${end.title} ${sessionEnd[end.result][1]}`];
+  if (end.kind === "pullRequest" && end.condition === "commitStatus") {
+    if (end.result === "passed") return ["✅", `commit status succeeded on ${end.label}`];
+    if (end.result === "failed") return ["❌", `commit status failed on ${end.label}`];
+    if (end.result === "empty") return ["⏰", `no commit status on ${end.label}`];
+  }
   const [icon, reason] = pullRequestEnd[end.result];
   // A merge is what a merge snooze waits for.
   return [end.condition === "merge" && end.result === "merged" ? "✅" : icon, `${reason} ${end.label}`];

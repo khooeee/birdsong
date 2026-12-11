@@ -69,7 +69,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, or afterSessionId. Each snooze sends its own prompt, if given, when it ends, led by the PR result or by how the other session ended. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, the same PR and condition, or the same session replaces that snooze's prompt. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
+    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, or afterSessionId. Each snooze sends its own prompt, if given, when it ends, led by the PR result or by how the other session ended. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, the same PR and condition, or the same session replaces that snooze's prompt. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
@@ -77,11 +77,12 @@ export const BIRDSONG_TOOLS = [
       pullRequestUrl: { type: "string", description: "GitHub pull request URL; waits for checks on the latest commit" },
       pullRequestApprovalUrl: { type: "string", description: "GitHub pull request URL; waits for approval" },
       pullRequestMergeUrl: { type: "string", description: "GitHub pull request URL; waits until it is merged or closed" },
+      pullRequestCommitStatusUrl: { type: "string", description: "GitHub pull request URL; waits until the combined commit status on its merge commit leaves pending" },
       afterSessionId: {
         type: "string",
         description: "Another Birdsong session's id; waits until it finishes its running and queued turns, or ends at once if it is idle. Its prompt is not sent if that session is closed first",
       },
-      prompt: { type: "string", description: "Queues behind any running turn at the chosen time, on approval, when checks pass or fail, when the PR merges or closes, or when the other session finishes" },
+      prompt: { type: "string", description: "Queues behind any running turn at the chosen time, on approval, when checks pass or fail, when the PR merges or closes, when its merge commit's status succeeds or fails, or when the other session finishes" },
     },
   ),
   tool(

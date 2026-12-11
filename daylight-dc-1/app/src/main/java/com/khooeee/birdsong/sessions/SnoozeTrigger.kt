@@ -7,4 +7,5 @@ internal enum class SnoozeTrigger(val title: String, val pullRequestCondition: S
     Checks("GitHub PR checks finish", "checks"),
     Approval("GitHub PR is approved", "approval"),
     Merge("GitHub PR is merged/closed", "merge"),
+    CommitStatus("GitHub commit status changes", "commitStatus"),
 }

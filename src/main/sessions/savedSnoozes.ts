@@ -17,7 +17,7 @@ function savedSnooze(raw: unknown): SessionSnooze | undefined {
   if (pr) {
     snooze = {
       id: snoozeId,
-      pullRequest: { url: pr.url, condition: condition === "approval" || condition === "merge" ? condition : "checks" },
+      pullRequest: { url: pr.url, condition: condition === "approval" || condition === "merge" || condition === "commitStatus" ? condition : "checks" },
     };
   }
   else if (typeof after?.sessionId === "string" && after.sessionId) {

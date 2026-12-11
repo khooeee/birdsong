@@ -3,7 +3,7 @@ import UIKit
 /// Lists a session's pending snoozes, each cancellable, and adds another.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
-        case time, session, checks, approval, merge
+        case time, session, checks, approval, merge, commitStatus
 
         var title: String {
             switch self {
@@ -12,6 +12,7 @@ final class SnoozeSessionViewController: UIViewController {
             case .checks: "GitHub PR checks finish"
             case .approval: "GitHub PR is approved"
             case .merge: "GitHub PR is merged/closed"
+            case .commitStatus: "GitHub commit status changes"
             }
         }
 
@@ -21,6 +22,7 @@ final class SnoozeSessionViewController: UIViewController {
             case .checks: "checks"
             case .approval: "approval"
             case .merge: "merge"
+            case .commitStatus: "commitStatus"
             case .time, .session: nil
             }
         }
@@ -132,7 +134,7 @@ final class SnoozeSessionViewController: UIViewController {
     private func updateSaveButton() {
         let chosen = switch trigger {
         case .time: true
-        case .checks, .approval, .merge: pullRequestFields.pullRequest != nil
+        case .checks, .approval, .merge, .commitStatus: pullRequestFields.pullRequest != nil
         case .session: afterSessionFields.sessionId != nil
         }
         saveButton.isEnabled = !isSaving && chosen

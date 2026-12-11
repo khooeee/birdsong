@@ -23,6 +23,7 @@ final class PullRequestSnoozeMenu {
             ("GitHub PR checks finish…", "checks"),
             ("GitHub PR is approved…", "approval"),
             ("GitHub PR is merged/closed…", "merge"),
+            ("GitHub commit status changes…", "commitStatus"),
         ].map { title, condition in
             UIAction(title: title) { [weak self, weak presenter] _ in
                 guard let presenter else { return }

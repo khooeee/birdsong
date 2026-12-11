@@ -8,7 +8,10 @@ export function pullRequestWakePrompt(
   prompt: string | undefined, label: string, result: string, condition?: PullRequestSnooze["condition"],
 ): string | undefined {
   const merge = condition === "merge";
+  const commitStatus = condition === "commitStatus";
   const lead =
+    commitStatus && result === "passed" ? `Commit status succeeded on ${label}.` :
+    commitStatus && result === "failed" ? `Commit status failed on ${label}.` :
     result === "passed" ? `Checks passed on ${label}.` :
     result === "failed" ? `Checks failed on ${label}.` :
     result === "approved" ? `${label} was approved.` :

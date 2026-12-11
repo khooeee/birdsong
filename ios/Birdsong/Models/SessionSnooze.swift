@@ -20,6 +20,7 @@ struct SessionSnooze: Decodable, Sendable, Hashable, Identifiable {
             return switch pullRequest.condition {
             case "approval": "Waiting for approval on \(pr)"
             case "merge": "Waiting for \(pr) to merge or close"
+            case "commitStatus": "Waiting for commit status on \(pr)"
             default: "Waiting for checks on \(pr)"
             }
         }

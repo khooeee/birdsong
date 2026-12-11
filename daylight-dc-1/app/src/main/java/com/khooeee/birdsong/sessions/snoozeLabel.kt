@@ -17,6 +17,7 @@ internal fun SessionSnooze.label(): String {
         return when (watch.condition) {
             "approval" -> "Waiting for approval on $pr"
             "merge" -> "Waiting for $pr to merge or close"
+            "commitStatus" -> "Waiting for commit status on $pr"
             else -> "Waiting for checks on $pr"
         }
     }

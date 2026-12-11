@@ -10,6 +10,7 @@ export function snoozeLabel({ until, pullRequest, afterSession }: SessionSnooze,
   if (pullRequest) {
     const label = githubPullRequest(pullRequest.url)?.label ?? pullRequest.url;
     if (pullRequest.condition === "merge") return `Waiting for ${label} to merge or close`;
+    if (pullRequest.condition === "commitStatus") return `Waiting for commit status on ${label}`;
     return `Waiting for ${pullRequest.condition === "approval" ? "approval" : "checks"} on ${label}`;
   }
   const at = new Date(until ?? 0);
