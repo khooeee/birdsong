@@ -1,0 +1,63 @@
+.date-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-time-control {
+  position: relative;
+  display: grid;
+  anchor-name: --date-time-control;
+}
+
+.date-time-control > input[type="datetime-local"] {
+  padding-right: 36px;
+}
+
+/* The button beside it opens Birdsong's picker instead. */
+.date-time-control > input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.date-time-control > button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  transform: translateY(-50%);
+}
+
+.date-time-control > button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.date-time-control > button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.date-time-control > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.date-time-popup {
+  position-anchor: --date-time-control;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-md) + 2px);
+  background: var(--surface-raised);
+  color: var(--emphasized-text);
+  font-size: var(--font-ui-size);
+  box-shadow: var(--shadow-lg);
+}
