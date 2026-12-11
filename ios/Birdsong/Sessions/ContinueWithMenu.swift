@@ -1,10 +1,12 @@
 import UIKit
 
-/// The long-press menu's Continue with submenu: the Mac's other installed agents, alphabetically. Picking one
-/// switches the session to that agent, which gets a brief of the work so far with the next prompt.
+/// The Continue with submenu, in a rail row's long-press menu and the chat's meatball menu: the Mac's other installed
+/// agents, alphabetically. Picking one switches the session to that agent, which gets a brief of the work so far
+/// with the next prompt.
 @MainActor
 final class ContinueWithMenu {
     private let client: BirdsongClient
+    private let onPicked: () -> Void
     private let onStarted: (Session) -> Void
     private let onFailed: (_ title: String, _ message: String) -> Void
     /// The Mac's last answer, so reopening the submenu doesn't wait on it.
@@ -12,10 +14,12 @@ final class ContinueWithMenu {
 
     init(
         client: BirdsongClient,
-        onStarted: @escaping (Session) -> Void,
+        onPicked: @escaping () -> Void = {},
+        onStarted: @escaping (Session) -> Void = { _ in },
         onFailed: @escaping (_ title: String, _ message: String) -> Void
     ) {
         self.client = client
+        self.onPicked = onPicked
         self.onStarted = onStarted
         self.onFailed = onFailed
     }
@@ -54,6 +58,7 @@ final class ContinueWithMenu {
     }
 
     private func start(_ agent: SessionAgent, from source: Session) {
+        onPicked()
         Task {
             let title = "Couldn't continue with \(agent.label)"
             do {

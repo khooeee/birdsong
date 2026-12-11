@@ -12,6 +12,8 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     private let sessionSubscription: EventSubscription
     private(set) var turns: [RemoteTurn] = []
     private var loaded = false
+    /// Shown in place of the subtitle while the transcript isn't live.
+    private var connectionNotice: String?
     let scrollPosition: TranscriptScrollPosition
     private var isVisible = false
     let composer = ComposerView()
@@ -20,6 +22,12 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     private var pendingBookmark: MessageBookmark?
     private let pullRequests = SessionPullRequestLinks()
     private(set) lazy var snoozeMenu = PullRequestSnoozeMenu(client: client, session: session)
+    private lazy var continueWith = ContinueWithMenu(
+        client: client,
+        // The "Continued with …" line arrives while the new agent is still starting.
+        onPicked: { [weak self] in self?.scrollPosition.followEnd() },
+        onFailed: { [weak self] title, message in self?.showError(message, title: title) }
+    )
     private let modelConfigBar: ModelConfigBar
     let planning: TranscriptPlanning
     var displayedBuildableTurnId: String?
@@ -55,15 +63,12 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         super.viewDidLoad()
         title = session.title.components(separatedBy: "\n").first
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.subtitle = Self.subtitle(agent: session.agent, folder: session.cwd)
-        let files = UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
-            self?.showFiles()
-        }
-        let diff = UIAction(title: "Diff", image: UIImage(systemName: "plus.forwardslash.minus")) { [weak self] _ in
-            self?.showDiff()
-        }
-        let more = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: UIMenu(children: [files, diff]))
-        more.accessibilityLabel = "More"
+        updateSubtitle()
+        let more = TranscriptMoreMenu.barButtonItem(
+            files: { [weak self] in self?.showFiles() },
+            diff: { [weak self] in (self?.navigationController as? SessionNavigationController)?.showDiff() },
+            continueWith: { [weak self] in self.map { $0.continueWith.element(for: $0.session) } ?? UIMenu() }
+        )
         // UIKit lays these out from the right edge inward.
         bookmarks.presenter = self
         bookmarks.onJump = { [weak self] bookmark in self?.jump(to: bookmark) }
@@ -111,8 +116,8 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         subscription.onEvent = { [weak self] event in self?.handle(event) }
         sessionSubscription.onEvent = { [weak self] event in self?.handle(event) }
         subscription.onState = { [weak self] state in
-            guard let self else { return }
-            navigationItem.subtitle = state.notice ?? Self.subtitle(agent: session.agent, folder: session.cwd)
+            self?.connectionNotice = state.notice
+            self?.updateSubtitle()
         }
     }
 
@@ -186,6 +191,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
             composer.show(current)
             if let current {
                 session = current
+                updateSubtitle()
                 pullRequests.update(current.pullRequestUrls)
                 modelConfigBar.modelConfig = current.modelConfig
                 modelConfigBar.usage = current.usage
@@ -250,13 +256,9 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     }
 
     /// "folder · agent" so sessions with similar titles are tellable apart; the agent alone when `folder` has no name.
-    private static func subtitle(agent: String, folder: String) -> String {
-        let name = folder.split(separator: "/").last.map(String.init) ?? ""
-        return name.isEmpty ? agent : "\(name) · \(agent)"
-    }
-
-    private func showDiff() {
-        (navigationController as? SessionNavigationController)?.showDiff()
+    private func updateSubtitle() {
+        let folder = session.cwd.split(separator: "/").last.map { "\($0) · " } ?? ""
+        navigationItem.subtitle = connectionNotice ?? folder + session.agent
     }
 
     private func showError(_ error: any Error) {
