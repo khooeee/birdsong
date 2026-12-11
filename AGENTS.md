@@ -62,7 +62,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Files: tree and editor, and opening files from Finder into Home | `files/` (Finder: `installFinderOpen.ts`), `workingFolders/`; Finder registration in `forge.config.ts` | `explorer/` (Finder: `useFinderFiles.ts`), `editor/`, `files/` | `Files/` | `files/` |
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
-| Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |
+| Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptMoreMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Watch voice replies | `control/voiceMessageRoute.ts` and `voice/transcribeVoiceMessage.ts` | — | `Watch/` relays the clip and result | — |
