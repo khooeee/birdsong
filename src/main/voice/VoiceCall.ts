@@ -103,8 +103,10 @@ export class VoiceCall {
     if (typeof data !== "string") return;
     try {
       const event = JSON.parse(data) as unknown;
-      // Main never reads streaming deltas.
-      if (isRecord(event) && typeof event.type === "string" && !event.type.endsWith(".delta")) this.handlers.onEvent(event);
+      if (!isRecord(event) || typeof event.type !== "string") return;
+      // Partial user speech lets us yield before the user finishes an interruption. Audio stays on the peer.
+      if (event.type.endsWith(".delta") && event.type !== "conversation.item.input_audio_transcription.delta") return;
+      this.handlers.onEvent(event);
     } catch {
       // Not JSON; nothing main can use.
     }

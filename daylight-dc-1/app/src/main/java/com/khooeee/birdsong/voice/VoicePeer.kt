@@ -14,9 +14,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.webrtc.AudioSource
 import org.webrtc.AudioTrack
 import org.webrtc.DataChannel
@@ -28,8 +28,7 @@ import org.webrtc.SessionDescription
 
 /**
  * The tablet's side of a voice call: mic up, agent audio down (WebRTC plays it). The Mac drives the call over its own
- * sideband; the `oai-events` channel here only shows what the agent is doing and when the call ends. Use it on the
- * main thread; WebRTC's callbacks hop there.
+ * sideband. The data channel carries activity and the audio of short acknowledgments.
  */
 class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
     var onOpen: ((VoicePeer) -> Unit)? = null
@@ -41,6 +40,7 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
     var onEvent: ((VoicePeer, String) -> Unit)? = null
 
     private val scope = MainScope()
+    private val backchannel = VoiceBackchannel()
 
     /** With TURN servers, wait for a relay candidate: on cellular it is often the only path that works. */
     private val expectsRelay = iceServers.any { it.isRelay }
@@ -92,6 +92,7 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
     fun close() {
         val connection = connection ?: return
         finished = true
+        backchannel.close()
         scope.cancel()
         channel?.unregisterObserver()
         channel?.dispose()
@@ -135,13 +136,10 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
         }
     }
 
-    private fun received(type: String) {
-        if (!finished) onEvent?.invoke(this, type)
-    }
-
     private fun end(reason: String) {
         if (finished) return
         finished = true
+        backchannel.close()
         connectTimer?.cancel()
         dropTimer?.cancel()
         onEnded?.invoke(this, reason)
@@ -186,8 +184,19 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
         }
 
         override fun onMessage(buffer: DataChannel.Buffer) {
-            val type = eventType(buffer) ?: return
-            hop { received(type) }
+            if (buffer.binary) return
+            val bytes = ByteArray(buffer.data.remaining()).also(buffer.data::get)
+            val event = runCatching { BirdsongJson.parseToJsonElement(bytes.decodeToString()).jsonObject }.getOrNull() ?: return
+            fun field(name: String) = (event[name] as? JsonPrimitive)?.contentOrNull
+            val type = field("type") ?: return
+            if (type.endsWith(".delta") && type != "response.backchannel.audio.delta") return
+            val id = field("backchannel_id")
+            val delta = field("delta")
+            hop {
+                if (finished) return@hop
+                backchannel.receive(type, id, delta)
+                if (type != "response.backchannel.audio.delta") onEvent?.invoke(this@VoicePeer, type)
+            }
         }
 
         override fun onBufferedAmountChange(previousAmount: Long) = Unit
@@ -205,13 +214,5 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
                 .apply { server.username?.let(::setUsername) }
                 .apply { server.credential?.let(::setPassword) }
                 .createIceServer()
-
-        fun eventType(buffer: DataChannel.Buffer): String? {
-            if (buffer.binary) return null
-            val bytes = ByteArray(buffer.data.remaining()).also(buffer.data::get)
-            val event = runCatching { BirdsongJson.parseToJsonElement(bytes.decodeToString()).jsonObject }.getOrNull()
-            val type = event?.get("type")?.jsonPrimitive?.contentOrNull ?: return null
-            return type.takeUnless { it.endsWith(".delta") }
-        }
     }
 }

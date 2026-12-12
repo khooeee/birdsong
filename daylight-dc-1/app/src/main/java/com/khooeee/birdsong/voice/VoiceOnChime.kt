@@ -1,8 +1,6 @@
 package com.khooeee.birdsong.voice
 
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
 import kotlin.math.PI
@@ -26,21 +24,7 @@ object VoiceOnChime {
     private val pcm: ShortArray by lazy { render() }
 
     fun play() {
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        val format = AudioFormat.Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(SAMPLE_RATE)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-            .build()
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(format)
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(pcm.size * Short.SIZE_BYTES)
-            .build()
+        val track = voiceAudioTrack(SAMPLE_RATE, pcm.size * Short.SIZE_BYTES, AudioAttributes.CONTENT_TYPE_SONIFICATION)
         track.write(pcm, 0, pcm.size)
         track.play()
         Handler(Looper.getMainLooper()).postDelayed(track::release, RELEASE_AFTER_MS)

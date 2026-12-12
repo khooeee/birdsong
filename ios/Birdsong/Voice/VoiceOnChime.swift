@@ -30,9 +30,10 @@ enum VoiceOnChime {
         for frame in 0..<frames {
             let t = Double(frame) / Double(sampleRate)
             let sample = boost * notes.reduce(0) { $0 + tone(hz: $1.hz, t: t - $1.at) }
-            append(&pcm, Int16(sample * Double(Int16.max)))
+            var value = Int16(sample * Double(Int16.max)).littleEndian
+            withUnsafeBytes(of: &value) { pcm.append(contentsOf: $0) }
         }
-        return header(dataBytes: pcm.count) + pcm
+        return voiceWav(pcm, sampleRate: sampleRate)
     }
 
     /// One note `t` seconds in: a 15 ms fade-in to `peak`, then an exponential fall to near silence at `length`.
@@ -40,26 +41,5 @@ enum VoiceOnChime {
         guard t >= 0, t < length else { return 0 }
         let gain = t < attack ? peak * t / attack : peak * pow(floor / peak, (t - attack) / (length - attack))
         return gain * sin(2 * .pi * hz * t)
-    }
-
-    /// A 16-bit mono PCM WAV header.
-    private static func header(dataBytes: Int) -> Data {
-        var data = Data("RIFF".utf8)
-        append(&data, UInt32(36 + dataBytes))
-        data += Data("WAVEfmt ".utf8)
-        append(&data, UInt32(16))
-        append(&data, UInt16(1))
-        append(&data, UInt16(1))
-        append(&data, UInt32(sampleRate))
-        append(&data, UInt32(sampleRate * 2))
-        append(&data, UInt16(2))
-        append(&data, UInt16(16))
-        data += Data("data".utf8)
-        append(&data, UInt32(dataBytes))
-        return data
-    }
-
-    private static func append<T: FixedWidthInteger>(_ data: inout Data, _ value: T) {
-        withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
     }
 }

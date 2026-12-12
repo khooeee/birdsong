@@ -1,0 +1,130 @@
+import type { VoiceConversation } from "./VoiceConversation";
+
+// Match the entire utterance. "Yeah, wait", questions, and explicit "yes" or "no" remain real turns.
+const LISTENING_CUE = /^(?:m+h?m+|u+h+huh+|yeah|yep|right|ok(?:ay)?)$/i;
+
+function words(text: string): string {
+  return text.replace(/[\s.,!…‐‑–—-]/gu, "");
+}
+
+type Input = { overlap: boolean; partial: string; done: boolean };
+
+/** Use the caller's words to decide when to yield and when to start the next reply. */
+export class VoiceTurnTaking {
+  private readonly inputs = new Map<string, Input>();
+  private generating?: string;
+  private playing?: string;
+  private interrupted?: string;
+  private pending = false;
+
+  constructor(private readonly conversation: VoiceConversation, private readonly send: (event: object) => void) {}
+
+  reset(): void {
+    this.inputs.clear();
+    this.pending = false;
+    this.generating = this.playing = this.interrupted = undefined;
+    this.conversation.userSpeaking = false;
+    this.conversation.responseEnded();
+    this.conversation.audioStopped();
+  }
+
+  responseStarted(id: string): void {
+    this.generating = id;
+    this.conversation.responseStarted();
+  }
+
+  /** A request can fail before the server assigns a response id. */
+  responseEnded(id?: string): boolean {
+    if (this.generating && this.generating !== id) return false;
+    this.generating = undefined;
+    this.conversation.responseEnded();
+    if (this.pending) this.respond();
+    return true;
+  }
+
+  audioStarted(id: string): void {
+    this.playing = id || this.generating;
+    this.conversation.audioStarted();
+    if (this.pending) {
+      this.interrupt();
+      this.respond();
+    }
+  }
+
+  audioStopped(id?: string): boolean {
+    if (id && this.playing && id !== this.playing) return false;
+    this.playing = undefined;
+    this.conversation.audioStopped();
+    return true;
+  }
+
+  wasInterrupted(id: string): boolean {
+    return !!id && id === this.interrupted;
+  }
+
+  /** Remember overlap at speech onset, even if playback ends before the transcript arrives. */
+  input(id: string): Input {
+    const existing = this.inputs.get(id);
+    if (existing && (id !== "" || !existing.done)) return existing;
+    const turn = { overlap: this.conversation.playing, partial: "", done: false };
+    this.inputs.set(id, turn);
+    // Keep recent item ids for late or duplicate events without keeping a whole call's transcripts.
+    if (this.inputs.size > 8) this.inputs.delete(this.inputs.keys().next().value!);
+    return turn;
+  }
+
+  partial(id: string, delta: string): boolean {
+    if (!this.conversation.playing) return false;
+    const input = this.input(id);
+    if (input.done) return false;
+    input.partial = delta.startsWith(input.partial) ? delta : input.partial + delta;
+    const text = input.partial.trim();
+    const normalized = words(text);
+    // Wait out ambiguous fragments like "uh-" and "ye". Yield early to a clear interruption.
+    if (LISTENING_CUE.test(normalized)) return false;
+    if (normalized.length < 6 && !/^(?:stop|wait|pause|no|hold on)\b/i.test(text)) return false;
+    this.interrupt();
+    return true;
+  }
+
+  /** Only a completed, substantive utterance starts a response. Tools and notices have their own continuations. */
+  complete(id: string, transcript: string): boolean {
+    const input = this.input(id);
+    if (input.done) return false;
+    input.done = true;
+    input.partial = "";
+    if (!transcript) return false;
+    if (input.overlap && LISTENING_CUE.test(words(transcript))) {
+      // Don't leave an incidental "yeah" in the model's history as a possible approval.
+      if (id) this.send({ type: "conversation.item.delete", item_id: id });
+      return false;
+    }
+    this.interrupt();
+    this.conversation.heard(transcript);
+    this.respond();
+    return true;
+  }
+
+  private respond(): void {
+    // If the user adds a thought while we're still thinking, wait for that response to play or finish.
+    // Keep its trigger intact so a notice can't acquire permission to act on the session.
+    this.pending = this.conversation.responding;
+    if (this.pending) return;
+    this.conversation.trigger = "user";
+    this.conversation.responseStarted();
+    this.send({ type: "response.create" });
+  }
+
+  private interrupt(): void {
+    if (!this.conversation.playing) return;
+    // WebRTC can still have buffered audio after generation has finished.
+    this.interrupted = this.playing;
+    if (this.playing && this.playing === this.generating) {
+      this.send({ type: "response.cancel", response_id: this.playing });
+      this.generating = undefined;
+      this.conversation.responseEnded();
+    }
+    this.send({ type: "output_audio_buffer.clear" });
+    this.audioStopped();
+  }
+}
