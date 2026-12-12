@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { findVoice } from "./findVoice";
-import { useInworldVoices } from "./useInworldVoices";
-import { VoicePicker } from "./VoicePicker";
+import { InworldPicker } from "./InworldPicker";
+import { useInworldCatalog } from "./useInworldCatalog";
+import { voiceOptions } from "./voiceOptions";
 import { VoiceSampleButton } from "./VoiceSampleButton";
 import { voiceTraits } from "./voiceTraits";
-import "./voicePicker.css";
 
 type Props = {
   value: string;
@@ -19,7 +19,7 @@ type Props = {
  * Without a key, or when the list fails to load, it falls back to typing a voice ID.
  */
 export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
-  const { voices, loading, error, refresh } = useInworldVoices(hasKey);
+  const { items: voices, loading, error, refresh } = useInworldCatalog(hasKey, window.birdsong.listVoices);
   const [sampleError, setSampleError] = useState<string | null>(null);
   const chosen = findVoice(voices, value);
   const listed = voices.length > 0;
@@ -32,24 +32,18 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
 
   return (
     <div className="settings-field">
-      <div className="voice-field">
-        <span className="voice-field-label">Voice</span>
-        <div className="voice-field-row">
-          {listed ? (
-            <VoicePicker voices={voices} value={value} disabled={busy} onChange={onChange} />
-          ) : (
-            <input
-              value={value}
-              disabled={busy}
-              aria-label="Voice"
-              placeholder="Voice ID, e.g. Jason"
-              spellCheck={false}
-              onChange={(e) => onChange(e.target.value)}
-            />
-          )}
-          <VoiceSampleButton voiceId={chosen?.voiceId ?? value} disabled={busy || !hasKey} onError={setSampleError} />
-        </div>
-      </div>
+      <InworldPicker
+        label="Voice"
+        placeholder="Voice ID, e.g. Rupert"
+        items={voices}
+        optionsFor={voiceOptions}
+        value={chosen?.voiceId ?? value}
+        displayName={chosen?.displayName}
+        disabled={busy}
+        onChange={onChange}
+      >
+        <VoiceSampleButton voiceId={chosen?.voiceId ?? value} disabled={busy || !hasKey} onError={setSampleError} />
+      </InworldPicker>
       {chosen && (chosen.description || voiceTraits(chosen)) && (
         <div className="settings-note">{[voiceTraits(chosen), chosen.description].filter(Boolean).join(" — ")}</div>
       )}
