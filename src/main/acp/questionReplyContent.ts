@@ -14,7 +14,9 @@ function fieldValue(field: AgentQuestionField, value: unknown): Value | null {
   const allowed = new Set([...(field.options ?? []).map((option) => option.value), field.otherValue]);
   switch (field.kind) {
     case "choice": {
-      const picks = (Array.isArray(value) ? value : [value]).filter((pick): pick is string => allowed.has(pick as string));
+      const picks = (Array.isArray(value) ? value : [value]).filter(
+        (pick): pick is string => typeof pick === "string" && allowed.has(pick),
+      );
       if (field.multiple) return picks.length ? [...new Set(picks)] : null;
       return picks[0] ?? null;
     }
