@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
+import { PULL_REQUEST_SNOOZE_LABELS } from "../../../shared/pullRequestSnoozeLabels";
 import type { Session } from "../../../shared/session";
 import { snoozeGroupName } from "../../../shared/snoozeGroupName";
 import { DateTimeField } from "../dateTimePicker/DateTimeField";
@@ -122,10 +123,9 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
             <option value="manual">I wake it</option>
             <option value="time">a specific time</option>
             <option value="session">another session finishes</option>
-            <option value="checks">GitHub PR checks finish</option>
-            <option value="approval">GitHub PR is approved</option>
-            <option value="merge">GitHub PR is merged/closed</option>
-            <option value="commitStatus">GitHub commit status changes</option>
+            {Object.entries(PULL_REQUEST_SNOOZE_LABELS).map(([condition, label]) => (
+              <option key={condition} value={condition}>{label}</option>
+            ))}
           </ModalSelect>
         </label>
         {kind === "manual" ? (

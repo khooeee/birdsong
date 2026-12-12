@@ -1,10 +1,11 @@
+import { PULL_REQUEST_SNOOZE_LABELS } from "./pullRequestSnoozeLabels";
 import type { WorkflowWaitStep } from "./workflow";
 
-/** What each kind of wait is called, and what it can end as. */
+/** The workflow editor's snooze conditions and the outcomes each can produce. */
 export const WORKFLOW_WAITS: Record<WorkflowWaitStep["until"], { label: string; outcomes: readonly string[] }> = {
-  checks: { label: "Pull request checks finish", outcomes: ["passed", "failed", "merged", "closed"] },
-  approval: { label: "Pull request is approved", outcomes: ["approved", "merged", "closed"] },
-  merge: { label: "Pull request merges or closes", outcomes: ["merged", "closed"] },
-  commitStatus: { label: "Merge commit status changes", outcomes: ["passed", "failed", "closed"] },
-  time: { label: "Some time passes", outcomes: [] },
+  checks: { label: PULL_REQUEST_SNOOZE_LABELS.checks, outcomes: ["passed", "failed", "merged", "closed"] },
+  approval: { label: PULL_REQUEST_SNOOZE_LABELS.approval, outcomes: ["approved", "merged", "closed"] },
+  merge: { label: PULL_REQUEST_SNOOZE_LABELS.merge, outcomes: ["merged", "closed"] },
+  commitStatus: { label: PULL_REQUEST_SNOOZE_LABELS.commitStatus, outcomes: ["passed", "failed", "closed"] },
+  time: { label: "some time passes", outcomes: [] },
 };

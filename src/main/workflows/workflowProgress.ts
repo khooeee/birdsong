@@ -1,8 +1,16 @@
+import { formatSnoozeTime } from "../../shared/formatSnoozeTime";
+import { PULL_REQUEST_SNOOZE_LABELS } from "../../shared/pullRequestSnoozeLabels";
 import type { WorkflowProgress } from "../../shared/workflowProgress";
 import { workflowStepLabel } from "../../shared/workflowStepLabel";
 import type { ManagedSession } from "../sessions/ManagedSession";
 import { sameSnoozeTrigger } from "../sessions/sameSnoozeTrigger";
 import { stepAt } from "./stepAt";
+import type { WorkflowRun } from "./WorkflowRun";
+
+function snoozingLabel(snooze: NonNullable<WorkflowRun["wait"]>): string {
+  const until = snooze.kind === "time" ? formatSnoozeTime(snooze.until) : PULL_REQUEST_SNOOZE_LABELS[snooze.condition];
+  return `Snoozing until ${until}`;
+}
 
 /** A session's run as lists show it; undefined when it isn't running a workflow. */
 export function workflowProgress(
@@ -14,11 +22,11 @@ export function workflowProgress(
   const step = stepAt(steps, run.at);
   const group = steps[run.at.step];
   const worker = sessions.get(run.sessionId);
+  const snooze = run.wait && session.snooze && sameSnoozeTrigger(session.snooze, run.wait) ? run.wait : undefined;
 
   const error = run.error ?? (
     run.starting ? undefined :
-    step.kind === "wait" && !(session.snooze && run.wait && sameSnoozeTrigger(session.snooze, run.wait))
-      ? "The snooze was cancelled." :
+    step.kind === "wait" && !snooze ? "The snooze was cancelled." :
     !worker && !run.approval ? "The session doing this step was closed." :
     undefined);
   const busy = run.starting || worker?.status === "running" || worker?.status === "connecting";
@@ -26,7 +34,7 @@ export function workflowProgress(
     name,
     step: run.at.step + 1,
     steps: steps.length,
-    label: workflowStepLabel(step),
+    label: snooze && !error ? snoozingLabel(snooze) : workflowStepLabel(step),
     round: run.at.round,
     rounds: group?.kind === "repeat" ? group.max : undefined,
     status: error ? "paused" : run.approval ? "approval" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting",

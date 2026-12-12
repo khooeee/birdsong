@@ -32,7 +32,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
   }
   return (
     <>
-      <p className="crons-hint">A workflow sends an agent one prompt after another. It can wait on a pull request, and branch or repeat on how a step ended. Pick one in New Session to run it. Changes to workflows save right away.</p>
+      <p className="crons-hint">A workflow sends an agent one prompt after another. It can snooze between prompts and branch or repeat based on how a step ended. Pick one in New Session to run it. Changes to workflows save right away.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading workflows…</p>}
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}

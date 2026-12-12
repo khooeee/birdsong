@@ -26,7 +26,7 @@ function parseActionStep(value: unknown): WorkflowActionStep {
   const id = stepId(value);
   if (value.kind === "wait") {
     const until = value.until;
-    if (!isWait(until)) throw new Error(`unknown wait ${JSON.stringify(until)}`);
+    if (!isWait(until)) throw new Error(`unknown snooze condition ${JSON.stringify(until)}`);
     if (until !== "time") return { id, kind: "wait", until };
     const minutes = Number(value.minutes);
     if (!(minutes > 0)) throw new Error("minutes must be more than 0");

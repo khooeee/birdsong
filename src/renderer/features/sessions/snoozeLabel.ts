@@ -1,3 +1,4 @@
+import { formatSnoozeTime } from "../../../shared/formatSnoozeTime";
 import { githubPullRequest } from "../../../shared/githubPullRequest";
 import type { SessionSnooze } from "../../../shared/sessionSnooze";
 
@@ -14,8 +15,5 @@ export function snoozeLabel(snooze: SessionSnooze, now = new Date()): string {
     if (snooze.condition === "commitStatus") return `Waiting for commit status on ${label}`;
     return `Waiting for ${snooze.condition === "approval" ? "approval" : "checks"} on ${label}`;
   }
-  const at = new Date(snooze.until);
-  const today = at.toDateString() === now.toDateString();
-  const date: Intl.DateTimeFormatOptions = today ? {} : { weekday: "short", month: "short", day: "numeric" };
-  return `Snoozed until ${at.toLocaleString(undefined, { ...date, hour: "numeric", minute: "2-digit" })}`;
+  return `Snoozed until ${formatSnoozeTime(snooze.until, now)}`;
 }

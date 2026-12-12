@@ -17,7 +17,7 @@ export async function startWaitStep(
   }
   // The session lists the pull request it mentioned last first.
   const url = run.pullRequestUrl ?? session.pullRequestUrls?.[0];
-  if (!url) throw new Error("No pull request to wait for. Add one to this session, then retry.");
+  if (!url) throw new Error("Add a GitHub PR to this session, then retry the snooze.");
   run.wait = { kind: "pullRequest", url, condition: step.until };
   await snoozes.snoozeForPullRequest(session.id, url, step.until, undefined, false);
 }

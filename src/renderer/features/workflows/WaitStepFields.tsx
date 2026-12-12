@@ -14,7 +14,7 @@ export function WaitStepFields({ step, disabled, onChange }: {
     <>
       <div className="workflow-fields">
         <label>
-          Until
+          Snooze until
           <ModalSelect value={step.until} disabled={disabled}
             onChange={(event) => setUntil(event.target.value as WorkflowWaitStep["until"])}>
             {Object.entries(WORKFLOW_WAITS).map(([until, { label }]) => <option key={until} value={until}>{label}</option>)}
