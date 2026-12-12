@@ -24,6 +24,7 @@ final class VoicePeer: NSObject {
     private static let dropGrace: Duration = .seconds(4)
     private static let connectTimeout: Duration = .seconds(15)
 
+    private var mic: RTCAudioTrack?
     private var connection: RTCPeerConnection?
     private var channel: RTCDataChannel?
     private let backchannel = VoiceBackchannel()
@@ -38,7 +39,7 @@ final class VoicePeer: NSObject {
     private var dropTimer: Task<Void, Never>?
     private var finished = false
 
-    init(iceServers: [VoiceIceServer]) throws {
+    init(iceServers: [VoiceIceServer], micPaused: Bool) throws {
         expectsRelay = iceServers.contains { $0.urls.contains { $0.hasPrefix("turn") } }
         super.init()
         let config = RTCConfiguration()
@@ -51,6 +52,8 @@ final class VoicePeer: NSObject {
             throw Failure(errorDescription: "Could not start the voice connection.")
         }
         let mic = Self.factory.audioTrack(with: Self.factory.audioSource(with: constraints), trackId: "mic")
+        self.mic = mic
+        mic.isEnabled = !micPaused
         _ = connection.add(mic, streamIds: ["mic"])
         let channelConfig = RTCDataChannelConfiguration()
         channelConfig.isOrdered = true
@@ -75,6 +78,10 @@ final class VoicePeer: NSObject {
         connectTimer = after(Self.connectTimeout) { $0.end("The call didn't connect.") }
     }
 
+    func setMicPaused(_ paused: Bool) {
+        mic?.isEnabled = !paused
+    }
+
     func close() {
         finished = true
         backchannel.close()
@@ -83,6 +90,7 @@ final class VoicePeer: NSObject {
         channel?.close()
         connection?.close()
         channel = nil
+        mic = nil
         connection = nil
     }
 

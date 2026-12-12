@@ -70,9 +70,8 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         // UIKit lays these out from the right edge inward.
         bookmarks.presenter = self
         bookmarks.onJump = { [weak self] bookmark in self?.jump(to: bookmark) }
-        navigationItem.rightBarButtonItems = [
-            more, VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self), bookmarks.header
-        ]
+        let waveform = VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)
+        navigationItem.rightBarButtonItems = [more, waveform, waveform.listening, bookmarks.header]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
@@ -197,7 +196,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
             if current?.unread == true { markRead() }
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()
-        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates:
+        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates, .voiceMic:
             break
         }
     }

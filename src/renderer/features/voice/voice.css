@@ -3,6 +3,12 @@
   border-radius: 50%;
 }
 
+.voice-button.mic-paused,
+.voice-button.mic-paused:hover:not(:disabled) {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+
 /* Solid circle while voice is on this session. */
 .voice-button.voice-listening,
 .voice-button.voice-listening:hover:not(:disabled) {

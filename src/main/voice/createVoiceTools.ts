@@ -5,7 +5,7 @@ import type { VoiceToolContext } from "./VoiceToolContext";
 
 const ACKNOWLEDGE_AFTER_MS = 5_000;
 
-type Deps = Pick<VoiceToolContext, "sessions" | "preferences" | "sessionId" | "stopVoice"> & {
+type Deps = Pick<VoiceToolContext, "sessions" | "preferences" | "sessionId" | "stopListening" | "stopVoice"> & {
   conversation: Pick<VoiceConversation, "lastSpeech" | "unansweredTurn">;
   notices: VoiceNotices;
   /** The live call's key; searches need it. */
@@ -13,11 +13,11 @@ type Deps = Pick<VoiceToolContext, "sessions" | "preferences" | "sessionId" | "s
 };
 
 /** What the voice agent's tools act on: its session, background search, queued notices, and stopping voice. */
-export function createVoiceTools({ sessions, notices, sessionId, key, stopVoice, preferences, conversation }: Deps): VoiceToolContext {
+export function createVoiceTools({ sessions, notices, sessionId, key, conversation, ...controls }: Deps): VoiceToolContext {
   const searching = new Set<{ session: string; query: string }>();
   return {
     sessions,
-    preferences,
+    ...controls,
     lastSpeech: () => conversation.lastSpeech,
     sessionId,
     startSearch: (query, depth) => {
@@ -38,6 +38,5 @@ export function createVoiceTools({ sessions, notices, sessionId, key, stopVoice,
     },
     searching: () => [...searching].filter((search) => search.session === sessionId()).map(({ query }) => query),
     takeNotices: () => notices.take(),
-    stopVoice,
   };
 }

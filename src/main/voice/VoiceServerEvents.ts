@@ -8,6 +8,8 @@ type Host = {
   send: (event: object) => void;
   setStatus: (patch: Partial<VoiceStatus>) => void;
   resetIdle: () => void;
+  micPaused: () => boolean;
+  stopListening: () => void;
   pokeNotices: () => void;
   runTool: (event: Record<string, unknown>) => Promise<void>;
 };
@@ -20,7 +22,12 @@ export class VoiceServerEvents {
   private readonly turns: VoiceTurnTaking;
 
   constructor(private readonly conversation: VoiceConversation, private readonly host: Host) {
-    this.turns = new VoiceTurnTaking(conversation, host.send);
+    this.turns = new VoiceTurnTaking(conversation, host.send, host.stopListening);
+  }
+
+  pauseInput(): void {
+    this.turns.pauseInput();
+    if (!this.conversation.responding && !this.conversation.playing) this.activity("idle");
   }
 
   /** The model in settings can change without changing the live call. */
@@ -38,6 +45,7 @@ export class VoiceServerEvents {
   handle(event: Record<string, unknown>): void {
     const c = this.conversation;
     const item = typeof event.item_id === "string" ? event.item_id : "";
+    if (this.turns.ignoreInput(String(event.type), item, this.host.micPaused())) return;
     const response = isRecord(event.response) ? event.response : undefined;
     const responseId = String(response?.id ?? event.response_id ?? "");
     if (this.turns.wasInterrupted(responseId)) return;

@@ -17,8 +17,9 @@ export class VoiceConnection {
   private generation = 0;
 
   handle(command: VoiceCommand): void {
-    if (command.type === "connect") void this.connect(command.iceServers);
-    else this.disconnect();
+    if (command.type === "connect") return void this.connect(command.iceServers, command.micPaused);
+    if (command.type === "disconnect") return this.disconnect();
+    for (const track of this.mic?.getAudioTracks() ?? []) track.enabled = !command.paused;
   }
 
   disconnect(): void {
@@ -38,7 +39,7 @@ export class VoiceConnection {
     this.audio = null;
   }
 
-  private async connect(iceServers: RTCIceServer[]): Promise<void> {
+  private async connect(iceServers: RTCIceServer[], micPaused: boolean): Promise<void> {
     this.disconnect();
     const generation = this.generation;
     const current = () => generation === this.generation;
@@ -54,6 +55,7 @@ export class VoiceConnection {
       this.mic = mic;
       const track = mic.getAudioTracks()[0];
       if (!track) throw new Error("No microphone found.");
+      track.enabled = !micPaused;
 
       const pc = new RTCPeerConnection({ iceServers });
       this.pc = pc;

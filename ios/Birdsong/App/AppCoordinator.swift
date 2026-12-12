@@ -49,9 +49,9 @@ final class AppCoordinator {
 
     private func showSessions(_ config: ServerConfig) {
         voice?.stop()
-        let voice = VoiceController(client: VoiceClient(config: config))
-        self.voice = voice
         let next = BirdsongClient(config: config)
+        let voice = VoiceController(client: next)
+        self.voice = voice
         // Compare servers, not link text: two links to one Mac can differ in spelling but not in server.
         if let previous = client, previous.config.baseURL != next.config.baseURL {
             push.unregister(old: previous)

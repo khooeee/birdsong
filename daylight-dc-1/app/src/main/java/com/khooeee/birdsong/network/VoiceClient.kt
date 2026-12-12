@@ -1,29 +1,45 @@
 package com.khooeee.birdsong.network
 
+import com.khooeee.birdsong.model.VoiceMic
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/**
- * The Mac's voice routes. The tablet only asks it to start (on a session), answer its offer, mark the call open, and
- * stop; the Mac drives the call itself, and the audio goes straight to Inworld.
- */
-class VoiceClient(private val http: BirdsongHttp) {
+/** The Mac coordinates the mic and drives the call. Audio goes straight to Inworld. */
+class VoiceClient(private val http: BirdsongHttp, private val client: BirdsongClient) {
+    data class Start(val iceServers: List<VoiceIceServer>, val mic: VoiceMic?)
+
+    fun micEvents(scope: CoroutineScope, onMic: (VoiceMic) -> Unit) =
+        EventSubscription(client, listOf("voice", "events"), scope) { event ->
+            if (event is RemoteEvent.VoiceMicChanged) onMic(event.mic)
+        }
+
+    suspend fun setMic(id: String, paused: Boolean) {
+        post("mic", buildJsonObject {
+            put("id", id)
+            put("paused", paused)
+        })
+    }
+
     /**
      * ICE servers for a new call on a session. `resume` after a drop fails with a 409 `ServerError` if voice was
      * stopped or moved to another session meanwhile.
      */
-    suspend fun start(sessionId: String, resume: Boolean, reason: String?): List<VoiceIceServer> {
+    suspend fun start(sessionId: String, resume: Boolean, micPaused: Boolean, reason: String?): Start {
         val body = buildJsonObject {
             put("sessionId", sessionId)
             put("resume", resume)
+            put("micPaused", micPaused)
             reason?.let { put("reason", it) }
         }
         val reply = BirdsongJson.parseToJsonElement(post("start", body)).jsonObject
-        return reply["iceServers"]?.jsonArray.orEmpty().map(VoiceIceServer::decode)
+        val servers = reply["iceServers"]?.jsonArray.orEmpty().map(VoiceIceServer::decode)
+        return Start(servers, reply["mic"]?.let { BirdsongJson.decodeFromJsonElement<VoiceMic>(it) })
     }
 
     /** The tablet's SDP offer → Inworld's answer; the Mac attaches to the call before replying. */

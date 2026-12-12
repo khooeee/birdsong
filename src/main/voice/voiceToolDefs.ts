@@ -66,5 +66,6 @@ export const voiceToolDefs = [
     },
     ["query"],
   ),
-  tool("stop_voice", "Turn voice off when the user says to stop listening, go to sleep, or goodbye."),
+  tool("stop_listening", "Pause the microphone when the user asks to stop listening or mute their mic. Keep voice and announcements on."),
+  tool("stop_voice", "Disconnect when the user asks to end voice, go to sleep, or says goodbye."),
 ];

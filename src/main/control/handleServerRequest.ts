@@ -60,6 +60,7 @@ export async function handleServerRequest(
   if (pathname === "/voice" || pathname.startsWith("/voice/")) {
     // The mobile token only: scripts and agents (with the local token) can't take the mic.
     if (!bearerAuthorized(req.headers.authorization, remoteToken)) return sendJson(res, 401, { error: "Unauthorized" });
+    if (req.method === "GET" && pathname === "/voice/events") return hub.openVoice(req, res, voice.phoneMic);
     if (req.method === "POST" && pathname === "/voice/message") {
       return handleVoiceMessage(req, res, url.searchParams, sessions);
     }

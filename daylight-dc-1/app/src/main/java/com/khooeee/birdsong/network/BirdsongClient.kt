@@ -23,7 +23,7 @@ class BirdsongClient(val config: ServerConfig) {
     private val http = BirdsongHttp(config)
 
     /** Starts, answers and stops voice calls on this Mac. */
-    val voice = VoiceClient(http)
+    val voice = VoiceClient(http, this)
 
     /** Lists, reads and saves files in a session's working folders. */
     val files = FileClient(http)

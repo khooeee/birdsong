@@ -14,5 +14,6 @@ export interface VoiceToolContext {
   searching: () => string[];
   /** Notices queued but not yet spoken, removed from the queue so they are not announced again. */
   takeNotices: () => string[];
+  stopListening: () => void;
   stopVoice: () => void;
 }

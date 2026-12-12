@@ -13,6 +13,9 @@ export function registerVoiceIpc(voice: VoiceAgent): void {
   const models = inworldCatalog(listInworldModels);
   const voices = inworldCatalog(listInworldVoices);
   ipcMain.handle("voice:toggle", (_e, sessionId: unknown) => voice.toggle(typeof sessionId === "string" ? sessionId : ""));
+  ipcMain.handle("voice:mic", (_e, sessionId: unknown, paused: unknown) => {
+    if (typeof sessionId === "string" && typeof paused === "boolean") voice.setDesktopMicPaused(sessionId, paused);
+  });
   ipcMain.handle("voice:status", () => voice.getStatus());
   ipcMain.handle("voice:preferences", () => voice.preferences.read());
   ipcMain.handle("voice:savePreferences", (_e, value: unknown) => voice.preferences.save(value));

@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionEventListener } from "../sessions/SessionEventListener";
 import type { SessionManager } from "../sessions/SessionManager";
+import type { PhoneMic } from "../voice/PhoneMic";
 import { AgentUpdateStreams } from "./AgentUpdateStreams";
 import { remoteKeybindings } from "./remoteKeybindings";
 import { remoteSessionList } from "./remoteSessionList";
@@ -20,6 +21,7 @@ const RESET_TURNS = 50;
 export class RemoteEventHub {
   readonly turnDetails: TurnDetailHub;
   readonly agentUpdates = new AgentUpdateStreams();
+  private voiceStreams = new Set<SseStream>();
   private listStreams = new Set<SseStream>();
   private transcriptStreams = new Map<string, Set<SseStream>>();
   private pendingTurns = new Map<string, Map<string, TranscriptTurn>>();
@@ -29,6 +31,18 @@ export class RemoteEventHub {
   constructor(private sessions: SessionManager) {
     this.turnDetails = new TurnDetailHub(sessions);
     sessions.subscribe(this.onEvent);
+  }
+
+  /** A call outlives the visible transcript, even while the phone is locked. */
+  openVoice(req: IncomingMessage, res: ServerResponse, mic: PhoneMic): void {
+    const stream = new SseStream(req, res, () => {
+      unsubscribe();
+      this.voiceStreams.delete(stream);
+    });
+    this.voiceStreams.add(stream);
+    const send = () => stream.send("voiceMic", mic.snapshot());
+    const unsubscribe = mic.changes.subscribe(send);
+    send();
   }
 
   /** `GET /events`: the rail now, then on every change. */
@@ -76,6 +90,7 @@ export class RemoteEventHub {
   }
 
   closeAll(): void {
+    for (const stream of this.voiceStreams) stream.close();
     for (const stream of this.listStreams) stream.close();
     for (const streams of this.transcriptStreams.values()) for (const stream of streams) stream.close();
     this.turnDetails.closeAll();

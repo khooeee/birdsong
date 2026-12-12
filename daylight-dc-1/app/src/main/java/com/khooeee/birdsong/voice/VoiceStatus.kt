@@ -8,6 +8,7 @@ data class VoiceStatus(
     val sessionId: String? = null,
     val state: VoiceState = VoiceState.Off,
     val error: String? = null,
+    val micPaused: Boolean = false,
 ) {
     /** The session voice is on right now; null while it's off. */
     val voicedId get() = sessionId.takeIf { state != VoiceState.Off }

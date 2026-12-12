@@ -1,15 +1,16 @@
 import Foundation
 
-/// The desktop app's voice routes. The phone only asks the Mac to start (on a session), answer its offer, mark the
-/// call open, and stop; the Mac drives the call itself, and the audio goes straight to Inworld.
+/// The Mac coordinates the mic and drives the call. Audio goes straight to Inworld.
 final class VoiceClient: Sendable {
     private struct StartBody: Encodable {
         let sessionId: String
         let resume: Bool
+        let micPaused: Bool
         let reason: String?
     }
 
-    private struct Start: Decodable {
+    struct Start: Decodable {
+        let mic: VoiceMic?
         let iceServers: [VoiceIceServer]
     }
 
@@ -32,9 +33,14 @@ final class VoiceClient: Sendable {
 
     /// ICE servers for a new call on a session. `resume` after a drop fails with 409 if voice was stopped or moved
     /// to another session meanwhile.
-    func start(sessionId: String, resume: Bool, reason: String?) async throws -> [VoiceIceServer] {
-        let data = try await post(["voice", "start"], body: StartBody(sessionId: sessionId, resume: resume, reason: reason))
-        return try JSONDecoder().decode(Start.self, from: data).iceServers
+    func start(sessionId: String, resume: Bool, micPaused: Bool, reason: String?) async throws -> Start {
+        let body = StartBody(sessionId: sessionId, resume: resume, micPaused: micPaused, reason: reason)
+        let data = try await post(["voice", "start"], body: body)
+        return try JSONDecoder().decode(Start.self, from: data)
+    }
+
+    func setMic(_ mic: VoiceMic) async throws {
+        _ = try await post(["voice", "mic"], body: mic)
     }
 
     /// The phone's SDP offer → Inworld's answer; the Mac attaches to the call before replying.

@@ -43,6 +43,15 @@ fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) 
     val state = if (status.sessionId == sessionId) status.state else VoiceState.Off
     val elsewhere = status.voicedId.let { it != null && it != sessionId }
     val label = if (state != VoiceState.Off) "Stop voice" else if (elsewhere) "Move voice here" else "Start voice"
+    if (state is VoiceState.Live) {
+        val paused = status.micPaused
+        val listen = { voice.toggleListening(sessionId) }
+        if (paused) {
+            FilledTonalIconButton(onClick = listen) { Icon(BirdsongIcons.MicOff, "Resume listening") }
+        } else {
+            IconButton(onClick = listen) { Icon(BirdsongIcons.Mic, "Stop listening") }
+        }
+    }
     when (state) {
         VoiceState.Off -> if (elsewhere) {
             OutlinedIconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }

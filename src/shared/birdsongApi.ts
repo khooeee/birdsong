@@ -257,6 +257,7 @@ export interface BirdsongApi {
   onPromptComplete: Subscription<"prompt:complete">;
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
   toggleVoice: (sessionId: string) => Promise<void>;
+  setVoiceMicPaused: (sessionId: string, paused: boolean) => Promise<void>;
   getVoiceStatus: () => Promise<VoiceStatus>;
   getVoicePreferences: () => Promise<VoicePreferences>;
   saveVoicePreferences: (preferences: VoicePreferences) => Promise<VoicePreferences>;

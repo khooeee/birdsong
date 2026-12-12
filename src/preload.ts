@@ -152,6 +152,7 @@ const api: BirdsongApi = {
     return unsubscribe;
   },
   toggleVoice: (sessionId) => ipcRenderer.invoke("voice:toggle", sessionId),
+  setVoiceMicPaused: (sessionId, paused) => ipcRenderer.invoke("voice:mic", sessionId, paused),
   getVoiceStatus: () => ipcRenderer.invoke("voice:status"),
   getVoicePreferences: () => ipcRenderer.invoke("voice:preferences"),
   saveVoicePreferences: (preferences) => ipcRenderer.invoke("voice:savePreferences", preferences),
