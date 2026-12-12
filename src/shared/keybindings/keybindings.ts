@@ -1,8 +1,7 @@
 import type { RailMode } from "../railMode";
 
-type Scope = RailMode | "all" | "session-or-diff" | "new-session";
-/** A rail mode, or the New Session modal, where only its own shortcuts and Focus Prompt apply. */
-type BindingMode = RailMode | "new-session";
+type Scope = RailMode | "all" | "session-or-diff";
+type BindingMode = RailMode;
 type Binding = {
   label: string;
   keys: readonly string[];
@@ -70,18 +69,6 @@ const keybindings = {
   findNext: { label: "Find Next in File", keys: ["Primary+G"], desktop: "files" },
   findPrevious: { label: "Find Previous in File", keys: ["Primary+Shift+G"], desktop: "files" },
   wordWrap: { label: "Toggle Word Wrap", keys: ["Alt+Z"], desktop: "files" },
-  // New Session modal agent picks. Mistral Vibe and Muse Code start unassigned.
-  chooseAntigravity: { label: "Choose Antigravity", keys: ["Primary+1"], desktop: "new-session" },
-  chooseClaude: { label: "Choose Claude Code", keys: ["Primary+2"], desktop: "new-session" },
-  chooseCodex: { label: "Choose Codex", keys: ["Primary+3"], desktop: "new-session" },
-  chooseCopilot: { label: "Choose Copilot", keys: ["Primary+4"], desktop: "new-session" },
-  chooseDevin: { label: "Choose Devin", keys: ["Primary+5"], desktop: "new-session" },
-  chooseGrok: { label: "Choose Grok Build", keys: ["Primary+6"], desktop: "new-session" },
-  chooseKilo: { label: "Choose Kilo", keys: ["Primary+7"], desktop: "new-session" },
-  chooseVibe: { label: "Choose Mistral Vibe", keys: [], desktop: "new-session" },
-  chooseMuse: { label: "Choose Muse Code", keys: [], desktop: "new-session" },
-  chooseOpencode: { label: "Choose OpenCode", keys: ["Primary+8"], desktop: "new-session" },
-  choosePi: { label: "Choose Pi", keys: ["Primary+9"], desktop: "new-session" },
 } as const satisfies Record<string, Binding>;
 
 export type KeybindingId = keyof typeof keybindings;
@@ -109,7 +96,5 @@ export function bindingScope(id: KeybindingId, platform: KeybindingPlatform): Sc
 
 export function bindingInMode(id: KeybindingId, platform: KeybindingPlatform, mode: BindingMode): boolean {
   const scope = bindingScope(id, platform);
-  // App-wide shortcuts stand down while the modal is open; it handles Focus Prompt itself.
-  if (mode === "new-session") return scope === "new-session" || (id === "focusPrompt" && scope !== undefined);
   return scope === "all" || scope === mode || (scope === "session-or-diff" && mode !== "files");
 }
