@@ -10,13 +10,13 @@ export function exampleWorkflow(reviewer: AgentKind): Workflow {
       { id: id(), kind: "prompt", prompt: "Plan this. Don't write code yet.\n\n{{input}}", needsOk: true },
       { id: id(), kind: "prompt", prompt: "Implement the plan and open a pull request." },
       {
-        id: id(), kind: "repeat", until: "passed", max: 5, steps: [
+        id: id(), kind: "repeat", until: ["passed"], max: 5, steps: [
           { id: id(), kind: "wait", until: "checks" },
           { id: id(), kind: "prompt", prompt: "Fix the failing checks and push.\n\n{{previous}}" },
         ],
       },
       {
-        id: id(), kind: "repeat", until: "approved", max: 3, steps: [
+        id: id(), kind: "repeat", until: ["approved"], max: 3, steps: [
           {
             id: id(), kind: "prompt", agent: reviewer, outcomes: ["approved", "changes_needed"],
             prompt: "Review this pull request for bugs. Don't change any code.\n\n{{previous}}",

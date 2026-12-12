@@ -150,7 +150,8 @@ export class WorkflowRunner {
       session.workflowRun = { ...ended, outOfRounds: true };
       const group = steps[run.at.step];
       return this.pause(session, session.workflowRun, group?.kind === "repeat"
-        ? `Ran ${group.max} times without ending as "${group.until}".` : "The Repeat ran out of rounds.");
+        ? `Ran ${group.max} times without ending as ${orList(group.until.map((until) => `"${until}"`))}.`
+        : "The Repeat ran out of rounds.");
     }
     if (next) return this.enter(session, { ...ended, at: next });
     session.workflowRun = undefined;

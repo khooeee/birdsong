@@ -6,7 +6,7 @@ export function newStep(kind: WorkflowStep["kind"], until?: WorkflowWaitStep["un
   switch (kind) {
     case "prompt": return { id, kind, prompt: "" };
     case "wait": return until && { id, kind, until, minutes: until === "time" ? 10 : undefined };
-    case "if": return { id, kind, outcome: "", steps: [] };
-    case "repeat": return { id, kind, until: "", max: 5, steps: [] };
+    case "if": return { id, kind, outcomes: [], steps: [] };
+    case "repeat": return { id, kind, until: [], max: 5, steps: [] };
   }
 }

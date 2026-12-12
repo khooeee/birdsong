@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { workflowOutcomes } from "../../../shared/workflowOutcomes";
 import { newStepKinds } from "./newStepKinds";
 import { NudgeButton } from "./NudgeButton";
-import { OutcomeSelect } from "./OutcomeSelect";
+import { OutcomeChecks } from "./OutcomeChecks";
 import { PromptStepFields } from "./PromptStepFields";
 import { RepeatStepFields } from "./RepeatStepFields";
 import type { WorkflowDraft } from "./useWorkflowDraft";
@@ -58,11 +58,11 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
       {step.kind === "wait" && <WaitStepFields waits={draft.waits} step={step} disabled={disabled} onChange={change} />}
       {step.kind === "if" && (
         <>
-          <OutcomeSelect label="Run these steps if the last outcome is" value={step.outcome}
+          <OutcomeChecks label="Run these steps if the last outcome is" value={step.outcomes}
             options={outcomes} disabled={disabled}
-            onChange={(outcome) => change({ ...step, outcome })} />
+            onChange={(checked) => change({ ...step, outcomes: checked })} />
           <p className="crons-hint">{outcomes.length
-            ? "If the outcome doesn’t match, Birdsong skips this group."
+            ? "Check one or more. If the outcome matches none, Birdsong skips this group."
             : "Set outcomes on an earlier prompt or add a GitHub snooze above this group."}</p>
         </>
       )}
@@ -70,8 +70,8 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
         <>
           <RepeatStepFields step={step} outcomes={outcomes} disabled={disabled} onChange={change} />
           <p className="crons-hint">{outcomes.length
-            ? "The loop ends as soon as a step returns this outcome. If the limit is reached first, the workflow pauses."
-            : "Set outcomes on a prompt inside this loop or add a GitHub snooze. Then choose which outcome ends the loop."}</p>
+            ? "Check one or more. The loop ends as soon as a step returns any of them. If the limit is reached first, the workflow pauses."
+            : "Set outcomes on a prompt inside this loop or add a GitHub snooze. Then check which outcomes end the loop."}</p>
         </>
       )}
       <div className="workflow-actions">

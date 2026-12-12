@@ -9,7 +9,7 @@ export function enterStep(
     const next = steps[step]!;
     if (next.kind === "repeat") return { step, inner: 0, round: 1 };
     if (next.kind !== "if") return { step };
-    if (next.outcome === outcome) return { step, inner: 0 };
+    if (outcome !== undefined && next.outcomes.includes(outcome)) return { step, inner: 0 };
   }
   return undefined;
 }

@@ -3,7 +3,7 @@ import { enterStep } from "./enterStep";
 import type { WorkflowPosition } from "./WorkflowPosition";
 
 /**
- * Where a run goes when the step at `at` ends: a Repeat stops as soon as a step in it ends as its outcome.
+ * Where a run goes when the step at `at` ends: a Repeat stops as soon as a step in it ends as one of its outcomes.
  * `ended` is that step's own outcome, and `last` the last one any step gave. Undefined finishes the run.
  */
 export function nextPosition(
@@ -12,7 +12,7 @@ export function nextPosition(
   const group = steps[at.step];
   const after = () => enterStep(steps, at.step + 1, ended ?? last);
   if (!group || !("steps" in group)) return after();
-  if (group.kind === "repeat" && ended === group.until) return after();
+  if (group.kind === "repeat" && ended !== undefined && group.until.includes(ended)) return after();
   const inner = (at.inner ?? 0) + 1;
   if (inner < group.steps.length) return { ...at, inner };
   if (group.kind === "if") return after();

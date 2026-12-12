@@ -32,10 +32,11 @@ function within<T>(index: number, run: () => T): T {
 
 /** A group that matches an outcome nothing gives would be skipped, or repeat, for no visible reason. */
 function checkMatches(step: WorkflowStep, before: readonly WorkflowStep[]): void {
-  if (step.kind === "if" && !workflowOutcomes(before).includes(step.outcome)) {
-    throw new Error(`no step above it ends as "${step.outcome}"`);
-  }
-  if (step.kind === "repeat" && !workflowOutcomes(step.steps).includes(step.until)) {
-    throw new Error(`no step in the Repeat ends as "${step.until}"`);
-  }
+  if (step.kind === "if") requireOutcomes(step.outcomes, workflowOutcomes(before), "no step above it ends as");
+  if (step.kind === "repeat") requireOutcomes(step.until, workflowOutcomes(step.steps), "no step in the Repeat ends as");
+}
+
+function requireOutcomes(wanted: readonly string[], available: readonly string[], missing: string): void {
+  const unknown = wanted.find((outcome) => !available.includes(outcome));
+  if (unknown !== undefined) throw new Error(`${missing} "${unknown}"`);
 }
