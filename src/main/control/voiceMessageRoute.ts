@@ -53,5 +53,5 @@ async function sendVoicePrompt(
   const delivered = turns.find((turn) => turn.user?.id === messageId ||
     turn.events.some((item) => item.role === "user" && item.id === messageId));
   if (delivered) return delivered.id;
-  return sessions.enqueuePrompt(sessionId, await transcribeVoiceMessage(audio), messageId);
+  return sessions.enqueuePrompt(sessionId, await transcribeVoiceMessage(audio), { messageId, fromUser: true });
 }

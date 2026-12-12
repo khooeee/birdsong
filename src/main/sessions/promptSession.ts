@@ -1,16 +1,21 @@
 import { formatAgentError } from "../../shared/formatAgentError";
+import { isSessionSnoozed } from "../../shared/isSessionSnoozed";
+import { getAppSettings } from "../appSettings";
+import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
 import { clearUsageLimitResume } from "./clearUsageLimitResume";
 
+type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; fromUser?: boolean };
+
 /**
  * Send a prompt and return its turn id. `wait` blocks until the turn finishes; `queue` holds the prompt behind a
- * running turn instead of steering it.
+ * running turn instead of steering it. `fromUser` marks a message the user sent, which Pin on send may pin.
  */
 export async function promptSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
   prompt: string | { planEventId: string },
-  { wait = false, messageId, queue }: { wait?: boolean; messageId?: string; queue?: boolean } = {},
+  { wait = false, messageId, queue, fromUser }: PromptOptions = {},
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
@@ -19,6 +24,10 @@ export async function promptSession(
   clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
   session.promptSuggestion = undefined;
+  // Pinning would end a snooze and drop its prompt, so snoozed sessions stay snoozed.
+  if (fromUser && getAppSettings().pinOnSend && !isSessionSnoozed(session)) {
+    state.railLists = pinSessionInLists(state.railLists, session.id);
+  }
   state.bumpSession(session.id);
   state.emitSessions();
   try {

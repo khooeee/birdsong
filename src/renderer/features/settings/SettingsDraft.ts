@@ -8,6 +8,7 @@ export type SettingsDraft = {
   soundEnabled: boolean;
   promptSuggestions: boolean;
   askAgentPermissions: boolean;
+  pinOnSend: boolean;
   sessionListMax: string;
   snoozeNextDayEnabled: boolean;
   snoozeNextDayTime: string;
