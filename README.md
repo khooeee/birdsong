@@ -397,6 +397,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+,**: Open settings
 
+**Cmd/Ctrl+F** in Settings: Search across all Settings sections. Use Up/Down to select a match, Enter to jump to it, and Escape to dismiss search.
+
 **Cmd/Ctrl+1**: Switch between Home's chat and the previous session
 
 **Cmd/Ctrl+2**: Switch between Home's file explorer and the previous session's files
