@@ -19,7 +19,7 @@ export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
   const latest = turns.at(-1);
   const finished = turns.findLast((turn) => turn.status !== "running");
   const searching = ctx.searching();
-  const unannounced = ctx.takeNotices();
+  const unannounced = ctx.takeNotices(finished?.id);
   return {
     status: spokenStatus(session.status),
     ...(session.error ? { error: session.error } : {}),

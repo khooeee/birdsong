@@ -40,6 +40,11 @@ export class VoiceCall {
     return answer;
   }
 
+  /** The media can still be live while the sideband reattaches. */
+  get connected(): boolean {
+    return this.socket?.readyState === WebSocket.OPEN;
+  }
+
   send(event: object): void {
     if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(event));
   }

@@ -2,6 +2,7 @@ import type { VoiceStatus } from "../../shared/voiceStatus";
 import { isRecord } from "../../shared/isRecord";
 import { realtimeErrorMessage } from "./realtimeErrorMessage";
 import { VoiceConversation } from "./VoiceConversation";
+import type { VoiceNotices } from "./VoiceNotices";
 import { VoiceTurnTaking } from "./VoiceTurnTaking";
 
 type Host = {
@@ -10,7 +11,7 @@ type Host = {
   resetIdle: () => void;
   micPaused: () => boolean;
   stopListening: () => void;
-  pokeNotices: () => void;
+  notices: VoiceNotices;
   runTool: (event: Record<string, unknown>) => Promise<void>;
 };
 
@@ -22,11 +23,13 @@ export class VoiceServerEvents {
   private readonly turns: VoiceTurnTaking;
 
   constructor(private readonly conversation: VoiceConversation, private readonly host: Host) {
-    this.turns = new VoiceTurnTaking(conversation, host.send, host.stopListening);
+    this.turns = new VoiceTurnTaking(conversation, host.send, host.stopListening, (id, state) => host.notices.playback(id, state));
   }
 
   pauseInput(): void {
     this.turns.pauseInput();
+    this.conversation.waiting(false);
+    this.host.notices.poke();
     if (!this.conversation.responding && !this.conversation.playing) this.activity("idle");
   }
 
@@ -39,11 +42,13 @@ export class VoiceServerEvents {
   endCall(): void {
     clearTimeout(this.waiting);
     this.turns.reset();
+    this.host.notices.reconnect();
     this.reportedError = null;
   }
 
   handle(event: Record<string, unknown>): void {
     const c = this.conversation;
+    const { notices } = this.host;
     const item = typeof event.item_id === "string" ? event.item_id : "";
     if (this.turns.ignoreInput(String(event.type), item, this.host.micPaused())) return;
     const response = isRecord(event.response) ? event.response : undefined;
@@ -55,7 +60,11 @@ export class VoiceServerEvents {
     switch (event.type) {
       case "error":
         // A rejected response.create has no response id and will never get response.done.
-        if (error && this.turns.responseEnded() && c.responding) this.activity("thinking");
+        if (error && this.turns.responseEnded()) {
+          c.waiting(false);
+          notices.rejected();
+          if (c.responding) this.activity("thinking");
+        }
         return;
       case "input_audio_buffer.speech_started":
         this.turns.input(item);
@@ -65,27 +74,38 @@ export class VoiceServerEvents {
       case "input_audio_buffer.speech_stopped":
       case "input_audio_buffer.cleared":
         c.userSpeaking = false;
+        c.waiting(event.type === "input_audio_buffer.speech_stopped" && !this.turns.input(item).done);
         c.touch();
+        notices.poke();
         return;
       case "input_audio_buffer.committed": {
         const input = this.turns.input(item);
+        if (!input.done) c.waiting(true);
         if (!input.done && !input.overlap && !c.playing && !c.responding) this.activity("thinking");
         return;
       }
       case "conversation.item.input_audio_transcription.delta":
         if (typeof event.delta === "string" && this.turns.partial(item, event.delta)) this.activity("idle");
         return;
+      case "conversation.item.input_audio_transcription.failed":
+        c.waiting(false);
+        notices.poke();
+        return;
       case "conversation.item.input_audio_transcription.completed": {
+        c.waiting(false);
         const text = typeof event.transcript === "string" ? event.transcript.trim() : "";
         if (this.turns.complete(item, text)) {
+          notices.userTurn();
           this.host.resetIdle();
           this.activity("thinking");
-        } else if (!text && !c.playing && !c.responding) {
-          this.activity("idle");
+        } else {
+          if (!text && !c.playing && !c.responding) this.activity("idle");
+          notices.poke();
         }
         return;
       }
       case "response.created":
+        notices.responseStarted(responseId, isRecord(response?.metadata) ? response.metadata.birdsongResult : undefined);
         this.turns.responseStarted(responseId);
         return this.activity("thinking");
       case "response.content_part.added":
@@ -95,24 +115,27 @@ export class VoiceServerEvents {
         return this.activity(c.playing ? "speaking" : "thinking");
       case "output_audio_buffer.stopped":
       case "output_audio_buffer.cleared":
-        if (!this.turns.audioStopped(responseId)) return;
+        if (!this.turns.audioStopped(responseId, event.type === "output_audio_buffer.cleared")) return;
         if (!c.responding) this.activity("idle");
-        this.host.pokeNotices();
+        notices.poke();
         return;
       case "response.output_audio_transcript.done":
         clearTimeout(this.waiting);
-        return c.said(event.transcript);
+        if (c.said(event.transcript, responseId)) notices.said(responseId);
+        return;
       case "response.done": {
+        const completed = response?.status === "completed";
+        notices.responseEnded(responseId, completed);
         if (!this.turns.responseEnded(responseId)) return;
         if (c.responding) return this.activity("thinking");
-        const completed = response?.status === "completed";
         this.activity(c.playing ? "speaking" : "idle", completed ? null : undefined);
         this.reportedError = null;
-        this.host.pokeNotices();
+        notices.poke();
         return;
       }
       case "response.function_call_arguments.done":
         clearTimeout(this.waiting);
+        c.waiting(true);
         void this.host.runTool(event);
         return;
     }

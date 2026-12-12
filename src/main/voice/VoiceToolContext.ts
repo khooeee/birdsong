@@ -12,8 +12,8 @@ export interface VoiceToolContext {
   startSearch: (query: string, depth: "quick" | "deep") => void;
   /** Queries of web searches still running. */
   searching: () => string[];
-  /** Notices queued but not yet spoken, removed from the queue so they are not announced again. */
-  takeNotices: () => string[];
+  /** Hand notices to a status reply and track playback of the coding result it includes. */
+  takeNotices: (lastResultId?: string) => string[];
   stopListening: () => void;
   stopVoice: () => void;
 }

@@ -13,6 +13,7 @@ type Input = { overlap: boolean; partial: string; done: boolean; discarded?: boo
 export class VoiceTurnTaking {
   private readonly inputs = new Map<string, Input>();
   private generating?: string;
+  private latestResponse?: string;
   private playing?: string;
   private interrupted?: string;
   private pending = false;
@@ -21,6 +22,7 @@ export class VoiceTurnTaking {
     private readonly conversation: VoiceConversation,
     private readonly send: (event: object) => void,
     private readonly stopListening: () => void,
+    private readonly playback: (id: string, state: "started" | "stopped" | "cleared") => void,
   ) {}
 
   /** Discard unfinished speech even if its transcript arrives just after the mic is re-enabled. */
@@ -51,14 +53,14 @@ export class VoiceTurnTaking {
   reset(): void {
     this.inputs.clear();
     this.pending = false;
-    this.generating = this.playing = this.interrupted = undefined;
+    this.latestResponse = this.generating = this.playing = this.interrupted = undefined;
     this.conversation.userSpeaking = false;
     this.conversation.responseEnded();
     this.conversation.audioStopped();
   }
 
   responseStarted(id: string): void {
-    this.generating = id;
+    this.latestResponse = this.generating = id;
     this.conversation.responseStarted();
   }
 
@@ -72,18 +74,22 @@ export class VoiceTurnTaking {
   }
 
   audioStarted(id: string): void {
-    this.playing = id || this.generating;
+    this.playing = id || this.latestResponse;
     this.conversation.audioStarted();
+    if (this.playing) this.playback(this.playing, "started");
     if (this.pending) {
       this.interrupt();
       this.respond();
     }
   }
 
-  audioStopped(id?: string): boolean {
+  /** WebRTC buffer events may omit the response id. Use the id captured when playback began. */
+  audioStopped(id: string | undefined, cleared: boolean): boolean {
     if (id && this.playing && id !== this.playing) return false;
+    const stopped = id || this.playing;
     this.playing = undefined;
-    this.conversation.audioStopped();
+    this.conversation.audioStopped(stopped);
+    if (stopped) this.playback(stopped, cleared ? "cleared" : "stopped");
     return true;
   }
 
@@ -161,6 +167,6 @@ export class VoiceTurnTaking {
       this.conversation.responseEnded();
     }
     this.send({ type: "output_audio_buffer.clear" });
-    this.audioStopped();
+    this.audioStopped(this.interrupted, true);
   }
 }
