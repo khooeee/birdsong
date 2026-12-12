@@ -11,17 +11,14 @@ function TimeDefaults({ draft, busy, typeEnabled, onChange }: SettingsFieldsProp
   const locked = busy || !typeEnabled;
   return (
     <div className="snooze-time-defaults">
-      <h3>Time defaults</h3>
       <label className="modal-check">
         <input type="checkbox" checked={draft.snoozeNextDayEnabled} disabled={locked}
           onChange={(event) => onChange({ snoozeNextDayEnabled: event.target.checked })} />
         Use a set time for next-day snoozes
       </label>
-      <label>
-        Re-pin time (local time)
-        <input type="time" value={draft.snoozeNextDayTime} disabled={locked || !draft.snoozeNextDayEnabled}
-          onChange={(event) => onChange({ snoozeNextDayTime: event.target.value })} />
-      </label>
+      <input type="time" aria-label="Re-pin time" value={draft.snoozeNextDayTime}
+        disabled={locked || !draft.snoozeNextDayEnabled}
+        onChange={(event) => onChange({ snoozeNextDayTime: event.target.value })} />
     </div>
   );
 }
