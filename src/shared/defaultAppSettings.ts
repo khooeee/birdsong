@@ -1,3 +1,4 @@
+import { snoozePreferences } from "./snoozePreferences";
 import type { AppSettings } from "./appSettings";
 
 export function defaultAppSettings(): AppSettings {
@@ -24,6 +25,7 @@ export function defaultAppSettings(): AppSettings {
     homeAgent: "claude",
     pinOnSend: false,
     sessionListMax: 200,
+    snoozeTypes: snoozePreferences(),
     snoozeNextDayEnabled: false,
     snoozeNextDayTime: "09:00",
     voiceModel: "inworld/models/deepseek-v4.1-flash",

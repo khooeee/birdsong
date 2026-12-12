@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { formatSnoozeTime } from "../../shared/formatSnoozeTime";
-import { PULL_REQUEST_SNOOZE_LABELS } from "../../shared/pullRequestSnoozeLabels";
+import { PULL_REQUEST_TYPES } from "../../shared/pullRequestTypes";
 import type { WorkflowProgress } from "../../shared/workflowProgress";
 import { workflowStepLabel } from "../../shared/workflowStepLabel";
 import type { ManagedSession } from "../sessions/ManagedSession";
@@ -21,7 +21,7 @@ function actionId(run: WorkflowRun, status: WorkflowProgress["status"]): string 
 }
 
 function snoozingLabel(snooze: NonNullable<WorkflowRun["wait"]>): string {
-  const until = snooze.kind === "time" ? formatSnoozeTime(snooze.until) : PULL_REQUEST_SNOOZE_LABELS[snooze.condition];
+  const until = snooze.kind === "time" ? formatSnoozeTime(snooze.until) : PULL_REQUEST_TYPES[snooze.condition].label;
   return `Snoozing until ${until}`;
 }
 

@@ -13,11 +13,16 @@ const EMPTY_CHECK_GRACE_MS = 5 * CHECK_POLL_MS;
 type Poll = { nextAt: number; inFlight?: boolean; empty?: { head: string; since: number } };
 type Watch = Extract<SessionSnooze, { kind: "pullRequest" }>;
 
+// Exhaustive so a new condition can never silently poll checks.
+const readers = {
+  checks: readPullRequestChecks,
+  approval: readPullRequestApproval,
+  merge: readPullRequestMerge,
+  commitStatus: readPullRequestCommitStatus,
+} satisfies Record<PullRequestSnooze["condition"], (url: string) => Promise<unknown>>;
+
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
-  if (condition === "approval") return readPullRequestApproval(url);
-  if (condition === "merge") return readPullRequestMerge(url);
-  if (condition === "commitStatus") return readPullRequestCommitStatus(url);
-  return readPullRequestChecks(url);
+  return readers[condition](url);
 }
 
 type PullRequestStatus = Awaited<ReturnType<typeof readPullRequestStatus>>;

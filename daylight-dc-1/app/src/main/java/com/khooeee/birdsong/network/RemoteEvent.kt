@@ -7,6 +7,7 @@ import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.RemoteTurnDetail
 import com.khooeee.birdsong.model.SessionBookmarkSnapshot
 import com.khooeee.birdsong.model.SessionList
+import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.model.VoiceMic
 import kotlinx.serialization.Serializable
 
@@ -18,6 +19,7 @@ sealed interface RemoteEvent {
     data class VoiceMicChanged(val mic: VoiceMic) : RemoteEvent
     data class Sessions(val list: SessionList) : RemoteEvent
     data class Keybindings(val chords: Map<String, List<String>>) : RemoteEvent
+    data class SnoozeTypes(val types: List<SnoozeType>) : RemoteEvent
     data class Reset(val turns: List<RemoteTurn>) : RemoteEvent
     data class Turn(val turn: RemoteTurn) : RemoteEvent
     data class Draft(val draft: ComposerDraft) : RemoteEvent
@@ -52,6 +54,7 @@ sealed interface RemoteEvent {
             "voiceMic" -> VoiceMicChanged(BirdsongJson.decodeFromString<VoiceMic>(data))
             "sessions" -> Sessions(BirdsongJson.decodeFromString<SessionList>(data))
             "keybindings" -> Keybindings(BirdsongJson.decodeFromString<Map<String, List<String>>>(data))
+            "snoozeTypes" -> SnoozeTypes(BirdsongJson.decodeFromString<List<SnoozeType>>(data).filter { it.supported })
             "reset" -> Reset(BirdsongJson.decodeFromString<ResetBody>(data).turns)
             "turn" -> Turn(BirdsongJson.decodeFromString<TurnBody>(data).turn)
             "draft" -> Draft(BirdsongJson.decodeFromString<ComposerDraft>(data))

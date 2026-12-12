@@ -1,11 +1,8 @@
-import { PULL_REQUEST_SNOOZE_LABELS } from "./pullRequestSnoozeLabels";
-import type { WorkflowWaitStep } from "./workflow";
+import { SNOOZE_TYPES, type SnoozeType } from "./snoozeTypes";
 
-/** The workflow editor's snooze conditions and the outcomes each can produce. */
-export const WORKFLOW_WAITS: Record<WorkflowWaitStep["until"], { label: string; outcomes: readonly string[] }> = {
-  checks: { label: PULL_REQUEST_SNOOZE_LABELS.checks, outcomes: ["passed", "failed", "merged", "closed"] },
-  approval: { label: PULL_REQUEST_SNOOZE_LABELS.approval, outcomes: ["approved", "merged", "closed"] },
-  merge: { label: PULL_REQUEST_SNOOZE_LABELS.merge, outcomes: ["merged", "closed"] },
-  commitStatus: { label: PULL_REQUEST_SNOOZE_LABELS.commitStatus, outcomes: ["passed", "failed", "closed"] },
-  time: { label: "some time passes", outcomes: [] },
-};
+type Wait = Exclude<SnoozeType, { workflow: null }>;
+
+/** All supported waits, including types hidden from the picker in previously saved workflows. */
+export const WORKFLOW_WAITS = Object.fromEntries(
+  SNOOZE_TYPES.flatMap(({ key, workflow }) => workflow ? [[key, workflow]] : []),
+) as Record<Wait["key"], Wait["workflow"]>;

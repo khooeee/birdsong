@@ -1,3 +1,4 @@
+import { enabledSnoozeTypes } from "../../shared/enabledSnoozeTypes";
 import { errorMessage } from "../../shared/errorMessage";
 import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
@@ -110,6 +111,8 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
       if (pinned === false) sessions.unpinSession(sessionId);
       return { ...summary(sessionId), ...(pinned === undefined ? {} : { pinned }) };
     }
+    case "list_snooze_types":
+      return enabledSnoozeTypes(sessions.getSettings().snoozeTypes);
     case "snooze_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
       const { snooze, ...added } = await addRequestedSnooze(sessions, sessionId, args);

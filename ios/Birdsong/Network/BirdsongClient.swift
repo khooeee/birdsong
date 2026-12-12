@@ -37,6 +37,15 @@ final class BirdsongClient: Sendable {
     private let current = Mutex(HTTPConnection())
     private let shortcuts = Mutex<[String: [String]]>([:])
 
+    static let snoozeTypesChanged = Notification.Name("BirdsongSnoozeTypesChanged")
+    @MainActor var snoozeTypes: [SnoozeType]? {
+        didSet {
+            if oldValue != snoozeTypes {
+                NotificationCenter.default.post(name: Self.snoozeTypesChanged, object: self)
+            }
+        }
+    }
+
     @MainActor private var composerDrafts: [String: ComposerDraftSync] = [:]
 
     @MainActor

@@ -1,3 +1,4 @@
+import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
@@ -13,6 +14,7 @@ export type SettingsDraft = {
   pinOnSend: boolean;
   sessionListMax: string;
   snoozeNextDayEnabled: boolean;
+  snoozeTypes: SnoozePreference[];
   snoozeNextDayTime: string;
   homeCwd: string;
   homeAgent: AgentKind;

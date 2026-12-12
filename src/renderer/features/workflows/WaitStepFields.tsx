@@ -2,7 +2,8 @@ import type { WorkflowWaitStep } from "../../../shared/workflow";
 import { WORKFLOW_WAITS } from "../../../shared/workflowWaits";
 import { ModalSelect } from "../modals/ModalSelect";
 
-export function WaitStepFields({ step, disabled, onChange }: {
+export function WaitStepFields({ step, waits, disabled, onChange }: {
+  waits: WorkflowWaitStep["until"][];
   step: WorkflowWaitStep;
   disabled: boolean;
   onChange: (step: WorkflowWaitStep) => void;
@@ -15,9 +16,12 @@ export function WaitStepFields({ step, disabled, onChange }: {
       <div className="workflow-fields">
         <label>
           Snooze until
-          <ModalSelect value={step.until} disabled={disabled}
+          <ModalSelect value={step.until} disabled={disabled || !waits.length}
             onChange={(event) => setUntil(event.target.value as WorkflowWaitStep["until"])}>
-            {Object.entries(WORKFLOW_WAITS).map(([until, { label }]) => <option key={until} value={until}>{label}</option>)}
+            {!waits.includes(step.until) && (
+              <option disabled value={step.until}>{WORKFLOW_WAITS[step.until].label} (disabled in Settings)</option>
+            )}
+            {waits.map((until) => <option key={until} value={until}>{WORKFLOW_WAITS[until].label}</option>)}
           </ModalSelect>
         </label>
         {step.until === "time" && (

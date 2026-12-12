@@ -100,6 +100,7 @@ final class EventSubscription {
                     timeout = Self.firstEventTimeout
                     set(.live)
                     if Task.isCancelled { return }
+                    if case .snoozeTypes(let types) = event { client.snoozeTypes = types }
                     if case .iosKeybindings(let bindings) = event { client.updateKeybindings(bindings) }
                     onEvent?(event)
                 }

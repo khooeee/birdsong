@@ -1,8 +1,11 @@
+import { SnoozeTypeList } from "./SnoozeTypeList";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 export function SnoozeSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
+      <SnoozeTypeList draft={draft} busy={busy} onChange={onChange} />
+      <h3>Time defaults</h3>
       <label className="modal-check">
         <input
           type="checkbox"

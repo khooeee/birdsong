@@ -15,8 +15,7 @@ import type { ThemeSettings } from "./themeSettings";
 import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
-import type { PullRequestSnooze } from "./pullRequestSnooze";
-import type { SessionSnooze } from "./sessionSnooze";
+import type { SnoozeRequest } from "./snoozeRequest";
 import type { CronsSnapshot } from "./cronsSnapshot";
 import type { Workflow } from "./workflow";
 import type { WorkflowsSnapshot } from "./workflowsSnapshot";
@@ -81,14 +80,7 @@ export interface BirdsongApi {
   setSessionTags: (sessionId: string, tags: string[]) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
-  /** Snoozes until a time, replacing any snooze the session has. */
-  snoozeSession: (sessionId: string, at: string, prompt?: string) => Promise<SessionSnooze>;
-  snoozeSessionForPullRequest: (
-    sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: string, rememberUrl?: boolean,
-  ) => Promise<SessionSnooze>;
-  /** Snoozes until another session finishes its work; one already done ends it at once. */
-  snoozeSessionAfterSession: (sessionId: string, afterSessionId: string, prompt?: string) => Promise<SessionSnooze>;
-  snoozeSessionInGroup: (sessionId: string, group: string) => Promise<SessionSnooze>;
+  snoozeSession: (sessionId: string, request: SnoozeRequest) => Promise<void>;
   wakeSnoozeGroup: (group: string) => Promise<string[]>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
   addSessionPullRequest: (sessionId: string, url: string) => Promise<void>;

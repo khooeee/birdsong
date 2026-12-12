@@ -1,11 +1,10 @@
+import { PULL_REQUEST_TYPES } from "../../shared/pullRequestTypes";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { snoozeGroupName } from "../../shared/snoozeGroupName";
 import { cleanSnoozePrompt } from "../sessions/cleanSnoozePrompt";
-
-const CONDITIONS: readonly unknown[] = ["checks", "approval", "merge", "commitStatus"] satisfies PullRequestSnooze["condition"][];
 
 function readTrigger(fields: Record<string, unknown>): SessionSnooze | undefined {
   const { kind, until, url, condition, sessionId, title } = fields;
@@ -14,8 +13,10 @@ function readTrigger(fields: Record<string, unknown>): SessionSnooze | undefined
   }
   if (kind === "pullRequest") {
     const pr = githubPullRequest(url);
-    const watched = CONDITIONS.includes(condition) ? condition as PullRequestSnooze["condition"] : "checks";
-    return pr && { kind, url: pr.url, condition: watched };
+    // A PR saved before conditions existed always watched checks.
+    const watched = condition ?? "checks";
+    if (typeof watched !== "string" || !Object.hasOwn(PULL_REQUEST_TYPES, watched)) return undefined;
+    return pr && { kind, url: pr.url, condition: watched as PullRequestSnooze["condition"] };
   }
   if (kind === "session" && typeof sessionId === "string" && sessionId) {
     return { kind, sessionId, title: sessionTitleLine(typeof title === "string" ? title : "") };

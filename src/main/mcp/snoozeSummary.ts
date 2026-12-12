@@ -1,18 +1,13 @@
+import { PULL_REQUEST_TYPES } from "../../shared/pullRequestTypes";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
+import type { SnoozeRequest } from "../../shared/snoozeRequest";
 import { localIsoTime } from "../storage/localIsoTime";
 
-const PULL_REQUEST_KEYS = {
-  checks: "pullRequestUrl",
-  approval: "pullRequestApprovalUrl",
-  merge: "pullRequestMergeUrl",
-  commitStatus: "pullRequestCommitStatusUrl",
-} as const;
-
-/** A snooze in snooze_session's own field names, so an agent can read it back or set it again. */
-export function snoozeSummary(snooze: SessionSnooze) {
-  if (snooze.kind === "manual") return { group: snooze.group };
+/** A snooze in snooze_session's own field names, also readable when its type has since been disabled. */
+export function snoozeSummary(snooze: SessionSnooze): SnoozeRequest {
+  if (snooze.kind === "manual") return { type: "manual", inputs: { group: snooze.group } };
   const prompt = snooze.prompt ? { prompt: snooze.prompt } : {};
-  if (snooze.kind === "time") return { at: localIsoTime(new Date(snooze.until)), ...prompt };
-  if (snooze.kind === "session") return { afterSessionId: snooze.sessionId, ...prompt };
-  return { [PULL_REQUEST_KEYS[snooze.condition]]: snooze.url, ...prompt };
+  if (snooze.kind === "time") return { type: "time", inputs: { at: localIsoTime(new Date(snooze.until)) }, ...prompt };
+  if (snooze.kind === "session") return { type: "session", inputs: { afterSessionId: snooze.sessionId }, ...prompt };
+  return { type: PULL_REQUEST_TYPES[snooze.condition].type, inputs: { url: snooze.url }, ...prompt };
 }

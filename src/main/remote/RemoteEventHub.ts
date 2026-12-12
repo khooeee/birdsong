@@ -1,3 +1,4 @@
+import { enabledSnoozeTypes } from "../../shared/enabledSnoozeTypes";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionEventListener } from "../sessions/SessionEventListener";
@@ -49,6 +50,7 @@ export class RemoteEventHub {
   openList(req: IncomingMessage, res: ServerResponse): void {
     const stream = new SseStream(req, res, () => this.listStreams.delete(stream));
     this.listStreams.add(stream);
+    this.sendSnoozeTypes([stream]);
     stream.send("sessions", remoteSessionList(this.sessions.list()));
     this.sendKeybindings([stream]);
   }
@@ -98,6 +100,7 @@ export class RemoteEventHub {
   }
 
   private readonly onEvent: SessionEventListener = (channel, payload) => {
+    if (channel === "snoozeTypes:changed") this.sendSnoozeTypes(this.listStreams);
     if (channel === "sessions:changed") this.queueList();
     if (channel === "keybindings:changed" && this.listStreams.size) {
       this.sendKeybindings(this.listStreams);
@@ -120,6 +123,11 @@ export class RemoteEventHub {
       this.broadcast(sessionId, "reset", { sessionId, turns: turns.slice(-RESET_TURNS).map(toRemoteTurn) });
     }
   };
+
+  private sendSnoozeTypes(streams: Iterable<SseStream>): void {
+    const types = enabledSnoozeTypes(this.sessions.getSettings().snoozeTypes);
+    for (const stream of streams) stream.send("snoozeTypes", types);
+  }
 
   private sendKeybindings(streams: Iterable<SseStream>): void {
     const overrides = this.sessions.getSettings().keybindings;

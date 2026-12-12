@@ -37,9 +37,9 @@ final class SessionPullRequestLinks: UIStackView {
         ])
     }
 
-    func update(_ urls: [String]?) {
+    func update(_ urls: [String]?, refreshMenu: Bool = false) {
         let next = (urls ?? []).compactMap(GitHubPullRequest.init)
-        guard next != links else { return }
+        guard refreshMenu || next != links else { return }
         links = next
         manager?.update(next)
 

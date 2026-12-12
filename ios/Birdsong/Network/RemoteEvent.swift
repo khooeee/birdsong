@@ -5,6 +5,7 @@ import Foundation
 enum RemoteEvent: Sendable {
     case sessions(SessionList)
     case voiceMic(VoiceMic)
+    case snoozeTypes([SnoozeType])
     case iosKeybindings([String: [String]])
     case reset([RemoteTurn])
     case turn(RemoteTurn)
@@ -31,6 +32,7 @@ enum RemoteEvent: Sendable {
         switch name {
         case "voiceMic": return .voiceMic(try decoder.decode(VoiceMic.self, from: bytes))
         case "sessions": return .sessions(try decoder.decode(SessionList.self, from: bytes))
+        case "snoozeTypes": return .snoozeTypes(try decoder.decode([SnoozeType].self, from: bytes).filter(\.supported))
         case "iosKeybindings": return .iosKeybindings(try decoder.decode([String: [String]].self, from: bytes))
         case "reset": return .reset(try decoder.decode(Reset.self, from: bytes).turns)
         case "turn": return .turn(try decoder.decode(Turn.self, from: bytes).turn)

@@ -10,13 +10,8 @@ extension BirdsongClient {
     }
 
     private struct SnoozeBody: Encodable {
-        var at: String?
-        var pullRequestUrl: String?
-        var pullRequestApprovalUrl: String?
-        var pullRequestMergeUrl: String?
-        var pullRequestCommitStatusUrl: String?
-        var afterSessionId: String?
-        var group: String?
+        let type: String
+        let inputs: [String: String]
         var rememberPullRequest: Bool?
         var prompt: String?
     }
@@ -37,32 +32,12 @@ extension BirdsongClient {
         _ = try await sendJSON(request, as: [String: Bool].self)
     }
 
-    func snoozeSession(_ sessionId: String, until: Date, prompt: String?) async throws -> Bool {
-        try await sendSnooze(sessionId, body: SnoozeBody(at: until.ISO8601Format(), prompt: prompt))
-    }
-
-    /// Watches a PR for `condition`: "checks", "approval", "merge" (merged or closed) or "commitStatus".
     func snoozeSession(
-        _ sessionId: String, pullRequest: URL, condition: String, prompt: String?, rememberUrl: Bool
+        _ sessionId: String, type: String, inputs: [String: String], prompt: String?, rememberUrl: Bool?
     ) async throws -> Bool {
-        let url = pullRequest.absoluteString
-        var body = SnoozeBody(rememberPullRequest: rememberUrl, prompt: prompt)
-        switch condition {
-        case "approval": body.pullRequestApprovalUrl = url
-        case "merge": body.pullRequestMergeUrl = url
-        case "commitStatus": body.pullRequestCommitStatusUrl = url
-        default: body.pullRequestUrl = url
-        }
-        return try await sendSnooze(sessionId, body: body)
-    }
-
-    /// Waits for another session to finish; one that is already idle ends the snooze at once.
-    func snoozeSession(_ sessionId: String, afterSession: String, prompt: String?) async throws -> Bool {
-        try await sendSnooze(sessionId, body: SnoozeBody(afterSessionId: afterSession, prompt: prompt))
-    }
-
-    func snoozeSession(_ sessionId: String, group: String) async throws -> Bool {
-        try await sendSnooze(sessionId, body: SnoozeBody(group: group))
+        let body = SnoozeBody(type: type, inputs: inputs, rememberPullRequest: rememberUrl, prompt: prompt)
+        let request = try config.jsonRequest(["sessions", sessionId, "snooze"], body: body)
+        return try await sendJSON(request, as: SnoozeReply.self).pinned
     }
 
     func wakeSnoozeGroup(_ group: String) async throws {
@@ -72,11 +47,6 @@ extension BirdsongClient {
     /// Cancels the snooze and pins the session; true when it is pinned, which Home always is.
     func cancelSnooze(_ sessionId: String) async throws -> Bool {
         let request = config.request(["sessions", sessionId, "snooze"], method: "DELETE")
-        return try await sendJSON(request, as: SnoozeReply.self).pinned
-    }
-
-    private func sendSnooze(_ sessionId: String, body: SnoozeBody) async throws -> Bool {
-        let request = try config.jsonRequest(["sessions", sessionId, "snooze"], body: body)
         return try await sendJSON(request, as: SnoozeReply.self).pinned
     }
 }

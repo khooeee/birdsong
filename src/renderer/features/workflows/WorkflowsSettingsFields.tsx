@@ -1,3 +1,5 @@
+import { enabledSnoozeTypes } from "../../../shared/enabledSnoozeTypes";
+import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { Workflow } from "../../../shared/workflow";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { exampleWorkflow } from "./exampleWorkflow";
@@ -8,7 +10,12 @@ import "../crons/crons.css";
 import "./workflows.css";
 
 /** Settings → Workflows. Keep the list in place behind the editor. */
-export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<typeof useWorkflowsEditor>; busy: boolean }) {
+export function WorkflowsSettingsFields({ editor, busy, snoozeTypes }: {
+  editor: ReturnType<typeof useWorkflowsEditor>;
+  busy: boolean;
+  snoozeTypes: SnoozePreference[];
+}) {
+  const waits = enabledSnoozeTypes(snoozeTypes).flatMap((entry) => entry.workflow ? [entry.key] : []);
   const { snapshot, error, editing, edit, cancelEdit, save, addRef, add, newWorkflow } = editor;
   const blocked = busy || editor.blocked;
   const workflows = snapshot?.workflows ?? [];
@@ -45,7 +52,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
           onClick={() => add({ name: "", steps: [] })}>Add workflow</button>
         <button type="button" className="btn" disabled={blocked}
           onClick={() => void editor.importWorkflow()}>Import workflow</button>
-        {!workflows.length && (
+        {!workflows.length && waits.includes("checks") && (
           <button type="button" className="btn" disabled={blocked}
             onClick={() => add(exampleWorkflow(getAppSettingsCache().lastAgent))}>
             Create "Ship Feature" sample workflow
@@ -53,7 +60,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
         )}
       </div>
       {editing !== null && (
-        <WorkflowForm workflow={workflows[editing] ?? newWorkflow} title={editing < 0 ? "New workflow" : "Edit workflow"}
+        <WorkflowForm waits={waits} workflow={workflows[editing] ?? newWorkflow} title={editing < 0 ? "New workflow" : "Edit workflow"}
           busy={blocked} error={error} onSave={saveEntry} onCancel={cancelEdit} />
       )}
     </>

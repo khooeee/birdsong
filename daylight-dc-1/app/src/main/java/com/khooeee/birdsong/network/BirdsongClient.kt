@@ -12,11 +12,11 @@ import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 /** The desktop app's remote API: sessions, prompts, settings and event streams. */
 class BirdsongClient(val config: ServerConfig) {
@@ -113,18 +113,18 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST")
     }
 
-    private suspend fun sendSnooze(
-        sessionId: String, prompt: String? = null, trigger: JsonObjectBuilder.() -> Unit,
+    /** Snoozes with an enabled type from the desktop and its inputs. Replaces any snooze the session has. */
+    suspend fun snoozeSession(
+        sessionId: String, type: String, inputs: Map<String, String>, prompt: String?, rememberUrl: Boolean?,
     ) {
         val body = buildJsonObject {
-            trigger()
+            put("type", type)
+            putJsonObject("inputs") { inputs.forEach { (key, value) -> put(key, value) } }
             prompt?.let { put("prompt", it) }
+            rememberUrl?.let { put("rememberPullRequest", it) }
         }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
-
-    suspend fun snoozeSession(sessionId: String, at: String, prompt: String) =
-        sendSnooze(sessionId, prompt) { put("at", at) }
 
     /** Cancels the snooze and pins the session. */
     suspend fun cancelSnooze(sessionId: String) {
@@ -141,29 +141,6 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun removeSessionPullRequest(sessionId: String, url: String) {
         http.send(listOf("sessions", sessionId, "pull-requests"), "DELETE", buildJsonObject { put("url", url) })
     }
-
-    /** Watches a PR for `condition`: "checks", "approval", "merge" (merged or closed) or "commitStatus". */
-    suspend fun snoozeSessionForPullRequest(
-        sessionId: String, url: String, condition: String, prompt: String, rememberUrl: Boolean,
-    ) {
-        val key = when (condition) {
-            "approval" -> "pullRequestApprovalUrl"
-            "merge" -> "pullRequestMergeUrl"
-            "commitStatus" -> "pullRequestCommitStatusUrl"
-            else -> "pullRequestUrl"
-        }
-        sendSnooze(sessionId, prompt) {
-            put(key, url)
-            put("rememberPullRequest", rememberUrl)
-        }
-    }
-
-    /** Waits for another session to finish. An idle session ends the snooze at once. */
-    suspend fun snoozeSessionAfterSession(sessionId: String, afterSessionId: String, prompt: String) =
-        sendSnooze(sessionId, prompt) { put("afterSessionId", afterSessionId) }
-
-    suspend fun snoozeSessionInGroup(sessionId: String, group: String) =
-        sendSnooze(sessionId) { put("group", group) }
 
     suspend fun wakeSnoozeGroup(group: String) {
         val body = buildJsonObject { put("group", group) }

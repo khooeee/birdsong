@@ -42,13 +42,9 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
         case .session(let watched):
             return "Waiting for \(watched.title) to finish"
         case .pullRequest(let watch):
+            if let label = watch.label { return label }
             let pr = GitHubPullRequest(watch.url)?.label ?? watch.url
-            return switch watch.condition {
-            case "approval": "Waiting for approval on \(pr)"
-            case "merge": "Waiting for \(pr) to merge or close"
-            case "commitStatus": "Waiting for commit status on \(pr)"
-            default: "Waiting for checks on \(pr)"
-            }
+            return "Waiting for \(watch.condition) on \(pr)"
         case .time(let until):
             let date = Date(timeIntervalSince1970: until / 1000)
             return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"

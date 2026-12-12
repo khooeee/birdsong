@@ -4,6 +4,14 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
   return [
     {
       method: "GET",
+      path: "/snooze-types",
+      auth: true,
+      summary: "Enabled snooze types in preference order. Also sent on /events as snoozeTypes on connect and after edits.",
+      response: "Array of { type, kind, key, label, description, inputs, workflow } with input descriptions and workflow support",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/snooze-types`,
+    },
+    {
+      method: "GET",
       path: "/sessions/:id/snooze",
       auth: true,
       summary: "List the session's GitHub PR links, including manually added URLs and excluding removed ones",
@@ -38,6 +46,8 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       auth: true,
       summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze and drops its prompt unsent. When the snooze ends, Birdsong pins the session. Automatic triggers can also send a prompt. Home stays pinned. Pinning cancels the snooze, including on Home.",
       body: {
+        type: "string — enabled type from GET /snooze-types. Omit type and inputs only for legacy requests below",
+        inputs: "object — inputs for the type, e.g. { url } for github.approval or { inMinutes } for time",
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         inMinutes: "optional number — minutes from now",
         pullRequestUrl: "optional string — GitHub pull request URL to watch for finished checks",
@@ -58,7 +68,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       },
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"at":"2026-12-04T15:00:00-08:00"}' ${b}/sessions/<id>/snooze`,
+        `-d '{"type":"time","inputs":{"inMinutes":30}}' ${b}/sessions/<id>/snooze`,
     },
     {
       method: "POST",

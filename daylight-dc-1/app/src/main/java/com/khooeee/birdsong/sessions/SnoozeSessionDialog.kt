@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
+import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
@@ -36,13 +37,14 @@ private const val LAST_GROUP_KEY = "lastSnoozeGroup"
 
 /**
  * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
- * `prefill` starts it on a pull request and condition.
+ * `types` are the desktop's enabled choices in order. `prefill` starts it on a pull request and condition.
  */
 @Composable
 fun SnoozeSessionDialog(
     client: BirdsongClient,
     session: Session,
     sessions: List<Session>,
+    types: List<SnoozeType>?,
     prefill: PullRequestSnooze?,
     onDismiss: () -> Unit,
 ) {
@@ -51,22 +53,20 @@ fun SnoozeSessionDialog(
     val preferences = remember(context) { context.getSharedPreferences("snooze", Context.MODE_PRIVATE) }
     val groups = remember(sessions) { sessions.snoozeGroups() }
     var group by remember(session.id) { mutableStateOf(preferences.getString(LAST_GROUP_KEY, "Review") ?: "Review") }
-    var trigger by remember(session.id) {
-        mutableStateOf(
-            SnoozeTrigger.entries.firstOrNull { prefill != null && it.pullRequestCondition == prefill.condition }
-                ?: SnoozeTrigger.Manual,
-        )
-    }
-    val timed = trigger == SnoozeTrigger.Time
-    val watchesPullRequest = trigger.pullRequestCondition != null
+    var selection by remember(session.id) { mutableStateOf(prefill?.condition) }
+    // A type turned off on the Mac while open falls back to the first one left.
+    val choice = types?.firstOrNull { it.key == selection } ?: types?.firstOrNull()
+    val kind = choice?.kind
+    val timed = kind == "time"
+    val watchesPullRequest = kind == "pullRequest"
     val targets = sessions.filter { it.id != session.id && it.isWorking }
     var pickedSessionId by remember(session.id) { mutableStateOf<String?>(null) }
     // Keep the session picked by default as others start and stop; pick again if it stops.
-    LaunchedEffect(trigger) {
-        if (trigger == SnoozeTrigger.AfterSession && pickedSessionId == null) pickedSessionId = targets.firstOrNull()?.id
+    LaunchedEffect(kind) {
+        if (kind == "session" && pickedSessionId == null) pickedSessionId = targets.firstOrNull()?.id
     }
     val afterSessionId = (pickedSessionId?.takeIf { id -> targets.any { it.id == id } } ?: targets.firstOrNull()?.id)
-        .takeIf { trigger == SnoozeTrigger.AfterSession }
+        .takeIf { kind == "session" }
     var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
     val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse) }
     // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
@@ -95,36 +95,28 @@ fun SnoozeSessionDialog(
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 
-    val canSnooze = !saving && when (trigger) {
-        SnoozeTrigger.Manual -> group.isNotBlank()
-        SnoozeTrigger.Time -> true
-        SnoozeTrigger.Checks, SnoozeTrigger.Approval, SnoozeTrigger.Merge, SnoozeTrigger.CommitStatus -> pullRequest != null
-        SnoozeTrigger.AfterSession -> afterSessionId != null
+    val inputs = when (kind) {
+        "manual" -> group.trim().takeIf { it.isNotEmpty() }?.let { mapOf("group" to it) }
+        "time" -> mapOf("at" to due.toInstant().toString())
+        "pullRequest" -> pullRequest?.let { mapOf("url" to it.url) }
+        "session" -> afterSessionId?.let { mapOf("afterSessionId" to it) }
+        else -> null
     }
+    val canSnooze = !saving && inputs != null
     fun snooze() {
-        if (!canSnooze) return
-        val until = due.toInstant()
-        if (timed && !until.isAfter(Instant.now())) {
+        if (!canSnooze || choice == null || inputs == null) return
+        if (timed && !due.toInstant().isAfter(Instant.now())) {
             error = "Choose a time in the future."
             return
         }
         saving = true
         error = null
-        val condition = trigger.pullRequestCondition ?: "checks"
-        val wakePrompt = prompt
-        val groupName = group.trim().takeIf { trigger == SnoozeTrigger.Manual }
+        val wakePrompt = prompt.takeIf { kind != "manual" }
+        val rememberUrl = selectedUrl.isNullOrEmpty().takeIf { watchesPullRequest }
         scope.launch {
             try {
-                if (groupName != null) {
-                    client.snoozeSessionInGroup(session.id, groupName)
-                    preferences.edit().putString(LAST_GROUP_KEY, groupName).apply()
-                } else if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
-                else if (afterSessionId != null) client.snoozeSessionAfterSession(session.id, afterSessionId, wakePrompt)
-                else if (pullRequest != null) {
-                    client.snoozeSessionForPullRequest(
-                        session.id, pullRequest.url, condition, wakePrompt, rememberUrl = selectedUrl.isNullOrEmpty(),
-                    )
-                }
+                client.snoozeSession(session.id, choice.type, inputs, wakePrompt, rememberUrl)
+                inputs["group"]?.let { preferences.edit().putString(LAST_GROUP_KEY, it).apply() }
                 onDismiss()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -158,76 +150,83 @@ fun SnoozeSessionDialog(
                         }
                     }
                 }
-                if (current != null) {
+                if (choice == null) {
                     Text(
-                        "Replace it",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = Spacing.xxxl + Spacing.s).semantics { heading() },
+                        if (types == null) "Connect to an updated desktop to see snooze types."
+                        else "Enable a type in desktop Settings → Scheduling → Snoozes.",
                     )
-                }
-                Text("Snooze until")
-                ChoiceButton(
-                    trigger.title,
-                    SnoozeTrigger.entries.map(SnoozeTrigger::title),
-                    enabled = !saving,
-                ) { index ->
-                    trigger = SnoozeTrigger.entries[index]
-                    error = null
-                }
-                if (trigger == SnoozeTrigger.Manual) {
-                    SnoozeGroupFields(group, groups, enabled = !saving, canSubmit = canSnooze, onChange = {
-                        group = it
-                        error = null
-                    }, onSubmit = ::snooze)
-                } else if (timed) {
-                    val label = if (session.isHome) "Wake at" else "Pin at"
-                    SnoozeTimeFields(due, label, enabled = !saving) {
-                        due = it
+                } else {
+                    if (current != null) {
+                        Text(
+                            "Replace it",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = Spacing.xxxl + Spacing.s).semantics { heading() },
+                        )
+                    }
+                    Text("Snooze until")
+                    ChoiceButton(choice.label, types.orEmpty().map(SnoozeType::label), enabled = !saving) { index ->
+                        selection = types.orEmpty()[index].key
                         error = null
                     }
-                } else if (trigger == SnoozeTrigger.AfterSession) {
-                    SnoozeAfterSessionFields(targets, afterSessionId, onSelect = {
-                        pickedSessionId = it
-                        error = null
-                    }, enabled = !saving)
-                } else {
-                    SnoozePullRequestFields(
-                        choices = choices,
-                        selectedUrl = selectedUrl,
-                        pastedUrl = pastedUrl,
-                        pullRequest = pullRequest,
-                        onSelect = {
-                            pickedUrl = it
+                    if (kind == "manual") {
+                        SnoozeGroupFields(group, groups, enabled = !saving, canSubmit = canSnooze, onChange = {
+                            group = it
                             error = null
-                        },
-                        onPaste = {
-                            pickedUrl = ""
-                            pastedUrl = it
+                        }, onSubmit = ::snooze)
+                    } else if (timed) {
+                        val label = if (session.isHome) "Wake at" else "Pin at"
+                        SnoozeTimeFields(due, label, enabled = !saving) {
+                            due = it
                             error = null
-                        },
-                        onError = { error = it },
-                        enabled = !saving,
-                    )
-                }
-                if (trigger != SnoozeTrigger.Manual) {
-                    OutlinedTextField(
-                        value = prompt,
-                        onValueChange = { prompt = it },
-                        label = { Text("Prompt") },
-                        placeholder = { Text("Optional") },
-                        minLines = 3,
-                        enabled = !saving,
-                        modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
-                    )
+                        }
+                    } else if (kind == "session") {
+                        SnoozeAfterSessionFields(targets, afterSessionId, onSelect = {
+                            pickedSessionId = it
+                            error = null
+                        }, enabled = !saving)
+                    } else {
+                        SnoozePullRequestFields(
+                            choices = choices,
+                            selectedUrl = selectedUrl,
+                            pastedUrl = pastedUrl,
+                            pullRequest = pullRequest,
+                            onSelect = {
+                                pickedUrl = it
+                                error = null
+                            },
+                            onPaste = {
+                                pickedUrl = ""
+                                pastedUrl = it
+                                error = null
+                            },
+                            onError = { error = it },
+                            enabled = !saving,
+                        )
+                    }
+                    if (kind != "manual") {
+                        OutlinedTextField(
+                            value = prompt,
+                            onValueChange = { prompt = it },
+                            label = { Text("Prompt") },
+                            placeholder = { Text("Optional") },
+                            minLines = 3,
+                            enabled = !saving,
+                            modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
+                        )
+                    }
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
-            TextButton(enabled = canSnooze, onClick = ::snooze) {
-                Text(if (saving) "Saving…" else if (current == null) "Snooze" else "Replace Snooze")
+            if (choice != null) {
+                TextButton(enabled = canSnooze, onClick = ::snooze) {
+                    Text(if (saving) "Saving…" else if (current == null) "Snooze" else "Replace Snooze")
+                }
             }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = {
+            TextButton(enabled = !saving, onClick = onDismiss) { Text(if (choice == null) "Close" else "Cancel") }
+        },
     )
 }
