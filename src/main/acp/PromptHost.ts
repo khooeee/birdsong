@@ -1,4 +1,5 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
+import type { AgentKind } from "../../shared/agentKind";
 import type { SlashCommand } from "../../shared/session";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import type { SessionOutput } from "./SessionOutput";
@@ -9,6 +10,7 @@ import type { UsageLimitResolver } from "./UsageLimitResolver";
 
 /** What PromptRunner needs from its AcpSession. */
 export type PromptHost = {
+  agent: AgentKind;
   turns: TurnBuilder;
   output: SessionOutput;
   questions: PendingQuestions;
