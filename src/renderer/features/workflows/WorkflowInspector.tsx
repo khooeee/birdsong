@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { workflowOutcomes } from "../../../shared/workflowOutcomes";
 import { newStepKinds } from "./newStepKinds";
+import { NudgeButton } from "./NudgeButton";
 import { OutcomeSelect } from "./OutcomeSelect";
 import { PromptStepFields } from "./PromptStepFields";
 import { RepeatStepFields } from "./RepeatStepFields";
@@ -43,8 +44,8 @@ export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; on
 }
 
 function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: NonNullable<WorkflowDraft["selection"]> }) {
-  const { disabled, change, move, errors } = draft;
-  const { step, siblings, index, groupId } = selection;
+  const { disabled, change, errors } = draft;
+  const { step, index, groupId } = selection;
   const outcomes = step.kind === "if" ? workflowOutcomes(draft.steps.slice(0, index).reverse())
     : step.kind === "repeat" ? workflowOutcomes(step.steps) : [];
   const hasChildren = "steps" in step && step.steps.length > 0;
@@ -77,10 +78,8 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
           onClick={() => draft.insert(step.id, null)}>＋ Add step inside</button>
       )}
       <div className="workflow-actions">
-        <button type="button" className="btn" disabled={disabled || index === 0} aria-label="Move step up"
-          onClick={() => move(step.id, groupId, siblings[index - 1].id)}>↑</button>
-        <button type="button" className="btn" disabled={disabled || index === siblings.length - 1} aria-label="Move step down"
-          onClick={() => move(step.id, groupId, siblings[index + 2]?.id ?? null)}>↓</button>
+        <NudgeButton draft={draft} id={step.id} groupId={groupId} way="up" />
+        <NudgeButton draft={draft} id={step.id} groupId={groupId} way="down" />
         {hasChildren && (
           <button type="button" className="btn" disabled={disabled} onClick={() => draft.ungroup(index)}>Ungroup</button>
         )}

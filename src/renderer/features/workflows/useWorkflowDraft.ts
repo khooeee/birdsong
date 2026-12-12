@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { WorkflowStep } from "../../../shared/workflow";
 import { newStep } from "./newStep";
 import { addStep, editStep, moveStep } from "./stepEdits";
@@ -12,10 +12,10 @@ export type WorkflowDraft = ReturnType<typeof useWorkflowDraft>;
 
 function locate(steps: WorkflowStep[], id: string) {
   for (const [index, step] of steps.entries()) {
-    if (step.id === id) return { step, index, siblings: steps, groupId: null };
+    if (step.id === id) return { step, index, groupId: null };
     if (!("steps" in step)) continue;
     const inner = step.steps.findIndex((child) => child.id === id);
-    if (inner >= 0) return { step: step.steps[inner], index: inner, siblings: step.steps, groupId: step.id };
+    if (inner >= 0) return { step: step.steps[inner], index: inner, groupId: step.id };
   }
 }
 
@@ -28,9 +28,10 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
   const errors = workflowStepErrors(steps, submitted);
   const selection = panel?.kind === "edit" ? locate(steps, panel.id) : undefined;
 
-  function expand(id: string) {
+  // Stable, so a drag resting on a closed group keeps its timer across renders.
+  const expand = useCallback((id: string) => {
     setCollapsed((current) => current.filter((groupId) => groupId !== id));
-  }
+  }, []);
 
   function select(id: string) {
     expand(locate(steps, id)?.groupId ?? id);
@@ -59,6 +60,7 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
   function move(id: string, groupId: string | null, beforeId: string | null) {
     if (disabled) return;
     setSteps((current) => moveStep(current, id, groupId, beforeId));
+    if (groupId) expand(groupId);
     if (panel?.kind === "insert") setPanel(null);
   }
 
@@ -84,7 +86,7 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
 
   return {
     steps, panel, selection, disabled, collapsed, errors,
-    select, insert, toggle, add, move, remove, ungroup, validate,
+    select, insert, expand, toggle, add, move, remove, ungroup, validate,
     close: () => setPanel(null),
     change: (step: WorkflowStep) => setSteps((current) => editStep(current, step.id, () => step)),
   };
