@@ -28,7 +28,7 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             disabled={busy}
             onChange={(e) => onChange({ agentQuestions: e.target.checked })}
           />
-          Let agents ask questions
+          Let agents use AskUserQuestion tool
         </label>
         <div className="settings-note" id={questionsNoteId}>
           A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
