@@ -67,17 +67,24 @@ export class SessionFileWatcher {
         entry.timer ??= setTimeout(() => this.flush(key), DEBOUNCE_MS);
       });
     } catch (err) {
-      console.warn(`[files] cannot watch ${folder.path}:`, errorMessage(err));
+      this.handleWatchError(sessionId, folder, "cannot watch", err);
       return;
     }
     watcher.on("error", (err) => {
       if (this.watches.get(key)?.watcher !== watcher) return;
-      console.warn(`[files] stopped watching ${folder.path}:`, errorMessage(err));
       this.close(key);
-      this.checkRoot(sessionId, folder);
+      this.handleWatchError(sessionId, folder, "stopped watching", err);
       if (!sender.isDestroyed()) sender.send("files:changed", { sessionId, folderId: folder.id, paths: null });
     });
     this.watches.set(key, { sessionId, folder, watcher, sender, pending: new Set(), overflow: false, timer: null });
+  }
+
+  private handleWatchError(sessionId: string, folder: WorkingFolder, action: string, err: unknown): void {
+    const { code } = err as NodeJS.ErrnoException;
+    if (code !== "ENOENT" && code !== "ENOTDIR") {
+      console.warn(`[files] ${action} ${folder.path}:`, errorMessage(err));
+    }
+    this.checkRoot(sessionId, folder);
   }
 
   private close(key: string): void {
