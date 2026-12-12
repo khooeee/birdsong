@@ -24,7 +24,7 @@ export function WorkflowBar({ sessionId, workflow }: { sessionId: string; workfl
   };
 
   return (
-    <div className={idle ? "workflow-bar idle" : "workflow-bar"}>
+    <div className={idle || workflow.status === "approval" ? "workflow-bar idle" : "workflow-bar"}>
       <div className="workflow-bar-row">
         <button type="button" className="workflow-bar-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronIcon />
@@ -35,8 +35,10 @@ export function WorkflowBar({ sessionId, workflow }: { sessionId: string; workfl
         )}
         {idle && <button type="button" className="btn" disabled={busy} data-tooltip="Run this step again"
           onClick={() => void run(window.birdsong.retryWorkflowStep)}>Retry</button>}
-        <button type="button" className="btn" disabled={busy} data-tooltip="Go to the next step"
-          onClick={() => void run(window.birdsong.skipWorkflowStep)}>Skip</button>
+        {!workflow.requiresApproval && (
+          <button type="button" className="btn" disabled={busy} data-tooltip="Go to the next step"
+            onClick={() => void run(window.birdsong.skipWorkflowStep)}>Skip</button>
+        )}
         <button type="button" className="btn" disabled={busy} data-tooltip="End the workflow"
           onClick={() => void run(window.birdsong.stopWorkflow)}>Stop</button>
       </div>

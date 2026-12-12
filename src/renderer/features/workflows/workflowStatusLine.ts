@@ -3,7 +3,8 @@ import type { WorkflowProgress } from "../../../shared/workflowProgress";
 const statuses: Record<WorkflowProgress["status"], string | null> = {
   working: null,
   snoozed: null,
-  waiting: "Waiting for your reply",
+  waiting: "Step not finished",
+  approval: "Waiting for approval",
   paused: "Paused",
 };
 

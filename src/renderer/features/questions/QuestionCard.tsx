@@ -25,6 +25,8 @@ function typingElsewhere(card: HTMLElement | null): boolean {
  */
 export function QuestionCard({ sessionId, question }: { sessionId: string; question: AgentQuestion }) {
   const { fields } = question;
+  const approval = question.kind === "workflowApproval";
+  const label = approval ? "Workflow approval" : "Agent question";
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<QuestionDraft>({});
   const [busy, setBusy] = useState(false);
@@ -63,9 +65,9 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
   const needsButton = !(lone && options && !field.multiple && !field.otherKey);
 
   return (
-    <div className="permission-bar question-card" role="group" aria-label="Agent question" ref={cardRef} onKeyDown={handleQuestionKeyDown}>
+    <div className="permission-bar question-card" role="group" aria-label={label} ref={cardRef} onKeyDown={handleQuestionKeyDown}>
       <div className="question-card-header">
-        <strong>Agent question</strong>
+        <strong>{label}</strong>
         {heading.chip ? <span className="question-card-chip">{heading.chip}</span> : null}
         {lone ? null : <span className="question-card-step">{step + 1} of {fields.length}</span>}
       </div>
@@ -82,27 +84,31 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
           onEnter={() => advance(draft)}
         />
       )}
-      <div className="question-card-actions">
-        <button type="button" className="btn" disabled={busy} onClick={() => void send({ action: "decline" })}>
-          Skip
-        </button>
-        <span className="question-card-spacer" />
-        {step > 0 ? (
-          <button type="button" className="btn" disabled={busy} onClick={() => setStep(step - 1)}>
-            Back
-          </button>
-        ) : null}
-        {needsButton ? (
-          <button
-            type="button"
-            className="btn primary"
-            disabled={busy || (last && !ready)}
-            onClick={() => advance(draft)}
-          >
-            {last ? "Submit" : "Next"}
-          </button>
-        ) : null}
-      </div>
+      {(!approval || step > 0 || needsButton) && (
+        <div className="question-card-actions">
+          {!approval && (
+            <button type="button" className="btn" disabled={busy} onClick={() => void send({ action: "decline" })}>
+              Skip
+            </button>
+          )}
+          <span className="question-card-spacer" />
+          {step > 0 ? (
+            <button type="button" className="btn" disabled={busy} onClick={() => setStep(step - 1)}>
+              Back
+            </button>
+          ) : null}
+          {needsButton ? (
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy || (last && !ready)}
+              onClick={() => advance(draft)}
+            >
+              {last ? "Submit" : "Next"}
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

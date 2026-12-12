@@ -1,7 +1,6 @@
 import Foundation
 
-/// A question an agent waits on, as one form: Claude's AskUserQuestion, Codex's request_user_input, Grok's
-/// ask_question, or an MCP server's form. The user answers each field, or skips the whole question.
+/// A form from an agent or a request from Birdsong to approve a workflow result.
 struct AgentQuestion: Decodable, Sendable, Hashable {
     /// One thing the agent asks for: a pick from options, or a value the user types.
     struct Field: Decodable, Sendable, Hashable {
@@ -29,6 +28,7 @@ struct AgentQuestion: Decodable, Sendable, Hashable {
     }
 
     let requestId: String
+    let kind: String?
     /// The question itself, or a heading when there are several.
     let message: String
     /// One step each, in the agent's order.

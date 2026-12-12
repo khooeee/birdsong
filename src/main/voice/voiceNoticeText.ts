@@ -26,6 +26,9 @@ export const voiceNoticeText = {
   },
 
   question(question: AgentQuestion): string {
+    if (question.kind === "workflowApproval") {
+      return `A workflow is waiting for explicit approval.\n${untrusted("Workflow result", JSON.stringify(questionPayload(question)))}\nSummarize the result, then ask the user to approve or request changes.`;
+    }
     return `The agent is waiting for an answer.\n${untrusted("Question", JSON.stringify(questionPayload(question)))}\nRead it out and ask the user to answer.`;
   },
 

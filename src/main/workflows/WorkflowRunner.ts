@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
 import { orList } from "../../shared/orList";
@@ -5,6 +6,7 @@ import { pullRequestUrlsIn } from "../../shared/pullRequestUrlsIn";
 import type { Session } from "../../shared/session";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import type { Workflow } from "../../shared/workflow";
+import { parseQuestionReply } from "../acp/parseQuestionReply";
 import { workflowStepLabel } from "../../shared/workflowStepLabel";
 import { addSessionNotice } from "../sessions/addSessionNotice";
 import type { ManagedSession } from "../sessions/ManagedSession";
@@ -20,6 +22,7 @@ import { stepAt } from "./stepAt";
 import { waitResult } from "./waitResult";
 import type { WorkflowPosition } from "./WorkflowPosition";
 import type { WorkflowRun } from "./WorkflowRun";
+import { workflowApprovalQuestion } from "./workflowApprovalQuestion";
 
 type Host = {
   snoozes: () => Pick<SessionSnoozes, "snooze" | "snoozeForPullRequest" | "cancel">;
@@ -32,7 +35,7 @@ type Ended = { outcome?: string; result?: string; skipped?: boolean };
 
 /**
  * Runs workflows, each in its own session, one step at a time. Agents say when a prompt step is done and how it ended
- * (`finish_step`); Birdsong only matches that outcome to pick the next step.
+ * (`finish_step`); Birdsong asks for any required approval before routing on that outcome.
  */
 export class WorkflowRunner {
   constructor(private readonly deps: SessionDeps, private readonly host: Host) {}
@@ -53,24 +56,41 @@ export class WorkflowRunner {
     if (!session || !run || step?.kind !== "prompt") throw new Error("This session has no workflow step to finish.");
     if (run.error) throw new Error("The workflow is paused until the user picks what to do next.");
     if (!this.delivered(run)) throw new Error("The next step hasn't started. End your turn, and Birdsong sends it.");
-    if (step.needsOk && !run.replied) {
-      throw new Error("This step needs the user's OK. Show them the result and end your turn; call again once they approve.");
-    }
+    if (run.approval) throw new Error("This result is already waiting for the user's approval. End your turn.");
     const choices = step.outcomes ?? [];
     if (choices.length && !choices.includes(String(outcome))) throw new Error(`outcome must be ${orList(choices)}`);
-    void this.advance(session, run, {
+    const ended = {
       outcome: choices.length ? String(outcome) : undefined,
       result: typeof result === "string" ? result.trim() : "",
-    }).catch((error) => console.warn("[workflow] Could not move on:", error));
+    };
+    if (step.needsOk) {
+      if (!ended.result) throw new Error("Include a short result for the user to review.");
+      const approval = { ...ended, requestId: randomUUID() };
+      run.approval = approval;
+      const question = workflowApprovalQuestion(run.workflow.name, approval);
+      this.changed();
+      this.deps.state.send("question:asked", { sessionId: session.id, question });
+      this.deps.state.observer?.questionAsked(session.id, question);
+      return "Result submitted for approval. End your turn and let Birdsong handle the decision.";
+    }
+    void this.advance(session, run, ended).catch((error) => console.warn("[workflow] Could not move on:", error));
     return "Step done. End your turn now; Birdsong carries on with the workflow.";
   }
 
-  /** The user sent a message or answered a question, which lets a step that needs their OK finish. */
-  noteReply(sessionId: string): void {
-    const run = this.ownerOf(sessionId)?.workflowRun;
-    if (!run || run.replied) return;
-    run.replied = true;
-    this.changed();
+  /** Handle a workflow decision, or leave an unrelated request to the agent's question handler. */
+  answerApproval(sessionId: string, requestId: string, raw: unknown): boolean | undefined {
+    const session = this.deps.state.sessions.get(sessionId);
+    const run = session?.workflowRun;
+    const approval = run?.approval;
+    if (!session || !run || approval?.requestId !== requestId) return undefined;
+    const reply = parseQuestionReply(workflowApprovalQuestion(run.workflow.name, approval), raw);
+    if (reply?.action !== "accept") return false;
+
+    const next = reply.content.decision === "approve"
+      ? this.advance(session, run, approval)
+      : this.enter(session, run, { sessionId: run.sessionId, result: approval.result });
+    void next.catch((error) => console.warn("[workflow] Could not handle the approval:", error));
+    return true;
   }
 
   /** A snooze ended. If a workflow was waiting on it, returns what carries the workflow on. */
@@ -83,6 +103,10 @@ export class WorkflowRunner {
   /** Move on without the current step, or past a Repeat that ran out of rounds. */
   async skip(sessionId: string): Promise<void> {
     const { session, run } = this.find(sessionId);
+    const step = stepAt(run.workflow.steps, run.at);
+    if (!run.outOfRounds && step.kind === "prompt" && step.needsOk) {
+      throw new Error("This step requires approval. You can retry or stop the workflow.");
+    }
     await this.cancelWait(session, run);
     await this.advance(session, run, { skipped: true });
   }
@@ -115,6 +139,7 @@ export class WorkflowRunner {
       : [...run.done, { label: workflowStepLabel(step), outcome, round: run.at.round, skipped }];
     const ended: WorkflowRun = {
       ...run,
+      approval: undefined,
       done,
       outcome: outcome ?? run.outcome,
       previous: result ?? run.previous,
@@ -129,13 +154,15 @@ export class WorkflowRunner {
     if (next) return this.enter(session, { ...ended, at: next });
     session.workflowRun = undefined;
     this.changed();
-    // A last step in this session reports itself, as any finished turn does.
-    if (step.kind === "prompt" && run.sessionId === session.id) return;
+    // A last prompt normally reports itself. Approval may come well after that turn finishes.
+    if (step.kind === "prompt" && run.sessionId === session.id && !run.approval) return;
     await addSessionNotice(this.deps, session.id, `✅ Workflow finished: ${run.workflow.name}`);
   }
 
   /** Begin the step at `from.at`, with nothing left over from the one before. */
-  private async enter(session: ManagedSession, from: WorkflowRun): Promise<void> {
+  private async enter(
+    session: ManagedSession, from: WorkflowRun, revision?: { sessionId: string; result: string },
+  ): Promise<void> {
     const { workflow, input, at, previous, outcome, pullRequestUrl, done } = from;
     const run: WorkflowRun = {
       workflow, input, at, previous, outcome, pullRequestUrl, done, sessionId: session.id, starting: true,
@@ -145,7 +172,7 @@ export class WorkflowRunner {
     const step = stepAt(workflow.steps, at);
     try {
       if (step.kind === "wait") await startWaitStep(this.host.snoozes(), session, run, step);
-      else await sendPromptStep(this.deps, this.host, session, run, step, () => this.current(session, run));
+      else await sendPromptStep(this.deps, this.host, session, run, step, () => this.current(session, run), revision);
     } catch (error) {
       if (this.current(session, run)) await this.pause(session, run, errorMessage(error));
     } finally {

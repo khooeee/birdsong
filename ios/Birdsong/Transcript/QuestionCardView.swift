@@ -32,6 +32,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
     private let skipButton = UIButton(configuration: .gray())
     private let backButton = UIButton(configuration: .gray())
     private let nextButton = UIButton(configuration: .accentFilled())
+    private let actions = UIStackView()
 
     private var fields: [AgentQuestion.Field] { question?.fields ?? [] }
     private var field: AgentQuestion.Field? { fields.indices.contains(step) ? fields[step] : nil }
@@ -68,7 +69,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         backButton.configuration?.title = "Back"
         backButton.addAction(UIAction { [weak self] _ in self?.back() }, for: .primaryActionTriggered)
         nextButton.addAction(UIAction { [weak self] _ in self?.advance() }, for: .primaryActionTriggered)
-        let actions = UIStackView(arrangedSubviews: [skipButton, UIView(), backButton, nextButton])
+        for view in [skipButton, UIView(), backButton, nextButton] { actions.addArrangedSubview(view) }
         actions.spacing = 8
         let body = UIStackView(arrangedSubviews: [promptLabel, contextLabel, optionsStack, textField])
         body.axis = .vertical
@@ -113,7 +114,8 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
     private func showStep() {
         guard let question, let field else { return }
         let heading = QuestionDraft.heading(for: field, message: question.message)
-        headerLabel.text = (["Agent question", heading.chip] + [isLone ? nil : "\(step + 1) of \(fields.count)"])
+        let label = question.kind == "workflowApproval" ? "Workflow approval" : "Agent question"
+        headerLabel.text = ([label, heading.chip] + [isLone ? nil : "\(step + 1) of \(fields.count)"])
             .compactMap { $0 }.joined(separator: " · ")
         promptLabel.text = heading.prompt
         contextLabel.text = heading.context
@@ -163,7 +165,9 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         nextButton.isEnabled = !busy && (!isLast || draft.isAnswered(fields))
         backButton.isHidden = step == 0
         backButton.isEnabled = !busy
+        skipButton.isHidden = question?.kind == "workflowApproval"
         skipButton.isEnabled = !busy
+        actions.isHidden = skipButton.isHidden && backButton.isHidden && nextButton.isHidden
         textField.isEnabled = !busy
     }
 
