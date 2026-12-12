@@ -1,51 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import { voiceSample } from "./voiceSample";
+import { LineIcon } from "../icons/LineIcon";
 
-type Props = { voiceId: string; disabled: boolean; onError: (message: string | null) => void };
+type Props = {
+  voiceId: string;
+  name: string;
+  phase?: "loading" | "playing";
+  disabled?: boolean;
+  tabIndex?: number;
+  onToggle: (voiceId: string) => void;
+};
 
-/**
- * Play Inworld's sample of the chosen voice (main caches it); click again to stop. Choosing another voice
- * or closing Settings stops it, and a sample still loading for a voice no longer chosen is not played.
- */
-export function VoiceSampleButton({ voiceId, disabled, onError }: Props) {
-  const [phase, setPhase] = useState<"idle" | "loading" | "playing">("idle");
-  const request = useRef(0);
-
-  useEffect(
-    () => () => {
-      request.current += 1;
-      voiceSample.stop();
-      setPhase("idle");
-    },
-    [voiceId],
-  );
-
-  const toggle = async () => {
-    if (phase === "playing") return voiceSample.stop();
-    const id = ++request.current;
-    onError(null);
-    setPhase("loading");
-    try {
-      const mp3 = await window.birdsong.getVoicePreview(voiceId);
-      if (id !== request.current) return;
-      await voiceSample.play(mp3, () => setPhase("idle"));
-      setPhase("playing");
-    } catch (error) {
-      if (id !== request.current) return;
-      setPhase("idle");
-      onError(ipcErrorMessage(error));
-    }
-  };
-
+export function VoiceSampleButton({ voiceId, name, phase, disabled, tabIndex, onToggle }: Props) {
+  const label = phase === "loading" ? "Cancel loading" : phase === "playing" ? "Stop sample" : "Play sample";
   return (
     <button
       type="button"
-      className="btn"
-      disabled={disabled || phase === "loading" || !voiceId.trim()}
-      onClick={() => void toggle()}
+      className="btn voice-sample"
+      disabled={disabled || !voiceId.trim()}
+      aria-label={`${label} for ${name}`}
+      title={label}
+      tabIndex={tabIndex}
+      data-phase={phase}
+      onClick={() => onToggle(voiceId)}
     >
-      {phase === "loading" ? "Loading…" : phase === "playing" ? "Stop" : "Play Sample"}
+      <LineIcon size={16} fill="currentColor" stroke="none">
+        {phase === "loading" ? <path d="M2 10h4v4H2zm8 0h4v4h-4zm8 0h4v4h-4z" /> :
+          phase === "playing" ? <rect x="5" y="5" width="14" height="14" rx="2" /> :
+            <path d="M6 3v18l15-9z" />}
+      </LineIcon>
     </button>
   );
 }
