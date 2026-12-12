@@ -23,6 +23,7 @@ export type SettingsDraft = {
   voiceName: string;
   voiceLanguage: string;
   voiceIdleMinutes: string;
+  otlpEndpoint: string;
   remoteEnabled: boolean;
   controlPort: string;
   tailscaleServePort: string;

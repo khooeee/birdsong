@@ -1,6 +1,7 @@
 import type { AppSettings } from "../../../shared/appSettings";
 import { isAgentKind } from "../../../shared/agentKind";
 import { isLocalTime } from "../../../shared/isLocalTime";
+import { parseOtlpEndpoint } from "../../../shared/parseOtlpEndpoint";
 import type { SettingsDraft } from "./SettingsDraft";
 
 /** Non-negative whole number from `text`, else `fallback`. */
@@ -33,6 +34,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     voiceName: draft.voiceName.trim() || prefs.voiceName,
     voiceLanguage: draft.voiceLanguage.trim() || prefs.voiceLanguage,
     voiceIdleMinutes: wholeNumber(draft.voiceIdleMinutes, prefs.voiceIdleMinutes),
+    otlpEndpoint: parseOtlpEndpoint(draft.otlpEndpoint) ?? prefs.otlpEndpoint,
     remoteEnabled: draft.remoteEnabled,
     controlPort: port(draft.controlPort, prefs.controlPort),
     tailscaleServePort: port(draft.tailscaleServePort, prefs.tailscaleServePort),

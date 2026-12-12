@@ -67,6 +67,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Watch voice replies | `control/voiceMessageRoute.ts` and `voice/transcribeVoiceMessage.ts` | — | `Watch/` relays the clip and result | — |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
+| Traces of agent turns (OpenTelemetry) | `telemetry/` | `settings/GeneralSettingsFields.tsx` | — | — |
 | Agent Health: CLI install, version, sign-in, update | `agentHealth/` (per-agent commands in `agentCliSpecs.ts`; running updates and results in `agentUpdateStatus.ts`, streamed by `remote/AgentUpdateStreams.ts`) | `agentHealth/` (rail **…** menu, `settings/SettingsMenu.tsx`) | `AgentHealth/` | `agenthealth/` |
 | Crons | `crons/`, `notifications/` (Mac alert or toast), `control/scheduleRoutes.ts` | `crons/` (Settings → Crons, `settings/SettingsModal.tsx`) | `Push/` (failure alerts only) | `notify/` (failure alerts only) |
 | Workflows: saved prompts, waits, branches and loops | `workflows/` (`WorkflowRunner.ts`; agents end steps with the `finish_step` tool in `mcp/`) | `workflows/` (Settings → Workflows, New Session picker, bar above the composer) | — | — |
