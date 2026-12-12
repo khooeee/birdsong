@@ -27,6 +27,15 @@ export class WarmSessionPool<T extends WarmAcp = WarmAcp> {
     }
   }
 
+  /** Read a ready session's choices without consuming it or following it into an active session. */
+  async inspect<R>(key: string, cwd: string, read: (acp: T) => R): Promise<R | undefined> {
+    const slot = this.slots.get(key);
+    if (slot?.cwd !== cwd) return;
+    // A failed or replaced slot removes itself. The caller can open its own session.
+    await slot.ready.catch(() => undefined);
+    if (this.slots.get(key) === slot) return read(slot.acp);
+  }
+
   /**
    * Hand over the warm session for `key` in `cwd`, or null. Synchronous so the caller can reuse its id
    * before it finishes starting; `started` is false (and the session disposed) if starting failed.

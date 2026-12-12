@@ -5,6 +5,7 @@ import UIKit
 final class McpServerChecks: UIStackView {
     /// The servers to leave out. Ones that can't run show unchecked but keep their choice for when they can.
     private(set) var off: [String] = []
+    var onChange: (() -> Void)?
     private var checks: [(server: SessionMcpChoices.Server, button: UIButton)] = []
 
     init() {
@@ -33,6 +34,7 @@ final class McpServerChecks: UIStackView {
                 button.isSelected.toggle()
                 off.removeAll { $0 == server.name }
                 if !button.isSelected { off.append(server.name) }
+                onChange?()
             }, for: .primaryActionTriggered)
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
             addArrangedSubview(button)

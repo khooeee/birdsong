@@ -93,6 +93,12 @@ export async function handleControlRequest(
       return sendJson(res, 200, await sessionMcpChoices());
     }
 
+    if (method === "POST" && pathname === "/session-config") {
+      const { agent, cwd, mcpServersOff, modelValue } = parseCreateSession(await readJson(req));
+      const config = modelValue === undefined ? sessions.getSettings().lastAgentConfig?.[agent] : { modelValue };
+      return sendJson(res, 200, await sessions.newSessionDraft.preview(agent, cwd, config ?? {}, mcpServersOff));
+    }
+
     if (method === "POST" && pathname === "/sessions") {
       const body = await readJson(req);
       const input = parseCreateSession(body);
@@ -104,7 +110,7 @@ export async function handleControlRequest(
       // Like the Mac's New Session, a phone's MCP choices start the next new session.
       if (input.mcpServersOff) await sessions.updateSettings({ lastMcpServersOff: input.mcpServersOff });
       // Agents create children in the background; keep the user's current view.
-      const session = await sessions.createSession(input, { focus: false });
+      const session = await sessions.createSession({ ...input, rememberConfig: true }, { focus: false });
       return sendJson(res, 200, sessions.getSessionPayload(session.id) ?? session);
     }
 

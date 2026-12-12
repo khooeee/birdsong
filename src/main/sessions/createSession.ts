@@ -25,7 +25,7 @@ export async function createSession(
   const workingFolders = root ? [{ id: "session", path: root.split(path.sep).join("/") }] : [];
   const lastOff = getAppSettings().lastMcpServersOff;
   const mcpServersOff = input.mcpServersOff ?? lastOff;
-  const draft = input.draftId ? agents.draft.claim(input.draftId, input.agent, input.cwd, mcpServersOff) : null;
+  const draft = await agents.draft.prepare(input, mcpServersOff);
   // Warm sessions leave out the last choices; other choices need their own agent session.
   const warm = draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();

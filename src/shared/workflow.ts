@@ -9,6 +9,9 @@ export interface WorkflowPromptStep {
   prompt: string;
   /** Run in a new session of this agent; absent runs in the workflow's own session. */
   agent?: AgentKind;
+  /** Optional ACP choices for a new session. Omit either to use the agent's default. */
+  modelValue?: string;
+  effortValue?: string;
   /** What the agent may say the step ended as, for If and Repeat steps to match. */
   outcomes?: string[];
   /** Birdsong asks the user to approve the result before advancing. */

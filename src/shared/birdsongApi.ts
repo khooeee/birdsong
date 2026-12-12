@@ -35,6 +35,7 @@ import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session } from "./session";
+import type { SessionConfigPickers } from "./sessionConfigPickers";
 import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
@@ -126,6 +127,7 @@ export interface BirdsongApi {
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
   getWorkflows: () => Promise<WorkflowsSnapshot>;
+  workflowAgentConfig: (agent: AgentKind, modelValue?: string) => Promise<SessionConfigPickers>;
   saveWorkflows: (workflows: Workflow[], revision: string) => Promise<WorkflowsSnapshot>;
   /** Move the session's workflow on without its current step. */
   skipWorkflowStep: (sessionId: string) => Promise<void>;

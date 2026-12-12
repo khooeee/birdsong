@@ -72,6 +72,7 @@ const api: BirdsongApi = {
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
   getWorkflows: () => ipcRenderer.invoke("workflows:get"),
+  workflowAgentConfig: (agent, modelValue) => ipcRenderer.invoke("workflows:agentConfig", agent, modelValue),
   saveWorkflows: (workflows, revision) => ipcRenderer.invoke("workflows:save", workflows, revision),
   skipWorkflowStep: (sessionId) => ipcRenderer.invoke("workflows:skip", sessionId),
   retryWorkflowStep: (sessionId) => ipcRenderer.invoke("workflows:retry", sessionId),
