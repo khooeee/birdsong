@@ -1,6 +1,6 @@
 import UIKit
 
-/// Every agent's CLI on the Mac: install, versions and sign-in, checked fresh each time it opens or refreshes.
+/// Checks CLI installations and available updates on the Mac each time the sheet opens or refreshes.
 /// Update runs on the Mac and its result arrives on a live stream, so a phone locked mid-update still hears how it went.
 final class AgentHealthViewController: StackSheetViewController {
     private let client: BirdsongClient

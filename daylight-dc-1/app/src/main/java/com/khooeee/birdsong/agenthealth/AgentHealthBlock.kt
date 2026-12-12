@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.AgentHealth
 
-/** One agent in the Agent Health dialog: installed and latest versions, install source, adapter, sign-in and Update. */
+/** Shows one agent's installed and latest versions, install source and update action. */
 @Composable
 fun AgentHealthBlock(
     name: String,
@@ -50,19 +50,7 @@ private fun InstalledDetails(health: AgentHealth) {
     if (health.updateAvailable == true) {
         Text("Outdated", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
-    val extra = listOfNotNull(health.source, health.adapterVersion?.let { "ACP adapter $it" })
-    if (extra.isNotEmpty()) Text(extra.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = dim)
-    val signIn = health.signIn
-    val state = when (signIn.state) {
-        "signedIn" -> "Signed in"
-        "signedOut" -> "Not signed in"
-        else -> "Sign-in unknown"
-    }
-    val signInColor = if (signIn.state == "signedOut") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Text(listOfNotNull(state, signIn.detail).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = signInColor)
-    if (signIn.state != "signedIn") {
-        Text("Run ${health.loginCommand} in a terminal on the Mac to sign in.", style = MaterialTheme.typography.bodySmall, color = dim)
-    }
+    health.source?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = dim) }
 }
 
 private fun versionText(health: AgentHealth): String {

@@ -1,10 +1,9 @@
 import type { AgentHealth } from "../../../shared/agentHealth";
 import type { AgentKind } from "../../../shared/agentKind";
-import { AgentSignInCell } from "./AgentSignInCell";
 import { AgentUpdateCell } from "./AgentUpdateCell";
 import type { AgentUpdateNote } from "./AgentUpdateNote";
 
-/** One agent's install, versions, sign-in, and update action. */
+/** One agent's install, versions and update action. */
 export function AgentHealthRow({ agent, name, health, note, updating, updateBusy, onUpdate }: {
   agent: AgentKind;
   name: string;
@@ -39,8 +38,6 @@ export function AgentHealthRow({ agent, name, health, note, updating, updateBusy
         )}
       </td>
       <td>{installed && health.source}</td>
-      <td>{installed && health.adapterVersion}</td>
-      {installed ? <AgentSignInCell signIn={health.signIn} loginCommand={health.loginCommand} /> : <td />}
       <AgentUpdateCell name={name} command={installed && health.updateAvailable ? health.updateCommand : undefined}
         note={note} updating={updating} updateBusy={updateBusy} onUpdate={() => onUpdate(agent)} />
     </tr>
