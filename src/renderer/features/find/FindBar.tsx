@@ -1,4 +1,3 @@
-import { isBareEscape } from "../shortcuts/isBareEscape";
 import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { FindOptionToggles } from "./FindOptionToggles";
@@ -72,13 +71,8 @@ export function FindBar({
   return (
     <div ref={barRef} className="find-bar" role="search" aria-label={label}
       onKeyDown={(event) => {
+        // Escape bubbles to the app's handler, which stops a running session before closing find.
         if (event.nativeEvent.isComposing) return;
-        if (isBareEscape(event)) {
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
-          return;
-        }
         const option = findOptionShortcut(event.nativeEvent);
         if (option) {
           event.preventDefault();

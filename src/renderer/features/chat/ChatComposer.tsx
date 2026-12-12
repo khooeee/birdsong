@@ -3,6 +3,7 @@ import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatAgentError } from "../../../shared/formatAgentError";
+import { hasRunningShell } from "../../../shared/hasRunningShell";
 import { isShellTurn } from "../../../shared/isShellTurn";
 import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
@@ -54,7 +55,7 @@ export function ChatComposer({
   const canSteer = session.supportsSteering && !planning && activeTurn?.user !== null;
   // A `!` first switches the composer to the shell: it runs on the Mac and never prompts the agent.
   const command = shellCommand(draft);
-  const shellRunning = useMemo(() => turns.some((turn) => isShellTurn(turn) && turn.status === "running"), [turns]);
+  const shellRunning = useMemo(() => hasRunningShell(turns), [turns]);
   const showStop = (running || shellRunning) && !draft.trim();
   const stopHint = useKeybindingHints()("stopAgent", shellRunning ? "Stop command" : "Stop agent");
   const sendLabel = showStop ? stopHint.tooltip : command !== null ? "Run command" : running

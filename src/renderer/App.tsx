@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CreateSessionInput } from "../shared/createSessionInput";
+import { hasRunningShell } from "../shared/hasRunningShell";
 import type { TranscriptTurn } from "../shared/transcript";
 import { SessionRail } from "./features/sessions/SessionRail";
 import { SessionNotice } from "./features/sessions/SessionNotice";
@@ -135,6 +136,7 @@ export function App() {
     showFindInSessions,
     findOpen,
     rightRailOpen: !!rightRailView && sessionsMode,
+    shellRunning: !!activeSession && hasRunningShell(transcripts[activeSession.id] ?? NO_TURNS),
     sessionFilter,
     setFindOpen: setFindVisible,
     setFindQuery,
