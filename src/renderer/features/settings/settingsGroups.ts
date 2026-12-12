@@ -1,5 +1,5 @@
 import { HouseIcon } from "../icons/HouseIcon";
-import { MicIcon } from "../voice/MicIcon";
+import { VoiceIcon } from "../voice/VoiceIcon";
 import { AgentIcon } from "./AgentIcon";
 import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
@@ -22,7 +22,7 @@ export const settingsGroups = [
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
       { id: "mobile", label: "Mobile", Icon: PhoneIcon },
       { id: "theme", label: "Theme", Icon: ThemeIcon },
-      { id: "voice", label: "Voice", Icon: MicIcon },
+      { id: "voice", label: "Voice", Icon: VoiceIcon },
     ],
   },
   {

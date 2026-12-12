@@ -3,7 +3,7 @@ import { voiceOff } from "../../../shared/voiceOff";
 import { voiceToggleLabel } from "../../../shared/voiceToggleLabel";
 import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
-import { MicIcon } from "./MicIcon";
+import { VoiceIcon } from "./VoiceIcon";
 import { voiceElsewhereTooltip } from "./voiceElsewhereTooltip";
 import { voiceKeyPresence } from "./voiceKeyPresence";
 import { voiceStatusStore } from "./voiceStatusStore";
@@ -11,9 +11,8 @@ import { voiceTooltip } from "./voiceTooltip";
 import "./voice.css";
 
 /**
- * Session header mic (hidden without a key): starts voice on this session (moving it from any other), shows its
- * state while voice is here, outlines itself while voice is on another session, and stops it; right-click opens
- * Voice settings.
+ * The header button starts or stops voice and shows its current state. An outline means voice is active
+ * on another session and clicking moves it here. Right-click opens Voice settings.
  */
 export function VoiceButton({ sessionId }: { sessionId: string }) {
   const live = useSyncExternalStore(voiceStatusStore.subscribe, voiceStatusStore.getSnapshot);
@@ -41,7 +40,7 @@ export function VoiceButton({ sessionId }: { sessionId: string }) {
         window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: "voice" }));
       }}
     >
-      <MicIcon />
+      <VoiceIcon />
       {status.error && <span className="voice-error-dot" aria-hidden="true" />}
     </button>
   );
