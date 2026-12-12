@@ -4,7 +4,6 @@ import type { RailMode } from "../../../shared/railMode";
 import type { Session } from "../../../shared/session";
 import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { neighborInOrder } from "../../../shared/tabNav/neighborInOrder";
-import { isComposerDraftEmpty } from "../chat/isComposerDraftEmpty";
 import { isSessionSnoozed } from "../../../shared/isSessionSnoozed";
 import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
 import { forkSession } from "../sessions/forkSession";
@@ -181,13 +180,13 @@ export function useAppShortcuts({
         return;
       }
 
-      // Ctrl+D on empty draft: a pinned or snoozed session hands focus to its rail neighbor, then moves to Recent:
-      // pinned unpins, snoozed cancels its snooze. Recent sessions and Home ignore it. Not from File Explorer mode,
-      // where the chat is hidden. Not from other text fields, such as the session filter, where Ctrl+D deletes forward.
-      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession") &&
-          !isTextEntry(event.target)) {
+      // Ctrl+D moves a pinned or snoozed session to Recent. Other text fields keep forward delete.
+      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession")) {
+        const target = event.target;
+        const inComposer = target instanceof HTMLTextAreaElement && target.closest("[data-session-composer]");
+        if (!inComposer && isTextEntry(target)) return;
         const id = activeId.current;
-        if (blockedRef.current || !id || !isComposerDraftEmpty(id)) return;
+        if (blockedRef.current || !id) return;
         event.preventDefault();
         if (event.repeat || sessionIsHome(id)) return;
         const pinnedSession = pinnedRef.current.some((session) => session.id === id);
