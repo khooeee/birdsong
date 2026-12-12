@@ -161,7 +161,7 @@ fun SnoozeSessionDialog(
                     error = null
                 }
                 if (timed) {
-                    val label = if (session.isHome) "Wake at (local time)" else "Pin at (local time)"
+                    val label = if (session.isHome) "Wake at" else "Pin at"
                     SnoozeTimeFields(due, label, enabled = !saving) {
                         due = it
                         error = null

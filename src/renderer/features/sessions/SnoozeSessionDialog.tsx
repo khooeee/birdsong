@@ -118,7 +118,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
           </ModalSelect>
         </label>
         {kind === "time" ? (
-          <DateTimeField label={session.home ? "Wake at (local time)" : "Pin at (local time)"}
+          <DateTimeField label={session.home ? "Wake at" : "Pin at"}
             actions={<SnoozePresets value={due} onChange={setDue} disabled={saving} />}
             value={due} onChange={setDue} disabled={saving} pickerOpen={pickerOpen} onPickerOpenChange={setPickerOpen} />
         ) : kind === "session" ? (
