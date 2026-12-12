@@ -17,6 +17,7 @@ import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
 import { draftFromSettings } from "./draftFromSettings";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
 import { KeybindingFields } from "./KeybindingFields";
+import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
@@ -215,6 +216,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         <PushSettingsFields {...fields} />
       </>
     ),
+    opentelemetry: <OpenTelemetrySettingsFields {...fields} />,
     terminal: <TerminalCommandFields busy={busy} />,
     theme: (section === "theme" || searching) && (
       <ThemeSettingsFields
