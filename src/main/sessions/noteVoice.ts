@@ -1,20 +1,28 @@
 import { randomUUID } from "node:crypto";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
+import { addSessionNotice } from "./addSessionNotice";
 import { recordTurn } from "./recordTurn";
 import type { SessionDeps } from "./SessionDeps";
 
 /**
- * Record what voice heard (the user) or said (its reply) in the session's transcript; the agent never sees it.
+ * Record speech and errors in the session's transcript; the agent never sees them.
  * A reply joins `openTurnId` while that is still the newest turn; anything else starts a turn. Returns the turn's id.
  */
 export async function noteVoice(
-  { state, hydration, persistence }: SessionDeps,
+  deps: SessionDeps,
   sessionId: string,
-  kind: "heard" | "said",
+  kind: "heard" | "said" | "error",
   text: string,
   openTurnId: string | null,
 ): Promise<string | null> {
-  if (!state.sessions.has(sessionId) || !(await hydration.ensure(sessionId))) return null;
+  const { state, hydration, persistence } = deps;
+  if (!state.sessions.has(sessionId)) return null;
+  if (kind === "error") {
+    // Never ask the failing voice agent to announce its own error.
+    await addSessionNotice(deps, sessionId, text, { report: "none" });
+    return null;
+  }
+  if (!(await hydration.ensure(sessionId))) return null;
   const at = Date.now();
   const item: TranscriptItem = { id: randomUUID(), role: "voice", text, at };
   const last = state.transcripts.get(sessionId)?.at(-1);

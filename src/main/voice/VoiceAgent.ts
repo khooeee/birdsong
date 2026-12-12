@@ -169,7 +169,9 @@ export class VoiceAgent {
     const session = this.binding.require(this.status.sessionId ?? "");
     const answer = await this.call.open(key, offer);
     // Configured before the peer connects, so the first thing the user says reaches the real agent.
-    this.call.send(voiceSessionConfig(this.deps.sessions.getSettings(), session));
+    const config = voiceSessionConfig(this.deps.sessions.getSettings(), session);
+    this.serverEvents.startCall(config.session.model);
+    this.call.send(config);
     return answer;
   }
 
@@ -187,7 +189,8 @@ export class VoiceAgent {
     this.retries = 0;
     this.phoneWait.clear();
     if (reconnected) this.messages.replayHistory();
-    this.setStatus({ state: "listening", activity: "idle", error: null });
+    // The sideband may already have reported a rejected session.update.
+    this.setStatus({ state: "listening", activity: "idle" });
     this.resetIdle();
     this.notices.poke();
   }
@@ -229,6 +232,10 @@ export class VoiceAgent {
   private async prepare(): Promise<RTCIceServer[] | null> {
     this.endCall();
     this.setStatus({ state: "connecting", activity: "idle", error: null });
+    if (!this.deps.sessions.getSettings().voiceModel?.trim()) {
+      if (this.status.peer === "desktop") this.link.openSettings();
+      throw new Error("Enter a model in Settings → Voice.");
+    }
     const { key, iceServers } = await prepareVoiceCall(this.status.peer === "desktop", () => this.link.openSettings());
     if (this.status.state !== "connecting") return null;
     this.key = key;
@@ -263,6 +270,7 @@ export class VoiceAgent {
 
   private endCall(): void {
     this.channelOpen = false;
+    this.serverEvents.endCall();
     this.call.end();
   }
 

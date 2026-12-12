@@ -1,7 +1,7 @@
 import type { SessionManager } from "../sessions/SessionManager";
 
 /**
- * Puts what the user and voice say into the voiced session's chat, in order. A reply joins the turn the user's
+ * Puts speech and errors into the voiced session's chat, in order. A reply joins the turn the user's
  * words opened (or the reply before it) until a notice, a restart or another turn comes between them.
  */
 export class VoiceChat {
@@ -14,14 +14,6 @@ export class VoiceChat {
     private readonly sessionId: () => string | null,
   ) {}
 
-  heard(text: string): void {
-    this.write("heard", text);
-  }
-
-  said(text: string): void {
-    this.write("said", text);
-  }
-
   /** The next reply starts its own turn. */
   close(): void {
     this.writes = this.writes.then(() => {
@@ -29,7 +21,7 @@ export class VoiceChat {
     });
   }
 
-  private write(kind: "heard" | "said", text: string): void {
+  write(kind: "heard" | "said" | "error", text: string): void {
     const sessionId = this.sessionId();
     if (!sessionId) return;
     this.writes = this.writes
