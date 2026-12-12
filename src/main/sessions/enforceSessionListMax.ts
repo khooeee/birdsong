@@ -7,7 +7,7 @@ import type { SessionDeps } from "./SessionDeps";
 
 /**
  * Soft-close oldest rail sessions when over sessionListMax. Spares the active
- * session, `keepId`, snoozed sessions, ones running a workflow, and busy ones (mid-turn or connecting).
+ * session, `keepId`, snoozed sessions, active workflow sessions and their current workers, and busy sessions.
  */
 export async function enforceSessionListMax(deps: SessionDeps, keepId?: string): Promise<boolean> {
   const { state } = deps;
@@ -18,6 +18,7 @@ export async function enforceSessionListMax(deps: SessionDeps, keepId?: string):
   if (keepId) protect.add(keepId);
   for (const session of state.sessions.values()) {
     if (isBusy(session) || isSessionSnoozed(session) || session.workflowRun) protect.add(session.id);
+    if (session.workflowRun) protect.add(session.workflowRun.sessionId);
   }
   const max = getAppSettings().sessionListMax;
   const unpinnedCap = Math.max(0, max - state.railLists.pinnedIds.length);

@@ -43,6 +43,7 @@ function parseActionStep(value: unknown): WorkflowActionStep {
     kind: "prompt",
     prompt: text(value.prompt, "prompt is required"),
     agent: value.agent,
+    pin: typeof value.pin === "boolean" ? value.pin : undefined,
     ...parseModelChoices(value),
     outcomes: readNameList(value.outcomes),
     needsOk: value.needsOk === true || undefined,

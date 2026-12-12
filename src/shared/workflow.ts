@@ -9,6 +9,8 @@ export interface WorkflowPromptStep {
   prompt: string;
   /** Run in a new session of this agent; absent runs in the workflow's own session. */
   agent?: AgentKind;
+  /** Pin the new session in the rail. Defaults to true. */
+  pin?: boolean;
   /** Optional ACP choices for a new session. Omit either to use the agent's default. */
   modelValue?: string;
   effortValue?: string;

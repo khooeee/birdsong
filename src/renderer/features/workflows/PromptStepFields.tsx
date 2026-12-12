@@ -27,9 +27,16 @@ export function PromptStepFields({ step, disabled, onChange }: {
         </ModalSelect>
       </label>
       {step.agent && (
-        <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
-          effortValue={step.effortValue} disabled={disabled}
-          onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
+        <>
+          <label className="modal-check">
+            <input type="checkbox" checked={step.pin ?? true} disabled={disabled}
+              onChange={(event) => onChange({ ...step, pin: event.target.checked })} />
+            Pin new session
+          </label>
+          <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
+            effortValue={step.effortValue} disabled={disabled}
+            onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
+        </>
       )}
       <OutcomeListField outcomes={step.outcomes ?? []} disabled={disabled}
         onChange={(outcomes) => onChange({ ...step, outcomes: outcomes.length ? outcomes : undefined })} />

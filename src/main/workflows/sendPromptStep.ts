@@ -27,7 +27,7 @@ export async function sendPromptStep(
       effortValue: step.effortValue,
       cwd: session.cwd,
       title: `${run.workflow.name}: ${workflowStepLabel(step)}`,
-      pin: true,
+      pin: step.pin ?? true,
       mcpServersOff: session.mcpServersOff ?? [],
     });
     // Stopped or skipped while the agent was starting.
