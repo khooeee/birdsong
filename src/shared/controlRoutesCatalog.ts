@@ -90,6 +90,27 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
+      path: "/workflows",
+      auth: true,
+      summary: "Saved workflow names for POST /sessions",
+      response: "string[]",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/workflows`,
+    },
+    {
+      method: "POST",
+      path: "/sessions/:id/workflow",
+      auth: true,
+      summary: "Control a workflow on its owning session. A stale action returns 409.",
+      body: {
+        action: "retry (waiting or paused), skip (when requiresApproval is false or absent), or stop (ends the workflow and lets the current turn finish)",
+        actionId: "string — Session.workflow.actionId from the current step and status",
+      },
+      response: { ok: "true" },
+      example: `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"action":"retry","actionId":"<action-id>"}' ${b}/sessions/<id>/workflow`,
+    },
+    {
+      method: "GET",
       path: "/crons",
       auth: true,
       summary: "List crons from crons.json, with a revision for POST /crons and any file errors",

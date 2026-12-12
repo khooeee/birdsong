@@ -12,6 +12,7 @@ import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
 import { handleSnoozeRequest } from "./snoozeRoutes";
 import { handleTagRequest } from "./tagRoutes";
+import { handleWorkflowRequest } from "./workflowRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -54,6 +55,7 @@ export async function handleControlRequest(
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;
+    if (await handleWorkflowRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
       return sendJson(res, 200, sessions.list());
@@ -107,9 +109,7 @@ export async function handleControlRequest(
         if (body.createFolder !== true) return sendJson(res, 409, { error: `Folder does not exist: ${input.cwd}` });
         await fs.mkdir(input.cwd, { recursive: true });
       }
-      // Like the Mac's New Session, a phone's MCP choices start the next new session.
-      if (input.mcpServersOff) await sessions.updateSettings({ lastMcpServersOff: input.mcpServersOff });
-      // Agents create children in the background; keep the user's current view.
+      // Keep the Mac's current view when a phone starts a session.
       const session = await sessions.createSession({ ...input, rememberConfig: true }, { focus: false });
       return sendJson(res, 200, sessions.getSessionPayload(session.id) ?? session);
     }

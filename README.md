@@ -157,14 +157,18 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
 
 ## Workflows
 
-A workflow sends an agent one prompt after another, with snoozes, branches and loops. Create them in **Settings → Scheduling → Workflows** on the desktop app, then pick one in **New Session**. They are saved in `settings/workflows.json`. A workflow has four kinds of step:
+A workflow sends an agent one prompt after another, with snoozes, branches and loops. Create and edit workflows in **Settings → Scheduling → Workflows** on the desktop app. They are saved in `settings/workflows.json`. Pick one in **New Session** on desktop, iOS or Daylight. The optional prompt becomes the workflow input, including any leading `!`.
+
+A workflow has four kinds of step:
 
 - **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
 - **Snooze** pauses the session for a set number of minutes or until a GitHub condition is met. Under **Snooze until**, choose **GitHub PR checks finish**, **GitHub PR is approved**, **GitHub PR is merged/closed**, **GitHub commit status changes**, or **some time passes**. The workflow watches the last PR named in a step result, falling back to the last PR mentioned in the session. It replaces any snooze the session has, and snoozing the session again or cancelling its snooze pauses the workflow.
 - **If** runs the steps inside it when the last outcome matches. Outcomes come from prompts, where you list them under **Ends as** and the agent picks one, and from snoozes, such as `passed` or `failed`.
 - **Repeat** runs the steps inside it until one ends as the outcome you pick, then leaves the loop right away. If that doesn't happen within its limit, the workflow pauses.
 
-A bar above the composer shows the current step. Click it to see the finished ones. **Skip** goes to the next step when the current step has no approval requirement, **Stop** ends the workflow, and **Retry** runs the current step again when the agent has stopped or something failed. A run continues after a restart. Editing a workflow doesn't change runs already going, and closing the session ends its run. Workflows need the session's `birdsong` MCP server on.
+A bar above the composer shows the current step. Tap it to see completed steps and their outcomes. On iOS and Daylight, this also reveals the controls. **Open Session** takes you to the agent doing a delegated step. **Skip** advances to the next step unless the current one requires approval. **Retry** runs the step again when the agent has stopped or something failed. **Stop Workflow** (**Stop** on desktop) ends the run and lets the current turn finish.
+
+A run continues after a restart. Editing a workflow doesn't change runs already going, and closing the session ends its run. Workflows need the session's `birdsong` MCP server on.
 
 ## MCP servers
 

@@ -19,6 +19,7 @@ data class Session(
     val resumeAt: Double? = null,
     /** The pending snooze; absent when there is none. */
     val snooze: SessionSnooze? = null,
+    val workflow: WorkflowProgress? = null,
     val pullRequestUrls: List<String>? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
     val interrupted: Boolean? = null,

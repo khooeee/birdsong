@@ -194,6 +194,7 @@ final class SessionListViewController: UIViewController {
         ) { [weak self] anchor in
             self?.transcriptAnchors[session.id] = anchor
         }
+        transcript.onOpenSession = { [weak self] in self?.openSession($0) }
         navigationController?.pushViewController(transcript, animated: true)
         historyRevealId = targetHit?.sessionId
     }

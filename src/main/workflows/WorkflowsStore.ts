@@ -18,10 +18,16 @@ export class WorkflowsStore {
     return { workflows: entries, ...rest };
   }
 
-  /** The workflow with this name, ignoring case; throws when there is none. */
-  async find(name: string): Promise<Workflow> {
+  /** New Session can only offer or run workflows from a valid file. */
+  async available(): Promise<Workflow[]> {
     const { workflows, errors } = await this.read();
     if (errors.length) throw new Error(`workflows.json needs fixing: ${errors.join("; ")}`);
+    return workflows;
+  }
+
+  /** The workflow with this name, ignoring case; throws when there is none. */
+  async find(name: string): Promise<Workflow> {
+    const workflows = await this.available();
     const found = workflows.find((workflow) => workflow.name.toLowerCase() === name.trim().toLowerCase());
     if (!found) throw new Error(`Workflow not found: ${name}`);
     return found;

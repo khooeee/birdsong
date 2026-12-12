@@ -21,6 +21,8 @@ export interface WorkflowProgress {
   rounds?: number;
   /** `waiting` is an agent that stopped without ending the step; `paused` needs Retry, Skip or Stop. */
   status: "working" | "snoozed" | "waiting" | "paused" | "approval";
+  /** Identifies this attempt and status for remote controls. Absent while the step starts. */
+  actionId?: string;
   /** This step can only advance after approval. */
   requiresApproval?: boolean;
   /** Why it is paused. */
