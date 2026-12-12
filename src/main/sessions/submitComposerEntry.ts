@@ -8,7 +8,7 @@ export async function submitComposerEntry(
   draftRevision: unknown,
 ): Promise<string> {
   const turnId = "prompt" in entry
-    ? await sessions.enqueuePrompt(sessionId, entry.prompt)
+    ? await sessions.enqueuePrompt(sessionId, entry.prompt, { fromUser: true })
     : await sessions.shell.run(sessionId, entry.command);
   await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
   return turnId;

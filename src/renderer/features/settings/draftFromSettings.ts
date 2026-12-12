@@ -7,6 +7,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     soundEnabled: prefs.soundEnabled,
     promptSuggestions: prefs.promptSuggestions,
     askAgentPermissions: prefs.askAgentPermissions,
+    pinOnSend: prefs.pinOnSend,
     sessionListMax: String(prefs.sessionListMax),
     snoozeNextDayEnabled: prefs.snoozeNextDayEnabled,
     snoozeNextDayTime: prefs.snoozeNextDayTime,

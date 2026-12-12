@@ -237,7 +237,7 @@ export class SessionManager {
   }
 
   async buildPlan(sessionId: string, eventId: string): Promise<void> {
-    await promptSession(this.deps, sessionId, { planEventId: eventId });
+    await promptSession(this.deps, sessionId, { planEventId: eventId }, { fromUser: true });
   }
 
   /** Send `resume` to every session interrupted by quitting. */
@@ -245,9 +245,11 @@ export class SessionManager {
     return resumeInterruptedSessions(this.deps);
   }
 
-  /** Accept a prompt and return its turn id without waiting for the turn to finish. */
-  enqueuePrompt(sessionId: string, text: string, messageId?: string): Promise<string> {
-    return promptSession(this.deps, sessionId, text, { messageId });
+  /** Accept a prompt and return its turn id without waiting for the turn to finish. `fromUser`: see promptSession. */
+  enqueuePrompt(
+    sessionId: string, text: string, options: { messageId?: string; fromUser?: boolean } = {},
+  ): Promise<string> {
+    return promptSession(this.deps, sessionId, text, options);
   }
 
   /** Stops the running turn, and calls off a pending usage-limit resume. */

@@ -23,6 +23,16 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
         Suggest the next prompt after a turn (Claude and Codex)
       </label>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.pinOnSend}
+          disabled={busy}
+          onChange={(e) => onChange({ pinOnSend: e.target.checked })}
+        />
+        Pin a session when I send it a message
+      </label>
+      <div className="settings-note">Snoozed sessions stay snoozed.</div>
       <label>
         Max sessions in the list (0 = unlimited)
         <input

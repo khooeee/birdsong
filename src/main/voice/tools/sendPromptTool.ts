@@ -18,6 +18,6 @@ export async function sendPromptTool(ctx: VoiceToolContext, args: Record<string,
   const voiced = voicedSession(ctx);
   if (!voiced.ok) return voiced;
   const landed = delivery(voiced.session);
-  await ctx.sessions.enqueuePrompt(voiced.session.id, text);
+  await ctx.sessions.enqueuePrompt(voiced.session.id, text, { fromUser: true });
   return { ok: true, delivery: landed };
 }

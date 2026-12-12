@@ -22,6 +22,7 @@ export function defaultAppSettings(): AppSettings {
     agentSteering: {},
     homeCwd: "",
     homeAgent: "claude",
+    pinOnSend: false,
     sessionListMax: 200,
     snoozeNextDayEnabled: false,
     snoozeNextDayTime: "09:00",
