@@ -42,7 +42,7 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
               value={value}
               disabled={busy}
               aria-label="Voice"
-              placeholder="Voice ID, e.g. Sarah"
+              placeholder="Voice ID, e.g. Jason"
               spellCheck={false}
               onChange={(e) => onChange(e.target.value)}
             />
