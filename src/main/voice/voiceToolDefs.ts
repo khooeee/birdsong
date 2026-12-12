@@ -13,12 +13,12 @@ export const voiceToolDefs = [
   }),
   tool(
     "send_prompt",
-    "Send the user's instruction to the session's coding agent. Keep the user's words and intent; do not expand the task. Steers or queues if it is busy.",
-    { text: { type: "string", description: "The instruction, close to what the user said." } },
+    "Send work or a question to the coding agent only on a clear user request. Keep brainstorming and advice in conversation. Steers or queues if busy.",
+    { text: { type: "string", description: "A self-contained request in the user's words, limited to the chosen idea and its constraints." } },
     ["text"],
   ),
-  tool("stop_session", "Stop the session's running turn. The session and its work stay."),
-  tool("answer_question", "Answer the agent's open question with its request_id and question ids from get_status or the notice.", {
+  tool("stop_session", "Stop the running turn only when the user asks the agent to stop working. The session and its work stay."),
+  tool("answer_question", "Relay the user's answer or explicit skip for the agent's question. Use request_id and question ids from get_status or the notice.", {
     request_id: { type: "string" },
     answers: {
       type: "array",
@@ -37,7 +37,7 @@ export const voiceToolDefs = [
   }, ["request_id"]),
   tool(
     "answer_permission",
-    "Answer the agent's request for approval to run a tool or change files with the option the user said. Use request_id and an option_id from get_status or the notice.",
+    "Relay the user's explicit decision on this approval request. Leave it open while discussing options. Use request_id and an option_id from get_status or the notice.",
     { request_id: { type: "string" }, option_id: { type: "string" } },
     ["request_id", "option_id"],
   ),
