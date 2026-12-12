@@ -15,6 +15,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     ToggleHome("openHome"),
     RenameSession("renameSession"),
     TogglePin("togglePin"),
+    SnoozeSession("snoozeSession"),
     NextSession("nextSession", allowsRepeat = true),
     PreviousSession("previousSession", allowsRepeat = true),
     PageUp("pageUp", allowsRepeat = true),
@@ -84,7 +85,12 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
             }
             if (!isCtrlPressed || isMetaPressed) return null
             if (isAltPressed) {
-                return if (!isShiftPressed && keyCode == KeyEvent.KEYCODE_P) TogglePin else null
+                if (isShiftPressed) return null
+                return when (keyCode) {
+                    KeyEvent.KEYCODE_P -> TogglePin
+                    KeyEvent.KEYCODE_S -> SnoozeSession
+                    else -> null
+                }
             }
             if (keyCode == KeyEvent.KEYCODE_TAB) {
                 return if (isShiftPressed) PreviousSession else NextSession

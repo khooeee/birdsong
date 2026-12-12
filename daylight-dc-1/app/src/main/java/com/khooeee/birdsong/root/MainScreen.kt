@@ -89,8 +89,12 @@ fun MainScreen(
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
-    // The pull request the Snooze dialog starts with; null when opened from the rail.
+    // Only a pull request link's menu supplies a starting PR and condition.
     var snoozePrefill by remember { mutableStateOf<PullRequestSnooze?>(null) }
+    val openSnooze: (Session) -> Unit = {
+        snoozePrefill = null
+        snoozing = it
+    }
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
@@ -117,6 +121,7 @@ fun MainScreen(
                 renaming = model.activeSession()?.takeUnless { it.isHome }
             }
             MainShortcut.TogglePin -> model.togglePinActive()
+            MainShortcut.SnoozeSession -> model.activeSession()?.let(openSnooze)
             MainShortcut.NextSession -> model.stepSession(1, filter)
             MainShortcut.PreviousSession -> model.stepSession(-1, filter)
             MainShortcut.PageUp -> scope.launch { model.transcriptScrollPositions.page(towardOlder = true) }
@@ -172,10 +177,7 @@ fun MainScreen(
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
-                    onSnooze = {
-                        snoozePrefill = null
-                        snoozing = it
-                    },
+                    onSnooze = openSnooze,
                     mode = railMode,
                     onMode = model::setRailMode,
                     onCollapse = { railCollapsed = true },

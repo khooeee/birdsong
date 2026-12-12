@@ -21,6 +21,7 @@ export function sessionMenu(win: () => BrowserWindow | null, bindings: Keybindin
       item("Fork", "forkSession", "birdsong:fork-session"),
       item("Rename…", "renameSession", "birdsong:rename-session"),
       item("Pin / Unpin", "togglePin", "birdsong:toggle-pin"),
+      item("Snooze…", "snoozeSession", "birdsong:snooze-session"),
       item("Mark as Unread / Read", "toggleUnread", "birdsong:mark-unread"),
       { type: "separator" },
       item("Focus Prompt", "focusPrompt", "birdsong:focus-prompt"),

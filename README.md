@@ -386,6 +386,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Ctrl+Cmd+P / Ctrl+Alt+P**: Pin/unpin selected session
 
+**Ctrl+Cmd+S** on Mac or **Ctrl+Alt+S** on Windows, Linux, or Daylight opens **Snooze** for the active session. If the session is already snoozed, the dialog shows its current snooze.
+
 **Cmd/Ctrl+R**: Rename selected session
 
 **Cmd/Ctrl+U**: Mark selected session as unread/read (not in Files mode, where the editor keeps it)

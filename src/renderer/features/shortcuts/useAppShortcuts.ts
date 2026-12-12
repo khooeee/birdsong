@@ -27,8 +27,9 @@ import { useVoiceShortcut } from "./useVoiceShortcut";
 
 const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
 const openBookmarks = () => window.dispatchEvent(new CustomEvent("birdsong:open-bookmarks"));
+const snoozeSession = () => window.dispatchEvent(new CustomEvent("birdsong:snooze-session"));
 
-/** Window-level shortcuts: find, usage, bookmarks, sessions, pin, focus, rename, mark unread, fork, stop, close, zen, Escape. */
+/** Window-level shortcuts and application menu commands. */
 export function useAppShortcuts({
   pinned,
   unpinned,
@@ -92,8 +93,8 @@ export function useAppShortcuts({
   // In File Explorer mode Cmd+P is Go to File.
   useFocusShortcut("filterSessions", !blocked && mode === "sessions", focusFilter);
   useFocusShortcut("openBookmarks", !blocked, openBookmarks);
+  useFocusShortcut("snoozeSession", !blocked && !!activeSession, snoozeSession);
   useVoiceShortcut(blocked ? undefined : activeSession?.id);
-  // Files mode keeps pin, fork (which goes back to Sessions), rename and tab history. Tab stepping stays off there: Ctrl+Tab steps files.
   useSessionShortcuts(pinned, unpinned, activeTabId, selectTab, blocked, filesMode, sessionFilter);
   useTabHistory(pinned, unpinned, activeTabId, selectTab, blocked, sessionFilter);
 

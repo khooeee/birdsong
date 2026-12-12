@@ -32,6 +32,10 @@ const keybindings = {
     label: "Pin or Unpin Session", keys: ["Control+Alt+P"], macKeys: ["Control+Primary+P"],
     desktop: "all", daylight: "all",
   },
+  snoozeSession: {
+    label: "Snooze Session", keys: ["Control+Alt+S"], macKeys: ["Control+Primary+S"],
+    desktop: "all", daylight: "all",
+  },
   toggleUnread: {
     label: "Mark Session Read or Unread", keys: ["Primary+U"], desktop: "session-or-diff", daylight: "all",
   },
