@@ -68,7 +68,7 @@
   background: var(--bg-1);
 }
 
-.keybinding-table thead th + th {
+.keybinding-table thead th + th + th {
   padding-inline: 0;
   text-align: center;
 }
