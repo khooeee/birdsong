@@ -7,6 +7,8 @@ final class AppCoordinator {
     private let window: UIWindow
     private let store = PairingStore()
     private let push = PushRegistration()
+    /// The app's one CallKit provider, shared by each pairing's voice.
+    private let call = VoiceCall()
     /// One per pairing: voice is on one session at a time, so every session's mic shares it.
     private var voice: VoiceController?
     private var client: BirdsongClient?
@@ -50,7 +52,7 @@ final class AppCoordinator {
     private func showSessions(_ config: ServerConfig) {
         voice?.stop()
         let next = BirdsongClient(config: config)
-        let voice = VoiceController(client: next)
+        let voice = VoiceController(client: next, call: call)
         self.voice = voice
         // Compare servers, not link text: two links to one Mac can differ in spelling but not in server.
         if let previous = client, previous.config.baseURL != next.config.baseURL {

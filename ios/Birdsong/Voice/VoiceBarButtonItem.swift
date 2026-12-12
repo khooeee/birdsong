@@ -25,7 +25,13 @@ final class VoiceBarButtonItem: UIBarButtonItem {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     @objc private func tapped() {
-        voice.toggle(sessionId: sessionId)
+        voice.toggle(sessionId: sessionId, title: callTitle)
+    }
+
+    /// The call's name on the lock screen: the session's title, as its screen shows it.
+    private var callTitle: String {
+        let title = presenter?.title ?? ""
+        return title.isEmpty ? "Untitled session" : title
     }
 
     @objc private func toggleListening() {
@@ -39,7 +45,9 @@ final class VoiceBarButtonItem: UIBarButtonItem {
         else { return }
         let alert = UIAlertController(title: "Voice stopped", message: error, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Try Again", style: .default) { [voice, sessionId] _ in voice.start(sessionId: sessionId) })
+        alert.addAction(UIAlertAction(title: "Try Again", style: .default) { [voice, sessionId, callTitle] _ in
+            voice.start(sessionId: sessionId, title: callTitle)
+        })
         presenter.present(alert, animated: true)
     }
 
