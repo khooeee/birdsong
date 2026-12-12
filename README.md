@@ -406,6 +406,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 ### Sessions mode
 
+**Cmd/Ctrl+Shift+V**: Toggle voice in the current session, including while the composer is focused. On Windows/Linux, use **Ctrl+V** to paste while this shortcut is active.
+
 **Ctrl+D**: Move a pinned or snoozed session to Recent, even with a draft in the composer. The session keeps its draft. Focus moves to the next session, or the previous one if there is no next session.
 
 **Cmd/Ctrl+F**: Find in current session

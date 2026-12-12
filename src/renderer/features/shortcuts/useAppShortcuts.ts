@@ -23,6 +23,7 @@ import { requestPromptFocus } from "./paneFocus";
 import { useEscapeShortcut } from "./useEscapeShortcut";
 import { useFocusShortcut } from "./useFocusShortcut";
 import { useSessionFocusShortcuts } from "./useSessionFocusShortcuts";
+import { useVoiceShortcut } from "./useVoiceShortcut";
 
 const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
 const openBookmarks = () => window.dispatchEvent(new CustomEvent("birdsong:open-bookmarks"));
@@ -91,6 +92,7 @@ export function useAppShortcuts({
   // In File Explorer mode Cmd+P is Go to File.
   useFocusShortcut("filterSessions", !blocked && mode === "sessions", focusFilter);
   useFocusShortcut("openBookmarks", !blocked, openBookmarks);
+  useVoiceShortcut(blocked ? undefined : activeSession?.id);
   // Files mode keeps pin, fork (which goes back to Sessions), rename and tab history. Tab stepping stays off there: Ctrl+Tab steps files.
   useSessionShortcuts(pinned, unpinned, activeTabId, selectTab, blocked, filesMode, sessionFilter);
   useTabHistory(pinned, unpinned, activeTabId, selectTab, blocked, sessionFilter);
