@@ -46,6 +46,7 @@ export function QuestionOptions({ field, draft, disabled, onChoose, onEnter }: P
             aria-checked={selected}
             className={selected ? "question-option selected" : "question-option"}
             disabled={disabled}
+            data-question-choice=""
             data-question-focus={index === focusIndex ? "" : undefined}
             onClick={() => choose(option.value)}
           >
@@ -65,11 +66,12 @@ export function QuestionOptions({ field, draft, disabled, onChoose, onEnter }: P
             value={otherText}
             placeholder="Other…"
             disabled={disabled}
+            data-question-choice=""
             onChange={(event) => type(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing || event.repeat) return;
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
               event.preventDefault();
-              onEnter();
+              if (!event.repeat && otherText.trim()) onEnter();
             }}
           />
         </label>

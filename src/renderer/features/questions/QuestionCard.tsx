@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AgentQuestion } from "../../../shared/agentQuestion";
 import type { AgentQuestionReply } from "../../../shared/agentQuestionReply";
 import { questionAnswered } from "../../../shared/questionAnswered";
 import { contentFromDraft } from "./contentFromDraft";
 import { fieldHeading } from "./fieldHeading";
 import { fieldOptions } from "./fieldOptions";
+import { handleQuestionKeyDown } from "./handleQuestionKeyDown";
 import type { QuestionDraft } from "./QuestionDraft";
 import { QuestionInput } from "./QuestionInput";
 import { QuestionOptions } from "./QuestionOptions";
@@ -19,8 +20,8 @@ function typingElsewhere(card: HTMLElement | null): boolean {
 }
 
 /**
- * The question a session waits on, one field per step. Picking a lone question's option answers it; keys 1–9 pick,
- * Enter moves on. Skip tells the agent the user passed.
+ * The question a session waits on, one field per step. Picking a lone question's option answers it.
+ * Skip tells the agent the user passed.
  */
 export function QuestionCard({ sessionId, question }: { sessionId: string; question: AgentQuestion }) {
   const { fields } = question;
@@ -58,21 +59,11 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
     if (lone) submit(next);
     else if (!last) setStep(step + 1);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.matches("input, textarea") || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (!/^[1-9]$/.test(event.key)) return;
-    const row = cardRef.current?.querySelectorAll<HTMLElement>(".question-option")[Number(event.key) - 1];
-    if (!row) return;
-    event.preventDefault();
-    if (row instanceof HTMLButtonElement) row.click();
-    else row.querySelector("input")?.focus();
-  };
   // A lone pick-one question answers on click; everything else needs the button.
   const needsButton = !(lone && options && !field.multiple && !field.otherKey);
 
   return (
-    <div className="permission-bar question-card" role="group" aria-label="Agent question" ref={cardRef} onKeyDown={onKeyDown}>
+    <div className="permission-bar question-card" role="group" aria-label="Agent question" ref={cardRef} onKeyDown={handleQuestionKeyDown}>
       <div className="question-card-header">
         <strong>Agent question</strong>
         {heading.chip ? <span className="question-card-chip">{heading.chip}</span> : null}
