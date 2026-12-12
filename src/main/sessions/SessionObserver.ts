@@ -1,5 +1,5 @@
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
-import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
+import type { AgentQuestion } from "../../shared/agentQuestion";
 
 /** Main-process listener for session events (the voice agent announces them). */
 export interface SessionObserver {
@@ -8,8 +8,8 @@ export interface SessionObserver {
    * Return true when it will be announced so the renderer skips its sound.
    */
   promptComplete(sessionId: string, notice?: string): boolean;
-  askQuestion(request: CursorAskQuestionRequest): void;
-  questionSettled(requestId: string): void;
+  /** A question became the oldest one the session waits on for the user. */
+  questionAsked(sessionId: string, question: AgentQuestion): void;
   /** A tool call became the oldest one the session waits on for approval. */
   permissionRequested(sessionId: string, request: AgentPermissionRequest): void;
   /** The session newly entered the error state. */

@@ -24,6 +24,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     agentSteering: parseAgentSteering(partial?.agentSteering),
     lastMcpServersOff: readNameList(partial?.lastMcpServersOff) ?? [],
     askAgentPermissions: partial?.askAgentPermissions === true,
+    agentQuestions: partial?.agentQuestions === true,
     pinOnSend: partial?.pinOnSend === true,
     otlpEndpoint: parseOtlpEndpoint(partial?.otlpEndpoint) ?? defaults.otlpEndpoint,
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,

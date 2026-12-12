@@ -1,6 +1,6 @@
 import * as path from "node:path";
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
-import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
+import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { permissionPayload } from "./permissionPayload";
 import { questionPayload } from "./questionPayload";
@@ -25,8 +25,8 @@ export const voiceNoticeText = {
     return `Birdsong noted on this session: ${text}\nTell the user in one short sentence.`;
   },
 
-  question(request: CursorAskQuestionRequest): string {
-    return `The agent is waiting for an answer.\n${untrusted("Question", JSON.stringify(questionPayload(request)))}\nRead it out and ask the user to choose.`;
+  question(question: AgentQuestion): string {
+    return `The agent is waiting for an answer.\n${untrusted("Question", JSON.stringify(questionPayload(question)))}\nRead it out and ask the user to answer.`;
   },
 
   permission(request: AgentPermissionRequest): string {

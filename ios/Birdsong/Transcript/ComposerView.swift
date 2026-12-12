@@ -52,6 +52,7 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let placeholder = UILabel()
     private let resumeNoticeView = ResumeNoticeView()
     let permissionBar = PermissionBarView()
+    let questionCard = QuestionCardView()
     private let stack = UIStackView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
     private lazy var sendButton = Self.roundButton("arrow.up", style: .accentFilled()) { [weak self] in self?.send() }
@@ -98,7 +99,7 @@ final class ComposerView: UIView, UITextViewDelegate {
         let row = UIStackView(arrangedSubviews: [attachButton, textView, stopButton, sendButton])
         row.alignment = .bottom
         row.spacing = 8
-        for view in [permissionBar, resumeNoticeView, row] { stack.addArrangedSubview(view) }
+        for view in [permissionBar, questionCard, resumeNoticeView, row] { stack.addArrangedSubview(view) }
         stack.axis = .vertical
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -117,10 +118,12 @@ final class ComposerView: UIView, UITextViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// What the session shows above the prompt field: a pending quota retry, a waiting approval, and the prediction.
+    /// What the session shows above the prompt field: a pending quota retry, a waiting approval or question, and the
+    /// prediction.
     func show(_ session: Session?) {
         resumeNotice = session?.continuationNotice
         permissionBar.request = session?.permissionRequest
+        questionCard.question = session?.question
         suggest(session?.promptSuggestion)
     }
 

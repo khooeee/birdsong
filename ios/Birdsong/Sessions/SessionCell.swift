@@ -1,6 +1,6 @@
 import UIKit
 
-/// A rail row with voice, activity, approval, unread, pending continuation, or error details.
+/// A rail row with voice, activity, approval, question, unread, pending continuation, or error details.
 /// It keeps its accessory views, so a live update doesn't restart the spinner or fade the dot back in.
 final class SessionCell: UICollectionViewListCell {
     private var badges: [SessionRow.Badge]?
@@ -17,6 +17,11 @@ final class SessionCell: UICollectionViewListCell {
     }()
     private lazy var approvalIcon: UIImageView = {
         let icon = UIImageView(image: UIImage(systemName: "exclamationmark.circle.fill"))
+        icon.tintColor = .systemOrange
+        return icon
+    }()
+    private lazy var questionIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "questionmark.circle.fill"))
         icon.tintColor = .systemOrange
         return icon
     }()
@@ -62,7 +67,7 @@ final class SessionCell: UICollectionViewListCell {
             content.secondaryTextProperties.numberOfLines = 1
         }
         contentConfiguration = content
-        let status = row.badges.contains(.approval) ? "Needs approval"
+        let status = row.badges.contains(.approval) ? "Needs approval" : row.badges.contains(.question) ? "Asks a question"
             : row.badges.contains(.interrupted) ? "Interrupted" : row.unread ? "Unread" : nil
         let spoken = [row.voice ? "Voice on" : nil, row.snoozeNotice, status].compactMap { $0 }
         accessibilityValue = spoken.isEmpty ? nil : spoken.joined(separator: ", ")
@@ -78,6 +83,7 @@ final class SessionCell: UICollectionViewListCell {
         case .unread: dot
         case .spinner: spinner
         case .approval: approvalIcon
+        case .question: questionIcon
         case .error: errorIcon
         case .interrupted: interruptedIcon
         }

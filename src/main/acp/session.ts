@@ -239,7 +239,6 @@ export class AcpSession extends SharedAgentConnection {
       },
       ...sessionConnectionHandlers({
         callbacks: () => this.cb,
-        questions: this.pipeline.questions,
         runner: this.pipeline.runner,
         isDisposed: () => this.disposed,
         noteSystem: this.pipeline.noteSystem,
@@ -275,8 +274,14 @@ export class AcpSession extends SharedAgentConnection {
     return this.pipeline.runner.cancel();
   }
 
-  respondAskQuestion(requestId: string, outcome: unknown): void {
-    this.pipeline.questions.respond(requestId, outcome);
+  /** The user's reply to a waiting question; false when it is gone or the reply does not fit it. */
+  answerQuestion(requestId: string, reply: unknown): boolean {
+    return this.pipeline.questions.answer(requestId, reply);
+  }
+
+  /** The user sent a message instead of answering: skip the questions waiting for them. */
+  skipQuestions(): void {
+    this.pipeline.questions.skipAll();
   }
 
   answerPermission(requestId: string, optionId: string): boolean {

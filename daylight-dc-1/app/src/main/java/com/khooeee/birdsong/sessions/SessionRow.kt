@@ -72,6 +72,7 @@ fun SessionRow(
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics {
                     if (session.permissionRequest != null) stateDescription = "Needs approval"
+                    else if (session.question != null) stateDescription = "Asks a question"
                     else if (session.interrupted == true && !session.isWorking) stateDescription = "Interrupted"
                     else if (session.isUnread) stateDescription = "Unread"
                 },
@@ -124,18 +125,19 @@ fun SessionRow(
 }
 
 /**
- * A ringed `!` while a tool call waits for approval, a spinner while the agent works, then a square for a quit stop,
+ * A ringed `!` or `?` while waiting for the user, a spinner while the agent works, then a square for a quit stop,
  * a warning, or the unread dot.
  */
 @Composable
 private fun StatusMark(session: Session) {
     val ink = LocalContentColor.current
     when {
-        session.permissionRequest != null -> Box(
-            Modifier.size(18.dp).border(2.dp, ink, CircleShape).semantics { contentDescription = "Needs approval" },
+        session.permissionRequest != null || session.question != null -> Box(
+            Modifier.size(18.dp).border(2.dp, ink, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("!", color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            val mark = if (session.permissionRequest != null) "!" else "?"
+            Text(mark, color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
         session.interrupted == true -> Box(

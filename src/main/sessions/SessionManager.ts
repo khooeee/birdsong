@@ -9,7 +9,6 @@ import type { CreateSessionInput } from "../../shared/createSessionInput";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
-import { isRecord } from "../../shared/isRecord";
 import { loadState } from "../storage/persist";
 import { getAppSettings, hydrateAppSettings } from "../appSettings";
 import { migrateMcpEnabled } from "../mcp/custom/migrateMcpEnabled";
@@ -47,9 +46,9 @@ import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
 import { setSessionUnread } from "./setSessionUnread";
-import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
+import { SessionQuestions } from "./SessionQuestions";
 import { checkWorkflowInput } from "../workflows/checkWorkflowInput";
 import { WorkflowRunner } from "../workflows/WorkflowRunner";
 
@@ -96,6 +95,7 @@ export class SessionManager {
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
+  readonly questions = new SessionQuestions(this.state, (sessionId) => this.workflows.noteReply(sessionId));
 
   setWindow(win: BrowserWindow): void {
     this.state.window = win;
@@ -277,12 +277,6 @@ export class SessionManager {
   /** Pick a model, effort or per-model setting; returns the updated choices. */
   setConfigOption(sessionId: string, configId: string, value: string): Promise<SessionConfigPickers> {
     return setSessionConfigOption(this.deps, sessionId, configId, value);
-  }
-
-  respondAskQuestion(requestId: string, outcome: unknown): void {
-    const sessionId = this.state.askOwners.get(requestId);
-    if (sessionId && isRecord(outcome) && outcome.outcome === "answered") this.workflows.noteReply(sessionId);
-    respondAskQuestion(this.state, requestId, outcome);
   }
 
   async getTranscript(sessionId: string): Promise<TranscriptTurn[]> {

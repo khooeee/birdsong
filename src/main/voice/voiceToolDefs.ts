@@ -18,20 +18,23 @@ export const voiceToolDefs = [
     ["text"],
   ),
   tool("stop_session", "Stop the session's running turn. The session and its work stay."),
-  tool("answer_question", "Answer the agent's open multiple-choice question with option ids from get_status or the notice.", {
+  tool("answer_question", "Answer the agent's open question with its request_id and question ids from get_status or the notice.", {
+    request_id: { type: "string" },
     answers: {
       type: "array",
       items: {
         type: "object",
         properties: {
           question_id: { type: "string" },
-          option_ids: { type: "array", items: { type: "string" } },
+          option_ids: { type: "array", items: { type: "string" }, description: "Picked options, for choice questions." },
+          text: { type: "string", description: "The user's own words, for text questions or ones that accepts_own_words." },
+          value: { type: "string", description: "For number questions the number; for boolean ones true or false." },
         },
-        required: ["question_id", "option_ids"],
+        required: ["question_id"],
       },
     },
     skip: { type: "boolean", description: "True to skip the question instead." },
-  }),
+  }, ["request_id"]),
   tool(
     "answer_permission",
     "Answer the agent's request for approval to run a tool or change files with the option the user said. Use request_id and an option_id from get_status or the notice.",

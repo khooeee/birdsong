@@ -34,7 +34,6 @@ export class SessionState {
   hydrated = new Set<string>();
   activeTabId: ActiveTabId = null;
   window: BrowserWindow | null = null;
-  askOwners = new Map<string, string>();
   warm = new WarmSessionPool<AcpSession>();
   forkSupport = new AgentForkSupport();
   steeringSupport = new AgentSteeringSupport();

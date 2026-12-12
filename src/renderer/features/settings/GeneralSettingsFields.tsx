@@ -8,6 +8,16 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
       <label className="modal-check">
         <input
           type="checkbox"
+          checked={draft.pinOnSend}
+          disabled={busy}
+          onChange={(e) => onChange({ pinOnSend: e.target.checked })}
+        />
+        Pin a session when I send it a message
+      </label>
+      <div className="settings-note">Snoozed sessions stay snoozed.</div>
+      <label className="modal-check">
+        <input
+          type="checkbox"
           checked={draft.soundEnabled}
           disabled={busy}
           onChange={(e) => onChange({ soundEnabled: e.target.checked })}
@@ -23,16 +33,6 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
         Suggest the next prompt after a turn (Claude and Codex)
       </label>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.pinOnSend}
-          disabled={busy}
-          onChange={(e) => onChange({ pinOnSend: e.target.checked })}
-        />
-        Pin a session when I send it a message
-      </label>
-      <div className="settings-note">Snoozed sessions stay snoozed.</div>
       <label>
         Max sessions in the list (0 = unlimited)
         <input
@@ -59,6 +59,19 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
       <div className="settings-note">
         Ask me waits for your answer on the Mac, iPhone or Daylight. Copilot, Antigravity and Muse switch when their
         agent restarts. Pi never asks.
+      </div>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.agentQuestions}
+          disabled={busy}
+          onChange={(e) => onChange({ agentQuestions: e.target.checked })}
+        />
+        Let agents ask questions
+      </label>
+      <div className="settings-note">
+        A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
+        when its agent restarts.
       </div>
       <h3 className="settings-section">Snooze</h3>
       <label className="modal-check">

@@ -1,9 +1,14 @@
 import { getAppSettings } from "../appSettings";
+import { isRecord } from "../../shared/isRecord";
 import { answerPermission } from "./answerPermission";
 import { askUserPermission } from "./askUserPermission";
 import type { ConnectHandlers } from "./connectAcpAgent";
 import type { PendingPermissions } from "./PendingPermissions";
-import type { PendingQuestions } from "./PendingQuestions";
+import { cursorQuestionOutcome } from "./cursorQuestionOutcome";
+import { questionFromCursor } from "./questionFromCursor";
+import { questionFromElicitation } from "./questionFromElicitation";
+import type { AgentQuestion } from "../../shared/agentQuestion";
+import type { AgentQuestionReply } from "../../shared/agentQuestionReply";
 import type { PromptRunner } from "./PromptRunner";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import type { SessionUpdateRouter } from "./SessionUpdateRouter";
@@ -11,7 +16,6 @@ import type { SessionUpdateRouter } from "./SessionUpdateRouter";
 type SessionConnectionHost = {
   /** Read on every call: adopting a warm session rebinds its callbacks. */
   callbacks: () => SessionCallbacks;
-  questions: PendingQuestions;
   runner: PromptRunner;
   isDisposed: () => boolean;
   noteSystem: (text: string) => void;
@@ -23,13 +27,13 @@ type SessionConnectionHost = {
     updates: SessionUpdateRouter;
     permissions: PendingPermissions;
     noteSystem: (text: string) => void;
+    ask: (question: AgentQuestion, signal?: AbortSignal) => Promise<AgentQuestionReply | null>;
   } | null;
 };
 
 /** How an AcpSession responds to its agent connection: requests, updates, and disconnects. */
 export function sessionConnectionHandlers({
   callbacks,
-  questions,
   runner,
   isDisposed,
   noteSystem,
@@ -59,9 +63,18 @@ export function sessionConnectionHandlers({
       return response;
     },
     onAskQuestion: async (params, signal) => {
-      if (isDisposed() || runner.stopRequested) return { outcome: "cancelled" };
-      noteSystem("Question from agent");
-      return questions.request(params, signal);
+      const question = questionFromCursor(params);
+      const target = pipelineFor(isRecord(params) ? String(params.sessionId ?? "") : "");
+      if (!question || !target || isDisposed() || runner.stopRequested) return { outcome: "cancelled" };
+      return cursorQuestionOutcome(question, await target.ask(question, signal));
+    },
+    onElicitation: async (params, signal) => {
+      const question = questionFromElicitation(params);
+      const target = "sessionId" in params && typeof params.sessionId === "string" ? pipelineFor(params.sessionId) : null;
+      if (isDisposed() || runner.stopRequested) return { action: "cancel" };
+      // A form Birdsong cannot show, or one not tied to a session, reads to the agent as skipped.
+      if (!question || !target) return { action: "decline" };
+      return (await target.ask(question, signal)) ?? { action: "cancel" };
     },
     onTodosUpdated: () => noteSystem("Todos updated"),
     onSessionUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.update(sessionId, update),

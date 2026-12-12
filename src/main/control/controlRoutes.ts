@@ -7,6 +7,7 @@ import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handlePermissionRequest } from "./permissionRoutes";
+import { handleQuestionRequest } from "./questionRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
@@ -51,6 +52,7 @@ export async function handleControlRequest(
     if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
     if (await handlePermissionRequest(req, res, method, pathname, sessions)) return;
+    if (await handleQuestionRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;

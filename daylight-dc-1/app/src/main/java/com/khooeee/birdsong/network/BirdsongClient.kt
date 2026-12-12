@@ -31,6 +31,7 @@ class BirdsongClient(val config: ServerConfig) {
 
     val drafts = DraftClient(http)
     val permissions = PermissionClient(http)
+    val questions = QuestionClient(http)
     val bookmarks = BookmarkClient(http)
     val tags = TagClient(http)
 

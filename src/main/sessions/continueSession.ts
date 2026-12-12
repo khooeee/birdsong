@@ -76,6 +76,7 @@ async function switchAgent(
     supportsSteering: undefined,
     promptSuggestion: undefined,
     permissionRequest: undefined,
+    question: undefined,
     interrupted: undefined,
     handoffPending: true,
   } satisfies Partial<typeof session>);

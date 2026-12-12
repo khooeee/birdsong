@@ -3,6 +3,7 @@ import { Readable, Writable } from "node:stream";
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
 import { errorMessage } from "../../shared/errorMessage";
+import { getAppSettings } from "../appSettings";
 import { AGENT_PRESETS } from "./presets";
 import { findGrokBuild } from "./findGrokBuild";
 import { spawnAgentProcess } from "./spawnAgentProcess";
@@ -33,10 +34,10 @@ export type ConnectHandlers = {
   onConnect: (proc: ChildProcessWithoutNullStreams, connection: acp.ClientConnection) => void;
   onStatus: (status: "connecting" | "error", message?: string) => void;
   onPermission: (params: acp.RequestPermissionRequest, signal: AbortSignal) => Promise<acp.RequestPermissionResponse>;
-  onAskQuestion: (
-    params: unknown,
-    signal: AbortSignal,
-  ) => Promise<{ outcome: string } | Record<string, unknown>>;
+  /** Grok's own question request, sent whatever the client advertises. */
+  onAskQuestion: (params: unknown, signal: AbortSignal) => Promise<Record<string, unknown>>;
+  /** A form the agent or one of its MCP servers asks the user to fill in; sent only while agent questions are on. */
+  onElicitation: (params: acp.CreateElicitationRequest, signal: AbortSignal) => Promise<acp.CreateElicitationResponse>;
   onTodosUpdated: () => void;
   onSessionUpdate: (sessionId: string, update: acp.SessionUpdate) => void;
   /** Draft ACP subagent lifecycle, sent on the session that started the subagent. */
@@ -92,6 +93,9 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
     .onRequest(acp.methods.client.session.requestPermission, async (ctx) => {
       return handlers.onPermission(ctx.params, ctx.signal);
     })
+    .onRequest(acp.methods.client.elicitation.create, async (ctx) => {
+      return handlers.onElicitation(ctx.params, ctx.signal);
+    })
     .onRequest("cursor/ask_question", (params: unknown) => params as Record<string, unknown>, async (ctx) => {
       return handlers.onAskQuestion(ctx.params, ctx.signal);
     })
@@ -125,6 +129,8 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
         // No adapter routes its file tools through the client; agents read and write files themselves.
         fs: { readTextFile: false, writeTextFile: false },
         terminal: false,
+        // Agents ask the user only when the client renders forms; Claude and Codex otherwise turn their question tools off.
+        ...(getAppSettings().agentQuestions ? { elicitation: { form: {} } } : {}),
         ...(preset.clientCapabilityMeta ? { _meta: preset.clientCapabilityMeta } : {}),
       },
       clientInfo: { name: "birdsong", version: "1.0.0" },

@@ -141,6 +141,22 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
     },
     {
       method: "POST",
+      path: "/sessions/:id/question",
+      auth: true,
+      summary: "Answer or skip the agent question the session is waiting on",
+      body: {
+        requestId: "string — Session.question.requestId",
+        reply:
+          "{ action: \"accept\", content: { [field key]: option value | option values[] | text | number | boolean } } " +
+          "or { action: \"decline\" } to skip; a choice's own-words text goes under its otherKey",
+      },
+      response: { ok: "true" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"requestId":"<request-id>","reply":{"action":"decline"}}' ${b}/sessions/<id>/question`,
+    },
+    {
+      method: "POST",
       path: "/sessions/:id/pin",
       auth: true,
       summary: "Pin a session to the top of the rail",

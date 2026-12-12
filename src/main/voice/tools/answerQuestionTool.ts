@@ -1,45 +1,31 @@
-import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
 import { toolArgs } from "../toolArgs";
+import { questionContentFromVoice } from "../questionContentFromVoice";
+import { voicedSession } from "../voicedSession";
 import type { VoiceToolContext } from "../VoiceToolContext";
 
-type Question = CursorAskQuestionRequest["questions"][number];
-type Found = { ok: true; request: CursorAskQuestionRequest } | { ok: false; error: string };
-
-/** The session's open question. */
-function findRequest(ctx: VoiceToolContext): Found {
-  const sessionId = ctx.sessionId();
-  const request = [...ctx.questions.values()].find((entry) => entry.sessionId === sessionId);
-  return request ? { ok: true, request } : { ok: false, error: "The agent is not waiting for an answer." };
-}
-
-/** Option ids the model chose, matched by id or by label. */
-function chosenIds(question: Question, picks: unknown): string[] {
-  const list = Array.isArray(picks) ? picks : typeof picks === "string" ? [picks] : [];
-  const ids = list
-    .filter((pick): pick is string => typeof pick === "string")
-    .map((pick) => question.options.find((option) => option.id === pick || option.label.toLowerCase() === pick.toLowerCase().trim())?.id)
-    .filter((id): id is string => !!id);
-  return question.allowMultiple ? [...new Set(ids)] : ids.slice(0, 1);
-}
-
-/** Answer (or skip) the session's open multiple-choice question. */
+/**
+ * Answer (or skip) the question the session waits on with the user's spoken answer. The request id must match, so
+ * a newer question the user has not heard is never answered by mistake.
+ */
 export async function answerQuestionTool(ctx: VoiceToolContext, args: Record<string, unknown>): Promise<unknown> {
-  const found = findRequest(ctx);
-  if (!found.ok) return found;
-  const { request } = found;
-  if (toolArgs.boolean(args, "skip")) {
-    ctx.sessions.respondAskQuestion(request.requestId, { outcome: "skipped", reason: "Skipped by voice" });
-    ctx.questions.delete(request.requestId);
-    return { ok: true, skipped: true };
+  const voiced = voicedSession(ctx);
+  if (!voiced.ok) return voiced;
+  const { session } = voiced;
+  const question = session.question;
+  if (!question) return { ok: false, error: "The agent is not waiting for an answer." };
+  if (toolArgs.string(args, "request_id") !== question.requestId) {
+    return { ok: false, error: "That question is no longer waiting. Call get_status and ask the user about the current one." };
   }
-  const given = Array.isArray(args.answers) ? (args.answers as Array<Record<string, unknown>>) : [];
-  const answers = request.questions.map((question) => {
-    const match = given.find((entry) => entry?.question_id === question.id) ?? (request.questions.length === 1 ? given[0] ?? args : undefined);
-    return { questionId: question.id, selectedOptionIds: chosenIds(question, match?.option_ids) };
-  });
-  const missing = answers.filter((answer) => !answer.selectedOptionIds.length).map((answer) => answer.questionId);
-  if (missing.length) return { ok: false, error: `No valid option chosen for: ${missing.join(", ")}.` };
-  ctx.sessions.respondAskQuestion(request.requestId, { outcome: "answered", answers });
-  ctx.questions.delete(request.requestId);
-  return { ok: true, answered: answers.length };
+  if (toolArgs.boolean(args, "skip")) {
+    return ctx.sessions.questions.answer(session.id, question.requestId, { action: "decline" })
+      ? { ok: true, skipped: true }
+      : { ok: false, error: "That question is no longer waiting." };
+  }
+  const content = questionContentFromVoice(question.fields, args);
+  if (!ctx.sessions.questions.answer(session.id, question.requestId, { action: "accept", content })) {
+    const missing = question.fields.filter((field) => field.required && content[field.key] === undefined);
+    const which = missing.map((field) => field.key).join(", ");
+    return { ok: false, error: missing.length ? `No valid answer for: ${which}.` : "That question is no longer waiting." };
+  }
+  return { ok: true, answered: Object.keys(content).length };
 }

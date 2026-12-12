@@ -28,6 +28,8 @@ export async function promptSession(
   if (fromUser && getAppSettings().pinOnSend && !isSessionSnoozed(session)) {
     state.railLists = pinSessionInLists(state.railLists, session.id);
   }
+  // A message sent instead of an answer skips the agent's questions, so it does not wait behind them.
+  if (fromUser) state.agents.get(sessionId)?.skipQuestions();
   state.bumpSession(session.id);
   state.emitSessions();
   try {

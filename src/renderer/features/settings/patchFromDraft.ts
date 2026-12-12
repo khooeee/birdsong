@@ -23,6 +23,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     soundEnabled: draft.soundEnabled,
     promptSuggestions: draft.promptSuggestions,
     askAgentPermissions: draft.askAgentPermissions,
+    agentQuestions: draft.agentQuestions,
     pinOnSend: draft.pinOnSend,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
     snoozeNextDayEnabled: draft.snoozeNextDayEnabled,

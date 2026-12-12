@@ -21,7 +21,6 @@ type CallbackDeps = {
   queuePersist: () => void;
   scheduleResume: (session: Session, resetAt: number, retryPrompt?: string) => void;
   cancelResume: (sessionId: string) => boolean;
-  askOwners: Map<string, string>;
   observer: () => SessionObserver | null;
   takePromptContext: (sessionId: string) => ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>>;
   noteToolCall: (session: Session, tool: ToolCallUpdate) => void;
@@ -82,16 +81,14 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       session.slashCommands = commands;
       deps.emitSessions();
     },
-    onQuestionSettled: (requestId) => {
-      deps.askOwners.delete(requestId);
-      deps.send("question:settled", { requestId });
-      deps.observer()?.questionSettled(requestId);
+    onQuestion: (question) => {
+      session.question = question ?? undefined;
+      deps.emitSessions();
+      if (!question) return;
+      deps.send("question:asked", { sessionId: session.id, question });
+      deps.observer()?.questionAsked(session.id, question);
     },
-    onAskQuestion: (req) => {
-      deps.askOwners.set(req.requestId, session.id);
-      deps.send("ask-question", req);
-      deps.observer()?.askQuestion(req);
-    },
+    cronRun: () => !!session.cron,
     onPermissionRequest: (request) => {
       session.permissionRequest = request ?? undefined;
       deps.emitSessions();
