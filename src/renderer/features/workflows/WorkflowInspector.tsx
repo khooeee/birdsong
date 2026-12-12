@@ -8,7 +8,6 @@ import { RepeatStepFields } from "./RepeatStepFields";
 import type { WorkflowDraft } from "./useWorkflowDraft";
 import { WaitStepFields } from "./WaitStepFields";
 import { WorkflowStepIcon } from "./WorkflowStepIcon";
-import { WrapInRepeat } from "./WrapInRepeat";
 
 export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; onClose: () => void }) {
   const inspector = useRef<HTMLElement>(null);
@@ -78,7 +77,6 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
         <button type="button" className="btn" disabled={disabled}
           onClick={() => draft.insert(step.id, null)}>＋ Add step inside</button>
       )}
-      {!groupId && !("steps" in step) && <WrapInRepeat draft={draft} index={index} />}
       <div className="workflow-actions">
         <NudgeButton draft={draft} id={step.id} groupId={groupId} way="up" />
         <NudgeButton draft={draft} id={step.id} groupId={groupId} way="down" />
