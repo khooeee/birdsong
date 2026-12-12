@@ -16,8 +16,11 @@ type Host = {
 /** Send a step's prompt, to the workflow's session (behind any running turn) or a new one. */
 export async function sendPromptStep(
   deps: SessionDeps, host: Host, session: ManagedSession, run: WorkflowRun, step: WorkflowPromptStep, isCurrent: () => boolean,
+  revision?: { sessionId: string; result: string },
 ): Promise<void> {
-  if (step.agent) {
+  if (revision && deps.state.sessions.has(revision.sessionId)) {
+    run.sessionId = revision.sessionId;
+  } else if (step.agent) {
     const worker = await host.createSession({
       agent: step.agent,
       cwd: session.cwd,
@@ -30,5 +33,5 @@ export async function sendPromptStep(
     if (worker.status === "error") throw new Error(worker.error ?? "The new session couldn't start.");
     run.sessionId = worker.id;
   }
-  run.turnId = await promptSession(deps, run.sessionId, stepPrompt(run, step), { queue: true });
+  run.turnId = await promptSession(deps, run.sessionId, stepPrompt(run, step, revision?.result), { queue: true });
 }

@@ -25,7 +25,8 @@ export function exampleWorkflow(reviewer: AgentKind): Workflow {
           { id: id(), kind: "wait", until: "checks" },
         ],
       },
-      { id: id(), kind: "prompt", prompt: "Tell me the pull request is ready, and merge it once I approve.", needsOk: true },
+      { id: id(), kind: "prompt", prompt: "Summarize the pull request that is ready to merge. Include its URL.", needsOk: true },
+      { id: id(), kind: "prompt", prompt: "Merge the approved pull request.\n\n{{previous}}" },
     ],
   };
 }

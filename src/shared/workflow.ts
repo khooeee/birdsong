@@ -11,7 +11,7 @@ export interface WorkflowPromptStep {
   agent?: AgentKind;
   /** What the agent may say the step ended as, for If and Repeat steps to match. */
   outcomes?: string[];
-  /** The agent can't end the step until the user has replied. */
+  /** Birdsong asks the user to approve the result before advancing. */
   needsOk?: boolean;
 }
 

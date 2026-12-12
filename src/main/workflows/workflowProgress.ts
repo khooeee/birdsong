@@ -19,7 +19,7 @@ export function workflowProgress(
     run.starting ? undefined :
     step.kind === "wait" && !(session.snooze && run.wait && sameSnoozeTrigger(session.snooze, run.wait))
       ? "The snooze was cancelled." :
-    !worker ? "The session doing this step was closed." :
+    !worker && !run.approval ? "The session doing this step was closed." :
     undefined);
   const busy = run.starting || worker?.status === "running" || worker?.status === "connecting";
   return {
@@ -29,9 +29,10 @@ export function workflowProgress(
     label: workflowStepLabel(step),
     round: run.at.round,
     rounds: group?.kind === "repeat" ? group.max : undefined,
-    status: error ? "paused" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting",
+    status: error ? "paused" : run.approval ? "approval" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting",
+    ...(!run.outOfRounds && step.kind === "prompt" && step.needsOk && { requiresApproval: true }),
     error,
-    sessionId: run.sessionId === session.id ? undefined : run.sessionId,
+    sessionId: worker && worker.id !== session.id ? worker.id : undefined,
     done: run.done,
   };
 }

@@ -23,8 +23,8 @@ export interface WorkflowRun {
   turnId?: string;
   /** What the step's snooze waits for. */
   wait?: Extract<SessionSnooze, { kind: "time" | "pullRequest" }>;
-  /** The user has sent a message or answered a question since the step started. */
-  replied?: boolean;
+  /** A submitted result awaiting the user's decision. The request ID survives a restart. */
+  approval?: { requestId: string; result: string; outcome?: string };
   /** The step is being sent. Not kept across a restart. */
   starting?: boolean;
   /** Why the run is paused, until the user picks Retry, Skip or Stop. */

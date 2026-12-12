@@ -4,6 +4,7 @@ import type { AgentQuestion } from "../../shared/agentQuestion";
 export function questionPayload(question: AgentQuestion) {
   return {
     request_id: question.requestId,
+    ...(question.kind && { kind: question.kind }),
     message: question.message,
     questions: question.fields.map((field) => ({
       question_id: field.key,
