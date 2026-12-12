@@ -12,7 +12,6 @@ import { useWorkflowNames } from "../workflows/useWorkflowNames";
 import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
-import { useAgentShortcuts } from "./useAgentShortcuts";
 import { useAvailableAgents } from "./useAvailableAgents";
 import { useModalPromptFocusShortcut } from "./useModalPromptFocusShortcut";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
@@ -126,7 +125,6 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   };
 
   useModalPromptFocusShortcut(fieldRef);
-  useAgentShortcuts(agentOptions, setAgent, busy);
 
   return (
     <Modal

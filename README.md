@@ -475,27 +475,7 @@ With one visible result, **Enter** selects it and keeps focus in the filter. Whe
 
 ### New Session dialog
 
-Each installed agent is a radio button labeled with its shortcut, which picks it while the dialog is open. Cmd/Ctrl+1 and 2 still go to Home everywhere else.
-
-**Cmd/Ctrl+1**: Antigravity
-
-**Cmd/Ctrl+2**: Claude Code
-
-**Cmd/Ctrl+3**: Codex
-
-**Cmd/Ctrl+4**: Copilot
-
-**Cmd/Ctrl+5**: Devin
-
-**Cmd/Ctrl+6**: Grok Build
-
-**Cmd/Ctrl+7**: Kilo
-
-**Cmd/Ctrl+8**: OpenCode
-
-**Cmd/Ctrl+9**: Pi
-
-Mistral Vibe and Muse Code start without a shortcut; assign one in **Settings → Keybindings**.
+Each installed agent is a radio button. Pick one with the pointer or the arrow keys.
 
 ### Files mode
 
