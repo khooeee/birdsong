@@ -51,20 +51,8 @@ object BirdsongIcons {
             "M19.1 4.9C23 8.8 23 15.1 19.1 19",
         )
     }
-    val MicNone: ImageVector by lazy {
-        icon(
-            "MicNone",
-            "M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM11,5c0,-0.55 0.45,-1 1,-1" +
-                "s1,0.45 1,1v6c0,0.55 -0.45,1 -1,1s-1,-0.45 -1,-1V5zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6," +
-                "6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z",
-        )
-    }
-    val Mic: ImageVector by lazy {
-        icon(
-            "Mic",
-            "M12,14c1.66,0 2.99,-1.34 2.99,-3L15,5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54," +
-                "5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z",
-        )
+    val Voice: ImageVector by lazy {
+        lineIcon("Voice", "M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4", strokeWidth = 2.5f)
     }
     val MoreHoriz: ImageVector by lazy {
         icon(
@@ -73,8 +61,8 @@ object BirdsongIcons {
                 " -0.9,-2 -2,-2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z",
         )
     }
-    val GraphicEq: ImageVector by lazy {
-        icon("GraphicEq", "M7,18h2V6H7v12zM11,22h2V2h-2v20zM3,14h2v-4H3v4zM15,18h2V6h-2v12zM19,10v4h2v-4h-2z")
+    val Speaking: ImageVector by lazy {
+        lineIcon("Speaking", "M11 4 6 9H3v6h3l5 5Z", "M15 9a4 4 0 0 1 0 6", "M18 5a9 9 0 0 1 0 14")
     }
     /** A magnifier with a bold plus, sized to read on the grayscale screen. */
     val ZoomIn: ImageVector by lazy { icon("ZoomIn", MAGNIFIER + "M9,6.5h2V9h2.5v2H11v2.5H9V11H6.5V9H9z") }
@@ -141,13 +129,13 @@ object BirdsongIcons {
         .addPath(addPathNodes(path), fill = SolidColor(Color.Black))
         .build()
 
-    private fun lineIcon(name: String, vararg paths: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+    private fun lineIcon(name: String, vararg paths: String, strokeWidth: Float = 2f) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
         for (path in paths) {
             addPath(
                 addPathNodes(path),
                 fill = null,
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                strokeLineWidth = strokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             )

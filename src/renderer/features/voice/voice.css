@@ -1,4 +1,4 @@
-/* Session header mic; an event-action button, round so the "on" fill reads as a pill. */
+/* Round voice button in the session header. */
 .voice-button {
   border-radius: 50%;
 }
@@ -41,7 +41,7 @@
   box-shadow: inset 0 0 0 1.5px var(--voice-on-bg);
 }
 
-/* Rail badge on the session voice is on; a small copy of the "on" mic. */
+/* The rail badge mirrors the active voice button. */
 .rail-voice {
   display: flex;
   flex-shrink: 0;

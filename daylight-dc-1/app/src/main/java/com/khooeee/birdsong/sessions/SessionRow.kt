@@ -115,7 +115,7 @@ fun SessionRow(
                 }
                 Spacer(Modifier.width(Spacing.m))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-                    if (voice) Icon(BirdsongIcons.Mic, contentDescription = "Voice on", modifier = Modifier.size(18.dp))
+                    if (voice) Icon(BirdsongIcons.Voice, contentDescription = "Voice on", modifier = Modifier.size(18.dp))
                     StatusMark(session)
                 }
             }

@@ -20,9 +20,8 @@ import com.khooeee.birdsong.network.VoiceClient
 import com.khooeee.birdsong.ui.BirdsongIcons
 
 /**
- * A session's mic in its header: starts or stops voice on that session, shows what the agent is doing while voice is
- * on it, and explains failures. States read without color: filled while live, gray while connecting, outlined while
- * voice is on another session (a tap moves it here).
+ * The header waveform toggles voice, shows the agent’s activity and explains failures.
+ * The button is filled while live, gray while connecting and outlined when a tap moves voice here.
  */
 @Composable
 fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) {
@@ -46,11 +45,11 @@ fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) 
     val label = if (state != VoiceState.Off) "Stop voice" else if (elsewhere) "Move voice here" else "Start voice"
     when (state) {
         VoiceState.Off -> if (elsewhere) {
-            OutlinedIconButton(onClick = toggle) { Icon(BirdsongIcons.Mic, label) }
+            OutlinedIconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
         } else {
-            IconButton(onClick = toggle) { Icon(BirdsongIcons.MicNone, label) }
+            IconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
         }
-        VoiceState.Connecting -> FilledTonalIconButton(onClick = toggle) { Icon(BirdsongIcons.Mic, label) }
+        VoiceState.Connecting -> FilledTonalIconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
         is VoiceState.Live -> FilledIconButton(onClick = toggle) { Icon(icon(state.activity), label) }
     }
 
@@ -72,7 +71,7 @@ fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) 
 }
 
 private fun icon(activity: VoiceActivity) = when (activity) {
-    VoiceActivity.Idle -> BirdsongIcons.Mic
+    VoiceActivity.Idle -> BirdsongIcons.Voice
     VoiceActivity.Thinking -> BirdsongIcons.MoreHoriz
-    VoiceActivity.Speaking -> BirdsongIcons.GraphicEq
+    VoiceActivity.Speaking -> BirdsongIcons.Speaking
 }

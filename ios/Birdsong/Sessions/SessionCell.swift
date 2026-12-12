@@ -32,7 +32,7 @@ final class SessionCell: UICollectionViewListCell {
         return icon
     }()
     private lazy var voiceIcon: UIImageView = {
-        let icon = UIImageView(image: UIImage(systemName: "mic.fill"))
+        let icon = UIImageView(image: UIImage(systemName: "waveform"))
         icon.tintColor = .systemIndigo
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
         return icon
