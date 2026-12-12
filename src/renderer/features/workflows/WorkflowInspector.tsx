@@ -73,10 +73,6 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
             : "Set outcomes on a prompt inside this loop or add a GitHub snooze. Then choose which outcome ends the loop."}</p>
         </>
       )}
-      {"steps" in step && (
-        <button type="button" className="btn" disabled={disabled}
-          onClick={() => draft.insert(step.id, null)}>＋ Add step inside</button>
-      )}
       <div className="workflow-actions">
         <NudgeButton draft={draft} id={step.id} groupId={groupId} way="up" />
         <NudgeButton draft={draft} id={step.id} groupId={groupId} way="down" />
