@@ -94,4 +94,13 @@ export const BIRDSONG_TOOLS = [
     },
     ["snoozeId"],
   ),
+  tool(
+    "finish_step",
+    "End the workflow step this session is doing. Only call it when a workflow step's prompt tells you to, once the step is done. Don't call it while you wait for something or need the user. Birdsong then runs the next step, so end your turn.",
+    {
+      outcome: { type: "string", description: "What the step ended as, when its prompt lists outcomes" },
+      result: { type: "string", description: "Short result for the next step, with any pull request URL" },
+    },
+    ["result"],
+  ),
 ];

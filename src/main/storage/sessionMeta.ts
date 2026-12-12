@@ -9,6 +9,7 @@ import { isMissingFile } from "./isMissingFile";
 import { readPullRequestEdits } from "./readPullRequestEdits";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
+import { readWorkflowRun } from "../workflows/readWorkflowRun";
 
 /** The fields of a session saved in its folder's meta file. */
 export type SessionMeta = Pick<
@@ -31,6 +32,7 @@ export type SessionMeta = Pick<
   | "tags"
   | "handoffPending"
   | "pullRequestEdits"
+  | "workflowRun"
 >;
 
 function readUsage(value: unknown): SessionUsage | undefined {
@@ -89,6 +91,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       tags: readNameList(parsed.tags),
       handoffPending: parsed.handoffPending === true || undefined,
       pullRequestEdits: readPullRequestEdits(parsed.pullRequestEdits),
+      workflowRun: readWorkflowRun(parsed.workflowRun),
     };
   } catch (err) {
     if (isMissingFile(err)) return null;

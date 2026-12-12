@@ -29,7 +29,7 @@ export async function createSession(
   // Warm sessions leave out the last choices; other choices need their own agent session.
   const warm = draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
-  const title = input.title ?? (clipText(input.prompt ?? input.shell ?? "", 60) || "New session");
+  const title = input.title ?? (clipText(input.prompt ?? input.shell ?? input.workflow ?? "", 60) || "New session");
   const session: Session = {
     id,
     title,

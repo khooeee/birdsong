@@ -1,0 +1,55 @@
+import type { AgentKind } from "./agentKind";
+import type { PullRequestSnooze } from "./pullRequestSnooze";
+
+/** Sends a prompt; the agent ends the step by calling `finish_step`. */
+export interface WorkflowPromptStep {
+  id: string;
+  kind: "prompt";
+  /** `{{input}}` is what the run started with, and `{{previous}}` the last step's result. */
+  prompt: string;
+  /** Run in a new session of this agent; absent runs in the workflow's own session. */
+  agent?: AgentKind;
+  /** What the agent may say the step ended as, for If and Repeat steps to match. */
+  outcomes?: string[];
+  /** The agent can't end the step until the user has replied. */
+  needsOk?: boolean;
+}
+
+/** Snoozes the workflow's session, until a time or for its pull request. */
+export interface WorkflowWaitStep {
+  id: string;
+  kind: "wait";
+  until: "time" | PullRequestSnooze["condition"];
+  /** How long a `time` wait lasts. */
+  minutes?: number;
+}
+
+/** A step that does something, at the top level or inside a group. */
+export type WorkflowActionStep = WorkflowPromptStep | WorkflowWaitStep;
+
+/** Runs its steps only when the last outcome is `outcome`. */
+interface WorkflowIfStep {
+  id: string;
+  kind: "if";
+  outcome: string;
+  steps: WorkflowActionStep[];
+}
+
+/** Runs its steps over and over, until one ends as `until`. After `max` rounds without it, the run pauses. */
+export interface WorkflowRepeatStep {
+  id: string;
+  kind: "repeat";
+  until: string;
+  max: number;
+  steps: WorkflowActionStep[];
+}
+
+export type WorkflowGroupStep = WorkflowIfStep | WorkflowRepeatStep;
+export type WorkflowStep = WorkflowActionStep | WorkflowGroupStep;
+
+/** A saved list of steps that Birdsong runs in order. */
+export interface Workflow {
+  /** Unique, ignoring case. */
+  name: string;
+  steps: WorkflowStep[];
+}

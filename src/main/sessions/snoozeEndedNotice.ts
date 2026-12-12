@@ -17,7 +17,8 @@ const sessionEnd: Record<SessionFinish, readonly [string, string]> = {
   closed: ["⏰", "was closed"],
 };
 
-type SnoozeEnd =
+/** Why a snooze ended. */
+export type SnoozeEnd =
   | { kind: "time"; until: number }
   | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd; condition?: PullRequestSnooze["condition"] }
   | { kind: "session"; title: string; result: SessionFinish };

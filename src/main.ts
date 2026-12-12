@@ -20,6 +20,7 @@ import { PermissionAlerts } from "./main/notifications/PermissionAlerts";
 import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
+import { registerWorkflowIpc } from "./main/workflows/registerWorkflowIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
 import { registerTerminalCommandIpc } from "./main/terminalCommand/registerTerminalCommandIpc";
 import { FileOpenQueue } from "./main/files/FileOpenQueue";
@@ -173,6 +174,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     });
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
+    registerWorkflowIpc(sessions);
     registerTerminalCommandIpc();
     fileWatcher = registerFileIpc(sessions);
     nativeTheme.on("updated", applyWindowTheme);

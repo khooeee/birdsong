@@ -21,5 +21,6 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     tags: session.tags,
     handoffPending: session.handoffPending,
     pullRequestEdits: session.pullRequestEdits,
+    workflowRun: session.workflowRun,
   };
 }

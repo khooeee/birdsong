@@ -18,6 +18,8 @@ import type { CronInput } from "./cronInput";
 import type { PullRequestSnooze } from "./pullRequestSnooze";
 import type { SessionSnooze } from "./sessionSnooze";
 import type { CronsSnapshot } from "./cronsSnapshot";
+import type { Workflow } from "./workflow";
+import type { WorkflowsSnapshot } from "./workflowsSnapshot";
 import type { DirListing } from "./dirListing";
 import type { FindInFilesResult } from "./findInFilesResult";
 import type { FindInSessionsHit } from "./findInSessionsHit";
@@ -138,6 +140,13 @@ export interface BirdsongApi {
   confirmCreateFolder: (path: string) => Promise<boolean>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
+  getWorkflows: () => Promise<WorkflowsSnapshot>;
+  saveWorkflows: (workflows: Workflow[], revision: string) => Promise<WorkflowsSnapshot>;
+  /** Move the session's workflow on without its current step. */
+  skipWorkflowStep: (sessionId: string) => Promise<void>;
+  /** Run the workflow's current step again. */
+  retryWorkflowStep: (sessionId: string) => Promise<void>;
+  stopWorkflow: (sessionId: string) => Promise<void>;
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;

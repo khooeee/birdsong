@@ -9,6 +9,7 @@ import type { CreateSessionInput } from "../../shared/createSessionInput";
 import type { Session } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
+import { isRecord } from "../../shared/isRecord";
 import { loadState } from "../storage/persist";
 import { getAppSettings, hydrateAppSettings } from "../appSettings";
 import { migrateMcpEnabled } from "../mcp/custom/migrateMcpEnabled";
@@ -50,6 +51,8 @@ import { setSessionPlanningMode } from "./setSessionPlanningMode";
 import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
+import { checkWorkflowInput } from "../workflows/checkWorkflowInput";
+import { WorkflowRunner } from "../workflows/WorkflowRunner";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
@@ -84,7 +87,13 @@ export class SessionManager {
   private rail = new SessionRail(this.deps);
   readonly pullRequests = new SessionPullRequests(this.deps);
   /** Timed and pull request snoozes; a snoozed session leaves Pinned until its last snooze ends. */
-  readonly snoozes = new SessionSnoozes(this.deps, this.pullRequests);
+  readonly snoozes: SessionSnoozes = new SessionSnoozes(this.deps, this.pullRequests, (session, snooze, end) =>
+    this.workflows.waitEnded(session, snooze, end));
+  readonly workflows: WorkflowRunner = new WorkflowRunner(this.deps, {
+    snoozes: () => this.snoozes,
+    createSession: (input) => this.createSession(input, { focus: false }),
+    closeSession: (id) => this.closeSession(id),
+  });
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
@@ -162,11 +171,15 @@ export class SessionManager {
     input: CreateSessionInput,
     { focus = true }: { focus?: boolean } = {},
   ): Promise<Session> {
+    const workflow = await checkWorkflowInput(input);
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron) rememberRecentFolder(input.cwd);
     const session = await createSession(this.deps, input, focus);
     await this.rail.trim(session.id);
-    if (input.prompt && session.status !== "error") await this.enqueuePrompt(session.id, input.prompt);
+    if (session.status !== "error") {
+      if (workflow) await this.workflows.start(session.id, workflow, input.prompt ?? "");
+      else if (input.prompt) await this.enqueuePrompt(session.id, input.prompt);
+    }
     // Commands don't need the agent, so they run even if it failed to start.
     if (input.shell) await this.shell.run(session.id, input.shell);
     return session;
@@ -237,6 +250,7 @@ export class SessionManager {
   }
 
   async buildPlan(sessionId: string, eventId: string): Promise<void> {
+    this.workflows.noteReply(sessionId);
     await promptSession(this.deps, sessionId, { planEventId: eventId }, { fromUser: true });
   }
 
@@ -245,10 +259,11 @@ export class SessionManager {
     return resumeInterruptedSessions(this.deps);
   }
 
-  /** Accept a prompt and return its turn id without waiting for the turn to finish. `fromUser`: see promptSession. */
+  /** Accept a prompt and return its turn id without waiting for the turn to finish. `fromUser`: see promptSession; it also counts as a reply to a workflow step. */
   enqueuePrompt(
     sessionId: string, text: string, options: { messageId?: string; fromUser?: boolean } = {},
   ): Promise<string> {
+    if (options.fromUser) this.workflows.noteReply(sessionId);
     return promptSession(this.deps, sessionId, text, options);
   }
 
@@ -275,6 +290,8 @@ export class SessionManager {
   }
 
   respondAskQuestion(requestId: string, outcome: unknown): void {
+    const sessionId = this.state.askOwners.get(requestId);
+    if (sessionId && isRecord(outcome) && outcome.outcome === "answered") this.workflows.noteReply(sessionId);
     respondAskQuestion(this.state, requestId, outcome);
   }
 

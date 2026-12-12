@@ -7,7 +7,9 @@ import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
 import { Modal } from "../modals/Modal";
+import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
+import { useWorkflowNames } from "../workflows/useWorkflowNames";
 import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAgentShortcuts } from "./useAgentShortcuts";
@@ -35,6 +37,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [title, setTitle] = useState(randomSessionTitle);
   const [plan, setPlan] = useState(prefs.lastPlan);
   const [pin, setPin] = useState(prefs.lastPin);
+  const workflowNames = useWorkflowNames();
+  const [workflow, setWorkflow] = useState("");
   const mcpChoices = useSessionMcpChoices();
   const [pickedMcpOff, setMcpOff] = useState<string[] | null>(null);
   // The Mac's last choices, which a phone may have changed since this window's settings loaded.
@@ -70,9 +74,9 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   }, []);
   const planUnavailable = draft.supportsPlanning === false;
   // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
-  const asksPrompt = generatesSessionTitles(selectedAgent);
+  const asksPrompt = !!workflow || generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
-  const command = asksPrompt ? shellCommand(prompt) : null;
+  const command = asksPrompt && !workflow ? shellCommand(prompt) : null;
   const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && command !== ""
     && !busy && !draft.updating;
 
@@ -88,7 +92,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     const named = command !== null
       ? { shell: command, autoTitle: true }
       : asksPrompt
-        ? { prompt: prompt.trim() || undefined, autoTitle: true }
+        ? { prompt: prompt.trim() || undefined, autoTitle: true, workflow: workflow || undefined }
         : { title: title.trim() };
     setBusy(true);
     setError(null);
@@ -186,6 +190,15 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           onSubmit={() => void create()}
         />
       </label>
+      {workflowNames.length > 0 && (
+        <label>
+          Workflow
+          <ModalSelect value={workflow} disabled={busy} onChange={(e) => setWorkflow(e.target.value)}>
+            <option value="">None</option>
+            {workflowNames.map((name) => <option key={name} value={name}>{name}</option>)}
+          </ModalSelect>
+        </label>
+      )}
       <label>
         {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
         {asksPrompt ? (

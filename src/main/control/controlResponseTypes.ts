@@ -58,6 +58,7 @@ export const controlResponseTypes = {
     permissionRequest: "optional { requestId, title, detail?, options: { optionId, name, kind }[] } — the oldest tool call waiting for approval while agent permissions are set to Ask; answer it with POST /sessions/:id/permission",
     unread: "optional boolean — a turn finished while the session was off screen",
     tags: "optional string[] — labels to filter the rail by; absent when there are none",
+    workflow: "optional { name, step, steps, label, round?, rounds?, status: working | snoozed | waiting | paused, error?, sessionId?, done } — the workflow it is running; sessionId is the session doing the step when it's another one",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
   } satisfies Record<keyof ReturnType<SessionState["sessionPayload"]>, string>,
   ConfigPickers: {

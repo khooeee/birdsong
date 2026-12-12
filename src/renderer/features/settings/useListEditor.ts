@@ -1,0 +1,56 @@
+import { useEffect, useRef, useState } from "react";
+import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+
+/**
+ * Loads a saved list for Settings, tracks the entry being edited, and saves each change right away. `read` and
+ * `write` must be stable.
+ */
+export function useListEditor<Entry, Snapshot extends { revision: string; errors: string[] }>(
+  read: () => Promise<Snapshot>,
+  write: (entries: Entry[], revision: string) => Promise<Snapshot>,
+) {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // -1 creates an entry; null shows the list.
+  const [editing, setEditing] = useState<number | null>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const blocked = busy || !snapshot || snapshot.errors.length > 0;
+
+  useEffect(() => {
+    let stopped = false;
+    read().then((result) => {
+      if (!stopped) setSnapshot(result);
+    }).catch((err) => {
+      if (!stopped) setError(ipcErrorMessage(err));
+    });
+    return () => { stopped = true; };
+  }, [read]);
+
+  const edit = (index: number) => {
+    setError(null);
+    setEditing(index);
+  };
+
+  const cancelEdit = () => {
+    setEditing(null);
+    setError(null);
+    requestAnimationFrame(() => addRef.current?.focus());
+  };
+
+  const save = async (entries: Entry[]) => {
+    if (blocked) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setSnapshot(await write(entries, snapshot.revision));
+      cancelEdit();
+    } catch (err) {
+      setError(ipcErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { snapshot, busy, blocked, error, setError, editing, edit, cancelEdit, save, addRef };
+}
