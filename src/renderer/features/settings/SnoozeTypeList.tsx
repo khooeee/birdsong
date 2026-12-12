@@ -7,7 +7,27 @@ import "./snoozeTypeList.css";
 const catalog = new Map(SNOOZE_TYPES.map((entry) => [entry.type, entry]));
 const defaults = snoozePreferences();
 
-export function SnoozeTypeList({ draft: { snoozeTypes }, busy, onChange }: SettingsFieldsProps) {
+function TimeDefaults({ draft, busy, typeEnabled, onChange }: SettingsFieldsProps & { typeEnabled: boolean }) {
+  const locked = busy || !typeEnabled;
+  return (
+    <div className="snooze-time-defaults">
+      <h3>Time defaults</h3>
+      <label className="modal-check">
+        <input type="checkbox" checked={draft.snoozeNextDayEnabled} disabled={locked}
+          onChange={(event) => onChange({ snoozeNextDayEnabled: event.target.checked })} />
+        Use a set time for next-day snoozes
+      </label>
+      <label>
+        Re-pin time (local time)
+        <input type="time" value={draft.snoozeNextDayTime} disabled={locked || !draft.snoozeNextDayEnabled}
+          onChange={(event) => onChange({ snoozeNextDayTime: event.target.value })} />
+      </label>
+    </div>
+  );
+}
+
+export function SnoozeTypeList({ draft, busy, onChange }: SettingsFieldsProps) {
+  const { snoozeTypes } = draft;
   const [drag, setDrag] = useState<number>();
   const [before, setBefore] = useState<number>();
   const isDefault = snoozeTypes.every((entry, index) =>
@@ -76,6 +96,9 @@ export function SnoozeTypeList({ draft: { snoozeTypes }, busy, onChange }: Setti
                 {label}
               </label>
               {!workflow && <span>Unavailable in workflows</span>}
+              {type === "time" && (
+                <TimeDefaults draft={draft} busy={busy} typeEnabled={enabled} onChange={onChange} />
+              )}
             </li>
           );
         })}
