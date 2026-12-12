@@ -1,5 +1,18 @@
 # Birdsong
 
+**The early bird gets the merge.**
+
+Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code side by side on your Mac, and keep them moving from your iPhone, Apple Watch, Daylight DC-1 or by voice.
+
+- **Snooze until it's ready.** Set a session aside until PR checks pass, a PR is approved or merged, or another session finishes. It wakes up and gets your next prompt.
+- **Continue with another agent.** When Claude Code hits its usage limit, switch the session to Codex in place, with its title and history.
+- **Let sessions drive each other.** One agent can start, prompt and wait on others, such as working a batch of GitHub issues in parallel.
+- **Answer from anywhere.** Reply, approve and steer from your phone or a hands-free voice agent, or answer from your watch.
+
+[Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
+
+## Everyday coding
+
 An agentic development environment that sparks joy in my everyday coding:
 - The user message & final assistant message are the only messages shown in the main content area.  Most of the time, seeing the tool calls & other events are unnecessary.  You can always open them by right clicking on the message and selecting turn details.
 - Each session on the left sidebar shows the title, nothing else.  Details such as coding agent, directory you're in, date/time, etc. add clutter and are not useful most of the time.  Renaming the title is very easy to do and it can be multiline as well.  If you supply URLs, they will be linked as well so you can stuff things into it like issue/PR URLs, etc.
