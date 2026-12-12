@@ -28,7 +28,7 @@ export function WorkflowStepList({ steps, groupId, draft }: ListProps) {
 /** The last connector doubles as a drop target for an empty group. */
 function Insertion({ groupId, beforeId, draft }: Omit<ListProps, "steps"> & { beforeId: string | null }) {
   const { panel, move, insert, disabled } = draft;
-  const { side, dropProps } = useStepDrop((id) => move(id, groupId, beforeId));
+  const { side, dropProps } = useStepDrop((id) => move(id, groupId, beforeId), groupId === null);
   const active = panel?.kind === "insert" && panel.groupId === groupId && panel.beforeId === beforeId;
 
   return (
