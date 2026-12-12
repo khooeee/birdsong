@@ -6,6 +6,9 @@ import { ModalSelect } from "../modals/ModalSelect";
 import { OutcomeListField } from "./OutcomeListField";
 import { WorkflowSessionConfig } from "./WorkflowSessionConfig";
 
+const APPROVAL_TOOLTIP = "When the agent finishes this step, the workflow pauses and shows you its result. "
+  + "Approve to continue, or Request changes to have the agent revise this step.";
+
 export function PromptStepFields({ step, disabled, onChange }: {
   step: WorkflowPromptStep;
   disabled: boolean;
@@ -31,10 +34,10 @@ export function PromptStepFields({ step, disabled, onChange }: {
           {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>New {label} session</option>)}
         </ModalSelect>
       </label>
-      <label className="modal-check">
+      <label className="modal-check" data-tooltip={APPROVAL_TOOLTIP}>
         <input type="checkbox" checked={step.needsOk === true} disabled={disabled}
           onChange={(event) => onChange({ ...step, needsOk: event.target.checked || undefined })} />
-        Require approval before continuing
+        Require user approval before continuing
       </label>
       <details open={advanced} onToggle={(event) => setAdvanced(event.currentTarget.open)}>
         <summary>{step.agent ? "Session options and outcomes" : "Outcomes"}</summary>
