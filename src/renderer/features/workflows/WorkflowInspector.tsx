@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
+import { canNestGroup } from "../../../shared/canNestGroup";
+import { ifOutcomeChoices } from "../../../shared/ifOutcomeChoices";
 import { workflowOutcomes } from "../../../shared/workflowOutcomes";
+import { listParents } from "./listParents";
 import { newStepKinds } from "./newStepKinds";
 import { NudgeButton } from "./NudgeButton";
 import { OutcomeChecks } from "./OutcomeChecks";
@@ -13,6 +16,7 @@ export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; on
   const inspector = useRef<HTMLElement>(null);
   const { panel, selection, disabled } = draft;
   const type = newStepKinds.find(({ kind }) => kind === selection?.step.kind);
+  const parents = panel?.kind === "insert" ? listParents(draft.steps, panel.groupId) ?? [] : [];
 
   useLayoutEffect(() => {
     const pane = inspector.current;
@@ -31,7 +35,7 @@ export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; on
       </header>
       {panel?.kind === "insert" && newStepKinds.map(({ kind, label, hint }) => {
         if (kind === "wait" && !draft.waits.length) return null;
-        if (panel.groupId !== null && (kind === "if" || kind === "repeat")) return null;
+        if ((kind === "if" || kind === "repeat") && !canNestGroup(parents, kind)) return null;
         return (
           <button key={kind} type="button" className="workflow-choice" disabled={disabled} onClick={() => draft.add(kind)}>
             <WorkflowStepIcon kind={kind} />
@@ -46,8 +50,8 @@ export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; on
 
 function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: NonNullable<WorkflowDraft["selection"]> }) {
   const { disabled, change, errors } = draft;
-  const { step, index, groupId } = selection;
-  const outcomes = step.kind === "if" ? workflowOutcomes(draft.steps.slice(0, index).reverse())
+  const { step, path, parents } = selection;
+  const outcomes = step.kind === "if" ? ifOutcomeChoices(draft.steps, path)
     : step.kind === "repeat" ? workflowOutcomes(step.steps) : [];
   const hasChildren = "steps" in step && step.steps.length > 0;
 
@@ -63,7 +67,9 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
             onChange={(checked) => change({ ...step, outcomes: checked })} />
           <p className="crons-hint">{outcomes.length
             ? "Check one or more. If the outcome matches none, Birdsong skips this group."
-            : "Set outcomes on an earlier prompt or add a GitHub snooze above this group."}</p>
+            : parents.length
+              ? "Set outcomes on a prompt in this loop or above it, or add a GitHub snooze."
+              : "Set outcomes on an earlier prompt or add a GitHub snooze above this group."}</p>
         </>
       )}
       {step.kind === "repeat" && (
@@ -75,10 +81,10 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
         </>
       )}
       <div className="workflow-actions">
-        <NudgeButton draft={draft} id={step.id} groupId={groupId} way="up" />
-        <NudgeButton draft={draft} id={step.id} groupId={groupId} way="down" />
+        <NudgeButton draft={draft} id={step.id} way="up" />
+        <NudgeButton draft={draft} id={step.id} way="down" />
         {hasChildren && (
-          <button type="button" className="btn" disabled={disabled} onClick={() => draft.ungroup(index)}>Ungroup</button>
+          <button type="button" className="btn" disabled={disabled} onClick={() => draft.ungroup(step.id)}>Ungroup</button>
         )}
         <button type="button" className="btn workflow-remove" disabled={disabled} onClick={() => draft.remove(step.id)}>
           {hasChildren ? "Delete group and steps" : "Delete step"}

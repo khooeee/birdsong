@@ -1,26 +1,28 @@
 import type { WorkflowStep } from "../../../shared/workflow";
+import { findStep } from "./findStep";
+import { stepFits } from "./stepFits";
+import { stepShape } from "./stepShape";
+
+type Target = { groupId: string | null; beforeId: string | null; way: "past" | "into" | "out" };
 
 /**
- * Where the ↑ or ↓ button moves a step, or null at either end.
- * Actions step into a neighboring group, and out past the ends of their own. Groups only swap places.
+ * Where the ↑ or ↓ button moves a step, or null at either end. A step goes into a neighboring group when it can go
+ * there, past any other neighbor, and out past the ends of its own group.
  */
-export function nudgeTarget(steps: readonly WorkflowStep[], id: string, by: -1 | 1) {
-  const top = steps.findIndex((step) => step.id === id);
-  if (top >= 0) {
-    const neighbor = steps[top + by];
-    if (!neighbor) return null;
-    if ("steps" in neighbor && !("steps" in steps[top])) {
-      return { groupId: neighbor.id, beforeId: by < 0 ? null : neighbor.steps[0]?.id ?? null };
-    }
-    return { groupId: null, beforeId: by < 0 ? neighbor.id : steps[top + 2]?.id ?? null };
+export function nudgeTarget(steps: readonly WorkflowStep[], id: string, by: -1 | 1): Target | null {
+  const found = findStep(steps, id);
+  if (!found) return null;
+  const { step, index, parents, groupId } = found;
+  const list = parents.at(-1)?.steps ?? steps;
+  const neighbor = list[index + by];
+  if (neighbor && "steps" in neighbor && stepFits([...parents, neighbor].map(({ kind }) => kind), stepShape(step))) {
+    return { groupId: neighbor.id, beforeId: by < 0 ? null : neighbor.steps[0]?.id ?? null, way: "into" };
   }
-  for (const [index, group] of steps.entries()) {
-    if (!("steps" in group)) continue;
-    const inner = group.steps.findIndex((step) => step.id === id);
-    if (inner < 0) continue;
-    const neighbor = group.steps[inner + by];
-    if (neighbor) return { groupId: group.id, beforeId: by < 0 ? neighbor.id : group.steps[inner + 2]?.id ?? null };
-    return { groupId: null, beforeId: by < 0 ? group.id : steps[index + 1]?.id ?? null };
-  }
-  return null;
+  if (neighbor) return { groupId, beforeId: by < 0 ? neighbor.id : list[index + 2]?.id ?? null, way: "past" };
+  const group = parents.at(-1);
+  if (!group) return null;
+  const outer = parents.at(-2);
+  const around = outer?.steps ?? steps;
+  const at = around.findIndex((other) => other.id === group.id);
+  return { groupId: outer?.id ?? null, beforeId: by < 0 ? group.id : around[at + 1]?.id ?? null, way: "out" };
 }

@@ -6,6 +6,7 @@ import { workflowStepLabel } from "../../shared/workflowStepLabel";
 import type { ManagedSession } from "../sessions/ManagedSession";
 import { sameSnoozeTrigger } from "../sessions/sameSnoozeTrigger";
 import { stepAt } from "./stepAt";
+import { stepsOnPath } from "./stepsOnPath";
 import type { WorkflowRun } from "./WorkflowRun";
 
 // Each attempt, even a retry at the same position, gets a fresh run object. Keep IDs out of saved runs.
@@ -33,7 +34,7 @@ export function workflowProgress(
   if (!run) return undefined;
   const { name, steps } = run.workflow;
   const step = stepAt(steps, run.at);
-  const group = steps[run.at.step];
+  const repeat = stepsOnPath(steps, run.at.path).find((around) => around.kind === "repeat");
   const worker = sessions.get(run.sessionId);
   const snooze = run.wait && session.snooze && sameSnoozeTrigger(session.snooze, run.wait) ? run.wait : undefined;
 
@@ -46,14 +47,14 @@ export function workflowProgress(
   const status = error ? "paused" : run.approval ? "approval" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting";
   return {
     name,
-    step: run.at.step + 1,
+    step: run.at.path[0]! + 1,
     steps: steps.length,
     label: snooze && !error ? snoozingLabel(snooze) : workflowStepLabel(step),
-    round: run.at.round,
-    rounds: group?.kind === "repeat" ? group.max : undefined,
+    round: repeat && run.at.round,
+    rounds: repeat?.kind === "repeat" ? repeat.max : undefined,
     status,
     actionId: actionId(run, status),
-    ...(!run.outOfRounds && step.kind === "prompt" && step.needsOk && { requiresApproval: true }),
+    ...(step.kind === "prompt" && step.needsOk && { requiresApproval: true }),
     error,
     sessionId: worker && worker.id !== session.id ? worker.id : undefined,
     done: run.done,

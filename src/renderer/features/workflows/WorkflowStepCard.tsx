@@ -1,10 +1,11 @@
 import { useRef } from "react";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
-import { orList } from "../../../shared/orList";
-import type { WorkflowStep } from "../../../shared/workflow";
+import type { WorkflowGroupStep, WorkflowStep } from "../../../shared/workflow";
 import { workflowStepLabel } from "../../../shared/workflowStepLabel";
 import { ChevronIcon } from "../explorer/ChevronIcon";
 import { stepDrag } from "./stepDrag";
+import { stepFits, type StepShape } from "./stepFits";
+import { stepShape } from "./stepShape";
 import { useOpenOnHold } from "./useOpenOnHold";
 import { useStepDrop } from "./useStepDrop";
 import type { WorkflowDraft } from "./useWorkflowDraft";
@@ -14,38 +15,38 @@ import { WorkflowStepList } from "./WorkflowStepList";
 type Props = {
   step: WorkflowStep;
   groupId: string | null;
+  /** The kinds of the groups around the step, outermost first. */
+  parents: readonly WorkflowGroupStep["kind"][];
   nextId: string | null;
   draft: WorkflowDraft;
 };
 
-function summary(step: WorkflowStep) {
-  if (step.kind === "if") return step.outcomes.length ? `If last outcome is ${orList(step.outcomes)}` : "If · Choose an outcome";
-  if (step.kind === "repeat") return step.until.length ? `Repeat until ${orList(step.until)}` : "Repeat · Choose an outcome";
-  return workflowStepLabel(step);
-}
-
-export function WorkflowStepCard({ step, groupId, nextId, draft }: Props) {
+export function WorkflowStepCard({ step, groupId, parents, nextId, draft }: Props) {
   const row = useRef<HTMLDivElement>(null);
   const { disabled, panel, collapsed, select, move, errors } = draft;
   const group = "steps" in step ? step : null;
+  const inner = group ? [...parents, group.kind] : parents;
   const folded = collapsed.includes(step.id);
-  // The lower half of an open group's header drops an action in as its first step.
-  const into = (after: boolean, isGroup: boolean) => !!group && !folded && after && !isGroup;
-  const { side, isGroup, dropProps } = useStepDrop((id, drop) => {
-    if (into(drop.after, drop.isGroup)) move(id, step.id, group?.steps[0]?.id ?? null);
+  const fitsInside = (shape: StepShape | null) => !!group && !!shape && stepFits(inner, shape);
+  // The lower half of an open group's header drops a step that can go in it in as its first step.
+  const into = (after: boolean, shape: StepShape | null) => !folded && after && fitsInside(shape);
+  const { side, shape, dropProps } = useStepDrop((id, drop) => {
+    if (into(drop.after, drop.shape)) move(id, step.id, group?.steps[0]?.id ?? null);
     else move(id, groupId, drop.after ? nextId : step.id);
-  }, groupId === null);
-  useOpenOnHold(group && folded && side && !isGroup ? step.id : null, draft.expand);
-  const dropClass = !side ? "" : into(side === "after", isGroup) ? " drop-into" : ` drop-${side}`;
+  }, parents);
+  useOpenOnHold(folded && side && fitsInside(shape) ? step.id : null, draft.expand);
+  const dropClass = !side ? "" : into(side === "after", shape) ? " drop-into" : ` drop-${side}`;
   const active = panel?.kind === "edit" && panel.id === step.id;
-  const label = summary(step);
-  const error = errors.get(step.id) ?? (folded && group?.steps.some((child) => errors.has(child.id)) && "Check the steps inside.");
+  const label = workflowStepLabel(step);
+  const hasError = (steps: readonly WorkflowStep[]): boolean =>
+    steps.some((child) => errors.has(child.id) || ("steps" in child && hasError(child.steps)));
+  const error = errors.get(step.id) ?? (folded && group && hasError(group.steps) && "Check the steps inside.");
 
   return (
     <div className={`workflow-step${group ? " workflow-group" : ""}${dropClass}`}>
       <div ref={row} className="workflow-row" {...dropProps}>
         <span className="workflow-handle" aria-hidden="true" data-tooltip="Drag to move" draggable={!disabled}
-          onDragStart={(event) => stepDrag.start(event, step.id, !!group, row.current)}>⠿</span>
+          onDragStart={(event) => stepDrag.start(event, step.id, stepShape(step), row.current)}>⠿</span>
         <button type="button" className="workflow-node" disabled={disabled} aria-pressed={active}
           onClick={() => select(step.id)}>
           <WorkflowStepIcon kind={step.kind} />
@@ -67,7 +68,7 @@ export function WorkflowStepCard({ step, groupId, nextId, draft }: Props) {
           </button>
         )}
       </div>
-      {group && !folded && <WorkflowStepList steps={group.steps} groupId={step.id} draft={draft} />}
+      {group && !folded && <WorkflowStepList steps={group.steps} groupId={step.id} parents={inner} draft={draft} />}
     </div>
   );
 }

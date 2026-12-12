@@ -1,6 +1,6 @@
 import type { WorkflowStep } from "../../../shared/workflow";
 
-/** Shown in the picker and the inspector. Groups can only contain actions. */
+/** Shown in the picker and the inspector. `canNestGroup` says which groups can go where. */
 export const newStepKinds: ReadonlyArray<{
   kind: WorkflowStep["kind"];
   label: string;

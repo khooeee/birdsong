@@ -1,7 +1,9 @@
 import { isRecord } from "../../shared/isRecord";
+import { ifOutcomeChoices } from "../../shared/ifOutcomeChoices";
 import type { Workflow, WorkflowStep } from "../../shared/workflow";
 import { workflowOutcomes } from "../../shared/workflowOutcomes";
 import { parseWorkflowStep } from "./parseWorkflowStep";
+import { stepAt } from "./stepAt";
 
 /** Validate one workflow, as saved or sent by the editor. Throws naming the step that is wrong. */
 export function parseWorkflow(value: unknown): Workflow {
@@ -10,7 +12,7 @@ export function parseWorkflow(value: unknown): Workflow {
   if (!name) throw new Error("name is required");
   try {
     const steps = parseSteps(value.steps, parseWorkflowStep);
-    steps.forEach((step, index) => within(index, () => checkMatches(step, steps.slice(0, index))));
+    steps.forEach((_, index) => within(index, () => checkMatches(steps, [index])));
     return { name, steps };
   } catch (error) {
     throw new Error(`"${name}" ${error instanceof Error ? error.message : String(error)}`);
@@ -31,9 +33,14 @@ function within<T>(index: number, run: () => T): T {
 }
 
 /** A group that matches an outcome nothing gives would be skipped, or repeat, for no visible reason. */
-function checkMatches(step: WorkflowStep, before: readonly WorkflowStep[]): void {
-  if (step.kind === "if") requireOutcomes(step.outcomes, workflowOutcomes(before), "no step above it ends as");
+function checkMatches(steps: readonly WorkflowStep[], path: number[]): void {
+  const step = stepAt(steps, { path });
+  if (step.kind === "if") {
+    const missing = path.length > 1 ? "no step above it or in its Repeat ends as" : "no step above it ends as";
+    requireOutcomes(step.outcomes, ifOutcomeChoices(steps, path), missing);
+  }
   if (step.kind === "repeat") requireOutcomes(step.until, workflowOutcomes(step.steps), "no step in the Repeat ends as");
+  if ("steps" in step) step.steps.forEach((_, index) => checkMatches(steps, [...path, index]));
 }
 
 function requireOutcomes(wanted: readonly string[], available: readonly string[], missing: string): void {

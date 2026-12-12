@@ -55,7 +55,7 @@ export function WorkflowForm({ workflow, waits, title, busy, error, onSave, onCa
         </header>
         <div className="workflow-body">
           <div className="workflow-graph" ref={graph} role="region" aria-label="Workflow steps">
-            <WorkflowStepList steps={steps} groupId={null} draft={draft} />
+            <WorkflowStepList steps={steps} groupId={null} parents={[]} draft={draft} />
           </div>
           {panel && <WorkflowInspector draft={draft} onClose={closePanel} />}
         </div>

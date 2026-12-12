@@ -29,6 +29,6 @@ export interface WorkflowRun {
   starting?: boolean;
   /** Why the run is paused, until the user picks Retry, Skip or Stop. */
   error?: string;
-  /** It paused because a Repeat ran out of rounds. */
-  outOfRounds?: boolean;
+  /** It paused at the Repeat `at` points to, which ran out of rounds or ran nothing in a round. */
+  pausedAtRepeat?: boolean;
 }
