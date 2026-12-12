@@ -150,7 +150,7 @@ fun MainScreen(
                 enabled = currentShortcutsEnabled,
                 bindings = currentKeybindings,
                 mode = currentMode,
-                allowStopAgent = model.activeSession()?.status == Session.Status.Running,
+                activeSessionStatus = model.activeSession()?.status,
                 escapeShowsFolders = model.showsActiveFile(),
             ) { currentShortcutAction(it) }
         }

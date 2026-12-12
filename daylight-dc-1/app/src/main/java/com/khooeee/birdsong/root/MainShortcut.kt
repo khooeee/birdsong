@@ -2,6 +2,7 @@ package com.khooeee.birdsong.root
 
 import android.view.InputDevice
 import android.view.KeyEvent
+import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.transcript.ComposerKeyHandler
 
 /**
@@ -31,13 +32,19 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     ShowFolders(null),
     ;
 
+    internal fun canRun(activeSessionStatus: Session.Status?): Boolean = when (this) {
+        SnoozeSession -> activeSessionStatus != null
+        StopAgent -> activeSessionStatus == Session.Status.Running
+        else -> true
+    }
+
     companion object {
         fun dispatch(
             event: KeyEvent,
             enabled: Boolean,
             bindings: MainShortcutBindings?,
             mode: RailMode,
-            allowStopAgent: Boolean = true,
+            activeSessionStatus: Session.Status?,
             escapeShowsFolders: Boolean = false,
             onShortcut: (MainShortcut) -> Unit,
         ): Boolean {
@@ -61,7 +68,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
                     event.isShiftPressed, event.isMetaPressed, isPhysicalKeyboard = true,
                 )
             } ?: return false
-            if (shortcut == StopAgent && !allowStopAgent) return false
+            if (!shortcut.canRun(activeSessionStatus)) return false
 
             return when (event.action) {
                 KeyEvent.ACTION_DOWN -> {
