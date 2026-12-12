@@ -1,8 +1,59 @@
-.workflow-list-item {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.workflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.workflow-card {
+  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  padding-inline-end: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  transition: border-color 120ms, background 120ms;
+}
+
+.workflow-card:hover:has(.workflow-card-open:enabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--bg-2);
+}
+
+.workflow-card-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workflow-card-open:disabled { cursor: default; }
+.workflow-card-open:focus-visible { outline: none; box-shadow: var(--ring); }
+.workflow-card-open strong { color: var(--emphasized-text); font-weight: 600; overflow-wrap: anywhere; }
+.workflow-card-open:hover:enabled strong { color: var(--accent-text); }
+.workflow-card-open span { color: var(--text); font-size: 0.9em; }
+
+.workflow-card .workflow-card-delete {
+  padding: 5px 10px;
+  border-color: transparent;
+  background: none;
+  color: var(--text);
+}
+
+.workflow-card .workflow-card-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 .workflow-add,

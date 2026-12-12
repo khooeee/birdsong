@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Workflow } from "../../../shared/workflow";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { exampleWorkflow } from "./exampleWorkflow";
+import { stepCountLabel } from "./stepCountLabel";
 import type { useWorkflowsEditor } from "./useWorkflowsEditor";
 import { WorkflowForm } from "./WorkflowForm";
 import "../crons/crons.css";
@@ -27,15 +28,17 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading workflows…</p>}
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}
-      <ul className="crons-list">
+      <ul className="workflow-list">
         {workflows.map((workflow, index) => (
-          <li key={workflow.name} className="cron-row workflow-list-item">
-            <div className="cron-details">
-              <h3>{workflow.name}</h3>
-            </div>
+          <li key={workflow.name} className="workflow-card">
+            <button type="button" className="workflow-card-open" disabled={blocked}
+              aria-label={`Edit workflow: ${workflow.name}`} onClick={() => edit(index)}>
+              <strong>{workflow.name}</strong>
+              <span>{stepCountLabel(workflow)}</span>
+            </button>
             <div className="cron-actions">
-              <button type="button" className="btn" disabled={blocked} onClick={() => edit(index)}>Edit</button>
-              <button type="button" className="btn" disabled={blocked} aria-label={`Delete workflow: ${workflow.name}`}
+              <button type="button" className="btn workflow-card-delete" disabled={blocked}
+                aria-label={`Delete workflow: ${workflow.name}`}
                 onClick={() => void save(workflows.filter((_, i) => i !== index))}>Delete</button>
             </div>
           </li>
