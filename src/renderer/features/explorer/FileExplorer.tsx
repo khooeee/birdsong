@@ -13,7 +13,7 @@ import "./explorer.css";
 export function FileExplorer({ session }: { session: Session }) {
   const restored = useExplorerRestored(session.id);
   useSessionFileWatch(session.id, session.workingFolders);
-  const { add, locate, remove, move, picking, error } = useWorkingFolderActions(session.id, session.cwd);
+  const { add, remove, move, picking, error } = useWorkingFolderActions(session.id, session.cwd);
   const [searching, setSearching] = useState(false);
   const closeSearch = useCallback(() => setSearching(false), []);
   const openSearch = useCallback(() => {
@@ -37,7 +37,7 @@ export function FileExplorer({ session }: { session: Session }) {
       {error ? <div className="explorer-empty" role="alert">{error}</div> : null}
       {session.workingFolders.length === 0 ? <div className="explorer-empty">Add a working folder to browse files.</div> : null}
       {restored ? (
-        <FileTree sessionId={session.id} folders={session.workingFolders} picking={picking} onLocate={locate} onRemove={remove} onMove={move} />
+        <FileTree sessionId={session.id} folders={session.workingFolders} onRemove={remove} onMove={move} />
       ) : null}
     </div>
   );

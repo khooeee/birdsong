@@ -183,7 +183,6 @@ export interface BirdsongApi {
   /** Popup the session's model or effort picker; choosing a value sets it on the agent. */
   showConfigMenu: (sessionId: string, category: ConfigMenuCategory) => Promise<void>;
   addWorkingFolder: (sessionId: string, path: string) => Promise<WorkingFolder[]>;
-  replaceWorkingFolder: (sessionId: string, folderId: string, path: string) => Promise<WorkingFolder[]>;
   removeWorkingFolder: (sessionId: string, folderId: string) => Promise<WorkingFolder[]>;
   moveWorkingFolder: (sessionId: string, folderId: string, beforeId?: string) => Promise<WorkingFolder[]>;
   /** Absolute editor path; relative input resolves against the Session Folder. */

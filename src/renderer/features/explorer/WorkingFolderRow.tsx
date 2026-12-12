@@ -13,21 +13,18 @@ type Props = TreeRow & {
   first: boolean;
   last: boolean;
   selected: boolean;
-  picking?: boolean;
   onToggle: (id: string) => void;
-  onLocate: (id: string, path: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, beforeId?: string) => void;
 };
 
 /** A draggable root. Removing it only changes the list; open editor tabs stay put. */
 export const WorkingFolderRow = memo(function WorkingFolderRow({
-  id, rootId, sessionId, path, name, expanded, error, missing, selected, picking,
-  previousId, nextId, afterNextId, first, last, onToggle, onLocate, onRemove, onMove,
+  id, rootId, sessionId, path, name, expanded, error, missing, selected,
+  previousId, nextId, afterNextId, first, last, onToggle, onRemove, onMove,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<"before" | "after" | null>(null);
   const toggle = useCallback(() => onToggle(id), [onToggle, id]);
-  const locate = useCallback(() => onLocate(rootId, path), [onLocate, rootId, path]);
   const remove = useCallback(() => onRemove(rootId), [onRemove, rootId]);
   const moveUp = useCallback(() => onMove(rootId, previousId), [onMove, rootId, previousId]);
   const moveDown = useCallback(() => onMove(rootId, afterNextId), [onMove, rootId, afterNextId]);
@@ -45,7 +42,7 @@ export const WorkingFolderRow = memo(function WorkingFolderRow({
       aria-level={1}
       aria-selected={selected}
       aria-expanded={missing ? undefined : expanded}
-      className={`explorer-row working-folder-row${selected ? " selected" : ""}${error ? " error" : ""}${missing ? " missing" : ""}${dropTarget ? ` drop-${dropTarget}` : ""}`}
+      className={`explorer-row working-folder-row${selected ? " selected" : ""}${error ? " error" : ""}${dropTarget ? ` drop-${dropTarget}` : ""}`}
       data-path={path}
       data-row-id={id}
       draggable
@@ -73,14 +70,8 @@ export const WorkingFolderRow = memo(function WorkingFolderRow({
       <div className="working-folder-actions">
         <button type="button" disabled={first} title="Move Up" aria-label={`Move ${path} up`} onClick={moveUp}>↑</button>
         <button type="button" disabled={last} title="Move Down" aria-label={`Move ${path} down`} onClick={moveDown}>↓</button>
-        {missing ? null : <button type="button" title="Remove Working Folder" aria-label={`Remove ${path} from working folders`} onClick={remove}>×</button>}
+        <button type="button" title="Remove Working Folder" aria-label={`Remove ${path} from working folders`} onClick={remove}>×</button>
       </div>
-      {missing ? (
-        <div className="working-folder-recovery">
-          <button type="button" disabled={picking} onClick={locate} aria-label={`Locate folder ${path}`}>Locate folder…</button>
-          <button type="button" onClick={remove} title="Remove from list" aria-label={`Remove ${path} from working folders`}>Remove</button>
-        </div>
-      ) : null}
     </div>
   );
 });

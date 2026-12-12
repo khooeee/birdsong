@@ -63,7 +63,6 @@ export class SessionManager {
   private resumer = new UsageLimitResumer(this.state, (sessionId, text) => this.enqueuePrompt(sessionId, text));
   readonly workingFolders = new SessionWorkingFolders({
     getSession: (id) => this.state.sessions.get(id),
-    ensure: (id) => this.hydration.ensure(id),
     save: saveSessionMeta,
     emit: () => this.state.emitSessions(),
   });

@@ -1,35 +1,22 @@
 import { useCallback, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import type { WorkingFolder } from "../../../shared/workingFolder";
-import { dirListingStore } from "./dirListingStore";
-import { parentPath } from "./parentPath";
 
-/** UI list edits use main-process mutations, just like MCP callers. */
+/** Edit the Files list through the main process. */
 export function useWorkingFolderActions(sessionId: string, cwd: string) {
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const pick = useCallback(async (startPath: string, current?: WorkingFolder) => {
+  const add = useCallback(async () => {
     setPicking(true);
     setError(null);
     try {
-      const path = await window.birdsong.pickFolder(startPath);
-      if (!path) return;
-      if (!current) {
-        await window.birdsong.addWorkingFolder(sessionId, path);
-      } else {
-        const folders = await window.birdsong.replaceWorkingFolder(sessionId, current.id, path);
-        if (folders.some((folder) => folder.id === current.id && folder.path === current.path)) {
-          dirListingStore.refresh(sessionId, current.path);
-        }
-      }
+      const path = await window.birdsong.pickFolder(cwd);
+      if (path) await window.birdsong.addWorkingFolder(sessionId, path);
     } catch (err) {
       setError(ipcErrorMessage(err));
     } finally {
       setPicking(false);
     }
-  }, [sessionId]);
-  const add = useCallback(() => pick(cwd), [pick, cwd]);
-  const locate = useCallback((id: string, path: string) => pick(parentPath(path), { id, path }), [pick]);
+  }, [sessionId, cwd]);
   const remove = useCallback(async (folderId: string) => {
     setError(null);
     try {
@@ -46,5 +33,5 @@ export function useWorkingFolderActions(sessionId: string, cwd: string) {
       setError(ipcErrorMessage(err));
     }
   }, [sessionId]);
-  return { add, locate, remove, move, picking, error };
+  return { add, remove, move, picking, error };
 }
