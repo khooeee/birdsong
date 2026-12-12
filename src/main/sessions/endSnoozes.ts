@@ -13,14 +13,14 @@ type Ended = {
 };
 
 /**
- * Ends snoozes that came due, each with its notice and prompt, and wakes their sessions into Pinned; Home keeps its
- * place. A snooze that was replaced or cancelled meanwhile is skipped. `workflow` returns what carries on a workflow
- * that waited on a snooze, which takes the place of its prompt.
+ * Wakes snoozed sessions into Pinned, each with its notice and prompt. Home keeps its place, and replaced or
+ * cancelled snoozes are skipped. `workflow` takes the place of the prompt when a workflow was waiting on the snooze.
+ * The returned promise tracks persistence of the rail and snooze state. Notices and prompts follow independently.
  */
 export function endSnoozes(
   deps: SessionDeps, ended: Ended[],
   workflow: (session: ManagedSession, snooze: SessionSnooze, end: SnoozeEnd) => (() => Promise<void>) | undefined,
-): void {
+): Promise<void> {
   const { state, persistence } = deps;
   const notices = ended.flatMap(({ session, snooze, end, prompt }) => {
     if (session.snooze !== snooze) return [];
@@ -28,11 +28,13 @@ export function endSnoozes(
     state.railLists = pinSessionInLists(state.railLists, session.id);
     return [{ sessionId: session.id, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) ?? prompt }];
   });
-  if (!notices.length) return;
+  if (!notices.length) return Promise.resolve();
   state.emitSessions();
-  void persistence.persist().catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
+  const saved = persistence.persist();
+  void saved.catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
   for (const { sessionId, notice, next } of notices) {
     void announceSnoozeWake(deps, sessionId, notice, next)
       .catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
   }
+  return saved;
 }

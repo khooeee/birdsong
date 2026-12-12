@@ -36,7 +36,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze a pinned or unpinned session: until a time, until GitHub checks finish, until a PR is approved, until a PR is merged or closed, until the combined commit status on a PR's merge commit leaves pending, or until another session finishes. A session has one snooze; snoozing again replaces it and drops its prompt unsent. It sends its prompt, if given, when it ends, and Birdsong pins the session. Home stays pinned. Give exactly one trigger. Pinning cancels the snooze, including on Home.",
+      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze and drops its prompt unsent. When the snooze ends, Birdsong pins the session and sends its prompt if given. Home stays pinned. Pinning cancels the snooze, including on Home.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         inMinutes: "optional number — minutes from now",
@@ -45,8 +45,9 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
         pullRequestMergeUrl: "optional string — GitHub pull request URL to watch until it is merged or closed",
         pullRequestCommitStatusUrl: "optional string — GitHub pull request URL; waits until the combined commit status on its merge commit leaves pending",
         afterSessionId: "optional string — another session's id; ends when it finishes its running and queued turns, at once if it is idle",
+        group: "optional string — group name; the snooze waits for an explicit group wake",
         rememberPullRequest: "optional boolean — remember a pasted PR URL in the session (default true)",
-        prompt: "optional string — queues behind any running turn at the chosen time, on approval, when checks pass or fail, when the PR merges or closes, when its merge commit's status succeeds or fails, or when the other session finishes (not if it is closed)",
+        prompt: "optional string — queues behind any running turn when the snooze ends, including on a group wake (not if a watched session is closed)",
       },
       response: {
         sessionId: "string",
@@ -58,6 +59,17 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"at":"2026-12-04T15:00:00-08:00"}' ${b}/sessions/<id>/snooze`,
+    },
+    {
+      method: "POST",
+      path: "/snooze-groups/wake",
+      auth: true,
+      summary: "Pin every session in a named snooze group and send their saved wake prompts.",
+      body: { group: "string — group name from the session list" },
+      response: { ok: "true", sessionIds: "string[] — sessions woken, empty if the group has no members" },
+      example:
+        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"group":"Review"}' ${b}/snooze-groups/wake`,
     },
     {
       method: "DELETE",

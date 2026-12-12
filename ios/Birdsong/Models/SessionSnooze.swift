@@ -1,19 +1,20 @@
 import Foundation
 
-/// A session's snooze: a time, a GitHub PR watch or another session, and what the Mac sends the agent when it ends.
+/// A session's snooze and what the Mac sends the agent when it ends.
 struct SessionSnooze: Decodable, Sendable, Hashable {
     enum Trigger: Hashable, Sendable {
         /// When it ends, in epoch milliseconds.
         case time(until: Double)
         case pullRequest(PullRequestSnooze)
         case session(SessionFinishSnooze)
+        case manual(group: String)
     }
 
     let trigger: Trigger
     let prompt: String?
 
     private enum CodingKeys: String, CodingKey {
-        case kind, until, prompt
+        case kind, until, group, prompt
     }
 
     /// `kind` names the trigger; a PR watch or session's fields sit beside it.
@@ -22,6 +23,7 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
         switch try container.decode(String.self, forKey: .kind) {
         case "pullRequest": trigger = .pullRequest(try PullRequestSnooze(from: decoder))
         case "session": trigger = .session(try SessionFinishSnooze(from: decoder))
+        case "manual": trigger = .manual(group: try container.decode(String.self, forKey: .group))
         default: trigger = .time(until: try container.decode(Double.self, forKey: .until))
         }
         prompt = try container.decodeIfPresent(String.self, forKey: .prompt)
@@ -31,6 +33,8 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
     /// merge or close" or "Waiting for … to finish".
     var label: String {
         switch trigger {
+        case .manual(let group):
+            return "Snoozed in \(group)"
         case .session(let watched):
             return "Waiting for \(watched.title) to finish"
         case .pullRequest(let watch):

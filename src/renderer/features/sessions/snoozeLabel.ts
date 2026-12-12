@@ -6,6 +6,7 @@ import type { SessionSnooze } from "../../../shared/sessionSnooze";
  * "Waiting for … to merge or close", or "Waiting for … to finish".
  */
 export function snoozeLabel(snooze: SessionSnooze, now = new Date()): string {
+  if (snooze.kind === "manual") return `Snoozed in ${snooze.group}`;
   if (snooze.kind === "session") return `Waiting for ${snooze.title} to finish`;
   if (snooze.kind === "pullRequest") {
     const label = githubPullRequest(snooze.url)?.label ?? snooze.url;

@@ -8,12 +8,30 @@ enum SessionListBarItems {
         usage: @escaping () -> Void,
         findHistory: @escaping () -> Void,
         agentHealth: @escaping () -> Void,
-        connection: @escaping () -> Void
+        connection: @escaping () -> Void,
+        snoozeGroups: @escaping () -> [String],
+        wakeGroup: @escaping (String) async throws -> Void,
+        wakeError: @escaping (Error) -> Void
     ) -> [UIBarButtonItem] {
-        // Meatball menu: Find in History and Usage, a separator, then Agent Health and connection.
         let more = UIBarButtonItem(
             image: UIImage(systemName: "ellipsis"),
             menu: UIMenu(children: [
+                UIDeferredMenuElement.uncached { completion in
+                    let groups = snoozeGroups()
+                    let actions = groups.map { group in
+                        UIAction(title: groups.count == 1 ? "Wake snoozed group" : group) { _ in
+                            Task {
+                                do { try await wakeGroup(group) }
+                                catch { wakeError(error) }
+                            }
+                        }
+                    }
+                    if groups.count > 1 {
+                        completion([UIMenu(title: "Wake snoozed groups", children: actions)])
+                    } else {
+                        completion(actions)
+                    }
+                },
                 UIAction(title: "Find in History", image: UIImage(systemName: "clock.arrow.circlepath")) { _ in
                     findHistory()
                 },

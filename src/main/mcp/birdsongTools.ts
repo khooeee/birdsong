@@ -69,7 +69,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a pinned or unpinned session. A session has one snooze: snoozing again replaces it and drops its prompt unsent. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, or afterSessionId. The snooze sends its prompt, if given, when it ends, led by the PR result or by how the other session ended, and Birdsong pins the session. Returns the snooze and whether it is still pending. Pinning or cancel_snooze cancels it. Home can be snoozed but stays pinned.",
+    "Snooze a pinned or unpinned session. A session has one snooze: snoozing again replaces it and drops its prompt unsent. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, afterSessionId, or group. When the snooze ends, Birdsong pins the session and sends its prompt if given, led by the PR result or by how the other session ended. Returns the snooze and whether it is still pending. Pinning or cancel_snooze cancels it. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
@@ -82,8 +82,15 @@ export const BIRDSONG_TOOLS = [
         type: "string",
         description: "Another Birdsong session's id; waits until it finishes its running and queued turns, or ends at once if it is idle. Its prompt is not sent if that session is closed first",
       },
-      prompt: { type: "string", description: "Queues behind any running turn at the chosen time, on approval, when checks pass or fail, when the PR merges or closes, when its merge commit's status succeeds or fails, or when the other session finishes" },
+      group: { type: "string", description: "Snooze in this named group until it is explicitly woken" },
+      prompt: { type: "string", description: "Queues behind any running turn when the snooze ends, including on a group wake" },
     },
+  ),
+  tool(
+    "wake_snooze_group",
+    "Wake a named snooze group, pinning every session in it and sending their saved wake prompts. list_sessions shows the group in each session's snooze. Returns the IDs of the sessions woken.",
+    { group: { type: "string", description: "Name of the snoozed group to wake" } },
+    ["group"],
   ),
   tool(
     "cancel_snooze",

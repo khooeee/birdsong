@@ -35,6 +35,13 @@
   bottom: 0;
 }
 
+.wake-snooze-flyout {
+  max-width: min(320px, 40vw);
+  max-height: 65vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
 .settings-item,
 .context-item {
   display: block;

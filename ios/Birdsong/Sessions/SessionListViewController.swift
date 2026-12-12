@@ -60,7 +60,10 @@ final class SessionListViewController: UIViewController {
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },
             agentHealth: { [weak self] in self?.showSheet(AgentHealthViewController.init(client:)) },
-            connection: { [weak self] in self?.onPairTapped() }
+            connection: { [weak self] in self?.onPairTapped() },
+            snoozeGroups: { [weak self] in self?.railSessions.snoozeGroups ?? [] },
+            wakeGroup: { [client] group in try await client.wakeSnoozeGroup(group) },
+            wakeError: { [weak self] error in self?.showAlert(title: "Couldn't wake group", message: error.localizedDescription) }
         )
         contentView.searchBar.delegate = self
         contentView.unreadOnlyButton.addAction(UIAction { [weak self] action in

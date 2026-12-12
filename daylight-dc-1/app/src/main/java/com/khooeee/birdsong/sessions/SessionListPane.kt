@@ -56,6 +56,7 @@ fun SessionListPane(
     val list by model.list.collectAsStateWithLifecycle()
     val connection by model.connection.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
+    val groups = remember(list) { list?.all.orEmpty().snoozeGroups() }
 
     Column(modifier) {
         val hasOpenSession = selectedId != null && list?.all?.any { it.id == selectedId } == true
@@ -71,6 +72,8 @@ fun SessionListPane(
                 onShowAgentHealth = onShowAgentHealth,
                 onConnection = onPair,
                 onCollapse = onCollapse,
+                snoozeGroups = groups,
+                onWakeSnoozeGroup = model.actions::wakeSnoozeGroup,
             )
             connection.notice?.takeIf { list != null }?.let {
                 Text(

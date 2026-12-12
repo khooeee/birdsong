@@ -4,7 +4,7 @@ import { PlusIcon } from "./PlusIcon";
 import "./railTopBar.css";
 
 /** New Session, with the More menu to its right. */
-export function RailTopBar({ onAdd }: { onAdd: () => void }) {
+export function RailTopBar({ onAdd, groups }: { onAdd: () => void; groups: readonly string[] }) {
   const hint = useKeybindingHints()("newSession", "New Session");
   return (
     <div className="rail-top">
@@ -18,7 +18,7 @@ export function RailTopBar({ onAdd }: { onAdd: () => void }) {
         <PlusIcon />
         <span className="rail-label">New Session</span>
       </button>
-      <SettingsMenu />
+      <SettingsMenu groups={groups} />
     </div>
   );
 }

@@ -35,6 +35,17 @@
   font-size: var(--font-ui-size);
 }
 
+.snooze-group-field {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.snooze-group-field label {
+  flex: 1;
+  min-width: 0;
+}
+
 .snooze-actions {
   display: flex;
   justify-content: flex-end;

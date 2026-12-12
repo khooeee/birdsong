@@ -2,6 +2,7 @@ import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
+import { snoozeGroupName } from "../../shared/snoozeGroupName";
 import { cleanSnoozePrompt } from "../sessions/cleanSnoozePrompt";
 
 const CONDITIONS: readonly unknown[] = ["checks", "approval", "merge", "commitStatus"] satisfies PullRequestSnooze["condition"][];
@@ -18,6 +19,10 @@ function readTrigger(fields: Record<string, unknown>): SessionSnooze | undefined
   }
   if (kind === "session" && typeof sessionId === "string" && sessionId) {
     return { kind, sessionId, title: sessionTitleLine(typeof title === "string" ? title : "") };
+  }
+  if (kind === "manual") {
+    const group = snoozeGroupName(fields.group);
+    if (group) return { kind, group };
   }
   return undefined;
 }
