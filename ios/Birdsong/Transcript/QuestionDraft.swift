@@ -30,8 +30,8 @@ struct QuestionDraft {
         return text
     }
 
-    /// The reply the agent receives; blank fields are left out.
-    func content(for fields: [AgentQuestion.Field]) -> [String: BirdsongClient.QuestionValue] {
+    /// The reply without blank fields, or nil while a required answer is missing or a number is invalid.
+    func answer(for fields: [AgentQuestion.Field]) -> [String: BirdsongClient.QuestionValue]? {
         var content: [String: BirdsongClient.QuestionValue] = [:]
         for field in fields {
             let picked = picks[field.key] ?? []
@@ -57,15 +57,10 @@ struct QuestionDraft {
                 break
             }
         }
-        return content
-    }
-
-    /// Every required field has an answer: a value, or for a choice the user's own words.
-    func isAnswered(_ fields: [AgentQuestion.Field]) -> Bool {
-        let content = content(for: fields)
-        return fields.allSatisfy { field in
+        let valid = fields.allSatisfy { field in
             content[field.key] != nil || field.otherKey.map { content[$0] != nil } == true
                 || (field.required != true && typed(field.key) == nil)
         }
+        return valid ? content : nil
     }
 }

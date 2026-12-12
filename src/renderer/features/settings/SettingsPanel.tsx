@@ -7,6 +7,8 @@ export function SettingsPanel({ titleId, section, active, children }: {
   active: SettingsSection;
   children: ReactNode;
 }) {
+  const compact = section === "mcp" || section === "crons" || section === "workflows";
+  const fieldsClass = compact ? "settings-fields" : "settings-fields settings-fields-spaced";
   return (
     <section
       id={`${titleId}-${section}-panel`}
@@ -15,7 +17,7 @@ export function SettingsPanel({ titleId, section, active, children }: {
       hidden={section !== active}
       tabIndex={-1}
     >
-      {children}
+      {section === "keybindings" || !children ? children : <div className={fieldsClass}>{children}</div>}
     </section>
   );
 }

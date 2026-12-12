@@ -1,5 +1,5 @@
 import { app } from "electron";
-import type { SessionListPayload } from "../../shared/birdsongApi";
+import type { SessionListPayload } from "../../shared/birdsongEvents";
 import { unreadCount } from "../../shared/unreadCount";
 import type { SessionManager } from "../sessions/SessionManager";
 
@@ -14,6 +14,6 @@ export function installDockBadge(sessions: SessionManager): void {
   };
   show(sessions.list());
   sessions.subscribe((channel, payload) => {
-    if (channel === "sessions:changed") show(payload as SessionListPayload);
+    if (channel === "sessions:changed") show(payload);
   });
 }

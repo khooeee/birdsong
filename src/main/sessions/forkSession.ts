@@ -31,7 +31,7 @@ export async function forkSession(
     },
     setActiveSession: (id) => { if (focus) state.activeTabId = id; },
     emitSessions: () => state.emitSessions(),
-    send: (channel, payload) => state.send(channel, payload),
+    send: state.send,
     persist: () => persistence.persist(),
   }, sessionId, eventId);
 }

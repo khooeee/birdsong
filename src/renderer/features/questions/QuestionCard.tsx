@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AgentQuestion } from "../../../shared/agentQuestion";
 import type { AgentQuestionReply } from "../../../shared/agentQuestionReply";
 import { questionAnswered } from "../../../shared/questionAnswered";
+import { useAgentReply } from "../chat/useAgentReply";
 import { contentFromDraft } from "./contentFromDraft";
 import { fieldHeading } from "./fieldHeading";
 import { fieldOptions } from "./fieldOptions";
@@ -29,7 +30,9 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
   const label = approval ? "Workflow approval" : "Agent question";
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<QuestionDraft>({});
-  const [busy, setBusy] = useState(false);
+  const { busy, reply } = useAgentReply((answer: AgentQuestionReply) =>
+    window.birdsong.answerQuestion(sessionId, question.requestId, answer),
+  );
   const cardRef = useRef<HTMLDivElement>(null);
   const field = fields[step]!;
   const last = step === fields.length - 1;
@@ -43,12 +46,6 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
     cardRef.current?.querySelector<HTMLElement>("[data-question-focus]")?.focus();
   }, [step]);
 
-  const send = async (reply: AgentQuestionReply) => {
-    setBusy(true);
-    const answered = await window.birdsong.answerQuestion(sessionId, question.requestId, reply).catch(() => false);
-    // An answered question leaves the session; a stale one stays until the session list catches up.
-    if (!answered) setBusy(false);
-  };
   const validContent = (next: QuestionDraft) => {
     const toCheck = last ? fields : [field];
     const content = contentFromDraft(toCheck, next);
@@ -57,7 +54,7 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
   const advance = (next: QuestionDraft) => {
     const content = validContent(next);
     if (!content) return;
-    if (last) void send({ action: "accept", content });
+    if (last) void reply({ action: "accept", content });
     else setStep(step + 1);
   };
   const choose = (value: string) => {
@@ -118,7 +115,7 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
       {(!approval || step > 0 || needsButton) && (
         <div className="question-card-actions">
           {!approval && (
-            <button type="button" className="btn" disabled={busy} onClick={() => void send({ action: "decline" })}>
+            <button type="button" className="btn" disabled={busy} onClick={() => void reply({ action: "decline" })}>
               Skip
             </button>
           )}

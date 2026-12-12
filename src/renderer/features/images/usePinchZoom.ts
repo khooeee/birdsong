@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import type { ImageSize } from "./useImageZoom";
-import { pinchScale } from "./zoomScale";
+import { zoomScale } from "./zoomScale";
 
 /** Trackpad pinch (ctrl/meta + wheel) zooms toward the cursor. */
 export function usePinchZoom(
@@ -23,7 +23,7 @@ export function usePinchZoom(
       if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
       if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= viewer.clientHeight;
       const current = pending?.scale ?? scaleRef.current;
-      pending = { scale: pinchScale(current, delta), x: event.clientX, y: event.clientY };
+      pending = { scale: zoomScale.pinch(current, delta), x: event.clientX, y: event.clientY };
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;

@@ -17,6 +17,7 @@ import { cloneTurn } from "../acp/cloneTurn";
 import { handoffOrigin } from "../handoff/handoffOrigin";
 import { turnsSinceHandoff } from "../handoff/turnsSinceHandoff";
 import type { ManagedSession } from "./ManagedSession";
+import type { SessionEventListener } from "./SessionEventListener";
 
 interface ForkSessionHost {
   getSession(sessionId: string): ManagedSession | undefined;
@@ -36,7 +37,7 @@ interface ForkSessionHost {
   addSession(session: Session, transcript: TranscriptTurn[]): void;
   setActiveSession(sessionId: string): void;
   emitSessions(): void;
-  send(channel: string, payload: unknown): void;
+  send: SessionEventListener<"transcript:reset">;
   persist(): Promise<void>;
 }
 

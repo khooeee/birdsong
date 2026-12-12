@@ -1,5 +1,5 @@
 import type { Session } from "../../shared/session";
-import type { SessionListPayload } from "../../shared/birdsongApi";
+import type { SessionListPayload } from "../../shared/birdsongEvents";
 
 function slim({ slashCommands: _commands, ...session }: Session): Session {
   return session;

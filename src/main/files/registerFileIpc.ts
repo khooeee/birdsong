@@ -103,7 +103,7 @@ export function registerFileIpc(sessions: SessionManager): SessionFileWatcher {
   });
   sessions.subscribe((channel, payload) => {
     if (channel !== "sessions:changed") return;
-    const { pinned, unpinned } = payload as import("../../shared/birdsongApi").SessionListPayload;
+    const { pinned, unpinned } = payload;
     for (const session of [...pinned, ...unpinned]) watcher.refresh(session.id, session.workingFolders);
   });
   // Session ids name folders on disk; only ids of known sessions get through.

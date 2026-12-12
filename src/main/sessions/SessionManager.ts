@@ -4,10 +4,8 @@ import { saveSessionMeta } from "../storage/sessionMeta";
 import type { BrowserWindow } from "electron";
 import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
-import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import type { Session } from "../../shared/session";
-import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptTurn } from "../../shared/transcript";
 import { loadState } from "../storage/persist";
 import { getAppSettings, hydrateAppSettings } from "../appSettings";
@@ -26,7 +24,6 @@ import { SessionSnoozes } from "./SessionSnoozes";
 import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionObserver } from "./SessionObserver";
-import type { SessionEventListener } from "./SessionEventListener";
 import { restoreSavedState } from "./restoreSavedState";
 import { createSession } from "./createSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
@@ -42,9 +39,7 @@ import { resumeInterruptedSessions } from "./resumeInterruptedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
 import { interruptSessionsForQuit } from "./interruptSessionsForQuit";
 import { updateSessionSettings } from "./updateSessionSettings";
-import { showSessionConfigMenu } from "./showSessionConfigMenu";
-import { getSessionConfigPickers } from "./getSessionConfigPickers";
-import { setSessionConfigOption } from "./setSessionConfigOption";
+import { SessionConfig } from "./SessionConfig";
 import { setSessionUnread } from "./setSessionUnread";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
@@ -92,6 +87,7 @@ export class SessionManager {
     createSession: (input) => this.createSession(input, { focus: false }),
     closeSession: (id) => this.closeSession(id),
   });
+  readonly config = new SessionConfig(this.deps);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
@@ -109,9 +105,7 @@ export class SessionManager {
   }
 
   /** Receive every event sent to the renderer; returns an unsubscribe. */
-  subscribe(listener: SessionEventListener): () => void {
-    return this.state.listeners.subscribe(listener);
-  }
+  readonly subscribe = this.state.listeners.subscribe;
 
   async init(): Promise<void> {
     const saved = await loadState();
@@ -262,21 +256,6 @@ export class SessionManager {
     this.resumer.cancel(sessionId);
     await this.state.agents.get(sessionId)?.cancel();
     await this.persist();
-  }
-
-  /** Model or effort picker; choosing a value sets it on the agent. */
-  showConfigMenu(win: BrowserWindow | null, sessionId: string, category: ConfigMenuCategory): Promise<void> {
-    return showSessionConfigMenu(this.deps, win, sessionId, category);
-  }
-
-  /** Model, effort and per-model choices for a remote picker; connects the agent if needed. */
-  getConfigPickers(sessionId: string): Promise<SessionConfigPickers> {
-    return getSessionConfigPickers(this.deps, sessionId);
-  }
-
-  /** Pick a model, effort or per-model setting; returns the updated choices. */
-  setConfigOption(sessionId: string, configId: string, value: string): Promise<SessionConfigPickers> {
-    return setSessionConfigOption(this.deps, sessionId, configId, value);
   }
 
   async getTranscript(sessionId: string): Promise<TranscriptTurn[]> {

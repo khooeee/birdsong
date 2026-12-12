@@ -1,5 +1,7 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionModelConfig } from "../../shared/session";
+import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
+import { configChoices, type SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { LegacyAgentMode } from "./LegacyAgentMode";
 import { modelConfigFromOptions } from "./modelConfigFromOptions";
 
@@ -25,8 +27,13 @@ export class SessionConfigOptions {
     return this.reported;
   }
 
-  list(): acp.SessionConfigOption[] {
-    return this.options;
+  /** The model, effort and per-model settings offered by the connected agent. */
+  pickers(): SessionConfigPickers {
+    const options = this.options.filter((option): option is SessionConfigSelect =>
+      option.type === "select" &&
+      (option.category === "model" || option.category === "thought_level" || option.category === "model_config"),
+    );
+    return { options, modelConfig: this.snapshot() };
   }
 
   /** Record the full set from session/new, load, resume, fork, set_config_option or config_option_update. */
@@ -67,7 +74,7 @@ export class SessionConfigOptions {
   async restoreLegacyMode({ configId, previousValue }: LegacyAgentMode): Promise<boolean> {
     const option = this.options.find((entry) => entry.id === configId);
     if (option?.type !== "select") return false;
-    const choices = option.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
+    const choices = configChoices(option);
     const current = choices.find(({ value }) => value === option.currentValue);
     if (!current) return false;
     if (!/^(plan|plan mode)$/i.test(current.name.trim()) && !/(^|#)plan$/i.test(current.value)) return true;
@@ -89,7 +96,7 @@ export class SessionConfigOptions {
     if (value === undefined) return;
     const option = this.options.find((entry) => entry.category === category);
     if (option?.type !== "select") return;
-    const choices = option.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
+    const choices = configChoices(option);
     if (value !== option.currentValue && choices.some((entry) => entry.value === value)) {
       await this.set(option.id, value);
     }

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { TranscriptTurn } from "../../shared/transcript";
 import { sendJson } from "../control/sendJson";
+import type { SessionEventListener } from "../sessions/SessionEventListener";
 import type { SessionManager } from "../sessions/SessionManager";
 import { SseStream } from "./SseStream";
 import { TurnDetailStream } from "./TurnDetailStream";
@@ -12,7 +12,7 @@ export class TurnDetailHub {
   private generation = 0;
 
   constructor(private sessions: SessionManager) {
-    sessions.subscribe((channel, payload) => this.onEvent(channel, payload));
+    sessions.subscribe(this.onEvent);
   }
 
   /** `GET /sessions/:id/turns/:turnId/events`: the turn's steps now, then the ones that change. */
@@ -41,16 +41,16 @@ export class TurnDetailHub {
     this.streams.clear();
   }
 
-  private onEvent(channel: string, payload: unknown): void {
+  private readonly onEvent: SessionEventListener = (channel, payload) => {
     if (this.streams.size === 0) return;
     if (channel === "transcript") {
-      const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };
+      const { sessionId, turn } = payload;
       for (const stream of this.streams) {
         if (stream.sessionId === sessionId && stream.turnId === turn.id) stream.queue(turn);
       }
     }
     if (channel === "transcript:reset") {
-      const { sessionId, turns } = payload as { sessionId: string; turns: TranscriptTurn[] };
+      const { sessionId, turns } = payload;
       for (const stream of this.streams) {
         if (stream.sessionId !== sessionId) continue;
         const turn = turns.find((entry) => entry.id === stream.turnId);
@@ -63,5 +63,5 @@ export class TurnDetailHub {
         }
       }
     }
-  }
+  };
 }

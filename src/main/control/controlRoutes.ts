@@ -6,8 +6,7 @@ import { controlCatalogJson } from "./controlCatalogJson";
 import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
-import { handlePermissionRequest } from "./permissionRoutes";
-import { handleQuestionRequest } from "./questionRoutes";
+import { handleAnswerRequest } from "./answerRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
@@ -51,8 +50,7 @@ export async function handleControlRequest(
 
     if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
-    if (await handlePermissionRequest(req, res, method, pathname, sessions)) return;
-    if (await handleQuestionRequest(req, res, method, pathname, sessions)) return;
+    if (await handleAnswerRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;
@@ -175,7 +173,7 @@ export async function handleControlRequest(
     }
     if (method === "GET" && action === "config") {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, await sessions.getConfigPickers(sessionId));
+      return sendJson(res, 200, await sessions.config.pickers(sessionId));
     }
     if (method === "POST" && action === "config") {
       const body = await readJson(req);
@@ -184,7 +182,7 @@ export async function handleControlRequest(
         return sendJson(res, 400, { error: "configId and value are required" });
       }
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, await sessions.setConfigOption(sessionId, configId, value));
+      return sendJson(res, 200, await sessions.config.setOption(sessionId, configId, value));
     }
     if (method === "POST" && action === "continue") {
       const body = await readJson(req);
@@ -193,15 +191,12 @@ export async function handleControlRequest(
       // Like POST /sessions, keep the user's current view on the Mac.
       return sendJson(res, 200, await sessions.continueWith(sessionId, body.agent, { focus: false }));
     }
-    if (method === "POST" && action === "pin") {
+    if (method === "POST" && (action === "pin" || action === "unpin")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      sessions.pinSession(sessionId);
-      return sendJson(res, 200, { sessionId, pinned: true, ok: true });
-    }
-    if (method === "POST" && action === "unpin") {
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      sessions.unpinSession(sessionId);
-      return sendJson(res, 200, { sessionId, pinned: false, ok: true });
+      const pinned = action === "pin";
+      if (pinned) sessions.pinSession(sessionId);
+      else sessions.unpinSession(sessionId);
+      return sendJson(res, 200, { sessionId, pinned, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });

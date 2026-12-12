@@ -33,7 +33,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let session: Session
     private let prefill: PullRequestSnooze?
     private let onSaved: (Bool) -> Void
-    private let triggerPicker = UIButton(configuration: .gray())
+    private let triggerPicker = UIButton.formMenu(label: "Snooze until")
     private let addHeading = UILabel()
     private let currentSnooze: CurrentSnoozeView
     private let timeFields: SnoozeTimeFields
@@ -74,12 +74,6 @@ final class SnoozeSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpFormSheet(title: "Snooze", confirm: saveButton)
-        triggerPicker.configuration?.image = UIImage(systemName: "chevron.down")
-        triggerPicker.configuration?.imagePlacement = .trailing
-        triggerPicker.configuration?.imagePadding = 8
-        triggerPicker.contentHorizontalAlignment = .fill
-        triggerPicker.showsMenuAsPrimaryAction = true
-        triggerPicker.accessibilityLabel = "Snooze until"
         promptField.placeholder = "Optional"
         promptField.accessibilityLabel = "Prompt"
         pullRequestFields.onChange = { [weak self] in
@@ -117,8 +111,7 @@ final class SnoozeSessionViewController: UIViewController {
     private var watchesPullRequest: Bool { trigger.pullRequestCondition != nil }
 
     private func updateTrigger() {
-        triggerPicker.configuration?.title = trigger.title
-        triggerPicker.accessibilityValue = trigger.title
+        triggerPicker.showSelection(trigger.title)
         triggerPicker.menu = UIMenu(children: Trigger.allCases.map { choice in
             UIAction(title: choice.title, state: choice == trigger ? .on : .off) { [weak self] _ in
                 self?.trigger = choice

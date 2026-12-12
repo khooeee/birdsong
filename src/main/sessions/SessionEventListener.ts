@@ -1,2 +1,8 @@
-/** Called with each renderer IPC channel and payload as SessionState sends it. */
-export type SessionEventListener = (channel: string, payload: unknown) => void;
+import type { SessionEvents } from "../../shared/birdsongEvents";
+
+/** Keep each channel paired with its payload so checking the channel narrows both. */
+export type SessionEvent<K extends keyof SessionEvents = keyof SessionEvents> = {
+  [C in K]: [channel: C, payload: SessionEvents[C]];
+}[K];
+
+export type SessionEventListener<K extends keyof SessionEvents = keyof SessionEvents> = (...event: SessionEvent<K>) => void;

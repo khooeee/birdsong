@@ -4,7 +4,7 @@ import UIKit
 final class SnoozeAfterSessionFields: UIStackView {
     private var targets: [Session] = []
     private var selection: String?
-    private let menuButton = UIButton(configuration: .gray())
+    private let menuButton = UIButton.formMenu(label: "Session")
     private let emptyLabel = UILabel()
 
     /// The chosen session's id; the first target until one is picked.
@@ -17,12 +17,6 @@ final class SnoozeAfterSessionFields: UIStackView {
         targets = sessions.filter { $0.id != sessionId && $0.isBusy }
         axis = .vertical
         spacing = 8
-        menuButton.configuration?.image = UIImage(systemName: "chevron.down")
-        menuButton.configuration?.imagePlacement = .trailing
-        menuButton.configuration?.imagePadding = 8
-        menuButton.contentHorizontalAlignment = .fill
-        menuButton.showsMenuAsPrimaryAction = true
-        menuButton.accessibilityLabel = "Session"
         emptyLabel.text = "No running sessions to wait for."
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
@@ -41,8 +35,7 @@ final class SnoozeAfterSessionFields: UIStackView {
     private func update() {
         let selected = targets.first { $0.id == sessionId }
         let title = selected.map(Self.title) ?? ""
-        menuButton.configuration?.title = title
-        menuButton.accessibilityValue = title
+        menuButton.showSelection(title)
         menuButton.menu = UIMenu(children: targets.map { session in
             UIAction(title: Self.title(session), state: session.id == selected?.id ? .on : .off) { [weak self] _ in
                 self?.selection = session.id

@@ -6,10 +6,11 @@ import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionObserver } from "./SessionObserver";
+import type { SessionEventListener } from "./SessionEventListener";
 
 type CallbackDeps = {
   session: Session;
-  send: (channel: string, payload: unknown) => void;
+  send: SessionEventListener;
   handleTurn: (sessionId: string, turn: TranscriptTurn) => void;
   handleSubagentTurn: (sessionId: string, subagentId: string, turn: TranscriptTurn) => void;
   removeTurn: (sessionId: string, turnId: string) => void;

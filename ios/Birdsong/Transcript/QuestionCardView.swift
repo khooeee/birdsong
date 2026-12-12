@@ -2,27 +2,21 @@ import UIKit
 
 /// The question a session waits on, one field per step: options to tap, an Other box when the agent takes the
 /// user's own words, or a typed answer. Tapping an option of a lone pick-one question answers it.
-final class QuestionCardView: UIView, UITextFieldDelegate {
-    /// A failed answer; the buttons turn back on.
-    var onError: ((any Error) -> Void)?
+final class QuestionCardView: AgentRequestView, UITextFieldDelegate {
     var question: AgentQuestion? {
         didSet {
             guard question != oldValue else { return }
-            isHidden = question == nil
+            requestId = question?.requestId
             if question?.requestId != oldValue?.requestId {
                 step = 0
                 draft = QuestionDraft()
-                busy = false
             }
             showStep()
         }
     }
 
-    private var client: BirdsongClient?
-    private var sessionId = ""
     private var step = 0
     private var draft = QuestionDraft()
-    private var busy = false
     private let headerLabel = UILabel()
     private let scrollView = UIScrollView()
     private let contextLabel = UILabel()
@@ -46,9 +40,6 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        isHidden = true
-        backgroundColor = UIColor(resource: .accentSoft)
-        layer.cornerRadius = 12
         for label in [headerLabel, contextLabel, promptLabel] {
             label.adjustsFontForContentSizeCategory = true
             label.numberOfLines = 0
@@ -88,22 +79,11 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
             scrollView.heightAnchor.constraint(lessThanOrEqualToConstant: 220),
             naturalHeight,
         ])
-        let stack = UIStackView(arrangedSubviews: [headerLabel, scrollView, actions])
-        stack.axis = .vertical
-        stack.spacing = 8
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate(stack.edgeConstraints(to: self, inset: 12))
+        setUpCard([headerLabel, scrollView, actions])
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    /// Answers go to this session on the Mac.
-    func connect(client: BirdsongClient, sessionId: String) {
-        self.client = client
-        self.sessionId = sessionId
-    }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         advance()
@@ -162,7 +142,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         let tapAnswers = isLone && QuestionDraft.options(for: field) != nil && field.multiple != true && field.otherKey == nil
         nextButton.isHidden = tapAnswers
         nextButton.configuration?.title = isLast ? "Submit" : "Next"
-        nextButton.isEnabled = !busy && (!isLast || draft.isAnswered(fields))
+        nextButton.isEnabled = !busy && (!isLast || draft.answer(for: fields) != nil)
         backButton.isHidden = step == 0
         backButton.isEnabled = !busy
         skipButton.isHidden = question?.kind == "workflowApproval"
@@ -209,8 +189,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
     }
 
     private func submit() {
-        guard draft.isAnswered(fields) else { return }
-        let content = draft.content(for: fields)
+        guard let content = draft.answer(for: fields) else { return }
         send { client, requestId, sessionId in
             try await client.answerQuestion(content, requestId: requestId, sessionId: sessionId)
         }
@@ -220,22 +199,8 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         send { client, requestId, sessionId in try await client.skipQuestion(requestId: requestId, sessionId: sessionId) }
     }
 
-    /// An answered question leaves the session; a failed one turns the buttons back on.
-    private func send(_ call: @escaping (BirdsongClient, String, String) async throws -> Void) {
-        guard let question, let client, !busy else { return }
-        busy = true
-        textField.resignFirstResponder()
+    override func updateControls() {
+        if busy { textField.resignFirstResponder() }
         showOptions()
-        let sessionId = sessionId
-        Task {
-            do {
-                try await call(client, question.requestId, sessionId)
-            } catch {
-                guard self.question?.requestId == question.requestId else { return }
-                busy = false
-                showOptions()
-                onError?(error)
-            }
-        }
     }
 }

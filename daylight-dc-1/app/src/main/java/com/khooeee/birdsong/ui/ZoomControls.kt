@@ -34,10 +34,10 @@ fun ZoomControls(textScale: TextScaleState) {
 
     Box {
         Row {
-            IconButton(onClick = { zoom(textScale.onDecrement) }, enabled = textScale.scale > MIN_SCALE) {
+            IconButton(onClick = { zoom(textScale.onDecrement) }, enabled = textScale.canDecrement) {
                 Icon(BirdsongIcons.ZoomOut, contentDescription = "Zoom out")
             }
-            IconButton(onClick = { zoom(textScale.onIncrement) }, enabled = textScale.scale < MAX_SCALE) {
+            IconButton(onClick = { zoom(textScale.onIncrement) }, enabled = textScale.canIncrement) {
                 Icon(BirdsongIcons.ZoomIn, contentDescription = "Zoom in")
             }
         }

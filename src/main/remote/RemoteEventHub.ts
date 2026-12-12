@@ -1,7 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { ComposerDraft } from "../../shared/composerDraft";
-import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import type { TranscriptTurn } from "../../shared/transcript";
+import type { SessionEventListener } from "../sessions/SessionEventListener";
 import type { SessionManager } from "../sessions/SessionManager";
 import { AgentUpdateStreams } from "./AgentUpdateStreams";
 import { remoteKeybindings } from "./remoteKeybindings";
@@ -29,7 +28,7 @@ export class RemoteEventHub {
 
   constructor(private sessions: SessionManager) {
     this.turnDetails = new TurnDetailHub(sessions);
-    sessions.subscribe((channel, payload) => this.onEvent(channel, payload));
+    sessions.subscribe(this.onEvent);
   }
 
   /** `GET /events`: the rail now, then on every change. */
@@ -83,29 +82,29 @@ export class RemoteEventHub {
     this.agentUpdates.closeAll();
   }
 
-  private onEvent(channel: string, payload: unknown): void {
+  private readonly onEvent: SessionEventListener = (channel, payload) => {
     if (channel === "sessions:changed") this.queueList();
     if (channel === "keybindings:changed" && this.listStreams.size) {
       this.sendKeybindings(this.listStreams);
     }
     if (channel === "composerDraft:changed") {
-      const { sessionId, draft } = payload as { sessionId: string; draft: ComposerDraft };
+      const { sessionId, draft } = payload;
       this.broadcast(sessionId, "draft", draft);
     }
     if (channel === "bookmarks:changed") {
-      const { sessionId, snapshot } = payload as { sessionId: string; snapshot: SessionBookmarkSnapshot };
+      const { sessionId, snapshot } = payload;
       this.broadcast(sessionId, "bookmarks", snapshot);
     }
     if (channel === "transcript") {
-      const { sessionId, turn } = payload as { sessionId: string; turn: TranscriptTurn };
+      const { sessionId, turn } = payload;
       this.queueTurn(sessionId, turn);
     }
     if (channel === "transcript:reset") {
-      const { sessionId, turns } = payload as { sessionId: string; turns: TranscriptTurn[] };
+      const { sessionId, turns } = payload;
       this.pendingTurns.delete(sessionId);
       this.broadcast(sessionId, "reset", { sessionId, turns: turns.slice(-RESET_TURNS).map(toRemoteTurn) });
     }
-  }
+  };
 
   private sendKeybindings(streams: Iterable<SseStream>): void {
     const overrides = this.sessions.getSettings().keybindings;

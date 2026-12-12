@@ -1,5 +1,5 @@
 import type { SessionSnooze } from "../../shared/sessionSnooze";
-import { mayEndTurn } from "./mayEndTurn";
+import { onPossibleTurnEnd } from "./onPossibleTurnEnd";
 import { readSessionFinish } from "./readSessionFinish";
 import type { SessionFinish } from "./SessionFinish";
 import type { SessionState } from "./SessionState";
@@ -23,9 +23,7 @@ export class SessionFinishWatches {
   constructor(private readonly state: SessionState, private readonly recheck: () => void) {}
 
   start(): void {
-    this.unsubscribe ??= this.state.listeners.subscribe((channel, payload) => {
-      if (mayEndTurn(channel, payload)) this.recheck();
-    });
+    this.unsubscribe ??= this.state.listeners.subscribe(onPossibleTurnEnd(this.recheck));
   }
 
   stop(): void {
