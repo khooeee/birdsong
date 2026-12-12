@@ -1,10 +1,11 @@
 import AVFAudio
+import CallKit
 import UIKit
 
 /// Voice on the phone, on one session at a time. Whoever starts voice holds the mic, so starting here takes it over
 /// from the Mac (or moves it from another session), whose agent still drives the call. This keeps the phone's peer connected: after a drop (network change, dead spot) it resumes
 /// with a new call, keeping the old peer's audio running until the new one opens so the app stays alive in the
-/// background.
+/// background. Voice runs as an iOS call (`VoiceCall`), so the system's End and Mute buttons reach it too.
 @MainActor
 final class VoiceController {
     enum State: Equatable {
@@ -25,11 +26,16 @@ final class VoiceController {
     /// The session voice is on (kept after it stops, so its mic can show the last error).
     private(set) var sessionId: String?
 
-    private(set) var micPaused = false
+    private(set) var micPaused = false {
+        didSet { call.showMuted(micPaused) }
+    }
     private let micEvents: EventSubscription
     private var micId: String?
     private var micWrite: Task<Void, Never>?
     private let client: VoiceClient
+    private let call: VoiceCall
+    /// The call's name: the session's title.
+    private var title = ""
     private var peer: VoicePeer?
     /// Ended peers, closed once the next one opens.
     private var retired: [VoicePeer] = []
@@ -39,19 +45,30 @@ final class VoiceController {
     private var failures = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
-    init(client: BirdsongClient) {
+    init(client: BirdsongClient, call: VoiceCall) {
         self.client = VoiceClient(config: client.config)
+        self.call = call
         micEvents = EventSubscription(client: client, path: ["voice", "events"])
         micEvents.onEvent = { [weak self] event in
             guard let self, case .voiceMic(let mic) = event, let id = mic.id, id == micId, mic.paused, !micPaused else { return }
             updateMic(paused: true)
         }
+        call.onEnd = { [weak self] in self?.stop() }
+        call.onMute = { [weak self] muted in self?.callMuted(muted) ?? false }
     }
 
     /// Mute locally right away. Only a tap can re-enable the track, after the Mac is ready for speech.
     func toggleListening(sessionId: String) {
         guard self.sessionId == sessionId, case .live = state, micWrite == nil else { return }
         updateMic(paused: !micPaused)
+    }
+
+    /// The call's mute button, held to the same rules as the listening button.
+    private func callMuted(_ muted: Bool) -> Bool {
+        if muted == micPaused { return true }
+        guard case .live = state, micWrite == nil else { return false }
+        updateMic(paused: muted)
+        return true
     }
 
     private func updateMic(paused: Bool) {
@@ -84,20 +101,22 @@ final class VoiceController {
     }
 
     /// A session's mic: stop voice on that session, else start it there.
-    func toggle(sessionId: String) {
-        if isOn(sessionId: sessionId) { stop() } else { start(sessionId: sessionId) }
+    func toggle(sessionId: String, title: String) {
+        if isOn(sessionId: sessionId) { stop() } else { start(sessionId: sessionId, title: title) }
     }
 
     func isOn(sessionId: String) -> Bool {
         state != .off && self.sessionId == sessionId
     }
 
-    /// Start on a session; voice on another one ends here first, and the Mac starts this one fresh.
-    func start(sessionId: String) {
+    /// Start on a session. Voice on another one moves here: the call stays up under the new title, and the Mac starts
+    /// this session fresh.
+    func start(sessionId: String, title: String) {
         guard !isOn(sessionId: sessionId) else { return }
         // No stop request: it could land after the new start and stop the new session's voice.
-        if state != .off { finish(error: nil) }
+        if state != .off { closePeers() }
         self.sessionId = sessionId
+        self.title = title
         error = nil
         opened = false
         failures = 0
@@ -126,8 +145,14 @@ final class VoiceController {
     private func attempt(resume: Bool, reason: String?) async {
         guard let sessionId else { return }
         do {
-            if !resume, !(await AVAudioApplication.requestRecordPermission()) {
-                return finish(error: "Microphone access is off. Allow Birdsong in Settings → Privacy & Security → Microphone.")
+            if !resume {
+                let allowed = await AVAudioApplication.requestRecordPermission()
+                try Task.checkCancellation()
+                guard allowed else {
+                    return finish(error: "Microphone access is off. Allow Birdsong in Settings → Privacy & Security → Microphone.")
+                }
+                try await call.start(name: title)
+                try Task.checkCancellation()
             }
             let start = try await client.start(sessionId: sessionId, resume: resume, micPaused: micPaused, reason: reason)
             try Task.checkCancellation()
@@ -145,7 +170,7 @@ final class VoiceController {
             // Stopped, or superseded by a newer attempt.
         } catch let error as ServerError where error.status == 409 {
             // Voice was stopped meanwhile (on the Mac, by its idle timer, or by the agent) or moved to another session.
-            finish(error: resume ? nil : error.message)
+            finish(error: resume ? nil : error.message, ended: .remoteEnded)
         } catch {
             if !Task.isCancelled { failed(error.localizedDescription) }
         }
@@ -170,6 +195,7 @@ final class VoiceController {
         // Once per start, like the desktop: reconnects stay quiet.
         if !opened { VoiceOnChime.play() }
         opened = true
+        call.didConnect()
         failures = 0
         state = .live(.idle)
         closeRetired()
@@ -186,14 +212,23 @@ final class VoiceController {
 
     private func failed(_ reason: String) {
         failures += 1
-        guard opened, failures <= Self.maxFailures else { return finish(error: reason) }
+        guard opened, failures <= Self.maxFailures else { return finish(error: reason, ended: .failed) }
         beginBackgroundTask()
         // At once the first time (usually a network switch), then back off.
         let delay: Duration = failures == 1 ? .zero : .seconds(1 << (failures - 2))
         connect(resume: true, reason: reason, after: delay)
     }
 
-    private func finish(error: String?) {
+    /// Voice is off. With no reason, the user stopped it and the call hangs up; otherwise the call reports why it ended.
+    private func finish(error: String?, ended reason: CXCallEndedReason? = nil) {
+        call.end(reason: reason)
+        closePeers()
+        self.error = error
+        state = .off
+    }
+
+    /// Ends this session's voice but not the call, which voice keeps when it moves.
+    private func closePeers() {
         task?.cancel()
         task = nil
         stopMicUpdates()
@@ -202,8 +237,6 @@ final class VoiceController {
         peer = nil
         closeRetired()
         endBackgroundTask()
-        self.error = error
-        state = .off
     }
 
     private func closeRetired() {
