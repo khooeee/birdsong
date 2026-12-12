@@ -51,9 +51,9 @@ export class VoiceServerEvents {
         return;
       case "input_audio_buffer.speech_started":
         this.turns.input(item);
-        c.userSpeaking = true;
-        c.touch();
-        return;
+        return c.speechStarted();
+      case "response.backchannel.audio.done":
+        return c.backchannelPlayed();
       case "input_audio_buffer.speech_stopped":
       case "input_audio_buffer.cleared":
         c.userSpeaking = false;

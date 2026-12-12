@@ -66,6 +66,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
 | Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`, `listInworldModels.ts` and `listInworldVoices.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/` (language model dropdown and filterable voice browser in `VoiceBrowser.tsx`), `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Voice pauses, interruptions and acknowledgments | `voice/voiceSessionConfig.ts`, `voice/VoiceTurnTaking.ts` | `voice/VoiceBackchannel.ts` | `Voice/VoiceBackchannel.swift` | `voice/VoiceBackchannel.kt` |
+| Voice web search and progress notices | `voice/voiceInstructions.md`, `voice/createVoiceTools.ts`, `voice/webSearch.ts`, `voice/VoiceConversation.ts`, `voice/VoiceNotices.ts` | Uses desktop voice agent | Uses desktop voice agent | Uses desktop voice agent |
 | Voice memory and recognition vocabulary | `voice/memory/`, `voice/VoiceCallMessages.ts`, `voice/tools/recallVoiceTool.ts`, `voice/tools/voicePreferencesTool.ts` | `voice/VoiceMemoryFields.tsx` | Uses desktop call settings | Uses desktop call settings |
 | Watch voice replies | `control/voiceMessageRoute.ts` and `voice/transcribeVoiceMessage.ts` | — | `Watch/` relays the clip and result | — |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
