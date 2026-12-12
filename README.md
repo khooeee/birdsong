@@ -209,7 +209,7 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Grok Build | `grok usage --json` for the plan's usage limit |
 | OpenCode | `opencode stats --json` for the last 7 days; its limits belong to the providers it signs in to |
 | Copilot | Account quota from the headless Copilot CLI, with a fallback to [Copilot settings](https://github.com/settings/copilot) |
-| Devin | Link to [app.devin.ai/settings/usage](https://app.devin.ai/settings/usage) |
+| Devin | Account quotas and extra usage balance from Devin CLI’s `/usage` panel, with a link to [Usage & limits](https://app.devin.ai/settings/usage) |
 | Mistral Vibe | Monthly organization usage from `vibe-app-server` when the account can view it, with a fallback to [Vibe Code](https://chat.mistral.ai/code) → account → **Limits** |
 
 Pi is not shown.
