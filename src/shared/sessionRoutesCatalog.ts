@@ -17,7 +17,6 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         prompt: "optional string — sent as the first prompt once the session starts",
         shell: "optional string — run on the Mac in cwd once the session starts, like `!` in the composer; without the leading !",
         autoTitle: "optional boolean — replace the title with the agent's generated one",
-        plan: "optional boolean — set Plan mode before the first prompt",
         pin: "optional boolean — pin the session at the top of the rail",
         tags: "optional string[] — see POST /sessions/:id/tags",
         mcpServersOff: "optional string[] — MCP servers to leave out (see GET /mcp-servers), remembered for the next new session; absent leaves out the last ones",
@@ -125,28 +124,6 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       example:
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"configId":"model","value":"<value>"}' ${b}/sessions/<id>/config`,
-    },
-    {
-      method: "POST",
-      path: "/sessions/:id/plan-mode",
-      auth: true,
-      summary: "Enter Plan mode or restore the session's previous mode",
-      body: { active: "boolean" },
-      response: { ok: "true" },
-      example:
-        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"active":true}' ${b}/sessions/<id>/plan-mode`,
-    },
-    {
-      method: "POST",
-      path: "/sessions/:id/build-plan",
-      auth: true,
-      summary: "Build the current plan by its proposal event id",
-      body: { eventId: "string — RemoteTurn.plan.eventId or the plan's assistant event id" },
-      response: { ok: "true" },
-      example:
-        `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
-        `-d '{"eventId":"<event-id>"}' ${b}/sessions/<id>/build-plan`,
     },
     {
       method: "POST",

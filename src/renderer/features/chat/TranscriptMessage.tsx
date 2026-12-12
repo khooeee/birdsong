@@ -1,4 +1,4 @@
-import { memo, useContext, type ReactNode } from "react";
+import { memo, useContext } from "react";
 import type { FileChange } from "../../../shared/fileChange";
 import type { TranscriptItem } from "../../../shared/transcript";
 import { stripCursorStreamNoise } from "../../../shared/cursorStreamNoise";
@@ -23,7 +23,6 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   onToggleDetails,
   extraFileChanges,
   extraImages,
-  planAction,
   forkable,
   label,
 }: {
@@ -38,12 +37,10 @@ export const TranscriptMessage = memo(function TranscriptMessage({
   extraFileChanges?: FileChange[];
   /** Extra images shown under this message (aggregated turn tool images). */
   extraImages?: string[];
-  planAction?: ReactNode;
   /** Pill text; defaults to the role. */
   label?: string;
 }) {
   const bookmarks = useContext(SessionBookmarksContext);
-  const isPlan = !!item.planAgentSessionId;
   const text = stripCursorStreamNoise(session.agent, item.text);
   const changes = extraFileChanges?.length ? extraFileChanges : item.fileChanges;
   const markdown =
@@ -54,7 +51,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
 
   return (
     <div
-      className={`message ${item.role}${isPlan ? " plan-reply" : ""}${changes?.length ? " has-file-changes" : ""}${item.queued ? " queued" : ""}`}
+      className={`message ${item.role}${changes?.length ? " has-file-changes" : ""}${item.queued ? " queued" : ""}`}
       data-event-id={item.id}
       data-find-text={text}
       data-copy-markdown={copyMarkdown}
@@ -62,7 +59,7 @@ export const TranscriptMessage = memo(function TranscriptMessage({
     >
       {item.role !== "stopped" && (
         <div className="row">
-          <span className="kind-pill">{isPlan ? "Plan" : label ?? item.role}</span>
+          <span className="kind-pill">{label ?? item.role}</span>
           {item.queued ? <QueuedStatus /> : null}
           {item.toolStatus && <span className="tool-status">{item.toolStatus}</span>}
           <span className="event-timestamp">
@@ -92,7 +89,6 @@ export const TranscriptMessage = memo(function TranscriptMessage({
       )}
       <TranscriptImages names={extraImages?.length ? extraImages : item.images} />
       {item.subagentId && item.toolTitle ? <div className="subagent-row-task">{item.toolTitle}</div> : null}
-      {planAction}
       {showActions ? (
         <div className="event-actions">
           {forkable ? (

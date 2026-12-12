@@ -3,7 +3,6 @@ import type { AgentKind } from "./agentKind";
 import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { AgentQuestion } from "./agentQuestion";
 import type { PromptSuggestion } from "./promptSuggestion";
-import type { PlanningMode } from "./planningMode";
 import type { SessionSnooze } from "./sessionSnooze";
 import type { WorkflowProgress } from "./workflowProgress";
 
@@ -52,12 +51,6 @@ export interface Session {
   usage?: SessionUsage;
   /** Current model and effort from ACP config options (persisted in session meta). */
   modelConfig?: SessionModelConfig;
-  /** The connected agent advertises a Plan choice. */
-  supportsPlanning?: boolean;
-  /** Plan mode is active. The previous mode is saved so Build still works after restart. */
-  planningMode?: PlanningMode;
-  /** Plan chip state in a session payload. Absent if Plan mode isn't offered. */
-  planActive?: boolean;
   /** MCP servers this session leaves out, by name; absent when it gets every one (persisted). */
   mcpServersOff?: string[];
   /** Started by a cron run (persisted); forks of it are the user's own. */

@@ -7,7 +7,6 @@ final class BirdsongClient: Sendable {
         let agent: String
         let cwd: String
         let pin: Bool
-        let plan: Bool?
         let createFolder: Bool
         let prompt: String?
         let shell: String?
@@ -77,11 +76,11 @@ final class BirdsongClient: Sendable {
     /// Without a `title`, agents that title sessions replace the placeholder one.
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
-        prompt: String? = nil, shell: String? = nil, title: String? = nil, plan: Bool? = nil,
+        prompt: String? = nil, shell: String? = nil, title: String? = nil,
         mcpServersOff: [String]? = nil
     ) async throws -> Session {
         let body = CreateSessionBody(
-            agent: agent.rawValue, cwd: cwd, pin: pin, plan: plan, createFolder: createFolder,
+            agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
             prompt: prompt, shell: shell, title: title, autoTitle: agent.generatesTitles && title == nil,
             mcpServersOff: mcpServersOff
         )

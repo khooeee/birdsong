@@ -38,14 +38,6 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
-      path: "/agents/planning",
-      auth: true,
-      summary: "Installed agents that can start in Plan mode",
-      response: "string[] — agent names",
-      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/agents/planning`,
-    },
-    {
-      method: "GET",
       path: "/usage",
       auth: true,
       summary: "Installed agents with usage to show, in display order; read each with GET /usage/:agent",

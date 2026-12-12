@@ -47,6 +47,7 @@ export class SessionAgents {
   async ensureSession(session: Session, options?: { quiet?: boolean; duringHandoff?: boolean }): Promise<AcpSession> {
     const { state } = this;
     if (!(await this.hydration.ensure(session.id))) throw new Error("No session");
+    const managed = state.sessions.get(session.id);
     if (!options?.duringHandoff && state.switchingAgents.has(session.id)) {
       throw new Error("The session is switching agents");
     }
@@ -66,12 +67,24 @@ export class SessionAgents {
       session.slashCommands = undefined;
       session.promptSuggestion = undefined;
       state.emitSessions();
-      if (priorAgentSessionId) await acp.attachExisting(priorAgentSessionId, options);
-      else await acp.start();
+      if (priorAgentSessionId) {
+        const choice = managed?.legacyAgentMode;
+        await acp.attachExisting(priorAgentSessionId, {
+          quiet: options?.quiet,
+          legacyMode: managed && choice ? {
+            choice,
+            forget: () => {
+              managed.legacyAgentMode = undefined;
+              this.persistence.queuePersist();
+            },
+          } : undefined,
+        });
+      } else await acp.start();
     }
     if (state.agents.get(session.id) !== acp) throw new Error("The agent connection changed");
     if (acp.sessionId !== priorAgentSessionId) {
       session.agentSessionId = acp.sessionId;
+      if (managed) managed.legacyAgentMode = undefined;
       state.emitSessions();
       this.persistence.queuePersist();
     }

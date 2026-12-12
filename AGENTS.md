@@ -56,7 +56,6 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
 | Message bookmarks | `sessions/SessionBookmarks.ts`, `control/bookmarkRoutes.ts` | `bookmarks/`, `chat/` | `Transcript/`, `Network/BirdsongClient+Bookmarks.swift` | `transcript/`, `network/BookmarkClient.kt` |
 | Composer drafts | `sessions/ComposerDrafts.ts`, `control/draftRoutes.ts` | `chat/composerDraftStore.ts` | `Transcript/ComposerDraftSync.swift` | `transcript/Drafts.kt` |
-| Plan mode and inline Build | `acp/SessionPlanning.ts`, `acp/PlanModeConfig.ts`, `control/planRoutes.ts` | `chat/`, `sessions/NewSessionModal.tsx` | `Transcript/`, `Sessions/NewSessionViewController.swift` | `transcript/`, `sessions/NewSessionDialog.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
 | Files: tree and editor, and opening files from Finder or the `birdsong` command into Home | `files/` (Finder: `installFinderOpen.ts`; both: `FileOpenQueue.ts`), `control/openFilesRoute.ts`, `workingFolders/`; Finder registration in `forge.config.ts`; the command in `assets/cli/`, installed by `terminalCommand/` | `explorer/` (opening into Home: `useHomeFiles.ts`), `editor/`, `files/`, `settings/TerminalCommandFields.tsx` | `Files/` | `files/` |

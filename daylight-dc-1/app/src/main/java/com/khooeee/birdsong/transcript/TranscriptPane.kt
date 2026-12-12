@@ -64,30 +64,6 @@ fun TranscriptPane(
     var unavailableBookmark by remember { mutableStateOf<MessageBookmark?>(null) }
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var scrollToBottomRequest by remember { mutableStateOf(0) }
-    var planPending by remember(session.id) { mutableStateOf(false) }
-    var submittedPlanId by remember(session.id) { mutableStateOf<String?>(null) }
-    val latestAgentTurn = turns?.lastOrNull { it.nonAgent != true }
-    val buildablePlan = latestAgentTurn?.plan?.takeIf {
-        !planPending && session.planActive == true &&
-            (session.status == Session.Status.Ready || session.status == Session.Status.Idle) &&
-            latestAgentTurn.status == RemoteTurn.Status.Complete &&
-            it.agentSessionId == session.agentSessionId && it.eventId != submittedPlanId
-    }
-    fun runPlanAction(failureTitle: String, action: suspend () -> Unit) {
-        if (planPending) return
-        planPending = true
-        scope.launch {
-            try {
-                action()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                onAlert(UserAlert(failureTitle, error.message.orEmpty()))
-            } finally {
-                planPending = false
-            }
-        }
-    }
     fun jumpToBookmark(bookmark: MessageBookmark) {
         showingBookmarks = false
         state.ensureTurnLoaded(bookmark.turnId)
@@ -182,16 +158,6 @@ fun TranscriptPane(
                         session.id,
                         scrollPositions,
                         onDetails = { turnId, atEnd -> details = turnId to atEnd },
-                        buildablePlanId = buildablePlan?.eventId,
-                        onBuild = { eventId ->
-                            if (eventId == buildablePlan?.eventId) {
-                                runPlanAction("Couldn't build the plan") {
-                                    client.buildPlan(eventId, session.id)
-                                    submittedPlanId = eventId
-                                    scrollToBottomRequest++
-                                }
-                            }
-                        },
                         scrollToBottomRequest = scrollToBottomRequest,
                         targetRowKey = targetRowKey,
                         onTargetScrolled = {
@@ -223,10 +189,6 @@ fun TranscriptPane(
                     turns.orEmpty().lastOrNull {
                         it.status == RemoteTurn.Status.Running && it.queued != true && it.nonAgent != true
                     }?.agentStarted != true,
-                canChangePlan = !planPending && !session.isWorking,
-                onChangePlan = { active ->
-                    runPlanAction("Couldn't change Plan mode") { client.setPlanMode(active, session.id) }
-                },
                 onSend = { text ->
                     scrollToBottomRequest++
                     state.submit(text)

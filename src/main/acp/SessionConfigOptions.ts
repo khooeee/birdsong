@@ -1,61 +1,28 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionModelConfig } from "../../shared/session";
-import type { PlanningMode } from "../../shared/planningMode";
-import { PlanModeConfig } from "./PlanModeConfig";
+import type { LegacyAgentMode } from "./LegacyAgentMode";
 import { modelConfigFromOptions } from "./modelConfigFromOptions";
 
 type ConfigDeps = {
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   onModelConfig: (config: SessionModelConfig) => void;
-  onPlanningMode: (available: boolean, mode?: PlanningMode) => void;
   /** Values the agent's preset sets on every session, by option id. */
   pinned?: Record<string, string>;
 };
 
-type RestoreConfig = { model: SessionModelConfig | null; planning?: PlanningMode };
-
 /** The agent's session config options (model, effort, ...): latest reported set, and changing one. */
 export class SessionConfigOptions {
   private options: acp.SessionConfigOption[] = [];
-  readonly planning: PlanModeConfig;
   /** Last model/effort sent to callbacks; unchanged reports are skipped (each one emits and persists). */
   private reported: SessionModelConfig | null = null;
 
-  constructor(
-    private readonly deps: ConfigDeps,
-    initial?: SessionModelConfig,
-    private savedPlanningMode?: PlanningMode,
-  ) {
+  constructor(private readonly deps: ConfigDeps, initial?: SessionModelConfig) {
     this.reported = initial ?? null;
-    this.planning = new PlanModeConfig((id, value) => this.set(id, value), deps.onPlanningMode);
   }
 
   snapshot(): SessionModelConfig | null {
     return this.reported;
-  }
-
-  get pendingPlanningMode(): PlanningMode | undefined {
-    return this.savedPlanningMode;
-  }
-
-  snapshotForRestore(): RestoreConfig {
-    return { model: this.snapshot(), planning: this.planning.snapshot() ?? this.savedPlanningMode };
-  }
-
-  async restoreSession(
-    options: acp.SessionConfigOption[] | null | undefined,
-    { model, planning }: RestoreConfig,
-  ): Promise<void> {
-    const load = () => {
-      this.note(options);
-      return this.restore(model);
-    };
-    if (!planning) return load();
-    // Keep the saved mode until confirmed so a failed restore can be retried before prompting.
-    this.savedPlanningMode = planning;
-    await this.planning.restore(planning, load);
-    this.savedPlanningMode = undefined;
   }
 
   list(): acp.SessionConfigOption[] {
@@ -66,7 +33,6 @@ export class SessionConfigOptions {
   note(options: acp.SessionConfigOption[] | null | undefined): void {
     if (!options) return;
     this.options = options;
-    this.planning.note(options);
     const config = modelConfigFromOptions(options);
     if (!config) return;
     if (
@@ -80,7 +46,6 @@ export class SessionConfigOptions {
   /** Report the current model/effort again, to callbacks that replaced the warm pool's no-op ones. */
   replay(): void {
     if (this.reported) this.deps.onModelConfig(this.reported);
-    this.planning.replay();
   }
 
   /** Start from a parent session's options without reporting; the fork's record already has them. */
@@ -96,6 +61,21 @@ export class SessionConfigOptions {
       await this.restoreOption("thought_level", config.effortValue);
     }
     await this.applyPinned();
+  }
+
+  /** Returns true when the adapter already reopened in a non-Plan mode. */
+  async restoreLegacyMode({ configId, previousValue }: LegacyAgentMode): Promise<boolean> {
+    const option = this.options.find((entry) => entry.id === configId);
+    if (option?.type !== "select") return false;
+    const choices = option.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
+    const current = choices.find(({ value }) => value === option.currentValue);
+    if (!current) return false;
+    if (!/^(plan|plan mode)$/i.test(current.name.trim()) && !/(^|#)plan$/i.test(current.value)) return true;
+    const previous = choices.find(({ value }) => value === previousValue && value !== current.value)
+      ?? choices.find(({ value }) => /(^|#)default$/i.test(value));
+    if (previous) await this.set(configId, previous.value);
+    // Some agents read the last prompt's mode on reattach. Keep the fallback until a reattach confirms it.
+    return false;
   }
 
   private async applyPinned(): Promise<void> {

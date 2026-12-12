@@ -2,7 +2,6 @@ import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
-import type { PlanningMode } from "../../shared/planningMode";
 import type { TranscriptTurn } from "../../shared/transcript";
 
 export interface SessionCallbacks {
@@ -16,7 +15,6 @@ export interface SessionCallbacks {
   onAvailableCommands: (commands: SlashCommand[]) => void;
   onUsage: (usage: SessionUsage) => void;
   onModelConfig: (config: SessionModelConfig) => void;
-  onPlanningMode?: (available: boolean, mode?: PlanningMode) => void;
   /** The agent named the session (ACP `session_info_update`). */
   onTitle: (title: string) => void;
   /** The agent predicted the next prompt, or cleared its prediction (`null`). */

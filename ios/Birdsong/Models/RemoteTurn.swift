@@ -6,11 +6,6 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
         case running, complete, stopped
     }
 
-    struct Plan: Decodable, Sendable, Hashable {
-        let eventId: String
-        let agentSessionId: String
-    }
-
     let id: String
     let at: Double
     let status: Status
@@ -20,8 +15,7 @@ struct RemoteTurn: Decodable, Sendable, Hashable, Identifiable {
     let queued: Bool?
     let assistant: String?
     let assistantEventId: String?
-    let plan: Plan?
-    /// Shell commands, voice turns and Continue with dividers do not supersede an agent's plan.
+    /// A local turn, such as a shell command, voice turn or Continue with divider.
     let nonAgent: Bool?
     /// Continue with moved the session to another agent here; `user` names it and Turn Details shows the brief.
     let handoff: Bool?

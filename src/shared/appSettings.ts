@@ -27,8 +27,6 @@ export interface AppSettings {
   lastCwd: string;
   /** Session Folders picked in the new session modal, most recent first. */
   recentCwds: string[];
-  /** Start in Plan mode selection last saved in the new session modal. */
-  lastPlan: boolean;
   lastPin: boolean;
   /** MCP servers turned off in the new session modal last time; every new session leaves them out. */
   lastMcpServersOff: string[];

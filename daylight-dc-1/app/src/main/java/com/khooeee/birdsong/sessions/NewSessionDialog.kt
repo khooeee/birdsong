@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -28,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,7 +43,7 @@ import com.khooeee.birdsong.ui.submitOnEnter
 import kotlinx.coroutines.launch
 
 /**
- * Starts a session in a folder on the paired Mac, with the last agent, Plan and Pin choices. A `!` first in the
+ * Starts a session in a folder on the paired Mac, with the last agent and Pin choices. A `!` first in the
  * prompt switches it to the shell, as in the composer: Create runs the command on the Mac.
  */
 @Composable
@@ -66,9 +63,6 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     // The first prompt for agents that title sessions from it, otherwise the title.
     var name by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf(prefs.getBoolean(LAST_PIN, false)) }
-    var plan by remember { mutableStateOf(prefs.getBoolean(LAST_PLAN, false)) }
-    var planAgents by remember(client) { mutableStateOf<Set<SessionAgent>?>(null) }
-    var loadingPlanAgents by remember(client) { mutableStateOf(true) }
     // Null until the Mac lists its servers; older Macs never do, and the dialog leaves the choice to them.
     var mcpChoices by remember(client) { mutableStateOf<SessionMcpChoices?>(null) }
     var pickedMcpOff by remember { mutableStateOf<List<String>?>(null) }
@@ -77,15 +71,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var error by remember { mutableStateOf<String?>(null) }
     var missingFolder by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val planSupported = planAgents?.contains(agent) == true
     // Empty while only the `!` is typed; null for an ordinary prompt or a title.
     val command = if (agent.generatesTitles) shellCommand(name) else null
-    val canCreate = !creating && cwd.isNotBlank() && !(plan && loadingPlanAgents) && command != ""
-
-    LaunchedEffect(client) {
-        planAgents = runCatching { client.planningAgents() }.getOrNull()
-        loadingPlanAgents = false
-    }
+    val canCreate = !creating && cwd.isNotBlank() && command != ""
 
     LaunchedEffect(client) {
         mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
@@ -110,7 +98,6 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             val title = text?.takeUnless { agent.generatesTitles }
             prefs.edit {
                 putBoolean(LAST_PIN, pin)
-                putBoolean(LAST_PLAN, plan)
                 putString(LAST_AGENT, agent.raw)
             }
             error = null
@@ -118,7 +105,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             scope.launch {
                 try {
                     val session = client.createSession(
-                        agent, path, pin, createFolder, prompt, title, plan = plan.takeIf { planSupported }, shell = command,
+                        agent, path, pin, createFolder, prompt, title, shell = command,
                         mcpServersOff = mcpOff.takeIf { mcpChoices != null },
                     )
                     if (session.status == Session.Status.Error) {
@@ -191,20 +178,6 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     ),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    if (planAgents != null) {
-                        val checked = plan && planSupported
-                        val enabled = !creating && planSupported
-                        Row(
-                            modifier = Modifier.heightIn(min = 48.dp).toggleable(
-                                value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { plan = it },
-                            ).padding(start = 12.dp, end = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-                            Text("Plan")
-                        }
-                    }
                     Checkbox(checked = pin, onCheckedChange = { pin = it }, enabled = !creating)
                     Text("Pin")
                 }
@@ -238,5 +211,4 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 }
 
 private const val LAST_PIN = "lastPin"
-private const val LAST_PLAN = "lastPlan"
 private const val LAST_AGENT = "lastAgent"

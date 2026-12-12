@@ -9,9 +9,7 @@ export interface RemoteTurn {
   queued?: boolean;
   assistant: string | null;
   assistantEventId?: string;
-  /** The reply is a plan; Build must name the proposal event and match its agent session. */
-  plan?: { eventId: string; agentSessionId: string };
-  /** Turns outside the agent conversation do not supersede a plan. */
+  /** A local shell command, voice turn or Continue with divider, not part of the agent conversation. */
   nonAgent?: true;
   /** Continue with moved the session to another agent here; `user` says which. Turn Details shows the brief. */
   handoff?: true;

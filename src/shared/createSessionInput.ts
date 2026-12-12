@@ -6,8 +6,6 @@ export interface CreateSessionInput {
   /** Claim the agent session already configured in the new session modal. */
   draftId?: string;
   title?: string;
-  /** Set Plan mode before delivering the first prompt from the desktop modal. */
-  plan?: boolean;
   /** MCP servers to leave out, by name; absent leaves out the ones last turned off in the new session modal. */
   mcpServersOff?: string[];
   /** When true, add the session to the top of the pinned rail section. */

@@ -31,7 +31,6 @@ interface Props {
   /** Subagent shown in the right rail; its chip in the transcript looks pressed. */
   openSubagentId: string | null;
   onSend: (text: string, revision?: number) => Promise<void>;
-  onBuild: (eventId: string) => Promise<void>;
   onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
 }
@@ -48,7 +47,6 @@ export function ChatPanel({
   onForceOpenRightRail,
   openSubagentId,
   onSend,
-  onBuild,
   onRunShell,
   onInterrupt,
 }: Props) {
@@ -91,7 +89,6 @@ export function ChatPanel({
             focusTurnId={focusTurnId}
             focusEventKey={focusEventKey}
             chatRef={chatRef}
-            onBuild={onBuild}
             onOpenRightRail={onOpenRightRail}
             onForceOpenRightRail={onForceOpenRightRail}
           />

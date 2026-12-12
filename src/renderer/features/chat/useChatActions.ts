@@ -11,12 +11,6 @@ export function useChatActions(
     await window.birdsong.sendPrompt(sessionId, text, revision);
   }, [sessionId, beforeSend]);
 
-  const build = useCallback(async (eventId: string) => {
-    if (!sessionId) return;
-    beforeSend();
-    await window.birdsong.buildPlan(sessionId, eventId);
-  }, [sessionId, beforeSend]);
-
   const runShell = useCallback(async (command: string, revision?: number) => {
     if (!sessionId) return;
     beforeSend();
@@ -28,5 +22,5 @@ export function useChatActions(
     void window.birdsong.cancelPrompt(sessionId).catch(console.error);
   }, [sessionId]);
 
-  return { send, build, runShell, interrupt };
+  return { send, runShell, interrupt };
 }

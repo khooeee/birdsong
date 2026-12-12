@@ -38,10 +38,6 @@
   border-color: color-mix(in srgb, var(--text) 28%, var(--border));
 }
 
-.composer-box.planning {
-  outline: 2px solid var(--accent);
-}
-
 .composer textarea {
   --composer-prompt-padding-top: 14px;
   --composer-prompt-padding-block: calc(var(--composer-prompt-padding-top) + var(--space-1));
@@ -101,19 +97,6 @@
 }
 
 .composer-meta-pick:hover {
-  color: var(--accent-text);
-}
-
-.composer-plan {
-  margin-inline-end: var(--space-2);
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: transparent;
-}
-
-.composer-plan[aria-pressed="true"] {
-  background: var(--accent-soft);
   color: var(--accent-text);
 }
 

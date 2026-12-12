@@ -46,7 +46,6 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     queued: turn.user?.queued || undefined,
     assistant: reply?.text ?? null,
     assistantEventId: reply?.id,
-    plan: reply?.planAgentSessionId ? { eventId: reply.id, agentSessionId: reply.planAgentSessionId } : undefined,
     steers: steers.length ? steers.map((event) => event.text) : undefined,
     steerEventIds: steers.length ? steers.map((event) => event.id) : undefined,
     activity: turn.status === "running" ? "Thinking" : undefined,

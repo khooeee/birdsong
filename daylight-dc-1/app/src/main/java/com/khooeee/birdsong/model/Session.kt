@@ -41,9 +41,6 @@ data class Session(
     val permissionRequest: PermissionRequest? = null,
     /** The oldest question waiting for an answer; absent when none is, or from an older Mac app. */
     val question: AgentQuestion? = null,
-    val agentSessionId: String? = null,
-    /** Absent when Plan mode isn't offered or the Mac predates remote planning. */
-    val planActive: Boolean? = null,
 ) {
     @Serializable
     enum class Status {

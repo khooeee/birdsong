@@ -14,7 +14,7 @@ type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; from
 export async function promptSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
-  prompt: string | { planEventId: string },
+  prompt: string,
   { wait = false, messageId, queue, fromUser }: PromptOptions = {},
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
@@ -34,9 +34,7 @@ export async function promptSession(
   state.emitSessions();
   try {
     const acp = await agents.ensureSession(session);
-    const turnId = typeof prompt === "string"
-      ? await acp.prompt(prompt, { wait, messageId, queue })
-      : await acp.buildPlan(prompt.planEventId);
+    const turnId = await acp.prompt(prompt, { wait, messageId, queue });
     if (state.agents.get(sessionId) !== acp) return turnId;
     if (session.interrupted) {
       session.interrupted = undefined;

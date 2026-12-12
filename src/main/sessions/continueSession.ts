@@ -63,7 +63,6 @@ async function switchAgent(
   };
   recordTurn(state, sessionId, handoffTurn(agent, from, handoffBrief(session, session.agent, turns)));
 
-  const planning = !!session.planningMode;
   // Model, effort, commands and usage belong to the old agent; the new one reports its own.
   Object.assign(session, {
     agent,
@@ -71,11 +70,10 @@ async function switchAgent(
     status: "connecting",
     error: null,
     modelConfig: undefined,
+    legacyAgentMode: undefined,
     usage: undefined,
     slashCommands: undefined,
     supportsSteering: undefined,
-    supportsPlanning: undefined,
-    planningMode: undefined,
     promptSuggestion: undefined,
     permissionRequest: undefined,
     question: undefined,
@@ -87,9 +85,7 @@ async function switchAgent(
   await persistence.persist();
 
   try {
-    const acp = await agents.ensureSession(session, { duringHandoff: true });
-    // Plan mode carries over when the new agent has one.
-    if (planning) await acp.setPlanningMode(true).catch(() => undefined);
+    await agents.ensureSession(session, { duringHandoff: true });
   } catch (error) {
     setSessionStatus(state, sessionId, "error", errorMessage(error));
   }

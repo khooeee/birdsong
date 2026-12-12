@@ -8,12 +8,7 @@ extension TranscriptViewController {
         let rows = Row.rows(for: turns)
         snapshot.appendItems(rows)
         let previous = dataSource.snapshot()
-        var changedIds = Set(changed)
-        let buildableTurnId = planning.buildableTurnId(session: session, turns: turns)
-        if buildableTurnId != displayedBuildableTurnId {
-            changedIds.formUnion([buildableTurnId, displayedBuildableTurnId].compactMap { $0 })
-            displayedBuildableTurnId = buildableTurnId
-        }
+        let changedIds = Set(changed)
         let stale = rows.filter { changedIds.contains($0.turnId) && previous.indexOfItem($0) != nil }
         if !stale.isEmpty { snapshot.reconfigureItems(stale) }
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
@@ -38,8 +33,7 @@ extension TranscriptViewController {
         }
         let reply = UICollectionView.CellRegistration<TranscriptReplyCell, Row> { [weak self] cell, _, row in
             guard let turn = self?.turn(row.turnId), let self else { return }
-            cell.configure(with: turn, client: self.client, canBuild: row.turnId == self.displayedBuildableTurnId)
-            cell.onBuild = { [weak self] in self?.buildPlan(turn) }
+            cell.configure(with: turn, client: self.client)
             cell.onDetails = { [weak self] in self?.showDetails(row.turnId, openAtEnd: true) }
             cell.onOpenImage = { [weak self] name, siblings in self?.presentImage(name, siblings: siblings) }
         }
@@ -63,12 +57,6 @@ extension TranscriptViewController {
             client: client, sessionId: session.id, turnId: turnId, snoozeMenu: snoozeMenu, openAtEnd: openAtEnd
         )
         present(UINavigationController(rootViewController: details), animated: true)
-    }
-
-    private func buildPlan(_ turn: RemoteTurn) {
-        guard turn.id == planning.buildableTurnId(session: session, turns: turns), let plan = turn.plan else { return }
-        scrollPosition.followEnd()
-        planning.build(plan)
     }
 
     private func presentImage(_ name: String, siblings: [String]) {

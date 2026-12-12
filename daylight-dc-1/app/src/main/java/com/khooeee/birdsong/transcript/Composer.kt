@@ -2,7 +2,6 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +48,7 @@ import kotlinx.coroutines.launch
  * The prompt field with Attach, Send and, while a turn runs, Stop; sending then steers (or queues). Enter sends from a
  * physical keyboard (Shift+Enter inserts a newline); on-screen keyboards insert a newline. A pending quota
  * continuation shows above with Cancel; the model and effort pills below. The agent's predicted next prompt fills an
- * empty field. Plan mode outlines the whole composer.
+ * empty field.
  * A `!` first switches to the shell: a Shell label, monospace, no autocorrect, and Send runs the command on the Mac.
  */
 @Composable
@@ -60,8 +59,6 @@ fun Composer(
     promptFocus: FocusRequester,
     isRunning: Boolean,
     canSteer: Boolean,
-    canChangePlan: Boolean,
-    onChangePlan: (Boolean) -> Unit,
     onSend: suspend (String) -> Unit,
     onStop: () -> Unit,
     onAlert: (UserAlert) -> Unit,
@@ -102,23 +99,12 @@ fun Composer(
     }
     // Bottom-aligned buttons, raised to center on a one-line field; as the field grows they stay by its last line.
     val buttonLift = Modifier.padding(bottom = ((oneLineFieldHeight(fieldStyle) - ButtonSize) / 2).coerceAtLeast(0.dp))
-    val planning = session.planActive == true
-    val composerPadding = if (planning) Spacing.s else Spacing.xs
-    val outline = if (planning) {
-        Modifier.border(Spacing.ink, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-    } else Modifier
     Column(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
             .padding(start = Spacing.m, end = Spacing.m, top = Spacing.xs, bottom = Spacing.m)
-            .then(outline)
-            .padding(
-                start = composerPadding,
-                top = composerPadding,
-                end = composerPadding,
-                bottom = if (planning) 0.dp else composerPadding,
-            ),
+            .padding(Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         continuationNotice(session)?.let { notice ->
@@ -151,9 +137,8 @@ fun Composer(
                 placeholder = {
                     Text(
                         when {
-                            isRunning && (planning || !canSteer) -> "Queue a follow-up…"
+                            isRunning && !canSteer -> "Queue a follow-up…"
                             isRunning -> "Steer…"
-                            planning -> "Describe or revise the plan…"
                             else -> "Message"
                         },
                         style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale),
@@ -182,7 +167,7 @@ fun Composer(
                 }
             }
         }
-        ModelConfigBar(client, session.id, session.modelConfig, session.planActive, session.usage, canChangePlan, onChangePlan, onAlert)
+        ModelConfigBar(client, session.id, session.modelConfig, session.usage, onAlert)
     }
 }
 
