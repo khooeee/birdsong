@@ -140,7 +140,6 @@ html[data-details="hidden"] .message:is(.user, .assistant, .voice) > .row:not(:h
 .voice-turn > .message.voice + .message.voice,
 .voice-turn:not(.heard) > .message.voice {
   background: transparent;
-  padding-inline: var(--space-1);
 }
 
 /* A `!` command: the command on the prompt's card, its output on the page. */
@@ -155,7 +154,6 @@ html[data-details="hidden"] .message:is(.user, .assistant, .voice) > .row:not(:h
 
 .shell-turn > .message.shell + .message.shell {
   background: transparent;
-  padding-inline: var(--space-1);
 }
 
 .message.thought {
