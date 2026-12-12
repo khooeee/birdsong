@@ -4,7 +4,7 @@ import { voiceInstructions } from "./voiceInstructions";
 import { voiceToolDefs } from "./voiceToolDefs";
 import { VOICE_TTS_MODEL } from "./voiceTtsModel";
 
-/** `session.update` sent when the call is created: model, the session's instructions, voice, turn detection, tools. */
+/** Configure the agent over the sideband. The initial WebRTC offer already set up conversational TTS. */
 export function voiceSessionConfig(settings: AppSettings, session: Session) {
   return {
     type: "session.update",
@@ -30,8 +30,6 @@ export function voiceSessionConfig(settings: AppSettings, session: Session) {
       tool_choice: "auto",
       providerData: {
         stt: { voice_profile: false },
-        // Send a turn's leading steering tag with the first TTS chunk only (Inworld's advice for tts-2).
-        tts: { steering_handling: "emit_once" },
         memory: { enabled: true },
         responsiveness: { enabled: true },
       },
