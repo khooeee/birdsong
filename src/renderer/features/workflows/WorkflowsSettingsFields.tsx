@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Workflow } from "../../../shared/workflow";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { exampleWorkflow } from "./exampleWorkflow";
@@ -10,15 +9,9 @@ import "./workflows.css";
 
 /** Settings → Workflows. Keep the list in place behind the editor. */
 export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<typeof useWorkflowsEditor>; busy: boolean }) {
-  const { snapshot, error, editing, edit, cancelEdit, save, addRef } = editor;
-  // What Add starts from.
-  const [blank, setBlank] = useState<Workflow>({ name: "", steps: [] });
+  const { snapshot, error, editing, edit, cancelEdit, save, addRef, add, newWorkflow } = editor;
   const blocked = busy || editor.blocked;
   const workflows = snapshot?.workflows ?? [];
-  const add = (from: Workflow) => {
-    setBlank(from);
-    edit(-1);
-  };
   const saveEntry = (entry: Workflow) =>
     save(editing === -1 ? [...workflows, entry] : workflows.map((workflow, i) => (i === editing ? entry : workflow)));
 
@@ -37,6 +30,9 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
               <span>{stepCountLabel(workflow)}</span>
             </button>
             <div className="cron-actions">
+              <button type="button" className="btn" disabled={blocked}
+                aria-label={`Export workflow: ${workflow.name}`}
+                onClick={() => void editor.exportWorkflow(workflow)}>Export</button>
               <button type="button" className="btn workflow-card-delete" disabled={blocked}
                 aria-label={`Delete workflow: ${workflow.name}`}
                 onClick={() => void save(workflows.filter((_, i) => i !== index))}>Delete</button>
@@ -47,6 +43,8 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
       <div className="workflow-add">
         <button ref={addRef} type="button" className="btn primary" disabled={blocked}
           onClick={() => add({ name: "", steps: [] })}>Add workflow</button>
+        <button type="button" className="btn" disabled={blocked}
+          onClick={() => void editor.importWorkflow()}>Import workflow</button>
         {!workflows.length && (
           <button type="button" className="btn" disabled={blocked}
             onClick={() => add(exampleWorkflow(getAppSettingsCache().lastAgent))}>
@@ -55,7 +53,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
         )}
       </div>
       {editing !== null && (
-        <WorkflowForm workflow={workflows[editing] ?? blank} title={editing < 0 ? "New workflow" : "Edit workflow"}
+        <WorkflowForm workflow={workflows[editing] ?? newWorkflow} title={editing < 0 ? "New workflow" : "Edit workflow"}
           busy={blocked} error={error} onSave={saveEntry} onCancel={cancelEdit} />
       )}
     </>

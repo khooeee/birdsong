@@ -38,13 +38,12 @@ export function useListEditor<Entry, Snapshot extends { revision: string; errors
     requestAnimationFrame(() => addRef.current?.focus());
   };
 
-  const save = async (entries: Entry[]) => {
+  const run = async (action: (current: Snapshot) => Promise<void>) => {
     if (blocked) return;
     setBusy(true);
     setError(null);
     try {
-      setSnapshot(await write(entries, snapshot.revision));
-      cancelEdit();
+      await action(snapshot);
     } catch (err) {
       setError(ipcErrorMessage(err));
     } finally {
@@ -52,5 +51,10 @@ export function useListEditor<Entry, Snapshot extends { revision: string; errors
     }
   };
 
-  return { snapshot, busy, blocked, error, setError, editing, edit, cancelEdit, save, addRef };
+  const save = (entries: Entry[]) => run(async ({ revision }) => {
+    setSnapshot(await write(entries, revision));
+    cancelEdit();
+  });
+
+  return { snapshot, busy, blocked, error, setError, editing, edit, cancelEdit, save, run, addRef };
 }

@@ -173,6 +173,8 @@ A workflow sends an agent one prompt after another, with snoozes, branches and l
 
 Choose **Add step** to start. Select a step in the diagram to edit it. Hover over a connector to insert a step, or drag a handle to reorder steps. To loop over existing steps, add a **Repeat** and drag them into it. **Ungroup** keeps a group's steps in place. **Save workflow** saves the whole diagram independently of the other settings.
 
+Choose **Export** beside a workflow to save it as a JSON file. The file includes the full prompt text and step settings. **Import workflow** opens one file as a new workflow for review. If the name is already taken, Birdsong suggests a name like `Ship Feature (2)`. Choose **Save workflow** to add it or **Cancel** to leave the list unchanged.
+
 A workflow has four kinds of step:
 
 - **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require user approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
