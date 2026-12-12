@@ -4,6 +4,7 @@ import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../sha
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
+import { VOICE_LANGUAGES } from "./voiceLanguages";
 
 /** Stand-in shown for a saved key, which never leaves main. */
 const KEY_MASK = "•".repeat(16);
@@ -20,6 +21,8 @@ const REASONING_LABELS: Record<VoiceReasoningEffort, string> = {
 /** Inworld key (write-only; stored encrypted in main; clear the field to remove it), model, reasoning, voice, language, idle timeout. */
 export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [keyInfo, setKeyInfo] = useState<SecretKeyInfo | null>(null);
+  // Keep a previously typed language available if the user changes their mind before saving.
+  const [savedLanguage] = useState(draft.voiceLanguage);
   const key = draft.voiceKey;
 
   useEffect(() => {
@@ -85,12 +88,18 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
       <div className="settings-field">
         <label>
           Language
-          <input
+          <ModalSelect
             value={draft.voiceLanguage}
             disabled={busy}
             onChange={(e) => onChange({ voiceLanguage: e.target.value })}
-            placeholder="English"
-          />
+          >
+            {!VOICE_LANGUAGES.includes(savedLanguage) && (
+              <option value={savedLanguage}>{savedLanguage} (custom)</option>
+            )}
+            {VOICE_LANGUAGES.map((language) => (
+              <option key={language} value={language}>{language}</option>
+            ))}
+          </ModalSelect>
         </label>
         <div className="settings-note">Model, reasoning and language apply on the next connect.</div>
       </div>
