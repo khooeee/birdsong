@@ -1,10 +1,7 @@
 import type { AgentKind } from "./agentKind";
 import type { UsagePage } from "./usagePage";
 
-/**
- * Agents whose usage lives behind their web account. Birdsong links to the page rather than
- * reading private endpoints or stored credentials.
- */
+/** Provider dashboards with usage and billing details. */
 export const USAGE_PAGES: Partial<Record<AgentKind, UsagePage>> = {
   copilot: { url: "https://github.com/settings/copilot" },
   devin: { url: "https://app.devin.ai/settings/usage" },

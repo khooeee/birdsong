@@ -14,7 +14,7 @@ export interface AgentUsage {
   notes: string[];
   /** Earned resets that can be spent now. Only Codex reports them. */
   resetCredits?: UsageResetCredit[];
-  /** Set instead of meters for agents whose usage lives on their website. */
+  /** Link to the provider's usage dashboard when available. */
   page?: UsagePage;
   error?: string;
 }

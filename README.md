@@ -195,7 +195,7 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 ## Usage
 
-Choose **Usage** in the **…** menu right of **New Session**, below **Find in History**, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is in the **…** menu above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; nothing is cached, and each agent fills in as soon as its own CLI answers.
+Choose **Usage** in the **…** menu right of **New Session**, below **Find in History**, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is in the **…** menu above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; each agent fills in as soon as its own CLI answers. A CLI may serve a cached reading.
 
 Birdsong only runs each agent's own commands. It never reads stored credentials or calls an agent's private web endpoints.
 
@@ -208,9 +208,9 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Muse Code | `muse usage --json` for the plan's 5-hour and weekly windows |
 | Grok Build | `grok usage --json` for the plan's usage limit |
 | OpenCode | `opencode stats --json` for the last 7 days; its limits belong to the providers it signs in to |
-| Copilot | Link to [github.com/settings/copilot](https://github.com/settings/copilot) |
+| Copilot | Account quota from the headless Copilot CLI, with a fallback to [Copilot settings](https://github.com/settings/copilot) |
 | Devin | Link to [app.devin.ai/settings/usage](https://app.devin.ai/settings/usage) |
-| Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
+| Mistral Vibe | Monthly organization usage from `vibe-app-server` when the account can view it, with a fallback to [Vibe Code](https://chat.mistral.ai/code) → account → **Limits** |
 
 Pi is not shown.
 
