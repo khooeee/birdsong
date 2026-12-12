@@ -15,6 +15,7 @@ export class VoiceConversation {
   /** Recent heard/said lines, replayed into a new call after a reconnect. */
   readonly history: string[] = [];
   private responseSince: number | null = null;
+  private playbackSince: number | null = null;
   private speakingUntil = 0;
   private lastChange = Date.now();
 
@@ -25,6 +26,7 @@ export class VoiceConversation {
     this.trigger = "user";
     this.history.length = 0;
     this.responseSince = null;
+    this.playbackSince = null;
     this.speakingUntil = 0;
     this.chat.close();
     this.touch();
@@ -37,6 +39,10 @@ export class VoiceConversation {
   responseStarted(): void {
     this.responseSince = Date.now();
     this.touch();
+  }
+
+  get responding(): boolean {
+    return this.responseSince !== null && Date.now() - this.responseSince < VoiceConversation.STALE_RESPONSE_MS;
   }
 
   /** Birdsong said something into the call; the response it triggers gets its own chat turn. */
@@ -61,14 +67,10 @@ export class VoiceConversation {
     this.chat.write("said", text);
   }
 
-  /** The user's words were transcribed; false when the transcript was empty (noise). */
-  heard(transcript: unknown): boolean {
-    const text = String(transcript ?? "").trim();
-    if (!text) return false;
-    this.trigger = "user";
+  /** Only accepted user turns enter chat and reconnect history. */
+  heard(text: string): void {
     this.remember(`User: ${text}`);
     this.chat.write("heard", text);
-    return true;
   }
 
   /** A local notice, kept out of the history replayed on reconnect. */
@@ -76,16 +78,25 @@ export class VoiceConversation {
     this.chat.write("error", `⚠️ Voice error (${model}) — ${message}\nTo change the model, open Settings → Voice and reconnect.`);
   }
 
+  audioStarted(): void {
+    this.playbackSince = Date.now();
+    this.touch();
+  }
+
+  get playing(): boolean {
+    return this.playbackSince !== null && Date.now() - this.playbackSince < VoiceConversation.STALE_RESPONSE_MS;
+  }
+
   /** The server reported its audio finished playing. */
   audioStopped(): void {
+    this.playbackSince = null;
     this.speakingUntil = 0;
     this.touch();
   }
 
   isQuiet(quietMs: number): boolean {
     const now = Date.now();
-    const responding = this.responseSince !== null && now - this.responseSince < VoiceConversation.STALE_RESPONSE_MS;
-    return !this.userSpeaking && !responding && now >= this.speakingUntil && now - this.lastChange >= quietMs;
+    return !this.userSpeaking && !this.responding && !this.playing && now >= this.speakingUntil && now - this.lastChange >= quietMs;
   }
 
   private remember(line: string): void {

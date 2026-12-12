@@ -92,6 +92,7 @@ export class VoiceAgent {
       stopVoice: () => this.stop(),
     });
     this.serverEvents = new VoiceServerEvents(this.conversation, {
+      send: (event) => this.call.send(event),
       setStatus: (patch) => this.setStatus(patch),
       resetIdle: () => this.resetIdle(),
       pokeNotices: () => this.notices.poke(),

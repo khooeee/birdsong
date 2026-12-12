@@ -2,7 +2,7 @@ import Foundation
 @preconcurrency import WebRTC
 
 /// The phone's side of a voice call: mic up, agent audio down (WebRTC plays it). The Mac drives the call over its
-/// own sideband; the `oai-events` channel here only shows what the agent is doing and when the call ends.
+/// own sideband. The data channel carries activity and the audio of short acknowledgments.
 @MainActor
 final class VoicePeer: NSObject {
     struct Failure: LocalizedError {
@@ -26,6 +26,7 @@ final class VoicePeer: NSObject {
 
     private var connection: RTCPeerConnection?
     private var channel: RTCDataChannel?
+    private let backchannel = VoiceBackchannel()
     /// With TURN servers, wait for a relay candidate: on cellular it is often the only path that works.
     private let expectsRelay: Bool
     private var hasRelay = false
@@ -76,6 +77,7 @@ final class VoicePeer: NSObject {
 
     func close() {
         finished = true
+        backchannel.close()
         for timer in [connectTimer, dropTimer] { timer?.cancel() }
         finishGathering()
         channel?.close()
@@ -134,13 +136,10 @@ final class VoicePeer: NSObject {
         }
     }
 
-    private func received(_ type: String) {
-        if !finished { onEvent?(self, type) }
-    }
-
     private func end(_ reason: String) {
         guard !finished else { return }
         finished = true
+        backchannel.close()
         for timer in [connectTimer, dropTimer] { timer?.cancel() }
         onEnded?(self, reason)
     }
@@ -151,12 +150,6 @@ final class VoicePeer: NSObject {
             guard let self, !Task.isCancelled else { return }
             action(self)
         }
-    }
-
-    nonisolated private static func eventType(_ data: Data) -> String? {
-        let event = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        guard let type = event?["type"] as? String, !type.hasSuffix(".delta") else { return nil }
-        return type
     }
 }
 
@@ -192,7 +185,15 @@ extension VoicePeer: RTCDataChannelDelegate {
     }
 
     nonisolated func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
-        guard let type = Self.eventType(buffer.data) else { return }
-        Task { @MainActor [weak self] in self?.received(type) }
+        guard let event = try? JSONSerialization.jsonObject(with: buffer.data) as? [String: Any],
+              let type = event["type"] as? String,
+              !type.hasSuffix(".delta") || type == "response.backchannel.audio.delta" else { return }
+        let id = event["backchannel_id"] as? String
+        let delta = event["delta"] as? String
+        Task { @MainActor [weak self] in
+            guard let self, !finished else { return }
+            backchannel.receive(type, id: id, delta: delta)
+            if type != "response.backchannel.audio.delta" { onEvent?(self, type) }
+        }
     }
 }

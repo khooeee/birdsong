@@ -1,16 +1,18 @@
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { VoiceCommand } from "../../../shared/voiceCommand";
 import { iceGatheringDone } from "./iceGatheringDone";
+import { VoiceBackchannel } from "./VoiceBackchannel";
 
 /**
  * The voice WebRTC peer: mic up, agent audio down. Main gets the call's events over its own sideband;
- * the `oai-events` channel only tells main when the call is open or gone.
+ * the `oai-events` channel also carries short acknowledgments outside the audio track.
  */
 export class VoiceConnection {
   private pc: RTCPeerConnection | null = null;
   private channel: RTCDataChannel | null = null;
   private mic: MediaStream | null = null;
   private audio: HTMLAudioElement | null = null;
+  private backchannel: VoiceBackchannel | null = null;
   /** Bumped on every connect/disconnect so callbacks from an old peer are ignored. */
   private generation = 0;
 
@@ -21,6 +23,8 @@ export class VoiceConnection {
 
   disconnect(): void {
     this.generation += 1;
+    this.backchannel?.close();
+    this.backchannel = null;
     this.channel?.close();
     this.pc?.close();
     this.mic?.getTracks().forEach((track) => track.stop());
@@ -63,6 +67,10 @@ export class VoiceConnection {
 
       const channel = pc.createDataChannel("oai-events", { ordered: true });
       this.channel = channel;
+      this.backchannel = new VoiceBackchannel();
+      channel.onmessage = (event) => {
+        if (current()) this.backchannel?.receive(event.data);
+      };
       channel.onopen = () => current() && api.voiceConnection({ type: "open" });
       channel.onclose = () => current() && api.voiceConnection({ type: "closed" });
       pc.onconnectionstatechange = () => {

@@ -21,17 +21,35 @@ export function voiceSessionConfig(settings: AppSettings, session: Session) {
           // Server-side noise reduction before speech detection; far field because the user is usually across the room.
           noise_reduction: { type: "far_field" },
           transcription: { model: "inworld/inworld-stt-1" },
-          // Low eagerness: pauses mid-sentence (hands busy at the sink) don't end the turn.
-          turn_detection: { type: "semantic_vad", eagerness: "low", create_response: true, interrupt_response: true },
+          // Let Inworld find sentence boundaries. Birdsong checks overlapping speech before cutting off a reply.
+          turn_detection: { type: "semantic_vad", eagerness: "low", create_response: false, interrupt_response: false },
         },
-        output: { model: VOICE_TTS_MODEL, voice: settings.voiceName },
+        // WebRTC carries replies on the media track, but acknowledgments arrive as separate PCM chunks.
+        output: { model: VOICE_TTS_MODEL, voice: settings.voiceName, format: { type: "audio/pcm", rate: 24_000 } },
       },
       tools: voiceToolDefs,
       tool_choice: "auto",
       providerData: {
-        stt: { voice_profile: false },
+        // Check for a complete thought sooner, but keep low eagerness's confidence and noise thresholds.
+        stt: { voice_profile: false, min_end_of_turn_silence: 220, max_turn_silence: 2_000 },
         memory: { enabled: true },
-        responsiveness: { enabled: true },
+        backchannel: {
+          enabled: true,
+          min_speech_ms: 5_000,
+          require_pause: true,
+          max_per_turn: 1,
+          volume_gain: 0.5,
+          decider_kind: "rule",
+          rule_fire_probability: 0.3,
+          allowed_phrases: ["Mm-hmm."],
+        },
+        responsiveness: {
+          enabled: true,
+          initial_wait_timeout_ms: 1_600,
+          min_filler_gap_ms: 15_000,
+          max_initial_per_turn: 1,
+          prompt_template: `Give one brief, natural acknowledgment in ${settings.voiceLanguage} while the answer is pending. Vary the wording. No answer, promises or questions.`,
+        },
       },
     },
   };
