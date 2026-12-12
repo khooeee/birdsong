@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
@@ -186,6 +186,45 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     }
   };
 
+  // Match the sidebar order and keep hidden panels mounted for search and unsaved edits.
+  const fields = { draft, busy, onChange };
+  const panels: Record<SettingsSection, ReactNode> = {
+    general: <GeneralSettingsFields {...fields} />,
+    agent: <AgentSettingsFields {...fields} />,
+    home: <HomeSettingsFields {...fields} />,
+    keybindings: (section === "keybindings" || searching) && (
+      <KeybindingFields
+        bindings={draft.keybindings ?? getAppSettingsCache().keybindings}
+        busy={busy}
+        onChange={(keybindings) => onChange({ keybindings })}
+      />
+    ),
+    mcp: <McpSettingsFields {...fields} />,
+    mobile: (
+      <>
+        <RemoteSettingsFields {...fields} />
+        <PushSettingsFields {...fields} />
+      </>
+    ),
+    theme: (section === "theme" || searching) && (
+      <ThemeSettingsFields
+        draft={theme}
+        busy={busy}
+        previewAppearance={previewAppearance}
+        onPreviewAppearance={setPreviewAppearance}
+        onChange={(next) => {
+          if (next.mode !== theme.mode) setPreviewAppearance(undefined);
+          setTheme(next);
+        }}
+        onPreset={(preset) => void selectPreset(preset)}
+      />
+    ),
+    voice: <VoiceSettingsFields {...fields} />,
+    crons: <CronsSettingsFields editor={crons} busy={busy} />,
+    snoozes: <SnoozeSettingsFields {...fields} />,
+    workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} />,
+  };
+
   const shownError = error ?? list?.editor.error;
 
   return (
@@ -218,78 +257,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       </header>
       <div ref={bodyRef} className="settings-body">
         <SettingsSidebar titleId={titleId} section={section} busy={busy} firstSectionRef={firstSectionRef} onSelect={setSection} />
-        <SettingsPanel titleId={titleId} section="general" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="agent" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <AgentSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="home" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="keybindings" active={section}>
-          {(section === "keybindings" || searching) && (
-            <KeybindingFields
-              bindings={draft.keybindings ?? getAppSettingsCache().keybindings}
-              busy={busy}
-              onChange={(keybindings) => onChange({ keybindings })}
-            />
-          )}
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="mcp" active={section}>
-          <div className="settings-fields">
-            <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="mobile" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
-            <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="theme" active={section}>
-          {(section === "theme" || searching) && (
-            <div className="settings-fields settings-fields-spaced">
-              <ThemeSettingsFields
-                draft={theme}
-                busy={busy}
-                previewAppearance={previewAppearance}
-                onPreviewAppearance={setPreviewAppearance}
-                onChange={(next) => {
-                  if (next.mode !== theme.mode) setPreviewAppearance(undefined);
-                  setTheme(next);
-                }}
-                onPreset={(preset) => void selectPreset(preset)}
-              />
-            </div>
-          )}
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="voice" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="crons" active={section}>
-          <div className="settings-fields">
-            <CronsSettingsFields editor={crons} busy={busy} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="snoozes" active={section}>
-          <div className="settings-fields settings-fields-spaced">
-            <SnoozeSettingsFields draft={draft} busy={busy} onChange={onChange} />
-          </div>
-        </SettingsPanel>
-        <SettingsPanel titleId={titleId} section="workflows" active={section}>
-          <div className="settings-fields">
-            <WorkflowsSettingsFields editor={workflows} busy={busy} />
-          </div>
-        </SettingsPanel>
+        {sectionOrder.map((id) => (
+          <SettingsPanel key={id} titleId={titleId} section={id} active={section}>
+            {panels[id]}
+          </SettingsPanel>
+        ))}
       </div>
       <footer className="settings-footer">
         {shownError && <div className="settings-warning" role="alert">{shownError}</div>}

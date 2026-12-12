@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { fitScale, nextZoom, openScale } from "./zoomScale";
+import { zoomScale } from "./zoomScale";
 
 type ZoomMode = "auto" | "fit" | "fixed";
 
@@ -34,8 +34,9 @@ export function useImageZoom() {
   const rememberAnchor = useCallback((clientX: number, clientY: number) => {
     const stage = stageRef.current;
     const img = imgRef.current;
-    if (!stage || !img || img.getBoundingClientRect().width <= 0) return;
+    if (!stage || !img) return;
     const imgRect = img.getBoundingClientRect();
+    if (imgRect.width <= 0) return;
     const stageRect = stage.getBoundingClientRect();
     anchorRef.current = {
       relX: (clientX - imgRect.left) / imgRect.width,
@@ -58,7 +59,7 @@ export function useImageZoom() {
     const stage = stageRef.current;
     if (!stage) return;
     const center = centerOf(stage);
-    zoomTo(nextZoom(scaleRef.current, direction), center.x, center.y);
+    zoomTo(zoomScale.next(scaleRef.current, direction), center.x, center.y);
   }, [zoomTo]);
 
   const actualSize = useCallback(() => {
@@ -87,8 +88,8 @@ export function useImageZoom() {
     }
     const apply = () => {
       // Measure the pane, not the scroller, so a scrollbar cannot shrink the fit.
-      const fitToPane = fitScale(viewer.clientWidth, viewer.clientHeight, natural.width, natural.height);
-      const next = mode === "auto" ? openScale(fitToPane) : fitToPane;
+      const fitToPane = zoomScale.fit(viewer.clientWidth, viewer.clientHeight, natural.width, natural.height);
+      const next = mode === "auto" ? Math.min(1, fitToPane) : fitToPane;
       if (next !== scaleRef.current) {
         scaleRef.current = next;
         setScale(next);

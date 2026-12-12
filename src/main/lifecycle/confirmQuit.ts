@@ -9,14 +9,10 @@ export async function confirmQuit(
 ): Promise<boolean> {
   const detail = quitWarningDetail(runningChats);
   if (!detail) return true;
-  const options: Electron.MessageBoxOptions = {
+  return windowDialog.confirm(win, {
     type: "warning",
-    buttons: ["Quit", "Cancel"],
-    defaultId: 0,
-    cancelId: 1,
+    action: "Quit",
     message: "Quit Birdsong?",
     detail,
-  };
-  const { response } = await windowDialog.message(win, options);
-  return response === 0;
+  });
 }

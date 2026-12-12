@@ -1,109 +1,64 @@
 import { app } from "electron";
 import * as path from "node:path";
 
-function userDataDir(): string {
-  return app.getPath("userData");
+// Main sets Electron's userData path after imports run. Resolve it only when a path is requested.
+function dataPath(name: string) {
+  return () => path.join(app.getPath("userData"), name);
 }
 
-export function settingsDir(): string {
-  return path.join(userDataDir(), "settings");
+export const settingsDir = dataPath("settings");
+export const sessionsDir = dataPath("sessions");
+
+function settingsPath(name: string) {
+  return () => path.join(settingsDir(), name);
 }
 
-export function statePath(): string {
-  return path.join(settingsDir(), "birdsong.json");
+function sessionPath(name: string) {
+  return (sessionId: string) => path.join(sessionsDir(), sessionId, name);
 }
 
-export function keybindingsPath(): string {
-  return path.join(settingsDir(), "keybindings.json");
-}
-
-export function themePath(): string {
-  return path.join(settingsDir(), "theme.json");
-}
-
-export function ephemeralPath(): string {
-  return path.join(userDataDir(), "ephemeral.json");
-}
+export const statePath = settingsPath("birdsong.json");
+export const keybindingsPath = settingsPath("keybindings.json");
+export const themePath = settingsPath("theme.json");
 
 /** Cron list shared by the in-app editor and scheduler; also editable by hand. */
-export function cronsPath(): string {
-  return path.join(settingsDir(), "crons.json");
-}
+export const cronsPath = settingsPath("crons.json");
 
 /** Saved workflows; also editable by hand. */
-export function workflowsPath(): string {
-  return path.join(settingsDir(), "workflows.json");
-}
+export const workflowsPath = settingsPath("workflows.json");
 
 /** Custom MCP servers for every session, in the common `mcpServers` format; also editable by hand. */
-export function mcpServersPath(): string {
-  return path.join(settingsDir(), "mcp.json");
-}
+export const mcpServersPath = settingsPath("mcp.json");
 
-export function sessionsDir(): string {
-  return path.join(userDataDir(), "sessions");
-}
-
-function sessionDir(sessionId: string): string {
-  return path.join(sessionsDir(), sessionId);
-}
-
-export function sessionDraftPath(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "draft.json");
-}
-
-export function sessionBookmarksPath(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "bookmarks.json");
-}
-
-export function sessionTranscriptPath(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "transcript.jsonl");
-}
-
-export function subagentsDir(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "subagents");
-}
+export const sessionMetaPath = sessionPath("meta.json");
+export const sessionDraftPath = sessionPath("draft.json");
+export const sessionBookmarksPath = sessionPath("bookmarks.json");
+export const sessionTranscriptPath = sessionPath("transcript.jsonl");
+export const subagentsDir = sessionPath("subagents");
 
 export function subagentTranscriptPath(sessionId: string, subagentId: string): string {
   return path.join(subagentsDir(sessionId), `${subagentId.replace(/[^\w.-]/g, "_")}.jsonl`);
 }
 
-export function sessionMetaPath(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "meta.json");
-}
-
 /** The session's file explorer tree and editor tabs. */
-export function sessionExplorerPath(sessionId: string): string {
-  return path.join(sessionDir(sessionId), "explorer.json");
-}
+export const sessionExplorerPath = sessionPath("explorer.json");
+
+export const ephemeralPath = dataPath("ephemeral.json");
 
 /** Inworld API key, encrypted with safeStorage; never sent to the renderer. */
-export function voiceKeyPath(): string {
-  return path.join(userDataDir(), "inworld-key.enc");
-}
+export const voiceKeyPath = dataPath("inworld-key.enc");
 
 /** The iOS app's control API bearer token; the name predates the separate local token and keeps pairings working. */
-export function remoteTokenPath(): string {
-  return path.join(userDataDir(), "control-token.json");
-}
+export const remoteTokenPath = dataPath("control-token.json");
 
 /** APNs auth key (.p8), imported into app data and encrypted with safeStorage. */
-export function apnsKeyEncPath(): string {
-  return path.join(userDataDir(), "apns-key.enc");
-}
+export const apnsKeyEncPath = dataPath("apns-key.enc");
 
 /** Firebase service account (JSON) for Android alerts, imported into app data and encrypted with safeStorage. */
-export function fcmKeyEncPath(): string {
-  return path.join(userDataDir(), "fcm-key.enc");
-}
+export const fcmKeyEncPath = dataPath("fcm-key.enc");
 
 /** Phones and tablets registered for a push when a turn finishes. */
-export function pushDevicesPath(): string {
-  return path.join(userDataDir(), "push-devices.json");
-}
+export const pushDevicesPath = dataPath("push-devices.json");
 
 /** Content-addressed images from tool results, shared by every session. */
-export function imagesDir(): string {
-  return path.join(userDataDir(), "images");
-}
-
+export const imagesDir = dataPath("images");
