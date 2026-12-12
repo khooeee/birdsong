@@ -14,16 +14,15 @@ struct QuestionDraft {
         return field.kind == "choice" ? field.options ?? [] : nil
     }
 
-    /// How the card titles a field: the shorter of its two texts as a chip and the longer as the prompt. A lone
-    /// field's only text is a chip, since the question's message already asks it.
-    static func heading(for field: AgentQuestion.Field, lone: Bool) -> (chip: String?, prompt: String?) {
-        let texts = [field.title, field.description].compactMap { $0 }.filter { !$0.isEmpty }
-        if texts.count == 2 {
-            let sorted = texts[0].count <= texts[1].count ? texts : texts.reversed()
-            return (sorted[0], sorted[1])
-        }
-        guard let only = texts.first else { return (nil, nil) }
-        return lone ? (only, nil) : (nil, only)
+    /// Show the field's question as the prompt, with the form message as a fallback.
+    static func heading(for field: AgentQuestion.Field, message: String) -> (chip: String?, prompt: String, context: String?) {
+        let texts = [field.title, field.description].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.sorted { $0.count < $1.count }
+        let message = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prompt = texts.last ?? message
+        let chip = texts.first.flatMap { $0 == prompt ? nil : $0 }
+        let context = message.isEmpty || message == prompt || message == chip ? nil : message
+        return (chip, prompt, context)
     }
 
     private func typed(_ key: String?) -> String? {
