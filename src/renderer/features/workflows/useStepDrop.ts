@@ -1,20 +1,22 @@
 import { useRef, useState, type DragEvent } from "react";
+import type { WorkflowGroupStep } from "../../../shared/workflow";
 import { stepDrag } from "./stepDrag";
+import { stepFits, type StepShape } from "./stepFits";
 
-type Drop = { after: boolean; isGroup: boolean };
+type Drop = { after: boolean; shape: StepShape };
 
 /**
- * Lets steps be dropped on an element, in its top or bottom half.
- * Targets inside a group pass `takesGroups: false`, so a dragged group shows no drop line there.
+ * Lets steps be dropped on an element, in its top or bottom half. `parents` are the kinds of the groups around the
+ * element's list, so a step that can't go there shows no drop line.
  */
-export function useStepDrop(onDrop: (id: string, drop: Drop) => void, takesGroups: boolean) {
+export function useStepDrop(onDrop: (id: string, drop: Drop) => void, parents: readonly WorkflowGroupStep["kind"][]) {
   const [side, setSide] = useState<"before" | "after" | null>(null);
-  const [isGroup, setIsGroup] = useState(false);
+  const [shape, setShape] = useState<StepShape | null>(null);
   // Entering a child fires before leaving the parent, so count to know when the pointer really left.
   const depth = useRef(0);
   const accepts = (event: DragEvent) => {
-    const kind = stepDrag.kind(event);
-    return kind === "action" || (kind === "group" && takesGroups);
+    const dragged = stepDrag.shape(event);
+    return !!dragged && stepFits(parents, dragged);
   };
   const sideOf = (event: DragEvent) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -33,7 +35,7 @@ export function useStepDrop(onDrop: (id: string, drop: Drop) => void, takesGroup
       event.stopPropagation();
       event.dataTransfer.dropEffect = "move";
       setSide(sideOf(event));
-      setIsGroup(stepDrag.kind(event) === "group");
+      setShape(stepDrag.shape(event));
     },
     onDragLeave: (event: DragEvent) => {
       if (!accepts(event) || depth.current === 0) return;
@@ -42,13 +44,14 @@ export function useStepDrop(onDrop: (id: string, drop: Drop) => void, takesGroup
     },
     onDrop: (event: DragEvent) => {
       const id = stepDrag.id(event);
-      if (!id || !accepts(event)) return;
+      const dropped = stepDrag.shape(event);
+      if (!id || !dropped || !accepts(event)) return;
       event.preventDefault();
       event.stopPropagation();
       depth.current = 0;
       setSide(null);
-      onDrop(id, { after: sideOf(event) === "after", isGroup: stepDrag.kind(event) === "group" });
+      onDrop(id, { after: sideOf(event) === "after", shape: dropped });
     },
   };
-  return { side, isGroup, dropProps };
+  return { side, shape, dropProps };
 }

@@ -2,18 +2,23 @@ import { randomUUID } from "node:crypto";
 import { isAgentKind } from "../../shared/agentKind";
 import { isRecord } from "../../shared/isRecord";
 import { readNameList } from "../../shared/readNameList";
-import type { WorkflowActionStep, WorkflowStep, WorkflowWaitStep } from "../../shared/workflow";
+import { canNestGroup } from "../../shared/canNestGroup";
+import type { WorkflowActionStep, WorkflowGroupStep, WorkflowStep, WorkflowWaitStep } from "../../shared/workflow";
 import { WORKFLOW_WAITS } from "../../shared/workflowWaits";
 import { parseModelChoices } from "../sessions/parseModelChoices";
 
 const MAX_ROUNDS = 50;
 
-/** Validate one step. Groups hold prompts and waits, never other groups. */
-export function parseWorkflowStep(value: unknown): WorkflowStep {
+type GroupKind = WorkflowGroupStep["kind"];
+
+/** Validate one step and any in it. `parents` are the kinds of the groups around it, outermost first. */
+export function parseWorkflowStep(value: unknown, parents: readonly GroupKind[] = []): WorkflowStep {
   if (!isRecord(value)) throw new Error("expected an object");
   if (value.kind !== "if" && value.kind !== "repeat") return parseActionStep(value);
+  const kind: GroupKind = value.kind;
+  if (!canNestGroup(parents, kind)) throw new Error(nestingError(parents, kind));
   if (!Array.isArray(value.steps) || !value.steps.length) throw new Error("the group needs at least one step");
-  const steps = value.steps.map(parseActionStep);
+  const steps = value.steps.map((step) => parseWorkflowStep(step, [...parents, kind]));
   if (value.kind === "if") {
     const outcomes = matchList(value.outcomes ?? value.outcome, "choose an outcome to match");
     return { id: stepId(value), kind: "if", outcomes, steps };
@@ -50,6 +55,11 @@ function parseActionStep(value: unknown): WorkflowActionStep {
     outcomes: readNameList(value.outcomes),
     needsOk: value.needsOk === true || undefined,
   };
+}
+
+function nestingError(parents: readonly GroupKind[], kind: GroupKind): string {
+  const name = kind === "if" ? "an If" : "a Repeat";
+  return parents.at(-1) === kind ? `${name} can't go inside ${name}` : "a group inside a group holds only prompts and snoozes";
 }
 
 /** Steps written by hand need no id. */

@@ -16,11 +16,12 @@ import type { SessionSnoozes } from "../sessions/SessionSnoozes";
 import type { SnoozeEnd } from "../sessions/snoozeEndedNotice";
 import { enterStep } from "./enterStep";
 import { nextPosition } from "./nextPosition";
+import { repeatPauseReason } from "./repeatPauseReason";
 import { sendPromptStep } from "./sendPromptStep";
 import { startWaitStep } from "./startWaitStep";
 import { stepAt } from "./stepAt";
 import { waitResult } from "./waitResult";
-import type { WorkflowPosition } from "./WorkflowPosition";
+import type { WorkflowNext } from "./WorkflowNext";
 import type { WorkflowRun } from "./WorkflowRun";
 import { workflowApprovalQuestion } from "./workflowApprovalQuestion";
 
@@ -43,9 +44,9 @@ export class WorkflowRunner {
   /** Start a workflow in a session. `input` fills `{{input}}`. */
   async start(sessionId: string, workflow: Workflow, input: string): Promise<void> {
     const session = this.deps.state.sessions.get(sessionId);
-    const at = enterStep(workflow.steps, 0, undefined);
-    if (!session || !at) throw new Error("The workflow can't start in this session.");
-    await this.enter(session, { workflow, input, at, previous: "", done: [], sessionId });
+    const next = enterStep(workflow.steps, [0], undefined, undefined);
+    if (!session || !next) throw new Error("The workflow can't start in this session.");
+    await this.go(session, { workflow, input, at: next.at, previous: "", done: [], sessionId }, next);
   }
 
   /** `finish_step`: the agent doing a step says it is done. Throws with what it should do instead. */
@@ -100,23 +101,25 @@ export class WorkflowRunner {
     return () => this.advance(session, run, waitResult(snooze, end));
   }
 
-  /** Move on without the current step, or past a Repeat that ran out of rounds. */
+  /** Move on without the current step, or past the Repeat the run paused at. */
   async skip(sessionId: string): Promise<void> {
     const { session, run } = this.find(sessionId);
     const step = stepAt(run.workflow.steps, run.at);
-    if (!run.outOfRounds && step.kind === "prompt" && step.needsOk) {
+    if (step.kind === "prompt" && step.needsOk) {
       throw new Error("This step requires approval. You can retry or stop the workflow.");
     }
     await this.cancelWait(session, run);
     await this.advance(session, run, { skipped: true });
   }
 
-  /** Run the current step again, or a Repeat that ran out of rounds from its first. */
+  /** Run the current step again, or the Repeat the run paused at from its first round. */
   async retry(sessionId: string): Promise<void> {
     const { session, run } = this.find(sessionId);
     await this.cancelWait(session, run);
     if (!this.current(session, run)) return;
-    await this.enter(session, { ...run, at: run.outOfRounds ? { step: run.at.step, inner: 0, round: 1 } : run.at });
+    // Entering a Repeat always finds a step or pauses there again.
+    const next = run.pausedAtRepeat ? enterStep(run.workflow.steps, run.at.path, undefined, run.outcome) : undefined;
+    await this.go(session, { ...run, at: next?.at ?? run.at }, next);
   }
 
   /** End the run. A turn in progress carries on. */
@@ -131,11 +134,11 @@ export class WorkflowRunner {
     // Ended twice, or stopped in the meantime.
     if (!this.current(session, run)) return;
     const { steps } = run.workflow;
-    const next: WorkflowPosition | "out of rounds" | undefined = run.outOfRounds
-      ? enterStep(steps, run.at.step + 1, run.outcome)
+    const next = run.pausedAtRepeat
+      ? nextPosition(steps, { path: run.at.path }, undefined, run.outcome)
       : nextPosition(steps, run.at, outcome, run.outcome);
     const step = stepAt(steps, run.at);
-    const done = run.outOfRounds
+    const done = run.pausedAtRepeat
       ? run.done
       : [...run.done, { label: workflowStepLabel(step), outcome, round: run.at.round, skipped }];
     const ended: WorkflowRun = {
@@ -146,19 +149,19 @@ export class WorkflowRunner {
       previous: result ?? run.previous,
       pullRequestUrl: pullRequestUrlsIn(result ?? "").at(-1) ?? run.pullRequestUrl,
     };
-    if (next === "out of rounds") {
-      session.workflowRun = { ...ended, outOfRounds: true };
-      const group = steps[run.at.step];
-      return this.pause(session, session.workflowRun, group?.kind === "repeat"
-        ? `Ran ${group.max} times without ending as ${orList(group.until.map((until) => `"${until}"`))}.`
-        : "The Repeat ran out of rounds.");
-    }
-    if (next) return this.enter(session, { ...ended, at: next });
+    if (next) return this.go(session, { ...ended, at: next.at }, next);
     session.workflowRun = undefined;
     this.changed();
     // A last prompt normally reports itself. Approval may come well after that turn finishes.
     if (step.kind === "prompt" && run.sessionId === session.id && !run.approval) return;
     await addSessionNotice(this.deps, session.id, `✅ Workflow finished: ${run.workflow.name}`);
+  }
+
+  /** Begin the step at `run.at`, or pause at the Repeat there when `next` says to. */
+  private async go(session: ManagedSession, run: WorkflowRun, next: WorkflowNext | undefined): Promise<void> {
+    if (!next?.pause) return this.enter(session, run);
+    session.workflowRun = { ...run, approval: undefined, pausedAtRepeat: true };
+    await this.pause(session, session.workflowRun, repeatPauseReason(run.workflow.steps, next, run.outcome));
   }
 
   /** Begin the step at `from.at`, with nothing left over from the one before. */
@@ -173,6 +176,7 @@ export class WorkflowRunner {
     this.changed();
     const step = stepAt(workflow.steps, at);
     try {
+      if ("steps" in step) throw new Error("The workflow can't run a group as a step.");
       if (step.kind === "wait") await startWaitStep(this.host.snoozes(), session, run, step);
       else await sendPromptStep(this.deps, this.host, session, run, step, () => this.current(session, run), revision);
     } catch (error) {

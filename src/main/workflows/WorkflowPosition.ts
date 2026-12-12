@@ -1,6 +1,5 @@
-/** Where a run is: a top-level step, and inside a group the step and (for Repeat) the round, from 1. */
+/** Where a run is: the index of each step on the way down to it, and the round of the Repeat it is in or at, from 1. */
 export interface WorkflowPosition {
-  step: number;
-  inner?: number;
+  path: number[];
   round?: number;
 }

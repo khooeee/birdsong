@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { WorkflowStep, WorkflowWaitStep } from "../../../shared/workflow";
+import { findStep } from "./findStep";
 import { newStep } from "./newStep";
 import { addStep, editStep, moveStep } from "./stepEdits";
 import { workflowStepErrors } from "./workflowStepErrors";
@@ -10,23 +11,18 @@ type Panel =
 
 export type WorkflowDraft = ReturnType<typeof useWorkflowDraft>;
 
-function locate(steps: WorkflowStep[], id: string) {
-  for (const [index, step] of steps.entries()) {
-    if (step.id === id) return { step, index, groupId: null };
-    if (!("steps" in step)) continue;
-    const inner = step.steps.findIndex((child) => child.id === id);
-    if (inner >= 0) return { step: step.steps[inner], index: inner, groupId: step.id };
-  }
+function groupIds(steps: readonly WorkflowStep[]): string[] {
+  return steps.flatMap((step) => ("steps" in step ? [step.id, ...groupIds(step.steps)] : []));
 }
 
 /** The inspector points into the draft by id so moving a step never loses its edits. */
 export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, waits: WorkflowWaitStep["until"][]) {
   const [steps, setSteps] = useState(initial);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [collapsed, setCollapsed] = useState(() => initial.filter((step) => "steps" in step).map((step) => step.id));
+  const [collapsed, setCollapsed] = useState(() => groupIds(initial));
   const [submitted, setSubmitted] = useState(false);
   const errors = workflowStepErrors(steps, submitted);
-  const selection = panel?.kind === "edit" ? locate(steps, panel.id) : undefined;
+  const selection = panel?.kind === "edit" ? findStep(steps, panel.id) : undefined;
 
   // Stable, so a drag resting on a closed group keeps its timer across renders.
   const expand = useCallback((id: string) => {
@@ -34,7 +30,9 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, wai
   }, []);
 
   function select(id: string) {
-    expand(locate(steps, id)?.groupId ?? id);
+    const parents = findStep(steps, id)?.parents ?? [];
+    for (const group of parents) expand(group.id);
+    expand(id);
     setPanel({ kind: "edit", id });
   }
 
@@ -45,8 +43,11 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, wai
 
   function toggle(groupId: string) {
     if (collapsed.includes(groupId)) return expand(groupId);
-    const activeGroup = panel?.kind === "insert" ? panel.groupId : selection?.groupId;
-    if (activeGroup === groupId) setPanel(null);
+    // Close the panel when what it points at folds out of sight.
+    const group = findStep(steps, groupId)?.step;
+    const inner = group && "steps" in group ? group.steps : [];
+    const target = panel?.kind === "insert" ? panel.groupId : panel?.id;
+    if (target && ((panel?.kind === "insert" && target === groupId) || findStep(inner, target))) setPanel(null);
     setCollapsed([...collapsed, groupId]);
   }
 
@@ -66,14 +67,13 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, wai
   }
 
   function remove(id: string) {
-    setSteps((current) => editStep(current, id, () => null));
+    setSteps((current) => editStep(current, id, () => []));
     setPanel(null);
   }
 
-  function ungroup(index: number) {
-    const group = steps[index];
-    if (!group || !("steps" in group)) return;
-    setSteps(steps.toSpliced(index, 1, ...group.steps));
+  /** Put a group's steps in its place. */
+  function ungroup(id: string) {
+    setSteps((current) => editStep(current, id, (group) => ("steps" in group ? group.steps : [group])));
     setPanel(null);
   }
 
@@ -86,9 +86,9 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, wai
   }
 
   return {
-    steps, panel, selection, disabled, collapsed, errors, waits,
+    steps, panel, selection, collapsed, disabled, waits, errors,
     select, insert, expand, toggle, add, move, remove, ungroup, validate,
     close: () => setPanel(null),
-    change: (step: WorkflowStep) => setSteps((current) => editStep(current, step.id, () => step)),
+    change: (step: WorkflowStep) => setSteps((current) => editStep(current, step.id, () => [step])),
   };
 }
