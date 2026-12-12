@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronIcon } from "../explorer/ChevronIcon";
 import { InworldOptionRow } from "./InworldOptionRow";
 import "./voicePicker.css";
 
-type Option = { id: string; name: string; traits?: string; description?: string };
+type Option = { id: string; name: string; traits?: string };
 type Props<T> = {
   items: T[];
   optionsFor: (items: T[], query: string) => Option[];
@@ -11,15 +11,13 @@ type Props<T> = {
   settingsSearch?: string;
   placeholder: string;
   value: string;
-  displayName?: string;
   disabled: boolean;
   onChange: (id: string) => void;
-  children?: ReactNode;
 };
 
 /** Keep the search separate from the selected ID. Without a catalog, edit the ID directly. */
 export function InworldPicker<T>(props: Props<T>) {
-  const { items, optionsFor, label, placeholder, value, displayName, disabled, onChange } = props;
+  const { items, optionsFor, label, placeholder, value, disabled, onChange } = props;
   const inputId = useId();
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -87,61 +85,56 @@ export function InworldPicker<T>(props: Props<T>) {
     }
   };
 
-  const selected = displayName ?? value;
   return (
     <div className="voice-field">
       <label htmlFor={inputId} data-settings-search={props.settingsSearch}>{label}</label>
-      <div className="voice-field-row">
-        <div className="voice-picker">
-          <div className="modal-select">
-            <input
-              id={inputId}
-              value={mode === "closed" ? selected : query}
-              placeholder={open && selected ? selected : placeholder}
-              disabled={disabled}
-              spellCheck={false}
-              autoComplete="off"
-              role={listed ? "combobox" : undefined}
-              aria-expanded={listed ? open : undefined}
-              aria-autocomplete={listed ? "list" : undefined}
-              aria-controls={open ? listId : undefined}
-              aria-activedescendant={open && index >= 0 ? `${listId}-${index}` : undefined}
-              onFocus={openList}
-              onClick={openList}
-              onBlur={close}
-              onChange={(e) => edit(e.target.value)}
-              onKeyDown={onKeyDown}
-            />
-            {listed && <ChevronIcon />}
-          </div>
-          {open && (
-            <div
-              ref={listRef}
-              id={listId}
-              className="voice-picker-list"
-              role="listbox"
-              aria-label={label}
-              // Keep focus in the search box while scrolling or choosing an option.
-              onMouseDown={(event) => event.preventDefault()}
-            >
-              {results.length === 0 && <div className="voice-picker-empty" role="status">No matches.</div>}
-              {results.map((option, at) => (
-                <InworldOptionRow
-                  key={option.id}
-                  id={`${listId}-${at}`}
-                  index={at}
-                  name={option.name}
-                  traits={option.traits}
-                  description={option.description}
-                  active={at === index}
-                  chosen={option.id === value}
-                  onPick={onPick}
-                />
-              ))}
-            </div>
-          )}
+      <div className="voice-picker">
+        <div className="modal-select">
+          <input
+            id={inputId}
+            value={mode === "closed" ? value : query}
+            placeholder={open && value ? value : placeholder}
+            disabled={disabled}
+            spellCheck={false}
+            autoComplete="off"
+            role={listed ? "combobox" : undefined}
+            aria-expanded={listed ? open : undefined}
+            aria-autocomplete={listed ? "list" : undefined}
+            aria-controls={open ? listId : undefined}
+            aria-activedescendant={open && index >= 0 ? `${listId}-${index}` : undefined}
+            onFocus={openList}
+            onClick={openList}
+            onBlur={close}
+            onChange={(e) => edit(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          {listed && <ChevronIcon />}
         </div>
-        {props.children}
+        {open && (
+          <div
+            ref={listRef}
+            id={listId}
+            className="voice-picker-list"
+            role="listbox"
+            aria-label={label}
+            // Keep focus in the search box while scrolling or choosing an option.
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            {results.length === 0 && <div className="voice-picker-empty" role="status">No matches.</div>}
+            {results.map((option, at) => (
+              <InworldOptionRow
+                key={option.id}
+                id={`${listId}-${at}`}
+                index={at}
+                name={option.name}
+                traits={option.traits}
+                active={at === index}
+                chosen={option.id === value}
+                onPick={onPick}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

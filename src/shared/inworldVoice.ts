@@ -6,6 +6,9 @@ export interface InworldVoice {
   description: string;
   /** `male`, `female`, `neutral`, or empty. */
   gender: string;
+  /** `young`, `middle_aged`, `elderly`, or empty. */
+  ageGroup: string;
+  tags: string[];
   /** BCP-47, e.g. `en-US`; empty when Inworld omits it. */
   languageCode: string;
   /** `SYSTEM` for Inworld's voices; anything else is the workspace's own. */

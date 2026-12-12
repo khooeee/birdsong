@@ -1,28 +1,29 @@
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { findVoice } from "./findVoice";
-import { InworldPicker } from "./InworldPicker";
 import { useInworldCatalog } from "./useInworldCatalog";
-import { voiceOptions } from "./voiceOptions";
+import { useVoiceSample } from "./useVoiceSample";
+import { VoiceBrowser } from "./VoiceBrowser";
 import { VoiceSampleButton } from "./VoiceSampleButton";
 import { voiceTraits } from "./voiceTraits";
+import "./voicePicker.css";
 
 type Props = {
   value: string;
-  /** A key is saved, so main can list voices and fetch samples. */
   hasKey: boolean;
   busy: boolean;
   onChange: (voiceId: string) => void;
 };
 
-/**
- * The agent's speaking voice: a searchable list of the Inworld workspace's voices with a sample button.
- * Without a key, or when the list fails to load, it falls back to typing a voice ID.
- */
 export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
   const { items: voices, loading, error, refresh } = useInworldCatalog(hasKey, window.birdsong.listVoices);
-  const [sampleError, setSampleError] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState(false);
+  const [manual, setManual] = useState(false);
+  const inputId = useId();
+  const { sample, error: sampleError, toggle, stop } = useVoiceSample();
   const chosen = findVoice(voices, value);
   const listed = voices.length > 0;
+  const voiceId = chosen?.voiceId ?? value;
+  useEffect(() => stop(), [voiceId, browsing, stop]);
 
   let status: string | null = null;
   if (!hasKey) status = "Save your Inworld API key to choose from its voices.";
@@ -32,37 +33,60 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
 
   return (
     <div className="settings-field">
-      <InworldPicker
-        label="Voice"
-        placeholder="Voice ID, e.g. Rupert"
-        items={voices}
-        optionsFor={voiceOptions}
-        value={chosen?.voiceId ?? value}
-        displayName={chosen?.displayName}
-        disabled={busy}
-        onChange={onChange}
-      >
-        <VoiceSampleButton voiceId={chosen?.voiceId ?? value} disabled={busy || !hasKey} onError={setSampleError} />
-      </InworldPicker>
-      {chosen && (chosen.description || voiceTraits(chosen)) && (
-        <div className="settings-note">{[voiceTraits(chosen), chosen.description].filter(Boolean).join(" — ")}</div>
-      )}
+      <label htmlFor={inputId}>Voice</label>
+      <div className="voice-summary">
+        <VoiceSampleButton voiceId={voiceId} name={chosen?.displayName ?? value} phase={sample?.phase}
+          disabled={busy || !hasKey} onToggle={toggle} />
+        {chosen && !manual ? (
+          <div className="voice-summary-name">
+            <strong title={voiceId}>{chosen.displayName}</strong>
+            <span className="settings-note">{voiceTraits(chosen)}</span>
+          </div>
+        ) : (
+          <input id={inputId} value={value} placeholder="Voice ID, e.g. Rupert" disabled={busy}
+            autoFocus={manual} autoComplete="off" spellCheck={false}
+            onChange={(event) => {
+              setManual(true);
+              onChange(event.target.value);
+            }} />
+        )}
+        {listed && (
+          <button id={chosen && !manual ? inputId : undefined} type="button" className="btn" disabled={busy}
+            aria-label="Browse voices" aria-haspopup="dialog" onClick={() => setBrowsing(true)}>Browse voices</button>
+        )}
+      </div>
+      {chosen?.description && <div className="settings-note">{chosen.description}</div>}
       {status && <div className={error ? "settings-warning" : "settings-note"}>{status}</div>}
-      {sampleError && <div className="settings-warning">{sampleError}</div>}
+      {sampleError && <div className="settings-warning" role="alert">{sampleError}</div>}
       <div className="settings-note">
-        Saving switches the voice at once, even mid-call on the iPhone. Browse more at{" "}
+        Saving switches the voice at once, even mid-call on the iPhone.{" "}
         <a href="https://platform.inworld.ai/voice-library" target="_blank" rel="noopener noreferrer">
-          platform.inworld.ai/voice-library
+          Inworld voice library
         </a>
         {hasKey && (
           <>
-            {" "}
+            {" · "}
             <button type="button" className="link-button" disabled={busy || loading} onClick={refresh}>
               {loading && listed ? "Refreshing…" : "Refresh list"}
             </button>
           </>
         )}
+        {chosen && !manual && (
+          <>
+            {" · "}
+            <button type="button" className="link-button" disabled={busy} onClick={() => setManual(true)}>
+              Enter voice ID
+            </button>
+          </>
+        )}
       </div>
+      {browsing && (
+        <VoiceBrowser voices={voices} value={voiceId} onClose={() => setBrowsing(false)}
+          onSelect={(id) => {
+            setManual(false);
+            onChange(id);
+          }} />
+      )}
     </div>
   );
 }

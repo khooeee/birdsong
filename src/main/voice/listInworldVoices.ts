@@ -14,11 +14,14 @@ function toVoice(raw: unknown): InworldVoice | null {
   if (!isRecord(raw)) return null;
   const voiceId = text(raw.voiceId);
   if (!voiceId) return null;
+  const tags = Array.isArray(raw.tags) ? raw.tags.map((tag) => text(tag).trim().toLowerCase()) : [];
   return {
     voiceId,
     displayName: text(raw.displayName) || voiceId,
     description: text(raw.description),
     gender: text(raw.gender),
+    ageGroup: text(raw.ageGroup),
+    tags: [...new Set(tags.filter(Boolean))],
     languageCode: text(raw.languageCode) || text(raw.langCode),
     source: text(raw.source),
   };

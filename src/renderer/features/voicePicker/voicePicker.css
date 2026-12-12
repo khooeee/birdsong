@@ -6,14 +6,7 @@
   font-size: var(--font-ui-size);
 }
 
-.voice-field-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
 .voice-picker {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -75,16 +68,9 @@ html[data-theme="light"] .voice-picker-list {
   font-weight: 600;
 }
 
-.voice-option-traits,
-.voice-option-description {
+.voice-option-traits {
   color: var(--text);
   font-size: var(--font-mono-small-size);
-}
-
-.voice-option-description {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .link-button {
@@ -99,4 +85,40 @@ html[data-theme="light"] .voice-picker-list {
 .link-button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.voice-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.voice-summary-name,
+.voice-summary > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.voice-summary-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.btn.voice-sample {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--accent-text);
+}
+
+.btn.voice-sample[data-phase],
+.btn.voice-sample:hover:enabled {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
