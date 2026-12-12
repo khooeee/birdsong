@@ -1,20 +1,18 @@
 import { errorMessage } from "../../shared/errorMessage";
 import { voiceNoticeText } from "./voiceNoticeText";
-import type { VoiceNotices } from "./VoiceNotices";
 import { webSearch } from "./webSearch";
 
-/** Search in the background and queue the answer (or failure) as a notice; `searching` holds the query meanwhile. */
-export function runVoiceSearch(
+/** Prepare the result for the originating session, which may no longer own the mic. */
+export async function runVoiceSearch(
   key: string,
   model: string,
   query: string,
   depth: "quick" | "deep",
-  notices: VoiceNotices,
-  searching: Set<string>,
-): void {
-  searching.add(query);
-  void webSearch(key, model, query, depth)
-    .then(({ answer, sources }) => notices.push(voiceNoticeText.searchResult(query, answer, sources)))
-    .catch((error) => notices.push(voiceNoticeText.searchFailed(query, errorMessage(error))))
-    .finally(() => searching.delete(query));
+): Promise<string> {
+  try {
+    const { answer, sources } = await webSearch(key, model, query, depth);
+    return voiceNoticeText.searchResult(query, answer, sources);
+  } catch (error) {
+    return voiceNoticeText.searchFailed(query, errorMessage(error));
+  }
 }

@@ -5,6 +5,8 @@ import { voiceOff } from "../../shared/voiceOff";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
+import { voicePreferencesPath } from "../storage/userDataPaths";
+import { VoicePreferencesStore } from "./memory/VoicePreferencesStore";
 import { answerToolCall } from "./answerToolCall";
 import { createVoiceTools } from "./createVoiceTools";
 import { CurrentVoiceCall } from "./CurrentVoiceCall";
@@ -18,7 +20,6 @@ import { VoiceIdleTimer } from "./VoiceIdleTimer";
 import { VoiceNotices } from "./VoiceNotices";
 import { VoiceRendererLink } from "./VoiceRendererLink";
 import { VoiceServerEvents } from "./VoiceServerEvents";
-import { voiceSessionConfig } from "./voiceSessionConfig";
 import type { VoiceToolContext } from "./VoiceToolContext";
 
 type Deps = {
@@ -37,6 +38,7 @@ const PHONE_WAIT_MINUTES = 1;
  * state. Whoever starts voice is the peer; the phone starting on the same session takes over from the desktop.
  */
 export class VoiceAgent {
+  readonly preferences = new VoicePreferencesStore(voicePreferencesPath);
   private status: VoiceStatus = voiceOff;
   private readonly conversation: VoiceConversation;
   private readonly link: VoiceRendererLink;
@@ -52,7 +54,9 @@ export class VoiceAgent {
   });
   private readonly call = new CurrentVoiceCall({
     onEvent: (event) => {
-      if (this.status.state !== "off") this.serverEvents.handle(event);
+      if (this.status.state === "off") return;
+      if (event.type === "session.updated") this.messages.capture(event.session);
+      else this.serverEvents.handle(event);
     },
     onEnded: (reason) => this.callEnded(reason),
   });
@@ -69,7 +73,7 @@ export class VoiceAgent {
   constructor(private readonly deps: Deps) {
     this.link = new VoiceRendererLink(deps.getWindow);
     this.conversation = new VoiceConversation(new VoiceChat(deps.sessions, () => this.voicedId()));
-    this.messages = new VoiceCallMessages(this.call, this.conversation, deps.sessions);
+    this.messages = new VoiceCallMessages(this.call, this.conversation, deps.sessions, this.preferences);
     const connected = () => this.channelOpen && this.status.state === "listening";
     this.notices = new VoiceNotices(
       () => this.status.state !== "off",
@@ -86,6 +90,8 @@ export class VoiceAgent {
     });
     this.tools = createVoiceTools({
       ...deps,
+      preferences: this.preferences,
+      lastSpeech: () => this.conversation.lastSpeech,
       notices: this.notices,
       sessionId: () => this.voicedId(),
       key: () => this.key,
@@ -114,7 +120,7 @@ export class VoiceAgent {
     await this.start(sessionId);
   }
 
-  /** Start on this Mac; voice on another session stops first, so each session starts fresh. */
+  /** Start on this Mac. Each session resumes its own conversation. */
   async start(sessionId: string): Promise<void> {
     this.binding.require(sessionId);
     this.stop();
@@ -168,12 +174,7 @@ export class VoiceAgent {
     const key = this.key;
     if (!key || this.status.state !== "connecting" || this.status.peer !== peer) throw new Error("Voice is not connecting.");
     const session = this.binding.require(this.status.sessionId ?? "");
-    const answer = await this.call.open(key, offer);
-    // Configured before the peer connects, so the first thing the user says reaches the real agent.
-    const config = voiceSessionConfig(this.deps.sessions.getSettings(), session);
-    this.serverEvents.startCall(config.session.model);
-    this.call.send(config);
-    return answer;
+    return this.messages.connect(key, offer, session, this.serverEvents);
   }
 
   /** Settings changed the speaking voice: switch a live call now (desktop or phone); new calls read settings. */
@@ -184,12 +185,10 @@ export class VoiceAgent {
   /** The peer's media is up. */
   open(peer: VoicePeer): void {
     if (this.status.state !== "connecting" || this.status.peer !== peer || !this.call.current) return;
-    const reconnected = this.opened;
     this.channelOpen = true;
     this.opened = true;
     this.retries = 0;
     this.phoneWait.clear();
-    if (reconnected) this.messages.replayHistory();
     // The sideband may already have reported a rejected session.update.
     this.setStatus({ state: "listening", activity: "idle" });
     this.resetIdle();
@@ -207,7 +206,6 @@ export class VoiceAgent {
 
   private begin(peer: VoicePeer, sessionId: string): void {
     this.binding.set(sessionId);
-    this.conversation.reset();
     this.run += 1;
     this.opened = false;
     this.retries = 0;
@@ -271,6 +269,7 @@ export class VoiceAgent {
 
   private endCall(): void {
     this.channelOpen = false;
+    this.conversation.reset();
     this.serverEvents.endCall();
     this.call.end();
   }

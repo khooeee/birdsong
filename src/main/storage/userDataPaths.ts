@@ -34,6 +34,7 @@ export const sessionMetaPath = sessionPath("meta.json");
 export const sessionDraftPath = sessionPath("draft.json");
 export const sessionBookmarksPath = sessionPath("bookmarks.json");
 export const sessionTranscriptPath = sessionPath("transcript.jsonl");
+export const sessionVoiceMemoryPath = sessionPath("voice-memory.json");
 export const subagentsDir = sessionPath("subagents");
 
 export function subagentTranscriptPath(sessionId: string, subagentId: string): string {
@@ -47,6 +48,9 @@ export const ephemeralPath = dataPath("ephemeral.json");
 
 /** Inworld API key, encrypted with safeStorage; never sent to the renderer. */
 export const voiceKeyPath = dataPath("inworld-key.enc");
+
+/** Explicit voice preferences stay on this Mac, outside portable settings. */
+export const voicePreferencesPath = dataPath("voice-preferences.json");
 
 /** The iOS app's control API bearer token; the name predates the separate local token and keeps pairings working. */
 export const remoteTokenPath = dataPath("control-token.json");

@@ -41,6 +41,7 @@ import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
+import type { VoicePreferences } from "./voicePreferences";
 import type { VoiceStatus } from "./voiceStatus";
 
 type Subscription<K extends keyof BirdsongEvents> = (cb: (payload: BirdsongEvents[K]) => void) => () => void;
@@ -257,6 +258,8 @@ export interface BirdsongApi {
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
   toggleVoice: (sessionId: string) => Promise<void>;
   getVoiceStatus: () => Promise<VoiceStatus>;
+  getVoicePreferences: () => Promise<VoicePreferences>;
+  saveVoicePreferences: (preferences: VoicePreferences) => Promise<VoicePreferences>;
   getVoiceKeyInfo: () => Promise<SecretKeyInfo>;
   /** Save the Inworld API key (encrypted in main); empty removes it. */
   setVoiceKey: (key: string) => Promise<void>;

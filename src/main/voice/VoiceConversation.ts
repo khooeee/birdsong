@@ -1,6 +1,5 @@
 import type { VoiceChat } from "./VoiceChat";
 
-const HISTORY_LINES = 8;
 /** Rough TTS pace, to guess when speech that outlives `response.done` ends. */
 const CHARS_PER_SECOND = 14;
 
@@ -11,20 +10,20 @@ export class VoiceConversation {
 
   userSpeaking = false;
   /** What the response in flight answers: the user's speech, or a Birdsong notice. */
-  trigger: "user" | "notice" = "user";
-  /** Recent heard/said lines, replayed into a new call after a reconnect. */
-  readonly history: string[] = [];
+  trigger: "user" | "notice" = "notice";
+  /** Only accepted speech from the current call can request a personal memory edit. */
+  lastSpeech = "";
   private responseSince: number | null = null;
   private playbackSince: number | null = null;
   private speakingUntil = 0;
   private lastChange = Date.now();
 
-  constructor(private readonly chat: VoiceChat) {}
+  constructor(readonly chat: VoiceChat) {}
 
   reset(): void {
     this.userSpeaking = false;
-    this.trigger = "user";
-    this.history.length = 0;
+    this.trigger = "notice";
+    this.lastSpeech = "";
     this.responseSince = null;
     this.playbackSince = null;
     this.speakingUntil = 0;
@@ -48,6 +47,7 @@ export class VoiceConversation {
   /** Birdsong said something into the call; the response it triggers gets its own chat turn. */
   noticeSent(): void {
     this.trigger = "notice";
+    this.lastSpeech = "";
     this.responseStarted();
     this.chat.close();
   }
@@ -62,14 +62,13 @@ export class VoiceConversation {
     // A leading TTS direction is silent. Keep it out of chat, reconnect history and the playback estimate.
     const text = String(transcript ?? "").trim().replace(/^\[speak [^\]\r\n]+\]\s*/i, "");
     if (!text) return;
-    this.remember(`You: ${text}`);
     this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
     this.chat.write("said", text);
   }
 
   /** Only accepted user turns enter chat and reconnect history. */
   heard(text: string): void {
-    this.remember(`User: ${text}`);
+    this.lastSpeech = text;
     this.chat.write("heard", text);
   }
 
@@ -97,10 +96,5 @@ export class VoiceConversation {
   isQuiet(quietMs: number): boolean {
     const now = Date.now();
     return !this.userSpeaking && !this.responding && !this.playing && now >= this.speakingUntil && now - this.lastChange >= quietMs;
-  }
-
-  private remember(line: string): void {
-    this.history.push(line);
-    if (this.history.length > HISTORY_LINES) this.history.splice(0, this.history.length - HISTORY_LINES);
   }
 }

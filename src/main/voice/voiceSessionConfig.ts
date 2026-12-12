@@ -5,7 +5,7 @@ import { voiceToolDefs } from "./voiceToolDefs";
 import { VOICE_TTS_MODEL } from "./voiceTtsModel";
 
 /** Configure the agent over the sideband. The initial WebRTC offer already set up conversational TTS. */
-export function voiceSessionConfig(settings: AppSettings, session: Session) {
+export function voiceSessionConfig(settings: AppSettings, session: Session, prompts: string[]) {
   return {
     type: "session.update",
     session: {
@@ -20,7 +20,7 @@ export function voiceSessionConfig(settings: AppSettings, session: Session) {
         input: {
           // Server-side noise reduction before speech detection; far field because the user is usually across the room.
           noise_reduction: { type: "far_field" },
-          transcription: { model: "inworld/inworld-stt-1" },
+          transcription: { model: "inworld/inworld-stt-1", prompts },
           // Let Inworld find sentence boundaries. Birdsong checks overlapping speech before cutting off a reply.
           turn_detection: { type: "semantic_vad", eagerness: "low", create_response: false, interrupt_response: false },
         },
@@ -32,7 +32,7 @@ export function voiceSessionConfig(settings: AppSettings, session: Session) {
       providerData: {
         // Check for a complete thought sooner, but keep low eagerness's confidence and noise thresholds.
         stt: { voice_profile: false, min_end_of_turn_silence: 220, max_turn_silence: 2_000 },
-        memory: { enabled: true },
+        memory: { enabled: true, turn_interval: 5, max_memory_length: 2000, max_facts: 10 },
         backchannel: {
           enabled: true,
           min_speech_ms: 5_000,

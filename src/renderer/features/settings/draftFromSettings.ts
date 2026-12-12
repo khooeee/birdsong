@@ -16,6 +16,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     homeAgent: prefs.homeAgent,
     mcpServers: null,
     voiceKey: null,
+    voicePreferences: null,
     voiceModel: prefs.voiceModel,
     voiceReasoning: prefs.voiceReasoning,
     voiceName: prefs.voiceName,

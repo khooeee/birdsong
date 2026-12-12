@@ -21,6 +21,12 @@ export class VoiceChat {
     });
   }
 
+  /** Finish recording the last exchange before an immediate restart or a device handoff. */
+  async transcript(sessionId: string) {
+    await this.writes;
+    return this.sessions.getTranscript(sessionId);
+  }
+
   write(kind: "heard" | "said" | "error", text: string): void {
     const sessionId = this.sessionId();
     if (!sessionId) return;
