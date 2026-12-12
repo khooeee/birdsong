@@ -34,6 +34,7 @@ targets:
   Birdsong:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       # A synchronized folder: Xcode picks up added, renamed and deleted files itself,
       # so pulling new code doesn't need `npm run ios` unless this spec changes.
