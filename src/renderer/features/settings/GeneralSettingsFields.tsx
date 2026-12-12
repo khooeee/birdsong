@@ -1,6 +1,4 @@
-import { isMac } from "../shortcuts/isMac";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
-import { TerminalCommandFields } from "./TerminalCommandFields";
 
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
@@ -48,7 +46,6 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         </label>
         <div className="settings-note">Oldest unpinned sessions close as new ones open.</div>
       </div>
-      {isMac && <TerminalCommandFields busy={busy} />}
       <div className="settings-field">
         <h3 className="settings-section">Traces</h3>
         <label>

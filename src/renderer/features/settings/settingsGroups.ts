@@ -1,4 +1,5 @@
 import { HouseIcon } from "../icons/HouseIcon";
+import { isMac } from "../shortcuts/isMac";
 import { VoiceIcon } from "../voice/VoiceIcon";
 import { AgentIcon } from "./AgentIcon";
 import { CalendarIcon } from "./CalendarIcon";
@@ -7,6 +8,7 @@ import { KeyboardIcon } from "./KeyboardIcon";
 import { PhoneIcon } from "./PhoneIcon";
 import { ServerIcon } from "./ServerIcon";
 import { SnoozeIcon } from "./SnoozeIcon";
+import { TerminalIcon } from "./TerminalIcon";
 import { ThemeIcon } from "./ThemeIcon";
 import { WorkflowIcon } from "./WorkflowIcon";
 
@@ -21,6 +23,8 @@ export const settingsGroups = [
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
       { id: "mobile", label: "Mobile", Icon: PhoneIcon },
+      // The `birdsong` command installs only on macOS.
+      ...(isMac ? [{ id: "terminal", label: "Terminal", Icon: TerminalIcon }] as const : []),
       { id: "theme", label: "Theme", Icon: ThemeIcon },
       { id: "voice", label: "Voice", Icon: VoiceIcon },
     ],
