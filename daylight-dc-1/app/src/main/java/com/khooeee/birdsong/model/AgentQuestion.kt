@@ -2,12 +2,13 @@ package com.khooeee.birdsong.model
 
 import kotlinx.serialization.Serializable
 
-/** The oldest question an agent is waiting on, with fields in the agent's order. */
+/** A form from an agent or a request from Birdsong to approve a workflow result. */
 @Serializable
 data class AgentQuestion(
     val requestId: String,
     val message: String,
     val fields: List<Field>,
+    val kind: String? = null,
 ) {
     @Serializable
     data class Field(

@@ -27,7 +27,7 @@ export function PromptStepFields({ step, disabled, onChange }: {
       <label className="modal-check">
         <input type="checkbox" checked={step.needsOk === true} disabled={disabled}
           onChange={(event) => onChange({ ...step, needsOk: event.target.checked || undefined })} />
-        Needs my OK
+        Require approval before continuing
       </label>
     </>
   );

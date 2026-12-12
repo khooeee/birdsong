@@ -20,7 +20,9 @@ export interface WorkflowProgress {
   round?: number;
   rounds?: number;
   /** `waiting` is an agent that stopped without ending the step; `paused` needs Retry, Skip or Stop. */
-  status: "working" | "snoozed" | "waiting" | "paused";
+  status: "working" | "snoozed" | "waiting" | "paused" | "approval";
+  /** This step can only advance after approval. */
+  requiresApproval?: boolean;
   /** Why it is paused. */
   error?: string;
   /** The session doing the step, when it isn't the workflow's own. */

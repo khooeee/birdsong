@@ -32,7 +32,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
-/** The question above the composer, with one step per field and Skip always available. */
+/** The question or workflow approval above the composer, with one step per field. */
 @Composable
 internal fun QuestionCard(
     client: QuestionClient,
@@ -59,6 +59,7 @@ internal fun QuestionCard(
         }
     }
 
+    val approval = question.kind == "workflowApproval"
     val field = question.fields.getOrNull(step)
     val lone = question.fields.size == 1
     val last = step >= question.fields.lastIndex
@@ -95,7 +96,7 @@ internal fun QuestionCard(
         val context = message.takeIf { it.isNotEmpty() && it != prompt && it != chip }
         val progress = if (question.fields.size > 1) "${step + 1} of ${question.fields.size}" else null
         Text(
-            listOfNotNull("Agent question", chip, progress).joinToString(" · "),
+            listOfNotNull(if (approval) "Workflow approval" else "Agent question", chip, progress).joinToString(" · "),
             style = MaterialTheme.typography.labelLarge,
         )
         key(question.requestId, step) {
@@ -115,16 +116,18 @@ internal fun QuestionCard(
                 }
             }
         }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedButton(onClick = { reply(null) }, enabled = !answering) { Text("Skip") }
-            Spacer(Modifier.weight(1f))
-            if (step > 0) OutlinedButton(onClick = { step-- }, enabled = !answering) { Text("Back") }
-            if (!tapAnswers && field != null) Button(onClick = ::advance, enabled = canAdvance) {
-                Text(if (last) "Submit" else "Next")
+        if (!approval || step > 0 || !tapAnswers) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!approval) OutlinedButton(onClick = { reply(null) }, enabled = !answering) { Text("Skip") }
+                Spacer(Modifier.weight(1f))
+                if (step > 0) OutlinedButton(onClick = { step-- }, enabled = !answering) { Text("Back") }
+                if (!tapAnswers && field != null) Button(onClick = ::advance, enabled = canAdvance) {
+                    Text(if (last) "Submit" else "Next")
+                }
             }
         }
     }

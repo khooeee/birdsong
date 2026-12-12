@@ -143,7 +143,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/question",
       auth: true,
-      summary: "Answer or skip the agent question the session is waiting on",
+      summary: "Answer an agent question or decide on a workflow approval",
       body: {
         requestId: "string — Session.question.requestId",
         reply:

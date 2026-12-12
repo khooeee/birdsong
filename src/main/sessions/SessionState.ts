@@ -18,6 +18,7 @@ import { ShellRuns } from "../shell/ShellRuns";
 import type { ManagedSession } from "./ManagedSession";
 import { refreshSessionPullRequests } from "./refreshSessionPullRequests";
 import { withLiveSnoozeTitle } from "./withLiveSnoozeTitle";
+import { workflowApprovalQuestion } from "../workflows/workflowApprovalQuestion";
 import { workflowProgress } from "../workflows/workflowProgress";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
@@ -89,13 +90,14 @@ export class SessionState {
   sessionPayload(session: ManagedSession): Session {
     const {
       resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits,
-      workflowRun: _workflowRun, legacyAgentMode: _legacyAgentMode, ...summary
+      workflowRun, legacyAgentMode: _legacyAgentMode, ...summary
     } = session;
     const snooze = withLiveSnoozeTitle(session.snooze, this.sessions);
     return {
       ...summary,
       ...(snooze && { snooze }),
       workflow: workflowProgress(session, this.sessions),
+      ...(workflowRun?.approval && { question: workflowApprovalQuestion(workflowRun.workflow.name, workflowRun.approval) }),
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),
     };

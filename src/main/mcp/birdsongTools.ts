@@ -101,7 +101,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "finish_step",
-    "End the workflow step this session is doing. Only call it when a workflow step's prompt tells you to, once the step is done. Don't call it while you wait for something or need the user. Birdsong then runs the next step, so end your turn.",
+    "End the workflow step this session is doing. Only call it when a workflow step's prompt tells you to, once the step is done. Don't call it while you wait for something or need the user. Birdsong uses the submitted result to request any required approval or run the next step. End your turn after submitting it.",
     {
       outcome: { type: "string", description: "What the step ended as, when its prompt lists outcomes" },
       result: { type: "string", description: "Short result for the next step, with any pull request URL" },

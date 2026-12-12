@@ -95,7 +95,8 @@ export class SessionManager {
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
-  readonly questions = new SessionQuestions(this.state, (sessionId) => this.workflows.noteReply(sessionId));
+  readonly questions = new SessionQuestions(this.state, (sessionId, requestId, reply) =>
+    this.workflows.answerApproval(sessionId, requestId, reply));
 
   setWindow(win: BrowserWindow): void {
     this.state.window = win;
@@ -249,11 +250,10 @@ export class SessionManager {
     return resumeInterruptedSessions(this.deps);
   }
 
-  /** Accept a prompt and return its turn id without waiting for the turn to finish. `fromUser`: see promptSession; it also counts as a reply to a workflow step. */
+  /** Accept a prompt and return its turn id without waiting for the turn to finish. */
   enqueuePrompt(
     sessionId: string, text: string, options: { messageId?: string; fromUser?: boolean } = {},
   ): Promise<string> {
-    if (options.fromUser) this.workflows.noteReply(sessionId);
     return promptSession(this.deps, sessionId, text, options);
   }
 

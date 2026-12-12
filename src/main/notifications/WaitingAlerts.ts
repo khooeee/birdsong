@@ -24,7 +24,8 @@ export class WaitingAlerts {
         this.alert(sessionId, `Needs approval: ${request.title}`);
       } else if (channel === "question:asked") {
         const { sessionId, question } = payload as { sessionId: string; question: AgentQuestion };
-        this.alert(sessionId, `Question: ${question.message}`);
+        const label = question.kind === "workflowApproval" ? "Workflow needs approval" : "Question";
+        this.alert(sessionId, `${label}: ${question.message}`);
       }
     });
   }
