@@ -139,6 +139,22 @@
   font-size: var(--font-ui-size);
 }
 
+.settings-check-with-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 8px;
+}
+
+.settings-check-with-note > label.modal-check {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.settings-check-with-note > .settings-note {
+  grid-column: 2;
+}
+
 .command-box {
   display: flex;
   align-items: center;

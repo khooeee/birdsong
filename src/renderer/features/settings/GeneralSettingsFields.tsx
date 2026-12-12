@@ -5,16 +5,18 @@ import { TerminalCommandFields } from "./TerminalCommandFields";
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.pinOnSend}
-          disabled={busy}
-          onChange={(e) => onChange({ pinOnSend: e.target.checked })}
-        />
-        Pin a session when I send it a message
-      </label>
-      <div className="settings-note">Snoozed sessions stay snoozed.</div>
+      <div className="settings-check-with-note">
+        <label className="modal-check">
+          <input
+            type="checkbox"
+            checked={draft.pinOnSend}
+            disabled={busy}
+            onChange={(e) => onChange({ pinOnSend: e.target.checked })}
+          />
+          Pin a session when I send it a message
+        </label>
+        <div className="settings-note">Snoozed sessions stay snoozed.</div>
+      </div>
       <label className="modal-check">
         <input
           type="checkbox"
