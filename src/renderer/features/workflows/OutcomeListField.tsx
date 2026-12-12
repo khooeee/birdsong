@@ -37,7 +37,7 @@ export function OutcomeListField({ outcomes, disabled, onChange }: {
           event.preventDefault();
           add();
         }} />
-      <p className="crons-hint">If you add any, the agent must pick one when it’s done. If and Repeat steps can check it.</p>
+      <p className="crons-hint">If you add any outcomes, the agent must pick one when it’s done with this step. The next If step, or a Repeat step wrapping this step, can check it.</p>
     </div>
   );
 }
