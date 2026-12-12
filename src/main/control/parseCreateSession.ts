@@ -17,8 +17,11 @@ export function parseCreateSession(body: Record<string, unknown>): CreateSession
   const pin = body.pin === true;
   const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt : undefined;
   const shell = typeof body.shell === "string" && body.shell.trim() ? body.shell.trim() : undefined;
+  const workflow = typeof body.workflow === "string" ? body.workflow.trim() : undefined;
+  if (body.workflow !== undefined && !workflow) throw new Error("workflow must be a saved workflow name");
+  if (workflow && shell) throw new Error("A workflow takes a prompt as input. Leave out shell.");
   const autoTitle = body.autoTitle === true || undefined;
   const mcpServersOff = Array.isArray(body.mcpServersOff) ? readNameList(body.mcpServersOff) ?? [] : undefined;
   const tags = body.tags === undefined ? undefined : parseSessionTags(body.tags);
-  return { agent, cwd, title, pin, prompt, shell, autoTitle, mcpServersOff, tags, ...parseModelChoices(body) };
+  return { agent, cwd, title, pin, prompt, shell, workflow, autoTitle, mcpServersOff, tags, ...parseModelChoices(body) };
 }

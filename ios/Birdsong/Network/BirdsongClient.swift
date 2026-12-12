@@ -9,6 +9,7 @@ final class BirdsongClient: Sendable {
         let pin: Bool
         let createFolder: Bool
         let prompt: String?
+        let workflow: String?
         let shell: String?
         let title: String?
         let autoTitle: Bool
@@ -74,16 +75,17 @@ final class BirdsongClient: Sendable {
     }
 
     /// Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-    /// A `prompt` is sent as the first message; a `shell` command runs on the Mac instead, like `!` in the composer.
+    /// The prompt is the workflow input or first message. A shell command runs on the Mac.
     /// Without a `title`, agents that title sessions replace the placeholder one.
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
-        prompt: String? = nil, shell: String? = nil, title: String? = nil,
+        prompt: String? = nil, workflow: String? = nil, shell: String? = nil, title: String? = nil,
         mcpServersOff: [String]? = nil, modelValue: String? = nil, effortValue: String? = nil
     ) async throws -> Session {
         let body = CreateSessionBody(
             agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
-            prompt: prompt, shell: shell, title: title, autoTitle: agent.generatesTitles && title == nil,
+            prompt: prompt, workflow: workflow, shell: shell, title: title,
+            autoTitle: (workflow != nil || agent.generatesTitles) && title == nil,
             mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue
         )
         return try await sendJSON(config.jsonRequest(["sessions"], body: body), as: Session.self)

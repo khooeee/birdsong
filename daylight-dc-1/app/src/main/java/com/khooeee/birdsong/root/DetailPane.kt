@@ -50,6 +50,7 @@ fun DetailPane(
                 model.client,
                 session,
                 onAlert = model::showAlert,
+                onOpenSession = model::select,
                 drafts = model.drafts,
                 voice = model.voice,
                 promptFocus = promptFocus,

@@ -40,6 +40,7 @@ import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.transcript.ShellKeyboard
 import com.khooeee.birdsong.transcript.shellCommand
 import com.khooeee.birdsong.ui.submitOnEnter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -60,7 +61,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         )
     }
     var cwd by remember { mutableStateOf(railFolders.firstOrNull().orEmpty()) }
-    // The first prompt for agents that title sessions from it, otherwise the title.
+    var workflowNames by remember(client) { mutableStateOf(emptyList<String>()) }
+    var workflowError by remember(client) { mutableStateOf<String?>(null) }
+    var workflow by remember(client) { mutableStateOf<String?>(null) }
+    // The workflow input, first prompt or title.
     var name by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf(prefs.getBoolean(LAST_PIN, false)) }
     // Null until the Mac lists its servers; older Macs never do, and the dialog leaves the choice to them.
@@ -71,9 +75,21 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var error by remember { mutableStateOf<String?>(null) }
     var missingFolder by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    // Empty while only the `!` is typed; null for an ordinary prompt or a title.
-    val command = if (agent.generatesTitles) shellCommand(name) else null
-    val canCreate = !creating && cwd.isNotBlank() && command != ""
+    val asksPrompt = workflow != null || agent.generatesTitles
+    val needsMcp = workflow != null && "birdsong" in mcpOff
+    // A leading exclamation mark in workflow input is literal.
+    val command = if (workflow == null && asksPrompt) shellCommand(name) else null
+    val canCreate = !creating && !needsMcp && cwd.isNotBlank() && command != ""
+
+    LaunchedEffect(client) {
+        try {
+            workflowNames = client.workflows.names()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (e !is ServerError || e.status != 404) workflowError = "Couldn't load workflows. ${e.message}"
+        }
+    }
 
     LaunchedEffect(client) {
         mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
@@ -94,8 +110,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             error = "Enter the full folder path on your Mac, starting with /."
         } else {
             val text = name.trim().ifEmpty { null }
-            val prompt = text?.takeIf { agent.generatesTitles && command == null }
-            val title = text?.takeUnless { agent.generatesTitles }
+            val prompt = text?.takeIf { asksPrompt && command == null }
+            val title = text?.takeUnless { asksPrompt }
             prefs.edit {
                 putBoolean(LAST_PIN, pin)
                 putString(LAST_AGENT, agent.raw)
@@ -107,6 +123,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     val session = client.createSession(
                         agent, path, pin, createFolder, prompt, title, shell = command,
                         mcpServersOff = mcpOff.takeIf { mcpChoices != null },
+                        workflow = workflow,
                     )
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
@@ -156,9 +173,16 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         ChoiceButton("Recent", folders, enabled = !creating) { cwd = folders[it] }
                     }
                 }
-                // Desktop's rule: agents that title sessions take the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
+                if (workflowNames.isNotEmpty()) {
+                    Text("Workflow", style = MaterialTheme.typography.titleSmall)
+                    ChoiceButton(workflow ?: "None", listOf("None") + workflowNames, enabled = !creating) { index ->
+                        workflow = workflowNames.getOrNull(index - 1)
+                        error = null
+                    }
+                }
+                workflowError?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 Text(
-                    if (command != null) "Shell" else if (agent.generatesTitles) "Prompt" else "Title",
+                    if (command != null) "Shell" else if (asksPrompt) "Prompt" else "Title",
                     style = MaterialTheme.typography.titleSmall,
                 )
                 OutlinedTextField(
@@ -169,12 +193,18 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                         .heightIn(min = 96.dp)
                         .submitOnEnter(enabled = canCreate) { create(cwd, false) },
                     enabled = !creating,
-                    placeholder = { Text(if (agent.generatesTitles) "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)" else "Optional") },
+                    placeholder = {
+                        Text(when {
+                            workflow != null -> "Optional workflow input"
+                            asksPrompt -> "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+                            else -> "Optional"
+                        })
+                    },
                     textStyle = LocalTextStyle.current.let {
                         if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
                     },
                     keyboardOptions = if (command != null) ShellKeyboard else KeyboardOptions(
-                        capitalization = if (agent.generatesTitles) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                        capitalization = if (asksPrompt) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
                     ),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -183,6 +213,9 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                 }
                 mcpChoices?.let { choices ->
                     NewSessionMcpServers(choices.servers, mcpOff, enabled = !creating) { pickedMcpOff = it }
+                }
+                if (needsMcp) {
+                    Text("Turn on the birdsong MCP server to run a workflow.", style = MaterialTheme.typography.bodyMedium)
                 }
                 error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }

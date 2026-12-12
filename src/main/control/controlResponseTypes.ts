@@ -26,7 +26,7 @@ import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
  */
 export const controlResponseTypes = {
   Error: {
-    error: "string — message (400 invalid input, 401 missing/wrong token, 404 unknown route, session or usage agent, 409 permission request no longer waiting)",
+    error: "string — message (400 invalid input, 401 missing/wrong token, 404 unknown route, session or usage agent, 409 stale request or missing session folder)",
   },
   Session: {
     id: "string — Birdsong session id used in /sessions/:id routes",
@@ -56,7 +56,7 @@ export const controlResponseTypes = {
     question: "optional { requestId, kind?: workflowApproval, message, fields: { key, kind: choice|text|number|integer|boolean, title?, description?, options?: { value, label, description? }[], multiple?, otherKey?, otherValue?, required? }[] } — a workflow approval or the oldest agent question waiting for the user; answer it with POST /sessions/:id/question",
     unread: "optional boolean — a turn finished while the session was off screen",
     tags: "optional string[] — labels to filter the rail by; absent when there are none",
-    workflow: "optional { name, step, steps, label, round?, rounds?, status: working | snoozed | waiting | paused | approval, requiresApproval?, error?, sessionId?, done } — the workflow it is running; sessionId is the session doing the step when it's another one",
+    workflow: "optional { name, step, steps, label, round?, rounds?, status: working | snoozed | waiting | paused | approval, actionId?, requiresApproval?, error?, sessionId?, done: { label, outcome?, round?, skipped? }[] } — sessionId names a separate session doing the step. Controls are available when actionId is present.",
     home: "optional boolean — the Home session: first in the rail, and it can't be closed or unpinned",
   } satisfies Record<keyof ReturnType<SessionState["sessionPayload"]>, string>,
   ConfigPickers: {

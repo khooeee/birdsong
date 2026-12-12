@@ -18,6 +18,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let resumeAt: Double?
     /// The pending snooze; absent when there is none.
     let snooze: SessionSnooze?
+    let workflow: WorkflowProgress?
     let pullRequestUrls: [String]?
     /// Quitting interrupted this session mid-turn.
     private let interrupted: Bool?

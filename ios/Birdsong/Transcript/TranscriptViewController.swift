@@ -8,6 +8,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     private let voice: VoiceController
     private(set) var session: Session
     var sessionId: String { session.id }
+    var onOpenSession: ((Session) -> Void)?
     private let subscription: EventSubscription
     private let sessionSubscription: EventSubscription
     private(set) var turns: [RemoteTurn] = []
@@ -82,6 +83,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         draft.onChange = { [weak self] text in self?.composer.setDraft(text) }
         composer.setDraft(draft.text)
         composer.onStop = { [weak self] in self?.stop() }
+        composer.workflowBar.presenter = self
         composer.show(session)
         for card in [composer.permissionBar, composer.questionCard] {
             card.connect(client: client, sessionId: session.id)
@@ -183,7 +185,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
             AppBadge.show(sessions)
             snoozeMenu.update(sessions: sessions)
             let current = sessions.first { $0.id == session.id }
-            composer.show(current)
+            composer.show(current, sessions: sessions)
             if let current {
                 session = current
                 updateSubtitle()

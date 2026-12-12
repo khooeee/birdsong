@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { formatSnoozeTime } from "../../shared/formatSnoozeTime";
 import { PULL_REQUEST_SNOOZE_LABELS } from "../../shared/pullRequestSnoozeLabels";
 import type { WorkflowProgress } from "../../shared/workflowProgress";
@@ -6,6 +7,18 @@ import type { ManagedSession } from "../sessions/ManagedSession";
 import { sameSnoozeTrigger } from "../sessions/sameSnoozeTrigger";
 import { stepAt } from "./stepAt";
 import type { WorkflowRun } from "./WorkflowRun";
+
+// Each attempt, even a retry at the same position, gets a fresh run object. Keep IDs out of saved runs.
+const actions = new WeakMap<WorkflowRun, { status: WorkflowProgress["status"]; id: string }>();
+
+function actionId(run: WorkflowRun, status: WorkflowProgress["status"]): string | undefined {
+  if (run.starting) return undefined;
+  const last = actions.get(run);
+  if (last?.status === status) return last.id;
+  const id = randomUUID();
+  actions.set(run, { status, id });
+  return id;
+}
 
 function snoozingLabel(snooze: NonNullable<WorkflowRun["wait"]>): string {
   const until = snooze.kind === "time" ? formatSnoozeTime(snooze.until) : PULL_REQUEST_SNOOZE_LABELS[snooze.condition];
@@ -30,6 +43,7 @@ export function workflowProgress(
     !worker && !run.approval ? "The session doing this step was closed." :
     undefined);
   const busy = run.starting || worker?.status === "running" || worker?.status === "connecting";
+  const status = error ? "paused" : run.approval ? "approval" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting";
   return {
     name,
     step: run.at.step + 1,
@@ -37,7 +51,8 @@ export function workflowProgress(
     label: snooze && !error ? snoozingLabel(snooze) : workflowStepLabel(step),
     round: run.at.round,
     rounds: group?.kind === "repeat" ? group.max : undefined,
-    status: error ? "paused" : run.approval ? "approval" : step.kind === "wait" ? "snoozed" : busy ? "working" : "waiting",
+    status,
+    actionId: actionId(run, status),
     ...(!run.outOfRounds && step.kind === "prompt" && step.needsOk && { requiresApproval: true }),
     error,
     sessionId: worker && worker.id !== session.id ? worker.id : undefined,

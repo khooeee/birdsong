@@ -33,6 +33,7 @@ class BirdsongClient(val config: ServerConfig) {
     val drafts = DraftClient(http)
     val permissions = PermissionClient(http)
     val questions = QuestionClient(http)
+    val workflows = WorkflowClient(http)
     val bookmarks = BookmarkClient(http)
     val tags = TagClient(http)
 
@@ -46,7 +47,7 @@ class BirdsongClient(val config: ServerConfig) {
 
     /**
      * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-     * A [prompt] is sent as the first message; a [shell] command runs on the Mac instead, like `!` in the composer.
+     * The [prompt] is the [workflow] input or first message. A [shell] command runs on the Mac.
      * Without a [title], agents that title sessions replace the placeholder one.
      */
     suspend fun createSession(
@@ -58,6 +59,7 @@ class BirdsongClient(val config: ServerConfig) {
         title: String? = null,
         shell: String? = null,
         mcpServersOff: List<String>? = null,
+        workflow: String? = null,
     ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
@@ -65,9 +67,10 @@ class BirdsongClient(val config: ServerConfig) {
             put("pin", pin)
             put("createFolder", createFolder)
             prompt?.let { put("prompt", it) }
+            workflow?.let { put("workflow", it) }
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
-            put("autoTitle", agent.generatesTitles && title == null)
+            put("autoTitle", (workflow != null || agent.generatesTitles) && title == null)
             mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
         }
         return http.sendJson(listOf("sessions"), "POST", body)

@@ -165,6 +165,10 @@ export class SessionManager {
     { focus = true }: { focus?: boolean } = {},
   ): Promise<Session> {
     const workflow = await checkWorkflowInput(input);
+    // Remember the phone's MCP choices only after validating the selected workflow.
+    if (input.rememberConfig && input.mcpServersOff) {
+      await this.updateSettings({ lastMcpServersOff: input.mcpServersOff });
+    }
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron) rememberRecentFolder(input.cwd);
     const session = await createSession(this.deps, input, focus);

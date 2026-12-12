@@ -115,6 +115,7 @@ export class WorkflowRunner {
   async retry(sessionId: string): Promise<void> {
     const { session, run } = this.find(sessionId);
     await this.cancelWait(session, run);
+    if (!this.current(session, run)) return;
     await this.enter(session, { ...run, at: run.outOfRounds ? { step: run.at.step, inner: 0, round: 1 } : run.at });
   }
 

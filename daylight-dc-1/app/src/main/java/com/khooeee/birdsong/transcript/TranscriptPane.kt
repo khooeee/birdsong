@@ -39,6 +39,7 @@ fun TranscriptPane(
     client: BirdsongClient,
     session: Session,
     onAlert: (UserAlert) -> Unit,
+    onOpenSession: (String) -> Unit,
     drafts: Drafts,
     voice: VoiceController,
     promptFocus: FocusRequester,
@@ -177,6 +178,7 @@ fun TranscriptPane(
                     )
                 }
             }
+            session.workflow?.let { WorkflowBar(client.workflows, session.id, it, onOpenSession, onAlert) }
             session.permissionRequest?.let { PermissionBar(client.permissions, session.id, it, onAlert) }
             session.question?.let { QuestionCard(client.questions, session.id, it, onAlert) }
             Composer(
