@@ -38,17 +38,15 @@ const runtimeNodeModules = [
   'wsl-utils',
 ];
 
-/**
- * Never shipped: the Claude Code and Codex CLIs (~550 MB) come from the user's own installs.
- */
-const excludedPathPrefixes = [
+// Use the user's installed CLIs. npm can also nest these binaries under an adapter's pinned SDK.
+const cliPackagePrefixes = [
   '/node_modules/@anthropic-ai/claude-agent-sdk-',
   '/node_modules/@openai/codex-',
 ];
 
 function keepPackagedPath(file: string): boolean {
   if (!file || file === '/package.json') return true;
-  if (excludedPathPrefixes.some((prefix) => file.startsWith(prefix))) return false;
+  if (cliPackagePrefixes.some((prefix) => file.includes(prefix))) return false;
   if (file.startsWith('/.vite')) return true;
   if (file === '/node_modules') return true;
   return runtimeNodeModules.some((name) => {

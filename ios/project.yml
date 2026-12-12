@@ -11,7 +11,7 @@ packages:
   # Google's libwebrtc, prebuilt: the voice call's audio goes from the phone straight to Inworld.
   WebRTC:
     url: https://github.com/stasel/WebRTC
-    exactVersion: 158.0.0
+    exactVersion: 159.0.0
   # The file editor: a syntax-highlighting text view and its Tree-sitter grammars.
   Runestone:
     url: https://github.com/simonbs/Runestone
