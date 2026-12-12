@@ -97,10 +97,10 @@ export class AcpSession extends SharedAgentConnection {
     this.cb.onAvailableCommands([...this.pipeline.updates.availableCommands]);
   }
 
-  start(options?: { quiet?: boolean }): Promise<void> {
+  start(options?: { quiet?: boolean; preferredConfig?: SessionModelConfig }): Promise<void> {
     return this.startOnce(async () => {
       await this.connectAgent(await sessionMcpServers(this.id, this.agent, this.mcpServersOff), options);
-      await this.createAgentSession();
+      await this.createAgentSession(this.config.snapshot(), options?.preferredConfig);
     });
   }
 
@@ -120,7 +120,10 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   /** Allocate a new agent session on the current connection. */
-  private async createAgentSession(config = this.config.snapshot()): Promise<void> {
+  private async createAgentSession(
+    config = this.config.snapshot(),
+    preferredConfig?: SessionModelConfig,
+  ): Promise<void> {
     const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.pipeline.runner.markIdle();
@@ -128,7 +131,7 @@ export class AcpSession extends SharedAgentConnection {
     if (this.disposed) throw new Error("Session closed");
     this.hasBirdsongTools = includesBirdsongServer(mcpServers);
     this.setSessionId(session.sessionId);
-    await this.finishOpening(session.configOptions, config);
+    await this.finishOpening(session.configOptions, config, { preferredConfig });
   }
 
   private async attachSession(sessionId: string, options?: AttachOptions): Promise<void> {
@@ -148,7 +151,7 @@ export class AcpSession extends SharedAgentConnection {
       setSessionId: (id) => this.setSessionId(id),
       clearSessionId: () => this.clearSessionId(),
       resetOutput: () => this.pipeline.output.reset(),
-      onAttached: (configOptions) => this.finishOpening(configOptions, config, options?.legacyMode),
+      onAttached: (configOptions) => this.finishOpening(configOptions, config, options),
       createAgentSession: () => this.createAgentSession(config),
     }, sessionId);
   }
@@ -156,10 +159,11 @@ export class AcpSession extends SharedAgentConnection {
   private async finishOpening(
     options: acp.SessionConfigOption[] | null | undefined,
     config: SessionModelConfig | null,
-    legacyMode?: AttachOptions["legacyMode"],
+    { legacyMode, preferredConfig }: AttachOptions & { preferredConfig?: SessionModelConfig } = {},
   ): Promise<void> {
     this.config.note(options);
     await this.config.restore(config);
+    if (preferredConfig) await this.config.restore(preferredConfig).catch(() => undefined);
     if (legacyMode) {
       try {
         if (await this.config.restoreLegacyMode(legacyMode.choice)) legacyMode.forget();

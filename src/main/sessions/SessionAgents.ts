@@ -79,7 +79,13 @@ export class SessionAgents {
             },
           } : undefined,
         });
-      } else await acp.start();
+      } else {
+        // A handoff opening a fresh agent session uses the same preferences as the New Session dialog.
+        const preferredConfig = managed?.handoffPending && !session.modelConfig
+          ? getAppSettings().lastAgentConfig?.[session.agent]
+          : undefined;
+        await acp.start({ preferredConfig });
+      }
     }
     if (state.agents.get(session.id) !== acp) throw new Error("The agent connection changed");
     if (acp.sessionId !== priorAgentSessionId) {
