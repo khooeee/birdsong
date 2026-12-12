@@ -67,15 +67,14 @@
   cursor: pointer;
 }
 
-.question-option:hover:not(:disabled),
-.question-option:focus-visible,
-.question-option:focus-within {
+/* Keep the outline on the focused row, even when the pointer is resting on another option. */
+.question-option:focus-within,
+.question-options:not(:has(.question-option:focus-within)) .question-option:hover:not(:disabled, :has(:disabled)) {
   border-color: var(--accent);
   outline: none;
 }
 
 .question-option.selected {
-  border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-1));
 }
 
