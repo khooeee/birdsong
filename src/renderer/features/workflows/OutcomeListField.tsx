@@ -17,7 +17,7 @@ export function OutcomeListField({ outcomes, disabled, onChange }: {
   };
   return (
     <div className="workflow-outcomes">
-      <label htmlFor={id}>Ends as (optional)</label>
+      <label htmlFor={id}>Allowed outcomes (optional)</label>
       {outcomes.length > 0 && (
         <ul className="tags-list" aria-label="Outcomes">
           {outcomes.map((outcome) => (
@@ -29,7 +29,7 @@ export function OutcomeListField({ outcomes, disabled, onChange }: {
           ))}
         </ul>
       )}
-      <input id={id} value={text} disabled={disabled} spellCheck={false} maxLength={40} placeholder="approved, changes_needed"
+      <input id={id} value={text} disabled={disabled} spellCheck={false} maxLength={40} placeholder="Type one, then press Enter"
         onChange={(event) => setText(event.target.value)}
         onBlur={add}
         onKeyDown={(event) => {
@@ -37,6 +37,7 @@ export function OutcomeListField({ outcomes, disabled, onChange }: {
           event.preventDefault();
           add();
         }} />
+      <p className="crons-hint">If you add any, the agent must pick one when it’s done. If and Repeat steps can check it.</p>
     </div>
   );
 }
