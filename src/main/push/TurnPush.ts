@@ -16,9 +16,8 @@ export class TurnPush {
   ) {
     sessions.subscribe((channel, payload) => {
       if (channel !== "prompt:complete") return;
-      const { sessionId, notice } = payload as { sessionId?: unknown; notice?: unknown };
-      if (typeof sessionId !== "string") return;
-      void this.sender.send(() => this.compose(sessionId, typeof notice === "string" ? notice : undefined));
+      const { sessionId, notice } = payload;
+      void this.sender.send(() => this.compose(sessionId, notice));
     });
   }
 

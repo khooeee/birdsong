@@ -2,12 +2,13 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { NewSessionDraftChoices } from "../../shared/newSessionDraftChoices";
 import { sameNameSet } from "../../shared/sameNameSet";
-import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
+import { configChoices } from "../../shared/sessionConfigSelect";
 import type { WarmSessionPool } from "../acp/WarmSessionPool";
 import type { AcpSession } from "../acp/session";
 import { getAppSettings } from "../appSettings";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { rememberAgentConfig } from "./rememberAgentConfig";
+import type { SessionEventListener } from "./SessionEventListener";
 
 type Draft = {
   id: string;
@@ -16,15 +17,13 @@ type Draft = {
   updating: boolean;
 };
 
-function configChoices(acp: AcpSession): SessionConfigSelect[] {
-  return acp.config.list().filter((option): option is SessionConfigSelect =>
-    option.type === "select" && (option.category === "model" || option.category === "thought_level"),
-  );
+function draftOptions(acp: AcpSession) {
+  return acp.config.pickers().options.filter((option) => option.category !== "model_config");
 }
 
 function draftChoices(acp: AcpSession): NewSessionDraftChoices {
   return {
-    options: configChoices(acp),
+    options: draftOptions(acp),
     supportsSteering: getAppSettings().agentSteering[acp.agent],
   };
 }
@@ -37,7 +36,7 @@ export class NewSessionDraft {
   constructor(
     private readonly warm: WarmSessionPool<AcpSession>,
     private readonly open: (agent: AgentKind, cwd: string, mcpServersOff: string[]) => AcpSession,
-    private readonly send: (channel: string, payload: unknown) => void,
+    private readonly send: SessionEventListener<"sessionDraft:commands">,
   ) {}
 
   /** The agent's available choices, or null when `cwd` doesn't exist yet. */
@@ -67,9 +66,8 @@ export class NewSessionDraft {
 
   async select(id: string, category: ConfigMenuCategory, value: string): Promise<NewSessionDraftChoices> {
     const draft = this.requireReady(id);
-    const option = configChoices(draft.acp).find((option) => option.category === category);
-    const choices = option?.options.flatMap((entry) => "group" in entry ? entry.options : [entry]);
-    if (!option || !choices?.some((choice) => choice.value === value)) {
+    const option = draftOptions(draft.acp).find((option) => option.category === category);
+    if (!option || !configChoices(option).some((choice) => choice.value === value)) {
       throw new Error("This choice is no longer available");
     }
     draft.updating = true;

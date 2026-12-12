@@ -148,7 +148,7 @@ export function registerIpc({
     await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
   });
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
-    sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
+    sessions.config.showMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );
   ipcMain.handle("session:shell", async (_e, sessionId: string, command: string, draftRevision?: number) => {
     await submitComposerEntry(sessions, sessionId, { command }, draftRevision);

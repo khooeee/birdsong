@@ -39,7 +39,7 @@ export class SessionAgents {
     this.draft = new NewSessionDraft(
       state.warm,
       (agent, cwd, mcpServersOff) => this.openWarm(agent, cwd, mcpServersOff),
-      (channel, payload) => state.send(channel, payload),
+      state.send,
     );
   }
 
@@ -135,7 +135,7 @@ export class SessionAgents {
     const { state, persistence } = this;
     return withTelemetry(session, buildSessionCallbacks({
       session,
-      send: (channel, payload) => state.send(channel, payload),
+      send: state.send,
       handleTurn: (sessionId, turn) => recordTurn(state, sessionId, turn),
       handleSubagentTurn: (sessionId, subagentId, turn) =>
         recordSubagentTurn(state, sessionId, subagentId, turn),

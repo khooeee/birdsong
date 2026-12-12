@@ -14,7 +14,7 @@ export class VoiceSessionBinding {
   private title = "";
 
   constructor(private readonly sessions: SessionManager, private readonly handlers: Handlers) {
-    sessions.subscribe((channel) => {
+    sessions.subscribe((channel, _payload) => {
       if (channel === "sessions:changed") this.check();
     });
   }

@@ -1,5 +1,4 @@
-import type { FindHost } from "../find/runFindInSessions";
-import { runFindInSessions } from "../find/runFindInSessions";
+import { runFindInSessions, type FindHost } from "../find/runFindInSessions";
 import type { SessionState } from "./SessionState";
 
 /** Runs history searches; starting or stopping a search cancels the previous one. */
@@ -12,7 +11,7 @@ export class SessionFind {
   start(query: string, searchId: number): { searchId: number } {
     const token = ++this.generation;
     void runFindInSessions(
-      this.host((t) => t === this.generation, (channel, payload) => this.state.send(channel, payload)),
+      this.host((t) => t === this.generation, this.state.send),
       searchId,
       token,
       query.trim(),
@@ -21,11 +20,7 @@ export class SessionFind {
   }
 
   /** Run an independent streaming search without cancelling desktop searches. */
-  stream(
-    query: string,
-    isCurrent: () => boolean,
-    send: (channel: string, payload: unknown) => void,
-  ): Promise<void> {
+  stream(query: string, isCurrent: () => boolean, send: FindHost["send"]): Promise<void> {
     return runFindInSessions(this.host(isCurrent, send), 0, 0, query.trim());
   }
 
@@ -33,10 +28,7 @@ export class SessionFind {
     this.generation += 1;
   }
 
-  private host(
-    isCurrent: (token: number) => boolean,
-    send: (channel: string, payload: unknown) => void,
-  ): FindHost {
+  private host(isCurrent: (token: number) => boolean, send: FindHost["send"]): FindHost {
     const { state } = this;
     return {
       isCurrent,

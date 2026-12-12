@@ -1,6 +1,4 @@
 import type { BrowserWindow } from "electron";
-import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
-import type { AgentQuestion } from "../../shared/agentQuestion";
 import { clipText } from "../../shared/clipText";
 import { revealSession } from "../lifecycle/revealSession";
 import type { PushSender } from "../push/PushSender";
@@ -20,10 +18,10 @@ export class WaitingAlerts {
   ) {
     sessions.subscribe((channel, payload) => {
       if (channel === "permission:requested") {
-        const { sessionId, request } = payload as { sessionId: string; request: AgentPermissionRequest };
+        const { sessionId, request } = payload;
         this.alert(sessionId, `Needs approval: ${request.title}`);
       } else if (channel === "question:asked") {
-        const { sessionId, question } = payload as { sessionId: string; question: AgentQuestion };
+        const { sessionId, question } = payload;
         const label = question.kind === "workflowApproval" ? "Workflow needs approval" : "Question";
         this.alert(sessionId, `${label}: ${question.message}`);
       }

@@ -1,4 +1,4 @@
-import type { SessionListPayload } from "../../shared/birdsongApi";
+import type { SessionListPayload } from "../../shared/birdsongEvents";
 import { unreadCount } from "../../shared/unreadCount";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { PushSender } from "./PushSender";
@@ -19,7 +19,7 @@ export class BadgePush {
     private sender: PushSender,
   ) {
     sessions.subscribe((channel, payload) => {
-      if (channel === "sessions:changed") this.queue(payload as SessionListPayload);
+      if (channel === "sessions:changed") this.queue(payload);
     });
   }
 

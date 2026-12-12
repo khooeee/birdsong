@@ -1,19 +1,12 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { AppSettings } from "./shared/appSettings";
-import type { CreateSessionInput } from "./shared/createSessionInput";
-import type { FindInSessionsHit } from "./shared/findInSessionsHit";
-import type { HomeFiles } from "./shared/homeFiles";
-import type { SessionListPayload, BirdsongApi } from "./shared/birdsongApi";
-import type { SlashCommand } from "./shared/session";
-import type { TranscriptTurn } from "./shared/transcript";
-import type { VoiceCommand } from "./shared/voiceCommand";
-import type { VoiceStatus } from "./shared/voiceStatus";
+import type { BirdsongApi } from "./shared/birdsongApi";
+import type { BirdsongEvents } from "./shared/birdsongEvents";
 import { applyInitialTheme } from "./preload/applyInitialTheme";
 
 applyInitialTheme();
 
-function subscribe<T>(channel: string, cb: (payload: T) => void): () => void {
-  const listener = (_event: Electron.IpcRendererEvent, payload: T) => cb(payload);
+function subscribe<K extends keyof BirdsongEvents>(channel: K, cb: (payload: BirdsongEvents[K]) => void): () => void {
+  const listener = (_event: Electron.IpcRendererEvent, payload: BirdsongEvents[K]) => cb(payload);
   ipcRenderer.on(channel, listener);
   return () => ipcRenderer.removeListener(channel, listener);
 }
@@ -29,19 +22,18 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("sessionDraft:start", id, agent, cwd, mcpServersOff),
   selectSessionDraftConfig: (id, category, value) => ipcRenderer.invoke("sessionDraft:select", id, category, value),
   discardSessionDraft: (id) => ipcRenderer.invoke("sessionDraft:discard", id),
-  onSessionDraftCommands: (cb) =>
-    subscribe<{ id: string; commands: SlashCommand[] }>("sessionDraft:commands", cb),
-  createSession: (input: CreateSessionInput) => ipcRenderer.invoke("sessions:create", input),
+  onSessionDraftCommands: (cb) => subscribe("sessionDraft:commands", cb),
+  createSession: (input) => ipcRenderer.invoke("sessions:create", input),
   recentFolders: () => ipcRenderer.invoke("sessions:recentFolders"),
   forkSession: (sessionId, eventId) =>
     ipcRenderer.invoke("sessions:fork", sessionId, eventId),
   continueSession: (sessionId, agent) => ipcRenderer.invoke("sessions:continue", sessionId, agent),
-  closeSession: (sessionId: string) => ipcRenderer.invoke("sessions:close", sessionId),
-  renameSession: (sessionId: string, title: string) =>
+  closeSession: (sessionId) => ipcRenderer.invoke("sessions:close", sessionId),
+  renameSession: (sessionId, title) =>
     ipcRenderer.invoke("sessions:rename", sessionId, title),
   setSessionTags: (sessionId, tags) => ipcRenderer.invoke("sessions:setTags", sessionId, tags),
-  pinSession: (sessionId: string) => ipcRenderer.invoke("sessions:pin", sessionId),
-  unpinSession: (sessionId: string) => ipcRenderer.invoke("sessions:unpin", sessionId),
+  pinSession: (sessionId) => ipcRenderer.invoke("sessions:pin", sessionId),
+  unpinSession: (sessionId) => ipcRenderer.invoke("sessions:unpin", sessionId),
   snoozeSession: (sessionId, at, prompt) => ipcRenderer.invoke("sessions:snooze", sessionId, at, prompt),
   snoozeSessionForPullRequest: (sessionId, url, condition, prompt, rememberUrl) =>
     ipcRenderer.invoke("sessions:snoozeForPullRequest", sessionId, url, condition, prompt, rememberUrl),
@@ -54,8 +46,8 @@ const api: BirdsongApi = {
   removeSessionPullRequest: (sessionId, url) => ipcRenderer.invoke("sessions:removePullRequest", sessionId, url),
   cancelSnooze: (sessionId) => ipcRenderer.invoke("sessions:cancelSnooze", sessionId),
   cancelSnoozeToRecent: (sessionId) => ipcRenderer.invoke("sessions:cancelSnoozeToRecent", sessionId),
-  setSessionUnread: (sessionId: string, unread: boolean) => ipcRenderer.invoke("sessions:setUnread", sessionId, unread),
-  setActiveTab: (tabId: string) => ipcRenderer.invoke("sessions:setActive", tabId),
+  setSessionUnread: (sessionId, unread) => ipcRenderer.invoke("sessions:setUnread", sessionId, unread),
+  setActiveTab: (tabId) => ipcRenderer.invoke("sessions:setActive", tabId),
   openHome: () => ipcRenderer.invoke("home:open"),
   startFreshHome: () => ipcRenderer.invoke("home:startFresh"),
   checkHomeChange: (cwd, agent) => ipcRenderer.invoke("home:checkChange", cwd, agent),
@@ -69,14 +61,14 @@ const api: BirdsongApi = {
   sendPrompt: (sessionId, text, revision) =>
     ipcRenderer.invoke("session:prompt", sessionId, text, revision),
   runShell: (sessionId, command, revision) => ipcRenderer.invoke("session:shell", sessionId, command, revision),
-  cancelPrompt: (sessionId: string) => ipcRenderer.invoke("session:cancel", sessionId),
+  cancelPrompt: (sessionId) => ipcRenderer.invoke("session:cancel", sessionId),
   resumeInterrupted: () => ipcRenderer.invoke("sessions:resumeInterrupted"),
   answerPermission: (sessionId, requestId, optionId) =>
     ipcRenderer.invoke("session:answerPermission", sessionId, requestId, optionId),
   answerQuestion: (sessionId, requestId, reply) =>
     ipcRenderer.invoke("session:answerQuestion", sessionId, requestId, reply),
-  pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),
-  confirmCreateFolder: (path: string) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
+  pickFolder: (startPath) => ipcRenderer.invoke("fs:pickFolder", startPath),
+  confirmCreateFolder: (path) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
   getWorkflows: () => ipcRenderer.invoke("workflows:get"),
@@ -85,8 +77,8 @@ const api: BirdsongApi = {
   retryWorkflowStep: (sessionId) => ipcRenderer.invoke("workflows:retry", sessionId),
   stopWorkflow: (sessionId) => ipcRenderer.invoke("workflows:stop", sessionId),
   getSettings: () => ipcRenderer.invoke("settings:get"),
-  setKeybindingRecording: (recording: boolean) => ipcRenderer.send("settings:keybinding-recording", recording),
-  updateSettings: (patch: Partial<AppSettings>) => ipcRenderer.invoke("settings:update", patch),
+  setKeybindingRecording: (recording) => ipcRenderer.send("settings:keybinding-recording", recording),
+  updateSettings: (patch) => ipcRenderer.invoke("settings:update", patch),
   getThemeSettings: () => ipcRenderer.invoke("theme:get"),
   updateThemeSettings: (patch) => ipcRenderer.invoke("theme:update", patch),
   getMcpServers: () => ipcRenderer.invoke("mcp:get"),
@@ -122,7 +114,7 @@ const api: BirdsongApi = {
   getGitPatch: (sessionId, root, path, oldPath, scope, fullContext) =>
     ipcRenderer.invoke("git:patch", sessionId, root, path, oldPath, scope, fullContext),
   pickSessionFile: (sessionId) => ipcRenderer.invoke("files:pick", sessionId),
-  onHomeFiles: (cb) => subscribe<HomeFiles>("files:openInHome", cb),
+  onHomeFiles: (cb) => subscribe("files:openInHome", cb),
   homeFilesReady: () => ipcRenderer.invoke("files:homeFilesReady"),
   getTerminalCommands: () => ipcRenderer.invoke("terminalCommand:read"),
   installTerminalCommands: () => ipcRenderer.invoke("terminalCommand:install"),
@@ -136,31 +128,26 @@ const api: BirdsongApi = {
   confirmUnsavedChanges: (names) => ipcRenderer.invoke("files:confirmUnsaved", names),
   watchSessionFiles: (sessionId) => ipcRenderer.invoke("files:watch", sessionId),
   unwatchSessionFiles: (sessionId) => ipcRenderer.invoke("files:unwatch", sessionId),
-  onSessionFilesChanged: (cb) =>
-    subscribe<{ sessionId: string; folderId: string; paths: string[] | null }>("files:changed", cb),
+  onSessionFilesChanged: (cb) => subscribe("files:changed", cb),
   getExplorerState: (sessionId) => ipcRenderer.invoke("files:getExplorer", sessionId),
   saveExplorerState: (sessionId, state) => ipcRenderer.invoke("files:saveExplorer", sessionId, state),
-  onPrepareQuit: (cb) => subscribe<{ requestId: number }>("app:prepareQuit", cb),
+  onPrepareQuit: (cb) => subscribe("app:prepareQuit", cb),
   quitReady: (requestId, ok) => ipcRenderer.send("app:quitReady", requestId, ok),
-  getTranscript: (sessionId: string) => ipcRenderer.invoke("transcript:get", sessionId),
-  getSubagentTranscript: (sessionId: string, subagentId: string) =>
+  getTranscript: (sessionId) => ipcRenderer.invoke("transcript:get", sessionId),
+  getSubagentTranscript: (sessionId, subagentId) =>
     ipcRenderer.invoke("subagent:transcript", sessionId, subagentId),
-  findInSessions: (query: string, searchId: number) =>
-    ipcRenderer.invoke("sessions:findInSessions", query, searchId) as Promise<{ searchId: number }>,
+  findInSessions: (query, searchId) =>
+    ipcRenderer.invoke("sessions:findInSessions", query, searchId),
   stopFindInSessions: () => ipcRenderer.invoke("sessions:stopFindInSessions"),
-  navigateToEvent: (sessionId: string, turnId: string, eventId: string) =>
+  navigateToEvent: (sessionId, turnId, eventId) =>
     ipcRenderer.invoke("sessions:navigateEvent", sessionId, turnId, eventId),
-  onSessionsChanged: (cb) =>
-    subscribe<SessionListPayload>("sessions:changed", cb),
-  onSessionRemoved: (cb) => subscribe<{ message: string }>("session:removed", cb),
-  onTranscript: (cb) =>
-    subscribe<{ sessionId: string; turn: TranscriptTurn }>("transcript", cb),
-  onSubagentTurn: (cb) =>
-    subscribe<{ sessionId: string; subagentId: string; turn: TranscriptTurn }>("subagent:turn", cb),
-  onTranscriptReset: (cb) =>
-    subscribe<{ sessionId: string; turns: TranscriptTurn[]; draft?: string }>("transcript:reset", cb),
+  onSessionsChanged: (cb) => subscribe("sessions:changed", cb),
+  onSessionRemoved: (cb) => subscribe("session:removed", cb),
+  onTranscript: (cb) => subscribe("transcript", cb),
+  onSubagentTurn: (cb) => subscribe("subagent:turn", cb),
+  onTranscriptReset: (cb) => subscribe("transcript:reset", cb),
   onPromptComplete: (cb) => {
-    const unsubscribe = subscribe<{ sessionId: string; announced?: boolean }>("prompt:complete", cb);
+    const unsubscribe = subscribe("prompt:complete", cb);
     ipcRenderer.send("prompt:completionListenerReady");
     return unsubscribe;
   },
@@ -172,21 +159,12 @@ const api: BirdsongApi = {
   getVoicePreview: (voiceId) => ipcRenderer.invoke("voice:preview", voiceId),
   voiceAnswer: (offerSdp) => ipcRenderer.invoke("voice:answer", offerSdp),
   voiceConnection: (event) => ipcRenderer.send("voice:connection", event),
-  onVoiceCommand: (cb) => subscribe<VoiceCommand>("voice:command", cb),
-  onVoiceStatus: (cb) => subscribe<VoiceStatus>("voice:status", cb),
-  onNavigateToEvent: (cb) =>
-    subscribe<{ sessionId: string; turnId: string; eventId: string }>("navigate-event", cb),
-  onFindProgress: (cb) =>
-    subscribe<{
-      searchId: number;
-      scanned: number;
-      total: number;
-      matchCount: number;
-    }>("find:progress", cb),
-  onFindChunk: (cb) =>
-    subscribe<{ searchId: number; added: FindInSessionsHit[] }>("find:chunk", cb),
-  onFindDone: (cb) =>
-    subscribe<{ searchId: number; stopped: boolean }>("find:done", cb),
+  onVoiceCommand: (cb) => subscribe("voice:command", cb),
+  onVoiceStatus: (cb) => subscribe("voice:status", cb),
+  onNavigateToEvent: (cb) => subscribe("navigate-event", cb),
+  onFindProgress: (cb) => subscribe("find:progress", cb),
+  onFindChunk: (cb) => subscribe("find:chunk", cb),
+  onFindDone: (cb) => subscribe("find:done", cb),
 };
 
 contextBridge.exposeInMainWorld("birdsong", api);

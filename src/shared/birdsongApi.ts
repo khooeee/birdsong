@@ -1,8 +1,8 @@
+import type { BirdsongEvents, SessionListPayload } from "./birdsongEvents";
 import type { ComposerDraft } from "./composerDraft";
 import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
 import type { WorkingFolder } from "./workingFolder";
 import type { GitDiffScope, GitDiffSnapshot, GitFilePatch } from "./gitDiff";
-import type { ActiveTabId } from "./activeTabId";
 import type { AgentQuestionReply } from "./agentQuestionReply";
 import type { AgentKind } from "./agentKind";
 import type { AgentUsage } from "./agentUsage";
@@ -22,7 +22,6 @@ import type { Workflow } from "./workflow";
 import type { WorkflowsSnapshot } from "./workflowsSnapshot";
 import type { DirListing } from "./dirListing";
 import type { FindInFilesResult } from "./findInFilesResult";
-import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
 import type { SessionMcpChoices } from "./sessionMcpChoices";
@@ -30,25 +29,19 @@ import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
 import type { FileContent } from "./fileContent";
-import type { HomeFiles } from "./homeFiles";
 import type { TerminalCommand } from "./terminalCommand";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
-import type { Session, SlashCommand } from "./session";
+import type { Session } from "./session";
 import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
-import type { VoiceCommand } from "./voiceCommand";
 import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
 import type { VoiceStatus } from "./voiceStatus";
 
-export interface SessionListPayload {
-  pinned: Session[];
-  unpinned: Session[];
-  activeTabId: ActiveTabId;
-}
+type Subscription<K extends keyof BirdsongEvents> = (cb: (payload: BirdsongEvents[K]) => void) => () => void;
 
 export interface BirdsongApi {
   /** Agents whose CLI and ACP adapter are installed. */
@@ -73,7 +66,7 @@ export interface BirdsongApi {
   selectSessionDraftConfig: (id: string, category: ConfigMenuCategory, value: string) => Promise<NewSessionDraftChoices>;
   discardSessionDraft: (id: string) => Promise<void>;
   /** Slash commands for the new-session draft, including ones that arrive after it starts. */
-  onSessionDraftCommands: (cb: (payload: { id: string; commands: SlashCommand[] }) => void) => () => void;
+  onSessionDraftCommands: Subscription<"sessionDraft:commands">;
   createSession: (input: CreateSessionInput) => Promise<Session>;
   /** Session Folders to suggest for a new session, most recent first; shared with the iPhone app. */
   recentFolders: () => Promise<string[]>;
@@ -112,10 +105,10 @@ export interface BirdsongApi {
   listSessions: () => Promise<SessionListPayload>;
   readComposerDraft: (sessionId: string) => Promise<ComposerDraft>;
   saveComposerDraft: (sessionId: string, text: string) => Promise<ComposerDraft>;
-  onComposerDraft: (cb: (event: { sessionId: string; draft: ComposerDraft }) => void) => () => void;
+  onComposerDraft: Subscription<"composerDraft:changed">;
   readSessionBookmarks: (sessionId: string) => Promise<SessionBookmarkSnapshot>;
   setSessionBookmark: (sessionId: string, turnId: string, eventId: string, saved: boolean) => Promise<SessionBookmarkSnapshot>;
-  onSessionBookmarks: (cb: (event: { sessionId: string; snapshot: SessionBookmarkSnapshot }) => void) => () => void;
+  onSessionBookmarks: Subscription<"bookmarks:changed">;
   sendPrompt: (sessionId: string, text: string, draftRevision?: number) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
@@ -209,7 +202,7 @@ export interface BirdsongApi {
   /** Native Open File dialog; returns an absolute path, null when cancelled. */
   pickSessionFile: (sessionId: string) => Promise<string | null>;
   /** Files from Finder or the `birdsong` command, sent once `homeFilesReady` says the renderer is listening. */
-  onHomeFiles: (cb: (payload: HomeFiles) => void) => () => void;
+  onHomeFiles: Subscription<"files:openInHome">;
   homeFilesReady: () => Promise<void>;
   /** The `birdsong` terminal command's names; installing links the missing ones onto PATH. */
   getTerminalCommands: () => Promise<TerminalCommand[]>;
@@ -237,45 +230,28 @@ export interface BirdsongApi {
   watchSessionFiles: (sessionId: string) => Promise<void>;
   unwatchSessionFiles: (sessionId: string) => Promise<void>;
   /** Absolute paths that changed under a watched root; null means too many to list. */
-  onSessionFilesChanged: (cb: (payload: { sessionId: string; folderId: string; paths: string[] | null }) => void) => () => void;
+  onSessionFilesChanged: Subscription<"files:changed">;
   /** The session's saved file explorer (tree, tabs, scroll), or null for a fresh one. */
   getExplorerState: (sessionId: string) => Promise<PersistedExplorer | null>;
   saveExplorerState: (sessionId: string, state: PersistedExplorer) => Promise<void>;
   /** Main is about to quit: settle unsaved files, then answer with `quitReady` (false cancels). */
-  onPrepareQuit: (cb: (payload: { requestId: number }) => void) => () => void;
+  onPrepareQuit: Subscription<"app:prepareQuit">;
   quitReady: (requestId: number, ok: boolean) => void;
   getTranscript: (sessionId: string) => Promise<TranscriptTurn[]>;
   getSubagentTranscript: (sessionId: string, subagentId: string) => Promise<TranscriptTurn[]>;
   findInSessions: (query: string, searchId: number) => Promise<{ searchId: number }>;
   stopFindInSessions: () => Promise<void>;
-  onFindProgress: (
-    cb: (payload: {
-      searchId: number;
-      scanned: number;
-      total: number;
-      matchCount: number;
-    }) => void,
-  ) => () => void;
-  onFindChunk: (
-    cb: (payload: { searchId: number; added: FindInSessionsHit[] }) => void,
-  ) => () => void;
-  onFindDone: (
-    cb: (payload: { searchId: number; stopped: boolean }) => void,
-  ) => () => void;
-  onSessionsChanged: (cb: (payload: SessionListPayload) => void) => () => void;
-  onSessionRemoved: (cb: (payload: { message: string }) => void) => () => void;
-  onTranscript: (
-    cb: (payload: { sessionId: string; turn: TranscriptTurn }) => void,
-  ) => () => void;
-  onSubagentTurn: (
-    cb: (payload: { sessionId: string; subagentId: string; turn: TranscriptTurn }) => void,
-  ) => () => void;
+  onFindProgress: Subscription<"find:progress">;
+  onFindChunk: Subscription<"find:chunk">;
+  onFindDone: Subscription<"find:done">;
+  onSessionsChanged: Subscription<"sessions:changed">;
+  onSessionRemoved: Subscription<"session:removed">;
+  onTranscript: Subscription<"transcript">;
+  onSubagentTurn: Subscription<"subagent:turn">;
   /** `draft` seeds the composer (fork on a user message). */
-  onTranscriptReset: (
-    cb: (payload: { sessionId: string; turns: TranscriptTurn[]; draft?: string }) => void,
-  ) => () => void;
+  onTranscriptReset: Subscription<"transcript:reset">;
   /** `announced`: the voice agent will speak about it, so skip the completion sound. */
-  onPromptComplete: (cb: (payload: { sessionId: string; announced?: boolean }) => void) => () => void;
+  onPromptComplete: Subscription<"prompt:complete">;
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
   toggleVoice: (sessionId: string) => Promise<void>;
   getVoiceStatus: () => Promise<VoiceStatus>;
@@ -289,9 +265,9 @@ export interface BirdsongApi {
   /** Exchange the WebRTC SDP offer for Inworld's answer (main holds the key). */
   voiceAnswer: (offerSdp: string) => Promise<string>;
   voiceConnection: (event: VoiceConnectionEvent) => void;
-  onVoiceCommand: (cb: (command: VoiceCommand) => void) => () => void;
-  onVoiceStatus: (cb: (status: VoiceStatus) => void) => () => void;
-  onNavigateToEvent: (cb: (payload: { sessionId: string; turnId: string; eventId: string }) => void) => () => void;
+  onVoiceCommand: Subscription<"voice:command">;
+  onVoiceStatus: Subscription<"voice:status">;
+  onNavigateToEvent: Subscription<"navigate-event">;
   navigateToEvent: (sessionId: string, turnId: string, eventId: string) => Promise<void>;
 }
 

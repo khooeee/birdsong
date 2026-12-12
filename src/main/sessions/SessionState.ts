@@ -12,7 +12,7 @@ import { keepHomeFirst } from "../railLists/keepHomeFirst";
 import type { SessionRailLists } from "../railLists/SessionRailLists";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
 import type { SessionObserver } from "./SessionObserver";
-import type { SessionEventListener } from "./SessionEventListener";
+import type { SessionEvent } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
 import type { ManagedSession } from "./ManagedSession";
@@ -40,7 +40,7 @@ export class SessionState {
   steeringSupport = new AgentSteeringSupport();
   observer: SessionObserver | null = null;
   /** Main-process taps on every renderer event (remote clients). */
-  listeners = listenerSet<Parameters<SessionEventListener>>();
+  listeners = listenerSet<SessionEvent>();
 
   /** Rail order. Every write keeps Home first, so pinning, forking and reopening never move it. */
   get railLists(): SessionRailLists {
@@ -134,8 +134,9 @@ export class SessionState {
     });
   }
 
-  send(channel: string, payload: unknown): void {
+  readonly send = (...event: SessionEvent): void => {
+    const [channel, payload] = event;
     this.window?.webContents.send(channel, payload);
-    this.listeners.notify(channel, payload);
-  }
+    this.listeners.notify(...event);
+  };
 }

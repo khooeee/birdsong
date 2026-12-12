@@ -1,3 +1,5 @@
+import type { FindEvents } from "../../shared/birdsongEvents";
+import type { SessionEventListener } from "../sessions/SessionEventListener";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import type { FindInSessionsHit } from "../../shared/findInSessionsHit";
 import { findInSessionSource } from "./findInSessionSource";
@@ -10,7 +12,7 @@ export type FindHost = {
   isCurrent: (token: number) => boolean;
   sessionIds: () => Iterable<string>;
   hydratedSource: (sessionId: string) => FindSource | null;
-  send: (channel: string, payload: unknown) => void;
+  send: SessionEventListener<keyof FindEvents>;
 };
 
 /** Uncapped disk+memory history search with chunked IPC progress. */

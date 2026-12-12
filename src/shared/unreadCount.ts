@@ -1,4 +1,4 @@
-import type { SessionListPayload } from "./birdsongApi";
+import type { SessionListPayload } from "./birdsongEvents";
 
 /** Sessions in the rail with a reply nobody has read. */
 export function unreadCount({ pinned, unpinned }: SessionListPayload): number {

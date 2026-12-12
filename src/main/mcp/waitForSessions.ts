@@ -1,6 +1,6 @@
 import { agentTurns } from "../../shared/agentTurns";
 import { isSessionBusy } from "../sessions/isSessionBusy";
-import { mayEndTurn } from "../sessions/mayEndTurn";
+import { onPossibleTurnEnd } from "../sessions/onPossibleTurnEnd";
 import type { SessionManager } from "../sessions/SessionManager";
 
 /** Under the 60 s MCP tool timeout Codex and Pi apply by default. */
@@ -42,9 +42,7 @@ export async function waitForSessions(
   const done = AbortSignal.any([signal, AbortSignal.timeout(waitMs)]);
   let changed = () => {};
   done.addEventListener("abort", () => changed(), { once: true });
-  const unsubscribe = sessions.subscribe((channel, payload) => {
-    if (mayEndTurn(channel, payload)) changed();
-  });
+  const unsubscribe = sessions.subscribe(onPossibleTurnEnd(() => changed()));
   try {
     while (!done.aborted) {
       // Arm before checking, so a change during the check is not missed.

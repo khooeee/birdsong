@@ -1,13 +1,13 @@
 import { BrowserWindow, Menu, type MenuItemConstructorOptions } from "electron";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
+import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
 
-type SelectOption = Extract<acp.SessionConfigOption, { type: "select" }>;
 type ConfigChoice = { configId: string; value: string };
 type OnSelect = (choice: ConfigChoice) => void;
 
 function choiceItem(
-  option: SelectOption,
+  option: SessionConfigSelect,
   choice: acp.SessionConfigSelectOption,
   onSelect: OnSelect,
 ): MenuItemConstructorOptions {
@@ -23,7 +23,7 @@ function choiceItem(
 }
 
 /** Radio items for an option's values; grouped values get a disabled header per group. */
-function choiceItems(option: SelectOption, onSelect: OnSelect): MenuItemConstructorOptions[] {
+function choiceItems(option: SessionConfigSelect, onSelect: OnSelect): MenuItemConstructorOptions[] {
   return option.options.flatMap((entry, index): MenuItemConstructorOptions[] => {
     if (!("group" in entry)) return [choiceItem(option, entry, onSelect)];
     return [
@@ -40,13 +40,12 @@ function choiceItems(option: SelectOption, onSelect: OnSelect): MenuItemConstruc
  */
 export function showConfigOptionMenu(
   win: BrowserWindow | null,
-  options: acp.SessionConfigOption[],
+  selects: SessionConfigSelect[],
   category: ConfigMenuCategory,
 ): Promise<ConfigChoice | null> {
   if (!win || win.isDestroyed()) return Promise.resolve(null);
   let resolve: (choice: ConfigChoice | null) => void = () => undefined;
   const picked = new Promise<ConfigChoice | null>((done) => { resolve = done; });
-  const selects = options.filter((option): option is SelectOption => option.type === "select");
   const items = selects
     .filter((option) => option.category === category)
     .flatMap((option) => choiceItems(option, resolve));

@@ -1,4 +1,4 @@
-import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
+import { configChoices, type SessionConfigSelect } from "../../../shared/sessionConfigSelect";
 import { ModalSelect } from "../modals/ModalSelect";
 
 interface Props {
@@ -12,9 +12,7 @@ interface Props {
 export function NewSessionConfigSelect({ label, config, loading, disabled, onChange }: Props) {
   const choices = config?.options ?? [];
   const current = config?.currentValue ?? "";
-  const includesCurrent = choices.some((entry) =>
-    "group" in entry ? entry.options.some((option) => option.value === current) : entry.value === current,
-  );
+  const includesCurrent = config && configChoices(config).some((choice) => choice.value === current);
   return (
     <label>
       {label}

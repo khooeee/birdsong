@@ -93,7 +93,7 @@ function refreshMenus() {
   refreshSessionMenuItems(railMode(), hasSessions(), sessions.getSettings().editorWordWrap);
 }
 
-sessions.subscribe((channel) => {
+sessions.subscribe((channel, _payload) => {
   if (channel === "sessions:changed") refreshMenus();
   if (channel === "keybindings:changed") buildAppMenu(menuOptions);
 });
