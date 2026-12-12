@@ -9,8 +9,18 @@
 .cron-form h3,
 .cron-details h3 { margin: 0; }
 .crons-hint { color: var(--text); margin: 0; line-height: 1.5; }
-.crons-list { list-style: none; padding: 0; margin: 0 0 12px; }
-.cron-row { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.crons-list { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0 0 12px; }
+.cron-row {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  transition: border-color 120ms, background 120ms;
+}
+.cron-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--bg-2);
+}
 .cron-details { min-width: 0; overflow-wrap: anywhere; }
 .cron-details p { margin: 6px 0; }
 .cron-summary,
