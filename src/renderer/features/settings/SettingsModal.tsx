@@ -28,6 +28,7 @@ import { SettingsSearch } from "./SettingsSearch";
 import type { SettingsSearchResult } from "./SettingsSearchResult";
 import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
+import { SnoozeSettingsFields } from "./SnoozeSettingsFields";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
 
@@ -35,14 +36,10 @@ const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id
 
 let lastSettingsSection: SettingsSection = "general";
 
-function resolveSection(initial?: string): SettingsSection {
-  return initial && (sectionOrder as readonly string[]).includes(initial)
-    ? (initial as SettingsSection)
-    : lastSettingsSection;
-}
-
 export function SettingsModal({ onClose, initialSection }: { onClose: () => void; initialSection?: string }) {
-  const [section, setSection] = useState<SettingsSection>(() => resolveSection(initialSection));
+  const [section, setSection] = useState(
+    () => sectionOrder.find((id) => id === initialSection) ?? lastSettingsSection,
+  );
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [theme, setTheme] = useState(() => themePreferences.get());
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
@@ -275,6 +272,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         <SettingsPanel titleId={titleId} section="crons" active={section}>
           <div className="settings-fields">
             <CronsSettingsFields editor={crons} busy={busy} />
+          </div>
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="snoozes" active={section}>
+          <div className="settings-fields">
+            <SnoozeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="workflows" active={section}>

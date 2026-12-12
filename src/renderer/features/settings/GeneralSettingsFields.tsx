@@ -73,25 +73,6 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
         when its agent restarts.
       </div>
-      <h3 className="settings-section">Snooze</h3>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.snoozeNextDayEnabled}
-          disabled={busy}
-          onChange={(e) => onChange({ snoozeNextDayEnabled: e.target.checked })}
-        />
-        Use a set time for next-day snoozes
-      </label>
-      <label>
-        Re-pin time (local time)
-        <input
-          type="time"
-          value={draft.snoozeNextDayTime}
-          disabled={busy || !draft.snoozeNextDayEnabled}
-          onChange={(e) => onChange({ snoozeNextDayTime: e.target.value })}
-        />
-      </label>
       {isMac && <TerminalCommandFields busy={busy} />}
       <h3 className="settings-section">Traces</h3>
       <label>
