@@ -3,7 +3,6 @@ import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 export function OpenTelemetrySettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <div className="settings-field">
-      <h3 className="settings-section">Traces</h3>
       <label>
         OpenTelemetry server
         <input
