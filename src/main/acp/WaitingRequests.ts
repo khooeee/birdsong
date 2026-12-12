@@ -38,12 +38,14 @@ export class WaitingRequests<Request extends { requestId: string }, Answer> {
     if (index === 0) this.show(this.waiting[0]?.request ?? null);
   }
 
-  /** Answer every waiting request the same way, such as cancelled on Stop. */
-  settleAll(answer: Answer | null): void {
+  /** Settle every matching request and show the next one if the head of the queue changed. */
+  settleAll(answer: Answer | null, matches: (request: Request) => boolean = () => true): void {
     const waiting = this.waiting;
-    if (!waiting.length) return;
     this.waiting = [];
-    for (const entry of waiting) entry.resolve(answer);
-    this.show(null);
+    for (const entry of waiting) {
+      if (matches(entry.request)) entry.resolve(answer);
+      else this.waiting.push(entry);
+    }
+    if (waiting[0] !== this.waiting[0]) this.show(this.waiting[0]?.request ?? null);
   }
 }

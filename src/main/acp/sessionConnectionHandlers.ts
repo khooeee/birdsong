@@ -27,7 +27,7 @@ type SessionConnectionHost = {
     updates: SessionUpdateRouter;
     permissions: PendingPermissions;
     noteSystem: (text: string) => void;
-    ask: (question: AgentQuestion, signal?: AbortSignal) => Promise<AgentQuestionReply | null>;
+    ask: (question: AgentQuestion, signal?: AbortSignal, keepAfterTurn?: boolean) => Promise<AgentQuestionReply | null>;
   } | null;
 };
 
@@ -74,7 +74,10 @@ export function sessionConnectionHandlers({
       if (isDisposed() || runner.stopRequested) return { action: "cancel" };
       // A form Birdsong cannot show, or one not tied to a session, reads to the agent as skipped.
       if (!question || !target) return { action: "decline" };
-      return (await target.ask(question, signal)) ?? { action: "cancel" };
+      const codex = params._meta?.codex;
+      // Codex's async question stays open after the turn that asked it finishes.
+      const keepAfterTurn = isRecord(codex) && codex.delivery === "async";
+      return (await target.ask(question, signal, keepAfterTurn)) ?? { action: "cancel" };
     },
     onTodosUpdated: () => noteSystem("Todos updated"),
     onSessionUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.update(sessionId, update),
