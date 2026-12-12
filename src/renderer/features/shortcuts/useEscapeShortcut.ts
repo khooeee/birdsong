@@ -6,12 +6,16 @@ import { matchesKeybinding } from "./desktopKeybindings";
 import { isBareEscape } from "./isBareEscape";
 import { dispatchEscapeShortcuts } from "./shortcutKeyListeners";
 
-/** Handles Escape after focused controls, then gives unhandled presses to workspace shortcuts. */
+/**
+ * Handles Escape after focused controls, then gives unhandled presses to workspace shortcuts.
+ * In Sessions mode it stops a running session first, then closes the find bar, then turn details.
+ */
 export function useEscapeShortcut({
   activeSession,
   blocked,
   findOpen,
   rightRailOpen,
+  shellRunning,
   setFindOpen,
   setFindQuery,
   onCloseRightRail,
@@ -20,6 +24,7 @@ export function useEscapeShortcut({
   blocked: boolean;
   findOpen: boolean;
   rightRailOpen: boolean;
+  shellRunning: boolean;
   setFindOpen: (open: boolean) => void;
   setFindQuery: (query: string) => void;
   onCloseRightRail: () => void;
@@ -30,6 +35,15 @@ export function useEscapeShortcut({
       if (document.querySelector('[role="menu"]')) return;
       const escape = isBareEscape(event);
       if (railModeStore.getSnapshot() === "sessions") {
+        const stop = (sessionId: string) => {
+          event.preventDefault();
+          void window.birdsong.cancelPrompt(sessionId).catch(console.error);
+        };
+        if (activeSession && (activeSession.status === "running" || shellRunning) &&
+            matchesKeybinding(event, "stopAgent")) {
+          stop(activeSession.id);
+          return;
+        }
         if (escape && findOpen) {
           event.preventDefault();
           setFindOpen(false);
@@ -42,10 +56,8 @@ export function useEscapeShortcut({
           return;
         }
         // ACP v1 can leave a session marked ready while the agent does work it started on its own.
-        if (activeSession && (activeSession.status === "running" || activeSession.status === "ready") &&
-            matchesKeybinding(event, "stopAgent")) {
-          event.preventDefault();
-          void window.birdsong.cancelPrompt(activeSession.id).catch(console.error);
+        if (activeSession?.status === "ready" && matchesKeybinding(event, "stopAgent")) {
+          stop(activeSession.id);
           return;
         }
       }
@@ -58,6 +70,7 @@ export function useEscapeShortcut({
     blocked,
     findOpen,
     rightRailOpen,
+    shellRunning,
     setFindOpen,
     setFindQuery,
     onCloseRightRail,

@@ -39,6 +39,7 @@ export function useAppShortcuts({
   showFindInSessions,
   findOpen,
   rightRailOpen,
+  shellRunning,
   sessionFilter,
   setFindOpen,
   setFindQuery,
@@ -55,6 +56,8 @@ export function useAppShortcuts({
   showFindInSessions: boolean;
   findOpen: boolean;
   rightRailOpen: boolean;
+  /** A `!` command is running in the active session. */
+  shellRunning: boolean;
   sessionFilter: SessionFilter;
   setFindOpen: (open: boolean) => void;
   setFindQuery: (query: string) => void;
@@ -284,6 +287,7 @@ export function useAppShortcuts({
     blocked,
     findOpen,
     rightRailOpen,
+    shellRunning,
     setFindOpen,
     setFindQuery,
     onCloseRightRail,
