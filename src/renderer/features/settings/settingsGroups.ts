@@ -5,6 +5,7 @@ import { GearIcon } from "./GearIcon";
 import { KeyboardIcon } from "./KeyboardIcon";
 import { PhoneIcon } from "./PhoneIcon";
 import { ServerIcon } from "./ServerIcon";
+import { SnoozeIcon } from "./SnoozeIcon";
 import { ThemeIcon } from "./ThemeIcon";
 import { WorkflowIcon } from "./WorkflowIcon";
 
@@ -27,6 +28,7 @@ export const settingsGroups = [
     label: "Scheduling",
     sections: [
       { id: "crons", label: "Crons", Icon: CalendarIcon },
+      { id: "snoozes", label: "Snoozes", Icon: SnoozeIcon },
       { id: "workflows", label: "Workflows", Icon: WorkflowIcon },
     ],
   },
