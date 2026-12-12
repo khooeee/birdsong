@@ -1,6 +1,6 @@
 import UIKit
 
-/// One agent in the Agent Health sheet: installed and latest versions, install source, adapter, sign-in and Update.
+/// Shows one agent's installed and latest versions, install source and update action.
 final class AgentHealthView: UIStackView {
     struct Model {
         let name: String
@@ -53,11 +53,9 @@ final class AgentHealthView: UIStackView {
         if health.updateAvailable == true {
             addArrangedSubview(UsageMeterView.label("Outdated", style: .subheadline, color: .systemOrange))
         }
-        let extra = [health.source, health.adapterVersion.map { "ACP adapter \($0)" }].compactMap { $0 }
-        if !extra.isEmpty {
-            addArrangedSubview(UsageMeterView.label(extra.joined(separator: " · "), style: .footnote, color: .secondaryLabel))
+        if let source = health.source {
+            addArrangedSubview(UsageMeterView.label(source, style: .footnote, color: .secondaryLabel))
         }
-        AgentSignInText.labels(health.signIn, loginCommand: health.loginCommand).forEach(addArrangedSubview)
     }
 
     private static func versionText(_ health: AgentHealth) -> String {

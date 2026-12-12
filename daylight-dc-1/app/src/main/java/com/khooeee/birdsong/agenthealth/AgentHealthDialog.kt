@@ -22,7 +22,7 @@ import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.StreamState
 
-/** Every agent's CLI on the Mac, outdated ones first: install, versions and sign-in, checked fresh on open and Refresh. */
+/** Checks CLI installations and available updates on the Mac on open and refresh, listing outdated agents first. */
 @Composable
 fun AgentHealthDialog(client: BirdsongClient, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()

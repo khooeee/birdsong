@@ -6,7 +6,7 @@ import { AgentHealthRow } from "./AgentHealthRow";
 import { useAgentHealth } from "./useAgentHealth";
 import "./agentHealth.css";
 
-/** Every agent's CLI: installed or not, its version and sign-in, checked fresh each time it opens. */
+/** Checks each agent's CLI installation and available updates whenever the window opens. */
 export function AgentHealthModal({ onClose }: { onClose: () => void }) {
   const { health, notes, reading, updating, refresh, update } = useAgentHealth();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -41,8 +41,6 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
               <th scope="col">Installed version</th>
               <th scope="col">Latest version</th>
               <th scope="col">Install source</th>
-              <th scope="col">ACP adapter</th>
-              <th scope="col">Signed in</th>
               <th scope="col">Update</th>
             </tr>
           </thead>
