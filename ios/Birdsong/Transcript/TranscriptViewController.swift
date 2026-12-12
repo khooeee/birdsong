@@ -83,10 +83,10 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         composer.setDraft(draft.text)
         composer.onStop = { [weak self] in self?.stop() }
         composer.show(session)
-        composer.permissionBar.connect(client: client, sessionId: session.id)
-        composer.permissionBar.onError = { [weak self] error in self?.showError(error) }
-        composer.questionCard.connect(client: client, sessionId: session.id)
-        composer.questionCard.onError = { [weak self] error in self?.showError(error) }
+        for card in [composer.permissionBar, composer.questionCard] {
+            card.connect(client: client, sessionId: session.id)
+            card.onError = { [weak self] error in self?.showError(error) }
+        }
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.usage = session.usage
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }

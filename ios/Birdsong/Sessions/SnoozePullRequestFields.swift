@@ -4,7 +4,7 @@ final class SnoozePullRequestFields: UIStackView {
     private var selection: GitHubPullRequest?
     private var usesPaste = false
     private var candidates: [GitHubPullRequest] = []
-    private let menuButton = UIButton(configuration: .gray())
+    private let menuButton = UIButton.formMenu(label: "Pull request")
     private let urlField = UITextField()
     private let openButton = UIButton(type: .system)
     var onChange: (() -> Void)?
@@ -23,12 +23,6 @@ final class SnoozePullRequestFields: UIStackView {
 
         axis = .vertical
         spacing = 8
-        menuButton.configuration?.image = UIImage(systemName: "chevron.down")
-        menuButton.configuration?.imagePlacement = .trailing
-        menuButton.configuration?.imagePadding = 8
-        menuButton.contentHorizontalAlignment = .fill
-        menuButton.showsMenuAsPrimaryAction = true
-        menuButton.accessibilityLabel = "Pull request"
 
         urlField.borderStyle = .roundedRect
         urlField.placeholder = "https://github.com/owner/repo/pull/123"
@@ -79,8 +73,7 @@ final class SnoozePullRequestFields: UIStackView {
     private func update() {
         let selected = usesPaste ? nil : selection ?? candidates.first
         let pasteTitle = "Paste a URL…"
-        menuButton.configuration?.title = selected?.label ?? pasteTitle
-        menuButton.accessibilityValue = selected?.label ?? pasteTitle
+        menuButton.showSelection(selected?.label ?? pasteTitle)
         let choices = candidates.map { pr in
             UIAction(title: pr.label, state: pr == selected ? .on : .off) { [weak self] _ in
                 guard let self else { return }

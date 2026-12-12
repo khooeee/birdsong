@@ -99,7 +99,9 @@ export function ChatPanel({
       {session.question && (
         <QuestionCard key={session.question.requestId} sessionId={session.id} question={session.question} />
       )}
-      {session.permissionRequest && <PermissionBar sessionId={session.id} request={session.permissionRequest} />}
+      {session.permissionRequest && (
+        <PermissionBar key={session.permissionRequest.requestId} sessionId={session.id} request={session.permissionRequest} />
+      )}
 
       <ChatComposer
         session={session}

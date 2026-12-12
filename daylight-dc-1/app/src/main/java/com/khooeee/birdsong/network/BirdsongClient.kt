@@ -12,6 +12,7 @@ import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -43,8 +44,8 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions"))
     }
 
-    /** Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set. */
     /**
+     * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
      * A [prompt] is sent as the first message; a [shell] command runs on the Mac instead, like `!` in the composer.
      * Without a [title], agents that title sessions replace the placeholder one.
      */
@@ -109,13 +110,18 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST")
     }
 
-    suspend fun snoozeSession(sessionId: String, at: String, prompt: String) {
+    private suspend fun sendSnooze(
+        sessionId: String, prompt: String? = null, trigger: JsonObjectBuilder.() -> Unit,
+    ) {
         val body = buildJsonObject {
-            put("at", at)
-            put("prompt", prompt)
+            trigger()
+            prompt?.let { put("prompt", it) }
         }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
+
+    suspend fun snoozeSession(sessionId: String, at: String, prompt: String) =
+        sendSnooze(sessionId, prompt) { put("at", at) }
 
     /** Cancels the snooze and pins the session. */
     suspend fun cancelSnooze(sessionId: String) {
@@ -143,27 +149,18 @@ class BirdsongClient(val config: ServerConfig) {
             "commitStatus" -> "pullRequestCommitStatusUrl"
             else -> "pullRequestUrl"
         }
-        val body = buildJsonObject {
+        sendSnooze(sessionId, prompt) {
             put(key, url)
-            put("prompt", prompt)
             put("rememberPullRequest", rememberUrl)
         }
-        http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 
-    /** Waits for another session to finish; one that is already idle ends the snooze at once. */
-    suspend fun snoozeSessionAfterSession(sessionId: String, afterSessionId: String, prompt: String) {
-        val body = buildJsonObject {
-            put("afterSessionId", afterSessionId)
-            put("prompt", prompt)
-        }
-        http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
-    }
+    /** Waits for another session to finish. An idle session ends the snooze at once. */
+    suspend fun snoozeSessionAfterSession(sessionId: String, afterSessionId: String, prompt: String) =
+        sendSnooze(sessionId, prompt) { put("afterSessionId", afterSessionId) }
 
-    suspend fun snoozeSessionInGroup(sessionId: String, group: String) {
-        val body = buildJsonObject { put("group", group) }
-        http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
-    }
+    suspend fun snoozeSessionInGroup(sessionId: String, group: String) =
+        sendSnooze(sessionId) { put("group", group) }
 
     suspend fun wakeSnoozeGroup(group: String) {
         val body = buildJsonObject { put("group", group) }
