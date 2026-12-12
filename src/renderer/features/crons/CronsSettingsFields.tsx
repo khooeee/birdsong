@@ -6,7 +6,11 @@ import type { useCronsEditor } from "./useCronsEditor";
 import "./crons.css";
 
 /** Settings → Crons: list, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
-export function CronsSettingsFields({ editor, busy }: { editor: ReturnType<typeof useCronsEditor>; busy: boolean }) {
+export function CronsSettingsFields({ editor, busy, workflowNames }: {
+  editor: ReturnType<typeof useCronsEditor>;
+  busy: boolean;
+  workflowNames: string[];
+}) {
   const { snapshot, error, editing, edit, cancelEdit, save, addRef } = editor;
   const blocked = busy || editor.blocked;
   const crons = snapshot?.crons ?? [];
@@ -15,11 +19,12 @@ export function CronsSettingsFields({ editor, busy }: { editor: ReturnType<typeo
 
   return (
     <>
-      <p className="crons-hint">Each enabled cron starts a new session or sends its prompt to Home. Birdsong skips runs scheduled while the app is closed, and notifies you when a run fails. Changes to crons save right away.</p>
+      <p className="crons-hint">Schedule a prompt or workflow in a new session, or send a prompt to Home. Birdsong skips runs while the app is closed and notifies you when a run fails. Changes save right away.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading crons…</p>}
       {editing !== null ? (
-        <CronForm key={editing} cron={crons[editing] ?? null} busy={blocked} onSave={saveEntry} onCancel={cancelEdit} />
+        <CronForm key={editing} cron={crons[editing] ?? null} workflowNames={workflowNames}
+          busy={blocked} onSave={saveEntry} onCancel={cancelEdit} />
       ) : (
         <>
           {snapshot && !snapshot.errors.length && !crons.length && <p className="crons-hint">No crons yet.</p>}
@@ -28,9 +33,14 @@ export function CronsSettingsFields({ editor, busy }: { editor: ReturnType<typeo
               <li key={index} className="cron-row">
                 <div className="cron-details">
                   <h3>{cronLabel(cron)}</h3>
-                  <p className="cron-summary"><code>{cron.cron}</code> · {cron.target === "home" ? "→ Home" : cron.agent && AGENT_LABELS[cron.agent]} · {cron.enabled === true ? "Enabled" : "Disabled"}{cron.target !== "home" && cron.pin === true ? " · Pinned" : ""}</p>
+                  <p className="cron-summary">
+                    <code>{cron.cron}</code> · {cron.target === "home" ? "→ Home" : cron.agent && AGENT_LABELS[cron.agent]}
+                    {cron.workflow && (cron.title?.trim() ? ` · Workflow “${cron.workflow}”` : " · Workflow")}
+                    {cron.enabled === true ? " · Enabled" : " · Disabled"}
+                    {cron.target !== "home" && cron.pin === true && " · Pinned"}
+                  </p>
                   {cron.target !== "home" && <p className="cron-path">{cron.cwd}</p>}
-                  <p className="cron-prompt">{cron.prompt}</p>
+                  {cron.prompt && <p className="cron-prompt">{cron.prompt}</p>}
                 </div>
                 <div className="cron-actions">
                   <button type="button" className="btn" disabled={blocked} onClick={() => edit(index)}>Edit</button>

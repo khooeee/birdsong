@@ -228,7 +228,8 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       />
     ),
     voice: <VoiceSettingsFields {...fields} />,
-    crons: <CronsSettingsFields editor={crons} busy={busy} />,
+    crons: <CronsSettingsFields editor={crons} busy={busy}
+      workflowNames={workflows.snapshot?.workflows.map(({ name }) => name) ?? []} />,
     snoozes: <SnoozeSettingsFields {...fields} />,
     workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} />,
   };

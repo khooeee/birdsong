@@ -7,9 +7,9 @@ import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
 import { Modal } from "../modals/Modal";
-import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { useWorkflowNames } from "../workflows/useWorkflowNames";
+import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAgentShortcuts } from "./useAgentShortcuts";
@@ -186,15 +186,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           onSubmit={() => void create()}
         />
       </label>
-      {workflowNames.length > 0 && (
-        <label>
-          Workflow
-          <ModalSelect value={workflow} disabled={busy} onChange={(e) => setWorkflow(e.target.value)}>
-            <option value="">None</option>
-            {workflowNames.map((name) => <option key={name} value={name}>{name}</option>)}
-          </ModalSelect>
-        </label>
-      )}
+      <WorkflowSelect names={workflowNames} value={workflow} disabled={busy} onChange={setWorkflow} />
       <label>
         {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
         {asksPrompt ? (

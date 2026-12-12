@@ -6,27 +6,31 @@ import type { CronTarget } from "../../../shared/cronTarget";
 import { errorMessage } from "../../../shared/errorMessage";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
+import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import type { CronDraft } from "./CronDraft";
 import { cronFromDraft } from "./cronFromDraft";
 
-export function CronForm({ cron, busy, onSave, onCancel }: {
+export function CronForm({ cron, workflowNames, busy, onSave, onCancel }: {
   cron: CronInput | null;
+  workflowNames: string[];
   busy: boolean;
   onSave: (input: CronInput) => Promise<void>;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<CronDraft>(() => ({
     title: "", agent: getAppSettingsCache().lastAgent, cwd: getAppSettingsCache().lastCwd,
-    cron: "0 9 * * 1-5", prompt: "", enabled: false, pin: false, ...cron, target: cron?.target ?? "new",
+    cron: "0 9 * * 1-5", enabled: false, pin: false, ...cron, target: cron?.target ?? "new", prompt: cron?.prompt ?? "",
   }));
   const home = draft.target === "home";
+  const runsWorkflow = !home && !!draft.workflow;
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const blocked = busy || picking;
+  const canSave = !blocked && !!draft.cron.trim() && (home || !!draft.cwd.trim()) && (runsWorkflow || !!draft.prompt.trim());
   const patch = (value: Partial<CronDraft>) => setDraft((current) => ({ ...current, ...value }));
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!blocked) void onSave(cronFromDraft(draft));
+    if (canSave) void onSave(cronFromDraft(draft));
   };
   const browse = async () => {
     setPicking(true);
@@ -45,17 +49,6 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
     <form className="cron-form" onSubmit={submit}>
       <h3>{cron ? "Edit cron" : "New cron"}</h3>
       <label>
-        Prompt
-        <textarea autoFocus required rows={4} value={draft.prompt} disabled={blocked}
-          onChange={(event) => patch({ prompt: event.target.value })} />
-      </label>
-      <label>
-        Schedule (local time)
-        <input required value={draft.cron} disabled={blocked} spellCheck={false} aria-describedby="cron-schedule-help"
-          onChange={(event) => patch({ cron: event.target.value })} placeholder="0 9 * * 1-5" />
-      </label>
-      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.</p>
-      <label>
         Send to
         <ModalSelect value={draft.target} disabled={blocked}
           onChange={(event) => patch({ target: event.target.value as CronTarget })}>
@@ -63,6 +56,21 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
           <option value="home">Home session</option>
         </ModalSelect>
       </label>
+      {!home && <WorkflowSelect names={workflowNames} value={draft.workflow ?? ""} disabled={blocked}
+        onChange={(name) => patch({ workflow: name || undefined })} />}
+      <label>
+        {runsWorkflow ? "Workflow input (optional)" : "Prompt"}
+        <textarea autoFocus required={!runsWorkflow} rows={4} value={draft.prompt} disabled={blocked}
+          placeholder={runsWorkflow ? "Available to workflow steps as {{input}}" : undefined}
+          onChange={(event) => patch({ prompt: event.target.value })} />
+      </label>
+      {runsWorkflow && <p className="crons-hint">Each run starts a new session even if an earlier run is still active.</p>}
+      <label>
+        Schedule (local time)
+        <input required value={draft.cron} disabled={blocked} spellCheck={false} aria-describedby="cron-schedule-help"
+          onChange={(event) => patch({ cron: event.target.value })} placeholder="0 9 * * 1-5" />
+      </label>
+      <p id="cron-schedule-help" className="crons-hint">Minute · hour · day of month · month · day of week (0 = Sun … 6 = Sat). Example: 0 9 * * 1-5 runs Mon–Fri at 9 AM.</p>
       {home ? (
         <p className="crons-hint">
           {getAppSettingsCache().homeCwd
@@ -105,8 +113,7 @@ export function CronForm({ cron, busy, onSave, onCancel }: {
       {error && <p className="crons-error" role="alert">{error}</p>}
       <div className="cron-actions">
         <button type="button" className="btn" disabled={blocked} onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn primary"
-          disabled={blocked || !draft.prompt.trim() || (!home && !draft.cwd.trim()) || !draft.cron.trim()}>
+        <button type="submit" className="btn primary" disabled={!canSave}>
           {busy ? "Saving…" : "Save cron"}
         </button>
       </div>

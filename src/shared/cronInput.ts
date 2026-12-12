@@ -3,7 +3,7 @@ import type { CronTarget } from "./cronTarget";
 
 /** Editable fields stored in crons.json. */
 export interface CronInput {
-  /** Missing means "new". Home crons use Home's own chat, agent and folder, so they have no title, agent, cwd or pin. */
+  /** Missing means "new". Home crons send a prompt to Home's own chat. */
   target?: CronTarget;
   /** Required unless `target` is "home". */
   agent?: AgentKind;
@@ -13,7 +13,10 @@ export interface CronInput {
   enabled?: boolean;
   /** Pin each run's new session. Missing means false. */
   pin?: boolean;
-  prompt: string;
-  /** The new session's title. Without one, lists and alerts name the cron by its prompt's first line. */
+  /** Required for plain prompts. Optional input for a workflow. */
+  prompt?: string;
+  /** Saved workflow name, for new sessions only. */
+  workflow?: string;
+  /** The new session's title. Defaults to the workflow name for workflow runs. */
   title?: string;
 }

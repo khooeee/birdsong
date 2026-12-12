@@ -26,6 +26,7 @@ export async function sendPromptStep(
       modelValue: step.modelValue,
       effortValue: step.effortValue,
       cwd: session.cwd,
+      cron: session.cron,
       title: `${run.workflow.name}: ${workflowStepLabel(step)}`,
       pin: step.pin ?? true,
       mcpServersOff: session.mcpServersOff ?? [],
