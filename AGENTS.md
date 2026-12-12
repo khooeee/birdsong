@@ -64,7 +64,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
 | Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptMoreMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |
 | Images | `images/` | `images/` | `Transcript/*Image*.swift` | `images/` |
-| Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/`, `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
+| Voice (its conversation is recorded as voice turns in the chat) | `voice/` (`VoiceChat.ts`, `listInworldModels.ts` and `listInworldVoices.ts`), `sessions/noteVoice.ts` | `voice/`, `voicePicker/` (language model and voice dropdowns), `chat/VoiceTurn.tsx` | `Voice/` | `voice/` |
 | Watch voice replies | `control/voiceMessageRoute.ts` and `voice/transcribeVoiceMessage.ts` | — | `Watch/` relays the clip and result | — |
 | Usage | `usage/<agent>/` | `usage/` | `Usage/` | `usage/` |
 | Traces of agent turns (OpenTelemetry) | `telemetry/` | `settings/GeneralSettingsFields.tsx` | — | — |

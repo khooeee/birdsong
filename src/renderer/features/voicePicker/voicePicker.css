@@ -12,16 +12,16 @@
   gap: 8px;
 }
 
-.voice-field-row > input,
 .voice-picker {
   flex: 1;
   min-width: 0;
-}
-
-.voice-picker {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.voice-picker input[role="combobox"] {
+  padding-right: 32px;
 }
 
 .voice-picker-list {
@@ -54,12 +54,13 @@ html[data-theme="light"] .voice-picker-list {
 
 .voice-option-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
 }
 
 .voice-option-name {
-  flex-shrink: 0;
+  overflow-wrap: anywhere;
 }
 
 .voice-option[data-chosen] .voice-option-name {
@@ -68,8 +69,7 @@ html[data-theme="light"] .voice-picker-list {
 }
 
 .voice-option-traits,
-.voice-option-description,
-.voice-picker-empty {
+.voice-option-description {
   color: var(--text);
   font-size: var(--font-mono-small-size);
 }
@@ -78,10 +78,6 @@ html[data-theme="light"] .voice-picker-list {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.voice-picker-empty {
-  padding: 6px 10px;
 }
 
 .link-button {

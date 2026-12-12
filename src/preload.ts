@@ -155,6 +155,7 @@ const api: BirdsongApi = {
   getVoiceStatus: () => ipcRenderer.invoke("voice:status"),
   getVoiceKeyInfo: () => ipcRenderer.invoke("voice:keyInfo"),
   setVoiceKey: (key) => ipcRenderer.invoke("voice:setKey", key),
+  listVoiceModels: (refresh) => ipcRenderer.invoke("voice:models", refresh),
   listVoices: (refresh) => ipcRenderer.invoke("voice:voices", refresh),
   getVoicePreview: (voiceId) => ipcRenderer.invoke("voice:preview", voiceId),
   voiceAnswer: (offerSdp) => ipcRenderer.invoke("voice:answer", offerSdp),

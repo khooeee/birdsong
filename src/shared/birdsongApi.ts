@@ -32,6 +32,7 @@ import type { FileContent } from "./fileContent";
 import type { TerminalCommand } from "./terminalCommand";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
+import type { InworldModel } from "./inworldModel";
 import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session } from "./session";
@@ -259,6 +260,8 @@ export interface BirdsongApi {
   getVoiceKeyInfo: () => Promise<SecretKeyInfo>;
   /** Save the Inworld API key (encrypted in main); empty removes it. */
   setVoiceKey: (key: string) => Promise<void>;
+  /** Chat models for voice sessions, cached in main until `refresh` or a new key. */
+  listVoiceModels: (refresh?: boolean) => Promise<InworldModel[]>;
   /** Voices the saved key's Inworld workspace can use, cached in main until `refresh` or a new key. */
   listVoices: (refresh?: boolean) => Promise<InworldVoice[]>;
   /** Inworld's MP3 sample of a voice, cached in main. */

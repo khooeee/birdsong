@@ -1,7 +1,7 @@
 import { settingsGroups } from "./settingsGroups";
 import type { SettingsSearchResult } from "./SettingsSearchResult";
 
-const entries = "label, h3, p.settings-note, div.settings-note, .crons-hint, button, th[scope='row'], .voice-field-label";
+const entries = "label, h3, p.settings-note, div.settings-note, .crons-hint, button, th[scope='row']";
 const excluded = "[hidden], [aria-hidden='true'], dialog, [role='listbox'], .cron-actions, .mcp-card-header";
 
 function entryText(entry: HTMLElement): string {
