@@ -1,9 +1,10 @@
 import Foundation
 
 /// One server-sent event from `/events`, `/sessions/:id/events`, `/sessions/:id/turns/:turnId/events`, `/sessions/find`,
-/// or `/agent-health/events`.
+/// `/voice/events` or `/agent-health/events`.
 enum RemoteEvent: Sendable {
     case sessions(SessionList)
+    case voiceMic(VoiceMic)
     case iosKeybindings([String: [String]])
     case reset([RemoteTurn])
     case turn(RemoteTurn)
@@ -28,6 +29,7 @@ enum RemoteEvent: Sendable {
         let decoder = JSONDecoder()
         let bytes = Data(data.utf8)
         switch name {
+        case "voiceMic": return .voiceMic(try decoder.decode(VoiceMic.self, from: bytes))
         case "sessions": return .sessions(try decoder.decode(SessionList.self, from: bytes))
         case "iosKeybindings": return .iosKeybindings(try decoder.decode([String: [String]].self, from: bytes))
         case "reset": return .reset(try decoder.decode(Reset.self, from: bytes).turns)

@@ -16,7 +16,9 @@ import com.khooeee.birdsong.app.BirdsongApplication
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
 /**
@@ -38,10 +40,14 @@ class VoiceService : Service() {
         }
         // Always in the foreground before stopping: a service started that way and stopped first crashes the app.
         val sessionId = intent?.getStringExtra(MainActivity.EXTRA_SESSION_ID)
-        ServiceCompat.startForeground(this, ID, notification(sessionId), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        val initial = notification(sessionId, voice.status.value.micPaused)
+        ServiceCompat.startForeground(this, ID, initial, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         watch?.cancel()
         watch = scope.launch {
-            voice.status.first { it.state == VoiceState.Off }
+            voice.status.takeWhile { it.state != VoiceState.Off }
+                .map { it.micPaused }
+                .distinctUntilChanged()
+                .collect { paused -> getSystemService(NotificationManager::class.java).notify(ID, notification(sessionId, paused)) }
             stopSelf()
         }
         return START_NOT_STICKY
@@ -52,7 +58,7 @@ class VoiceService : Service() {
         super.onDestroy()
     }
 
-    private fun notification(sessionId: String?): Notification {
+    private fun notification(sessionId: String?, paused: Boolean): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Voice", NotificationManager.IMPORTANCE_LOW))
         val open = Intent(this, MainActivity::class.java)
@@ -64,7 +70,8 @@ class VoiceService : Service() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_birdsong)
             .setContentTitle("Voice is on")
-            .setContentText("Birdsong is listening.")
+            .setContentText(if (paused) "Listening paused." else "Birdsong is listening.")
+            .setOnlyAlertOnce(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, open, flags))
             .addAction(0, "Stop", PendingIntent.getService(this, 0, stop, flags))
             .setOngoing(true)

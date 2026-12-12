@@ -5,6 +5,7 @@ import { getStatusTool } from "./tools/getStatusTool";
 import { readTurnsTool } from "./tools/readTurnsTool";
 import { recallVoiceTool } from "./tools/recallVoiceTool";
 import { sendPromptTool } from "./tools/sendPromptTool";
+import { stopListeningTool } from "./tools/stopListeningTool";
 import { stopSessionTool } from "./tools/stopSessionTool";
 import { stopVoiceTool } from "./tools/stopVoiceTool";
 import { voicePreferencesTool } from "./tools/voicePreferencesTool";
@@ -24,12 +25,14 @@ const HANDLERS: Record<string, Handler> = {
   answer_question: answerQuestionTool,
   answer_permission: answerPermissionTool,
   web_search: webSearchTool,
+  stop_listening: stopListeningTool,
   stop_voice: stopVoiceTool,
 };
 
 /** Only a live request can access private history or act on a session. */
 const USER_ONLY = new Set([
-  "send_prompt", "stop_session", "answer_question", "answer_permission", "stop_voice", "web_search", "recall_voice", "voice_preferences",
+  "send_prompt", "stop_session", "answer_question", "answer_permission", "stop_listening", "stop_voice",
+  "web_search", "recall_voice", "voice_preferences",
 ]);
 
 /** Run one tool call and return the `function_call_output` string, in full. */

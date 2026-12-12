@@ -10,6 +10,7 @@ import { VoicePreferencesStore } from "./memory/VoicePreferencesStore";
 import { answerToolCall } from "./answerToolCall";
 import { createVoiceTools } from "./createVoiceTools";
 import { CurrentVoiceCall } from "./CurrentVoiceCall";
+import { PhoneMic } from "./PhoneMic";
 import { prepareVoiceCall } from "./prepareVoiceCall";
 import { VoiceAnnouncer } from "./VoiceAnnouncer";
 import { VoiceCallMessages } from "./VoiceCallMessages";
@@ -20,7 +21,6 @@ import { VoiceIdleTimer } from "./VoiceIdleTimer";
 import { VoiceNotices } from "./VoiceNotices";
 import { VoiceRendererLink } from "./VoiceRendererLink";
 import { VoiceServerEvents } from "./VoiceServerEvents";
-import type { VoiceToolContext } from "./VoiceToolContext";
 
 type Deps = {
   sessions: SessionManager;
@@ -29,22 +29,22 @@ type Deps = {
 type VoicePeer = VoiceStatus["peer"];
 
 const MAX_RETRIES = 3;
-/** The phone reconnects on its own; give up if it has not opened a call by then. */
 const PHONE_WAIT_MINUTES = 1;
 
-/**
- * The voice agent, on one session at a time. A peer (this window's renderer, or the iOS app) owns the WebRTC
- * audio; this owns the key, and drives the call over its sideband: session config, tools, notices and listening
- * state. Whoever starts voice is the peer; the phone starting on the same session takes over from the desktop.
- */
+/** Drives one call over its sideband. The renderer or mobile app owns the WebRTC audio. */
 export class VoiceAgent {
+  readonly observer: SessionObserver;
   readonly preferences = new VoicePreferencesStore(voicePreferencesPath);
+  readonly phoneMic = new PhoneMic({
+    paused: () => this.status.micPaused,
+    setPaused: (paused) => this.setMicPaused(paused),
+    onMissed: () => this.callEnded("The phone didn’t confirm it muted the mic."),
+    stop: () => this.stop(),
+  });
   private status: VoiceStatus = voiceOff;
   private readonly conversation: VoiceConversation;
   private readonly link: VoiceRendererLink;
   private readonly notices: VoiceNotices;
-  private readonly announcer: VoiceAnnouncer;
-  private readonly tools: VoiceToolContext;
   private readonly serverEvents: VoiceServerEvents;
   private readonly binding: VoiceSessionBinding;
   private readonly messages: VoiceCallMessages;
@@ -61,8 +61,6 @@ export class VoiceAgent {
     onEnded: (reason) => this.callEnded(reason),
   });
   private key: string | null = null;
-  /** The peer's media is up. */
-  private channelOpen = false;
   /** Opened at least once since start, so drops reconnect instead of failing. */
   private opened = false;
   private retries = 0;
@@ -74,13 +72,12 @@ export class VoiceAgent {
     this.link = new VoiceRendererLink(deps.getWindow);
     this.conversation = new VoiceConversation(new VoiceChat(deps.sessions, () => this.voicedId()));
     this.messages = new VoiceCallMessages(this.call, this.conversation, deps.sessions, this.preferences);
-    const connected = () => this.channelOpen && this.status.state === "listening";
     this.notices = new VoiceNotices(
       () => this.status.state !== "off",
-      (quietMs) => connected() && this.conversation.isQuiet(quietMs),
+      (quietMs) => this.status.state === "listening" && this.conversation.isQuiet(quietMs),
       (text) => this.messages.notice(text),
     );
-    this.announcer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
+    this.observer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
     this.binding = new VoiceSessionBinding(deps.sessions, {
       onClosed: () => this.stop(),
       onRenamed: (session) => {
@@ -88,39 +85,50 @@ export class VoiceAgent {
         this.setStatus({ sessionTitle: session.title });
       },
     });
-    this.tools = createVoiceTools({
-      ...deps,
+    const tools = createVoiceTools({
+      sessions: deps.sessions,
       preferences: this.preferences,
       conversation: this.conversation,
       notices: this.notices,
       sessionId: () => this.voicedId(),
       key: () => this.key,
+      stopListening: () => this.status.peer === "phone" ? this.phoneMic.requestPause() : this.setMicPaused(true),
       stopVoice: () => this.stop(),
     });
     this.serverEvents = new VoiceServerEvents(this.conversation, {
       send: (event) => this.call.send(event),
       setStatus: (patch) => this.setStatus(patch),
       resetIdle: () => this.resetIdle(),
+      micPaused: () => this.status.micPaused,
+      stopListening: tools.stopListening,
       pokeNotices: () => this.notices.poke(),
-      runTool: (event) => answerToolCall(event, this.call, this.tools, this.conversation.trigger),
+      runTool: (event) => answerToolCall(event, this.call, tools, this.conversation.trigger),
     });
-  }
-
-  get observer(): SessionObserver {
-    return this.announcer;
   }
 
   getStatus(): VoiceStatus {
     return { ...this.status };
   }
 
-  /** A session's mic: stop voice on that session (wherever it is), else start it there on this Mac. */
+  /** Only the current peer's button can resume, even if a stale click arrives after a handoff. */
+  setDesktopMicPaused(sessionId: string, paused: boolean): void {
+    if (this.status.peer !== "desktop" || this.status.state !== "listening" || this.status.sessionId !== sessionId) return;
+    this.setMicPaused(paused);
+  }
+
+  private setMicPaused(paused: boolean): void {
+    if (this.status.micPaused === paused) return;
+    if (this.status.peer === "desktop") this.link.command({ type: "mic", paused });
+    this.setStatus({ micPaused: paused });
+    if (paused) this.serverEvents.pauseInput();
+    this.resetIdle();
+  }
+
   async toggle(sessionId: string): Promise<void> {
     if (this.voicedId() === sessionId) return this.stop();
     await this.start(sessionId);
   }
 
-  /** Start on this Mac. Each session resumes its own conversation. */
   async start(sessionId: string): Promise<void> {
     this.binding.require(sessionId);
     this.stop();
@@ -128,22 +136,21 @@ export class VoiceAgent {
     await this.connect();
   }
 
-  /**
-   * The phone starts voice on a session (taking it over from the desktop, conversation and all, when it is the
-   * same session), or resumes after its call dropped. Returns ICE servers for its peer; null refuses a resume
-   * because voice was stopped or moved meanwhile.
-   */
-  async startPhone(sessionId: string, resume: boolean): Promise<RTCIceServer[] | null> {
+  /** A phone can take over from the desktop. Refuse a reconnect if voice stopped or moved meanwhile. */
+  async startPhone(sessionId: string, resume: boolean, paused?: boolean): Promise<RTCIceServer[] | null> {
     const phoneOn = this.voicedId() === sessionId && this.status.peer === "phone";
     if (resume && !phoneOn) return null;
+    if (paused === undefined && this.voicedId() === sessionId && this.status.micPaused) return null;
     this.binding.require(sessionId);
     if (this.voicedId() !== sessionId) this.stop();
     if (this.status.state === "off") this.begin("phone", sessionId);
     else if (this.status.peer === "desktop") this.link.command({ type: "disconnect" });
-    this.setStatus({ peer: "phone" });
+    // Either end may have paused just before the old connection dropped.
+    this.setStatus({ peer: "phone", micPaused: this.status.micPaused || paused === true });
     try {
       const iceServers = await this.prepare();
       if (!iceServers) return null;
+      if (paused !== undefined) this.phoneMic.start();
       this.phoneWait.reset(PHONE_WAIT_MINUTES);
       return iceServers;
     } catch (error) {
@@ -152,7 +159,6 @@ export class VoiceAgent {
     }
   }
 
-  /** The phone's stop button only stops voice it owns. */
   stopPhone(): void {
     if (this.status.peer === "phone") this.stop();
   }
@@ -165,7 +171,7 @@ export class VoiceAgent {
     this.phoneWait.clear();
     this.idle.clear();
     this.notices.clear();
-    this.setStatus({ state: "off", activity: "idle", error: null });
+    this.setStatus({ state: "off", activity: "idle", error: null, micPaused: false });
     this.binding.clear();
   }
 
@@ -182,10 +188,8 @@ export class VoiceAgent {
     if (this.status.state !== "off") this.messages.voiceChanged();
   }
 
-  /** The peer's media is up. */
   open(peer: VoicePeer): void {
     if (this.status.state !== "connecting" || this.status.peer !== peer || !this.call.current) return;
-    this.channelOpen = true;
     this.opened = true;
     this.retries = 0;
     this.phoneWait.clear();
@@ -221,7 +225,7 @@ export class VoiceAgent {
   private async connect(): Promise<void> {
     try {
       const iceServers = await this.prepare();
-      if (iceServers) this.link.command({ type: "connect", iceServers });
+      if (iceServers) this.link.command({ type: "connect", iceServers, micPaused: this.status.micPaused });
     } catch (error) {
       this.fail(errorMessage(error));
     }
@@ -268,7 +272,7 @@ export class VoiceAgent {
   }
 
   private endCall(): void {
-    this.channelOpen = false;
+    this.phoneMic.end();
     this.conversation.reset();
     this.serverEvents.endCall();
     this.call.end();
@@ -279,7 +283,6 @@ export class VoiceAgent {
     this.setStatus({ error });
   }
 
-  /** Only while listening; connecting and off never time out. */
   private resetIdle(): void {
     if (this.status.state === "listening") this.idle.reset(this.deps.sessions.getSettings().voiceIdleMinutes);
     else this.idle.clear();

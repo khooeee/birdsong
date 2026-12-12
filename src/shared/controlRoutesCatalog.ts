@@ -139,6 +139,24 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     ...sessionRoutesCatalog(b),
     {
+      method: "GET",
+      path: "/voice/events",
+      auth: true,
+      summary: "Get the mobile mic state and spoken pause requests. Requires the mobile token.",
+      response: "SSE voiceMic events carrying VoiceMic",
+      example: `curl -N -H "Authorization: Bearer $MOBILE_TOKEN" ${b}/voice/events`,
+    },
+    {
+      method: "POST",
+      path: "/voice/mic",
+      auth: true,
+      summary: "Report a mic button tap or acknowledge a spoken pause. Requires the mobile token.",
+      body: { id: "current microphone id", paused: "boolean" },
+      response: { ok: "true" },
+      example: `curl -H "Authorization: Bearer $MOBILE_TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"id":"MIC_ID","paused":true}' ${b}/voice/mic`,
+    },
+    {
       method: "POST",
       path: "/voice/message",
       auth: true,

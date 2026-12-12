@@ -3,6 +3,7 @@ package com.khooeee.birdsong.voice
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.network.VoiceClient
 import kotlin.coroutines.cancellation.CancellationException
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -31,6 +33,9 @@ class VoiceController(private val context: Context) {
     private var client: VoiceClient? = null
     private var peer: VoicePeer? = null
     private var attempt: Job? = null
+    private var micEvents: EventSubscription? = null
+    private var micWrite: Job? = null
+    private var micId: String? = null
 
     /** Opened at least once since start, so drops resume instead of failing. */
     private var opened = false
@@ -68,6 +73,38 @@ class VoiceController(private val context: Context) {
         scope.launch { runCatching { client?.stop() } }
     }
 
+    /** Mute locally right away. Only a tap can re-enable the track, after the Mac is ready for speech. */
+    fun toggleListening(sessionId: String) {
+        if (status.value.sessionId != sessionId || state !is VoiceState.Live || micWrite?.isActive == true) return
+        updateMic(!status.value.micPaused)
+    }
+
+    private fun updateMic(paused: Boolean) {
+        val client = client ?: return
+        val id = micId ?: return setMicPaused(paused)
+        if (paused) setMicPaused(true)
+        micWrite = scope.launch {
+            try {
+                client.setMic(id, paused)
+                if (!paused && isActive) setMicPaused(false)
+            } catch (e: Exception) {
+                if (isActive) failed(e.message ?: "Couldn’t update the microphone.")
+            }
+        }
+    }
+
+    private fun setMicPaused(paused: Boolean) {
+        peer?.setMicPaused(paused)
+        mutableStatus.update { it.copy(micPaused = paused) }
+    }
+
+    private fun stopMicUpdates() {
+        micWrite?.cancel()
+        micEvents?.stop()
+        micEvents = null
+        micId = null
+    }
+
     /** The last error was shown. */
     fun dismissError() {
         mutableStatus.update { it.copy(error = null) }
@@ -75,6 +112,8 @@ class VoiceController(private val context: Context) {
 
     private fun connect(resume: Boolean, reason: String?, after: Duration = Duration.ZERO) {
         attempt?.cancel()
+        stopMicUpdates()
+        peer?.setMicPaused(true)
         mutableStatus.update { it.copy(state = VoiceState.Connecting) }
         attempt = scope.launch {
             delay(after)
@@ -86,9 +125,16 @@ class VoiceController(private val context: Context) {
         val client = client ?: return
         val sessionId = status.value.sessionId ?: return
         try {
-            val iceServers = client.start(sessionId, resume, reason)
-            val peer = VoicePeer(context, iceServers)
+            val start = client.start(sessionId, resume, status.value.micPaused, reason)
+            micId = start.mic?.id
+            if (start.mic?.paused == true) mutableStatus.update { it.copy(micPaused = true) }
+            val peer = VoicePeer(context, start.iceServers, status.value.micPaused)
             adopt(peer)
+            if (micId != null) {
+                micEvents = client.micEvents(scope) { mic ->
+                    if (mic.id == micId && mic.paused && !status.value.micPaused) updateMic(true)
+                }.also { it.start() }
+            }
             val answer = client.answer(peer.offer())
             peer.accept(answer)
         } catch (e: CancellationException) {
@@ -143,10 +189,11 @@ class VoiceController(private val context: Context) {
     private fun finish(error: String?) {
         attempt?.cancel()
         attempt = null
+        stopMicUpdates()
         peer?.close()
         peer = null
         route.end()
-        mutableStatus.update { it.copy(state = VoiceState.Off, error = error) }
+        mutableStatus.update { it.copy(state = VoiceState.Off, error = error, micPaused = false) }
     }
 
     private companion object {

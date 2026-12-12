@@ -30,7 +30,7 @@ import org.webrtc.SessionDescription
  * The tablet's side of a voice call: mic up, agent audio down (WebRTC plays it). The Mac drives the call over its own
  * sideband. The data channel carries activity and the audio of short acknowledgments.
  */
-class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
+class VoicePeer(context: Context, iceServers: List<VoiceIceServer>, micPaused: Boolean) {
     var onOpen: ((VoicePeer) -> Unit)? = null
 
     /** Once per peer: the call closed, failed, never connected, or dropped for too long. */
@@ -66,6 +66,7 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
             source.dispose()
             throw IOException("Couldn't start the voice connection.")
         }
+        mic.setEnabled(!micPaused)
         connection.addTrack(mic, listOf("mic"))
         val channel = connection.createDataChannel("oai-events", DataChannel.Init().apply { ordered = true })
         channel.registerObserver(ChannelObserver(channel))
@@ -87,6 +88,10 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>) {
         val connection = connection ?: throw IOException("The voice connection closed.")
         awaitSdp { connection.setRemoteDescription(it, SessionDescription(SessionDescription.Type.ANSWER, answer)) }
         connectTimer = after(CONNECT_TIMEOUT) { end("The call didn't connect.") }
+    }
+
+    fun setMicPaused(paused: Boolean) {
+        mic.setEnabled(!paused)
     }
 
     fun close() {

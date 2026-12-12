@@ -7,7 +7,7 @@ function words(text: string): string {
   return text.replace(/[\s.,!…‐‑–—-]/gu, "");
 }
 
-type Input = { overlap: boolean; partial: string; done: boolean };
+type Input = { overlap: boolean; partial: string; done: boolean; discarded?: boolean };
 
 /** Use the caller's words to decide when to yield and when to start the next reply. */
 export class VoiceTurnTaking {
@@ -17,7 +17,36 @@ export class VoiceTurnTaking {
   private interrupted?: string;
   private pending = false;
 
-  constructor(private readonly conversation: VoiceConversation, private readonly send: (event: object) => void) {}
+  constructor(
+    private readonly conversation: VoiceConversation,
+    private readonly send: (event: object) => void,
+    private readonly stopListening: () => void,
+  ) {}
+
+  /** Discard unfinished speech even if its transcript arrives just after the mic is re-enabled. */
+  pauseInput(): void {
+    this.inputs.delete(""); // An unkeyed event cannot be matched to a later transcript.
+    for (const input of this.inputs.values()) {
+      if (!input.done) input.discarded = true;
+    }
+    this.pending = false;
+    this.conversation.userSpeaking = false;
+    this.send({ type: "input_audio_buffer.clear" });
+  }
+
+  /** Audio and sideband events can still be in flight when the device disables its track. */
+  ignoreInput(type: string, id: string, paused: boolean): boolean {
+    if (!type.startsWith("input_audio_buffer.") && !type.startsWith("conversation.item.input_audio_transcription.")) return false;
+    if (!paused && !this.inputs.get(id)?.discarded) return false;
+    if (!id) return true;
+    const input = this.input(id);
+    input.discarded = true;
+    if (!input.done && type === "conversation.item.input_audio_transcription.completed") {
+      this.send({ type: "conversation.item.delete", item_id: id });
+      input.done = true;
+    }
+    return true;
+  }
 
   reset(): void {
     this.inputs.clear();
@@ -101,6 +130,13 @@ export class VoiceTurnTaking {
     }
     this.interrupt();
     this.conversation.heard(transcript);
+    // Handle the standalone command immediately. Leave longer requests and other languages to the tool.
+    if (/^(?:stop|pause) listening[.?!…]*$/i.test(transcript)) {
+      // The command is already handled. Don't give the model an unanswered request after resume.
+      if (id) this.send({ type: "conversation.item.delete", item_id: id });
+      this.stopListening();
+      return false;
+    }
     this.respond();
     return true;
   }

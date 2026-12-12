@@ -51,6 +51,16 @@ object BirdsongIcons {
             "M19.1 4.9C23 8.8 23 15.1 19.1 19",
         )
     }
+    val Mic: ImageVector by lazy {
+        lineIcon("Mic", "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Z", "M5 11a7 7 0 0 0 14 0M12 18v3")
+    }
+    val MicOff: ImageVector by lazy {
+        lineIcon(
+            "MicOff",
+            "M3 3l18 18M9 9v2a3 3 0 0 0 4.9 2.3M9.3 4.7A3 3 0 0 1 15 6v4",
+            "M19 11a7 7 0 0 1-.5 2.6M5 11a7 7 0 0 0 11 5.7M12 18v3",
+        )
+    }
     val Voice: ImageVector by lazy {
         lineIcon("Voice", "M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4", strokeWidth = 2.5f)
     }

@@ -16,6 +16,7 @@ import type { MessageBookmark } from "../../shared/messageBookmark";
 import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import type { CronInput } from "../../shared/cronInput";
 import type { RemoteTurn } from "../remote/RemoteTurn";
+import type { PhoneMic } from "../voice/PhoneMic";
 import type { SessionState } from "../sessions/SessionState";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
@@ -28,6 +29,10 @@ export const controlResponseTypes = {
   Error: {
     error: "string — message (400 invalid input, 401 missing/wrong token, 404 unknown route, session or usage agent, 409 stale request or missing session folder)",
   },
+  VoiceMic: {
+    id: "string | null — id of the active mobile microphone",
+    paused: "boolean — true when listening is paused",
+  } satisfies Record<keyof ReturnType<PhoneMic["snapshot"]>, string>,
   Session: {
     id: "string — Birdsong session id used in /sessions/:id routes",
     title: "string",

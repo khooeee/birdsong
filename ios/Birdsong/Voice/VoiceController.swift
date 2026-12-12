@@ -25,6 +25,10 @@ final class VoiceController {
     /// The session voice is on (kept after it stops, so its mic can show the last error).
     private(set) var sessionId: String?
 
+    private(set) var micPaused = false
+    private let micEvents: EventSubscription
+    private var micId: String?
+    private var micWrite: Task<Void, Never>?
     private let client: VoiceClient
     private var peer: VoicePeer?
     /// Ended peers, closed once the next one opens.
@@ -35,8 +39,48 @@ final class VoiceController {
     private var failures = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
-    init(client: VoiceClient) {
-        self.client = client
+    init(client: BirdsongClient) {
+        self.client = VoiceClient(config: client.config)
+        micEvents = EventSubscription(client: client, path: ["voice", "events"])
+        micEvents.onEvent = { [weak self] event in
+            guard let self, case .voiceMic(let mic) = event, let id = mic.id, id == micId, mic.paused, !micPaused else { return }
+            updateMic(paused: true)
+        }
+    }
+
+    /// Mute locally right away. Only a tap can re-enable the track, after the Mac is ready for speech.
+    func toggleListening(sessionId: String) {
+        guard self.sessionId == sessionId, case .live = state, micWrite == nil else { return }
+        updateMic(paused: !micPaused)
+    }
+
+    private func updateMic(paused: Bool) {
+        guard let id = micId else { return setMicPaused(paused) }
+        if paused { setMicPaused(true) }
+        micWrite = Task {
+            do {
+                try await client.setMic(VoiceMic(id: id, paused: paused))
+                guard !Task.isCancelled else { return }
+                micWrite = nil
+                if !paused { setMicPaused(false) }
+            } catch {
+                if !Task.isCancelled { failed(error.localizedDescription) }
+            }
+        }
+    }
+
+    private func setMicPaused(_ paused: Bool) {
+        guard paused != micPaused else { return }
+        micPaused = paused
+        peer?.setMicPaused(paused)
+        NotificationCenter.default.post(name: Self.didChange, object: self)
+    }
+
+    private func stopMicUpdates() {
+        micWrite?.cancel()
+        micWrite = nil
+        micEvents.stop()
+        micId = nil
     }
 
     /// A session's mic: stop voice on that session, else start it there.
@@ -69,6 +113,8 @@ final class VoiceController {
 
     private func connect(resume: Bool, reason: String?, after delay: Duration = .zero) {
         task?.cancel()
+        stopMicUpdates()
+        peer?.setMicPaused(true)
         state = .connecting
         task = Task { [weak self] in
             try? await Task.sleep(for: delay)
@@ -83,10 +129,13 @@ final class VoiceController {
             if !resume, !(await AVAudioApplication.requestRecordPermission()) {
                 return finish(error: "Microphone access is off. Allow Birdsong in Settings → Privacy & Security → Microphone.")
             }
-            let iceServers = try await client.start(sessionId: sessionId, resume: resume, reason: reason)
+            let start = try await client.start(sessionId: sessionId, resume: resume, micPaused: micPaused, reason: reason)
             try Task.checkCancellation()
-            let peer = try VoicePeer(iceServers: iceServers)
+            micId = start.mic?.id
+            if start.mic?.paused == true { micPaused = true }
+            let peer = try VoicePeer(iceServers: start.iceServers, micPaused: micPaused)
             adopt(peer)
+            if micId != nil { micEvents.start() }
             let offer = try await peer.offer()
             try Task.checkCancellation()
             let answer = try await client.answer(offer: offer)
@@ -147,6 +196,8 @@ final class VoiceController {
     private func finish(error: String?) {
         task?.cancel()
         task = nil
+        stopMicUpdates()
+        micPaused = false
         peer?.close()
         peer = nil
         closeRetired()

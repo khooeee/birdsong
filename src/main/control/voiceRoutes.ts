@@ -6,8 +6,7 @@ import { sendJson } from "./sendJson";
 
 /**
  * The iOS and Daylight apps' voice routes. The phone or tablet carries the call's audio straight to Inworld; this Mac
- * keeps the key and drives the call over its sideband, so the device only calls here to start (on a session), open,
- * resume and stop.
+ * keeps the key, runs the tools and coordinates the mic with the mobile peer.
  */
 export async function handleVoiceRequest(
   req: IncomingMessage,
@@ -24,10 +23,17 @@ export async function handleVoiceRequest(
       const body = await readJson(req);
       const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
       if (!sessionId) return sendJson(res, 400, { error: "sessionId is required. Update the Birdsong app." });
-      const iceServers = await voice.startPhone(sessionId, body.resume === true);
+      const paused = typeof body.micPaused === "boolean" ? body.micPaused : undefined;
+      const iceServers = await voice.startPhone(sessionId, body.resume === true, paused);
       // 409: voice was stopped (on the Mac, by idle, or by the agent) or moved to another session, so don't resume.
       if (!iceServers) return sendJson(res, 409, { error: voice.getStatus().error ?? "Voice is off." });
-      return sendJson(res, 200, { iceServers });
+      return sendJson(res, 200, { iceServers, mic: voice.phoneMic.snapshot() });
+    }
+    if (pathname === "/voice/mic") {
+      const { id, paused } = await readJson(req);
+      if (typeof id !== "string" || typeof paused !== "boolean") return sendJson(res, 400, { error: "Expected id and paused." });
+      if (!voice.phoneMic.set(id, paused)) return sendJson(res, 409, { error: "This call has ended." });
+      return sendJson(res, 200, { ok: true });
     }
     if (pathname === "/voice/answer") {
       const body = await readJson(req);

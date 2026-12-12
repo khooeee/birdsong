@@ -3,6 +3,7 @@ import UIKit
 /// The navigation bar waveform toggles voice, shows the agent’s activity and explains failures.
 /// A plain indigo waveform moves voice here from another session.
 final class VoiceBarButtonItem: UIBarButtonItem {
+    let listening = UIBarButtonItem()
     private let voice: VoiceController
     private let sessionId: String
     private weak var presenter: UIViewController?
@@ -14,6 +15,8 @@ final class VoiceBarButtonItem: UIBarButtonItem {
         super.init()
         target = self
         action = #selector(tapped)
+        listening.target = self
+        listening.action = #selector(toggleListening)
         NotificationCenter.default.addObserver(self, selector: #selector(voiceChanged), name: VoiceController.didChange, object: voice)
         update()
     }
@@ -23,6 +26,10 @@ final class VoiceBarButtonItem: UIBarButtonItem {
 
     @objc private func tapped() {
         voice.toggle(sessionId: sessionId)
+    }
+
+    @objc private func toggleListening() {
+        voice.toggleListening(sessionId: sessionId)
     }
 
     @objc private func voiceChanged() {
@@ -39,6 +46,14 @@ final class VoiceBarButtonItem: UIBarButtonItem {
     private func update() {
         let isVoiceOn = voice.isOn(sessionId: sessionId)
         let isElsewhere = !isVoiceOn && voice.state != .off
+        if isVoiceOn, case .live = voice.state {
+            listening.isHidden = false
+            listening.image = UIImage(systemName: voice.micPaused ? "mic.slash.fill" : "mic.fill")
+            listening.tintColor = voice.micPaused ? .systemRed : nil
+            listening.accessibilityLabel = voice.micPaused ? "Resume Listening" : "Stop Listening"
+        } else {
+            listening.isHidden = true
+        }
         style = isVoiceOn ? .prominent : .plain
         tintColor = isVoiceOn || isElsewhere ? .systemIndigo : nil
         removeAllSymbolEffects()
