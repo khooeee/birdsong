@@ -11,9 +11,9 @@ Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude 
 
 [Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
 
-## Everyday coding
+## How it works
 
-An agentic development environment that sparks joy in my everyday coding:
+I built Birdsong to spark joy in my own coding with a dozen agents at once. It starts by showing only what needs you:
 - The user message & final assistant message are the only messages shown in the main content area.  Most of the time, seeing the tool calls & other events are unnecessary.  You can always open them by right clicking on the message and selecting turn details.
 - Each session on the left sidebar shows the title, nothing else.  Details such as coding agent, directory you're in, date/time, etc. add clutter and are not useful most of the time.  Renaming the title is very easy to do and it can be multiline as well.  If you supply URLs, they will be linked as well so you can stuff things into it like issue/PR URLs, etc.
 - Pinning sessions will put them at the top of the list, and once you're done, unpin and they will eventually float down.  You can find them later on through find in history.
