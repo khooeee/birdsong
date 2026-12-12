@@ -23,6 +23,7 @@ const keybindings = {
   openBookmarks: { label: "Open Bookmarks", keys: ["Primary+Shift+B"], desktop: "all" },
   zenMode: { label: "Toggle Zen Mode", keys: ["Primary+Slash"], desktop: "all" },
   focusPrompt: { label: "Focus Prompt", keys: ["Primary+I"], desktop: "all", daylight: "sessions" },
+  toggleVoice: { label: "Toggle Voice", keys: ["Primary+Shift+V"], desktop: "sessions" },
   filterSessions: { label: "Filter Sessions", keys: ["Primary+P"], desktop: "sessions", daylight: "all" },
   newSession: { label: "New Session", keys: ["Primary+N"], desktop: "sessions", daylight: "all" },
   forkSession: { label: "Fork Session", keys: ["Primary+Shift+N"], desktop: "all", daylight: "all" },
