@@ -6,19 +6,18 @@ import { USAGE_PAGES } from "../../shared/usagePages";
 import { USAGE_READERS } from "./usageReaders";
 
 /**
- * Reads one agent's usage now, with no cache. A failed read resolves with `error` so the
- * agent keeps its row; undefined means Birdsong shows no usage for that agent.
+ * Reads one agent's usage on demand and includes its dashboard when available.
+ * Undefined means Birdsong has no usage source for the agent.
  */
 export async function readAgentUsage(kind: AgentKind): Promise<AgentUsage | undefined> {
   const base = { agent: kind, name: AGENT_LABELS[kind], meters: [], notes: [] };
   const page = USAGE_PAGES[kind];
-  if (page) return { ...base, page };
   const read = USAGE_READERS[kind];
-  if (!read) return undefined;
+  if (!read) return page ? { ...base, page } : undefined;
   try {
-    const { plan, meters, notes = [], resetCredits } = await read();
-    return { ...base, plan, meters, notes, resetCredits };
+    const usage = await read();
+    return { ...base, page, ...usage, notes: usage.notes ?? [] };
   } catch (error) {
-    return { ...base, error: errorMessage(error) };
+    return page ? { ...base, page } : { ...base, error: errorMessage(error) };
   }
 }
