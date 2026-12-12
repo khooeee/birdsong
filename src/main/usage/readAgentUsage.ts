@@ -16,8 +16,8 @@ export async function readAgentUsage(kind: AgentKind): Promise<AgentUsage | unde
   const read = USAGE_READERS[kind];
   if (!read) return undefined;
   try {
-    const { plan, meters, notes = [], resetCredits } = await read();
-    return { ...base, plan, meters, notes, resetCredits };
+    const { plan, meters, notes = [], resetCredits, page } = await read();
+    return { ...base, plan, meters, notes, resetCredits, page };
   } catch (error) {
     return { ...base, error: errorMessage(error) };
   }
