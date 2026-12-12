@@ -42,7 +42,7 @@ export function VoiceButton({ sessionId }: { sessionId: string }) {
       }}
     >
       <MicIcon />
-      {status.error && status.state === "off" && <span className="voice-error-dot" aria-hidden="true" />}
+      {status.error && <span className="voice-error-dot" aria-hidden="true" />}
     </button>
   );
 }

@@ -1,13 +1,14 @@
 import type { VoiceChat } from "./VoiceChat";
 
 const HISTORY_LINES = 8;
-/** A response that never reported done stops blocking notices after this long. */
-const STALE_RESPONSE_MS = 45_000;
 /** Rough TTS pace, to guess when speech that outlives `response.done` ends. */
 const CHARS_PER_SECOND = 14;
 
 /** Who is talking and what triggered the current response, from realtime server events; puts what was said in the chat. */
 export class VoiceConversation {
+  /** Stop waiting for a response that never reports done. */
+  static readonly STALE_RESPONSE_MS = 45_000;
+
   userSpeaking = false;
   /** What the response in flight answers: the user's speech, or a Birdsong notice. */
   trigger: "user" | "notice" = "user";
@@ -56,7 +57,7 @@ export class VoiceConversation {
     if (!text) return;
     this.remember(`You: ${text}`);
     this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
-    this.chat.said(text);
+    this.chat.write("said", text);
   }
 
   /** The user's words were transcribed; false when the transcript was empty (noise). */
@@ -65,8 +66,13 @@ export class VoiceConversation {
     if (!text) return false;
     this.trigger = "user";
     this.remember(`User: ${text}`);
-    this.chat.heard(text);
+    this.chat.write("heard", text);
     return true;
+  }
+
+  /** A local notice, kept out of the history replayed on reconnect. */
+  error(model: string, message: string): void {
+    this.chat.write("error", `⚠️ Voice error (${model}) — ${message}\nTo change the model, open Settings → Voice and reconnect.`);
   }
 
   /** The server reported its audio finished playing. */
@@ -77,7 +83,7 @@ export class VoiceConversation {
 
   isQuiet(quietMs: number): boolean {
     const now = Date.now();
-    const responding = this.responseSince !== null && now - this.responseSince < STALE_RESPONSE_MS;
+    const responding = this.responseSince !== null && now - this.responseSince < VoiceConversation.STALE_RESPONSE_MS;
     return !this.userSpeaking && !responding && now >= this.speakingUntil && now - this.lastChange >= quietMs;
   }
 

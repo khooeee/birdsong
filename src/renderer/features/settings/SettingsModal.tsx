@@ -144,6 +144,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       setSection("keybindings");
       return;
     }
+    if (!draft.voiceModel?.trim()) {
+      setSection("voice");
+      setError("Enter a voice model.");
+      return;
+    }
     setSaving(true);
     setError(null);
     let savingSection: SettingsSection = "mcp";

@@ -228,8 +228,8 @@ export class SessionManager {
     return setActiveTab(this.deps, tabId);
   }
 
-  /** Add what voice heard or said to the session's chat; returns the turn it landed in (see noteVoice). */
-  noteVoice(sessionId: string, kind: "heard" | "said", text: string, openTurnId: string | null): Promise<string | null> {
+  /** Add speech or a voice error to the chat; returns the turn a reply can join (see noteVoice). */
+  noteVoice(sessionId: string, kind: "heard" | "said" | "error", text: string, openTurnId: string | null): Promise<string | null> {
     return noteVoice(this.deps, sessionId, kind, text, openTurnId);
   }
 

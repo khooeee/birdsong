@@ -30,7 +30,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     snoozeNextDayTime: isLocalTime(draft.snoozeNextDayTime) ? draft.snoozeNextDayTime : prefs.snoozeNextDayTime,
     homeCwd: draft.homeCwd.trim(),
     homeAgent: isAgentKind(draft.homeAgent) ? draft.homeAgent : prefs.homeAgent,
-    voiceModel: draft.voiceModel.trim() || prefs.voiceModel,
+    voiceModel: draft.voiceModel.trim(),
     voiceReasoning: draft.voiceReasoning,
     voiceName: draft.voiceName.trim() || prefs.voiceName,
     voiceLanguage: draft.voiceLanguage.trim() || prefs.voiceLanguage,
