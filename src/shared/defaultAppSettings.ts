@@ -26,7 +26,7 @@ export function defaultAppSettings(): AppSettings {
     sessionListMax: 200,
     snoozeNextDayEnabled: false,
     snoozeNextDayTime: "09:00",
-    voiceModel: "inworld/models/mimo-v2.6-pro",
+    voiceModel: "inworld/models/deepseek-v4.1-flash",
     voiceReasoning: "NONE",
     voiceName: "Sarah",
     voiceLanguage: "English",
