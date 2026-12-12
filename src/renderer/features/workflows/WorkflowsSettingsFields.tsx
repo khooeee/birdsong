@@ -56,7 +56,9 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
           onClick={() => add({ name: "", steps: [newStep("prompt")] })}>Add workflow</button>
         {!workflows.length && (
           <button type="button" className="btn" disabled={blocked}
-            onClick={() => add(exampleWorkflow(getAppSettingsCache().lastAgent))}>Start from “Ship feature”</button>
+            onClick={() => add(exampleWorkflow(getAppSettingsCache().lastAgent))}>
+            Create "Ship Feature" sample workflow
+          </button>
         )}
       </div>
     </>
