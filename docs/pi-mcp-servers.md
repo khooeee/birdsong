@@ -4,7 +4,7 @@ Every Birdsong session gets Birdsong's own MCP server (`POST /mcp/:sessionId` on
 
 ## The gap
 
-`pi-acp` 0.0.34 accepts `mcpServers` on `session/new`, `load` and `resume`, then stores them on its session object (`this.mcpServers = opts.mcpServers`) and never reads them again. Pi itself supports MCP; it just never hears about the servers.
+`pi-acp` 0.0.36 accepts `mcpServers` on `session/new`, `load` and `resume` and stores them on its session object (`this.mcpServers = opts.mcpServers`). Pi supports MCP and needs the wrapper to receive these servers.
 
 Two things `pi-acp` does make a workaround possible without patching it:
 

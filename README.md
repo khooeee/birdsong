@@ -66,7 +66,7 @@ At least one agent CLI installed and authenticated. The Claude Code, Codex, and 
 - **Claude Code**: `claude` on `PATH` (e.g. `brew install --cask claude-code`) and Claude login or `ANTHROPIC_API_KEY`
 - **Codex**: `codex` on `PATH` (e.g. `brew install --cask codex`) and Codex/ChatGPT login or `OPENAI_API_KEY` / `CODEX_API_KEY`
 - **Grok Build** requires the Grok Build 2.x CLI and `grok login`. Birdsong starts the agent with `grok acp`. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
-- **Pi**: `pi` on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
+- **Pi**: `pi` v0.99.0 or later on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
 - **Antigravity**: Antigravity CLI `agy` on `PATH` and a Google sign-in, from running `agy` once or `agy acp --login`
 - **Devin**: Devin CLI `devin` on `PATH` (e.g. `brew install --cask devin-cli`) and `devin auth login`, or `WINDSURF_API_KEY`
 - **Copilot**: GitHub Copilot CLI `copilot` on `PATH` (e.g. `brew install --cask copilot-cli`) and `copilot login`

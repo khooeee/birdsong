@@ -73,6 +73,7 @@ export function sessionPipeline(deps: Deps) {
     updates.subagents.finish();
   };
   const runner = new PromptRunner({
+    agent: deps.agent,
     turns,
     output,
     questions,

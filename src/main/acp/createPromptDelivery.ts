@@ -5,6 +5,7 @@ import type { PromptQueue } from "./PromptQueue";
 import type { MidTurnPrompts } from "./MidTurnPrompts";
 import { PromptDelivery } from "./PromptDelivery";
 import { withHostPrompt } from "./withHostPrompt";
+import { isPiAdapterCommand } from "./piAdapterCommandWorkaround";
 
 /** A session's delivery: steer the running turn where the agent can, else queue a prompt. */
 export function createPromptDelivery(
@@ -23,7 +24,8 @@ export function createPromptDelivery(
   return new PromptDelivery({
     isRunning,
     prompt: (text, id) => prompts.send(text, id),
-    steer: (text) => {
+    steer: async (text) => {
+      if (host.agent === "pi" && isPiAdapterCommand(text)) return { outcome: "promptRequired" };
       const { connection, sessionId } = live();
       return withHostPrompt(host, text, (prompt) => connection.agent.request("_session/steering", {
         sessionId,

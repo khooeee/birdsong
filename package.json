@@ -70,7 +70,7 @@
     "codemirror": "^6.0.2",
     "github-markdown-css": "^5.9.0",
     "mermaid": "^12.4.1",
-    "pi-acp": "file:vendor/pi-acp/pi-acp-0.0.35-birdsong.1.tgz",
+    "pi-acp": "0.0.36",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
