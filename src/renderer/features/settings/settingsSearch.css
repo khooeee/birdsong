@@ -38,7 +38,7 @@
 }
 
 .settings-search-results [aria-selected="true"] {
-  background: var(--bg-selected-tab);
+  background: var(--bg-3);
 }
 
 .settings-search-results small {
