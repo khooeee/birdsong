@@ -50,8 +50,8 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         )}
       </div>
       <div className="settings-field">
-        <label>
-          Model
+        <label data-settings-search="Language model (LLM)">
+          Language model
           <input value={draft.voiceModel} disabled={busy} onChange={(e) => onChange({ voiceModel: e.target.value })} spellCheck={false} />
         </label>
         <div className="settings-note">
@@ -101,7 +101,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             ))}
           </ModalSelect>
         </label>
-        <div className="settings-note">Model, reasoning and language apply on the next connect.</div>
+        <div className="settings-note">Changes to the language model, reasoning and language take effect the next time you connect.</div>
       </div>
       <label>
         Turn voice off after idle minutes (0 = never)
