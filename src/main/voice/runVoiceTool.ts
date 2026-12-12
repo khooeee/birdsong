@@ -3,9 +3,11 @@ import { answerPermissionTool } from "./tools/answerPermissionTool";
 import { answerQuestionTool } from "./tools/answerQuestionTool";
 import { getStatusTool } from "./tools/getStatusTool";
 import { readTurnsTool } from "./tools/readTurnsTool";
+import { recallVoiceTool } from "./tools/recallVoiceTool";
 import { sendPromptTool } from "./tools/sendPromptTool";
 import { stopSessionTool } from "./tools/stopSessionTool";
 import { stopVoiceTool } from "./tools/stopVoiceTool";
+import { voicePreferencesTool } from "./tools/voicePreferencesTool";
 import { webSearchTool } from "./tools/webSearchTool";
 import { toolArgs } from "./toolArgs";
 import type { VoiceToolContext } from "./VoiceToolContext";
@@ -15,6 +17,8 @@ type Handler = (ctx: VoiceToolContext, args: Record<string, unknown>) => Promise
 const HANDLERS: Record<string, Handler> = {
   get_status: getStatusTool,
   read_turns: readTurnsTool,
+  recall_voice: recallVoiceTool,
+  voice_preferences: voicePreferencesTool,
   send_prompt: sendPromptTool,
   stop_session: stopSessionTool,
   answer_question: answerQuestionTool,
@@ -23,8 +27,10 @@ const HANDLERS: Record<string, Handler> = {
   stop_voice: stopVoiceTool,
 };
 
-/** Tools that change the session; refused unless the user's own speech triggered the response. */
-const USER_ONLY = new Set(["send_prompt", "stop_session", "answer_question", "answer_permission"]);
+/** Only a live request can access private history or act on a session. */
+const USER_ONLY = new Set([
+  "send_prompt", "stop_session", "answer_question", "answer_permission", "stop_voice", "web_search", "recall_voice", "voice_preferences",
+]);
 
 /** Run one tool call and return the `function_call_output` string, in full. */
 export async function runVoiceTool(

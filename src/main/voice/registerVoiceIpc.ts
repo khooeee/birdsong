@@ -14,6 +14,8 @@ export function registerVoiceIpc(voice: VoiceAgent): void {
   const voices = inworldCatalog(listInworldVoices);
   ipcMain.handle("voice:toggle", (_e, sessionId: unknown) => voice.toggle(typeof sessionId === "string" ? sessionId : ""));
   ipcMain.handle("voice:status", () => voice.getStatus());
+  ipcMain.handle("voice:preferences", () => voice.preferences.read());
+  ipcMain.handle("voice:savePreferences", (_e, value: unknown) => voice.preferences.save(value));
   ipcMain.handle("voice:keyInfo", () => voiceKeyStore.info());
   ipcMain.handle("voice:setKey", async (_e, key: unknown) => {
     const value = typeof key === "string" ? key.trim() : "";

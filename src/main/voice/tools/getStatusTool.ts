@@ -15,6 +15,7 @@ export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
   if (!voiced.ok) return voiced;
   const { session } = voiced;
   const turns = agentTurns(await ctx.sessions.getTranscript(session.id));
+  if (ctx.sessionId() !== session.id) return { ok: false, error: "The session changed." };
   const latest = turns.at(-1);
   const finished = turns.findLast((turn) => turn.status !== "running");
   const searching = ctx.searching();

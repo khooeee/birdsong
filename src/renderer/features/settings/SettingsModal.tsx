@@ -156,6 +156,10 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       // First, since invalid text keeps the modal open.
       if (draft.mcpServers !== null) await window.birdsong.saveMcpServers(draft.mcpServers);
       savingSection = "voice";
+      if (draft.voicePreferences) {
+        const saved = await window.birdsong.saveVoicePreferences(draft.voicePreferences);
+        onChange({ voicePreferences: saved });
+      }
       if (draft.voiceKey !== null) {
         await window.birdsong.setVoiceKey(draft.voiceKey);
         voiceKeyPresence.refresh();

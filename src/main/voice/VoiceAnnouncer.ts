@@ -25,6 +25,7 @@ export class VoiceAnnouncer implements SessionObserver {
     }
     if (this.isVoiced(sessionId)) {
       void this.sessions.getTranscript(sessionId).then((turns) => {
+        if (!this.isVoiced(sessionId)) return;
         const turn = agentTurns(turns).at(-1);
         if (turn?.status === "complete") this.notices.push(voiceNoticeText.turnFinished(turn));
       });

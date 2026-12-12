@@ -5,7 +5,7 @@ import { turnSnapshot } from "../turnSnapshot";
 import { voicedSession } from "../voicedSession";
 import type { VoiceToolContext } from "../VoiceToolContext";
 
-/** The session's last few prompt/reply pairs in full, oldest first; voice already knows its own conversation. */
+/** The coding agent's last few turns. Spoken exchanges have a separate lookup. */
 export async function readTurnsTool(ctx: VoiceToolContext, args: Record<string, unknown>): Promise<unknown> {
   const voiced = voicedSession(ctx);
   if (!voiced.ok) return voiced;
