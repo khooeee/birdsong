@@ -36,7 +36,6 @@ export function ThemeSettingsFields({ draft, busy, previewAppearance, onPreviewA
   return (
     <>
       <div className="settings-field">
-        <h3 className="settings-section">Theme</h3>
         <label>
           Mode
           <ModalSelect

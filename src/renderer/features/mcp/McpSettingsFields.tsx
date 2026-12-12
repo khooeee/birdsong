@@ -34,20 +34,17 @@ export function McpSettingsFields({ draft, busy, onChange }: SettingsFieldsProps
 
   return (
     <>
-      <div className="mcp-heading">
-        <h3 className="settings-section">MCP servers</h3>
-        {text !== null && (
-          <button
-            type="button"
-            className="mcp-link-btn"
-            disabled={busy || (showJson && servers === null)}
-            title={showJson && servers === null ? "Fix the JSON to edit it as a list" : undefined}
-            onClick={() => setAsJson(!showJson)}
-          >
-            {showJson ? "Edit as list" : "Edit as JSON"}
-          </button>
-        )}
-      </div>
+      {text !== null && (
+        <button
+          type="button"
+          className="mcp-link-btn mcp-mode-toggle"
+          disabled={busy || (showJson && servers === null)}
+          title={showJson && servers === null ? "Fix the JSON to edit it as a list" : undefined}
+          onClick={() => setAsJson(!showJson)}
+        >
+          {showJson ? "Edit as list" : "Edit as JSON"}
+        </button>
+      )}
       {loadError && <div className="settings-warning">{loadError}</div>}
       {text === null ? (
         !loadError && <div className="settings-note">Loading…</div>

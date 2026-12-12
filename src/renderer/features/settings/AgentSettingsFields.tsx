@@ -8,8 +8,7 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
   return (
     <>
       <div className="settings-field">
-        <h3 className="settings-section">Agent permissions</h3>
-        <label>
+        <label data-settings-search="Agent permissions">
           When an agent asks to run a tool or edit a file
           <select
             aria-describedby={permissionsNoteId}

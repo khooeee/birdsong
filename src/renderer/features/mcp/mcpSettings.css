@@ -8,18 +8,6 @@
   font-size: var(--font-mono-size);
 }
 
-.mcp-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.mcp-heading .settings-section {
-  margin: 0;
-}
-
 .mcp-link-btn {
   align-self: flex-start;
   border: none;
@@ -27,6 +15,10 @@
   padding: 0;
   color: var(--text);
   font-size: var(--font-ui-size);
+}
+
+.mcp-mode-toggle {
+  align-self: flex-end;
 }
 
 .mcp-link-btn:hover:not(:disabled) {
