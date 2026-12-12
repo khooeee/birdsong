@@ -1,7 +1,10 @@
 import type { KeyboardEvent } from "react";
 
 /** Move focus between choices and let Enter activate the focused button normally. */
-export function handleQuestionKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+export function handleQuestionKeyDown(
+  event: KeyboardEvent<HTMLDivElement>,
+  pick: (value: string) => void,
+): void {
   if (event.defaultPrevented || event.nativeEvent.isComposing) return;
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
 
@@ -29,5 +32,5 @@ export function handleQuestionKeyDown(event: KeyboardEvent<HTMLDivElement>): voi
   event.preventDefault();
   if (repeat) return;
   choice.focus();
-  if (choice instanceof HTMLButtonElement) choice.click();
+  if (choice.tagName === "BUTTON") pick(choice.value);
 }

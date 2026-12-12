@@ -54,18 +54,34 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
     if (questionAnswered(fields, content)) void send({ action: "accept", content });
   };
   const advance = (next: QuestionDraft) => (last ? submit(next) : setStep(step + 1));
-  const choose = (patch: QuestionDraft, picked: boolean) => {
-    const next = { ...draft, ...patch };
+  const choose = (value: string) => {
+    if (field.multiple) {
+      const selected = draft[field.key];
+      const picks = Array.isArray(selected) ? selected : [];
+      const updated = picks.includes(value) ? picks.filter((pick) => pick !== value) : [...picks, value];
+      setDraft({ ...draft, [field.key]: updated });
+      return;
+    }
+    const next = { ...draft, [field.key]: value, ...(field.otherKey ? { [field.otherKey]: "" } : {}) };
     setDraft(next);
-    if (!picked) return;
     if (lone) submit(next);
     else if (!last) setStep(step + 1);
+  };
+  const typeOther = (text: string) => {
+    if (!field.otherKey) return;
+    setDraft({ ...draft, [field.otherKey]: text, ...(field.multiple ? {} : { [field.key]: undefined }) });
   };
   // A lone pick-one question answers on click; everything else needs the button.
   const needsButton = !(lone && options && !field.multiple && !field.otherKey);
 
   return (
-    <div className="permission-bar question-card" role="group" aria-label={label} ref={cardRef} onKeyDown={handleQuestionKeyDown}>
+    <div
+      className="permission-bar question-card"
+      role="group"
+      aria-label={label}
+      ref={cardRef}
+      onKeyDown={(event) => handleQuestionKeyDown(event, choose)}
+    >
       <div className="question-card-header">
         <strong>{label}</strong>
         {heading.chip ? <span className="question-card-chip">{heading.chip}</span> : null}
@@ -74,7 +90,14 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
       <div className="question-card-prompt">{heading.prompt}</div>
       {heading.context ? <div className="question-card-context">{heading.context}</div> : null}
       {options ? (
-        <QuestionOptions field={field} draft={draft} disabled={busy} onChoose={choose} onEnter={() => advance(draft)} />
+        <QuestionOptions
+          field={field}
+          draft={draft}
+          disabled={busy}
+          onChoose={choose}
+          onTypeOther={typeOther}
+          onEnter={() => advance(draft)}
+        />
       ) : (
         <QuestionInput
           field={field}

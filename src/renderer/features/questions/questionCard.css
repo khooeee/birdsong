@@ -79,6 +79,13 @@
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-1));
 }
 
+.question-option-check {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 .question-option-key {
   flex-shrink: 0;
   min-width: 1.4em;
