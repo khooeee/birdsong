@@ -15,11 +15,13 @@ export function parseWorkflowStep(value: unknown): WorkflowStep {
   if (!Array.isArray(value.steps) || !value.steps.length) throw new Error("the group needs at least one step");
   const steps = value.steps.map(parseActionStep);
   if (value.kind === "if") {
-    return { id: stepId(value), kind: "if", outcome: text(value.outcome, "choose the outcome to match"), steps };
+    const outcomes = matchList(value.outcomes ?? value.outcome, "choose an outcome to match");
+    return { id: stepId(value), kind: "if", outcomes, steps };
   }
   const max = Number(value.max);
   if (!Number.isInteger(max) || max < 1 || max > MAX_ROUNDS) throw new Error(`max must be 1 to ${MAX_ROUNDS}`);
-  return { id: stepId(value), kind: "repeat", until: text(value.until, "choose the outcome to repeat until"), max, steps };
+  const until = matchList(value.until, "choose an outcome to repeat until");
+  return { id: stepId(value), kind: "repeat", until, max, steps };
 }
 
 function parseActionStep(value: unknown): WorkflowActionStep {
@@ -57,6 +59,14 @@ function stepId({ id }: Record<string, unknown>): string {
 
 function isWait(value: unknown): value is WorkflowWaitStep["until"] {
   return typeof value === "string" && Object.hasOwn(WORKFLOW_WAITS, value);
+}
+
+/** The outcomes a group matches, any of which will do. Workflows saved before groups matched several hold one string. */
+function matchList(value: unknown, missing: string): string[] {
+  const list = typeof value === "string" ? [value] : readNameList(value) ?? [];
+  const outcomes = [...new Set(list.filter((outcome) => outcome.trim()))];
+  if (!outcomes.length) throw new Error(missing);
+  return outcomes;
 }
 
 function text(value: unknown, missing: string): string {

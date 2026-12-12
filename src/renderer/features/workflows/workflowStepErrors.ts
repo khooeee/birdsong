@@ -20,15 +20,16 @@ export function workflowStepErrors(steps: readonly WorkflowStep[], submitted: bo
       case "repeat": {
         for (const child of step.steps) check(child);
         const repeat = step.kind === "repeat";
-        const match = repeat ? step.until : step.outcome;
-        const available = repeat ? workflowOutcomes(step.steps).includes(match) : above.has(match);
+        const matches = repeat ? step.until : step.outcomes;
+        const available = repeat ? new Set(workflowOutcomes(step.steps)) : above;
+        const unknown = matches.find((outcome) => !available.has(outcome));
         if (submitted && !step.steps.length) {
           errors.set(step.id, "Add a prompt or snooze to this group.");
         } else if (repeat && (!Number.isInteger(step.max) || step.max < 1 || step.max > 50)) {
           errors.set(step.id, "Choose a limit of 1 to 50 rounds.");
-        } else if (match && !available) {
-          errors.set(step.id, `No step ${repeat ? "in this loop" : "above"} produces “${match}”.`);
-        } else if (submitted && !match) {
+        } else if (unknown !== undefined) {
+          errors.set(step.id, `No step ${repeat ? "in this loop" : "above"} produces “${unknown}”.`);
+        } else if (submitted && !matches.length) {
           errors.set(step.id, repeat ? "Choose an outcome to end the loop." : "Choose an outcome to match.");
         }
         break;

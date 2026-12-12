@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
+import { orList } from "../../../shared/orList";
 import type { WorkflowStep } from "../../../shared/workflow";
 import { workflowStepLabel } from "../../../shared/workflowStepLabel";
 import { ChevronIcon } from "../explorer/ChevronIcon";
@@ -18,8 +19,8 @@ type Props = {
 };
 
 function summary(step: WorkflowStep) {
-  if (step.kind === "if") return step.outcome ? `If last outcome is ${step.outcome}` : "If · Choose an outcome";
-  if (step.kind === "repeat") return step.until ? `Repeat until ${step.until}` : "Repeat · Choose an outcome";
+  if (step.kind === "if") return step.outcomes.length ? `If last outcome is ${orList(step.outcomes)}` : "If · Choose an outcome";
+  if (step.kind === "repeat") return step.until.length ? `Repeat until ${orList(step.until)}` : "Repeat · Choose an outcome";
   return workflowStepLabel(step);
 }
 

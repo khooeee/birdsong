@@ -32,19 +32,19 @@ export interface WorkflowWaitStep {
 /** A step that does something, at the top level or inside a group. */
 export type WorkflowActionStep = WorkflowPromptStep | WorkflowWaitStep;
 
-/** Runs its steps only when the last outcome is `outcome`. */
+/** Runs its steps only when the last outcome is any of `outcomes`. */
 interface WorkflowIfStep {
   id: string;
   kind: "if";
-  outcome: string;
+  outcomes: string[];
   steps: WorkflowActionStep[];
 }
 
-/** Runs its steps over and over, until one ends as `until`. After `max` rounds without it, the run pauses. */
+/** Runs its steps over and over, until one ends as any of `until`. After `max` rounds without it, the run pauses. */
 export interface WorkflowRepeatStep {
   id: string;
   kind: "repeat";
-  until: string;
+  until: string[];
   max: number;
   steps: WorkflowActionStep[];
 }

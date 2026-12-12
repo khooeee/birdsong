@@ -162,7 +162,15 @@
 }
 
 .workflow-fields > label:first-child { flex: 1; min-width: 0; }
-.workflow-fields input[type="number"] { width: 88px; }
+.workflow-inspector input[type="number"] { width: 88px; }
+
+.workflow-outcome-checks {
+  display: flex;
+  flex-direction: column;
+}
+
+.workflow-outcome-checks > span:first-child { margin-bottom: 2px; }
+.workflow-outcome-checks label.unavailable { color: var(--danger); }
 
 .workflow-inspector details,
 .workflow-actions {
