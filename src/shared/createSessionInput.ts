@@ -5,6 +5,11 @@ export interface CreateSessionInput {
   cwd: string;
   /** Claim the agent session already configured in the new session modal. */
   draftId?: string;
+  /** ACP choices to apply before the first prompt when there is no live draft. */
+  modelValue?: string;
+  effortValue?: string;
+  /** A user's pick on a paired phone becomes the next New Session default. */
+  rememberConfig?: boolean;
   title?: string;
   /** MCP servers to leave out, by name; absent leaves out the ones last turned off in the new session modal. */
   mcpServersOff?: string[];

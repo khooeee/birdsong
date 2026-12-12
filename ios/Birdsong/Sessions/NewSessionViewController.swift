@@ -9,6 +9,7 @@ final class NewSessionViewController: UIViewController {
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
+    private let configView: NewSessionConfigView
     private let folderField = UITextField.formField(label: "Session folder on Mac", placeholder: "/path/to/project")
     private let recentButton = RecentFoldersButton()
     /// The first prompt for agents that title sessions from it, otherwise the title.
@@ -26,6 +27,7 @@ final class NewSessionViewController: UIViewController {
 
     init(client: BirdsongClient, recent: [Session], onCreated: @escaping (Session) -> Void) {
         self.client = client
+        configView = NewSessionConfigView(client: client)
         self.onCreated = onCreated
         // Last agent picked on this device wins; fall back to the newest session's agent, then Claude.
         agentButton = AgentMenuButton(
@@ -49,20 +51,25 @@ final class NewSessionViewController: UIViewController {
         // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
         createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
 
+        configView.onUpdate = { [weak self] in
+            guard let self else { return }
+            createButton.isEnabled = canCreate
+        }
+        mcpChecks.onChange = { [weak self] in self?.refreshConfig() }
         agentButton.onPick = { [weak self] agent in
             UserDefaults.standard.set(agent.rawValue, forKey: Self.lastAgentKey)
             self?.updateNameField()
-            self?.clearError()
+            self?.refreshConfig()
         }
 
         folderField.clearButtonMode = .whileEditing
         folderField.returnKeyType = .go
-        folderField.addAction(UIAction { [weak self] _ in self?.clearError() }, for: .editingChanged)
+        folderField.addAction(UIAction { [weak self] _ in self?.refreshConfig() }, for: .editingChanged)
         folderField.addAction(UIAction { [weak self] _ in self?.create() }, for: .editingDidEndOnExit)
 
         recentButton.onPick = { [weak self] path in
             self?.folderField.text = path
-            self?.clearError()
+            self?.refreshConfig()
         }
         loadRecentFolders()
         let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
@@ -80,11 +87,12 @@ final class NewSessionViewController: UIViewController {
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
         let stack = UIStackView(arrangedSubviews: [
-            agentLabel, agentButton, folderLabel, folderRow, nameLabel, nameField, checks, mcpChecks, errorLabel,
+            agentLabel, agentButton, configView, folderLabel, folderRow, nameLabel, nameField, checks, mcpChecks, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
         stack.setCustomSpacing(20, after: agentButton)
+        stack.setCustomSpacing(20, after: configView)
         stack.setCustomSpacing(20, after: folderRow)
         stack.setCustomSpacing(20, after: checks)
         embedFormStack(stack)
@@ -94,11 +102,11 @@ final class NewSessionViewController: UIViewController {
             nameField.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
             checks.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
-        clearError()
+        refreshConfig()
         Task {
-            guard let choices = try? await client.sessionMcpChoices() else { return }
+            guard let choices = try? await client.sessionMcpChoices(), !isCreating else { return }
             mcpChecks.show(choices)
-            mcpChecks.setEnabled(!isCreating)
+            refreshConfig()
         }
     }
 
@@ -106,6 +114,14 @@ final class NewSessionViewController: UIViewController {
         folderField.text ?? ""
     }
 
+    private var mcpServersOff: [String]? {
+        mcpChecks.isHidden ? nil : mcpChecks.off
+    }
+
+    private func refreshConfig() {
+        clearError()
+        configView.refresh(agent: agentButton.agent, cwd: cwd, off: mcpServersOff)
+    }
 
     /// The command a `!` prompt runs, or nil for an ordinary prompt or a title; empty while only the `!` is typed.
     private var shellCommand: String? {
@@ -113,7 +129,7 @@ final class NewSessionViewController: UIViewController {
     }
 
     private var canCreate: Bool {
-        !isCreating && !cwd.isEmpty && shellCommand != ""
+        !isCreating && !configView.isUpdating && !cwd.isEmpty && shellCommand != ""
     }
 
     @objc private func nameChanged() {
@@ -144,11 +160,11 @@ final class NewSessionViewController: UIViewController {
             let absolute = folders.filter { $0.hasPrefix("/") }
             guard !absolute.isEmpty else { return }
             // Replace the prefilled folder only while the user hasn't touched it.
-            if !folderField.isEditing, (folderField.text ?? "") == (recentButton.folders.first ?? "") {
+            if !isCreating, !folderField.isEditing, (folderField.text ?? "") == (recentButton.folders.first ?? "") {
                 folderField.text = absolute.first
+                refreshConfig()
             }
             recentButton.folders = absolute
-            clearError()
         }
     }
 
@@ -169,6 +185,8 @@ final class NewSessionViewController: UIViewController {
         let shell = shellCommand
         let prompt = asksPrompt && shell == nil && !name.isEmpty ? name : nil
         let title = asksPrompt || name.isEmpty ? nil : name
+        let modelValue = configView.modelValue
+        let effortValue = configView.effortValue
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
         UserDefaults.standard.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
@@ -179,7 +197,7 @@ final class NewSessionViewController: UIViewController {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
                     prompt: prompt, shell: shell, title: title,
-                    mcpServersOff: mcpChecks.isHidden ? nil : mcpChecks.off
+                    mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue
                 )
                 if session.status == .error {
                     setCreating(false)
@@ -217,6 +235,7 @@ final class NewSessionViewController: UIViewController {
         setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
         createButton.isEnabled = canCreate
         agentButton.isEnabled = !creating
+        configView.isUserInteractionEnabled = !creating
         folderField.isEnabled = !creating
         recentButton.isEnabled = !creating
         nameField.isEditable = !creating

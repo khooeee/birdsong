@@ -4,6 +4,7 @@ import { isRecord } from "../../shared/isRecord";
 import { readNameList } from "../../shared/readNameList";
 import type { WorkflowActionStep, WorkflowStep, WorkflowWaitStep } from "../../shared/workflow";
 import { WORKFLOW_WAITS } from "../../shared/workflowWaits";
+import { parseModelChoices } from "../sessions/parseModelChoices";
 
 const MAX_ROUNDS = 50;
 
@@ -34,11 +35,15 @@ function parseActionStep(value: unknown): WorkflowActionStep {
   }
   if (value.kind !== "prompt") throw new Error(`unknown step ${JSON.stringify(value.kind)}`);
   if (value.agent !== undefined && !isAgentKind(value.agent)) throw new Error(`unknown agent ${JSON.stringify(value.agent)}`);
+  if (!value.agent && (value.modelValue !== undefined || value.effortValue !== undefined)) {
+    throw new Error("model and effort require a new agent session");
+  }
   return {
     id,
     kind: "prompt",
     prompt: text(value.prompt, "prompt is required"),
     agent: value.agent,
+    ...parseModelChoices(value),
     outcomes: readNameList(value.outcomes),
     needsOk: value.needsOk === true || undefined,
   };

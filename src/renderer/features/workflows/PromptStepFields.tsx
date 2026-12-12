@@ -3,6 +3,7 @@ import type { AgentKind } from "../../../shared/agentKind";
 import type { WorkflowPromptStep } from "../../../shared/workflow";
 import { ModalSelect } from "../modals/ModalSelect";
 import { OutcomeListField } from "./OutcomeListField";
+import { WorkflowSessionConfig } from "./WorkflowSessionConfig";
 
 export function PromptStepFields({ step, disabled, onChange }: {
   step: WorkflowPromptStep;
@@ -17,11 +18,19 @@ export function PromptStepFields({ step, disabled, onChange }: {
       <label>
         Runs in
         <ModalSelect value={step.agent ?? ""} disabled={disabled}
-          onChange={(event) => onChange({ ...step, agent: (event.target.value || undefined) as AgentKind | undefined })}>
+          onChange={(event) => onChange({
+            ...step, agent: (event.target.value || undefined) as AgentKind | undefined,
+            modelValue: undefined, effortValue: undefined,
+          })}>
           <option value="">This session</option>
           {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>New {label} session</option>)}
         </ModalSelect>
       </label>
+      {step.agent && (
+        <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
+          effortValue={step.effortValue} disabled={disabled}
+          onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
+      )}
       <OutcomeListField outcomes={step.outcomes ?? []} disabled={disabled}
         onChange={(outcomes) => onChange({ ...step, outcomes: outcomes.length ? outcomes : undefined })} />
       <label className="modal-check">

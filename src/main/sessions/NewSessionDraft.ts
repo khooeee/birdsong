@@ -1,7 +1,11 @@
+import { homedir } from "node:os";
 import type { AgentKind } from "../../shared/agentKind";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
+import type { CreateSessionInput } from "../../shared/createSessionInput";
 import type { NewSessionDraftChoices } from "../../shared/newSessionDraftChoices";
 import { sameNameSet } from "../../shared/sameNameSet";
+import type { SessionModelConfig } from "../../shared/session";
+import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import { configChoices } from "../../shared/sessionConfigSelect";
 import type { WarmSessionPool } from "../acp/WarmSessionPool";
 import type { AcpSession } from "../acp/session";
@@ -21,6 +25,10 @@ function draftOptions(acp: AcpSession) {
   return acp.config.pickers().options.filter((option) => option.category !== "model_config");
 }
 
+function pickers(acp: AcpSession): SessionConfigPickers {
+  return { options: draftOptions(acp), modelConfig: acp.config.snapshot() };
+}
+
 function draftChoices(acp: AcpSession): NewSessionDraftChoices {
   return {
     options: draftOptions(acp),
@@ -28,16 +36,96 @@ function draftChoices(acp: AcpSession): NewSessionDraftChoices {
   };
 }
 
-/** Holds the modal's unprompted agent session until it is created or abandoned. */
+/** Holds the desktop modal's agent and prepares independent choices for phones and workflow steps. */
 export class NewSessionDraft {
   private draft: Draft | undefined;
   private unwatchCommands: (() => void) | undefined;
+  private readonly previews = new Map<string, Promise<SessionConfigPickers>>();
+  private readonly configuring = new Set<AcpSession>();
+  private closing = false;
 
   constructor(
     private readonly warm: WarmSessionPool<AcpSession>,
     private readonly open: (agent: AgentKind, cwd: string, mcpServersOff: string[]) => AcpSession,
     private readonly send: SessionEventListener<"sessionDraft:commands">,
   ) {}
+
+  /** Phones and workflow steps can ask independently, including several steps with the same agent. */
+  async preview(agent: AgentKind, cwd: string, config: SessionModelConfig, off = getAppSettings().lastMcpServersOff) {
+    const key = JSON.stringify([agent, cwd, config.modelValue, config.effortValue, off]);
+    const pending = this.previews.get(key);
+    if (pending) return pending;
+    const request = this.loadPickers(agent, cwd, config, off);
+    this.previews.set(key, request);
+    try {
+      return await request;
+    } finally {
+      this.previews.delete(key);
+    }
+  }
+
+  private async loadPickers(agent: AgentKind, folder: string, config: SessionModelConfig, off: string[]) {
+    // A workflow has no run folder yet, and a phone may be about to create a folder.
+    const cwd = !folder || (await isMissingFolder(folder)) ? homedir() : folder;
+    const ready = await this.warm.inspect(agent, cwd, (acp) => {
+      if (acp.connectionClosed || !sameNameSet(off, acp.mcpServersOff)) return;
+      const current = acp.config.snapshot();
+      if (config.modelValue !== undefined && config.modelValue !== current?.modelValue) return;
+      if (config.effortValue !== undefined && config.effortValue !== current?.effortValue) return;
+      return pickers(acp);
+    });
+    if (ready) return ready;
+    // Changing the model can change the effort list. Never mutate the desktop draft or a shared warm session.
+    const acp = this.open(agent, cwd, off);
+    try {
+      await this.configure(acp, config);
+      return pickers(acp);
+    } finally {
+      await acp.dispose();
+    }
+  }
+
+  /** Apply explicit choices before publishing the session or sending its first prompt. */
+  async prepare(input: CreateSessionInput, off: string[]): Promise<AcpSession | null> {
+    const { agent, cwd, draftId, modelValue, effortValue } = input;
+    if (draftId) return this.claim(draftId, agent, cwd, off);
+    if (modelValue === undefined && effortValue === undefined) return null;
+    const warm = sameNameSet(off, getAppSettings().lastMcpServersOff) ? this.warm.take(agent, cwd) : null;
+    const acp = warm && (await warm.started) ? warm.acp : this.open(agent, cwd, off);
+    try {
+      await this.configure(acp, { modelValue, effortValue });
+      const current = acp.config.snapshot();
+      if (modelValue !== undefined && current?.modelValue !== modelValue) {
+        throw new Error(`Model "${modelValue}" is no longer available for ${agent}.`);
+      }
+      if (effortValue !== undefined && current?.effortValue !== effortValue) {
+        throw new Error(`Effort "${effortValue}" is no longer available for this model.`);
+      }
+      if (input.rememberConfig) rememberAgentConfig(agent, current);
+      return acp;
+    } catch (error) {
+      await acp.dispose();
+      throw error;
+    }
+  }
+
+  /** Until adopted, these agents belong to neither the rail nor the warm pool. */
+  private async configure(acp: AcpSession, config: SessionModelConfig): Promise<void> {
+    if (this.closing) throw new Error("Birdsong is closing");
+    this.configuring.add(acp);
+    try {
+      await acp.start({ quiet: true });
+      await acp.config.restore(config);
+      if (!acp.sessionId || acp.connectionClosed) throw new Error("Agent session closed");
+    } finally {
+      this.configuring.delete(acp);
+    }
+  }
+
+  async dispose(): Promise<void> {
+    this.closing = true;
+    await Promise.all([this.discard(), ...Array.from(this.configuring, (acp) => acp.dispose())]);
+  }
 
   /** The agent's available choices, or null when `cwd` doesn't exist yet. */
   async start(id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]): Promise<NewSessionDraftChoices | null> {
@@ -79,7 +167,7 @@ export class NewSessionDraft {
     }
   }
 
-  claim(id: string, agent: AgentKind, cwd: string, mcpServersOff: readonly string[]): AcpSession {
+  private claim(id: string, agent: AgentKind, cwd: string, mcpServersOff: readonly string[]): AcpSession {
     const draft = this.requireReady(id);
     if (draft.acp.agent !== agent || draft.acp.cwd !== cwd || !sameNameSet(draft.acp.mcpServersOff, mcpServersOff)) {
       throw new Error("Agent, folder or MCP servers changed");

@@ -23,6 +23,8 @@ export async function sendPromptStep(
   } else if (step.agent) {
     const worker = await host.createSession({
       agent: step.agent,
+      modelValue: step.modelValue,
+      effortValue: step.effortValue,
       cwd: session.cwd,
       title: `${run.workflow.name}: ${workflowStepLabel(step)}`,
       pin: true,

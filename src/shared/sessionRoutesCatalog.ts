@@ -7,12 +7,29 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
   return [
     {
       method: "POST",
+      path: "/session-config",
+      auth: true,
+      summary: "Preview model and effort choices for a new session, starting from this agent's last choices",
+      body: {
+        agent: AGENT_KINDS.join(" | "),
+        cwd: "absolute workspace path",
+        mcpServersOff: "optional string[] — MCP servers to leave out",
+        modelValue: "optional string — preview the efforts for this model",
+      },
+      response: "ConfigPickers",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"agent":"codex","cwd":"/path"}' ${b}/session-config`,
+    },
+    {
+      method: "POST",
       path: "/sessions",
       auth: true,
       summary: "Create a session",
       body: {
         agent: AGENT_KINDS.join(" | "),
         cwd: "absolute workspace path",
+        modelValue: "optional string — model choice value from POST /session-config",
+        effortValue: "optional string — thought_level choice value for that model",
         title: "optional string",
         prompt: "optional string — sent as the first prompt once the session starts",
         shell: "optional string — run on the Mac in cwd once the session starts, like `!` in the composer; without the leading !",

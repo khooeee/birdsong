@@ -19,10 +19,12 @@ enum ConfigMenuItems {
         return items
     }
 
-    private static func choiceItems(_ option: ConfigOption, onPick: @escaping Pick) -> [UIMenuElement] {
+    static func choiceItems(
+        _ option: ConfigOption, selection: String? = nil, onPick: @escaping Pick
+    ) -> [UIMenuElement] {
         option.groups.map { group in
             UIMenu(title: group.name ?? "", options: .displayInline, children: group.choices.map { choice in
-                let current = choice.value == option.currentValue
+                let current = choice.value == (selection ?? option.currentValue)
                 return UIAction(title: choice.name, subtitle: choice.description, state: current ? .on : .off) { _ in
                     if !current { onPick(option.id, choice.value) }
                 }

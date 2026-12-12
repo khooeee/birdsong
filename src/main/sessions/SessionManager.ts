@@ -277,7 +277,7 @@ export class SessionManager {
     this.state.shells.stopAll();
     await interruptSessionsForQuit(this.deps, interruptedIds);
     await this.persist();
-    await this.newSessionDraft.discard();
+    await this.newSessionDraft.dispose();
     await this.state.warm.dispose();
     for (const agent of this.state.agents.values()) await agent.dispose();
   }
