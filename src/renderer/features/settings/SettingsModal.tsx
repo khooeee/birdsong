@@ -11,7 +11,7 @@ import { VoiceSettingsFields } from "../voice/VoiceSettingsFields";
 import { useWorkflowsEditor } from "../workflows/useWorkflowsEditor";
 import { WorkflowsSettingsFields } from "../workflows/WorkflowsSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
-import { chordFromEvent } from "../shortcuts/desktopKeybindings";
+import { chordFromEvent, matchesKeybinding } from "../shortcuts/desktopKeybindings";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
 import { draftFromSettings } from "./draftFromSettings";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
@@ -23,6 +23,9 @@ import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
 import type { SettingsDraft } from "./SettingsDraft";
 import { settingsGroups } from "./settingsGroups";
+import { SettingsPanel } from "./SettingsPanel";
+import { SettingsSearch } from "./SettingsSearch";
+import type { SettingsSearchResult } from "./SettingsSearchResult";
 import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
 import { Modal } from "../modals/Modal";
@@ -52,11 +55,21 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const list = lists.find(({ id }) => id === section);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const firstSectionRef = useRef<HTMLButtonElement>(null);
+  const [searching, setSearching] = useState(false);
+  const [searchResult, setSearchResult] = useState<SettingsSearchResult | null>(null);
   const titleId = useId();
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.defaultPrevented) return;
+    if (event.target instanceof HTMLElement && event.target.closest("dialog") === event.currentTarget &&
+        matchesKeybinding(event.nativeEvent, "find")) {
+      event.preventDefault();
+      if (!event.repeat && !busy) window.dispatchEvent(new CustomEvent("birdsong:find"));
+      return;
+    }
     // Escape leaves the cron or workflow form first; a second Escape closes Settings.
     if (event.key === "Escape" && list && list.editor.editing !== null && !busy && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -75,6 +88,25 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   };
 
   useLayoutEffect(() => () => themePreferences.restore(), []);
+
+  useLayoutEffect(() => {
+    if (!searchResult) return;
+    const { target, panel } = searchResult;
+    panel.focus({ preventScroll: true });
+    if (target === panel) {
+      panel.scrollTop = 0;
+      return;
+    }
+    if (!panel.contains(target)) return;
+    target.scrollIntoView({ block: "center", inline: "nearest" });
+    const outline = "inset 0 0 0 2px var(--accent-2)";
+    const highlight = target.animate([
+      { boxShadow: outline },
+      { boxShadow: outline, offset: 0.7 },
+      { boxShadow: "inset 0 0 0 2px transparent" },
+    ], 1800);
+    return () => highlight.cancel();
+  }, [searchResult]);
 
   useLayoutEffect(() => {
     themePreferences.preview(theme, section === "theme" ? previewAppearance : undefined);
@@ -161,6 +193,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   return (
     <Modal
       ref={dialogRef}
+      initialFocusRef={firstSectionRef}
       className="modal settings-modal"
       aria-labelledby={titleId}
       dismissDisabled={busy}
@@ -171,71 +204,54 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         onClose();
       }}
     >
-      <h2 id={titleId}>Settings</h2>
-      <div className="settings-body">
-        <SettingsSidebar titleId={titleId} section={section} busy={busy} onSelect={setSection} />
-        <section
-          id={`${titleId}-general-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-general`}
-          hidden={section !== "general"}
-        >
+      <header className="settings-header">
+        <h2 id={titleId}>Settings</h2>
+        <SettingsSearch
+          bodyRef={bodyRef}
+          titleId={titleId}
+          section={section}
+          busy={busy}
+          onSearch={setSearching}
+          onPick={(result) => {
+            setSection(result.section);
+            setSearchResult(result);
+          }}
+        />
+      </header>
+      <div ref={bodyRef} className="settings-body">
+        <SettingsSidebar titleId={titleId} section={section} busy={busy} firstSectionRef={firstSectionRef} onSelect={setSection} />
+        <SettingsPanel titleId={titleId} section="general" active={section}>
           <div className="settings-fields">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-home-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-home`}
-          hidden={section !== "home"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="home" active={section}>
           <div className="settings-fields">
             <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-keybindings-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-keybindings`}
-          hidden={section !== "keybindings"}
-        >
-          {section === "keybindings" && (
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="keybindings" active={section}>
+          {(section === "keybindings" || searching) && (
             <KeybindingFields
               bindings={draft.keybindings ?? getAppSettingsCache().keybindings}
               busy={busy}
               onChange={(keybindings) => onChange({ keybindings })}
             />
           )}
-        </section>
-        <section
-          id={`${titleId}-mcp-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-mcp`}
-          hidden={section !== "mcp"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="mcp" active={section}>
           <div className="settings-fields">
             <McpSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-mobile-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-mobile`}
-          hidden={section !== "mobile"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="mobile" active={section}>
           <div className="settings-fields">
             <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-theme-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-theme`}
-          hidden={section !== "theme"}
-        >
-          {section === "theme" && (
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="theme" active={section}>
+          {(section === "theme" || searching) && (
             <div className="settings-fields">
               <ThemeSettingsFields
                 draft={theme}
@@ -250,37 +266,22 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
               />
             </div>
           )}
-        </section>
-        <section
-          id={`${titleId}-voice-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-voice`}
-          hidden={section !== "voice"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="voice" active={section}>
           <div className="settings-fields">
             <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-crons-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-crons`}
-          hidden={section !== "crons"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="crons" active={section}>
           <div className="settings-fields">
             <CronsSettingsFields editor={crons} busy={busy} />
           </div>
-        </section>
-        <section
-          id={`${titleId}-workflows-panel`}
-          className="settings-panel"
-          aria-labelledby={`${titleId}-workflows`}
-          hidden={section !== "workflows"}
-        >
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="workflows" active={section}>
           <div className="settings-fields">
             <WorkflowsSettingsFields editor={workflows} busy={busy} />
           </div>
-        </section>
+        </SettingsPanel>
       </div>
       <footer className="settings-footer">
         {shownError && <div className="settings-warning" role="alert">{shownError}</div>}

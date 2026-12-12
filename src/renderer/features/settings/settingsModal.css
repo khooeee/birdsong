@@ -12,9 +12,16 @@
   overflow: hidden;
 }
 
-.settings-modal > h2,
+.settings-header,
 .settings-footer {
   padding: var(--space-4) var(--space-5);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .settings-body {
