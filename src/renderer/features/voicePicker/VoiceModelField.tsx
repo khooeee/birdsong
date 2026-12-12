@@ -28,7 +28,6 @@ export function VoiceModelField({ value, hasKey, busy, onChange }: Props) {
       {loading && !models.length && <div className="settings-note">Loading models…</div>}
       {error && <div className="settings-warning">Could not load models. {error}</div>}
       <div className="settings-note">
-        {models.length > 0 && "Models with tool calling appear first. "}
         <a href="https://inworld.ai/models" target="_blank" rel="noopener noreferrer">
           Browse Inworld models
         </a>
