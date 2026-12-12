@@ -32,9 +32,17 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       method: "GET",
       path: "/agents",
       auth: true,
-      summary: "Agents installed on this Mac, which POST /sessions and /sessions/:id/continue can start",
+      summary: "Agents installed on this Mac, in the saved Settings → Agent order, which POST /sessions and /sessions/:id/continue can start",
       response: `string[] — some of ${AGENT_KINDS.join(" | ")}`,
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/agents`,
+    },
+    {
+      method: "GET",
+      path: "/agent-order",
+      auth: true,
+      summary: "Saved agent order from Settings → Agent, including agents that are not installed",
+      response: `string[] — ${AGENT_KINDS.join(" | ")}`,
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/agent-order`,
     },
     {
       method: "GET",

@@ -105,9 +105,15 @@ final class BirdsongClient: Sendable {
         try await sendJSON(config.request(["recent-folders"]), as: [String].self)
     }
 
-    /// Agents installed on the Mac; ones this build doesn't know are dropped.
+    /// Agents installed on the Mac, in the saved order; ones this build doesn't know are dropped.
     func availableAgents() async throws -> [SessionAgent] {
         let kinds = try await sendJSON(config.request(["agents"]), as: [String].self)
+        return kinds.compactMap(SessionAgent.init(rawValue:))
+    }
+
+    /// Saved agent order, including agents that are not installed. Ones this build doesn't know are dropped.
+    func agentOrder() async throws -> [SessionAgent] {
+        let kinds = try await sendJSON(config.request(["agent-order"]), as: [String].self)
         return kinds.compactMap(SessionAgent.init(rawValue:))
     }
 

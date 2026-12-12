@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { AgentOrderList } from "./AgentOrderList";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
@@ -35,6 +36,7 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           when its agent restarts.
         </div>
       </div>
+      <AgentOrderList draft={draft} busy={busy} onChange={onChange} />
     </>
   );
 }

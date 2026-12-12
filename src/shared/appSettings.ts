@@ -25,6 +25,8 @@ export interface AppSettings {
   editorWordWrap: boolean;
   rightRailWidth: number;
   lastAgent: AgentKind;
+  /** Agent order for Usage, Agent Health, New Session, Home and Continue with, on every device. */
+  agentOrder: AgentKind[];
   lastCwd: string;
   /** Session Folders picked in the new session modal, most recent first. */
   recentCwds: string[];

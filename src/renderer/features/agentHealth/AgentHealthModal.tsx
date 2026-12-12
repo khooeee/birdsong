@@ -1,7 +1,9 @@
 import { useRef } from "react";
 import { AGENT_KINDS } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
+import { orderAgents } from "../../../shared/orderAgents";
 import { Modal } from "../modals/Modal";
+import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { AgentHealthRow } from "./AgentHealthRow";
 import { useAgentHealth } from "./useAgentHealth";
 import "./agentHealth.css";
@@ -11,8 +13,8 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
   const { health, notes, reading, updating, refresh, update } = useAgentHealth();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const outdated = AGENT_KINDS.filter((agent) => health[agent]?.updateAvailable === true);
-  const otherAgents = AGENT_KINDS.filter((agent) => health[agent]?.updateAvailable !== true);
+  const agents = orderAgents(getAppSettingsCache().agentOrder, AGENT_KINDS);
+  const outdated = agents.filter((agent) => health[agent]?.updateAvailable === true);
 
   return (
     <Modal ref={dialogRef} initialFocusRef={closeRef}
@@ -45,7 +47,7 @@ export function AgentHealthModal({ onClose }: { onClose: () => void }) {
             </tr>
           </thead>
           <tbody>
-            {[...outdated, ...otherAgents].map((agent) => (
+            {agents.map((agent) => (
               <AgentHealthRow key={agent} agent={agent} name={AGENT_LABELS[agent]} health={health[agent]}
                 note={notes[agent]} updating={updating === agent} updateBusy={updating !== null} onUpdate={update} />
             ))}

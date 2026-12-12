@@ -1,3 +1,4 @@
+import { AGENT_KINDS } from "./agentKind";
 import { snoozePreferences } from "./snoozePreferences";
 import type { AppSettings } from "./appSettings";
 
@@ -15,6 +16,7 @@ export function defaultAppSettings(): AppSettings {
     editorWordWrap: false,
     rightRailWidth: 320,
     lastAgent: "claude",
+    agentOrder: [...AGENT_KINDS],
     lastCwd: "",
     recentCwds: [],
     lastPin: false,

@@ -111,6 +111,10 @@ final class NewSessionViewController: UIViewController {
             checks.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
         refreshConfig()
+        Task { [weak self] in
+            guard let self, let agents = try? await client.availableAgents() else { return }
+            agentButton.setChoices(agents)
+        }
         Task {
             guard let choices = try? await client.sessionMcpChoices(), !isCreating else { return }
             mcpChecks.show(choices)

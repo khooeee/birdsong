@@ -24,7 +24,7 @@ class SessionActions(
     val pinUpdates: StateFlow<Set<String>> = pendingPins.asStateFlow()
 
     private val installedAgents = MutableStateFlow<List<SessionAgent>?>(null)
-    /** The Mac's last answer, so reopening Continue with doesn't wait on it. */
+    /** The Mac's installed agents, in the saved order, so reopening Continue with doesn't wait. */
     val agents: StateFlow<List<SessionAgent>?> = installedAgents.asStateFlow()
 
     fun setPinned(pin: Boolean, sessionId: String) {
@@ -67,7 +67,7 @@ class SessionActions(
     /** Refreshes the installed agents; throws when the Mac can't be reached and none are known yet. */
     suspend fun loadAgents() {
         try {
-            installedAgents.value = client.availableAgents().sortedBy { it.label.lowercase() }
+            installedAgents.value = client.availableAgents()
         } catch (e: Exception) {
             if (installedAgents.value == null) throw e
         }

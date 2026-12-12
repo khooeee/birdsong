@@ -53,6 +53,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     val railFolders = remember { recent.map { it.cwd }.filter { it.startsWith("/") }.distinct().take(8) }
     var folders by remember { mutableStateOf(railFolders) }
     // Last agent picked in this dialog wins; fall back to the newest session's agent, then Claude.
+    var agentChoices by remember { mutableStateOf<List<SessionAgent>>(SessionAgent.entries) }
     var agent by remember {
         mutableStateOf(
             prefs.getString(LAST_AGENT, null)?.let(SessionAgent::fromRaw)
@@ -93,6 +94,13 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 
     LaunchedEffect(client) {
         mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
+    }
+
+    LaunchedEffect(client) {
+        val installed = runCatching { client.availableAgents() }.getOrNull().orEmpty()
+        if (installed.isEmpty()) return@LaunchedEffect
+        agentChoices = installed
+        if (agent !in installed) agent = installed.first()
     }
 
     // Swaps the rail's folders for the Mac's list; replaces the prefilled folder only while untouched.
@@ -150,8 +158,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
             // The MCP servers can make it taller than the screen.
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Agent", style = MaterialTheme.typography.titleSmall)
-                ChoiceButton(agent.label, SessionAgent.entries.map { it.label }, enabled = !creating) { index ->
-                    agent = SessionAgent.entries[index]
+                ChoiceButton(agent.label, agentChoices.map { it.label }, enabled = !creating) { index ->
+                    agent = agentChoices[index]
                     prefs.edit { putString(LAST_AGENT, agent.raw) }
                     error = null
                 }

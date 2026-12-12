@@ -18,6 +18,8 @@ export type SettingsDraft = {
   snoozeNextDayTime: string;
   homeCwd: string;
   homeAgent: AgentKind;
+  /** Installed agents first, in the user's order, then every other agent. */
+  agentOrder: AgentKind[];
   /** mcp.json text; null until edited, so an untouched box keeps the file. */
   mcpServers: string | null;
   /** null until edited, so an untouched field keeps the saved key. */

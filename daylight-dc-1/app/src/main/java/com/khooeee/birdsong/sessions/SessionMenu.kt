@@ -80,7 +80,7 @@ fun SessionMenu(
     }
 }
 
-/** The Mac's other installed agents, alphabetically; picking one switches the session to it. */
+/** The Mac's other installed agents, in the saved order; picking one switches the session to it. */
 @Composable
 private fun ContinueWithItems(session: Session, model: MainViewModel, onBack: () -> Unit, onPicked: () -> Unit) {
     val agents by model.actions.agents.collectAsStateWithLifecycle()

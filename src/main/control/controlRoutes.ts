@@ -65,6 +65,10 @@ export async function handleControlRequest(
       return sendJson(res, 200, await availableAgents());
     }
 
+    if (method === "GET" && pathname === "/agent-order") {
+      return sendJson(res, 200, sessions.getSettings().agentOrder);
+    }
+
     if (method === "GET" && pathname === "/usage") {
       return sendJson(res, 200, await usageAgents());
     }

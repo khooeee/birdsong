@@ -12,7 +12,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,7 +24,7 @@ import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.StreamState
 
-/** Checks CLI installations and available updates on the Mac on open and refresh, listing outdated agents first. */
+/** Checks CLI installations and available updates on the Mac on open and refresh, in the saved agent order. */
 @Composable
 fun AgentHealthDialog(client: BirdsongClient, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -33,7 +35,11 @@ fun AgentHealthDialog(client: BirdsongClient, onDismiss: () -> Unit) {
         onStopOrDispose { state.stop() }
     }
     val connection by state.connection.collectAsStateWithLifecycle()
-    val agents = SessionAgent.entries
+    var agents by remember { mutableStateOf<List<SessionAgent>>(SessionAgent.entries) }
+    LaunchedEffect(client) {
+        val order = runCatching { client.agentOrder() }.getOrNull().orEmpty()
+        if (order.isNotEmpty()) agents = SessionAgent.arranged(order)
+    }
     val outdated = agents.filter { state.health[it.raw]?.updateAvailable == true }
 
     AlertDialog(
@@ -48,7 +54,7 @@ fun AgentHealthDialog(client: BirdsongClient, onDismiss: () -> Unit) {
                     val summary = if (outdated.size == 1) "1 update available" else "${outdated.size} updates available"
                     Text(summary, style = MaterialTheme.typography.bodyMedium)
                 }
-                (outdated + agents.filter { it !in outdated }).forEachIndexed { index, agent ->
+                agents.forEachIndexed { index, agent ->
                     if (index > 0) HorizontalDivider()
                     val kind = agent.raw
                     AgentHealthBlock(

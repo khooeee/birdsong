@@ -15,6 +15,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     snoozeNextDayTime: prefs.snoozeNextDayTime,
     homeCwd: prefs.homeCwd,
     homeAgent: prefs.homeAgent,
+    agentOrder: prefs.agentOrder,
     mcpServers: null,
     voiceKey: null,
     voicePreferences: null,

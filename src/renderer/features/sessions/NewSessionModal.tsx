@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
+import { orderAgents } from "../../../shared/orderAgents";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { errorMessage } from "../../../shared/errorMessage";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
@@ -48,8 +49,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const available = useAvailableAgents();
   const [learnedSteering, setLearnedSteering] = useState(prefs.agentSteering);
   const agentOptions = useMemo(
-    () => AGENT_KINDS.filter((kind) => available === null || available.includes(kind)),
-    [available],
+    () => orderAgents(prefs.agentOrder, AGENT_KINDS.filter((kind) => available === null || available.includes(kind))),
+    [available, prefs.agentOrder],
   );
   // Fall back when the remembered agent is no longer installed.
   const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
