@@ -3,7 +3,7 @@ import { ChevronIcon } from "../explorer/ChevronIcon";
 import { InworldOptionRow } from "./InworldOptionRow";
 import "./voicePicker.css";
 
-type Option = { id: string; name: string; traits: string; description?: string };
+type Option = { id: string; name: string; traits?: string; description?: string };
 type Props<T> = {
   items: T[];
   optionsFor: (items: T[], query: string) => Option[];
@@ -124,6 +124,7 @@ export function InworldPicker<T>(props: Props<T>) {
               // Keep focus in the search box while scrolling or choosing an option.
               onMouseDown={(event) => event.preventDefault()}
             >
+              {results.length === 0 && <div className="voice-picker-empty" role="status">No matches.</div>}
               {results.map((option, at) => (
                 <InworldOptionRow
                   key={option.id}

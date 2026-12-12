@@ -4,7 +4,7 @@ type Props = {
   id: string;
   index: number;
   name: string;
-  traits: string;
+  traits?: string;
   description?: string;
   active: boolean;
   chosen: boolean;
@@ -25,7 +25,7 @@ export const InworldOptionRow = memo(function InworldOptionRow(props: Props) {
     >
       <div className="voice-option-head">
         <span className="voice-option-name">{name}</span>
-        <span className="voice-option-traits">{traits}</span>
+        {traits && <span className="voice-option-traits">{traits}</span>}
       </div>
       {description && <div className="voice-option-description">{description}</div>}
     </div>

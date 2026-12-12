@@ -38,6 +38,11 @@ html[data-theme="light"] .voice-picker-list {
   background: var(--bg-1);
 }
 
+.voice-picker-empty {
+  padding: 5px 10px;
+  color: var(--text);
+}
+
 .voice-option {
   padding: 5px 10px;
   cursor: pointer;
