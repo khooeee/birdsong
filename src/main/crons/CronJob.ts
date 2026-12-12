@@ -15,6 +15,8 @@ export type CronJob = {
   | {
     /** Each run starts a new session. */
     target: "new";
+    /** When set, the prompt is workflow input and may be empty. */
+    workflow?: string;
     agent: AgentKind;
     /** Absolute, with a leading `~` expanded. */
     cwd: string;
@@ -24,5 +26,6 @@ export type CronJob = {
   | {
     /** Each run sends its prompt to the Home chat, in Home's agent and folder. */
     target: "home";
+    workflow?: never;
   }
 );

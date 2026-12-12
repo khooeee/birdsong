@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { isAgentKind } from "../../shared/agentKind";
 import { parseJsonEntries } from "../storage/parseJsonEntries";
 import type { CronJob } from "./CronJob";
+import { parseCronAction } from "./parseCronAction";
 import { parseCronExpression } from "./parseCronExpression";
 
 /** Validate parsed crons.json. Bad entries are skipped and described in `errors`. */
@@ -17,12 +18,12 @@ function parseEntry(entry: unknown): CronJob {
   const target = raw.target ?? "new";
   if (target !== "new" && target !== "home") throw new Error(`unknown target ${JSON.stringify(raw.target)}`);
   if (typeof raw.cron !== "string") throw new Error("cron is required");
-  if (typeof raw.prompt !== "string" || !raw.prompt.trim()) throw new Error("prompt is required");
+  const { prompt, workflow } = parseCronAction(raw);
   const base = {
     cron: raw.cron,
     schedule: parseCronExpression(raw.cron),
     enabled: raw.enabled === true,
-    prompt: raw.prompt,
+    prompt: prompt ?? "",
   };
   if (target === "home") return { ...base, target };
   const title = typeof raw.title === "string" && raw.title.trim() ? raw.title : undefined;
@@ -30,5 +31,5 @@ function parseEntry(entry: unknown): CronJob {
   if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
   const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());
   if (!path.isAbsolute(cwd)) throw new Error(`cwd must be absolute: ${raw.cwd}`);
-  return { ...base, target, title, agent: raw.agent, cwd, pin: raw.pin === true };
+  return { ...base, target, title, workflow, agent: raw.agent, cwd, pin: raw.pin === true };
 }

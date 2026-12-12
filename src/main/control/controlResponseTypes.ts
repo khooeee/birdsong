@@ -196,7 +196,8 @@ export const controlResponseTypes = {
     cwd: "string — absolute folder the cron session starts in; absent for home crons",
     enabled: "optional boolean — only true runs",
     pin: "optional boolean — true pins each run's new session",
-    prompt: "string — the prompt each run sends",
+    prompt: "string — required for prompt runs, optional input for workflows",
+    workflow: "optional string — saved workflow name for new sessions only",
     title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; absent for home crons",
   } satisfies Record<keyof CronInput, string>,
   FileChange: {

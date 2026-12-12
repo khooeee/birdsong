@@ -17,7 +17,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
 
   return (
     <>
-      <p className="crons-hint">Connect prompts, snoozes, branches and loops. Run a saved workflow from New Session. Changes save separately from Settings.</p>
+      <p className="crons-hint">Connect prompts, snoozes, branches and loops. Run a saved workflow from New Session or schedule it in Crons. Changes save separately from Settings.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading workflows…</p>}
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}

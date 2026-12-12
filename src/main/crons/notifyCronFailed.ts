@@ -24,7 +24,7 @@ export function notifyCronFailed(
   failure: { error: string; sessionId?: string },
   { sessions, push, getWindow }: Deps,
 ): void {
-  const label = cronLabel({ title: job.title && formatCronTitle(job.title, at), prompt: job.prompt });
+  const label = cronLabel({ ...job, title: job.title && formatCronTitle(job.title, at) });
   console.warn(`[crons] "${label}" failed: ${failure.error}`);
   const alert = {
     title: "Cron failed",

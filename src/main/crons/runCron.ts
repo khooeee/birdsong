@@ -8,8 +8,8 @@ import { formatCronTitle } from "./formatCronTitle";
 type Sessions = Pick<SessionManager, "createSession" | "enqueuePrompt" | "home">;
 
 /**
- * Send one cron run's prompt: to the Home chat, started in the background if needed, or to a new background
- * session, pinned if the cron asks. Resolves with the session it reached and, when the run failed, why.
+ * Start a workflow or send a prompt in the background. Each new-session run is independent,
+ * even if an earlier workflow is still running.
  */
 export async function runCron(
   sessions: Sessions,
@@ -20,7 +20,8 @@ export async function runCron(
   try {
     session = job.target === "home" ? await sessions.home.ensure() : await startSession(sessions, job, at);
     if (job.target === "new" && session.status === "error") throw new Error(session.error ?? "session failed to start");
-    await sessions.enqueuePrompt(session.id, job.prompt);
+    // Session creation hands workflow input to the runner. Only plain prompts still need sending.
+    if (!job.workflow) await sessions.enqueuePrompt(session.id, job.prompt);
     return { sessionId: session.id };
   } catch (error) {
     return { sessionId: session?.id, error: errorMessage(error) };
@@ -34,7 +35,9 @@ async function startSession(sessions: Sessions, job: CronJob & { target: "new" }
     {
       agent: job.agent,
       cwd: job.cwd,
-      title: job.title === undefined ? undefined : formatCronTitle(job.title, at),
+      title: job.title === undefined ? job.workflow : formatCronTitle(job.title, at),
+      workflow: job.workflow,
+      prompt: job.workflow ? job.prompt : undefined,
       pin: job.pin,
       cron: true,
     },

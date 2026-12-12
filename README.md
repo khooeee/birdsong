@@ -134,7 +134,11 @@ The links point at the Birdsong that installed them. From source, that is your c
 
 ## Crons
 
-Open **Settings → Crons** to add, edit, enable, disable, or delete crons in the desktop app. Each enabled cron either starts a new session in the background, pinned if the cron asks, and sends its prompt, or sends its prompt to the Home session, starting Home in the background if needed. When a run fails (for example, Home is off or the folder is missing), Birdsong shows a notification on the Mac and pushes one to paired phones and tablets. Changes apply when saved. You can also edit `settings/crons.json` directly:
+Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow. Choose **New session** to start a fresh background session each time, or **Home session** to send a prompt to Home, starting Home in the background if needed. Changes apply when saved.
+
+To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
+
+If a run can't start (for example, the workflow was renamed, the folder is missing or Home is off), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
 
 ```json
 {
@@ -149,6 +153,14 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
       "pin": false
     },
     {
+      "agent": "codex",
+      "cron": "0 10 * * 1",
+      "cwd": "~/code/my-project",
+      "workflow": "Weekly review",
+      "prompt": "Focus on open pull requests.",
+      "enabled": true
+    },
+    {
       "target": "home",
       "cron": "0 17 * * *",
       "prompt": "Sweep today's notes into my todo list.",
@@ -158,12 +170,14 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
 }
 ```
 
-- `target` is `new` (the default) or `home`. A `home` cron sends its prompt to the Home chat in Home's folder and agent from Settings, so it has no `title`, `agent`, `cwd` or `pin`.
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `cwd` or `pin`.
+- `workflow` is a saved workflow name, matched without regard to case. Update the cron if you rename the workflow. The `birdsong` MCP server must be on.
+- `prompt` is optional workflow input. Without a workflow, a prompt is required.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
 - `agent` (new-session crons) is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
-- `title` is the new session's optional title; `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without one, the cron list and failure alerts name the cron by its prompt's first line.
+- `title` is the new session's optional title. `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without a title, the cron list and failure alerts use the workflow name or the first line of the prompt.
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
 - When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
@@ -177,7 +191,7 @@ Choose **Export** beside a workflow to save it as a JSON file. The file includes
 
 A workflow has four kinds of step:
 
-- **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require user approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
+- **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is the input from New Session or the cron, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require user approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
 - **Snooze** pauses the session for a set number of minutes or until a GitHub condition is met. Under **Snooze until**, choose **GitHub PR checks finish**, **GitHub PR is approved**, **GitHub PR is merged/closed**, **GitHub commit status changes**, or **some time passes**. The workflow watches the last PR named in a step result, falling back to the last PR mentioned in the session. It replaces any snooze the session has, and snoozing the session again or cancelling its snooze pauses the workflow.
 - **If** runs the steps inside it when the last outcome matches. Outcomes come from prompts, where you list them under **Ends as** and the agent picks one, and from snoozes, such as `passed` or `failed`.
 - **Repeat** runs the steps inside it until one ends as the outcome you pick, then leaves the loop right away. If that doesn't happen within its limit, the workflow pauses.
