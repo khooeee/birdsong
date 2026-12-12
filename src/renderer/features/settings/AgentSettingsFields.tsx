@@ -2,7 +2,6 @@ import { useId } from "react";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
-  const permissionsNoteId = useId();
   const questionsNoteId = useId();
 
   return (
@@ -11,7 +10,6 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         <label data-settings-search="Agent permissions">
           When an agent asks to run a tool or edit a file
           <select
-            aria-describedby={permissionsNoteId}
             value={draft.askAgentPermissions ? "ask" : "auto"}
             disabled={busy}
             onChange={(e) => onChange({ askAgentPermissions: e.target.value === "ask" })}
@@ -20,10 +18,6 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             <option value="ask">Ask me</option>
           </select>
         </label>
-        <div className="settings-note" id={permissionsNoteId}>
-          Ask me waits for your answer on the Mac, iPhone or Daylight. Copilot, Antigravity and Muse switch when their
-          agent restarts. Pi never asks.
-        </div>
       </div>
       <div className="settings-check-with-note">
         <label className="modal-check">
