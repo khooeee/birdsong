@@ -3,10 +3,11 @@ import UIKit
 /// Snoozes a session, or shows its snooze, cancellable, and replaces it.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
-        case time, session, checks, approval, merge, commitStatus
+        case manual, time, session, checks, approval, merge, commitStatus
 
         var title: String {
             switch self {
+            case .manual: "I wake it"
             case .time: "a specific time"
             case .session: "another session finishes"
             case .checks: "GitHub PR checks finish"
@@ -23,7 +24,7 @@ final class SnoozeSessionViewController: UIViewController {
             case .approval: "approval"
             case .merge: "merge"
             case .commitStatus: "commitStatus"
-            case .time, .session: nil
+            case .manual, .time, .session: nil
             }
         }
     }
@@ -38,6 +39,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let timeFields: SnoozeTimeFields
     private let pullRequestFields = SnoozePullRequestFields()
     private let afterSessionFields: SnoozeAfterSessionFields
+    private let groupFields: SnoozeGroupFields
     private let promptField = PlaceholderTextView()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
@@ -61,6 +63,7 @@ final class SnoozeSessionViewController: UIViewController {
         currentSnooze = CurrentSnoozeView(session.snooze)
         timeFields = SnoozeTimeFields(label: session.home == true ? "Wake at" : "Pin at")
         afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
+        groupFields = SnoozeGroupFields(groups: sessions.snoozeGroups)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -82,6 +85,10 @@ final class SnoozeSessionViewController: UIViewController {
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
         }
+        groupFields.onChange = { [weak self] in
+            self?.errorLabel.isHidden = true
+            self?.updateSaveButton()
+        }
         currentSnooze.onCancel = { [weak self] in self?.cancel() }
         addHeading.text = "Replace it"
         addHeading.font = .preferredFont(forTextStyle: .headline)
@@ -89,7 +96,7 @@ final class SnoozeSessionViewController: UIViewController {
         addHeading.accessibilityTraits = .header
 
         let stack = UIStackView(arrangedSubviews: [
-            currentSnooze, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeFields, pullRequestFields,
+            currentSnooze, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, groupFields, timeFields, pullRequestFields,
             afterSessionFields, UILabel.formLabel("Prompt"), promptField, errorLabel,
         ])
         stack.axis = .vertical
@@ -121,6 +128,7 @@ final class SnoozeSessionViewController: UIViewController {
         timeFields.isHidden = !isTimed
         pullRequestFields.isHidden = !watchesPullRequest
         afterSessionFields.isHidden = trigger != .session
+        groupFields.isHidden = trigger != .manual
         errorLabel.isHidden = true
         updateSaveButton()
         guard watchesPullRequest, !loadedCandidates else { return }
@@ -133,6 +141,7 @@ final class SnoozeSessionViewController: UIViewController {
 
     private func updateSaveButton() {
         let chosen = switch trigger {
+        case .manual: groupFields.group != nil
         case .time: true
         case .checks, .approval, .merge, .commitStatus: pullRequestFields.pullRequest != nil
         case .session: afterSessionFields.sessionId != nil
@@ -144,6 +153,7 @@ final class SnoozeSessionViewController: UIViewController {
         let until = timeFields.date
         let pullRequest = watchesPullRequest ? pullRequestFields.pullRequest : nil
         let afterSession = trigger == .session ? afterSessionFields.sessionId : nil
+        let group = trigger == .manual ? groupFields.group : nil
         let condition = trigger.pullRequestCondition ?? "checks"
         let rememberUrl = pullRequestFields.isPasting
         let prompt = promptField.text
@@ -151,13 +161,16 @@ final class SnoozeSessionViewController: UIViewController {
             errorLabel.show("Choose a time in the future.")
             return
         }
-        guard !isSaving, isTimed || pullRequest != nil || afterSession != nil else { return }
+        guard !isSaving, isTimed || pullRequest != nil || afterSession != nil || group != nil else { return }
         setSaving(true)
         errorLabel.isHidden = true
         Task { [weak self, client, session] in
             do {
                 let pinned: Bool
-                if let afterSession {
+                if let group {
+                    pinned = try await client.snoozeSession(session.id, group: group, prompt: prompt)
+                    self?.groupFields.remember(group)
+                } else if let afterSession {
                     pinned = try await client.snoozeSession(session.id, afterSession: afterSession, prompt: prompt)
                 } else if let pullRequest {
                     pinned = try await client.snoozeSession(
@@ -210,6 +223,7 @@ final class SnoozeSessionViewController: UIViewController {
         timeFields.setEnabled(!saving)
         pullRequestFields.setEnabled(!saving)
         afterSessionFields.setEnabled(!saving)
+        groupFields.setEnabled(!saving)
         promptField.isEditable = !saving
         updateSaveButton()
     }

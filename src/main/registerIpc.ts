@@ -111,6 +111,9 @@ export function registerIpc({
       sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompt, rememberUrl));
   ipcMain.handle("sessions:snoozeAfterSession", (_e, sessionId: string, afterSessionId: string, prompt?: unknown) =>
     sessions.snoozes.snoozeAfterSession(sessionId, afterSessionId, prompt));
+  ipcMain.handle("sessions:snoozeInGroup", (_e, sessionId: string, group: string, prompt?: unknown) =>
+    sessions.snoozes.snoozeInGroup(sessionId, group, prompt));
+  ipcMain.handle("sessions:wakeSnoozeGroup", (_e, group: string) => sessions.snoozes.wakeGroup(group));
   ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
   ipcMain.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.add(sessionId, url));

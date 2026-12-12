@@ -4,6 +4,7 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.UserAlert
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** A rail row's menu actions: pin, fork and continue with another agent. Failures become alerts. */
+/** Session rail menu actions. Failures become alerts. */
 class SessionActions(
     private val client: BirdsongClient,
     private val scope: CoroutineScope,
@@ -36,6 +37,18 @@ class SessionActions(
                 onAlert(UserAlert(if (pin) "Couldn't pin session" else "Couldn't unpin session", e.message.orEmpty()))
             } finally {
                 pendingPins.update { it - sessionId }
+            }
+        }
+    }
+
+    fun wakeSnoozeGroup(group: String) {
+        scope.launch {
+            try {
+                client.wakeSnoozeGroup(group)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onAlert(UserAlert("Couldn't wake group", error.message.orEmpty()))
             }
         }
     }

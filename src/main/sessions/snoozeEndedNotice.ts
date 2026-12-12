@@ -21,7 +21,8 @@ const sessionEnd: Record<SessionFinish, readonly [string, string]> = {
 export type SnoozeEnd =
   | { kind: "time"; until: number }
   | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd; condition?: PullRequestSnooze["condition"] }
-  | { kind: "session"; title: string; result: SessionFinish };
+  | { kind: "session"; title: string; result: SessionFinish }
+  | { kind: "manual"; group: string };
 
 /** The time the snooze was set for; the day too when it was not today, since a sleeping Mac re-pins late. */
 function snoozeTimeLabel(until: number, now: Date): string {
@@ -33,6 +34,7 @@ function snoozeTimeLabel(until: number, now: Date): string {
 function snoozeEndReason(end: SnoozeEnd, now: Date): readonly [string, string] {
   if (end.kind === "time") return ["⏰", snoozeTimeLabel(end.until, now)];
   if (end.kind === "session") return [sessionEnd[end.result][0], `${end.title} ${sessionEnd[end.result][1]}`];
+  if (end.kind === "manual") return ["⏰", `woke ${end.group}`];
   if (end.kind === "pullRequest" && end.condition === "commitStatus") {
     if (end.result === "passed") return ["✅", `commit status succeeded on ${end.label}`];
     if (end.result === "failed") return ["❌", `commit status failed on ${end.label}`];

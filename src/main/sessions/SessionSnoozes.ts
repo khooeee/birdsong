@@ -2,6 +2,7 @@ import { powerMonitor } from "electron";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
+import { snoozeGroupName } from "../../shared/snoozeGroupName";
 import { cleanSnoozePrompt } from "./cleanSnoozePrompt";
 import { endSnoozes } from "./endSnoozes";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
@@ -25,8 +26,8 @@ type AfterSession = Extract<SessionSnooze, { kind: "session" }>;
 const TIME_RECHECK_MS = 60_000;
 
 /**
- * Each session's snooze: a time, a GitHub PR watch or another session to finish. Snoozing again replaces it. The
- * session leaves Pinned while it is pending and wakes into Pinned, with its notice and prompt, when it ends.
+ * Each session's snooze. Snoozing again replaces it. The session leaves Pinned while it is pending and wakes into
+ * Pinned, with its notice and prompt, when it ends.
  */
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -34,14 +35,14 @@ export class SessionSnoozes {
   /** Watches that can end at once wait for the desktop to be able to play the sound. */
   private watchesReady = false;
   private checkQueued = false;
-  /** Counts each session's Pins, so a PR snooze set across one doesn't come back. */
-  private cleared = new WeakMap<ManagedSession, number>();
+  /** Invalidates PR snoozes still checking GitHub when the session is pinned or moved into or out of a group. */
+  private readonly snoozeChanges = new WeakMap<ManagedSession, number>();
   private readonly pullRequests = new PullRequestSnoozePolls(
     (session, snooze) => this.isPending(session, snooze),
     (session, snooze, label, result) => {
       const { condition } = snooze;
       const prompt = pullRequestWakePrompt(snooze.prompt, label, result, condition);
-      endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }], this.workflow);
+      void endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }], this.workflow);
       this.check();
     },
     () => this.check(),
@@ -106,12 +107,12 @@ export class SessionSnoozes {
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const wakePrompt = cleanSnoozePrompt(prompt);
     const session = this.getSession(sessionId);
-    const pins = this.cleared.get(session);
+    const changes = this.snoozeChanges.get(session);
     const snooze = { kind: "pullRequest", url: pr.url, condition, ...(wakePrompt && { prompt: wakePrompt }) } as const;
     const previousEdit = session.pullRequestEdits?.[pr.url];
     const ensureUnchanged = () => {
-      if (session !== this.getSession(sessionId) || pins !== this.cleared.get(session)) {
-        throw new Error("The session was pinned while setting the snooze. Snooze it again.");
+      if (session !== this.getSession(sessionId) || changes !== this.snoozeChanges.get(session)) {
+        throw new Error("The session's snooze changed while checking GitHub. Snooze it again.");
       }
     };
     const status = await this.pullRequests.read(snooze);
@@ -146,8 +147,34 @@ export class SessionSnoozes {
     session.snooze = snooze;
     await this.save(sessionId);
     const finish = this.watchesReady ? this.finishes.read(snooze) : undefined;
-    if (finish) endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)], this.workflow);
+    if (finish) void endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)], this.workflow);
     return snooze;
+  }
+
+  async snoozeInGroup(sessionId: string, name: unknown, prompt?: unknown): Promise<SessionSnooze> {
+    const group = snoozeGroupName(name);
+    if (!group) throw new Error("Enter a snooze group name.");
+    const wakePrompt = cleanSnoozePrompt(prompt);
+    const session = this.getSession(sessionId);
+    const snooze: SessionSnooze = { kind: "manual", group, ...(wakePrompt && { prompt: wakePrompt }) };
+    this.noteSnoozeChange(session);
+    session.snooze = snooze;
+    await this.save(sessionId);
+    return snooze;
+  }
+
+  async wakeGroup(name: unknown): Promise<string[]> {
+    const group = snoozeGroupName(name);
+    if (!group) throw new Error("Enter a snooze group name.");
+    const ended: Ended[] = [];
+    for (const session of this.deps.state.sessions.values()) {
+      const { snooze } = session;
+      if (snooze?.kind !== "manual" || snooze.group !== group) continue;
+      this.noteSnoozeChange(session);
+      ended.push({ session, snooze, end: { kind: "manual", group }, prompt: snooze.prompt });
+    }
+    await endSnoozes(this.deps, ended, this.workflow);
+    return ended.map(({ session }) => session.id);
   }
 
   /** Cancels the snooze without a notice or its prompt and wakes the session into Pinned, as Pin does. */
@@ -179,7 +206,11 @@ export class SessionSnoozes {
     const session = this.deps.state.sessions.get(sessionId);
     if (!session) return;
     delete session.snooze;
-    this.cleared.set(session, (this.cleared.get(session) ?? 0) + 1);
+    this.noteSnoozeChange(session);
+  }
+
+  private noteSnoozeChange(session: ManagedSession): void {
+    this.snoozeChanges.set(session, (this.snoozeChanges.get(session) ?? 0) + 1);
   }
 
   private getSession(sessionId: string): ManagedSession {
@@ -231,7 +262,7 @@ export class SessionSnoozes {
     const requests = new Map();
     for (const session of this.deps.state.sessions.values()) {
       const { snooze } = session;
-      if (!snooze) continue;
+      if (!snooze || snooze.kind === "manual") continue;
       if (snooze.kind === "session") {
         if (!this.watchesReady) continue;
         const look = this.finishes.look(snooze, now);
@@ -247,7 +278,7 @@ export class SessionSnoozes {
         ended.push({ session, snooze, end: { kind: "time", until: snooze.until }, prompt: snooze.prompt });
       }
     }
-    endSnoozes(this.deps, ended, this.workflow);
+    void endSnoozes(this.deps, ended, this.workflow);
     clearTimeout(this.timer);
     this.timer = next === Infinity ? undefined : setTimeout(this.check, next - now);
   };

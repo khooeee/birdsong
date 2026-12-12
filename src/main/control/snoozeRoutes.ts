@@ -5,7 +5,7 @@ import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
 /**
- * A session's snooze: GET lists the session's PR links, POST sets the snooze, replacing any, and DELETE cancels it.
+ * Sets, cancels, or wakes snoozes, and lists PR links available as snooze triggers.
  * Returns false for any other request.
  */
 export async function handleSnoozeRequest(
@@ -15,6 +15,12 @@ export async function handleSnoozeRequest(
   pathname: string,
   sessions: SessionManager,
 ): Promise<boolean> {
+  if (method === "POST" && pathname === "/snooze-groups/wake") {
+    const { group } = await readJson(req);
+    const sessionIds = await sessions.snoozes.wakeGroup(group);
+    sendJson(res, 200, { ok: true, sessionIds });
+    return true;
+  }
   const match = /^\/sessions\/([^/]+)\/snooze$/.exec(pathname);
   if (!match) return false;
   const sessionId = decodeURIComponent(match[1]!);

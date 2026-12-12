@@ -1,5 +1,6 @@
 package com.khooeee.birdsong.sessions
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.PullRequestSnooze
@@ -29,6 +31,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
+
+private const val LAST_GROUP_KEY = "lastSnoozeGroup"
 
 /**
  * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
@@ -43,6 +47,10 @@ fun SnoozeSessionDialog(
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("snooze", Context.MODE_PRIVATE) }
+    val groups = remember(sessions) { sessions.snoozeGroups() }
+    var group by remember(session.id) { mutableStateOf(preferences.getString(LAST_GROUP_KEY, "Review") ?: "Review") }
     var trigger by remember(session.id) {
         mutableStateOf(
             SnoozeTrigger.entries.firstOrNull { prefill != null && it.pullRequestCondition == prefill.condition }
@@ -88,11 +96,13 @@ fun SnoozeSessionDialog(
     val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 
     val canSnooze = !saving && when (trigger) {
+        SnoozeTrigger.Manual -> group.isNotBlank()
         SnoozeTrigger.Time -> true
         SnoozeTrigger.Checks, SnoozeTrigger.Approval, SnoozeTrigger.Merge, SnoozeTrigger.CommitStatus -> pullRequest != null
         SnoozeTrigger.AfterSession -> afterSessionId != null
     }
     fun snooze() {
+        if (!canSnooze) return
         val until = due.toInstant()
         if (timed && !until.isAfter(Instant.now())) {
             error = "Choose a time in the future."
@@ -102,9 +112,13 @@ fun SnoozeSessionDialog(
         error = null
         val condition = trigger.pullRequestCondition ?: "checks"
         val wakePrompt = prompt
+        val groupName = group.trim().takeIf { trigger == SnoozeTrigger.Manual }
         scope.launch {
             try {
-                if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
+                if (groupName != null) {
+                    client.snoozeSessionInGroup(session.id, groupName, wakePrompt)
+                    preferences.edit().putString(LAST_GROUP_KEY, groupName).apply()
+                } else if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
                 else if (afterSessionId != null) client.snoozeSessionAfterSession(session.id, afterSessionId, wakePrompt)
                 else if (pullRequest != null) {
                     client.snoozeSessionForPullRequest(
@@ -160,7 +174,12 @@ fun SnoozeSessionDialog(
                     trigger = SnoozeTrigger.entries[index]
                     error = null
                 }
-                if (timed) {
+                if (trigger == SnoozeTrigger.Manual) {
+                    SnoozeGroupFields(group, groups, enabled = !saving, canSubmit = canSnooze, onChange = {
+                        group = it
+                        error = null
+                    }, onSubmit = ::snooze)
+                } else if (timed) {
                     val label = if (session.isHome) "Wake at" else "Pin at"
                     SnoozeTimeFields(due, label, enabled = !saving) {
                         due = it

@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * A session's snooze: a time, a GitHub PR watch or another session, and what the Mac sends the agent when it ends.
+ * A session's snooze and what the Mac sends the agent when it ends.
  * `kind` names the trigger; only its fields are set.
  */
 @Serializable
@@ -16,6 +16,7 @@ data class SessionSnooze(
     val condition: String? = null,
     val sessionId: String? = null,
     val title: String? = null,
+    val group: String? = null,
     val prompt: String? = null,
 ) {
     @Serializable
@@ -23,6 +24,7 @@ data class SessionSnooze(
         @SerialName("time") Time,
         @SerialName("pullRequest") PullRequest,
         @SerialName("session") Session,
+        @SerialName("manual") Manual,
     }
 
     val pullRequest: PullRequestSnooze?

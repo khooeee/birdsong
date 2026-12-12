@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import type { Session } from "../../../shared/session";
+import { snoozeGroupName } from "../../../shared/snoozeGroupName";
 import { DateTimeField } from "../dateTimePicker/DateTimeField";
 import { dateTimeInputValue } from "../dateTimePicker/dateTimeInputValue";
 import { ModalSelect } from "../modals/ModalSelect";
@@ -9,13 +10,16 @@ import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { CurrentSnooze } from "./CurrentSnooze";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozeAfterSessionField } from "./SnoozeAfterSessionField";
+import { SnoozeGroupField } from "./SnoozeGroupField";
+import { snoozeGroups } from "./snoozeGroups";
 import { SnoozePresets } from "./SnoozePresets";
 import { snoozeTargetSessions } from "./snoozeTargetSessions";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
 import { Modal } from "../modals/Modal";
 import "./snoozeSessionDialog.css";
 
-type Trigger = "time" | PullRequestSnooze["condition"] | "session";
+type Trigger = "time" | PullRequestSnooze["condition"] | "session" | "manual";
+const LAST_GROUP_KEY = "lastSnoozeGroup";
 
 /**
  * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
@@ -30,6 +34,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const promptField = useRef<HTMLTextAreaElement>(null);
   const [kind, setKind] = useState<Trigger>(prefill?.condition ?? "time");
+  const [group, setGroup] = useState(() => localStorage.getItem(LAST_GROUP_KEY) ?? "Review");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(getAppSettingsCache());
     return { date, input: dateTimeInputValue(date) };
@@ -47,7 +52,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
 
   const current = session.snooze;
   const urls = session.pullRequestUrls;
-  const watchesPullRequest = kind !== "time" && kind !== "session";
+  const watchesPullRequest = kind !== "time" && kind !== "session" && kind !== "manual";
 
   // Keep the default the user saw, even as new links arrive during a streamed turn.
   if (watchesPullRequest) {
@@ -74,7 +79,12 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
     setSaving(true);
     setError("");
     try {
-      if (kind === "time") {
+      if (kind === "manual") {
+        const name = snoozeGroupName(group);
+        if (!name) throw new Error("Enter a snooze group name.");
+        await window.birdsong.snoozeSessionInGroup(session.id, name, prompt);
+        localStorage.setItem(LAST_GROUP_KEY, name);
+      } else if (kind === "time") {
         const date = due === initial.input ? initial.date : new Date(due);
         if (!(date.getTime() > Date.now())) throw new Error("Choose a time in the future.");
         await window.birdsong.snoozeSession(session.id, date.toISOString(), prompt);
@@ -109,6 +119,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
             setKind(event.target.value as Trigger);
             setError("");
           }}>
+            <option value="manual">I wake it</option>
             <option value="time">a specific time</option>
             <option value="session">another session finishes</option>
             <option value="checks">GitHub PR checks finish</option>
@@ -117,7 +128,12 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
             <option value="commitStatus">GitHub commit status changes</option>
           </ModalSelect>
         </label>
-        {kind === "time" ? (
+        {kind === "manual" ? (
+          <SnoozeGroupField group={group} groups={snoozeGroups(sessions)} disabled={saving} onChange={(name) => {
+            setGroup(name);
+            setError("");
+          }} />
+        ) : kind === "time" ? (
           <DateTimeField label={session.home ? "Wake at" : "Pin at"}
             actions={<SnoozePresets value={due} onChange={setDue} disabled={saving} />}
             value={due} onChange={setDue} disabled={saving} pickerOpen={pickerOpen} onPickerOpenChange={setPickerOpen} />

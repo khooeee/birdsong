@@ -15,11 +15,12 @@ import { UsageIcon } from "../usage/UsageIcon";
 import { UsageModal } from "../usage/UsageModal";
 import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
 import { SettingsModal } from "./SettingsModal";
+import { WakeSnoozeMenuItem } from "../sessions/WakeSnoozeMenuItem";
 import "./menus.css";
 import "./settingsShortcuts.css";
 
-/** The rail's meatball (More) menu, as on iOS and Daylight: Find in History and Usage, then Agent Health and app settings, each with a leading icon. */
-export function SettingsMenu() {
+/** The rail's meatball (More) menu, including group wake actions when available. */
+export function SettingsMenu({ groups }: { groups: readonly string[] }) {
   const hint = useKeybindingHints();
   const zen = hint("zenMode");
   const settings = hint("openSettings");
@@ -104,6 +105,10 @@ export function SettingsMenu() {
             role="menu"
             style={{ left: pos.left, top: pos.top }}
           >
+            <WakeSnoozeMenuItem groups={groups} onWake={() => {
+              focusMore();
+              setOpen(false);
+            }} />
             <button
               type="button"
               role="menuitem"

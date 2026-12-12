@@ -3,6 +3,7 @@ import { RailTopBar } from "./RailTopBar";
 import { ResumeInterruptedButton } from "./ResumeInterruptedButton";
 import { SessionList, type SessionListProps } from "./SessionList";
 import { startRailResize } from "./startRailResize";
+import { snoozeGroups } from "./snoozeGroups";
 import "./sessionRail.css";
 import "./sessionRailRow.css";
 import "./sessionSpinner.css";
@@ -10,6 +11,7 @@ import "./sessionRailPin.css";
 
 /** Left rail: mode icons, then New Session with the action icons, then the session list. */
 export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () => void }) {
+  const sessions = [...props.pinned, ...props.unpinned];
   return (
     <aside className="rail" aria-label="Tabs">
       <div
@@ -20,8 +22,8 @@ export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () 
         onPointerDown={startRailResize}
       />
       <RailModeBar hasSessions={props.pinned.length + props.unpinned.length > 0} />
-      <RailTopBar onAdd={onAdd} />
-      <ResumeInterruptedButton sessions={[...props.pinned, ...props.unpinned]} />
+      <RailTopBar onAdd={onAdd} groups={snoozeGroups(sessions)} />
+      <ResumeInterruptedButton sessions={sessions} />
       <SessionList {...props} />
     </aside>
   );

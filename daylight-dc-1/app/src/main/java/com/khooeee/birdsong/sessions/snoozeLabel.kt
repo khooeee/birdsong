@@ -11,6 +11,7 @@ import java.time.format.FormatStyle
  * merge or close" or "Waiting for … to finish".
  */
 internal fun SessionSnooze.label(): String {
+    if (kind == SessionSnooze.Kind.Manual) return "Snoozed in ${group.orEmpty()}"
     afterSession?.let { return "Waiting for ${it.title} to finish" }
     pullRequest?.let { watch ->
         val pr = GitHubPullRequest.parse(watch.url)?.label ?: watch.url
