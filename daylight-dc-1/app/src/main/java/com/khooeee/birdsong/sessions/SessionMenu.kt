@@ -48,13 +48,13 @@ fun SessionMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(if (session.isSnoozed) "Edit Snoozes…" else "Snooze…") },
+                text = { Text(if (session.isSnoozed) "Edit Snooze…" else "Snooze…") },
                 onClick = { pick { onSnooze(session) } },
             )
-            // Pinning ends every snooze; Home is already pinned, so this only cancels them.
+            // Pinning ends the snooze; Home is already pinned, so this only cancels it.
             if (session.isHome && session.isSnoozed) {
                 DropdownMenuItem(
-                    text = { Text(if (session.snoozes.orEmpty().size > 1) "Cancel Snoozes" else "Cancel Snooze") },
+                    text = { Text("Cancel Snooze") },
                     onClick = { pick { model.actions.setPinned(true, session.id) } },
                 )
             }

@@ -182,7 +182,7 @@ export function useAppShortcuts({
       }
 
       // Ctrl+D on empty draft: a pinned or snoozed session hands focus to its rail neighbor, then moves to Recent:
-      // pinned unpins, snoozed cancels every snooze. Recent sessions and Home ignore it. Not from File Explorer mode,
+      // pinned unpins, snoozed cancels its snooze. Recent sessions and Home ignore it. Not from File Explorer mode,
       // where the chat is hidden. Not from other text fields, such as the session filter, where Ctrl+D deletes forward.
       if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession") &&
           !isTextEntry(event.target)) {
@@ -195,7 +195,7 @@ export function useAppShortcuts({
         if (!pinnedSession && !snoozed) return;
         const next = neighborInOrder(flatRailSessions(pinnedRef.current, unpinnedRef.current).map((s) => s.id), id);
         if (next) selectTabRef.current(next);
-        void (pinnedSession ? window.birdsong.unpinSession(id) : window.birdsong.cancelSnoozesToRecent(id));
+        void (pinnedSession ? window.birdsong.unpinSession(id) : window.birdsong.cancelSnoozeToRecent(id));
         return;
       }
 

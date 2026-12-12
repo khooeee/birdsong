@@ -30,6 +30,11 @@ export function cronsPath(): string {
   return path.join(settingsDir(), "crons.json");
 }
 
+/** Saved workflows; also editable by hand. */
+export function workflowsPath(): string {
+  return path.join(settingsDir(), "workflows.json");
+}
+
 /** Custom MCP servers for every session, in the common `mcpServers` format; also editable by hand. */
 export function mcpServersPath(): string {
   return path.join(settingsDir(), "mcp.json");

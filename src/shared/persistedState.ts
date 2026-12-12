@@ -1,5 +1,4 @@
 import type { AppSettings } from "./appSettings";
-import type { SessionSnooze } from "./sessionSnooze";
 
 export interface PersistedState {
   version: 1;
@@ -10,8 +9,11 @@ export interface PersistedState {
   pinned: string[];
   /** Unpinned session ids in rail order (below pinned). */
   unpinned: string[];
-  /** Pending snoozes by unpinned session id. */
-  snoozes?: Record<string, SessionSnooze[]>;
+  /**
+   * Snoozes by unpinned session id, as saved before each session kept its own in its meta file. Read once to carry
+   * them over; never written.
+   */
+  snoozes?: Record<string, unknown>;
   /** The Home session; not in `pinned`, though the rail shows it first. */
   homeId?: string;
 }

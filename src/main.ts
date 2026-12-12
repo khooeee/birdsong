@@ -20,6 +20,7 @@ import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
 import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
+import { registerWorkflowIpc } from "./main/workflows/registerWorkflowIpc";
 import { registerFileIpc } from "./main/files/registerFileIpc";
 import { registerTerminalCommandIpc } from "./main/terminalCommand/registerTerminalCommandIpc";
 import { FileOpenQueue } from "./main/files/FileOpenQueue";
@@ -33,6 +34,7 @@ import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
+import { telemetry } from "./main/telemetry/telemetry";
 import { themeSettingsStore } from "./main/storage/themeSettingsStore";
 import { settingsDir } from "./main/storage/userDataPaths";
 import { errorMessage } from "./shared/errorMessage";
@@ -173,6 +175,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     });
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
+    registerWorkflowIpc(sessions);
     registerTerminalCommandIpc();
     fileWatcher = registerFileIpc(sessions);
     nativeTheme.on("updated", applyWindowTheme);
@@ -201,6 +204,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       fileWatcher?.dispose();
       crons.stop();
       await sessions.disposeAll(interrupted);
+      await telemetry.stop();
       await control.stop();
     },
   );

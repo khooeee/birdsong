@@ -31,7 +31,7 @@ import java.time.Instant
 import java.time.ZonedDateTime
 
 /**
- * Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`.
+ * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
  * `prefill` starts it on a pull request and condition.
  */
 @Composable
@@ -67,10 +67,10 @@ fun SnoozeSessionDialog(
     var pastedUrl by remember(session.id) { mutableStateOf(unsavedUrl.orEmpty()) }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
     var prompt by remember(session.id) { mutableStateOf("") }
-    var cancelled by remember(session.id) { mutableStateOf(setOf<String>()) }
+    var cancelled by remember(session.id) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val pending = session.snoozes.orEmpty().filter { it.id !in cancelled }
+    val current = session.snooze?.takeIf { !cancelled }
 
     LaunchedEffect(client, session.id, watchesPullRequest) {
         if (!watchesPullRequest || suggestions != null) return@LaunchedEffect
@@ -123,17 +123,17 @@ fun SnoozeSessionDialog(
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("Snoozes") },
+        title = { Text("Snooze") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (pending.isNotEmpty()) {
-                    SnoozeList(pending, enabled = !saving) { snooze ->
+                if (current != null) {
+                    CurrentSnooze(current, enabled = !saving) {
                         saving = true
                         error = null
                         scope.launch {
                             try {
-                                client.cancelSnooze(session.id, snooze.id)
-                                cancelled = cancelled + snooze.id
+                                client.cancelSnooze(session.id)
+                                cancelled = true
                             } catch (cancelledJob: CancellationException) {
                                 throw cancelledJob
                             } catch (failure: Exception) {
@@ -144,9 +144,9 @@ fun SnoozeSessionDialog(
                         }
                     }
                 }
-                if (pending.isNotEmpty()) {
+                if (current != null) {
                     Text(
-                        "Add another snooze",
+                        "Replace it",
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(top = Spacing.xxxl + Spacing.s).semantics { heading() },
                     )
@@ -204,7 +204,7 @@ fun SnoozeSessionDialog(
         },
         confirmButton = {
             TextButton(enabled = canSnooze, onClick = ::snooze) {
-                Text(if (saving) "Saving…" else if (pending.isEmpty()) "Snooze" else "Add Snooze")
+                Text(if (saving) "Saving…" else if (current == null) "Snooze" else "Replace Snooze")
             }
         },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text("Cancel") } },

@@ -17,7 +17,8 @@ const sessionEnd: Record<SessionFinish, readonly [string, string]> = {
   closed: ["⏰", "was closed"],
 };
 
-type SnoozeEnd =
+/** Why a snooze ended. */
+export type SnoozeEnd =
   | { kind: "time"; until: number }
   | { kind: "pullRequest"; label: string; result: keyof typeof pullRequestEnd; condition?: PullRequestSnooze["condition"] }
   | { kind: "session"; title: string; result: SessionFinish };
@@ -42,13 +43,8 @@ function snoozeEndReason(end: SnoozeEnd, now: Date): readonly [string, string] {
   return [end.condition === "merge" && end.result === "merged" ? "✅" : icon, `${reason} ${end.label}`];
 }
 
-/**
- * The line a session gets when one of its snoozes ends, saying why. `stillSnoozed` counts the snoozes left; with
- * none left the session is back from snooze.
- */
-export function snoozeEndedNotice(end: SnoozeEnd, stillSnoozed = 0, now = new Date()): string {
+/** The line a session gets when its snooze ends, saying why. */
+export function snoozeEndedNotice(end: SnoozeEnd, now = new Date()): string {
   const [icon, reason] = snoozeEndReason(end, now);
-  return stillSnoozed
-    ? `${icon} Snooze ended: ${reason} · ${stillSnoozed} still snoozed`
-    : `${icon} Back from snooze: ${reason}`;
+  return `${icon} Back from snooze: ${reason}`;
 }

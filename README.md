@@ -1,12 +1,25 @@
 # Birdsong
 
-An agentic development environment that sparks joy in my everyday coding:
+**The early bird gets the merge.**
+
+Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code side by side on your Mac, and keep them moving from your iPhone, Apple Watch, Daylight DC-1 or by voice.
+
+- **Snooze until it's ready.** Set a session aside until PR checks pass, a PR is approved or merged, or another session finishes. It wakes up and gets your next prompt.
+- **Continue with another agent.** When Claude Code hits its usage limit, switch the session to Codex in place, with its title and history.
+- **Let sessions drive each other.** One agent can start, prompt and wait on others, such as working a batch of GitHub issues in parallel.
+- **Answer from anywhere.** Reply, approve and steer from your phone or a hands-free voice agent, or answer from your watch.
+
+[Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
+
+## How it works
+
+I built Birdsong to spark joy in my own coding with a dozen agents at once. It starts by showing only what needs you:
 - The user message & final assistant message are the only messages shown in the main content area.  Most of the time, seeing the tool calls & other events are unnecessary.  You can always open them by right clicking on the message and selecting turn details.
 - Each session on the left sidebar shows the title, nothing else.  Details such as coding agent, directory you're in, date/time, etc. add clutter and are not useful most of the time.  Renaming the title is very easy to do and it can be multiline as well.  If you supply URLs, they will be linked as well so you can stuff things into it like issue/PR URLs, etc.
 - Pinning sessions will put them at the top of the list, and once you're done, unpin and they will eventually float down.  You can find them later on through find in history.
 - Turn on **Settings → General → Pin a session when I send it a message** to pin a session in **Recent** when you send it a message from the Mac, iPhone, Watch, Daylight or voice, or click **Build** on its plan. Prompts from crons, snoozes, resumes and agents don't pin, and snoozed sessions stay snoozed.
 - Choose **Snooze…** from a session's right-click menu on desktop or long-press menu on iOS and Daylight. The time picker starts 24 hours ahead. **1 day**, **1 week** and **1 month** set it that far from today, keeping its time. On desktop, click the day or time already selected to accept it. Snoozed sessions stay in **Snoozed**, between **Pinned** and **Recent**, and are protected from automatic archival. When a snooze ends, Birdsong moves the session to **Pinned**, adds a "⏰ Back from snooze" notice, marks it unread, and plays the finished sound and sends the phone alert a finished turn would. An expired timer wakes the next time the desktop app opens if it was closed. To bring it back early, choose **Pin**. Agents can use `snooze_session`.
-- A session can have any number of snoozes, mixing times, PR checks, approvals and merges across PRs. Each ends on its own with its notice and prompt, but the session stays in **Snoozed** until the last one ends; an earlier one says how many are left, e.g. "⏰ Snooze ended: checks passed on owner/repo#12 · 1 still snoozed", and only marks the session unread. A snoozed row shows the next snooze and how many more there are. **Edit Snoozes…** lists the pending snoozes: **×** cancels one, and cancelling the last pins the session. **Pin** cancels them all. Snoozing again with the same time, the same PR and condition, or the same session replaces that snooze's prompt. Agents can use `cancel_snooze`, and `list_sessions` shows each session's snoozes.
+- A session has one snooze. A snoozed row shows what it waits for. **Edit Snooze…** shows it: **×** cancels it and pins the session, and snoozing again replaces it, dropping its prompt unsent. **Pin** also cancels it. Agents can use `cancel_snooze`, and `list_sessions` shows each session's snooze.
 - On desktop, iOS, and Daylight, the same **Snooze…** dialog can wait until **GitHub PR checks finish**. Choose a GitHub PR linked in the session or paste its URL. Use **Open URL** to check the PR in your browser before snoozing. Or right-click (desktop) or long-press (iOS and Daylight) a PR link under the session title or in the chat, and pick from **Snooze until** to open the dialog with that PR filled in. Birdsong uses the signed-in GitHub CLI to check the latest commit about once a minute. The notice reports the result, including when the PR closes or no checks appear after five minutes. Agents can pass `pullRequestUrl` to `snooze_session`.
 - Choose **GitHub PR is approved** to wait for review approval. The desktop checks when you set the snooze, when Birdsong opens or the Mac wakes, and about every five minutes while running. A PR that closes or merges also ends the snooze. Agents can pass `pullRequestApprovalUrl` to `snooze_session`.
 - Choose **GitHub PR is merged/closed** to wait until a PR merges or closes, such as to clean up or start dependent work. The desktop checks about once a minute. The notice reads "✅ Back from snooze: PR merged owner/repo#12" or "⏰ Back from snooze: PR closed owner/repo#12", and the prompt starts with "owner/repo#12 was merged." or "owner/repo#12 was closed without merging." Agents can pass `pullRequestMergeUrl` to `snooze_session`.
@@ -70,7 +83,7 @@ npm install
 npm start
 ```
 
-On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, and `crons.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
+On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `workflows.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`.
 
 In **Settings → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
@@ -141,6 +154,17 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
 - Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
 - When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
+## Workflows
+
+A workflow sends an agent one prompt after another, with waits, branches and loops. Create them in **Settings → Workflows** on the desktop app, then pick one in **New Session**. They are saved in `settings/workflows.json`. A workflow has four kinds of step:
+
+- **Prompt** runs in the workflow's session, or in a new session of any agent. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Needs my OK**, it can't end the step until you have replied.
+- **Wait** snoozes the session for some time, or until its pull request's checks finish, it is approved, it merges or closes, or its merge commit's status changes. It watches the pull request a step's result named last, else the one the session mentioned last. It replaces any snooze the session has, and snoozing the session again or cancelling its snooze pauses the workflow.
+- **If** runs the steps inside it when the last outcome matches. Outcomes come from prompts, where you list them under **Ends as** and the agent picks one, and from waits, such as `passed` or `failed`.
+- **Repeat** runs the steps inside it until one ends as the outcome you pick, then leaves the loop right away. If that doesn't happen within its limit, the workflow pauses.
+
+A bar above the composer shows the current step. Click it to see the finished ones. **Skip** goes to the next step, **Stop** ends the workflow, and **Retry** runs the current step again when the agent has stopped or something failed. A run continues after a restart. Editing a workflow doesn't change runs already going, and closing the session ends its run. Workflows need the session's `birdsong` MCP server on.
+
 ## MCP servers
 
 Sessions get the MCP servers you list in **Settings** → **MCP**, whichever agent they run:
@@ -188,6 +212,14 @@ Birdsong only runs each agent's own commands. It never reads stored credentials 
 | Mistral Vibe | Link to [chat.mistral.ai/code](https://chat.mistral.ai/code); click your account on the bottom left, then **Limits** |
 
 Pi is not shown.
+
+## Traces
+
+Birdsong can send a trace of each agent turn to an OpenTelemetry server that accepts OTLP over HTTP. Put its address in **Settings** → **General** → **OpenTelemetry server**, for example `http://127.0.0.1:4318`. It is empty by default, which sends nothing.
+
+Each turn is an `invoke_agent` span with the agent, model and session id, and an `execute_tool` span under it for each tool call. A subagent's turns are nested under the turn that started it. Session errors are sent as logs on the turn they happened in. The names follow OpenTelemetry's [GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai), which are still in development and may change.
+
+Prompts, replies, commands and file contents are never sent. An agent's error message is sent as it is.
 
 ## Agent Health
 
@@ -371,7 +403,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 ### Sessions mode
 
-**Ctrl+D**: On empty prompt, move a pinned or snoozed session to Recent, unpinning it or cancelling all its snoozes (focus moves to the next session, else the previous)
+**Ctrl+D**: On empty prompt, move a pinned or snoozed session to Recent, unpinning it or cancelling its snooze (focus moves to the next session, else the previous)
 
 **Cmd/Ctrl+F**: Find in current session
 

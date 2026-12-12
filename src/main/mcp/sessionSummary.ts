@@ -14,6 +14,6 @@ export function sessionSummary(session: Session, callerId: string) {
     ...(session.error ? { error: session.error } : {}),
     ...(session.id === callerId ? { self: true } : {}),
     ...(session.home ? { home: true } : {}),
-    ...(session.snoozes?.length ? { snoozes: session.snoozes.map(snoozeSummary) } : {}),
+    ...(session.snooze ? { snooze: snoozeSummary(session.snooze) } : {}),
   };
 }

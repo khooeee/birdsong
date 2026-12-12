@@ -17,6 +17,8 @@ export async function reopenSession(
   const loaded = await loadTranscript(sessionId);
   const items = finalizeStalledTurns(loaded);
   const session = sessionFromMeta(sessionId, meta);
+  // Closing a session ended its snooze; its meta file may still hold it.
+  delete session.snooze;
   state.prependSession(session);
   state.transcripts.set(sessionId, items);
   state.hydrated.add(sessionId);

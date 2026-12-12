@@ -16,10 +16,12 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     autoTitle: session.autoTitle,
     resumeAt: session.resumeAt,
     resumePrompt: session.resumePrompt,
+    snooze: session.snooze,
     interrupted: session.interrupted || undefined,
     unread: session.unread || undefined,
     tags: session.tags,
     handoffPending: session.handoffPending,
     pullRequestEdits: session.pullRequestEdits,
+    workflowRun: session.workflowRun,
   };
 }

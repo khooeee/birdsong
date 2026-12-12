@@ -27,6 +27,8 @@ export interface SessionCallbacks {
   onTurnRemoved?: (turnId: string) => void;
   /** A turn in one of this session's subagent transcripts started or changed. */
   onSubagentTurn?: (subagentId: string, turn: TranscriptTurn) => void;
+  /** Like `onToolCall`, for one of this session's subagents. */
+  onSubagentToolCall?: (subagentId: string, tool: ToolCallUpdate) => void;
   onStatus: (status: "connecting" | "ready" | "running" | "error" | "idle", error?: string | null) => void;
   /** The oldest agent question waiting for the user changed; null when none is left. */
   onQuestion?: (question: AgentQuestion | null) => void;

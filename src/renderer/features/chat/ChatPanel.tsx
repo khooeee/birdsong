@@ -11,6 +11,7 @@ import { QuestionCard } from "../questions/QuestionCard";
 import { sessionMarkdown } from "../sessions/sessionMarkdown";
 import { OpenSubagentIdContext } from "../subagents/OpenSubagentIdContext";
 import { VoiceButton } from "../voice/VoiceButton";
+import { WorkflowBar } from "../workflows/WorkflowBar";
 import { SessionTranscript } from "./SessionTranscript";
 import { ChatComposer } from "./ChatComposer";
 import { SessionPullRequestLinks } from "./SessionPullRequestLinks";
@@ -97,6 +98,7 @@ export function ChatPanel({
         </SessionBookmarksContext.Provider>
       </OpenSubagentIdContext.Provider>
 
+      {session.workflow && <WorkflowBar key={session.id} sessionId={session.id} workflow={session.workflow} />}
       {session.question && (
         <QuestionCard key={session.question.requestId} sessionId={session.id} question={session.question} />
       )}

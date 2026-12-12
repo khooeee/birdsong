@@ -45,6 +45,7 @@ export class SessionUpdateRouter {
       deps.turns,
       (subagentId, turn) => deps.callbacks().onSubagentTurn?.(subagentId, turn),
       (subagentSessionId) => sessionRoutes.register(subagentSessionId, deps.owner),
+      (subagentId, tool) => deps.callbacks().onSubagentToolCall?.(subagentId, tool),
     );
   }
 

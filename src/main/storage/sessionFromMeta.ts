@@ -20,10 +20,12 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     autoTitle: meta?.autoTitle,
     resumeAt: meta?.resumeAt,
     resumePrompt: meta?.resumePrompt,
+    snooze: meta?.snooze,
     interrupted: meta?.interrupted,
     unread: meta?.unread,
     tags: meta?.tags,
     handoffPending: meta?.handoffPending,
     pullRequestEdits: meta?.pullRequestEdits,
+    workflowRun: meta?.workflowRun,
   };
 }

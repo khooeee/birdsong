@@ -58,6 +58,8 @@ export interface AppSettings {
   voiceLanguage: string;
   /** Turn voice off after this many minutes without speech (0 = never). */
   voiceIdleMinutes: number;
+  /** OTLP/HTTP address that gets a trace of each agent turn; empty sends nothing. */
+  otlpEndpoint: string;
   /** Accept control API requests that arrive through `tailscale serve` (the iOS app). */
   remoteEnabled: boolean;
   /** Fixed localhost port of the control API, so `tailscale serve` can point at it. */

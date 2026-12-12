@@ -3,6 +3,7 @@ import { AGENT_KINDS, type AgentKind } from "./agentKind";
 import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides";
 import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
+import { parseOtlpEndpoint } from "./parseOtlpEndpoint";
 import { readNameList } from "./readNameList";
 
 /** Keep only known agents with a boolean answer from a saved settings file. */
@@ -25,6 +26,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     askAgentPermissions: partial?.askAgentPermissions === true,
     agentQuestions: partial?.agentQuestions === true,
     pinOnSend: partial?.pinOnSend === true,
+    otlpEndpoint: parseOtlpEndpoint(partial?.otlpEndpoint) ?? defaults.otlpEndpoint,
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
   };

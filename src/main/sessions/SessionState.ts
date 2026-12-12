@@ -18,7 +18,8 @@ import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
 import type { ManagedSession } from "./ManagedSession";
 import { refreshSessionPullRequests } from "./refreshSessionPullRequests";
-import { withLiveSnoozeTitles } from "./withLiveSnoozeTitles";
+import { withLiveSnoozeTitle } from "./withLiveSnoozeTitle";
+import { workflowProgress } from "../workflows/workflowProgress";
 
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
@@ -88,14 +89,16 @@ export class SessionState {
   /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
   sessionPayload(session: ManagedSession): Session {
     const {
-      resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits, ...summary
+      resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits,
+      workflowRun: _workflowRun, ...summary
     } = session;
     const offersPlanning = session.supportsPlanning ??
       (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
-    const snoozes = withLiveSnoozeTitles(session.snoozes, this.sessions);
+    const snooze = withLiveSnoozeTitle(session.snooze, this.sessions);
     return {
       ...summary,
-      ...(snoozes && { snoozes }),
+      ...(snooze && { snooze }),
+      workflow: workflowProgress(session, this.sessions),
       planActive: offersPlanning ? !!session.planningMode : undefined,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),

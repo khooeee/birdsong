@@ -22,7 +22,7 @@ export function useSnoozeDialog(activeTabId: ActiveTabId, sessions: Session[]) {
     return () => window.removeEventListener("birdsong:snooze-pull-request", onSnoozePullRequest);
   }, [activeTabId, sessions]);
 
-  // The rail's live copy, so the dialog's list follows snoozes that end or are cancelled while it is open.
+  // The rail's live copy, so the dialog follows a snooze that ends or is cancelled while it is open.
   const snoozing = open && { ...open, session: sessions.find((item) => item.id === open.session.id) ?? open.session };
   return {
     snoozing,

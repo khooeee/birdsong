@@ -7,8 +7,10 @@ import type { ManagedSession } from "../sessions/ManagedSession";
 import { metaFromSession } from "./metaFromSession";
 import { isMissingFile } from "./isMissingFile";
 import { readPullRequestEdits } from "./readPullRequestEdits";
+import { readSessionSnooze } from "./readSessionSnooze";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
+import { readWorkflowRun } from "../workflows/readWorkflowRun";
 
 /** The fields of a session saved in its folder's meta file. */
 export type SessionMeta = Pick<
@@ -26,11 +28,13 @@ export type SessionMeta = Pick<
   | "autoTitle"
   | "resumeAt"
   | "resumePrompt"
+  | "snooze"
   | "interrupted"
   | "unread"
   | "tags"
   | "handoffPending"
   | "pullRequestEdits"
+  | "workflowRun"
 >;
 
 function readUsage(value: unknown): SessionUsage | undefined {
@@ -84,11 +88,13 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       resumePrompt: Number.isFinite(parsed.resumeAt) && typeof parsed.resumePrompt === "string"
         ? parsed.resumePrompt
         : undefined,
+      snooze: readSessionSnooze(parsed.snooze),
       interrupted: parsed.interrupted === true || undefined,
       unread: parsed.unread === true || undefined,
       tags: readNameList(parsed.tags),
       handoffPending: parsed.handoffPending === true || undefined,
       pullRequestEdits: readPullRequestEdits(parsed.pullRequestEdits),
+      workflowRun: readWorkflowRun(parsed.workflowRun),
     };
   } catch (err) {
     if (isMissingFile(err)) return null;

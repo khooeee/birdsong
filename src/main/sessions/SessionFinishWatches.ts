@@ -35,7 +35,7 @@ export class SessionFinishWatches {
 
   /** How the watched session ended, read at once, as when setting the snooze; undefined while it works. */
   read(snooze: SessionSnooze): SessionFinish | undefined {
-    return snooze.afterSession && readSessionFinish(this.state, snooze.afterSession.sessionId);
+    return snooze.kind === "session" ? readSessionFinish(this.state, snooze.sessionId) : undefined;
   }
 
   /** How the watched session ended once it has stayed done, else when to look again; Infinity waits for an event. */

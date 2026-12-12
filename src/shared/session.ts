@@ -5,6 +5,7 @@ import type { AgentQuestion } from "./agentQuestion";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
 import type { SessionSnooze } from "./sessionSnooze";
+import type { WorkflowProgress } from "./workflowProgress";
 
 export type SessionStatus = "idle" | "connecting" | "ready" | "running" | "error";
 
@@ -65,11 +66,8 @@ export interface Session {
   autoTitle?: boolean;
   /** When to continue a turn its usage limit stopped (epoch ms, persisted); the next prompt or a stop clears it. */
   resumeAt?: number;
-  /**
-   * Pending snoozes in the order added; absent when there are none. Each sends its notice and prompt when it ends;
-   * the session stays in Snoozed until the last one ends, then wakes into Pinned.
-   */
-  snoozes?: SessionSnooze[];
+  /** The pending snooze (persisted); absent when there is none. When it ends, the session wakes into Pinned. */
+  snooze?: SessionSnooze;
   /** Pull request links shown on the session and suggested for snoozes. */
   pullRequestUrls?: string[];
   /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
@@ -84,6 +82,8 @@ export interface Session {
   unread?: boolean;
   /** Labels the rail filters by, unique ignoring case; absent when there are none (persisted). */
   tags?: string[];
+  /** The workflow it is running (set in lists; the run itself is persisted). */
+  workflow?: WorkflowProgress;
   /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
   home?: boolean;
 }

@@ -69,7 +69,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Add a snooze to a pinned or unpinned session; a session can have any number. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, or afterSessionId. Each snooze sends its own prompt, if given, when it ends, led by the PR result or by how the other session ended. The session stays in Snoozed until its last snooze ends, then Birdsong pins it. Snoozing again with the same time, the same PR and condition, or the same session replaces that snooze's prompt. Returns its snoozeId and the session's pending snoozes. Pinning cancels them all; cancel_snooze cancels one. Home can be snoozed but stays pinned.",
+    "Snooze a pinned or unpinned session. A session has one snooze: snoozing again replaces it and drops its prompt unsent. Give exactly one of at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, or afterSessionId. The snooze sends its prompt, if given, when it ends, led by the PR result or by how the other session ended, and Birdsong pins the session. Returns the snooze and whether it is still pending. Pinning or cancel_snooze cancels it. Home can be snoozed but stays pinned.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       at: { type: "string", description: "Future ISO 8601 date and time; without an offset it is the user's local time" },
@@ -87,11 +87,18 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "cancel_snooze",
-    "Cancel one of a session's pending snoozes without sending its prompt. Cancelling the last one pins the session. list_sessions shows each session's snoozes and their ids.",
+    "Cancel a session's snooze without sending its prompt, and pin the session. list_sessions shows each session's snooze.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
-      snoozeId: { type: "string", description: "The snooze's id from snooze_session or list_sessions" },
     },
-    ["snoozeId"],
+  ),
+  tool(
+    "finish_step",
+    "End the workflow step this session is doing. Only call it when a workflow step's prompt tells you to, once the step is done. Don't call it while you wait for something or need the user. Birdsong then runs the next step, so end your turn.",
+    {
+      outcome: { type: "string", description: "What the step ended as, when its prompt lists outcomes" },
+      result: { type: "string", description: "Short result for the next step, with any pull request URL" },
+    },
+    ["result"],
   ),
 ];

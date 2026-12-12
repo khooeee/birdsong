@@ -1,4 +1,5 @@
 import type { Session } from "../../shared/session";
+import type { WorkflowRun } from "../workflows/WorkflowRun";
 
 /** Session state kept by the desktop process. */
 export type ManagedSession = Session & {
@@ -8,4 +9,6 @@ export type ManagedSession = Session & {
   handoffPending?: true;
   /** Explicit additions and removals, keyed by canonical URL (persisted in session meta). */
   pullRequestEdits?: Record<string, "added" | "removed">;
+  /** The workflow it is running (persisted in session meta). */
+  workflowRun?: WorkflowRun;
 };

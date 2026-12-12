@@ -32,6 +32,7 @@ export function defaultAppSettings(): AppSettings {
     voiceName: "Sarah",
     voiceLanguage: "English",
     voiceIdleMinutes: 30,
+    otlpEndpoint: "",
     remoteEnabled: false,
     controlPort: 7389,
     tailscaleServePort: 8443,

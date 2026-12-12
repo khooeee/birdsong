@@ -20,9 +20,9 @@ function requestedPullRequest(fields: SnoozeFields): RequestedPullRequest | unde
 }
 
 /**
- * Adds the snooze a control API or MCP request names: exactly one of `at`, `inMinutes`, `pullRequestUrl` (checks
- * finish), `pullRequestApprovalUrl`, `pullRequestMergeUrl` (merged or closed), `pullRequestCommitStatusUrl`
- * (combined commit status on the merge commit) or `afterSessionId` (that session
+ * Sets the snooze a control API or MCP request names, replacing any the session has: exactly one of `at`,
+ * `inMinutes`, `pullRequestUrl` (checks finish), `pullRequestApprovalUrl`, `pullRequestMergeUrl` (merged or closed),
+ * `pullRequestCommitStatusUrl` (combined commit status on the merge commit) or `afterSessionId` (that session
  * finishes), with its wake prompt. `pending` is false when the pull request or session had already finished, which
  * ends the snooze at once.
  */
@@ -47,11 +47,9 @@ export async function addRequestedSnooze(sessions: SessionManager, sessionId: st
       : await sessions.snoozes.snoozeForPullRequest(
         sessionId, pullRequest.url, pullRequest.condition, prompt, rememberPullRequest,
       );
-  const snoozes = sessions.getSession(sessionId)?.snoozes ?? [];
   return {
-    snoozeId: snooze.id,
-    pending: snoozes.some(({ id }) => id === snooze.id),
+    snooze,
+    pending: sessions.getSession(sessionId)?.snooze === snooze,
     pinned: sessions.list().pinned.some((session) => session.id === sessionId),
-    snoozes,
   };
 }

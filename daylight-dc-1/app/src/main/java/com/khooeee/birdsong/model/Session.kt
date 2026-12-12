@@ -17,8 +17,8 @@ data class Session(
     val createdAt: Double = 0.0,
     /** When a quota retry continues the session, in epoch milliseconds. */
     val resumeAt: Double? = null,
-    /** Pending snoozes in the order added; absent when there are none, or from an older Mac app. */
-    val snoozes: List<SessionSnooze>? = null,
+    /** The pending snooze; absent when there is none. */
+    val snooze: SessionSnooze? = null,
     val pullRequestUrls: List<String>? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
     val interrupted: Boolean? = null,
@@ -57,7 +57,7 @@ data class Session(
     val isWorking: Boolean get() = status == Status.Running || status == Status.Connecting
     val isUnread: Boolean get() = unread == true
     val isHome: Boolean get() = home == true
-    val isSnoozed: Boolean get() = !snoozes.isNullOrEmpty()
+    val isSnoozed: Boolean get() = snooze != null
 
     /** The title's first line, for headers and alerts. */
     val firstLine: String get() = title.lineSequence().firstOrNull { it.isNotBlank() } ?: title

@@ -21,6 +21,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     voiceName: prefs.voiceName,
     voiceLanguage: prefs.voiceLanguage,
     voiceIdleMinutes: String(prefs.voiceIdleMinutes),
+    otlpEndpoint: prefs.otlpEndpoint,
     remoteEnabled: prefs.remoteEnabled,
     controlPort: String(prefs.controlPort),
     tailscaleServePort: String(prefs.tailscaleServePort),

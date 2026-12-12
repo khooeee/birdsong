@@ -4,17 +4,18 @@ import { promptSession } from "./promptSession";
 import type { SessionDeps } from "./SessionDeps";
 
 /**
- * Adds the notice for a snooze that ended. With a wake prompt, the notice stays quiet and the prompt follows, queued
- * behind any running turn; its turn reports itself when it finishes. Without one, the snooze that wakes the session
- * reports like a finished turn, and an earlier one only marks it unread.
+ * Adds the notice for a snooze that ended. With something `next`, the notice stays quiet and that follows: a wake
+ * prompt, queued behind any running turn and reported by its own turn, or a workflow's next step. With nothing, the
+ * notice reports like a finished turn.
  */
 export async function announceSnoozeWake(
-  deps: SessionDeps, sessionId: string, notice: string, prompt: string | undefined, woke: boolean,
+  deps: SessionDeps, sessionId: string, notice: string, next: string | (() => Promise<void>) | undefined,
 ): Promise<void> {
-  await addSessionNotice(deps, sessionId, notice, { report: prompt ? "none" : woke ? "finished" : "unread" });
-  if (!prompt) return;
+  await addSessionNotice(deps, sessionId, notice, { report: next ? "none" : "finished" });
+  if (!next) return;
+  if (typeof next === "function") return next();
   try {
-    await promptSession(deps, sessionId, prompt, { queue: true });
+    await promptSession(deps, sessionId, next, { queue: true });
   } catch (error) {
     await addSessionNotice(deps, sessionId, `⚠️ Couldn't send the snooze prompt: ${errorMessage(error)}`);
   }
