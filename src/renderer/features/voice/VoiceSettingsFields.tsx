@@ -3,6 +3,7 @@ import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
+import { VoiceModelField } from "../voicePicker/VoiceModelField";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
 
@@ -49,19 +50,12 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           <div className="settings-warning">No OS keyring found, so the key is only obfuscated on disk.</div>
         )}
       </div>
-      <div className="settings-field">
-        <label data-settings-search="Language model (LLM)">
-          Language model
-          <input value={draft.voiceModel} disabled={busy} onChange={(e) => onChange({ voiceModel: e.target.value })} spellCheck={false} />
-        </label>
-        <div className="settings-note">
-          See available models at{" "}
-          <a href="https://inworld.ai/models" target="_blank" rel="noopener noreferrer">
-            inworld.ai/models
-          </a>
-          .
-        </div>
-      </div>
+      <VoiceModelField
+        value={draft.voiceModel}
+        hasKey={keyInfo?.hasKey ?? false}
+        busy={busy}
+        onChange={(voiceModel) => onChange({ voiceModel })}
+      />
       <div className="settings-field">
         <label>
           Reasoning
