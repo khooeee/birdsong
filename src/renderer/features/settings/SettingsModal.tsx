@@ -219,17 +219,17 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       <div ref={bodyRef} className="settings-body">
         <SettingsSidebar titleId={titleId} section={section} busy={busy} firstSectionRef={firstSectionRef} onSelect={setSection} />
         <SettingsPanel titleId={titleId} section="general" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="agent" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <AgentSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="home" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <HomeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
@@ -248,14 +248,14 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="mobile" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <RemoteSettingsFields draft={draft} busy={busy} onChange={onChange} />
             <PushSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="theme" active={section}>
           {(section === "theme" || searching) && (
-            <div className="settings-fields">
+            <div className="settings-fields settings-fields-spaced">
               <ThemeSettingsFields
                 draft={theme}
                 busy={busy}
@@ -271,7 +271,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           )}
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="voice" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <VoiceSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
@@ -281,7 +281,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="snoozes" active={section}>
-          <div className="settings-fields">
+          <div className="settings-fields settings-fields-spaced">
             <SnoozeSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>

@@ -52,33 +52,38 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
 
   return (
     <>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.remoteEnabled}
-          disabled={busy || applying}
-          onChange={(e) => void toggle(e.target.checked)}
-        />
-        Allow the mobile apps over Tailscale
-      </label>
-      {draft.remoteEnabled && (
-        <div className="settings-note">
-          Keeps this computer awake while it is plugged in and Birdsong is listening on the Control API port. Closing
-          the lid still puts it to sleep.
+      <div className="settings-field">
+        <div className="settings-check-with-note">
+          <label className="modal-check">
+            <input
+              type="checkbox"
+              checked={draft.remoteEnabled}
+              disabled={busy || applying}
+              onChange={(e) => void toggle(e.target.checked)}
+            />
+            Allow the mobile apps over Tailscale
+          </label>
+          {draft.remoteEnabled && (
+            <div className="settings-note">
+              Keeps this computer awake while it is plugged in and Birdsong is listening on the Control API port. Closing
+              the lid still puts it to sleep.
+            </div>
+          )}
         </div>
-      )}
-      {status?.serveCommand && !status.servedUrl && (
-        <div className="settings-note">
-          Run once in a terminal:
-          <CommandBox command={status.serveCommand} />
-        </div>
-      )}
-      {status?.servedUrl && status.unserveCommand && (
-        <div className="settings-note">
-          Served at {status.servedUrl}. To stop:
-          <CommandBox command={status.unserveCommand} />
-        </div>
-      )}
+        {status?.serveCommand && !status.servedUrl && (
+          <div className="settings-note">
+            Run once in a terminal:
+            <CommandBox command={status.serveCommand} />
+          </div>
+        )}
+        {status?.servedUrl && status.unserveCommand && (
+          <div className="settings-note">
+            Served at {status.servedUrl}. To stop:
+            <CommandBox command={status.unserveCommand} />
+          </div>
+        )}
+        {status?.error && <div className="settings-warning">{status.error}</div>}
+      </div>
       <label>
         Local API port
         <input
@@ -101,16 +106,15 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
           onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
         />
       </label>
-      <label>
-        Token
-        <input type="text" readOnly value={status?.token ?? ""} onFocus={(e) => e.target.select()} />
-      </label>
-      <div className="settings-note">
+      <div className="settings-field">
+        <label>
+          Token
+          <input type="text" readOnly value={status?.token ?? ""} onFocus={(e) => e.target.select()} />
+        </label>
         <button type="button" className="btn" disabled={busy || rotating} onClick={() => void rotateToken()}>
           {rotating ? "Rotating…" : "Rotate Token"}
         </button>
       </div>
-      {status?.error && <div className="settings-warning">{status.error}</div>}
       {status?.link && (
         <div className="settings-note">
           <button

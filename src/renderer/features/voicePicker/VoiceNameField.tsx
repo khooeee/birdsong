@@ -31,7 +31,7 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
   else if (listed && value.trim() && !chosen) status = `“${value}” is not one of your Inworld voices.`;
 
   return (
-    <>
+    <div className="settings-field">
       <div className="voice-field">
         <span className="voice-field-label">Voice</span>
         <div className="voice-field-row">
@@ -69,6 +69,6 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }

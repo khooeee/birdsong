@@ -34,34 +34,36 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
           )}
         </ModalSelect>
       </label>
-      <label>
-        Folder
-        <div style={{ display: "flex", gap: 8 }}>
-          <input
-            value={draft.homeCwd}
-            disabled={busy}
-            placeholder="/path/to/folder"
-            spellCheck={false}
-            style={{ flex: 1 }}
-            onChange={(e) => onChange({ homeCwd: e.target.value })}
-          />
-          <button
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={async () => {
-              const picked = await window.birdsong.pickFolder(draft.homeCwd);
-              if (picked) onChange({ homeCwd: picked });
-            }}
-          >
-            Browse
-          </button>
+      <div className="settings-field">
+        <label>
+          Folder
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              value={draft.homeCwd}
+              disabled={busy}
+              placeholder="/path/to/folder"
+              spellCheck={false}
+              style={{ flex: 1 }}
+              onChange={(e) => onChange({ homeCwd: e.target.value })}
+            />
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={async () => {
+                const picked = await window.birdsong.pickFolder(draft.homeCwd);
+                if (picked) onChange({ homeCwd: picked });
+              }}
+            >
+              Browse
+            </button>
+          </div>
+        </label>
+        <div className="settings-note">
+          A session pinned above the others. Leave the folder blank to turn Home off. Birdsong does not create the folder.
+          {home && <> Press {home} to switch between Home and the previous session.</>}
+          {files && <> Press {files} to switch between their files.</>}
         </div>
-      </label>
-      <div className="settings-note">
-        A session pinned above the others. Leave the folder blank to turn Home off. Birdsong does not create the folder.
-        {home && <> Press {home} to switch between Home and the previous session.</>}
-        {files && <> Press {files} to switch between their files.</>}
       </div>
     </>
   );

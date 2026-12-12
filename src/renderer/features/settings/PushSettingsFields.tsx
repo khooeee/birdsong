@@ -5,9 +5,11 @@ import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
-      <h3 className="settings-section">Push notifications</h3>
-      <div className="settings-note">
-        Alerts a phone or tablet when a turn finishes and its app is in the background.
+      <div className="settings-field">
+        <h3 className="settings-section">Push notifications</h3>
+        <div className="settings-note">
+          Alerts a phone or tablet when a turn finishes and its app is in the background.
+        </div>
       </div>
       <label>
         APNs key ID
@@ -29,23 +31,27 @@ export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
           onChange={(e) => onChange({ apnsTeamId: e.target.value })}
         />
       </label>
-      <SecretKeyPicker
-        name="APNs Key"
-        busy={busy}
-        load={window.birdsong.getApnsKeyInfo}
-        pick={window.birdsong.pickApnsKey}
-        remove={window.birdsong.removeApnsKey}
-      />
-      <div className="settings-note">For the iPhone. Use the .p8 from the Apple developer portal.</div>
-      <SecretKeyPicker
-        name="FCM Service Account"
-        busy={busy}
-        load={window.birdsong.getFcmKeyInfo}
-        pick={window.birdsong.pickFcmKey}
-        remove={window.birdsong.removeFcmKey}
-      />
-      <div className="settings-note">
-        For Android. In the Firebase console, open Project settings → Service accounts → Generate new private key.
+      <div className="settings-field">
+        <SecretKeyPicker
+          name="APNs Key"
+          busy={busy}
+          load={window.birdsong.getApnsKeyInfo}
+          pick={window.birdsong.pickApnsKey}
+          remove={window.birdsong.removeApnsKey}
+        />
+        <div className="settings-note">For the iPhone. Use the .p8 from the Apple developer portal.</div>
+      </div>
+      <div className="settings-field">
+        <SecretKeyPicker
+          name="FCM Service Account"
+          busy={busy}
+          load={window.birdsong.getFcmKeyInfo}
+          pick={window.birdsong.pickFcmKey}
+          remove={window.birdsong.removeFcmKey}
+        />
+        <div className="settings-note">
+          For Android. In the Firebase console, open Project settings → Service accounts → Generate new private key.
+        </div>
       </div>
     </>
   );

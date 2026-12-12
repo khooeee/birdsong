@@ -28,7 +28,7 @@ export function TerminalCommandFields({ busy }: { busy: boolean }) {
   };
 
   return (
-    <>
+    <div className="settings-field">
       <h3 className="settings-section">Terminal</h3>
       <button type="button" className="btn" disabled={busy || installing || !missing} onClick={() => void install()}>
         {installing ? "Installing…" : linked.length && !missing ? "Command Line Tool Installed" : "Install Command Line Tool"}
@@ -40,6 +40,6 @@ export function TerminalCommandFields({ busy }: { busy: boolean }) {
         <div key={name} className="settings-warning">{name} is already another command: {path}</div>
       ))}
       {error && <div className="settings-warning" role="alert">{error}</div>}
-    </>
+    </div>
   );
 }
