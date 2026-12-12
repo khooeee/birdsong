@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WorkflowActionStep, WorkflowStep } from "../../../shared/workflow";
+import type { WorkflowStep } from "../../../shared/workflow";
 import { newStep } from "./newStep";
 import { addStep, editStep, moveStep } from "./stepEdits";
 import { workflowStepErrors } from "./workflowStepErrors";
@@ -67,12 +67,6 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
     setPanel(null);
   }
 
-  function wrap(start: number, children: WorkflowActionStep[]) {
-    const repeat = newStep("repeat", children);
-    setSteps((current) => current.toSpliced(start, children.length, repeat));
-    select(repeat.id);
-  }
-
   function ungroup(index: number) {
     const group = steps[index];
     if (!group || !("steps" in group)) return;
@@ -90,7 +84,7 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
 
   return {
     steps, panel, selection, disabled, collapsed, errors,
-    select, insert, toggle, add, move, remove, wrap, ungroup, validate,
+    select, insert, toggle, add, move, remove, ungroup, validate,
     close: () => setPanel(null),
     change: (step: WorkflowStep) => setSteps((current) => editStep(current, step.id, () => step)),
   };
