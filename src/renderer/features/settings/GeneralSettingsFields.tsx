@@ -3,6 +3,19 @@ import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <>
+      <div className="settings-field">
+        <label>
+          Max sessions in the list (0 = unlimited)
+          <input
+            type="number"
+            min={0}
+            value={draft.sessionListMax}
+            disabled={busy}
+            onChange={(e) => onChange({ sessionListMax: e.target.value })}
+          />
+        </label>
+        <div className="settings-note">Oldest unpinned sessions close as new ones open.</div>
+      </div>
       <div className="settings-check-with-note">
         <label className="modal-check">
           <input
@@ -33,19 +46,6 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
         Suggest the next prompt after a turn (Claude and Codex)
       </label>
-      <div className="settings-field">
-        <label>
-          Max sessions in the list (0 = unlimited)
-          <input
-            type="number"
-            min={0}
-            value={draft.sessionListMax}
-            disabled={busy}
-            onChange={(e) => onChange({ sessionListMax: e.target.value })}
-          />
-        </label>
-        <div className="settings-note">Oldest unpinned sessions close as new ones open.</div>
-      </div>
     </>
   );
 }
