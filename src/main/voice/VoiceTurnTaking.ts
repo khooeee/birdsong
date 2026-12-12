@@ -8,6 +8,7 @@ function words(text: string): string {
 }
 
 type Input = { overlap: boolean; partial: string; done: boolean; discarded?: boolean };
+type Reply = "user" | "feedback";
 
 /** Use the caller's words to decide when to yield and when to start the next reply. */
 export class VoiceTurnTaking {
@@ -16,7 +17,7 @@ export class VoiceTurnTaking {
   private latestResponse?: string;
   private playing?: string;
   private interrupted?: string;
-  private pending = false;
+  private pending?: Reply;
 
   constructor(
     private readonly conversation: VoiceConversation,
@@ -31,7 +32,8 @@ export class VoiceTurnTaking {
     for (const input of this.inputs.values()) {
       if (!input.done) input.discarded = true;
     }
-    this.pending = false;
+    this.pending = undefined;
+    this.conversation.thinkingAloud.reset();
     this.conversation.userSpeaking = false;
     this.send({ type: "input_audio_buffer.clear" });
   }
@@ -52,8 +54,9 @@ export class VoiceTurnTaking {
 
   reset(): void {
     this.inputs.clear();
-    this.pending = false;
+    this.pending = undefined;
     this.latestResponse = this.generating = this.playing = this.interrupted = undefined;
+    this.conversation.thinkingAloud.reset();
     this.conversation.userSpeaking = false;
     this.conversation.responseEnded();
     this.conversation.audioStopped();
@@ -62,6 +65,8 @@ export class VoiceTurnTaking {
   responseStarted(id: string): void {
     this.latestResponse = this.generating = id;
     this.conversation.responseStarted();
+    // A prior request can get its id only after the caller asks us to wait.
+    if (this.conversation.thinkingAloud.active) this.cancelGeneration();
   }
 
   /** A request can fail before the server assigns a response id. */
@@ -69,7 +74,7 @@ export class VoiceTurnTaking {
     if (this.generating && this.generating !== id) return false;
     this.generating = undefined;
     this.conversation.responseEnded();
-    if (this.pending) this.respond();
+    if (this.pending) this.respond(this.pending);
     return true;
   }
 
@@ -77,9 +82,9 @@ export class VoiceTurnTaking {
     this.playing = id || this.latestResponse;
     this.conversation.audioStarted();
     if (this.playing) this.playback(this.playing, "started");
-    if (this.pending) {
+    if (this.pending || this.conversation.thinkingAloud.active) {
       this.interrupt();
-      this.respond();
+      if (this.pending) this.respond(this.pending);
     }
   }
 
@@ -123,16 +128,16 @@ export class VoiceTurnTaking {
   }
 
   /** Only a completed, substantive utterance starts a response. Tools and notices have their own continuations. */
-  complete(id: string, transcript: string): boolean {
+  complete(id: string, transcript: string): "ignored" | "listen" | "respond" {
     const input = this.input(id);
-    if (input.done) return false;
+    if (input.done) return "ignored";
     input.done = true;
     input.partial = "";
-    if (!transcript) return false;
+    if (!transcript) return "ignored";
     if (input.overlap && LISTENING_CUE.test(words(transcript))) {
       // Don't leave an incidental "yeah" in the model's history as a possible approval.
       if (id) this.send({ type: "conversation.item.delete", item_id: id });
-      return false;
+      return "ignored";
     }
     this.interrupt();
     this.conversation.heard(transcript);
@@ -141,31 +146,44 @@ export class VoiceTurnTaking {
       // The command is already handled. Don't give the model an unanswered request after resume.
       if (id) this.send({ type: "conversation.item.delete", item_id: id });
       this.stopListening();
-      return false;
+      return "ignored";
     }
-    this.respond();
-    return true;
+    const next = this.conversation.thinkingAloud.hear(transcript);
+    if (next === "listen") {
+      this.pending = undefined;
+      this.cancelGeneration();
+      return "listen";
+    }
+    this.respond(next);
+    return "respond";
   }
 
-  private respond(): void {
+  private respond(trigger: Reply): void {
     // If the user adds a thought while we're still thinking, wait for that response to play or finish.
     // Keep its trigger intact so a notice can't acquire permission to act on the session.
-    this.pending = this.conversation.responding;
+    this.pending = this.conversation.responding ? trigger : undefined;
     if (this.pending) return;
-    this.conversation.trigger = "user";
+    this.conversation.trigger = trigger;
     this.conversation.responseStarted();
-    this.send({ type: "response.create" });
+    const response = trigger === "feedback" ? { tool_choice: "none" } : undefined;
+    this.send({ type: "response.create", response });
+  }
+
+  private cancelGeneration(): void {
+    if (!this.generating) return;
+    this.interrupted = this.generating;
+    this.send({ type: "response.cancel", response_id: this.generating });
+    // Release a coding update cancelled before playback so it can be announced at the next break.
+    if (this.generating !== this.playing) this.playback(this.generating, "cleared");
+    this.generating = undefined;
+    this.conversation.responseEnded();
   }
 
   private interrupt(): void {
     if (!this.conversation.playing) return;
     // WebRTC can still have buffered audio after generation has finished.
     this.interrupted = this.playing;
-    if (this.playing && this.playing === this.generating) {
-      this.send({ type: "response.cancel", response_id: this.playing });
-      this.generating = undefined;
-      this.conversation.responseEnded();
-    }
+    if (this.playing === this.generating) this.cancelGeneration();
     this.send({ type: "output_audio_buffer.clear" });
     this.audioStopped(this.interrupted, true);
   }

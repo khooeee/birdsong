@@ -53,7 +53,9 @@ export class VoiceServerEvents {
     if (this.turns.ignoreInput(String(event.type), item, this.host.micPaused())) return;
     const response = isRecord(event.response) ? event.response : undefined;
     const responseId = String(response?.id ?? event.response_id ?? "");
-    if (this.turns.wasInterrupted(responseId)) return;
+    // WebRTC playback can start after we cancel generation. Let audioStarted clear that buffer.
+    const latePlayback = event.type === "output_audio_buffer.started" && c.thinkingAloud.active;
+    if (this.turns.wasInterrupted(responseId) && !latePlayback) return;
     // A failed response.done often repeats the previous error or omits its details.
     const error = realtimeErrorMessage(event, this.reportedError);
     if (error && error !== this.reportedError) this.report(error);
@@ -73,15 +75,14 @@ export class VoiceServerEvents {
         return c.backchannelPlayed();
       case "input_audio_buffer.speech_stopped":
       case "input_audio_buffer.cleared":
-        c.userSpeaking = false;
-        c.waiting(event.type === "input_audio_buffer.speech_stopped" && !this.turns.input(item).done);
-        c.touch();
+        c.speechStopped(event.type === "input_audio_buffer.speech_stopped" && !this.turns.input(item).done);
         notices.poke();
         return;
       case "input_audio_buffer.committed": {
         const input = this.turns.input(item);
-        if (!input.done) c.waiting(true);
-        if (!input.done && !input.overlap && !c.playing && !c.responding) this.activity("thinking");
+        if (input.done) return;
+        c.waiting(true);
+        if (!input.overlap && !c.playing && !c.responding && !c.thinkingAloud.active) this.activity("thinking");
         return;
       }
       case "conversation.item.input_audio_transcription.delta":
@@ -94,10 +95,11 @@ export class VoiceServerEvents {
       case "conversation.item.input_audio_transcription.completed": {
         c.waiting(false);
         const text = typeof event.transcript === "string" ? event.transcript.trim() : "";
-        if (this.turns.complete(item, text)) {
+        const next = this.turns.complete(item, text);
+        if (next !== "ignored") {
           notices.userTurn();
           this.host.resetIdle();
-          this.activity("thinking");
+          this.activity(next === "listen" ? "idle" : "thinking");
         } else {
           if (!text && !c.playing && !c.responding) this.activity("idle");
           notices.poke();
@@ -107,12 +109,12 @@ export class VoiceServerEvents {
       case "response.created":
         notices.responseStarted(responseId, isRecord(response?.metadata) ? response.metadata.birdsongResult : undefined);
         this.turns.responseStarted(responseId);
-        return this.activity("thinking");
+        return this.activity(c.responding ? "thinking" : "idle");
       case "response.content_part.added":
         return this.activity("speaking");
       case "output_audio_buffer.started":
         this.turns.audioStarted(responseId);
-        return this.activity(c.playing ? "speaking" : "thinking");
+        return this.activity(c.playing ? "speaking" : c.responding ? "thinking" : "idle");
       case "output_audio_buffer.stopped":
       case "output_audio_buffer.cleared":
         if (!this.turns.audioStopped(responseId, event.type === "output_audio_buffer.cleared")) return;
@@ -134,6 +136,7 @@ export class VoiceServerEvents {
         return;
       }
       case "response.function_call_arguments.done":
+        if (c.thinkingAloud.active) return;
         clearTimeout(this.waiting);
         c.waiting(true);
         void this.host.runTool(event);

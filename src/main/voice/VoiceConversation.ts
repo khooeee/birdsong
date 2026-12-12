@@ -1,3 +1,4 @@
+import { ThinkingAloud } from "./ThinkingAloud";
 import type { VoiceChat } from "./VoiceChat";
 
 /** Rough TTS pace, to guess when speech that outlives `response.done` ends. */
@@ -9,8 +10,9 @@ export class VoiceConversation {
   static readonly STALE_RESPONSE_MS = 45_000;
 
   userSpeaking = false;
-  /** What the response in flight answers: the user's speech, or a Birdsong notice. */
-  trigger: "user" | "notice" = "notice";
+  readonly thinkingAloud = new ThinkingAloud();
+  /** A request for feedback ends a brainstorm without authorizing work. */
+  trigger: "user" | "feedback" | "notice" = "notice";
   /** Only accepted speech from the current call can request a personal memory edit. */
   lastSpeech = "";
   /** Unique even if the user repeats a question. Any reply audio, including Inworld's filler, clears it. */
@@ -27,6 +29,7 @@ export class VoiceConversation {
 
   reset(): void {
     this.userSpeaking = false;
+    this.thinkingAloud.reset();
     this.trigger = "notice";
     this.lastSpeech = "";
     this.unansweredTurn = undefined;
@@ -84,7 +87,15 @@ export class VoiceConversation {
 
   speechStarted(): void {
     this.userSpeaking = true;
+    this.thinkingAloud.setSpeaking(true);
     this.heardBackchannel = false;
+    this.touch();
+  }
+
+  speechStopped(waitingForTranscript: boolean): void {
+    this.userSpeaking = false;
+    this.thinkingAloud.setSpeaking(false);
+    this.waiting(waitingForTranscript);
     this.touch();
   }
 
@@ -131,6 +142,7 @@ export class VoiceConversation {
   }
 
   isQuiet(quietMs: number): boolean {
+    if (this.thinkingAloud.active) return false;
     const now = Date.now();
     if (this.waitingSince !== null && now - this.waitingSince < VoiceConversation.STALE_RESPONSE_MS) return false;
     return !this.userSpeaking && !this.responding && !this.playing && now >= this.speakingUntil && now - this.lastChange >= quietMs;

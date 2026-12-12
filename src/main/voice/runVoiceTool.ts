@@ -11,6 +11,7 @@ import { stopVoiceTool } from "./tools/stopVoiceTool";
 import { voicePreferencesTool } from "./tools/voicePreferencesTool";
 import { webSearchTool } from "./tools/webSearchTool";
 import { toolArgs } from "./toolArgs";
+import type { VoiceConversation } from "./VoiceConversation";
 import type { VoiceToolContext } from "./VoiceToolContext";
 
 type Handler = (ctx: VoiceToolContext, args: Record<string, unknown>) => Promise<unknown>;
@@ -40,16 +41,18 @@ export async function runVoiceTool(
   ctx: VoiceToolContext,
   name: string,
   rawArgs: string,
-  trigger: "user" | "notice",
+  trigger: VoiceConversation["trigger"],
 ): Promise<string> {
   const handler = HANDLERS[name];
   let result: unknown;
   if (!handler) {
     result = { ok: false, error: `Unknown tool ${name}.` };
-  } else if (trigger === "notice" && USER_ONLY.has(name)) {
+  } else if (trigger !== "user" && USER_ONLY.has(name)) {
     result = {
       ok: false,
-      error: "Refused: a Birdsong notice triggered this response, not the user. Ask the user, and act only on their spoken answer.",
+      error: trigger === "feedback"
+        ? "The user asked for feedback on a brainstorm. Discuss their ideas without taking action."
+        : "Refused: a Birdsong notice triggered this response, not the user. Ask the user, and act only on their spoken answer.",
     };
   } else {
     try {

@@ -1,5 +1,6 @@
 import type { CurrentVoiceCall } from "./CurrentVoiceCall";
 import { runVoiceTool } from "./runVoiceTool";
+import type { VoiceConversation } from "./VoiceConversation";
 import type { VoiceToolContext } from "./VoiceToolContext";
 
 /** Run the tool a realtime event calls and send its output back, unless a reconnect replaced the call meanwhile. */
@@ -7,7 +8,7 @@ export async function answerToolCall(
   event: Record<string, unknown>,
   calls: CurrentVoiceCall,
   tools: VoiceToolContext,
-  trigger: "user" | "notice",
+  trigger: VoiceConversation["trigger"],
 ): Promise<void> {
   const callId = String(event.call_id ?? "");
   const name = String(event.name ?? "");
