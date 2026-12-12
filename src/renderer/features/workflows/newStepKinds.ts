@@ -1,9 +1,13 @@
 import type { WorkflowStep } from "../../../shared/workflow";
 
-/** The kinds of step, in the order the editor offers them. */
-export const newStepKinds: ReadonlyArray<{ kind: WorkflowStep["kind"]; label: string }> = [
-  { kind: "prompt", label: "Prompt" },
-  { kind: "wait", label: "Snooze" },
-  { kind: "if", label: "If" },
-  { kind: "repeat", label: "Repeat" },
+/** Shown in the picker and the inspector. Groups can only contain actions. */
+export const newStepKinds: ReadonlyArray<{
+  kind: WorkflowStep["kind"];
+  label: string;
+  hint: string;
+}> = [
+  { kind: "prompt", label: "Prompt", hint: "Give an agent a task." },
+  { kind: "wait", label: "Snooze", hint: "Wait for a timer or a GitHub event." },
+  { kind: "if", label: "If", hint: "Run steps only when the last outcome matches." },
+  { kind: "repeat", label: "Repeat", hint: "Loop over steps until one returns the chosen outcome." },
 ];

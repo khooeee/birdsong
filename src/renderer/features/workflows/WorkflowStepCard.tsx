@@ -1,69 +1,67 @@
 import { useRef } from "react";
+import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { WorkflowStep } from "../../../shared/workflow";
-import { workflowOutcomes } from "../../../shared/workflowOutcomes";
-import { newStepKinds } from "./newStepKinds";
-import { OutcomeSelect } from "./OutcomeSelect";
-import { PromptStepFields } from "./PromptStepFields";
-import { RepeatStepFields } from "./RepeatStepFields";
-import type { StepActions } from "./StepActions";
+import { workflowStepLabel } from "../../../shared/workflowStepLabel";
+import { ChevronIcon } from "../explorer/ChevronIcon";
 import { STEP_DRAG_TYPE, useStepDrop } from "./useStepDrop";
-import { WaitStepFields } from "./WaitStepFields";
+import type { WorkflowDraft } from "./useWorkflowDraft";
+import { WorkflowStepIcon } from "./WorkflowStepIcon";
 import { WorkflowStepList } from "./WorkflowStepList";
 
 type Props = {
   step: WorkflowStep;
   groupId: string | null;
-  previousId?: string;
-  nextId?: string;
-  afterNextId?: string;
-  outcomesAbove: string[];
-  actions: StepActions;
+  nextId: string | null;
+  draft: WorkflowDraft;
 };
 
-/** One step's fields. The handle drags it; the arrows move it within its list. */
-export function WorkflowStepCard({ step, groupId, previousId, nextId, afterNextId, outcomesAbove, actions }: Props) {
-  const card = useRef<HTMLDivElement>(null);
-  const { side, dropProps } = useStepDrop((id, after) => actions.move(id, groupId, after ? nextId ?? null : step.id));
-  const { disabled, change } = actions;
-  const label = newStepKinds.find(({ kind }) => kind === step.kind)?.label ?? "Step";
+function summary(step: WorkflowStep) {
+  if (step.kind === "if") return step.outcome ? `If last outcome is ${step.outcome}` : "If · Choose an outcome";
+  if (step.kind === "repeat") return step.until ? `Repeat until ${step.until}` : "Repeat · Choose an outcome";
+  return workflowStepLabel(step);
+}
+
+export function WorkflowStepCard({ step, groupId, nextId, draft }: Props) {
+  const row = useRef<HTMLDivElement>(null);
+  const { disabled, panel, collapsed, select, move, errors } = draft;
+  const { side, dropProps } = useStepDrop((id, after) => move(id, groupId, after ? nextId : step.id));
+  const group = "steps" in step ? step : null;
+  const folded = collapsed.includes(step.id);
+  const active = panel?.kind === "edit" && panel.id === step.id;
+  const label = summary(step);
+  const error = errors.get(step.id) ?? (folded && group?.steps.some((child) => errors.has(child.id)) && "Check the steps inside.");
 
   return (
-    <div ref={card} className={`workflow-step${side ? ` drop-${side}` : ""}`} {...dropProps}>
-      <div className="workflow-step-header">
-        <span
-          className="workflow-step-handle"
-          data-tooltip="Drag to move"
-          draggable={!disabled}
+    <div className={`workflow-step${group ? " workflow-group" : ""}${side ? " drop-" + side : ""}`}>
+      <div ref={row} className="workflow-row" {...dropProps}>
+        <span className="workflow-handle" aria-hidden="true" data-tooltip="Drag to move" draggable={!disabled}
           onDragStart={(event) => {
             event.dataTransfer.effectAllowed = "move";
             event.dataTransfer.setData(STEP_DRAG_TYPE, step.id);
-            if (card.current) event.dataTransfer.setDragImage(card.current, 12, 12);
-          }}
-        >
-          ⠿
-        </span>
-        <strong>{label}</strong>
-        <div className="workflow-step-buttons">
-          <button type="button" className="btn" disabled={disabled || !previousId} aria-label={`Move ${label} up`}
-            onClick={() => actions.move(step.id, groupId, previousId ?? null)}>↑</button>
-          <button type="button" className="btn" disabled={disabled || !nextId} aria-label={`Move ${label} down`}
-            onClick={() => actions.move(step.id, groupId, afterNextId ?? null)}>↓</button>
-          <button type="button" className="btn" disabled={disabled} aria-label={`Remove ${label}`}
-            onClick={() => actions.remove(step.id)}>×</button>
-        </div>
+            if (row.current) event.dataTransfer.setDragImage(row.current, 12, 12);
+          }}>⠿</span>
+        <button type="button" className="workflow-node" disabled={disabled} aria-pressed={active}
+          onClick={() => select(step.id)}>
+          <WorkflowStepIcon kind={step.kind} />
+          <span className="workflow-label">
+            <span title={label}>{label}</span>
+            {error && <span className="workflow-error">{error}</span>}
+          </span>
+          {step.kind === "prompt" && step.agent && <span className="workflow-badge">{AGENT_LABELS[step.agent]}</span>}
+          {step.kind === "prompt" && step.needsOk && <span className="workflow-badge approval">Approval</span>}
+          {step.kind === "repeat" && <span className="workflow-meta">Max {step.max}</span>}
+          {group && folded && (
+            <span className="workflow-meta">{group.steps.length} {group.steps.length === 1 ? "step" : "steps"}</span>
+          )}
+        </button>
+        {group && (
+          <button type="button" className="workflow-fold" disabled={disabled} aria-expanded={!folded}
+            aria-label={`${folded ? "Expand" : "Collapse"} ${label}`} onClick={() => draft.toggle(step.id)}>
+            <ChevronIcon />
+          </button>
+        )}
       </div>
-      {step.kind === "prompt" && <PromptStepFields step={step} disabled={disabled} onChange={change} />}
-      {step.kind === "wait" && <WaitStepFields step={step} disabled={disabled} onChange={change} />}
-      {step.kind === "if" && (
-        <OutcomeSelect label="The last outcome is" value={step.outcome} options={outcomesAbove} disabled={disabled}
-          hint="No step above has an outcome yet." onChange={(outcome) => change({ ...step, outcome })} />
-      )}
-      {step.kind === "repeat" && (
-        <RepeatStepFields step={step} outcomes={workflowOutcomes(step.steps)} disabled={disabled} onChange={change} />
-      )}
-      {(step.kind === "if" || step.kind === "repeat") && (
-        <WorkflowStepList steps={step.steps} groupId={step.id} actions={actions} />
-      )}
+      {group && !folded && <WorkflowStepList steps={group.steps} groupId={step.id} draft={draft} />}
     </div>
   );
 }

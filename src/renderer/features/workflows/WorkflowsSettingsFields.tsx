@@ -2,14 +2,13 @@ import { useState } from "react";
 import type { Workflow } from "../../../shared/workflow";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { exampleWorkflow } from "./exampleWorkflow";
-import { newStep } from "./newStep";
 import type { useWorkflowsEditor } from "./useWorkflowsEditor";
 import { WorkflowForm } from "./WorkflowForm";
 import { workflowSummary } from "./workflowSummary";
 import "../crons/crons.css";
 import "./workflows.css";
 
-/** Settings → Workflows: list, add, edit and delete workflows. The Settings footer shows its errors. */
+/** Settings → Workflows. Keep the list in place behind the editor. */
 export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<typeof useWorkflowsEditor>; busy: boolean }) {
   const { snapshot, error, editing, edit, cancelEdit, save, addRef } = editor;
   // What Add starts from.
@@ -23,16 +22,9 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
   const saveEntry = (entry: Workflow) =>
     save(editing === -1 ? [...workflows, entry] : workflows.map((workflow, i) => (i === editing ? entry : workflow)));
 
-  if (editing !== null) {
-    const workflow = workflows[editing];
-    return (
-      <WorkflowForm key={editing} workflow={workflow ?? blank} title={workflow ? "Edit workflow" : "New workflow"}
-        busy={blocked} onSave={saveEntry} onCancel={cancelEdit} />
-    );
-  }
   return (
     <>
-      <p className="crons-hint">A workflow sends an agent one prompt after another. It can snooze between prompts and branch or repeat based on how a step ended. Pick one in New Session to run it. Changes to workflows save right away.</p>
+      <p className="crons-hint">Connect prompts, snoozes, branches and loops. Run a saved workflow from New Session. Changes save separately from Settings.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading workflows…</p>}
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}
@@ -53,7 +45,7 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
       </ul>
       <div className="workflow-add">
         <button ref={addRef} type="button" className="btn primary" disabled={blocked}
-          onClick={() => add({ name: "", steps: [newStep("prompt")] })}>Add workflow</button>
+          onClick={() => add({ name: "", steps: [] })}>Add workflow</button>
         {!workflows.length && (
           <button type="button" className="btn" disabled={blocked}
             onClick={() => add(exampleWorkflow(getAppSettingsCache().lastAgent))}>
@@ -61,6 +53,10 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
           </button>
         )}
       </div>
+      {editing !== null && (
+        <WorkflowForm workflow={workflows[editing] ?? blank} title={editing < 0 ? "New workflow" : "Edit workflow"}
+          busy={blocked} error={error} onSave={saveEntry} onCancel={cancelEdit} />
+      )}
     </>
   );
 }

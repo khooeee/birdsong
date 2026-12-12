@@ -1,47 +1,71 @@
-import { useState, type FormEvent } from "react";
-import type { Workflow, WorkflowStep } from "../../../shared/workflow";
-import { newStep } from "./newStep";
-import type { StepActions } from "./StepActions";
-import { addStep, editStep, moveStep } from "./stepEdits";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import type { Workflow } from "../../../shared/workflow";
+import { Modal } from "../modals/Modal";
+import { WorkflowIcon } from "../settings/WorkflowIcon";
+import { useWorkflowDraft } from "./useWorkflowDraft";
+import { WorkflowInspector } from "./WorkflowInspector";
 import { WorkflowStepList } from "./WorkflowStepList";
 
-/** Add or edit a workflow: its name and its steps. Settings shows what is wrong with it after a save. */
-export function WorkflowForm({ workflow, title, busy, onSave, onCancel }: {
+export function WorkflowForm({ workflow, title, busy, error, onSave, onCancel }: {
   workflow: Workflow;
   title: string;
   busy: boolean;
+  error: string | null;
   onSave: (workflow: Workflow) => Promise<void>;
   onCancel: () => void;
 }) {
+  const titleId = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const graph = useRef<HTMLDivElement>(null);
   const [name, setName] = useState(workflow.name);
-  const [steps, setSteps] = useState<WorkflowStep[]>(workflow.steps);
-  const actions: StepActions = {
-    disabled: busy,
-    change: (step) => setSteps((current) => editStep(current, step.id, () => step)),
-    remove: (id) => setSteps((current) => editStep(current, id, () => null)),
-    add: (kind, groupId) => setSteps((current) => addStep(current, newStep(kind), groupId, null)),
-    move: (id, groupId, beforeId) => setSteps((current) => moveStep(current, id, groupId, beforeId)),
+  const draft = useWorkflowDraft(workflow.steps, busy);
+  const { steps, panel } = draft;
+  const canSave = !busy && !!name.trim() && steps.length > 0;
+
+  useLayoutEffect(() => {
+    const selected = graph.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    selected?.scrollIntoView({ block: "nearest" });
+  }, [panel, draft.selection?.index, draft.selection?.groupId]);
+
+  const closePanel = () => {
+    graph.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    draft.close();
   };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!busy) void onSave({ name: name.trim(), steps });
+    if (canSave && draft.validate()) void onSave({ name: name.trim(), steps });
   };
 
   return (
-    <form className="cron-form" onSubmit={submit}>
-      <h3>{title}</h3>
-      <label>
-        Name
-        <input autoFocus required value={name} disabled={busy} placeholder="Ship feature"
-          onChange={(event) => setName(event.target.value)} />
-      </label>
-      <WorkflowStepList steps={steps} groupId={null} actions={actions} />
-      <div className="cron-actions">
-        <button type="button" className="btn" disabled={busy} onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn primary" disabled={busy || !name.trim() || !steps.length}>
-          {busy ? "Saving…" : "Save workflow"}
-        </button>
-      </div>
-    </form>
+    <Modal className="modal workflow-editor" aria-labelledby={titleId} initialFocusRef={nameRef}
+      dismissDisabled={busy} onClose={onCancel}
+      onCancel={(event) => {
+        if (panel) {
+          event.preventDefault();
+          closePanel();
+        }
+      }}>
+      <form noValidate onSubmit={submit}>
+        <header className="workflow-toolbar">
+          <h2 id={titleId}><WorkflowIcon />{title}</h2>
+          <input ref={nameRef} required aria-label="Workflow name" value={name} disabled={busy}
+            placeholder="Workflow name" onChange={(event) => setName(event.target.value)} />
+        </header>
+        <div className="workflow-body">
+          <div className="workflow-graph" ref={graph} role="region" aria-label="Workflow steps">
+            <WorkflowStepList steps={steps} groupId={null} draft={draft} />
+          </div>
+          {panel && <WorkflowInspector draft={draft} onClose={closePanel} />}
+        </div>
+        <footer className="workflow-toolbar">
+          {error && <div className="settings-warning" role="alert">{error}</div>}
+          <button type="button" className="btn" disabled={busy} onClick={onCancel}>Cancel</button>
+          <button type="submit" className="btn primary" disabled={!canSave}>
+            {busy ? "Saving…" : "Save workflow"}
+          </button>
+        </footer>
+      </form>
+    </Modal>
   );
 }
