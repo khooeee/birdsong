@@ -13,9 +13,9 @@ type Ended = {
 };
 
 /**
- * Ends snoozes that came due, each with its notice and prompt. A session stays in Snoozed until its last snooze ends,
- * then wakes into Pinned; Home keeps its place. `workflow` returns what carries on a workflow that waited on a snooze,
- * which takes the place of its prompt.
+ * Ends snoozes that came due, each with its notice and prompt, and wakes their sessions into Pinned; Home keeps its
+ * place. A snooze that was replaced or cancelled meanwhile is skipped. `workflow` returns what carries on a workflow
+ * that waited on a snooze, which takes the place of its prompt.
  */
 export function endSnoozes(
   deps: SessionDeps, ended: Ended[],
@@ -23,23 +23,16 @@ export function endSnoozes(
 ): void {
   const { state, persistence } = deps;
   const notices = ended.flatMap(({ session, snooze, end, prompt }) => {
-    const pending = session.snoozes ?? [];
-    const remaining = pending.filter((other) => other !== snooze);
-    if (remaining.length === pending.length) return [];
-    if (remaining.length) session.snoozes = remaining;
-    else {
-      delete session.snoozes;
-      state.railLists = pinSessionInLists(state.railLists, session.id);
-    }
-    const notice = snoozeEndedNotice(end, remaining.length);
-    const next = workflow(session, snooze, end) ?? prompt;
-    return [{ sessionId: session.id, notice, next, woke: !remaining.length }];
+    if (session.snooze !== snooze) return [];
+    delete session.snooze;
+    state.railLists = pinSessionInLists(state.railLists, session.id);
+    return [{ sessionId: session.id, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) ?? prompt }];
   });
   if (!notices.length) return;
   state.emitSessions();
   void persistence.persist().catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
-  for (const { sessionId, notice, next, woke } of notices) {
-    void announceSnoozeWake(deps, sessionId, notice, next, woke)
+  for (const { sessionId, notice, next } of notices) {
+    void announceSnoozeWake(deps, sessionId, notice, next)
       .catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
   }
 }

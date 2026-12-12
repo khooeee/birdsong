@@ -116,9 +116,8 @@ export function registerIpc({
     sessions.pullRequests.add(sessionId, url));
   ipcMain.handle("sessions:removePullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.remove(sessionId, url));
-  ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string, snoozeId: string) =>
-    sessions.snoozes.cancel(sessionId, snoozeId));
-  ipcMain.handle("sessions:cancelSnoozesToRecent", (_e, sessionId: string) => sessions.snoozes.cancelToRecent(sessionId));
+  ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string) => sessions.snoozes.cancel(sessionId));
+  ipcMain.handle("sessions:cancelSnoozeToRecent", (_e, sessionId: string) => sessions.snoozes.cancelToRecent(sessionId));
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });

@@ -112,14 +112,14 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "snooze_session": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
-      const { snoozes, ...added } = await addRequestedSnooze(sessions, sessionId, args);
-      return { sessionId, ...added, snoozes: snoozes.map(snoozeSummary) };
+      const { snooze, ...added } = await addRequestedSnooze(sessions, sessionId, args);
+      return { sessionId, ...added, snooze: snoozeSummary(snooze) };
     }
     case "cancel_snooze": {
       const sessionId = args.sessionId === undefined ? callerId : knownSession(sessions, args);
-      await sessions.snoozes.cancel(sessionId, text(args, "snoozeId"));
+      await sessions.snoozes.cancel(sessionId);
       const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
-      return { sessionId, pinned, snoozes: (sessions.getSession(sessionId)?.snoozes ?? []).map(snoozeSummary) };
+      return { sessionId, pinned };
     }
     case "finish_step":
       return sessions.workflows.finishStep(callerId, args.outcome, args.result);

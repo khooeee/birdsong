@@ -6,12 +6,12 @@ import type { SessionDeps } from "./SessionDeps";
 /**
  * Adds the notice for a snooze that ended. With something `next`, the notice stays quiet and that follows: a wake
  * prompt, queued behind any running turn and reported by its own turn, or a workflow's next step. With nothing, the
- * snooze that wakes the session reports like a finished turn, and an earlier one only marks it unread.
+ * notice reports like a finished turn.
  */
 export async function announceSnoozeWake(
-  deps: SessionDeps, sessionId: string, notice: string, next: string | (() => Promise<void>) | undefined, woke: boolean,
+  deps: SessionDeps, sessionId: string, notice: string, next: string | (() => Promise<void>) | undefined,
 ): Promise<void> {
-  await addSessionNotice(deps, sessionId, notice, { report: next ? "none" : woke ? "finished" : "unread" });
+  await addSessionNotice(deps, sessionId, notice, { report: next ? "none" : "finished" });
   if (!next) return;
   if (typeof next === "function") return next();
   try {

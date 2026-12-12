@@ -22,7 +22,7 @@ export interface WorkflowRun {
   /** The turn the step's prompt opened. */
   turnId?: string;
   /** What the step's snooze waits for. */
-  wait?: Pick<SessionSnooze, "until" | "pullRequest">;
+  wait?: Extract<SessionSnooze, { kind: "time" | "pullRequest" }>;
   /** The user has sent a message or answered a question since the step started. */
   replied?: boolean;
   /** The step is being sent. Not kept across a restart. */

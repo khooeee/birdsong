@@ -26,7 +26,7 @@ struct SessionRow: Equatable {
         folderAndAgent = folder.isEmpty ? session.agent : "\(folder) (\(session.agent))"
         home = session.home == true
         notice = session.continuationNotice
-        snoozeNotice = session.snoozes?.rowLabel
+        snoozeNotice = session.snooze?.label
         error = session.status == .error ? session.error : nil
         unread = session.unread == true
         let working = session.status == .running || session.status == .connecting

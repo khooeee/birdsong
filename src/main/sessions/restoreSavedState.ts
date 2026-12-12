@@ -4,7 +4,7 @@ import { sessionFromMeta } from "../storage/sessionFromMeta";
 import { loadListsFromPersisted } from "../railLists/loadListsFromPersisted";
 import { removeSessionFromLists } from "../railLists/removeSessionFromLists";
 import type { SessionDeps } from "./SessionDeps";
-import { savedSnoozes } from "./savedSnoozes";
+import { legacySavedSnooze } from "./legacySavedSnooze";
 
 /** Rebuild rail sessions, Home and the active tab from the saved state file. */
 export async function restoreSavedState(
@@ -25,9 +25,11 @@ export async function restoreSavedState(
     const meta = metas[i];
     if (!meta) return;
     const session = sessionFromMeta(id, meta);
-    if (id !== state.homeId && state.railLists.unpinnedIds.includes(id)) {
-      const snoozes = savedSnoozes(saved, id);
-      if (snoozes) session.snoozes = snoozes;
+    // A snoozed session leaves Pinned, except Home. The lists save first, so a session pinned since keeps Pinned.
+    if (id !== state.homeId) {
+      const snooze = state.railLists.unpinnedIds.includes(id) ? meta.snooze ?? legacySavedSnooze(saved, id) : undefined;
+      if (snooze) session.snooze = snooze;
+      else delete session.snooze;
     }
     state.sessions.set(id, session);
     state.refreshPullRequests(id);

@@ -5,7 +5,10 @@ import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import type { SessionState } from "./SessionState";
 
-/** Writes app state, session meta and transcripts to disk. */
+/**
+ * Writes app state, session meta and transcripts to disk. The rail lists go first, so they are never older than a
+ * meta file.
+ */
 export class SessionPersistence {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** One save at a time, so an older in-flight save cannot overwrite a newer one. */
@@ -46,19 +49,12 @@ export class SessionPersistence {
   }
 
   async persistStateFile(): Promise<void> {
-    const snoozes = Object.fromEntries(
-      this.state.railLists.unpinnedIds.flatMap((id) => {
-        const pending = this.state.sessions.get(id)?.snoozes;
-        return pending?.length ? [[id, pending] as const] : [];
-      }),
-    );
     const state: PersistedState = {
       version: 1,
       activeTabId: this.state.activeTabId ?? "",
       settings: getAppSettings(),
       pinned: this.state.railLists.pinnedIds.filter((id) => id !== this.state.homeId),
       unpinned: [...this.state.railLists.unpinnedIds],
-      ...(Object.keys(snoozes).length ? { snoozes } : {}),
       ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);

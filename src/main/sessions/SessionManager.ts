@@ -86,7 +86,7 @@ export class SessionManager {
   };
   private rail = new SessionRail(this.deps);
   readonly pullRequests = new SessionPullRequests(this.deps);
-  /** Timed and pull request snoozes; a snoozed session leaves Pinned until its last snooze ends. */
+  /** Each session's snooze; a snoozed session leaves Pinned until its snooze ends. */
   readonly snoozes: SessionSnoozes = new SessionSnoozes(this.deps, this.pullRequests, (session, snooze, end) =>
     this.workflows.waitEnded(session, snooze, end));
   readonly workflows: WorkflowRunner = new WorkflowRunner(this.deps, {
@@ -151,7 +151,7 @@ export class SessionManager {
     return this.agents.draft;
   }
 
-  /** Pinning wakes a snoozed session: it ends every pending snooze. */
+  /** Pinning wakes a snoozed session: it ends its snooze. */
   pinSession(sessionId: string): boolean {
     this.snoozes.clear(sessionId);
     return this.rail.pin(sessionId);

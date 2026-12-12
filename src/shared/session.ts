@@ -65,11 +65,8 @@ export interface Session {
   autoTitle?: boolean;
   /** When to continue a turn its usage limit stopped (epoch ms, persisted); the next prompt or a stop clears it. */
   resumeAt?: number;
-  /**
-   * Pending snoozes in the order added; absent when there are none. Each sends its notice and prompt when it ends;
-   * the session stays in Snoozed until the last one ends, then wakes into Pinned.
-   */
-  snoozes?: SessionSnooze[];
+  /** The pending snooze (persisted); absent when there is none. When it ends, the session wakes into Pinned. */
+  snooze?: SessionSnooze;
   /** Pull request links shown on the session and suggested for snoozes. */
   pullRequestUrls?: string[];
   /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */

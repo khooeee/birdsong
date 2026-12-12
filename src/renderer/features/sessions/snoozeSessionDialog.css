@@ -11,7 +11,7 @@
   margin: 0;
 }
 
-/* Sets the new snooze form apart from the pending list above it. */
+/* Sets the replacing form apart from the current snooze above it. */
 .snooze-dialog h3 {
   margin-top: 28px;
 }
@@ -41,29 +41,20 @@
   gap: 8px;
 }
 
-.snooze-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.snooze-list li {
+.snooze-current {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.snooze-list-text {
+.snooze-current-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
-.snooze-list-prompt {
+.snooze-current-prompt {
   overflow: hidden;
   color: var(--text);
   font-size: var(--font-ui-size);
@@ -71,6 +62,6 @@
   white-space: nowrap;
 }
 
-.snooze-list-cancel {
+.snooze-current-cancel {
   flex: none;
 }

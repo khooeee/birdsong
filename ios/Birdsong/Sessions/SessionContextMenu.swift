@@ -50,7 +50,7 @@ final class SessionContextMenu {
     }
 
     private func snoozeAction(_ session: Session) -> UIAction {
-        let title = session.isSnoozed ? "Edit Snoozes…" : "Snooze…"
+        let title = session.isSnoozed ? "Edit Snooze…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = SnoozeSessionViewController(client: client, session: session, sessions: sessions()) { [weak self] pinned in
@@ -78,10 +78,9 @@ final class SessionContextMenu {
         }
     }
 
-    /// Pinning ends every snooze; Home is already pinned, so this only cancels them.
+    /// Pinning ends the snooze; Home is already pinned, so this only cancels it.
     private func cancelHomeSnoozeAction(_ session: Session) -> UIAction {
-        let title = (session.snoozes?.count ?? 0) > 1 ? "Cancel Snoozes" : "Cancel Snooze"
-        return UIAction(title: title, image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
+        UIAction(title: "Cancel Snooze", image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
             Task {
                 do {
                     try await self?.client.setPinned(true, sessionId: session.id)
