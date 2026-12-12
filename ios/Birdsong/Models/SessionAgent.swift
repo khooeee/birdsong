@@ -21,4 +21,15 @@ enum SessionAgent: String, CaseIterable, Sendable {
     var generatesTitles: Bool {
         ![.kilo, .muse, .opencode, .pi].contains(self)
     }
+
+    /// `agents` in the Mac's saved order, then any this build knows that the Mac left out, in enum order.
+    static func arranged(_ order: [SessionAgent], agents: [SessionAgent] = allCases) -> [SessionAgent] {
+        guard !order.isEmpty else { return agents }
+        let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
+        return agents.enumerated().sorted { left, right in
+            let leftRank = rank[left.element].map { $0 * agents.count } ?? order.count * agents.count + left.offset
+            let rightRank = rank[right.element].map { $0 * agents.count } ?? order.count * agents.count + right.offset
+            return leftRank < rightRank
+        }.map(\.element)
+    }
 }

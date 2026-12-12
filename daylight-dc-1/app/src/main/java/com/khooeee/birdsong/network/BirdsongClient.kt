@@ -82,9 +82,13 @@ class BirdsongClient(val config: ServerConfig) {
     /** Session Folders the Mac suggests for new sessions, most recent first, including ones picked on the Mac. */
     suspend fun recentFolders(): List<String> = http.sendJson(listOf("recent-folders"))
 
-    /** Agents installed on the Mac; ones this build doesn't know are dropped. */
+    /** Agents installed on the Mac, in the saved order; ones this build doesn't know are dropped. */
     suspend fun availableAgents(): List<SessionAgent> =
         http.sendJson<List<String>>(listOf("agents")).mapNotNull(SessionAgent::fromRaw)
+
+    /** Saved agent order, including agents that are not installed. Ones this build doesn't know are dropped. */
+    suspend fun agentOrder(): List<SessionAgent> =
+        http.sendJson<List<String>>(listOf("agent-order")).mapNotNull(SessionAgent::fromRaw)
 
     /** Installed agents with usage to show, in display order. */
     suspend fun usageAgents(): List<UsageAgent> = http.sendJson(listOf("usage"))

@@ -5,7 +5,7 @@ import type { Session } from "../../../shared/session";
 import { resumeElsewhere } from "./resumeElsewhere";
 import { useAvailableAgents } from "./useAvailableAgents";
 
-/** Continue with, and an alphabetical flyout of the other installed coding agents. */
+/** Continue with, and a flyout of the other installed agents in the saved order. */
 export function ResumeElsewhereItem({
   session,
   onDismiss,
@@ -14,9 +14,7 @@ export function ResumeElsewhereItem({
   onDismiss: () => void;
 }) {
   const available = useAvailableAgents();
-  const agents = (available ?? [])
-    .filter((agent) => agent !== session.agent)
-    .sort((a, b) => AGENT_LABELS[a].localeCompare(AGENT_LABELS[b]));
+  const agents = (available ?? []).filter((agent) => agent !== session.agent);
   const disabled = !session.cwd.trim() || agents.length === 0;
   const rowRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);

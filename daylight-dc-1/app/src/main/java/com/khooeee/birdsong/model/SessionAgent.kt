@@ -23,5 +23,14 @@ enum class SessionAgent(val raw: String, val label: String) {
 
         /** The label for a session's agent, or its raw name from a newer Mac. */
         fun labelFor(raw: String): String = fromRaw(raw)?.label ?: raw
+
+        /** `agents` in the Mac's saved order, then any this build knows that the Mac left out, in enum order. */
+        fun arranged(order: List<SessionAgent>, agents: List<SessionAgent> = entries): List<SessionAgent> {
+            if (order.isEmpty()) return agents
+            val rank = order.withIndex().associate { it.value to it.index }
+            return agents.withIndex().sortedBy { (index, agent) ->
+                rank[agent]?.let { it * agents.size } ?: (order.size * agents.size + index)
+            }.map { it.value }
+        }
     }
 }

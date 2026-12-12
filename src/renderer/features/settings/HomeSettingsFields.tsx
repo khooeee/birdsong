@@ -1,5 +1,6 @@
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
+import { orderAgents } from "../../../shared/orderAgents";
 import { ModalSelect } from "../modals/ModalSelect";
 import { useAvailableAgents } from "../sessions/useAvailableAgents";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
@@ -11,8 +12,8 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
   const home = hint("openHome").shortcut;
   const files = hint("openHomeFiles").shortcut;
   const available = useAvailableAgents();
-  const options = AGENT_KINDS.filter((kind) =>
-    available === null || available.includes(kind) || kind === draft.homeAgent);
+  const options = orderAgents(draft.agentOrder, AGENT_KINDS.filter((kind) =>
+    available === null || available.includes(kind) || kind === draft.homeAgent));
   const selected = options.includes(draft.homeAgent) ? draft.homeAgent : "";
 
   return (

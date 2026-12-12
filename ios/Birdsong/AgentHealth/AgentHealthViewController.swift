@@ -5,7 +5,7 @@ import UIKit
 final class AgentHealthViewController: StackSheetViewController {
     private let client: BirdsongClient
     private let subscription: EventSubscription
-    private let agents = SessionAgent.allCases
+    private var agents = SessionAgent.allCases
     private var health: [String: AgentHealth] = [:]
     private var readErrors: [String: String] = [:]
     private var notes: [String: AgentUpdateNote] = [:]
@@ -32,6 +32,11 @@ final class AgentHealthViewController: StackSheetViewController {
         subscription.onState = { [weak self] state in
             self?.connection = state
             self?.render()
+        }
+        Task { [weak self] in
+            guard let self, let order = try? await client.agentOrder(), !order.isEmpty else { return }
+            agents = SessionAgent.arranged(order)
+            render()
         }
     }
 
@@ -113,7 +118,7 @@ final class AgentHealthViewController: StackSheetViewController {
             let summary = outdated.count == 1 ? "1 update available" : "\(outdated.count) updates available"
             stack.addArrangedSubview(UsageMeterView.label(summary, style: .subheadline, color: .secondaryLabel))
         }
-        for agent in outdated + agents.filter({ health[$0.rawValue]?.updateAvailable != true }) {
+        for agent in agents {
             let kind = agent.rawValue
             let model = AgentHealthView.Model(
                 name: agent.label, health: health[kind], readError: readErrors[kind], note: notes[kind],

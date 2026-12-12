@@ -1,7 +1,7 @@
 import UIKit
 
 /// Continue with, in a rail row's long-press menu and the chat's meatball menu: the Mac's other installed
-/// agents, alphabetically. Picking one switches the session to that agent, which gets a brief of the work so far
+/// agents, in the saved order. Picking one switches the session to that agent, which gets a brief of the work so far
 /// with the next prompt.
 @MainActor
 final class ContinueWithMenu {
@@ -73,7 +73,7 @@ final class ContinueWithMenu {
         guard hasFolder(session) else { return [note("No folder to continue in")] }
         let others = agents.filter { $0.rawValue != session.agent }
         guard !others.isEmpty else { return [note("No other agents installed")] }
-        return others.sorted { $0.label.localizedCompare($1.label) == .orderedAscending }.map { agent in
+        return others.map { agent in
             UIAction(title: agent.label) { [weak self] _ in self?.start(agent, from: session) }
         }
     }

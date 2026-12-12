@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 import type { AgentKind } from "../../shared/agentKind";
+import { orderAgents } from "../../shared/orderAgents";
+import { getAppSettings } from "../appSettings";
 import { findOnPath } from "./findOnPath";
 import { AGENT_PRESETS } from "./presets";
 import { findGrokBuild } from "./findGrokBuild";
@@ -23,11 +25,12 @@ function isAvailable(kind: AgentKind, searchPath: string): boolean {
   }
 }
 
-/** Agents whose CLI and ACP adapter resolve on the shell's PATH, in preset order. */
+/** Agents whose CLI and ACP adapter resolve on the shell's PATH, in the saved agent order. */
 export async function availableAgents(): Promise<AgentKind[]> {
   const searchPath = (await shellEnv.get()).PATH ?? "";
   const grok = await findGrokBuild(searchPath);
-  return (Object.keys(AGENT_PRESETS) as AgentKind[]).filter((kind) =>
+  const installed = (Object.keys(AGENT_PRESETS) as AgentKind[]).filter((kind) =>
     kind === "grok" ? grok !== undefined : isAvailable(kind, searchPath),
   );
+  return orderAgents(getAppSettings().agentOrder, installed);
 }
