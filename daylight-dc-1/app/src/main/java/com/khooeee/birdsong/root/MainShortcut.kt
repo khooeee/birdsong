@@ -51,9 +51,11 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
                 }
             }) return false
             val chord = androidKeyChord(event)
+            val configured = bindings?.match(chord, mode)
             val shortcut = when {
-                escapeShowsFolders && chord == "Escape" -> ShowFolders
-                bindings != null -> bindings.match(chord, mode)
+                // An explicit Snooze binding also applies while a file fills the pane.
+                escapeShowsFolders && chord == "Escape" && configured != SnoozeSession -> ShowFolders
+                bindings != null -> configured
                 else -> match(
                     event.keyCode, event.isCtrlPressed, event.isAltPressed,
                     event.isShiftPressed, event.isMetaPressed, isPhysicalKeyboard = true,

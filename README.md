@@ -386,7 +386,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Ctrl+Cmd+P / Ctrl+Alt+P**: Pin/unpin selected session
 
-**Ctrl+Cmd+S** on Mac or **Ctrl+Alt+S** on Windows, Linux, or Daylight opens **Snooze** for the active session. If the session is already snoozed, the dialog shows its current snooze.
+**Ctrl+Cmd+S** on Mac or **Ctrl+Alt+S** on Windows, Linux, or Daylight opens **Snooze** for the active session. If the session is already snoozed, the dialog shows its current snooze. On Daylight, if you assign **Esc** to **Snooze Session**, use the back button to return from a file to its folders.
 
 **Cmd/Ctrl+R**: Rename selected session
 
