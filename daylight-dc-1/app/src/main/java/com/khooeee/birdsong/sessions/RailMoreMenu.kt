@@ -53,9 +53,10 @@ fun RailMoreMenu(
             }
             when (snoozeGroups.size) {
                 0 -> Unit
-                1 -> DropdownMenuItem(text = { Text("Wake snoozed group") }, onClick = { wake(snoozeGroups.single()) })
+                1 -> MenuItem("Wake snoozed group", BirdsongIcons.Bell, close) { onWakeSnoozeGroup(snoozeGroups.single()) }
                 else -> DropdownMenuItem(
                     text = { Text("Wake snoozed groups") },
+                    leadingIcon = { Icon(BirdsongIcons.Bell, contentDescription = null) },
                     trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                     onClick = { showGroups = true },
                 )

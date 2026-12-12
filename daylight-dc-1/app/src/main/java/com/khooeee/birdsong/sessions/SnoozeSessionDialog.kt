@@ -54,7 +54,7 @@ fun SnoozeSessionDialog(
     var trigger by remember(session.id) {
         mutableStateOf(
             SnoozeTrigger.entries.firstOrNull { prefill != null && it.pullRequestCondition == prefill.condition }
-                ?: SnoozeTrigger.Time,
+                ?: SnoozeTrigger.Manual,
         )
     }
     val timed = trigger == SnoozeTrigger.Time
@@ -116,7 +116,7 @@ fun SnoozeSessionDialog(
         scope.launch {
             try {
                 if (groupName != null) {
-                    client.snoozeSessionInGroup(session.id, groupName, wakePrompt)
+                    client.snoozeSessionInGroup(session.id, groupName)
                     preferences.edit().putString(LAST_GROUP_KEY, groupName).apply()
                 } else if (timed) client.snoozeSession(session.id, until.toString(), wakePrompt)
                 else if (afterSessionId != null) client.snoozeSessionAfterSession(session.id, afterSessionId, wakePrompt)
@@ -209,15 +209,17 @@ fun SnoozeSessionDialog(
                         enabled = !saving,
                     )
                 }
-                OutlinedTextField(
-                    value = prompt,
-                    onValueChange = { prompt = it },
-                    label = { Text("Prompt") },
-                    placeholder = { Text("Optional") },
-                    minLines = 3,
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
-                )
+                if (trigger != SnoozeTrigger.Manual) {
+                    OutlinedTextField(
+                        value = prompt,
+                        onValueChange = { prompt = it },
+                        label = { Text("Prompt") },
+                        placeholder = { Text("Optional") },
+                        minLines = 3,
+                        enabled = !saving,
+                        modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
+                    )
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },

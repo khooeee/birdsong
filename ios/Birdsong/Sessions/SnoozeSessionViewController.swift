@@ -40,11 +40,12 @@ final class SnoozeSessionViewController: UIViewController {
     private let pullRequestFields = SnoozePullRequestFields()
     private let afterSessionFields: SnoozeAfterSessionFields
     private let groupFields: SnoozeGroupFields
+    private let promptLabel = UILabel.formLabel("Prompt")
     private let promptField = PlaceholderTextView()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
-    private var trigger = Trigger.time
+    private var trigger = Trigger.manual
     private var confirmTitle: String { currentSnooze.isHidden ? "Snooze" : "Replace Snooze" }
     private lazy var saveButton = UIBarButtonItem(
         title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
@@ -97,7 +98,7 @@ final class SnoozeSessionViewController: UIViewController {
 
         let stack = UIStackView(arrangedSubviews: [
             currentSnooze, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, groupFields, timeFields, pullRequestFields,
-            afterSessionFields, UILabel.formLabel("Prompt"), promptField, errorLabel,
+            afterSessionFields, promptLabel, promptField, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -129,6 +130,8 @@ final class SnoozeSessionViewController: UIViewController {
         pullRequestFields.isHidden = !watchesPullRequest
         afterSessionFields.isHidden = trigger != .session
         groupFields.isHidden = trigger != .manual
+        promptLabel.isHidden = trigger == .manual
+        promptField.isHidden = trigger == .manual
         errorLabel.isHidden = true
         updateSaveButton()
         guard watchesPullRequest, !loadedCandidates else { return }
@@ -168,7 +171,7 @@ final class SnoozeSessionViewController: UIViewController {
             do {
                 let pinned: Bool
                 if let group {
-                    pinned = try await client.snoozeSession(session.id, group: group, prompt: prompt)
+                    pinned = try await client.snoozeSession(session.id, group: group)
                     self?.groupFields.remember(group)
                 } else if let afterSession {
                     pinned = try await client.snoozeSession(session.id, afterSession: afterSession, prompt: prompt)

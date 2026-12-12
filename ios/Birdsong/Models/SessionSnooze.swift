@@ -26,7 +26,11 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
         case "manual": trigger = .manual(group: try container.decode(String.self, forKey: .group))
         default: trigger = .time(until: try container.decode(Double.self, forKey: .until))
         }
-        prompt = try container.decodeIfPresent(String.self, forKey: .prompt)
+        if case .manual = trigger {
+            prompt = nil
+        } else {
+            prompt = try container.decodeIfPresent(String.self, forKey: .prompt)
+        }
     }
 
     /// What it waits for: "Snoozed until …", "Waiting for checks on owner/repo#12", "Waiting for owner/repo#12 to

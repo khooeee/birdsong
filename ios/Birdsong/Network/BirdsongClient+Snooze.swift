@@ -61,8 +61,8 @@ extension BirdsongClient {
         try await sendSnooze(sessionId, body: SnoozeBody(afterSessionId: afterSession, prompt: prompt))
     }
 
-    func snoozeSession(_ sessionId: String, group: String, prompt: String?) async throws -> Bool {
-        try await sendSnooze(sessionId, body: SnoozeBody(group: group, prompt: prompt))
+    func snoozeSession(_ sessionId: String, group: String) async throws -> Bool {
+        try await sendSnooze(sessionId, body: SnoozeBody(group: group))
     }
 
     func wakeSnoozeGroup(_ group: String) async throws {

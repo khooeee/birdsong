@@ -9,7 +9,7 @@ export function SnoozeGroupField({ group, groups, disabled, onChange }: {
   return (
     <div className="snooze-group-field">
       <label>
-        Group
+        Group Name
         <input value={group} disabled={disabled} required onChange={(event) => onChange(event.target.value)} />
       </label>
       {groups.length > 0 && (

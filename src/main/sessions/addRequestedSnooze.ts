@@ -24,8 +24,8 @@ function requestedPullRequest(fields: SnoozeFields): RequestedPullRequest | unde
  * Sets the snooze a control API or MCP request names, replacing any the session has: exactly one of `at`,
  * `inMinutes`, `pullRequestUrl` (checks finish), `pullRequestApprovalUrl`, `pullRequestMergeUrl` (merged or closed),
  * `pullRequestCommitStatusUrl` (combined commit status on the merge commit), `afterSessionId` (that session
- * finishes), or `group` (manual wake), with its wake prompt. `pending` is false when the pull request or session had
- * already finished, which ends the snooze at once.
+ * finishes), or `group` (manual wake). The automatic triggers take an optional prompt. `pending` is false when the
+ * pull request or session had already finished, which ends the snooze at once.
  */
 export async function addRequestedSnooze(sessions: SessionManager, sessionId: string, fields: SnoozeFields) {
   const { at, inMinutes, pullRequestUrl, pullRequestApprovalUrl, pullRequestMergeUrl, pullRequestCommitStatusUrl, afterSessionId } = fields;
@@ -45,7 +45,7 @@ export async function addRequestedSnooze(sessions: SessionManager, sessionId: st
   const pullRequest = requestedPullRequest(fields);
   const snoozes = sessions.snoozes;
   let snooze: SessionSnooze;
-  if (group !== undefined) snooze = await snoozes.snoozeInGroup(sessionId, group, prompt);
+  if (group !== undefined) snooze = await snoozes.snoozeInGroup(sessionId, group);
   else if (afterSessionId !== undefined) snooze = await snoozes.snoozeAfterSession(sessionId, afterSessionId, prompt);
   else if (pullRequest) {
     snooze = await snoozes.snoozeForPullRequest(sessionId, pullRequest.url, pullRequest.condition, prompt, rememberPullRequest);

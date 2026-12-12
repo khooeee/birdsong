@@ -32,7 +32,7 @@ export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const fields = raw as Record<string, unknown>;
   const snooze = readTrigger(fields);
-  if (!snooze) return undefined;
+  if (!snooze || snooze.kind === "manual") return snooze;
   try {
     const prompt = cleanSnoozePrompt(fields.prompt);
     if (prompt) snooze.prompt = prompt;

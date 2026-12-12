@@ -21,7 +21,7 @@ internal fun SnoozeGroupFields(
         OutlinedTextField(
             value = group,
             onValueChange = onChange,
-            label = { Text("Group") },
+            label = { Text("Group Name") },
             singleLine = true,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSubmit, onSubmit = onSubmit),

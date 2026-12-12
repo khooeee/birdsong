@@ -18,8 +18,12 @@ enum SessionListBarItems {
             menu: UIMenu(children: [
                 UIDeferredMenuElement.uncached { completion in
                     let groups = snoozeGroups()
+                    let bell = UIImage(systemName: "bell")
                     let actions = groups.map { group in
-                        UIAction(title: groups.count == 1 ? "Wake snoozed group" : group) { _ in
+                        UIAction(
+                            title: groups.count == 1 ? "Wake snoozed group" : group,
+                            image: groups.count == 1 ? bell : nil
+                        ) { _ in
                             Task {
                                 do { try await wakeGroup(group) }
                                 catch { wakeError(error) }
@@ -27,7 +31,7 @@ enum SessionListBarItems {
                         }
                     }
                     if groups.count > 1 {
-                        completion([UIMenu(title: "Wake snoozed groups", children: actions)])
+                        completion([UIMenu(title: "Wake snoozed groups", image: bell, children: actions)])
                     } else {
                         completion(actions)
                     }

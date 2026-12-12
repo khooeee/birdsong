@@ -22,7 +22,7 @@ internal fun CurrentSnooze(snooze: SessionSnooze, enabled: Boolean, onCancel: ()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label)
-            snooze.prompt?.let {
+            snooze.prompt?.takeIf { snooze.kind != SessionSnooze.Kind.Manual }?.let {
                 Text(
                     "Prompt: $it",
                     style = MaterialTheme.typography.bodySmall,

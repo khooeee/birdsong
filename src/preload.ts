@@ -47,7 +47,7 @@ const api: BirdsongApi = {
     ipcRenderer.invoke("sessions:snoozeForPullRequest", sessionId, url, condition, prompt, rememberUrl),
   snoozeSessionAfterSession: (sessionId, afterSessionId, prompt) =>
     ipcRenderer.invoke("sessions:snoozeAfterSession", sessionId, afterSessionId, prompt),
-  snoozeSessionInGroup: (sessionId, group, prompt) => ipcRenderer.invoke("sessions:snoozeInGroup", sessionId, group, prompt),
+  snoozeSessionInGroup: (sessionId, group) => ipcRenderer.invoke("sessions:snoozeInGroup", sessionId, group),
   wakeSnoozeGroup: (group) => ipcRenderer.invoke("sessions:wakeSnoozeGroup", group),
   sessionPullRequestUrls: (sessionId) => ipcRenderer.invoke("sessions:pullRequestUrls", sessionId),
   addSessionPullRequest: (sessionId, url) => ipcRenderer.invoke("sessions:addPullRequest", sessionId, url),

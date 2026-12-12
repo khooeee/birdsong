@@ -2,7 +2,7 @@ import UIKit
 
 final class SnoozeGroupFields: UIStackView {
     private static let lastGroupKey = "lastSnoozeGroup"
-    private let field = UITextField.formField(label: "Group", placeholder: "Group name")
+    private let field = UITextField.formField(label: "Group Name", placeholder: "Group name")
     private let picker = UIButton(configuration: .gray())
     var onChange: (() -> Void)?
 
@@ -33,7 +33,7 @@ final class SnoozeGroupFields: UIStackView {
         let row = UIStackView(arrangedSubviews: [field, picker])
         row.spacing = 8
 
-        addArrangedSubview(UILabel.formLabel("Group"))
+        addArrangedSubview(UILabel.formLabel("Group Name"))
         addArrangedSubview(row)
     }
 
