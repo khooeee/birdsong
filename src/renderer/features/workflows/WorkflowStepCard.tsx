@@ -3,7 +3,9 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { WorkflowStep } from "../../../shared/workflow";
 import { workflowStepLabel } from "../../../shared/workflowStepLabel";
 import { ChevronIcon } from "../explorer/ChevronIcon";
-import { STEP_DRAG_TYPE, useStepDrop } from "./useStepDrop";
+import { stepDrag } from "./stepDrag";
+import { useOpenOnHold } from "./useOpenOnHold";
+import { useStepDrop } from "./useStepDrop";
 import type { WorkflowDraft } from "./useWorkflowDraft";
 import { WorkflowStepIcon } from "./WorkflowStepIcon";
 import { WorkflowStepList } from "./WorkflowStepList";
@@ -24,22 +26,25 @@ function summary(step: WorkflowStep) {
 export function WorkflowStepCard({ step, groupId, nextId, draft }: Props) {
   const row = useRef<HTMLDivElement>(null);
   const { disabled, panel, collapsed, select, move, errors } = draft;
-  const { side, dropProps } = useStepDrop((id, after) => move(id, groupId, after ? nextId : step.id));
   const group = "steps" in step ? step : null;
   const folded = collapsed.includes(step.id);
+  // The lower half of an open group's header drops an action in as its first step.
+  const into = (after: boolean, isGroup: boolean) => !!group && !folded && after && !isGroup;
+  const { side, isGroup, dropProps } = useStepDrop((id, drop) => {
+    if (into(drop.after, drop.isGroup)) move(id, step.id, group?.steps[0]?.id ?? null);
+    else move(id, groupId, drop.after ? nextId : step.id);
+  }, groupId === null);
+  useOpenOnHold(group && folded && side && !isGroup ? step.id : null, draft.expand);
+  const dropClass = !side ? "" : into(side === "after", isGroup) ? " drop-into" : ` drop-${side}`;
   const active = panel?.kind === "edit" && panel.id === step.id;
   const label = summary(step);
   const error = errors.get(step.id) ?? (folded && group?.steps.some((child) => errors.has(child.id)) && "Check the steps inside.");
 
   return (
-    <div className={`workflow-step${group ? " workflow-group" : ""}${side ? " drop-" + side : ""}`}>
+    <div className={`workflow-step${group ? " workflow-group" : ""}${dropClass}`}>
       <div ref={row} className="workflow-row" {...dropProps}>
         <span className="workflow-handle" aria-hidden="true" data-tooltip="Drag to move" draggable={!disabled}
-          onDragStart={(event) => {
-            event.dataTransfer.effectAllowed = "move";
-            event.dataTransfer.setData(STEP_DRAG_TYPE, step.id);
-            if (row.current) event.dataTransfer.setDragImage(row.current, 12, 12);
-          }}>⠿</span>
+          onDragStart={(event) => stepDrag.start(event, step.id, !!group, row.current)}>⠿</span>
         <button type="button" className="workflow-node" disabled={disabled} aria-pressed={active}
           onClick={() => select(step.id)}>
           <WorkflowStepIcon kind={step.kind} />

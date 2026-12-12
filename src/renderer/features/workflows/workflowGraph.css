@@ -160,3 +160,4 @@
 .workflow-insert:only-child span { padding: 9px 18px; }
 .workflow-steps .drop-before { box-shadow: 0 -2px var(--accent); }
 .workflow-steps .drop-after { box-shadow: 0 2px var(--accent); }
+.workflow-steps .drop-into > .workflow-row { box-shadow: 0 2px var(--accent); }
