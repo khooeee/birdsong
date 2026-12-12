@@ -60,6 +60,7 @@ export function SessionRailMenu({
       )}
       <SessionRailMenuItem
         label={snoozed ? "Edit Snooze…" : "Snooze…"}
+        {...hint("snoozeSession")}
         onSelect={() => onSnooze(session)}
         onDismiss={onDismiss}
       />
