@@ -136,7 +136,7 @@ export function ChatComposer({
   }, [session.id, session.status]);
 
   return (
-    <div className="composer">
+    <div className="composer" data-session-composer="true">
       {(session.error || sendError?.sessionId === session.id) && (
         <div className="composer-error" role="alert">
           {session.error}
