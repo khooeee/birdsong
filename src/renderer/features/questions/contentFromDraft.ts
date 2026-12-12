@@ -26,7 +26,7 @@ export function contentFromDraft(fields: AgentQuestionField[], draft: QuestionDr
       if (text) content[field.key] = text;
     } else {
       const number = Number(typed(value) ?? NaN);
-      if (Number.isFinite(number)) content[field.key] = number;
+      if (Number.isFinite(number) && (field.kind === "number" || Number.isInteger(number))) content[field.key] = number;
     }
   }
   return content;

@@ -41,6 +41,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let promptSuggestion: PromptSuggestion?
     /// The oldest tool call waiting for approval; absent when none is, or from an older Mac app.
     let permissionRequest: PermissionRequest?
+    /// The oldest agent question waiting for the user; absent when none is, or from an older Mac app.
+    let question: AgentQuestion?
 
     var isInterrupted: Bool { interrupted ?? false }
     var isSnoozed: Bool { !(snoozes ?? []).isEmpty }
