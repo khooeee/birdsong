@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import * as acp from "@agentclientprotocol/sdk/unstable";
-import type { TranscriptItem } from "../../shared/transcript";
+import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 import { formatAgentError } from "../../shared/formatAgentError";
 import type { PromptHost } from "./PromptHost";
 import { PromptCompletion } from "./PromptCompletion";
@@ -27,8 +27,8 @@ export class PromptRunner {
 
   constructor(private host: PromptHost) {
     this.completion = new PromptCompletion(() => {
-      if (this.promptTurnId) host.turns.complete(this.promptTurnId);
-      host.callbacks().onPromptComplete();
+      const turn = this.promptTurnId ? host.turns.complete(this.promptTurnId) : undefined;
+      host.callbacks().onPromptComplete(turn);
     });
     this.prompts = new PromptQueue((text) => this.runPrompt(text), queuedPromptTurns(host));
     this.delivery = createPromptDelivery(host, this.prompts, this.midTurn, () => this.turnRunning);
@@ -68,10 +68,11 @@ export class PromptRunner {
     const error = state === "failed" ? summary || "Claude's self-started turn failed" : undefined;
     host.output.finish(state === "completed" ? "status unavailable" : "interrupted");
     host.output.reset();
+    let turn: TranscriptTurn | undefined;
     if (state === "stopped" || state === "disconnected") this.stopTurn(id);
     else {
       if (error) host.noteSystem(error, id);
-      host.turns.complete(id);
+      turn = host.turns.complete(id);
     }
     this.autonomousTurnId = null;
     this.stopping = false;
@@ -80,7 +81,7 @@ export class PromptRunner {
     if (state === "disconnected") this.prompts.clearPending();
     else if (this.turnRunning && this.promptTurnId) host.turns.activateTurn(this.promptTurnId);
     else host.callbacks().onStatus(error ? "error" : "ready", error);
-    if (state === "completed" && !this.turnRunning) host.callbacks().onPromptComplete();
+    if (state === "completed" && !this.turnRunning) host.callbacks().onPromptComplete(turn);
     this.prompts.setPaused(false);
   }
 

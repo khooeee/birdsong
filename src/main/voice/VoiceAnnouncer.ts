@@ -1,6 +1,6 @@
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { AgentQuestion } from "../../shared/agentQuestion";
-import { agentTurns } from "../../shared/agentTurns";
+import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
 import { voiceNoticeText } from "./voiceNoticeText";
@@ -18,20 +18,11 @@ export class VoiceAnnouncer implements SessionObserver {
     private readonly voicedId: () => string | null,
   ) {}
 
-  promptComplete(sessionId: string, notice?: string): boolean {
-    if (this.isVoiced(sessionId) && notice) {
-      this.notices.push(voiceNoticeText.sessionNotice(notice));
-      return true;
-    }
-    if (this.isVoiced(sessionId)) {
-      void this.sessions.getTranscript(sessionId).then((turns) => {
-        if (!this.isVoiced(sessionId)) return;
-        const turn = agentTurns(turns).at(-1);
-        if (turn?.status === "complete") this.notices.push(voiceNoticeText.turnFinished(turn));
-      });
-      return true;
-    }
-    return false;
+  promptComplete(sessionId: string, result: TranscriptTurn | string): boolean {
+    if (!this.isVoiced(sessionId)) return false;
+    if (typeof result === "string") this.notices.push(voiceNoticeText.sessionNotice(result));
+    else this.notices.pushResult(result.id, voiceNoticeText.turnFinished(result));
+    return true;
   }
 
   questionAsked(sessionId: string, question: AgentQuestion): void {

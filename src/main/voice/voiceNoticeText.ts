@@ -17,7 +17,7 @@ export const voiceNoticeText = {
     const files = [...new Set(turn.fileChanges.map((change) => path.basename(change.path)))];
     const changed = files.length ? `\nFiles changed (${files.length}): ${files.join(", ")}` : "";
     const reply = untrusted("Its final message", turn.assistant?.text.trim() || "(no reply)");
-    return `The agent finished its turn.\n${reply}${changed}\nSummarize the outcome in one sentence.`;
+    return `The coding agent finished its turn.\n${reply}${changed}\nGive the actual answer or change and any blocker or decision in one or two sentences. Then yield to the user.`;
   },
 
   /** Birdsong added a note to this voice's session, such as a snooze ending. */

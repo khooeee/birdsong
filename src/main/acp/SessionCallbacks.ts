@@ -6,7 +6,7 @@ import type { TranscriptTurn } from "../../shared/transcript";
 
 export interface SessionCallbacks {
   onPromptStart?: () => void;
-  onPromptComplete: () => void;
+  onPromptComplete: (turn: TranscriptTurn | undefined) => void;
   /** Continue after a usage reset (epoch ms), optionally resending the refused prompt. */
   onUsageLimit?: (resetAt: number, retryPrompt?: string) => void;
   onSteeringSupport: (supported: boolean) => void;

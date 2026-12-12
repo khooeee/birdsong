@@ -37,6 +37,6 @@ export function createVoiceTools({ sessions, notices, sessionId, key, conversati
       });
     },
     searching: () => [...searching].filter((search) => search.session === sessionId()).map(({ query }) => query),
-    takeNotices: () => notices.take(),
+    takeNotices: (id) => notices.take(id),
   };
 }

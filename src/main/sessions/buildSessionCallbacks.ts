@@ -35,9 +35,9 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       // A follow-up queued while the previous prompt was running can supersede its resume.
       if (deps.cancelResume(session.id)) deps.queuePersist();
     },
-    onPromptComplete: () => {
+    onPromptComplete: (turn) => {
       deps.noteUnread(session.id);
-      const announced = deps.observer()?.promptComplete(session.id) ?? false;
+      const announced = turn ? deps.observer()?.promptComplete(session.id, turn) ?? false : false;
       deps.send("prompt:complete", { sessionId: session.id, announced });
     },
     onUsageLimit: (resetAt, retryPrompt) => {

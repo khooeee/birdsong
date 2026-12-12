@@ -74,8 +74,8 @@ export class VoiceAgent {
     this.messages = new VoiceCallMessages(this.call, this.conversation, deps.sessions, this.preferences);
     this.notices = new VoiceNotices(
       () => this.status.state !== "off",
-      (quietMs) => this.status.state === "listening" && this.conversation.isQuiet(quietMs),
-      (text) => this.messages.notice(text),
+      (quietMs) => this.status.state === "listening" && !!this.call.current?.connected && this.conversation.isQuiet(quietMs),
+      (text, requestId) => this.messages.notice(text, requestId),
     );
     this.observer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
     this.binding = new VoiceSessionBinding(deps.sessions, {
@@ -101,7 +101,7 @@ export class VoiceAgent {
       resetIdle: () => this.resetIdle(),
       micPaused: () => this.status.micPaused,
       stopListening: tools.stopListening,
-      pokeNotices: () => this.notices.poke(),
+      notices: this.notices,
       runTool: (event) => answerToolCall(event, this.call, tools, this.conversation.trigger),
     });
   }

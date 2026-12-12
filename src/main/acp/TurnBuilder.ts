@@ -174,12 +174,14 @@ export class TurnBuilder {
     }
   }
 
-  complete(turnId?: string): void {
+  complete(turnId?: string): TranscriptTurn | undefined {
     const turn = turnId ? this.turns.find((entry) => entry.id === turnId) : this.activeTurn() ?? this.latestRunning();
-    if (!turn || turn.status !== "running") return;
+    if (!turn || turn.status === "stopped") return;
+    if (turn.status === "complete") return { ...turn };
     turn.status = "complete";
     if (this.activeId === turn.id) this.activeId = null;
     this.emit(turn);
+    return { ...turn };
   }
 
   stop(stopped: TranscriptItem, turnId = this.activeId): void {

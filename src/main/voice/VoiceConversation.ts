@@ -18,6 +18,8 @@ export class VoiceConversation {
   private heardBackchannel = false;
   private responseSince: number | null = null;
   private playbackSince: number | null = null;
+  private lastPlayed?: string;
+  private waitingSince: number | null = null;
   private speakingUntil = 0;
   private lastChange = Date.now();
 
@@ -31,6 +33,8 @@ export class VoiceConversation {
     this.heardBackchannel = false;
     this.responseSince = null;
     this.playbackSince = null;
+    this.lastPlayed = undefined;
+    this.waitingSince = null;
     this.speakingUntil = 0;
     this.chat.close();
     this.touch();
@@ -41,6 +45,7 @@ export class VoiceConversation {
   }
 
   responseStarted(): void {
+    this.waitingSince = null;
     this.responseSince = Date.now();
     this.touch();
   }
@@ -64,13 +69,17 @@ export class VoiceConversation {
   }
 
   /** The agent said `text`; its audio may keep playing after the response is done. */
-  said(transcript: unknown): void {
+  said(transcript: unknown, responseId: string): boolean {
     // A leading TTS direction is silent. Keep it out of chat, reconnect history and the playback estimate.
     const text = String(transcript ?? "").trim().replace(/^\[speak [^\]\r\n]+\]\s*/i, "");
-    if (!text) return;
+    if (!text) return false;
     this.unansweredTurn = undefined;
-    this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
+    // A late transcript must not restart the estimate for audio that already stopped.
+    if (responseId !== this.lastPlayed) {
+      this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
+    }
     this.chat.write("said", text);
+    return true;
   }
 
   speechStarted(): void {
@@ -99,6 +108,7 @@ export class VoiceConversation {
 
   audioStarted(): void {
     this.unansweredTurn = undefined;
+    this.lastPlayed = undefined;
     this.playbackSince = Date.now();
     this.touch();
   }
@@ -108,14 +118,21 @@ export class VoiceConversation {
   }
 
   /** The server reported its audio finished playing. */
-  audioStopped(): void {
+  audioStopped(responseId?: string): void {
     this.playbackSince = null;
+    this.lastPlayed = responseId;
     this.speakingUntil = 0;
     this.touch();
   }
 
+  /** The gap before a transcript or an automatic tool continuation still belongs to the caller. */
+  waiting(waiting: boolean): void {
+    this.waitingSince = waiting ? Date.now() : null;
+  }
+
   isQuiet(quietMs: number): boolean {
     const now = Date.now();
+    if (this.waitingSince !== null && now - this.waitingSince < VoiceConversation.STALE_RESPONSE_MS) return false;
     return !this.userSpeaking && !this.responding && !this.playing && now >= this.speakingUntil && now - this.lastChange >= quietMs;
   }
 }

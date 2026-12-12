@@ -56,10 +56,12 @@ export class VoiceCallMessages {
   }
 
   /** Speak queued notices; the response they trigger may not change the session (runVoiceTool). */
-  notice(text: string): void {
+  notice(text: string, requestId?: string): void {
     this.conversation.noticeSent();
     this.call.send(voiceUserMessage(text));
-    this.call.send({ type: "response.create" });
+    // Match this exact announcement even if another response starts while the request is in transit.
+    const response = requestId ? { metadata: { birdsongResult: requestId }, tool_choice: "none" } : undefined;
+    this.call.send({ type: "response.create", response });
   }
 
   /** Settings changed the speaking voice: switch the live call now (desktop or phone); new calls read settings. */
