@@ -53,7 +53,8 @@ export class VoiceConversation {
 
   /** The agent said `text`; its audio may keep playing after the response is done. */
   said(transcript: unknown): void {
-    const text = String(transcript ?? "").trim();
+    // A leading TTS direction is silent. Keep it out of chat, reconnect history and the playback estimate.
+    const text = String(transcript ?? "").trim().replace(/^\[speak [^\]\r\n]+\]\s*/i, "");
     if (!text) return;
     this.remember(`You: ${text}`);
     this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
