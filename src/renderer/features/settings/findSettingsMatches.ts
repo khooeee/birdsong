@@ -33,8 +33,10 @@ export function findSettingsMatches(body: HTMLElement, titleId: string, query: s
       for (const target of panel.querySelectorAll<HTMLElement>(entries)) {
         const ancestor = target.closest(excluded);
         if (ancestor && ancestor !== panel && panel.contains(ancestor)) continue;
-        const text = entryText(target);
-        if (text.toLowerCase().includes(needle) && text !== sectionLabel) {
+        const text = [entryText(target), target.dataset.settingsSearch].find(
+          (text) => text && text !== sectionLabel && text.toLowerCase().includes(needle),
+        );
+        if (text) {
           matches.push({ section, sectionLabel, text, panel, target });
         }
       }

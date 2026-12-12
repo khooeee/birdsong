@@ -29,7 +29,6 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
   return (
     <>
       <div className="settings-field">
-        <h3 className="settings-section">Voice</h3>
         <label>
           Inworld API key
           <input

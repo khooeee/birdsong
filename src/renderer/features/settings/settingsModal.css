@@ -140,13 +140,9 @@
 }
 
 .settings-section {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: var(--font-ui-size);
   font-weight: 600;
-}
-
-.settings-field > .settings-section {
-  margin: 0;
 }
 
 .settings-note {
