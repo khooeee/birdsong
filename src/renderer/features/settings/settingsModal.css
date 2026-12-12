@@ -99,6 +99,11 @@
   overflow: auto;
 }
 
+/* Search moves keyboard focus into the panel and highlights the match itself. */
+.settings-panel:focus {
+  outline: none;
+}
+
 .settings-fields {
   display: flex;
   flex-direction: column;
