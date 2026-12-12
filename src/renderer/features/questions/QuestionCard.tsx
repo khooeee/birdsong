@@ -20,8 +20,8 @@ function typingElsewhere(card: HTMLElement | null): boolean {
 }
 
 /**
- * The question a session waits on, one field per step. Picking a lone question's option answers it.
- * Skip tells the agent the user passed.
+ * Picking a single choice advances one step or submits the completed form.
+ * Multi-select fields wait for the user to finish picking.
  */
 export function QuestionCard({ sessionId, question }: { sessionId: string; question: AgentQuestion }) {
   const { fields } = question;
@@ -33,9 +33,9 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
   const cardRef = useRef<HTMLDivElement>(null);
   const field = fields[step]!;
   const last = step === fields.length - 1;
+  const advanceLabel = last ? "Submit" : "Next";
   const lone = fields.length === 1;
   const options = fieldOptions(field);
-  const ready = questionAnswered(fields, contentFromDraft(fields, draft));
   const heading = fieldHeading(field, question.message);
 
   useEffect(() => {
@@ -49,11 +49,17 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
     // An answered question leaves the session; a stale one stays until the session list catches up.
     if (!answered) setBusy(false);
   };
-  const submit = (next: QuestionDraft) => {
-    const content = contentFromDraft(fields, next);
-    if (questionAnswered(fields, content)) void send({ action: "accept", content });
+  const validContent = (next: QuestionDraft) => {
+    const toCheck = last ? fields : [field];
+    const content = contentFromDraft(toCheck, next);
+    return questionAnswered(toCheck, content) ? content : null;
   };
-  const advance = (next: QuestionDraft) => (last ? submit(next) : setStep(step + 1));
+  const advance = (next: QuestionDraft) => {
+    const content = validContent(next);
+    if (!content) return;
+    if (last) void send({ action: "accept", content });
+    else setStep(step + 1);
+  };
   const choose = (value: string) => {
     if (field.multiple) {
       const selected = draft[field.key];
@@ -64,14 +70,13 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
     }
     const next = { ...draft, [field.key]: value, ...(field.otherKey ? { [field.otherKey]: "" } : {}) };
     setDraft(next);
-    if (lone) submit(next);
-    else if (!last) setStep(step + 1);
+    advance(next);
   };
   const typeOther = (text: string) => {
     if (!field.otherKey) return;
     setDraft({ ...draft, [field.otherKey]: text, ...(field.multiple ? {} : { [field.key]: undefined }) });
   };
-  // A lone pick-one question answers on click; everything else needs the button.
+  // Keep the button for typed answers, multi-select, and moving past optional steps.
   const needsButton = !(lone && options && !field.multiple && !field.otherKey);
 
   return (
@@ -89,6 +94,9 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
       </div>
       <div className="question-card-prompt">{heading.prompt}</div>
       {heading.context ? <div className="question-card-context">{heading.context}</div> : null}
+      {field.multiple && (
+        <div className="question-card-context">Select all that apply, then press {advanceLabel}.</div>
+      )}
       {options ? (
         <QuestionOptions
           field={field}
@@ -124,10 +132,10 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
             <button
               type="button"
               className="btn primary"
-              disabled={busy || (last && !ready)}
+              disabled={busy || !validContent(draft)}
               onClick={() => advance(draft)}
             >
-              {last ? "Submit" : "Next"}
+              {advanceLabel}
             </button>
           ) : null}
         </div>
