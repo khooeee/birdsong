@@ -194,6 +194,8 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
                 updateComposer()
             }
             if current?.unread == true { markRead() }
+        case .snoozeTypes:
+            pullRequests.update(session.pullRequestUrls, refreshMenu: true)
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()
         case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates, .voiceMic:

@@ -1,14 +1,15 @@
+import { pullRequestSnoozeLabel } from "../../shared/pullRequestSnoozeLabel";
 import type { Session } from "../../shared/session";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 
 /**
- * The snooze with its watched session's current title, so a rename shows at once. Keeps the saved title once that
- * session is closed, and returns the same snooze when nothing changed.
+ * Add display text for PRs and the latest title for watched sessions. Keep the saved title after a session closes.
  */
 export function withLiveSnoozeTitle(
   snooze: SessionSnooze | undefined, sessions: ReadonlyMap<string, Session>,
 ): SessionSnooze | undefined {
+  if (snooze?.kind === "pullRequest") return { ...snooze, label: pullRequestSnoozeLabel(snooze) };
   if (snooze?.kind !== "session") return snooze;
   const watched = sessions.get(snooze.sessionId);
   const title = watched && sessionTitleLine(watched.title);

@@ -1,3 +1,4 @@
+import { snoozePreferences } from "./snoozePreferences";
 import type { AppSettings } from "./appSettings";
 import { AGENT_KINDS, type AgentKind } from "./agentKind";
 import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides";
@@ -27,6 +28,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     agentQuestions: partial?.agentQuestions === true,
     pinOnSend: partial?.pinOnSend === true,
     otlpEndpoint: parseOtlpEndpoint(partial?.otlpEndpoint) ?? defaults.otlpEndpoint,
+    snoozeTypes: snoozePreferences(partial?.snoozeTypes),
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
   };

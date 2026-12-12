@@ -7,6 +7,7 @@ import com.khooeee.birdsong.files.FileExplorerStore
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionList
+import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
@@ -68,10 +69,14 @@ class MainViewModel(
     private val mutableKeybindings = MutableStateFlow<MainShortcutBindings?>(null)
     val keybindings = mutableKeybindings.asStateFlow()
 
+    private val mutableSnoozeTypes = MutableStateFlow<List<SnoozeType>?>(null)
+    val snoozeTypes = mutableSnoozeTypes.asStateFlow()
+
     private val subscription = EventSubscription(client, listOf("events"), viewModelScope) { event ->
         when (event) {
             is RemoteEvent.Sessions -> apply(event.list)
             is RemoteEvent.Keybindings -> mutableKeybindings.value = MainShortcutBindings(event.chords)
+            is RemoteEvent.SnoozeTypes -> mutableSnoozeTypes.value = event.types
             else -> Unit
         }
     }

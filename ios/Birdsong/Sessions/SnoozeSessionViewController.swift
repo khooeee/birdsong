@@ -2,33 +2,6 @@ import UIKit
 
 /// Snoozes a session, or shows its snooze, cancellable, and replaces it.
 final class SnoozeSessionViewController: UIViewController {
-    private enum Trigger: CaseIterable {
-        case manual, time, session, checks, approval, merge, commitStatus
-
-        var title: String {
-            switch self {
-            case .manual: "I wake it"
-            case .time: "a specific time"
-            case .session: "another session finishes"
-            case .checks: "GitHub PR checks finish"
-            case .approval: "GitHub PR is approved"
-            case .merge: "GitHub PR is merged/closed"
-            case .commitStatus: "GitHub commit status changes"
-            }
-        }
-
-        /// The PR condition the Mac watches; nil when this trigger does not watch a PR.
-        var pullRequestCondition: String? {
-            switch self {
-            case .checks: "checks"
-            case .approval: "approval"
-            case .merge: "merge"
-            case .commitStatus: "commitStatus"
-            case .manual, .time, .session: nil
-            }
-        }
-    }
-
     private let client: BirdsongClient
     private let session: Session
     private let prefill: PullRequestSnooze?
@@ -45,7 +18,9 @@ final class SnoozeSessionViewController: UIViewController {
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
     private var loadedCandidates = false
-    private var trigger = Trigger.manual
+    private var trigger: SnoozeType?
+    private let triggerLabel = UILabel.formLabel("Snooze until")
+    private let noTypes = UILabel.formLabel("")
     private var confirmTitle: String { currentSnooze.isHidden ? "Snooze" : "Replace Snooze" }
     private lazy var saveButton = UIBarButtonItem(
         title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
@@ -60,6 +35,7 @@ final class SnoozeSessionViewController: UIViewController {
         self.client = client
         self.session = session
         self.prefill = prefill
+        trigger = client.snoozeTypes?.first { $0.key == prefill?.condition } ?? client.snoozeTypes?.first
         self.onSaved = onSaved
         currentSnooze = CurrentSnoozeView(session.snooze)
         timeFields = SnoozeTimeFields(label: session.home == true ? "Wake at" : "Pin at")
@@ -90,8 +66,12 @@ final class SnoozeSessionViewController: UIViewController {
         addHeading.adjustsFontForContentSizeCategory = true
         addHeading.accessibilityTraits = .header
 
+        noTypes.numberOfLines = 0
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshTypes), name: BirdsongClient.snoozeTypesChanged, object: client
+        )
         let stack = UIStackView(arrangedSubviews: [
-            currentSnooze, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, groupFields, timeFields, pullRequestFields,
+            currentSnooze, noTypes, addHeading, triggerLabel, triggerPicker, groupFields, timeFields, pullRequestFields,
             afterSessionFields, promptLabel, promptField, errorLabel,
         ])
         stack.axis = .vertical
@@ -99,21 +79,31 @@ final class SnoozeSessionViewController: UIViewController {
         // Sets the replacing form apart from the current snooze above it.
         stack.setCustomSpacing(40, after: currentSnooze)
         embedFormStack(stack)
-        updateCurrentSnooze()
         if let prefill, let pr = GitHubPullRequest(prefill.url) {
-            trigger = Trigger.allCases.first { $0.pullRequestCondition == prefill.condition } ?? .checks
             pullRequestFields.choose(pr, from: session.pullRequestUrls ?? [])
         }
         updateTrigger()
     }
 
-    private var isTimed: Bool { trigger == .time }
-    private var watchesPullRequest: Bool { trigger.pullRequestCondition != nil }
+    @objc private func refreshTypes() {
+        let choices = client.snoozeTypes ?? []
+        trigger = choices.first { $0.type == trigger?.type } ?? choices.first
+        updateTrigger()
+    }
+
+    private var isTimed: Bool { trigger?.kind == "time" }
+    private var watchesPullRequest: Bool { trigger?.kind == "pullRequest" }
 
     private func updateTrigger() {
-        triggerPicker.showSelection(trigger.title)
-        triggerPicker.menu = UIMenu(children: Trigger.allCases.map { choice in
-            UIAction(title: choice.title, state: choice == trigger ? .on : .off) { [weak self] _ in
+        noTypes.isHidden = trigger != nil
+        noTypes.text = client.snoozeTypes == nil ? "Connect to an updated desktop to see snooze types."
+            : "Enable a type in desktop Settings → Scheduling → Snoozes."
+        triggerLabel.isHidden = trigger == nil
+        triggerPicker.isHidden = trigger == nil
+        updateCurrentSnooze()
+        triggerPicker.showSelection(trigger?.label ?? "")
+        triggerPicker.menu = UIMenu(children: (client.snoozeTypes ?? []).map { choice in
+            UIAction(title: choice.label, state: choice == trigger ? .on : .off) { [weak self] _ in
                 self?.trigger = choice
                 self?.updateTrigger()
             }
@@ -121,10 +111,10 @@ final class SnoozeSessionViewController: UIViewController {
         if isTimed { view.endEditing(true) }
         timeFields.isHidden = !isTimed
         pullRequestFields.isHidden = !watchesPullRequest
-        afterSessionFields.isHidden = trigger != .session
-        groupFields.isHidden = trigger != .manual
-        promptLabel.isHidden = trigger == .manual
-        promptField.isHidden = trigger == .manual
+        afterSessionFields.isHidden = trigger?.kind != "session"
+        groupFields.isHidden = trigger?.kind != "manual"
+        promptLabel.isHidden = trigger == nil || trigger?.kind == "manual"
+        promptField.isHidden = trigger == nil || trigger?.kind == "manual"
         errorLabel.isHidden = true
         updateSaveButton()
         guard watchesPullRequest, !loadedCandidates else { return }
@@ -136,45 +126,35 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private func updateSaveButton() {
-        let chosen = switch trigger {
-        case .manual: groupFields.group != nil
-        case .time: true
-        case .checks, .approval, .merge, .commitStatus: pullRequestFields.pullRequest != nil
-        case .session: afterSessionFields.sessionId != nil
+        saveButton.isEnabled = !isSaving && inputs != nil
+    }
+
+    private var inputs: [String: String]? {
+        switch trigger?.kind {
+        case "manual": groupFields.group.map { ["group": $0] }
+        case "time": ["at": timeFields.date.ISO8601Format()]
+        case "pullRequest": pullRequestFields.pullRequest.map { ["url": $0.url.absoluteString] }
+        case "session": afterSessionFields.sessionId.map { ["afterSessionId": $0] }
+        default: nil
         }
-        saveButton.isEnabled = !isSaving && chosen
     }
 
     private func save() {
-        let until = timeFields.date
-        let pullRequest = watchesPullRequest ? pullRequestFields.pullRequest : nil
-        let afterSession = trigger == .session ? afterSessionFields.sessionId : nil
-        let group = trigger == .manual ? groupFields.group : nil
-        let condition = trigger.pullRequestCondition ?? "checks"
-        let rememberUrl = pullRequestFields.isPasting
-        let prompt = promptField.text
-        if isTimed && until <= .now {
+        guard !isSaving, let trigger, let inputs else { return }
+        if isTimed && timeFields.date <= .now {
             errorLabel.show("Choose a time in the future.")
             return
         }
-        guard !isSaving, isTimed || pullRequest != nil || afterSession != nil || group != nil else { return }
+        let rememberUrl = watchesPullRequest ? pullRequestFields.isPasting : nil
+        let prompt = trigger.kind == "manual" ? nil : promptField.text
         setSaving(true)
         errorLabel.isHidden = true
         Task { [weak self, client, session] in
             do {
-                let pinned: Bool
-                if let group {
-                    pinned = try await client.snoozeSession(session.id, group: group)
-                    self?.groupFields.remember(group)
-                } else if let afterSession {
-                    pinned = try await client.snoozeSession(session.id, afterSession: afterSession, prompt: prompt)
-                } else if let pullRequest {
-                    pinned = try await client.snoozeSession(
-                        session.id, pullRequest: pullRequest.url, condition: condition, prompt: prompt, rememberUrl: rememberUrl
-                    )
-                } else {
-                    pinned = try await client.snoozeSession(session.id, until: until, prompt: prompt)
-                }
+                let pinned = try await client.snoozeSession(
+                    session.id, type: trigger.type, inputs: inputs, prompt: prompt, rememberUrl: rememberUrl
+                )
+                if let group = inputs["group"] { self?.groupFields.remember(group) }
                 guard let self else { return }
                 dismiss(animated: true) { [onSaved] in onSaved(pinned) }
             } catch {
@@ -207,7 +187,7 @@ final class SnoozeSessionViewController: UIViewController {
     }
 
     private func updateCurrentSnooze() {
-        addHeading.isHidden = currentSnooze.isHidden
+        addHeading.isHidden = currentSnooze.isHidden || trigger == nil
         saveButton.title = confirmTitle
     }
 

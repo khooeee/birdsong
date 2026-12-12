@@ -1,3 +1,4 @@
+import { snoozePreferences } from "../../shared/snoozePreferences";
 import type { AppSettings } from "../../shared/appSettings";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
 import { sameNameSet } from "../../shared/sameNameSet";
@@ -24,8 +25,10 @@ export async function updateSessionSettings(
     if (error) throw new Error(error);
     await keybindingSettingsStore.save(bindings);
   }
+  if (patch.snoozeTypes !== undefined) patch = { ...patch, snoozeTypes: snoozePreferences(patch.snoozeTypes) };
   const next = patchAppSettings(patch);
   void persistence.persistStateFile();
+  if (patch.snoozeTypes !== undefined) state.send("snoozeTypes:changed", undefined);
   if (bindings !== undefined) state.send("keybindings:changed", bindings);
   if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void home.sync().catch(console.error);
   if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {

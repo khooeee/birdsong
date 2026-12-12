@@ -30,6 +30,7 @@ export function WorkflowInspector({ draft, onClose }: { draft: WorkflowDraft; on
           disabled={disabled} onClick={onClose}>×</button>
       </header>
       {panel?.kind === "insert" && newStepKinds.map(({ kind, label, hint }) => {
+        if (kind === "wait" && !draft.waits.length) return null;
         if (panel.groupId !== null && (kind === "if" || kind === "repeat")) return null;
         return (
           <button key={kind} type="button" className="workflow-choice" disabled={disabled} onClick={() => draft.add(kind)}>
@@ -54,7 +55,7 @@ function StepDetails({ draft, selection }: { draft: WorkflowDraft; selection: No
     <div className="workflow-details">
       {errors.has(step.id) && <div role="alert" className="workflow-error">{errors.get(step.id)}</div>}
       {step.kind === "prompt" && <PromptStepFields step={step} disabled={disabled} onChange={change} />}
-      {step.kind === "wait" && <WaitStepFields step={step} disabled={disabled} onChange={change} />}
+      {step.kind === "wait" && <WaitStepFields waits={draft.waits} step={step} disabled={disabled} onChange={change} />}
       {step.kind === "if" && (
         <>
           <OutcomeSelect label="Run these steps if the last outcome is" value={step.outcome}

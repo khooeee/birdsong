@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { WorkflowStep } from "../../../shared/workflow";
+import type { WorkflowStep, WorkflowWaitStep } from "../../../shared/workflow";
 import { newStep } from "./newStep";
 import { addStep, editStep, moveStep } from "./stepEdits";
 import { workflowStepErrors } from "./workflowStepErrors";
@@ -20,7 +20,7 @@ function locate(steps: WorkflowStep[], id: string) {
 }
 
 /** The inspector points into the draft by id so moving a step never loses its edits. */
-export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
+export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean, waits: WorkflowWaitStep["until"][]) {
   const [steps, setSteps] = useState(initial);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [collapsed, setCollapsed] = useState(() => initial.filter((step) => "steps" in step).map((step) => step.id));
@@ -52,7 +52,8 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
 
   function add(kind: WorkflowStep["kind"]) {
     if (panel?.kind !== "insert") return;
-    const step = newStep(kind);
+    const step = newStep(kind, waits.at(0));
+    if (!step) return;
     setSteps((current) => addStep(current, step, panel.groupId, panel.beforeId));
     select(step.id);
   }
@@ -85,7 +86,7 @@ export function useWorkflowDraft(initial: WorkflowStep[], disabled: boolean) {
   }
 
   return {
-    steps, panel, selection, disabled, collapsed, errors,
+    steps, panel, selection, disabled, collapsed, errors, waits,
     select, insert, expand, toggle, add, move, remove, ungroup, validate,
     close: () => setPanel(null),
     change: (step: WorkflowStep) => setSteps((current) => editStep(current, step.id, () => step)),

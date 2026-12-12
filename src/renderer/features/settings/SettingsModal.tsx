@@ -231,7 +231,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     crons: <CronsSettingsFields editor={crons} busy={busy}
       workflowNames={workflows.snapshot?.workflows.map(({ name }) => name) ?? []} />,
     snoozes: <SnoozeSettingsFields {...fields} />,
-    workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} />,
+    workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} snoozeTypes={draft.snoozeTypes} />,
   };
 
   const shownError = error ?? list?.editor.error;

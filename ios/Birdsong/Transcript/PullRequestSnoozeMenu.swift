@@ -18,16 +18,13 @@ final class PullRequestSnoozeMenu {
         session = sessions.first { $0.id == session.id } ?? session
     }
 
-    func menu(for pr: GitHubPullRequest, from presenter: UIViewController) -> UIMenu {
-        let actions = [
-            ("GitHub PR checks finish…", "checks"),
-            ("GitHub PR is approved…", "approval"),
-            ("GitHub PR is merged/closed…", "merge"),
-            ("GitHub commit status changes…", "commitStatus"),
-        ].map { title, condition in
-            UIAction(title: title) { [weak self, weak presenter] _ in
+    func menu(for pr: GitHubPullRequest, from presenter: UIViewController) -> UIMenu? {
+        let types = (client.snoozeTypes ?? []).filter { $0.kind == "pullRequest" }
+        guard !types.isEmpty else { return nil }
+        let actions = types.map { choice in
+            UIAction(title: choice.label + "…") { [weak self, weak presenter] _ in
                 guard let presenter else { return }
-                self?.showForm(PullRequestSnooze(url: pr.url.absoluteString, condition: condition), from: presenter)
+                self?.showForm(PullRequestSnooze(url: pr.url.absoluteString, condition: choice.key), from: presenter)
             }
         }
         return UIMenu(title: "Snooze until", image: UIImage(systemName: "clock"), children: actions)

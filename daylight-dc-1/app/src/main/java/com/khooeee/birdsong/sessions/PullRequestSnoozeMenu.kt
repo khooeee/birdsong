@@ -16,6 +16,8 @@ import com.khooeee.birdsong.model.PullRequestSnooze
 @Composable
 internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: () -> Unit) {
     val snooze = LocalPullRequestSnooze.current ?: return
+    val types = LocalSnoozeTypes.current.orEmpty().filter { it.kind == "pullRequest" }
+    if (types.isEmpty()) return
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Text(
             "Snooze until",
@@ -23,13 +25,12 @@ internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: ()
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SnoozeTrigger.entries.forEach { trigger ->
-            val condition = trigger.pullRequestCondition ?: return@forEach
+        types.forEach { type ->
             DropdownMenuItem(
-                text = { Text("${trigger.title}…") },
+                text = { Text("${type.label}…") },
                 onClick = {
                     onDismiss()
-                    snooze(PullRequestSnooze(url, condition))
+                    snooze(PullRequestSnooze(url, type.key))
                 },
             )
         }

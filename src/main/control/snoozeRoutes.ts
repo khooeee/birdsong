@@ -1,3 +1,4 @@
+import { enabledSnoozeTypes } from "../../shared/enabledSnoozeTypes";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { addRequestedSnooze } from "../sessions/addRequestedSnooze";
 import type { SessionManager } from "../sessions/SessionManager";
@@ -15,6 +16,10 @@ export async function handleSnoozeRequest(
   pathname: string,
   sessions: SessionManager,
 ): Promise<boolean> {
+  if (method === "GET" && pathname === "/snooze-types") {
+    sendJson(res, 200, enabledSnoozeTypes(sessions.getSettings().snoozeTypes));
+    return true;
+  }
   if (method === "POST" && pathname === "/snooze-groups/wake") {
     const { group } = await readJson(req);
     const sessionIds = await sessions.snoozes.wakeGroup(group);

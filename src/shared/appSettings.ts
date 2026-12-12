@@ -1,3 +1,4 @@
+import type { SnoozePreference } from "./snoozePreferences";
 import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { AgentKind } from "./agentKind";
 import type { RailMode } from "./railMode";
@@ -44,6 +45,7 @@ export interface AppSettings {
   sessionListMax: number;
   /** Prefill new snoozes with tomorrow at the saved local time. */
   snoozeNextDayEnabled: boolean;
+  snoozeTypes: SnoozePreference[];
   /** Local re-pin time in HH:mm, retained while the preference is off. */
   snoozeNextDayTime: string;
   /** Inworld realtime LLM; also answers web searches. */

@@ -10,6 +10,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     agentQuestions: prefs.agentQuestions,
     pinOnSend: prefs.pinOnSend,
     sessionListMax: String(prefs.sessionListMax),
+    snoozeTypes: prefs.snoozeTypes,
     snoozeNextDayEnabled: prefs.snoozeNextDayEnabled,
     snoozeNextDayTime: prefs.snoozeNextDayTime,
     homeCwd: prefs.homeCwd,

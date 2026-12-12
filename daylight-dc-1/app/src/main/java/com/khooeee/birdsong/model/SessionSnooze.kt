@@ -14,6 +14,7 @@ data class SessionSnooze(
     val until: Double? = null,
     val url: String? = null,
     val condition: String? = null,
+    val label: String? = null,
     val sessionId: String? = null,
     val title: String? = null,
     val group: String? = null,
@@ -28,7 +29,7 @@ data class SessionSnooze(
     }
 
     val pullRequest: PullRequestSnooze?
-        get() = url?.takeIf { kind == Kind.PullRequest }?.let { PullRequestSnooze(it, condition ?: "checks") }
+        get() = url?.takeIf { kind == Kind.PullRequest }?.let { PullRequestSnooze(it, condition ?: "checks", label) }
 
     val afterSession: SessionFinishSnooze?
         get() = sessionId?.takeIf { kind == Kind.Session }?.let { SessionFinishSnooze(it, title.orEmpty()) }

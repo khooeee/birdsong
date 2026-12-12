@@ -4,7 +4,7 @@ import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
 import type { CronInput } from "../shared/cronInput";
-import type { PullRequestSnooze } from "../shared/pullRequestSnooze";
+import { addRequestedSnooze } from "./sessions/addRequestedSnooze";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
 import { availableAgents } from "./acp/availableAgents";
@@ -104,15 +104,9 @@ export function registerIpc({
   ipcMain.handle("sessions:unpin", (_e, sessionId: string) => {
     sessions.unpinSession(sessionId);
   });
-  ipcMain.handle("sessions:snooze", (_e, sessionId: string, at: string, prompt?: unknown) =>
-    sessions.snoozes.snooze(sessionId, at, undefined, prompt));
-  ipcMain.handle("sessions:snoozeForPullRequest",
-    (_e, sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl?: boolean) =>
-      sessions.snoozes.snoozeForPullRequest(sessionId, url, condition, prompt, rememberUrl));
-  ipcMain.handle("sessions:snoozeAfterSession", (_e, sessionId: string, afterSessionId: string, prompt?: unknown) =>
-    sessions.snoozes.snoozeAfterSession(sessionId, afterSessionId, prompt));
-  ipcMain.handle("sessions:snoozeInGroup", (_e, sessionId: string, group: string) =>
-    sessions.snoozes.snoozeInGroup(sessionId, group));
+  ipcMain.handle("sessions:snooze", async (_e, sessionId: string, request: Record<string, unknown>) => {
+    await addRequestedSnooze(sessions, sessionId, request);
+  });
   ipcMain.handle("sessions:wakeSnoozeGroup", (_e, group: string) => sessions.snoozes.wakeGroup(group));
   ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
   ipcMain.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>

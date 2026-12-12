@@ -1,12 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import type { Workflow } from "../../../shared/workflow";
+import type { Workflow, WorkflowWaitStep } from "../../../shared/workflow";
 import { Modal } from "../modals/Modal";
 import { WorkflowIcon } from "../settings/WorkflowIcon";
 import { useWorkflowDraft } from "./useWorkflowDraft";
 import { WorkflowInspector } from "./WorkflowInspector";
 import { WorkflowStepList } from "./WorkflowStepList";
 
-export function WorkflowForm({ workflow, title, busy, error, onSave, onCancel }: {
+export function WorkflowForm({ workflow, waits, title, busy, error, onSave, onCancel }: {
+  waits: WorkflowWaitStep["until"][];
   workflow: Workflow;
   title: string;
   busy: boolean;
@@ -18,7 +19,7 @@ export function WorkflowForm({ workflow, title, busy, error, onSave, onCancel }:
   const nameRef = useRef<HTMLInputElement>(null);
   const graph = useRef<HTMLDivElement>(null);
   const [name, setName] = useState(workflow.name);
-  const draft = useWorkflowDraft(workflow.steps, busy);
+  const draft = useWorkflowDraft(workflow.steps, busy, waits);
   const { steps, panel } = draft;
   const canSave = !busy && !!name.trim() && steps.length > 0;
 

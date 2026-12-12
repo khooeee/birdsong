@@ -43,6 +43,7 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
+import com.khooeee.birdsong.sessions.LocalSnoozeTypes
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RailExpandNotch
@@ -78,6 +79,7 @@ fun MainScreen(
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
+    val snoozeTypes by model.snoozeTypes.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
     var railCollapsed by rememberSaveable { mutableStateOf(false) }
@@ -189,7 +191,7 @@ fun MainScreen(
                 snoozePrefill = it
                 snoozing = model.activeSession()
             }
-            CompositionLocalProvider(LocalPullRequestSnooze provides snoozePullRequest) {
+            CompositionLocalProvider(LocalPullRequestSnooze provides snoozePullRequest, LocalSnoozeTypes provides snoozeTypes) {
                 DetailPane(
                     model,
                     promptFocus,
@@ -238,6 +240,7 @@ fun MainScreen(
             model.client,
             session,
             sessions = list?.let { it.pinned + it.unpinned }.orEmpty(),
+            types = snoozeTypes,
             prefill = snoozePrefill,
             onDismiss = { snoozing = null },
         )
