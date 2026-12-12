@@ -6,6 +6,7 @@ export const FILES_MODE_SESSION_COMMANDS: ReadonlySet<string> = new Set([
   "birdsong:fork-session",
   "birdsong:rename-session",
   "birdsong:toggle-pin",
+  "birdsong:snooze-session",
   "birdsong:focus-prompt",
   "birdsong:open-bookmarks",
   "birdsong:session-back",

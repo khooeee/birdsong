@@ -5,21 +5,26 @@ import type { Session } from "../../../shared/session";
 
 interface SnoozeDialogState {
   session: Session;
-  /** The pull request and condition the dialog starts with; absent when opened from the rail. */
+  /** Only a pull request link supplies an initial pull request and condition. */
   prefill?: PullRequestSnooze;
 }
 
-/** Which session's Snooze dialog is open, from its rail menu or a pull request link's menu (sent from main via preload). */
+/** Rail clicks target the clicked session. Shortcuts and menu commands target the active one. */
 export function useSnoozeDialog(activeTabId: ActiveTabId, sessions: Session[]) {
   const [open, setOpen] = useState<SnoozeDialogState | null>(null);
 
   useEffect(() => {
-    const onSnoozePullRequest = (event: Event) => {
-      const session = sessions.find((item) => item.id === activeTabId);
-      if (session) setOpen({ session, prefill: (event as CustomEvent<PullRequestSnooze>).detail });
-    };
+    const session = sessions.find((item) => item.id === activeTabId);
+    if (!session) return;
+    const onSnoozeSession = () => setOpen({ session });
+    const onSnoozePullRequest = (event: Event) =>
+      setOpen({ session, prefill: (event as CustomEvent<PullRequestSnooze>).detail });
+    window.addEventListener("birdsong:snooze-session", onSnoozeSession);
     window.addEventListener("birdsong:snooze-pull-request", onSnoozePullRequest);
-    return () => window.removeEventListener("birdsong:snooze-pull-request", onSnoozePullRequest);
+    return () => {
+      window.removeEventListener("birdsong:snooze-session", onSnoozeSession);
+      window.removeEventListener("birdsong:snooze-pull-request", onSnoozePullRequest);
+    };
   }, [activeTabId, sessions]);
 
   // The rail's live copy, so the dialog follows a snooze that ends or is cancelled while it is open.
