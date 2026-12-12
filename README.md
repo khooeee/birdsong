@@ -159,6 +159,8 @@ Open **Settings → Crons** to add, edit, enable, disable, or delete crons in th
 
 A workflow sends an agent one prompt after another, with snoozes, branches and loops. Create and edit workflows in **Settings → Scheduling → Workflows** on the desktop app. They are saved in `settings/workflows.json`. Pick one in **New Session** on desktop, iOS or Daylight. The optional prompt becomes the workflow input, including any leading `!`.
 
+Choose **Add step** to start. Select a step in the diagram to edit it. Hover over a connector to insert a step, or drag a handle to reorder steps. Select the first of several consecutive prompts or snoozes and choose **Wrap in Repeat** to loop over them. **Ungroup** keeps the steps in place. **Save workflow** saves the whole diagram independently of the other settings.
+
 A workflow has four kinds of step:
 
 - **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is what you typed in New Session, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.

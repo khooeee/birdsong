@@ -61,14 +61,13 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const onChange = (patch: Partial<SettingsDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
-    if (event.defaultPrevented) return;
-    if (event.target instanceof HTMLElement && event.target.closest("dialog") === event.currentTarget &&
-        matchesKeybinding(event.nativeEvent, "find")) {
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.closest("dialog") !== event.currentTarget)) return;
+    if (matchesKeybinding(event.nativeEvent, "find")) {
       event.preventDefault();
       if (!event.repeat && !busy) window.dispatchEvent(new CustomEvent("birdsong:find"));
       return;
     }
-    // Escape leaves the cron or workflow form first; a second Escape closes Settings.
+    // The workflow editor handles Escape in its own dialog.
     if (event.key === "Escape" && list && list.editor.editing !== null && !busy && !event.nativeEvent.isComposing) {
       event.preventDefault();
       list.editor.cancelEdit();

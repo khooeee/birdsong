@@ -1,0 +1,162 @@
+.workflow-step {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.workflow-group {
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-1));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+.workflow-group .workflow-steps { padding: 0 14px 12px; }
+.workflow-step:has(> .workflow-row:hover) { border-color: var(--text); }
+.workflow-step:has(> .workflow-row .workflow-error) { border-color: var(--danger); }
+
+.workflow-step:has(> .workflow-row .workflow-node[aria-pressed="true"]) {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+.workflow-row,
+.workflow-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflow-row { padding-inline: 8px; }
+.workflow-node {
+  padding: 12px 4px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.workflow-label {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.workflow-label > span:first-child {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.workflow-error {
+  display: block;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.workflow-badge,
+.workflow-meta {
+  white-space: nowrap;
+  font-size: var(--font-tooltip-size);
+  color: var(--text);
+}
+
+.workflow-badge {
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  color: var(--emphasized-text);
+}
+
+.workflow-badge.approval {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.workflow-handle {
+  cursor: grab;
+  color: var(--text);
+  padding-block: 6px;
+}
+
+.workflow-close,
+.workflow-fold {
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  width: 26px;
+  height: 26px;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.workflow-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.workflow-close:hover, .workflow-fold:hover { background: var(--bg-3); color: var(--emphasized-text); }
+
+/* One connector is both an insertion point and a drop target. */
+.workflow-insert {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: var(--radius-md);
+}
+
+.workflow-insert:not(:first-child)::before {
+  content: "";
+  width: 2px;
+  height: 22px;
+  background: color-mix(in srgb, var(--text) 50%, var(--border));
+}
+
+.workflow-insert:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border: solid var(--text);
+  border-width: 0 2px 2px 0;
+}
+
+.workflow-insert:not(:last-child) { height: 22px; }
+.workflow-insert span {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  padding: 7px 14px;
+}
+
+.workflow-insert:not(:last-child) span {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  padding: 0;
+}
+
+.workflow-insert:is(:hover, :focus-visible, [aria-pressed="true"]) span,
+.workflow-graph > .workflow-steps > .workflow-insert:only-child span {
+  opacity: 1;
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.workflow-insert:only-child span { padding: 9px 18px; }
+.workflow-steps .drop-before { box-shadow: 0 -2px var(--accent); }
+.workflow-steps .drop-after { box-shadow: 0 2px var(--accent); }

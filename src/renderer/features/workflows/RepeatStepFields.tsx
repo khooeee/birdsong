@@ -10,9 +10,9 @@ export function RepeatStepFields({ step, outcomes, disabled, onChange }: {
   return (
     <div className="workflow-fields">
       <OutcomeSelect label="Until a step ends as" value={step.until} options={outcomes} disabled={disabled}
-        hint="No step inside has an outcome yet." onChange={(until) => onChange({ ...step, until })} />
+        onChange={(until) => onChange({ ...step, until })} />
       <label>
-        At most
+        Max rounds
         <input type="number" required min={1} max={50} value={step.max || ""} disabled={disabled}
           onChange={(event) => onChange({ ...step, max: event.target.valueAsNumber || 0 })} />
       </label>

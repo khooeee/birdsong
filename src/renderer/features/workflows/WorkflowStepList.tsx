@@ -1,42 +1,41 @@
-import { workflowOutcomes } from "../../../shared/workflowOutcomes";
+import { Fragment } from "react";
 import type { WorkflowStep } from "../../../shared/workflow";
-import { newStepKinds } from "./newStepKinds";
-import type { StepActions } from "./StepActions";
 import { useStepDrop } from "./useStepDrop";
+import type { WorkflowDraft } from "./useWorkflowDraft";
 import { WorkflowStepCard } from "./WorkflowStepCard";
+import "./workflowGraph.css";
 
-/** The workflow's steps, or a group's, with buttons to add more. Steps can be dragged within and between lists. */
-export function WorkflowStepList({ steps, groupId, actions }: {
+type ListProps = {
   steps: readonly WorkflowStep[];
-  /** The group these steps are in; null at the top level. */
   groupId: string | null;
-  actions: StepActions;
-}) {
-  // Dropping on the buttons puts a step last, which is also the only way into an empty group.
-  const { side, dropProps } = useStepDrop((id) => actions.move(id, groupId, null));
-  const kinds = newStepKinds.filter(({ kind }) => groupId === null || kind === "prompt" || kind === "wait");
+  draft: WorkflowDraft;
+};
+
+export function WorkflowStepList({ steps, groupId, draft }: ListProps) {
   return (
     <div className="workflow-steps">
       {steps.map((step, index) => (
-        <WorkflowStepCard
-          key={step.id}
-          step={step}
-          groupId={groupId}
-          previousId={steps[index - 1]?.id}
-          nextId={steps[index + 1]?.id}
-          afterNextId={steps[index + 2]?.id}
-          // Nearest first: the step just above is the likeliest to match.
-          outcomesAbove={workflowOutcomes(steps.slice(0, index).reverse())}
-          actions={actions}
-        />
+        <Fragment key={step.id}>
+          <Insertion groupId={groupId} beforeId={step.id} draft={draft} />
+          <WorkflowStepCard step={step} nextId={steps[index + 1]?.id ?? null} groupId={groupId} draft={draft} />
+        </Fragment>
       ))}
-      <div className={side ? "workflow-add drop-last" : "workflow-add"} {...dropProps}>
-        {kinds.map(({ kind, label }) => (
-          <button key={kind} type="button" className="btn" disabled={actions.disabled} onClick={() => actions.add(kind, groupId)}>
-            + {label}
-          </button>
-        ))}
-      </div>
+      <Insertion groupId={groupId} beforeId={null} draft={draft} />
     </div>
+  );
+}
+
+/** The last connector doubles as a drop target for an empty group. */
+function Insertion({ groupId, beforeId, draft }: Omit<ListProps, "steps"> & { beforeId: string | null }) {
+  const { panel, move, insert, disabled } = draft;
+  const { side, dropProps } = useStepDrop((id) => move(id, groupId, beforeId));
+  const active = panel?.kind === "insert" && panel.groupId === groupId && panel.beforeId === beforeId;
+
+  return (
+    <button type="button" className={`workflow-insert${side ? " drop-before" : ""}`} {...dropProps}
+      aria-pressed={active} disabled={disabled} onClick={() => insert(groupId, beforeId)}
+      aria-label={beforeId ? "Insert step here" : groupId ? "Add step inside group" : "Add step"}>
+      <span>＋{beforeId ? "" : " Add step"}</span>
+    </button>
   );
 }
