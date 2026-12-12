@@ -33,7 +33,7 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
   const lone = fields.length === 1;
   const options = fieldOptions(field);
   const ready = questionAnswered(fields, contentFromDraft(fields, draft));
-  const heading = fieldHeading(field, lone);
+  const heading = fieldHeading(field, question.message);
 
   useEffect(() => {
     if (typingElsewhere(cardRef.current)) return;
@@ -78,8 +78,8 @@ export function QuestionCard({ sessionId, question }: { sessionId: string; quest
         {heading.chip ? <span className="question-card-chip">{heading.chip}</span> : null}
         {lone ? null : <span className="question-card-step">{step + 1} of {fields.length}</span>}
       </div>
-      <div className={lone ? "question-card-message" : "question-card-message muted"}>{question.message}</div>
-      {heading.prompt ? <div className="question-card-prompt">{heading.prompt}</div> : null}
+      <div className="question-card-prompt">{heading.prompt}</div>
+      {heading.context ? <div className="question-card-context">{heading.context}</div> : null}
       {options ? (
         <QuestionOptions field={field} draft={draft} disabled={busy} onChoose={choose} onEnter={() => advance(draft)} />
       ) : (

@@ -25,14 +25,20 @@
   font-size: 0.85em;
 }
 
-.question-card-message,
-.question-card-prompt {
-  color: var(--emphasized-text);
+.question-card-prompt,
+.question-card-context {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
-.question-card-message.muted {
+.question-card-prompt {
+  color: var(--emphasized-text);
+  font-size: calc(var(--font-prose-size) + 2px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.question-card-context {
   color: var(--text);
 }
 

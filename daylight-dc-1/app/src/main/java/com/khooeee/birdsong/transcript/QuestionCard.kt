@@ -87,9 +87,12 @@ internal fun QuestionCard(
             .padding(Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        val labels = listOfNotNull(field?.title, field?.description).filter { it.isNotBlank() }.distinct()
-        val chip = labels.minByOrNull(String::length)?.takeIf { lone || labels.size > 1 }
-        val heading = labels.maxByOrNull(String::length)?.takeIf { labels.size > 1 || !lone }
+        val labels = listOfNotNull(field?.title, field?.description).map(String::trim)
+            .filter(String::isNotEmpty).sortedBy(String::length)
+        val message = question.message.trim()
+        val prompt = labels.lastOrNull() ?: message
+        val chip = labels.firstOrNull()?.takeUnless { it == prompt }
+        val context = message.takeIf { it.isNotEmpty() && it != prompt && it != chip }
         val progress = if (question.fields.size > 1) "${step + 1} of ${question.fields.size}" else null
         Text(
             listOfNotNull("Agent question", chip, progress).joinToString(" · "),
@@ -100,8 +103,10 @@ internal fun QuestionCard(
                 Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                Text(question.message, style = MaterialTheme.typography.bodyLarge)
-                heading?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                Text(prompt, style = MaterialTheme.typography.titleLarge)
+                context?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (field != null) {
                     QuestionFieldView(field, draft, !answering, canAdvance, last, ::choose,
                         onText = { key, value -> draft = draft.type(field, key, value) },

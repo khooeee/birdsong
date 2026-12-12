@@ -25,7 +25,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
     private var busy = false
     private let headerLabel = UILabel()
     private let scrollView = UIScrollView()
-    private let messageLabel = UILabel()
+    private let contextLabel = UILabel()
     private let promptLabel = UILabel()
     private let optionsStack = UIStackView()
     private let textField = UITextField()
@@ -48,14 +48,15 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         isHidden = true
         backgroundColor = UIColor(resource: .accentSoft)
         layer.cornerRadius = 12
-        for label in [headerLabel, messageLabel, promptLabel] {
+        for label in [headerLabel, contextLabel, promptLabel] {
             label.adjustsFontForContentSizeCategory = true
             label.numberOfLines = 0
         }
         headerLabel.font = .preferredFont(forTextStyle: .footnote)
         headerLabel.textColor = .secondaryLabel
-        messageLabel.font = .preferredFont(forTextStyle: .subheadline)
-        promptLabel.font = .preferredFont(forTextStyle: .subheadline)
+        contextLabel.font = .preferredFont(forTextStyle: .subheadline)
+        contextLabel.textColor = .secondaryLabel
+        promptLabel.font = .preferredFont(forTextStyle: .headline)
         optionsStack.axis = .vertical
         optionsStack.spacing = 6
         textField.borderStyle = .roundedRect
@@ -69,7 +70,7 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
         nextButton.addAction(UIAction { [weak self] _ in self?.advance() }, for: .primaryActionTriggered)
         let actions = UIStackView(arrangedSubviews: [skipButton, UIView(), backButton, nextButton])
         actions.spacing = 8
-        let body = UIStackView(arrangedSubviews: [messageLabel, promptLabel, optionsStack, textField])
+        let body = UIStackView(arrangedSubviews: [promptLabel, contextLabel, optionsStack, textField])
         body.axis = .vertical
         body.spacing = 8
         body.translatesAutoresizingMaskIntoConstraints = false
@@ -111,13 +112,12 @@ final class QuestionCardView: UIView, UITextFieldDelegate {
     /// Lay out the current step: its heading, its options or typed answer, and the buttons.
     private func showStep() {
         guard let question, let field else { return }
-        let heading = QuestionDraft.heading(for: field, lone: isLone)
+        let heading = QuestionDraft.heading(for: field, message: question.message)
         headerLabel.text = (["Agent question", heading.chip] + [isLone ? nil : "\(step + 1) of \(fields.count)"])
             .compactMap { $0 }.joined(separator: " · ")
-        messageLabel.text = question.message
-        messageLabel.textColor = isLone ? .label : .secondaryLabel
         promptLabel.text = heading.prompt
-        promptLabel.isHidden = heading.prompt == nil
+        contextLabel.text = heading.context
+        contextLabel.isHidden = heading.context == nil
         let options = QuestionDraft.options(for: field)
         textField.isHidden = textKey == nil
         textField.placeholder = options == nil ? "Answer" : "Other…"

@@ -1,16 +1,14 @@
 import type { AgentQuestionField } from "../../../shared/agentQuestionField";
 
 /**
- * How the card titles a field. Agents put the question and its short label in either slot (Claude: header then
- * question, Codex: question then header), so the shorter becomes the chip and the longer the prompt. A lone field's
- * only text is a chip: the question's message already asks it.
+ * Agents put the question and its short label in either slot. Show the longer text as the prompt, falling back
+ * to the form's message when the field has no text of its own.
  */
-export function fieldHeading(field: AgentQuestionField, lone: boolean): { chip?: string; prompt?: string } {
-  const texts = [field.title, field.description].filter((text): text is string => !!text);
-  if (texts.length === 2) {
-    const [short, long] = texts[0]!.length <= texts[1]!.length ? texts : [texts[1]!, texts[0]!];
-    return { chip: short, prompt: long };
-  }
-  if (!texts.length) return {};
-  return lone ? { chip: texts[0] } : { prompt: texts[0] };
+export function fieldHeading(field: AgentQuestionField, message: string) {
+  const texts = [field.title?.trim(), field.description?.trim()].filter((text): text is string => !!text);
+  texts.sort((first, second) => first.length - second.length);
+  const prompt = texts.at(-1) ?? message.trim();
+  const chip = texts.length > 1 && texts[0] !== prompt ? texts[0] : undefined;
+  const context = message.trim();
+  return { prompt, chip, context: context !== prompt && context !== chip ? context : undefined };
 }
