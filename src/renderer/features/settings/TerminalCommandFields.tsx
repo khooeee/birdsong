@@ -29,7 +29,6 @@ export function TerminalCommandFields({ busy }: { busy: boolean }) {
 
   return (
     <div className="settings-field">
-      <h3 className="settings-section">Terminal</h3>
       <button type="button" className="btn" disabled={busy || installing || !missing} onClick={() => void install()}>
         {installing ? "Installing…" : linked.length && !missing ? "Command Line Tool Installed" : "Install Command Line Tool"}
       </button>

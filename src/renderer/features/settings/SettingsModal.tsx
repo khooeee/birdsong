@@ -30,6 +30,7 @@ import type { SettingsSearchResult } from "./SettingsSearchResult";
 import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
 import { SnoozeSettingsFields } from "./SnoozeSettingsFields";
+import { TerminalCommandFields } from "./TerminalCommandFields";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
 
@@ -214,6 +215,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         <PushSettingsFields {...fields} />
       </>
     ),
+    terminal: <TerminalCommandFields busy={busy} />,
     theme: (section === "theme" || searching) && (
       <ThemeSettingsFields
         draft={theme}
