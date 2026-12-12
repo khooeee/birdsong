@@ -14,7 +14,7 @@ export function PromptStepFields({ step, disabled, onChange }: {
   disabled: boolean;
   onChange: (step: WorkflowPromptStep) => void;
 }) {
-  const [advanced, setAdvanced] = useState(!!(step.modelValue || step.effortValue || step.outcomes?.length || step.pin === false));
+  const [advanced, setAdvanced] = useState(!!(step.modelValue || step.effortValue || step.pin === false));
   return (
     <>
       <div className="workflow-prompt">
@@ -39,27 +39,25 @@ export function PromptStepFields({ step, disabled, onChange }: {
           onChange={(event) => onChange({ ...step, needsOk: event.target.checked || undefined })} />
         Require user approval before continuing
       </label>
-      <details open={advanced} onToggle={(event) => setAdvanced(event.currentTarget.open)}>
-        <summary>{step.agent ? "Session options and outcomes" : "Outcomes"}</summary>
-        {advanced && (
-          <div className="workflow-details">
-            {step.agent && (
-              <>
-                <label className="modal-check">
-                  <input type="checkbox" checked={step.pin ?? true} disabled={disabled}
-                    onChange={(event) => onChange({ ...step, pin: event.target.checked })} />
-                  Pin new session
-                </label>
-                <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
-                  effortValue={step.effortValue} disabled={disabled}
-                  onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
-              </>
-            )}
-            <OutcomeListField outcomes={step.outcomes ?? []} disabled={disabled}
-              onChange={(outcomes) => onChange({ ...step, outcomes: outcomes.length ? outcomes : undefined })} />
-          </div>
-        )}
-      </details>
+      <OutcomeListField outcomes={step.outcomes ?? []} disabled={disabled}
+        onChange={(outcomes) => onChange({ ...step, outcomes: outcomes.length ? outcomes : undefined })} />
+      {step.agent && (
+        <details open={advanced} onToggle={(event) => setAdvanced(event.currentTarget.open)}>
+          <summary>Session options</summary>
+          {advanced && (
+            <div className="workflow-details">
+              <label className="modal-check">
+                <input type="checkbox" checked={step.pin ?? true} disabled={disabled}
+                  onChange={(event) => onChange({ ...step, pin: event.target.checked })} />
+                Pin new session
+              </label>
+              <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
+                effortValue={step.effortValue} disabled={disabled}
+                onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
+            </div>
+          )}
+        </details>
+      )}
     </>
   );
 }
