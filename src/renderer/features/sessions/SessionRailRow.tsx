@@ -83,6 +83,10 @@ export const SessionRailRow = memo(function SessionRailRow({
           <span className="rail-approval" role="status" aria-label="Needs approval" data-tooltip="Needs approval" data-tooltip-side="right">
             !
           </span>
+        ) : session.question ? (
+          <span className="rail-approval" role="status" aria-label="Asks a question" data-tooltip="Asks a question" data-tooltip-side="right">
+            ?
+          </span>
         ) : session.status === "running" ? (
           <span className="rail-spinner" role="status" aria-label="Agent thinking" />
         ) : session.interrupted ? (

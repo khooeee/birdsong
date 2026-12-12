@@ -60,6 +60,19 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         Ask me waits for your answer on the Mac, iPhone or Daylight. Copilot, Antigravity and Muse switch when their
         agent restarts. Pi never asks.
       </div>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.agentQuestions}
+          disabled={busy}
+          onChange={(e) => onChange({ agentQuestions: e.target.checked })}
+        />
+        Let agents ask questions
+      </label>
+      <div className="settings-note">
+        A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
+        when its agent restarts.
+      </div>
       <h3 className="settings-section">Snooze</h3>
       <label className="modal-check">
         <input

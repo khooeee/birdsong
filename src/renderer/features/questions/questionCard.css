@@ -1,0 +1,138 @@
+/* The approval card's look (permission-bar), kept to half the window so a long form scrolls. */
+.question-card {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.question-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--emphasized-text);
+}
+
+.question-card-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.question-card-step {
+  margin-left: auto;
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.question-card-message,
+.question-card-prompt {
+  color: var(--emphasized-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.question-card-message.muted {
+  color: var(--text);
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.question-option,
+.question-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  color: var(--emphasized-text);
+  font: inherit;
+}
+
+.question-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-option:hover:not(:disabled),
+.question-option:focus-visible,
+.question-option:focus-within {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.question-option.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-1));
+}
+
+.question-option-key {
+  flex-shrink: 0;
+  min-width: 1.4em;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--font-mono-small-size);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.question-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.question-option-label {
+  overflow-wrap: anywhere;
+}
+
+.question-option-description {
+  color: var(--text);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.question-other {
+  align-items: center;
+  cursor: text;
+}
+
+.question-other input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--emphasized-text);
+  font: inherit;
+  outline: none;
+}
+
+.question-other input::placeholder {
+  color: var(--placeholder);
+}
+
+.question-input {
+  resize: vertical;
+}
+
+.question-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.question-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.question-card-spacer {
+  flex: 1;
+}

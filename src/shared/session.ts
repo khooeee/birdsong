@@ -1,6 +1,7 @@
 import type { WorkingFolder } from "./workingFolder";
 import type { AgentKind } from "./agentKind";
 import type { AgentPermissionRequest } from "./agentPermissionRequest";
+import type { AgentQuestion } from "./agentQuestion";
 import type { PromptSuggestion } from "./promptSuggestion";
 import type { PlanningMode } from "./planningMode";
 import type { SessionSnooze } from "./sessionSnooze";
@@ -75,6 +76,8 @@ export interface Session {
   promptSuggestion?: PromptSuggestion;
   /** The oldest tool call waiting for the user's approval; later ones show after it is answered (not persisted). */
   permissionRequest?: AgentPermissionRequest;
+  /** The oldest agent question waiting for the user; later ones show after it is answered (not persisted). */
+  question?: AgentQuestion;
   /** A turn finished while the session was off screen; opening it on the Mac or the phone clears this (persisted). */
   unread?: boolean;
   /** Labels the rail filters by, unique ignoring case; absent when there are none (persisted). */

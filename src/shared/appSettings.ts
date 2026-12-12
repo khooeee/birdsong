@@ -13,6 +13,8 @@ export interface AppSettings {
   promptSuggestions: boolean;
   /** Ask the user before agents run tools or edit files, instead of approving every request. */
   askAgentPermissions: boolean;
+  /** Let agents stop and ask the user questions; Grok asks either way. */
+  agentQuestions: boolean;
   railWidth: number;
   /** Main area shows the session's chat or its files. */
   railMode: RailMode;

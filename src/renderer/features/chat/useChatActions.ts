@@ -1,11 +1,8 @@
 import { useCallback } from "react";
-import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
-import type { AskQuestionOutcome } from "../permissions/AskQuestionBar";
 
-/** Stable send / run shell / interrupt / answer handlers for the chat panel showing `sessionId`. */
+/** Stable send / build / run shell / interrupt handlers for the chat panel showing `sessionId`. */
 export function useChatActions(
   sessionId: string | null,
-  askQuestion: CursorAskQuestionRequest | null,
   beforeSend: () => void,
 ) {
   const send = useCallback(async (text: string, revision?: number) => {
@@ -31,10 +28,5 @@ export function useChatActions(
     void window.birdsong.cancelPrompt(sessionId).catch(console.error);
   }, [sessionId]);
 
-  const answer = useCallback((outcome: AskQuestionOutcome) => {
-    if (!askQuestion) return;
-    void window.birdsong.respondAskQuestion(askQuestion.requestId, outcome).catch(console.error);
-  }, [askQuestion]);
-
-  return { send, build, runShell, interrupt, answer };
+  return { send, build, runShell, interrupt };
 }

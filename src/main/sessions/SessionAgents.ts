@@ -137,7 +137,6 @@ export class SessionAgents {
       queuePersist: () => persistence.queuePersist(),
       scheduleResume: (session, resetAt, retryPrompt) => this.resumer.schedule(session, resetAt, retryPrompt),
       cancelResume: (sessionId) => this.resumer.cancel(sessionId),
-      askOwners: state.askOwners,
       observer: () => state.observer,
       takePromptContext: (sessionId) => this.takePromptContext(sessionId),
       noteToolCall: (session, tool) => this.worktrees.note(session, tool),

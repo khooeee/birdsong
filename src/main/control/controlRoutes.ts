@@ -8,6 +8,7 @@ import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handlePlanRequest } from "./planRoutes";
 import { handlePermissionRequest } from "./permissionRoutes";
+import { handleQuestionRequest } from "./questionRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
@@ -53,6 +54,7 @@ export async function handleControlRequest(
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
     if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
     if (await handlePermissionRequest(req, res, method, pathname, sessions)) return;
+    if (await handleQuestionRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;

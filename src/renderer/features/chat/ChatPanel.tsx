@@ -1,5 +1,4 @@
 import { useEffect, useMemo, type RefObject } from "react";
-import type { CursorAskQuestionRequest } from "../../../shared/agentRequests";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { SessionBookmarksButton } from "../bookmarks/SessionBookmarksButton";
@@ -7,8 +6,8 @@ import { SessionBookmarksContext } from "../bookmarks/SessionBookmarksContext";
 import { SessionBookmarksStore } from "../bookmarks/SessionBookmarksStore";
 import { SessionDiffStats } from "../diff/SessionDiffStats";
 import { CopyMarkdownButton } from "../copy/CopyMarkdownButton";
-import { AskQuestionBar, type AskQuestionOutcome } from "../permissions/AskQuestionBar";
 import { PermissionBar } from "../permissions/PermissionBar";
+import { QuestionCard } from "../questions/QuestionCard";
 import { sessionMarkdown } from "../sessions/sessionMarkdown";
 import { OpenSubagentIdContext } from "../subagents/OpenSubagentIdContext";
 import { VoiceButton } from "../voice/VoiceButton";
@@ -35,8 +34,6 @@ interface Props {
   onBuild: (eventId: string) => Promise<void>;
   onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
-  askQuestion: CursorAskQuestionRequest | null;
-  onAsk: (outcome: AskQuestionOutcome) => void;
 }
 
 export function ChatPanel({
@@ -54,8 +51,6 @@ export function ChatPanel({
   onBuild,
   onRunShell,
   onInterrupt,
-  askQuestion,
-  onAsk,
 }: Props) {
   const bookmarks = useMemo(() => new SessionBookmarksStore(session.id), [session.id]);
   useEffect(() => {
@@ -103,8 +98,10 @@ export function ChatPanel({
         </SessionBookmarksContext.Provider>
       </OpenSubagentIdContext.Provider>
 
-      {askQuestion && <AskQuestionBar request={askQuestion} onAnswer={onAsk} />}
       {session.workflow && <WorkflowBar key={session.id} sessionId={session.id} workflow={session.workflow} />}
+      {session.question && (
+        <QuestionCard key={session.question.requestId} sessionId={session.id} question={session.question} />
+      )}
       {session.permissionRequest && <PermissionBar sessionId={session.id} request={session.permissionRequest} />}
 
       <ChatComposer

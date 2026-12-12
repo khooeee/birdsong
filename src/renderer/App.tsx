@@ -20,7 +20,6 @@ import { useFindUiState } from "./features/find/useFindUiState";
 import { NewSessionModal } from "./features/sessions/NewSessionModal";
 import { useSessionFilter } from "./features/sessions/useSessionFilter";
 import { useSessionRailActions } from "./features/sessions/useSessionRailActions";
-import { useAgentQuestions } from "./features/permissions/useAgentQuestions";
 import { useCompletionSound } from "./features/sound/useCompletionSound";
 import { useVoiceConnection } from "./features/voice/useVoiceConnection";
 import { useVoiceOnChime } from "./features/voice/useVoiceOnChime";
@@ -87,7 +86,6 @@ export function App() {
   } = useFindUiState(activeTabId);
   const chatRef = useRef<HTMLDivElement>(null);
   const rightRailScrollRef = useRef<HTMLDivElement>(null);
-  const askQuestion = useAgentQuestions(activeTabId);
   const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef);
 
   const {
@@ -158,7 +156,7 @@ export function App() {
     setShowNewSession(false);
   }, []);
 
-  const chat = useChatActions(activeTabId, askQuestion, pinTranscriptToBottom);
+  const chat = useChatActions(activeTabId, pinTranscriptToBottom);
 
   return (
     <SubagentOpenContext.Provider value={openSubagent}>
@@ -212,8 +210,6 @@ export function App() {
                 onBuild={chat.build}
                 onRunShell={chat.runShell}
                 onInterrupt={chat.interrupt}
-                askQuestion={askQuestion}
-                onAsk={chat.answer}
               />
             ) : (
               <section className="panel">

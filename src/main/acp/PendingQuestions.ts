@@ -1,49 +1,37 @@
-import { randomUUID } from "node:crypto";
-import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
-import { isRecord } from "../../shared/isRecord";
+import type { AgentQuestion } from "../../shared/agentQuestion";
+import type { AgentQuestionReply } from "../../shared/agentQuestionReply";
+import { parseQuestionReply } from "./parseQuestionReply";
+import { WaitingRequests } from "./WaitingRequests";
 
-type Outcome = Record<string, unknown>;
-
-const CANCELLED: Outcome = { outcome: "cancelled" };
-
+/** Agent questions waiting for the user, oldest first. The session shows the oldest until it is answered. */
 export class PendingQuestions {
-  private pending = new Map<string, (outcome: Outcome) => void>();
+  private readonly waiting: WaitingRequests<AgentQuestion, AgentQuestionReply>;
 
-  constructor(
-    private readonly sessionId: string,
-    private publish: (request: CursorAskQuestionRequest) => void,
-    private settled: (requestId: string) => void,
-  ) {}
-
-  request(raw: unknown, signal?: AbortSignal): Promise<Outcome> {
-    if (signal?.aborted) return Promise.resolve(CANCELLED);
-    const params = isRecord(raw) ? raw : {};
-    const requestId = randomUUID();
-    return new Promise((resolve) => {
-      const cancel = () => this.respond(requestId, CANCELLED);
-      this.pending.set(requestId, (outcome) => {
-        signal?.removeEventListener("abort", cancel);
-        this.settled(requestId);
-        resolve(outcome);
-      });
-      signal?.addEventListener("abort", cancel, { once: true });
-      this.publish({
-        requestId, sessionId: this.sessionId,
-        toolCallId: String(params.toolCallId ?? ""),
-        title: params.title as string | undefined,
-        questions: (params.questions as CursorAskQuestionRequest["questions"]) ?? [],
-      });
-    });
+  constructor(show: (question: AgentQuestion | null) => void) {
+    this.waiting = new WaitingRequests(show);
   }
 
-  /** `outcome` arrives over IPC; anything that is not an object is treated as a cancel. */
-  respond(requestId: string, outcome: unknown): void {
-    const resolve = this.pending.get(requestId);
-    this.pending.delete(requestId);
-    resolve?.(isRecord(outcome) ? outcome : CANCELLED);
+  /** Resolves with the user's reply, or null when the question is cancelled. */
+  request(question: AgentQuestion, signal?: AbortSignal): Promise<AgentQuestionReply | null> {
+    return this.waiting.add(question, signal);
   }
 
+  /** The user's reply, checked against its question. False when the question is gone or the reply does not fit it. */
+  answer(requestId: string, raw: unknown): boolean {
+    const question = this.waiting.find(requestId);
+    const reply = question ? parseQuestionReply(question, raw) : null;
+    if (!reply) return false;
+    this.waiting.settle(requestId, reply);
+    return true;
+  }
+
+  /** The user sent a message instead of answering: every waiting question is skipped. */
+  skipAll(): void {
+    this.waiting.settleAll({ action: "decline" });
+  }
+
+  /** Stop, a closed session or a lost agent: every waiting question answers cancelled. */
   cancel(): void {
-    for (const requestId of this.pending.keys()) this.respond(requestId, CANCELLED);
+    this.waiting.settleAll(null);
   }
 }

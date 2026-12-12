@@ -11,6 +11,5 @@ export const warmCallbacks: SessionCallbacks = {
   onTitle: () => undefined,
   onTurn: () => undefined,
   onStatus: () => undefined,
-  onAskQuestion: () => undefined,
   getSessionTitle: () => "Warm",
 };
