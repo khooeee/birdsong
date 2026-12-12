@@ -22,18 +22,19 @@ export class SessionFileWatcher {
   private readonly watches = new Map<string, Watch>();
   private readonly senders = new Map<string, WebContents>();
 
+  constructor(private readonly checkRoot: (sessionId: string, folder: WorkingFolder) => void) {}
+
   watch(sessionId: string, folders: WorkingFolder[], sender: WebContents): void {
     this.senders.set(sessionId, sender);
     this.refresh(sessionId, folders);
   }
 
-  refresh(sessionId: string, folders: WorkingFolder[], restartFolderId?: string): void {
+  refresh(sessionId: string, folders: WorkingFolder[]): void {
     const sender = this.senders.get(sessionId);
     if (!sender) return;
     for (const [key, entry] of this.watches) {
       if (entry.sessionId !== sessionId) continue;
-      const current = folders.find((folder) => folder.id === entry.folder.id);
-      if (current?.path !== entry.folder.path || entry.folder.id === restartFolderId) this.close(key);
+      if (!folders.includes(entry.folder)) this.close(key);
     }
     for (const folder of folders) this.start(sessionId, folder, sender);
   }
@@ -56,10 +57,10 @@ export class SessionFileWatcher {
     try {
       watcher = watch(folder.path, { recursive: true }, (_event, filename) => {
         const entry = this.watches.get(key);
-        if (!entry) return;
+        if (entry?.watcher !== watcher) return;
         if (filename) {
           const relative = String(filename).split(path.sep).join("/");
-          if (relative === ".git" || relative.startsWith(".git/")) return;
+          if (relative.startsWith(".git/") || (relative === ".git" && path.basename(folder.path) !== ".git")) return;
           if (entry.pending.size < MAX_PATHS) entry.pending.add(path.join(folder.path, relative).split(path.sep).join("/"));
           else entry.overflow = true;
         } else entry.overflow = true;
@@ -70,8 +71,10 @@ export class SessionFileWatcher {
       return;
     }
     watcher.on("error", (err) => {
+      if (this.watches.get(key)?.watcher !== watcher) return;
       console.warn(`[files] stopped watching ${folder.path}:`, errorMessage(err));
       this.close(key);
+      this.checkRoot(sessionId, folder);
       if (!sender.isDestroyed()) sender.send("files:changed", { sessionId, folderId: folder.id, paths: null });
     });
     this.watches.set(key, { sessionId, folder, watcher, sender, pending: new Set(), overflow: false, timer: null });
@@ -96,6 +99,8 @@ export class SessionFileWatcher {
       this.unwatch(entry.sessionId);
       return;
     }
+    // macOS can report a root move or deletion as a change event.
+    this.checkRoot(entry.sessionId, entry.folder);
     entry.sender.send("files:changed", { sessionId: entry.sessionId, folderId: entry.folder.id, paths });
   }
 }

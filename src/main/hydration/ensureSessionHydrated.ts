@@ -23,7 +23,7 @@ export async function ensureSessionHydrated(
   session.title = meta.title;
   session.agent = meta.agent;
   session.cwd = meta.cwd;
-  session.workingFolders = meta.workingFolders;
+  // Working folders are loaded with the rail and can be edited before the transcript is hydrated.
   session.agentSessionId = meta.agentSessionId;
   session.usage = meta.usage;
   session.modelConfig = meta.modelConfig;

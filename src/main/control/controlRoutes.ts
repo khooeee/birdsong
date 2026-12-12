@@ -137,6 +137,7 @@ export async function handleControlRequest(
     const action = sessionMatch[2];
 
     if (method === "GET" && !action) {
+      await sessions.workingFolders.pruneMissing(sessionId);
       const session = sessions.getSessionPayload(sessionId);
       if (!session) return sendJson(res, 404, { error: "Session not found" });
       return sendJson(res, 200, session);

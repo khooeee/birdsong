@@ -22,11 +22,9 @@ function setExpanded(sessionId: string, row: TreeRow, open: boolean): void {
 }
 
 /** The session's working folders, with stable identities for each appearance of a path. */
-export function FileTree({ sessionId, folders, picking, onLocate, onRemove, onMove }: {
+export function FileTree({ sessionId, folders, onRemove, onMove }: {
   sessionId: string;
   folders: WorkingFolder[];
-  picking: boolean;
-  onLocate: (id: string, path: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, beforeId?: string) => void;
 }) {
@@ -116,9 +114,7 @@ export function FileTree({ sessionId, folders, picking, onLocate, onRemove, onMo
           nextId={folders[folders.findIndex((folder) => folder.id === row.rootId) + 1]?.id}
           afterNextId={folders[folders.findIndex((folder) => folder.id === row.rootId) + 2]?.id}
           selected={row.id === selected?.id}
-          picking={row.missing ? picking : undefined}
           onToggle={onRowClick}
-          onLocate={onLocate}
           onRemove={onRemove}
           onMove={onMove}
         />

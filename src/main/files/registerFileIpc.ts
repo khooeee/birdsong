@@ -24,7 +24,9 @@ import type { GitDiffScope } from "../../shared/gitDiff";
 
 /** File explorer and editor channels. Returns the watcher to dispose on quit. */
 export function registerFileIpc(sessions: SessionManager): SessionFileWatcher {
-  const watcher = new SessionFileWatcher();
+  const watcher = new SessionFileWatcher((sessionId, folder) => {
+    void sessions.workingFolders.pruneMissing(sessionId, folder);
+  });
   const sessionOf = (sessionId: string) => {
     const session = sessions.getSession(sessionId);
     if (!session) throw new Error("This agent session no longer exists.");
@@ -40,14 +42,6 @@ export function registerFileIpc(sessions: SessionManager): SessionFileWatcher {
     scope: GitDiffScope, fullContext: boolean) =>
     readGitPatch(sessionOf(id).workingFolders, root, file, oldPath, scope, fullContext));
   ipcMain.handle("folders:add", (_e, id: string, folder: string) => sessions.workingFolders.add(id, folder));
-  ipcMain.handle("folders:replace", async (_e, id: string, folderId: string, folder: string) => {
-    const previousPath = sessionOf(id).workingFolders.find((item) => item.id === folderId)?.path;
-    const folders = await sessions.workingFolders.replace(id, folderId, folder);
-    if (folders.some((item) => item.id === folderId && item.path === previousPath)) {
-      watcher.refresh(id, folders, folderId);
-    }
-    return folders;
-  });
   ipcMain.handle("folders:remove", (_e, id: string, folderId: string) => sessions.workingFolders.remove(id, folderId));
   ipcMain.handle("folders:move", (_e, id: string, folderId: string, beforeId?: string) =>
     sessions.workingFolders.move(id, folderId, beforeId));
@@ -97,6 +91,7 @@ export function registerFileIpc(sessions: SessionManager): SessionFileWatcher {
   );
   ipcMain.handle("files:watch", (event, sessionId: string) => {
     watcher.watch(sessionId, sessionOf(sessionId).workingFolders, event.sender);
+    return sessions.workingFolders.pruneMissing(sessionId);
   });
   ipcMain.handle("files:unwatch", (_e, sessionId: string) => {
     watcher.unwatch(sessionId);

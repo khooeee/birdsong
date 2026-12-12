@@ -2,7 +2,7 @@ import * as path from "node:path";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { isRecord } from "../../shared/isRecord";
 
-/** Saved canonical paths stay pinned, even when a folder is missing. */
+/** Parse saved registrations. Folder availability is checked when the list is used. */
 export function loadWorkingFolders(value: unknown): WorkingFolder[] {
   if (!Array.isArray(value)) return [];
   const ids = new Set<string>();
