@@ -3,6 +3,7 @@ import { readAntigravityUsage } from "./antigravity/readAntigravityUsage";
 import { readClaudeUsage } from "./claude/readClaudeUsage";
 import { readCodexUsage } from "./codex/readCodexUsage";
 import { readCopilotUsage } from "./copilot/readCopilotUsage";
+import { readDevinUsage } from "./devin/readDevinUsage";
 import { readGrokUsage } from "./grok/readGrokUsage";
 import { readKiloUsage } from "./kilo/readKiloUsage";
 import { readMuseUsage } from "./muse/readMuseUsage";
@@ -16,6 +17,7 @@ export const USAGE_READERS: Partial<Record<AgentKind, () => Promise<UsageReading
   claude: readClaudeUsage,
   codex: readCodexUsage,
   copilot: readCopilotUsage,
+  devin: readDevinUsage,
   grok: readGrokUsage,
   kilo: readKiloUsage,
   muse: readMuseUsage,
