@@ -122,6 +122,10 @@ object BirdsongIcons {
     val FindHistory: ImageVector by lazy {
         lineIcon("FindHistory", "M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2")
     }
+    /** The group wake bell, matching desktop and iOS. */
+    val Bell: ImageVector by lazy {
+        lineIcon("Bell", "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z", "M10 21a2.3 2.3 0 0 0 4 0")
+    }
 
     /**
      * A roomier lens than Material's (outer radius 7.5, inner 5.5, centered at 10,10) so a 7-wide, 2-thick sign fits

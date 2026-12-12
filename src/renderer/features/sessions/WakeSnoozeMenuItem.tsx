@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+import { BellIcon } from "../icons/BellIcon";
 
 /** A direct action for one group, or a flyout that lets the user pick which group to wake. */
 export function WakeSnoozeMenuItem({ groups, onWake }: { groups: readonly string[]; onWake: () => void }) {
@@ -34,6 +35,7 @@ export function WakeSnoozeMenuItem({ groups, onWake }: { groups: readonly string
   if (groups.length === 1) {
     return (
       <button type="button" role="menuitem" className="settings-item" onClick={() => wake(groups[0]!)}>
+        <BellIcon />
         Wake snoozed group
       </button>
     );
@@ -51,6 +53,7 @@ export function WakeSnoozeMenuItem({ groups, onWake }: { groups: readonly string
           event.preventDefault();
           openAndFocus();
         }}>
+        <BellIcon />
         Wake snoozed groups
         <span className="settings-shortcut" aria-hidden="true">›</span>
       </button>

@@ -151,12 +151,11 @@ export class SessionSnoozes {
     return snooze;
   }
 
-  async snoozeInGroup(sessionId: string, name: unknown, prompt?: unknown): Promise<SessionSnooze> {
+  async snoozeInGroup(sessionId: string, name: unknown): Promise<SessionSnooze> {
     const group = snoozeGroupName(name);
     if (!group) throw new Error("Enter a snooze group name.");
-    const wakePrompt = cleanSnoozePrompt(prompt);
     const session = this.getSession(sessionId);
-    const snooze: SessionSnooze = { kind: "manual", group, ...(wakePrompt && { prompt: wakePrompt }) };
+    const snooze: SessionSnooze = { kind: "manual", group };
     this.noteSnoozeChange(session);
     session.snooze = snooze;
     await this.save(sessionId);
@@ -171,7 +170,7 @@ export class SessionSnoozes {
       const { snooze } = session;
       if (snooze?.kind !== "manual" || snooze.group !== group) continue;
       this.noteSnoozeChange(session);
-      ended.push({ session, snooze, end: { kind: "manual", group }, prompt: snooze.prompt });
+      ended.push({ session, snooze, end: { kind: "manual", group } });
     }
     await endSnoozes(this.deps, ended, this.workflow);
     return ended.map(({ session }) => session.id);

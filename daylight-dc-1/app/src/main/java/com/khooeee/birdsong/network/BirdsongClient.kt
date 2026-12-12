@@ -160,11 +160,8 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 
-    suspend fun snoozeSessionInGroup(sessionId: String, group: String, prompt: String) {
-        val body = buildJsonObject {
-            put("group", group)
-            put("prompt", prompt)
-        }
+    suspend fun snoozeSessionInGroup(sessionId: String, group: String) {
+        val body = buildJsonObject { put("group", group) }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)
     }
 

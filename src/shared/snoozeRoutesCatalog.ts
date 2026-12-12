@@ -36,7 +36,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze and drops its prompt unsent. When the snooze ends, Birdsong pins the session and sends its prompt if given. Home stays pinned. Pinning cancels the snooze, including on Home.",
+      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze and drops its prompt unsent. When the snooze ends, Birdsong pins the session. Automatic triggers can also send a prompt. Home stays pinned. Pinning cancels the snooze, including on Home.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         inMinutes: "optional number — minutes from now",
@@ -47,7 +47,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
         afterSessionId: "optional string — another session's id; ends when it finishes its running and queued turns, at once if it is idle",
         group: "optional string — group name; the snooze waits for an explicit group wake",
         rememberPullRequest: "optional boolean — remember a pasted PR URL in the session (default true)",
-        prompt: "optional string — queues behind any running turn when the snooze ends, including on a group wake (not if a watched session is closed)",
+        prompt: "optional string — for automatic triggers, queues behind any running turn when the snooze ends (not if a watched session is closed)",
       },
       response: {
         sessionId: "string",
@@ -64,7 +64,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/snooze-groups/wake",
       auth: true,
-      summary: "Pin every session in a named snooze group and send their saved wake prompts.",
+      summary: "Wake and pin every session in a named snooze group.",
       body: { group: "string — group name from the session list" },
       response: { ok: "true", sessionIds: "string[] — sessions woken, empty if the group has no members" },
       example:

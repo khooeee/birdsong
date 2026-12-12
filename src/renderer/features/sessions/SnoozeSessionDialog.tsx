@@ -33,7 +33,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const promptField = useRef<HTMLTextAreaElement>(null);
-  const [kind, setKind] = useState<Trigger>(prefill?.condition ?? "time");
+  const [kind, setKind] = useState<Trigger>(prefill?.condition ?? "manual");
   const [group, setGroup] = useState(() => localStorage.getItem(LAST_GROUP_KEY) ?? "Review");
   const [initial] = useState(() => {
     const date = initialSnoozeDate(getAppSettingsCache());
@@ -82,7 +82,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
       if (kind === "manual") {
         const name = snoozeGroupName(group);
         if (!name) throw new Error("Enter a snooze group name.");
-        await window.birdsong.snoozeSessionInGroup(session.id, name, prompt);
+        await window.birdsong.snoozeSessionInGroup(session.id, name);
         localStorage.setItem(LAST_GROUP_KEY, name);
       } else if (kind === "time") {
         const date = due === initial.input ? initial.date : new Date(due);
@@ -145,16 +145,18 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
             selectedPr={selectedPr} onSelectPr={setSelectedPr}
             url={url} onChangeUrl={setUrl} disabled={saving} />
         )}
-        <label>
-          Prompt
-          <textarea ref={promptField} rows={3} placeholder="Optional" value={prompt} disabled={saving}
-            onChange={(event) => setPrompt(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-              event.preventDefault();
-              if (!event.repeat) event.currentTarget.form?.requestSubmit();
-            }} />
-        </label>
+        {kind !== "manual" && (
+          <label>
+            Prompt
+            <textarea ref={promptField} rows={3} placeholder="Optional" value={prompt} disabled={saving}
+              onChange={(event) => setPrompt(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                if (!event.repeat) event.currentTarget.form?.requestSubmit();
+              }} />
+          </label>
+        )}
         {error && <p className="snooze-error" role="alert">{error}</p>}
         <div className="snooze-actions">
           <button type="button" className="btn" disabled={saving} onClick={() => dialog.current?.close()}>Cancel</button>

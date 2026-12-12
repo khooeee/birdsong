@@ -92,7 +92,7 @@ export interface BirdsongApi {
   ) => Promise<SessionSnooze>;
   /** Snoozes until another session finishes its work; one already done ends it at once. */
   snoozeSessionAfterSession: (sessionId: string, afterSessionId: string, prompt?: string) => Promise<SessionSnooze>;
-  snoozeSessionInGroup: (sessionId: string, group: string, prompt?: string) => Promise<SessionSnooze>;
+  snoozeSessionInGroup: (sessionId: string, group: string) => Promise<SessionSnooze>;
   wakeSnoozeGroup: (group: string) => Promise<string[]>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
   addSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
