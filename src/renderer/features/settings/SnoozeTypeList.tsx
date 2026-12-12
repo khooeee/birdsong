@@ -1,13 +1,17 @@
 import { useState, type DragEvent } from "react";
+import { snoozePreferences } from "../../../shared/snoozePreferences";
 import { SNOOZE_TYPES } from "../../../shared/snoozeTypes";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 import "./snoozeTypeList.css";
 
 const catalog = new Map(SNOOZE_TYPES.map((entry) => [entry.type, entry]));
+const defaults = snoozePreferences();
 
 export function SnoozeTypeList({ draft: { snoozeTypes }, busy, onChange }: SettingsFieldsProps) {
   const [drag, setDrag] = useState<number>();
   const [before, setBefore] = useState<number>();
+  const isDefault = snoozeTypes.every((entry, index) =>
+    entry.type === defaults[index]?.type && entry.enabled === defaults[index]?.enabled);
 
   function move(from: number, to: number) {
     if (busy || from === to || to < 0 || to >= snoozeTypes.length) return;
@@ -76,6 +80,9 @@ export function SnoozeTypeList({ draft: { snoozeTypes }, busy, onChange }: Setti
           );
         })}
       </ul>
+      <button type="button" className="btn" disabled={busy || isDefault} onClick={() => onChange({ snoozeTypes: defaults })}>
+        Reset to Defaults
+      </button>
     </div>
   );
 }
