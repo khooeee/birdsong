@@ -36,8 +36,6 @@ fun TranscriptList(
     sessionId: String,
     positions: TranscriptScrollPositions,
     onDetails: (turnId: String, atEnd: Boolean) -> Unit,
-    buildablePlanId: String?,
-    onBuild: (eventId: String) -> Unit,
     scrollToBottomRequest: Int = 0,
     targetRowKey: String? = null,
     onTargetScrolled: () -> Unit = {},
@@ -119,7 +117,7 @@ fun TranscriptList(
             } else Modifier
             Box(Modifier.fillMaxWidth().then(background)) {
                 when (row) {
-                    is TranscriptRow.Reply -> ReplyBlock(client, row.turn, buildablePlanId, onBuild, onDetails, bookmark)
+                    is TranscriptRow.Reply -> ReplyBlock(client, row.turn, onDetails, bookmark)
                     is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true, bookmark = bookmark) {
                         onDetails(row.turn.id, false)
                     }

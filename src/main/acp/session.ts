@@ -1,6 +1,6 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
-import type { Session, SlashCommand } from "../../shared/session";
+import type { Session, SessionModelConfig, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionCallbacks } from "./SessionCallbacks";
@@ -12,12 +12,18 @@ import { connectAcpAgent } from "./connectAcpAgent";
 import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
+import type { LegacyAgentMode } from "./LegacyAgentMode";
 import type { SessionConfigOptions } from "./SessionConfigOptions";
 import { sessionConnectionHandlers } from "./sessionConnectionHandlers";
 import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
 import { withLoginHint } from "./withLoginHint";
+
+type AttachOptions = {
+  quiet?: boolean;
+  legacyMode?: { choice: LegacyAgentMode; forget: () => void };
+};
 
 export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
@@ -42,7 +48,7 @@ export class AcpSession extends SharedAgentConnection {
     readonly agent: AgentKind,
     readonly cwd: string,
     private cb: SessionCallbacks,
-    saved: Pick<Session, "modelConfig" | "planningMode" | "mcpServersOff"> = {},
+    saved: Pick<Session, "modelConfig" | "mcpServersOff"> = {},
   ) {
     super();
     this.mcpServersOff = saved.mcpServersOff ?? [];
@@ -51,7 +57,6 @@ export class AcpSession extends SharedAgentConnection {
       agent,
       cwd,
       modelConfig: saved.modelConfig,
-      savedPlanningMode: saved.planningMode,
       owner: this,
       sessionCallbacks: () => this.cb,
       callbacks: () => this.callbacks(),
@@ -100,26 +105,22 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   /** Reopen a persisted session via load or resume. */
-  attachExisting(sessionId: string, options?: { quiet?: boolean }): Promise<void> {
+  attachExisting(sessionId: string, options?: AttachOptions): Promise<void> {
     return this.startOnce(() => this.attachSession(sessionId, options));
   }
 
   /** Concurrent start/attach calls share one in-flight connect. */
   private startOnce(run: () => Promise<void>): Promise<void> {
     if (this.starting) return this.starting;
-    const savedMode = this.config.pendingPlanningMode;
-    if (this.sessionId && !savedMode) return Promise.resolve();
-    const open = this.sessionId
-      ? () => this.finishOpening(undefined, { model: this.config.snapshot(), planning: savedMode })
-      : run;
-    this.starting = open()
+    if (this.sessionId) return Promise.resolve();
+    this.starting = run()
       .catch((error: unknown) => { throw withLoginHint(this.agent, error); })
       .finally(() => { this.starting = null; });
     return this.starting;
   }
 
   /** Allocate a new agent session on the current connection. */
-  private async createAgentSession(config = this.config.snapshotForRestore()): Promise<void> {
+  private async createAgentSession(config = this.config.snapshot()): Promise<void> {
     const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.pipeline.runner.markIdle();
@@ -130,8 +131,8 @@ export class AcpSession extends SharedAgentConnection {
     await this.finishOpening(session.configOptions, config);
   }
 
-  private async attachSession(sessionId: string, options?: { quiet?: boolean }): Promise<void> {
-    const config = this.config.snapshotForRestore();
+  private async attachSession(sessionId: string, options?: AttachOptions): Promise<void> {
+    const config = this.config.snapshot();
     const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
@@ -147,16 +148,25 @@ export class AcpSession extends SharedAgentConnection {
       setSessionId: (id) => this.setSessionId(id),
       clearSessionId: () => this.clearSessionId(),
       resetOutput: () => this.pipeline.output.reset(),
-      onAttached: (options) => this.finishOpening(options, config),
+      onAttached: (configOptions) => this.finishOpening(configOptions, config, options?.legacyMode),
       createAgentSession: () => this.createAgentSession(config),
     }, sessionId);
   }
 
   private async finishOpening(
     options: acp.SessionConfigOption[] | null | undefined,
-    config: ReturnType<SessionConfigOptions["snapshotForRestore"]>,
+    config: SessionModelConfig | null,
+    legacyMode?: AttachOptions["legacyMode"],
   ): Promise<void> {
-    await this.config.restoreSession(options, config);
+    this.config.note(options);
+    await this.config.restore(config);
+    if (legacyMode) {
+      try {
+        if (await this.config.restoreLegacyMode(legacyMode.choice)) legacyMode.forget();
+      } catch (error) {
+        console.warn("[acp] Could not restore the mode used before Plan mode:", error);
+      }
+    }
     this.pipeline.runner.reportReady();
   }
 
@@ -230,12 +240,6 @@ export class AcpSession extends SharedAgentConnection {
       ...sessionConnectionHandlers({
         callbacks: () => this.cb,
         questions: this.pipeline.questions,
-        reviewPlan: (params) => {
-          const target = sessionRoutes.forUpdate(params.sessionId, this);
-          const record = !target.disposed && target.mirrorUpdates && !target.pipeline.runner.stopRequested &&
-            target.sessionId === params.sessionId;
-          return target.pipeline.planning.review(params, record);
-        },
         runner: this.pipeline.runner,
         isDisposed: () => this.disposed,
         noteSystem: this.pipeline.noteSystem,
@@ -264,16 +268,7 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */
   prompt(text: string, options?: { wait?: boolean; messageId?: string; queue?: boolean }): Promise<string> {
-    if (this.pipeline.planning.changingMode) return Promise.reject(new Error("Wait for Plan mode to change"));
     return this.pipeline.runner.prompt(text, options);
-  }
-
-  setPlanningMode(active: boolean): Promise<void> {
-    return this.pipeline.planning.setActive(active, this.pipeline.runner.busy);
-  }
-
-  buildPlan(eventId: string): Promise<string> {
-    return this.pipeline.planning.build(eventId, this.pipeline.runner);
   }
 
   cancel(): Promise<void> {

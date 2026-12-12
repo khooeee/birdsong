@@ -5,7 +5,6 @@ import UIKit
 final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
-    private static let lastPlanKey = "newSession.lastPlan"
     private static let lastAgentKey = "newSession.lastAgent"
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
@@ -16,11 +15,7 @@ final class NewSessionViewController: UIViewController {
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
-    private let planCheckbox = UIButton.checkbox(title: "Plan")
     private let mcpChecks = McpServerChecks()
-    private var planAgents: Set<SessionAgent>?
-    private var loadingPlanAgents = true
-    private var preferredPlan = UserDefaults.standard.bool(forKey: NewSessionViewController.lastPlanKey)
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
     private var isShellMode = false
@@ -57,7 +52,6 @@ final class NewSessionViewController: UIViewController {
         agentButton.onPick = { [weak self] agent in
             UserDefaults.standard.set(agent.rawValue, forKey: Self.lastAgentKey)
             self?.updateNameField()
-            self?.updatePlanCheckbox()
             self?.clearError()
         }
 
@@ -79,16 +73,9 @@ final class NewSessionViewController: UIViewController {
         updateNameField()
 
         pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
-        planCheckbox.changesSelectionAsPrimaryAction = false
-        planCheckbox.addAction(UIAction { [weak self] _ in
-            self?.preferredPlan.toggle()
-            self?.updatePlanCheckbox()
-        }, for: .primaryActionTriggered)
-        updatePlanCheckbox()
         let checkSpacer = UIView()
         checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let checks = UIStackView(arrangedSubviews: [planCheckbox, pinCheckbox, checkSpacer])
-        checks.spacing = 16
+        let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer])
 
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
@@ -109,11 +96,6 @@ final class NewSessionViewController: UIViewController {
         ])
         clearError()
         Task {
-            planAgents = try? await client.planningAgents()
-            loadingPlanAgents = false
-            updatePlanCheckbox()
-        }
-        Task {
             guard let choices = try? await client.sessionMcpChoices() else { return }
             mcpChecks.show(choices)
             mcpChecks.setEnabled(!isCreating)
@@ -124,7 +106,6 @@ final class NewSessionViewController: UIViewController {
         folderField.text ?? ""
     }
 
-    private var planSupported: Bool { planAgents?.contains(agentButton.agent) == true }
 
     /// The command a `!` prompt runs, or nil for an ordinary prompt or a title; empty while only the `!` is typed.
     private var shellCommand: String? {
@@ -132,14 +113,7 @@ final class NewSessionViewController: UIViewController {
     }
 
     private var canCreate: Bool {
-        !isCreating && !cwd.isEmpty && !(preferredPlan && loadingPlanAgents) && shellCommand != ""
-    }
-
-    private func updatePlanCheckbox() {
-        planCheckbox.isHidden = planAgents == nil
-        planCheckbox.isEnabled = !isCreating && planSupported
-        planCheckbox.isSelected = planSupported && preferredPlan
-        createButton.isEnabled = canCreate
+        !isCreating && !cwd.isEmpty && shellCommand != ""
     }
 
     @objc private func nameChanged() {
@@ -197,16 +171,14 @@ final class NewSessionViewController: UIViewController {
         let title = asksPrompt || name.isEmpty ? nil : name
         view.endEditing(true)
         UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
-        UserDefaults.standard.set(preferredPlan, forKey: Self.lastPlanKey)
         UserDefaults.standard.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
-        let plan: Bool? = planSupported ? preferredPlan : nil
         clearError()
         setCreating(true)
         Task {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, shell: shell, title: title, plan: plan,
+                    prompt: prompt, shell: shell, title: title,
                     mcpServersOff: mcpChecks.isHidden ? nil : mcpChecks.off
                 )
                 if session.status == .error {
@@ -243,7 +215,7 @@ final class NewSessionViewController: UIViewController {
     private func setCreating(_ creating: Bool) {
         isCreating = creating
         setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
-        updatePlanCheckbox()
+        createButton.isEnabled = canCreate
         agentButton.isEnabled = !creating
         folderField.isEnabled = !creating
         recentButton.isEnabled = !creating

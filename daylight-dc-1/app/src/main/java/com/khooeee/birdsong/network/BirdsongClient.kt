@@ -54,7 +54,6 @@ class BirdsongClient(val config: ServerConfig) {
         createFolder: Boolean = false,
         prompt: String? = null,
         title: String? = null,
-        plan: Boolean? = null,
         shell: String? = null,
         mcpServersOff: List<String>? = null,
     ): Session {
@@ -62,7 +61,6 @@ class BirdsongClient(val config: ServerConfig) {
             put("agent", agent.raw)
             put("cwd", cwd)
             put("pin", pin)
-            plan?.let { put("plan", it) }
             put("createFolder", createFolder)
             prompt?.let { put("prompt", it) }
             shell?.let { put("shell", it) }
@@ -82,20 +80,6 @@ class BirdsongClient(val config: ServerConfig) {
     /** Agents installed on the Mac; ones this build doesn't know are dropped. */
     suspend fun availableAgents(): List<SessionAgent> =
         http.sendJson<List<String>>(listOf("agents")).mapNotNull(SessionAgent::fromRaw)
-
-    suspend fun planningAgents(): Set<SessionAgent> =
-        http.sendJson<List<String>>(listOf("agents", "planning"))
-            .mapNotNull(SessionAgent::fromRaw).toSet()
-
-    suspend fun setPlanMode(active: Boolean, sessionId: String) {
-        val body = buildJsonObject { put("active", active) }
-        http.send(listOf("sessions", sessionId, "plan-mode"), "POST", body)
-    }
-
-    suspend fun buildPlan(eventId: String, sessionId: String) {
-        val body = buildJsonObject { put("eventId", eventId) }
-        http.send(listOf("sessions", sessionId, "build-plan"), "POST", body)
-    }
 
     /** Installed agents with usage to show, in display order. */
     suspend fun usageAgents(): List<UsageAgent> = http.sendJson(listOf("usage"))

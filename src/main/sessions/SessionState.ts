@@ -4,7 +4,6 @@ import type { Session } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "../acp/session";
 import { WarmSessionPool } from "../acp/WarmSessionPool";
-import { agentOffersPlanning } from "../acp/agentOffersPlanning";
 import { AgentForkSupport } from "../acp/AgentForkSupport";
 import { AgentSteeringSupport } from "../acp/AgentSteeringSupport";
 import { prependPinnedInLists } from "../railLists/prependPinnedInLists";
@@ -91,16 +90,13 @@ export class SessionState {
   sessionPayload(session: ManagedSession): Session {
     const {
       resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits,
-      workflowRun: _workflowRun, ...summary
+      workflowRun: _workflowRun, legacyAgentMode: _legacyAgentMode, ...summary
     } = session;
-    const offersPlanning = session.supportsPlanning ??
-      (!!session.planningMode || (session.status === "idle" && agentOffersPlanning(session.agent)));
     const snooze = withLiveSnoozeTitle(session.snooze, this.sessions);
     return {
       ...summary,
       ...(snooze && { snooze }),
       workflow: workflowProgress(session, this.sessions),
-      planActive: offersPlanning ? !!session.planningMode : undefined,
       ...this.forkSupport.flags(session.agent),
       ...(session.id === this.home ? { home: true } : {}),
     };

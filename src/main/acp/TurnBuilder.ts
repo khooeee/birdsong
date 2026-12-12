@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { latestAgentTurn } from "../../shared/latestAgentTurn";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 import { finalizeStalledTurns } from "../sessions/finalizeStalledTurns";
 import { aggregateFileChanges } from "./aggregateFileChanges";
@@ -148,23 +147,6 @@ export class TurnBuilder {
     if (!turn) return;
     turn.events = turn.events.map((event) => (event.id === item.id ? { ...item } : event));
     this.emit(turn);
-  }
-
-  latestPlan(sessionId: string | null): TranscriptItem | undefined {
-    const turn = latestAgentTurn(this.turns);
-    if (turn?.status !== "complete" || !sessionId || turn.assistant?.planAgentSessionId !== sessionId) return;
-    return turn.assistant;
-  }
-
-  markPlan(turnId: string, sessionId: string, proposal?: string): void {
-    const turn = this.turns.find((entry) => entry.id === turnId);
-    if (!turn || turn.status !== "running") return;
-    const reply = turn.assistant;
-    const text = proposal || reply?.text.trim();
-    if (!text) return;
-    if (reply && reply.text.trim() !== text) turn.events = [...turn.events, reply];
-    const item = reply?.text.trim() === text ? reply : { id: randomUUID(), role: "assistant" as const, at: Date.now(), text };
-    turn.assistant = { ...item, planAgentSessionId: sessionId };
   }
 
   /** Mark a non-active running turn complete (unused prompt orphan). */

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
-import type { PlanningMode } from "../../shared/planningMode";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
@@ -10,7 +9,6 @@ import { PendingPermissions } from "./PendingPermissions";
 import { PendingQuestions } from "./PendingQuestions";
 import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
-import { SessionPlanning } from "./SessionPlanning";
 import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
@@ -22,7 +20,6 @@ type Deps = {
   agent: AgentKind;
   cwd: string;
   modelConfig?: SessionModelConfig;
-  savedPlanningMode?: PlanningMode;
   owner: AcpSession;
   /** The adopted callbacks, read on each call so a warm session can rebind them. */
   sessionCallbacks: () => SessionCallbacks;
@@ -60,10 +57,8 @@ export function sessionPipeline(deps: Deps) {
     connection: deps.connection,
     sessionId: deps.sessionId,
     onModelConfig: (config) => sessionCallbacks().onModelConfig(config),
-    onPlanningMode: (available, mode) => sessionCallbacks().onPlanningMode?.(available, mode),
     pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
-  }, deps.modelConfig, deps.savedPlanningMode);
-  const planning = new SessionPlanning(deps.agent, config.planning, turns, deps.sessionId);
+  }, deps.modelConfig);
   const noteSystem = (text: string, turnId?: string) => {
     if (deps.isDisposed() || !deps.mirroring()) return;
     turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
@@ -79,7 +74,6 @@ export function sessionPipeline(deps: Deps) {
     output,
     questions,
     permissions,
-    planning,
     callbacks: deps.sessionCallbacks,
     connection: deps.connection,
     sessionId: deps.sessionId,
@@ -98,7 +92,6 @@ export function sessionPipeline(deps: Deps) {
     cwd: deps.cwd,
     turns,
     output,
-    planning,
     callbacks: deps.callbacks,
     mirroring: deps.mirroring,
     applyThreadStatus: (status) => runner.applyThreadStatus(status),
@@ -110,8 +103,7 @@ export function sessionPipeline(deps: Deps) {
       deps.setMirrorUpdates(true);
     },
     onConfigOptions: (options) => config.note(options),
-    onCurrentMode: (modeId) => config.planning.noteCurrentMode(modeId),
     owner: deps.owner,
   });
-  return { questions, permissions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
+  return { questions, permissions, output, turns, runner, config, updates, finishPending, noteSystem };
 }

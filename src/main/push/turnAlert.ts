@@ -6,6 +6,5 @@ import type { TranscriptTurn } from "../../shared/transcript";
 export function turnAlert(session: Session, turn: TranscriptTurn | undefined): { title: string; body: string } {
   const line = session.title.split("\n").find((item) => item.trim()) ?? "Birdsong";
   const reply = clipText(turn?.assistant?.text ?? "", 120);
-  const title = turn?.assistant?.planAgentSessionId ? `Plan ready: ${line}` : line;
-  return { title: clipText(title, 120), body: reply || "Finished" };
+  return { title: clipText(line, 120), body: reply || "Finished" };
 }

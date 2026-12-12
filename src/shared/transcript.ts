@@ -28,8 +28,6 @@ export interface TranscriptItem {
   at: number;
   /** Waiting behind an in-flight prompt (not yet sent to the agent). */
   queued?: boolean;
-  /** Final plan reply, tied to the agent session that proposed it. */
-  planAgentSessionId?: string;
   toolCallId?: string;
   toolStatus?: string;
   toolTitle?: string;

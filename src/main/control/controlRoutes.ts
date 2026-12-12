@@ -6,7 +6,6 @@ import { controlCatalogJson } from "./controlCatalogJson";
 import { toRemoteTurn } from "../remote/toRemoteTurn";
 import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
-import { handlePlanRequest } from "./planRoutes";
 import { handlePermissionRequest } from "./permissionRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
@@ -51,7 +50,6 @@ export async function handleControlRequest(
 
     if (await handleDraftRequest(req, res, method, pathname, sessions.composerDrafts)) return;
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
-    if (await handlePlanRequest(req, res, method, pathname, sessions)) return;
     if (await handlePermissionRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
     if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;

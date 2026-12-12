@@ -9,7 +9,6 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let id: String
     let title: String
     let agent: String
-    let agentSessionId: String?
     let cwd: String
     /// Roots of the session's Files view; absent from an older Mac app.
     let workingFolders: [WorkingFolder]?
@@ -25,8 +24,6 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let modelConfig: SessionModelConfig?
     /// Context window tokens; absent until the agent reports them, or from an older Mac app.
     let usage: SessionUsage?
-    /// Absent when Plan mode isn't offered or the Mac predates remote planning.
-    let planActive: Bool?
     /// A turn finished while the session was off screen; absent from an older Mac app.
     var unread: Bool?
     /// Labels the rail filters by; absent when there are none, or from an older Mac app.

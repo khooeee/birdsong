@@ -16,7 +16,6 @@ import { stoppedItem } from "./stoppedItem";
 /** Sends prompts (or steers), tracks whether a turn is running, and cancels it. */
 export class PromptRunner {
   private turnRunning = false;
-  private enqueuing = 0;
   private remoteTurnActive: boolean | null = null;
   private stopping = false;
   private promptTurnId: string | null = null;
@@ -28,23 +27,15 @@ export class PromptRunner {
 
   constructor(private host: PromptHost) {
     this.completion = new PromptCompletion(() => {
-      if (this.promptTurnId) {
-        host.planning.complete(this.promptTurnId);
-        host.turns.complete(this.promptTurnId);
-      }
+      if (this.promptTurnId) host.turns.complete(this.promptTurnId);
       host.callbacks().onPromptComplete();
     });
     this.prompts = new PromptQueue((text) => this.runPrompt(text), queuedPromptTurns(host));
-    // Planning follow-ups get their own turn and supersede the previous proposal.
-    this.delivery = createPromptDelivery(host, this.prompts, this.midTurn, () => this.turnRunning && !host.planning.active);
+    this.delivery = createPromptDelivery(host, this.prompts, this.midTurn, () => this.turnRunning);
   }
 
   get stopRequested(): boolean {
     return this.stopping;
-  }
-
-  get busy(): boolean {
-    return this.turnRunning || this.completion.requestPending || this.enqueuing > 0;
   }
 
   configureDelivery(meta: unknown): void {
@@ -77,11 +68,9 @@ export class PromptRunner {
     const error = state === "failed" ? summary || "Claude's self-started turn failed" : undefined;
     host.output.finish(state === "completed" ? "status unavailable" : "interrupted");
     host.output.reset();
-    const planReady = state === "stopped" && !this.stopping && host.planning.hasReview(id);
-    if ((state === "stopped" && !planReady) || state === "disconnected") this.stopTurn(id);
+    if (state === "stopped" || state === "disconnected") this.stopTurn(id);
     else {
       if (error) host.noteSystem(error, id);
-      if (state === "completed" || planReady) host.planning.complete(id);
       host.turns.complete(id);
     }
     this.autonomousTurnId = null;
@@ -91,7 +80,7 @@ export class PromptRunner {
     if (state === "disconnected") this.prompts.clearPending();
     else if (this.turnRunning && this.promptTurnId) host.turns.activateTurn(this.promptTurnId);
     else host.callbacks().onStatus(error ? "error" : "ready", error);
-    if ((state === "completed" || planReady) && !this.turnRunning) host.callbacks().onPromptComplete();
+    if (state === "completed" && !this.turnRunning) host.callbacks().onPromptComplete();
     this.prompts.setPaused(false);
   }
 
@@ -113,17 +102,16 @@ export class PromptRunner {
   /** Pass `{ wait: false }` to return the turn id before the turn finishes, `{ queue: true }` to never steer. */
   async prompt(
     text: string,
-    options?: { wait?: boolean; displayText?: string; messageId?: string; queue?: boolean },
+    options?: { wait?: boolean; messageId?: string; queue?: boolean },
   ): Promise<string> {
     const { host } = this;
     if (!host.sessionId() || host.isDisposed()) throw new Error("Session not ready");
     host.showUpdates();
     const userItem: TranscriptItem = {
-      id: options?.messageId ?? randomUUID(), role: "user", text: options?.displayText ?? text, at: Date.now(),
+      id: options?.messageId ?? randomUUID(), role: "user", text, at: Date.now(),
     };
     // A steer uses the active turn. A prompt opens its own before requesting output.
-    this.enqueuing += 1;
-    const decision = await this.delivery.enqueue(text, options?.queue).finally(() => { this.enqueuing -= 1; });
+    const decision = await this.delivery.enqueue(text, options?.queue);
     if (decision.mode !== "prompt") host.output.reset();
     let turnId: string;
     if (decision.mode === "injected") {
@@ -262,13 +250,12 @@ export class PromptRunner {
       prompt,
     });
     const stopReason = (await this.midTurn.settled()) ?? response.stopReason;
-    const planReady = stopReason === "cancelled" && !this.stopping && host.planning.hasReview(this.promptTurnId);
     if (!this.autonomousTurnId && this.remoteTurnActive !== true) {
       host.finishPending(stopReason === "end_turn" ? "status unavailable" : "interrupted");
     }
-    this.completion.finish(planReady ? "end_turn" : stopReason);
+    this.completion.finish(stopReason);
     this.markSettled("ready");
-    return planReady || stopReason !== "cancelled";
+    return stopReason !== "cancelled";
   }
 
   private failPrompt(msg: string): void {

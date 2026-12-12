@@ -5,7 +5,6 @@ import type { SessionOutput } from "./SessionOutput";
 import type { TurnBuilder } from "./TurnBuilder";
 import type { PendingPermissions } from "./PendingPermissions";
 import type { PendingQuestions } from "./PendingQuestions";
-import type { SessionPlanning } from "./SessionPlanning";
 import type { UsageLimitResolver } from "./UsageLimitResolver";
 
 /** What PromptRunner needs from its AcpSession. */
@@ -14,7 +13,6 @@ export type PromptHost = {
   output: SessionOutput;
   questions: PendingQuestions;
   permissions: PendingPermissions;
-  planning: SessionPlanning;
   callbacks: () => SessionCallbacks;
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;

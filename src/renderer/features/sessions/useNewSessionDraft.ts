@@ -76,7 +76,6 @@ export function useNewSessionDraft(agent: AgentKind | undefined, cwd: string, mc
   return {
     id: draft?.choices ? draft.id : undefined,
     options: draft?.choices?.options ?? [],
-    supportsPlanning: draft?.choices?.supportsPlanning,
     supportsSteering: draft?.choices?.supportsSteering,
     commands: draft?.commands ?? [],
     loading: !!agent && !!cwd.trim() && !draft?.choices && !draft?.error && !draft?.missingFolder,

@@ -59,9 +59,6 @@ export async function createSession(
     if (claimed) claimed.adopt(agents.callbacksFor(session));
     else await acp.start();
     session.agentSessionId = acp.sessionId;
-    if (input.plan !== undefined && input.plan !== acp.config.planning.active) {
-      await acp.setPlanningMode(input.plan);
-    }
     if (claimed) setSessionStatus(state, id, "ready", null);
     else state.emitSessions();
   } catch (err) {

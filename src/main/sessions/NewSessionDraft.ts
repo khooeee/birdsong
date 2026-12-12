@@ -25,7 +25,6 @@ function configChoices(acp: AcpSession): SessionConfigSelect[] {
 function draftChoices(acp: AcpSession): NewSessionDraftChoices {
   return {
     options: configChoices(acp),
-    supportsPlanning: acp.config.planning.available,
     supportsSteering: getAppSettings().agentSteering[acp.agent],
   };
 }

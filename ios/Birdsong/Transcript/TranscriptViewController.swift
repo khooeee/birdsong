@@ -29,8 +29,6 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         onFailed: { [weak self] title, message in self?.showError(message, title: title) }
     )
     private let modelConfigBar: ModelConfigBar
-    let planning: TranscriptPlanning
-    var displayedBuildableTurnId: String?
     private(set) lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private(set) lazy var dataSource = makeDataSource()
 
@@ -50,7 +48,6 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         subscription = EventSubscription(client: client, path: ["sessions", session.id, "events"], query: query)
         sessionSubscription = EventSubscription(client: client, path: ["events"])
         modelConfigBar = ModelConfigBar(client: client, sessionId: session.id)
-        planning = TranscriptPlanning(client: client, sessionId: session.id)
         draft = client.composerDraft(sessionId: session.id)
         bookmarks = TranscriptBookmarks(client: client, sessionId: session.id)
         super.init(nibName: nil, bundle: nil)
@@ -91,10 +88,6 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         modelConfigBar.modelConfig = session.modelConfig
         modelConfigBar.usage = session.usage
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
-        modelConfigBar.onChangePlan = { [weak self] active in self?.planning.setMode(active) }
-        planning.onUpdate = { [weak self] in self?.updatePlanning() }
-        planning.onError = { [weak self] error in self?.showError(error) }
-        updatePlanning()
         composer.addAccessory(modelConfigBar)
         PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
         pullRequests.presenter = self
@@ -195,7 +188,6 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
                 pullRequests.update(current.pullRequestUrls)
                 modelConfigBar.modelConfig = current.modelConfig
                 modelConfigBar.usage = current.usage
-                updatePlanning()
                 updateComposer()
             }
             if current?.unread == true { markRead() }
@@ -211,17 +203,6 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     private func markRead() {
         guard UIApplication.shared.applicationState != .background else { return }
         Task { try? await client.setUnread(false, sessionId: session.id) }
-    }
-
-    private func updatePlanning() {
-        composer.isPlanning = session.planActive == true
-        modelConfigBar.showPlan(
-            active: session.planActive,
-            enabled: !planning.busy && session.status != .running && session.status != .connecting
-        )
-        if planning.buildableTurnId(session: session, turns: turns) != displayedBuildableTurnId {
-            apply(changed: [])
-        }
     }
 
     private func send(_ text: String) {

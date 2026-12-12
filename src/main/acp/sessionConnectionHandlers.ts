@@ -12,7 +12,6 @@ type SessionConnectionHost = {
   /** Read on every call: adopting a warm session rebinds its callbacks. */
   callbacks: () => SessionCallbacks;
   questions: PendingQuestions;
-  reviewPlan: (params: Parameters<ConnectHandlers["onPermission"]>[0]) => Awaited<ReturnType<ConnectHandlers["onPermission"]>> | undefined;
   runner: PromptRunner;
   isDisposed: () => boolean;
   noteSystem: (text: string) => void;
@@ -31,7 +30,6 @@ type SessionConnectionHost = {
 export function sessionConnectionHandlers({
   callbacks,
   questions,
-  reviewPlan,
   runner,
   isDisposed,
   noteSystem,
@@ -52,8 +50,6 @@ export function sessionConnectionHandlers({
       else callbacks().onStatus("error", message);
     },
     onPermission: async (params, signal) => {
-      const plan = reviewPlan(params);
-      if (plan) return plan;
       if (getAppSettings().askAgentPermissions) {
         const target = pipelineFor(params.sessionId);
         return target ? askUserPermission(target, params, signal) : { outcome: { outcome: "cancelled" } };

@@ -22,7 +22,6 @@ export type SessionMeta = Pick<
   | "agentSessionId"
   | "usage"
   | "modelConfig"
-  | "planningMode"
   | "mcpServersOff"
   | "cron"
   | "autoTitle"
@@ -35,7 +34,7 @@ export type SessionMeta = Pick<
   | "handoffPending"
   | "pullRequestEdits"
   | "workflowRun"
->;
+> & { planningMode?: ManagedSession["legacyAgentMode"] };
 
 function readUsage(value: unknown): SessionUsage | undefined {
   if (!value || typeof value !== "object") return undefined;
@@ -79,8 +78,8 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       agentSessionId: parsed.agentSessionId ?? null,
       usage: readUsage(parsed.usage),
       modelConfig: readModelConfig(parsed.modelConfig),
-      planningMode: typeof parsed.planningMode?.configId === "string" && typeof parsed.planningMode.previousValue === "string"
-        ? parsed.planningMode : undefined,
+      planningMode: typeof parsed.planningMode?.configId === "string" &&
+        typeof parsed.planningMode.previousValue === "string" ? parsed.planningMode : undefined,
       mcpServersOff: readNameList(parsed.mcpServersOff),
       cron: parsed.cron === true || undefined,
       autoTitle: parsed.autoTitle === true || undefined,

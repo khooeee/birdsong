@@ -144,12 +144,6 @@ export function registerIpc({
   ipcMain.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
     await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
   });
-  ipcMain.handle("session:setPlanningMode", (_e, sessionId: string, active: boolean) =>
-    sessions.setPlanningMode(sessionId, active),
-  );
-  ipcMain.handle("session:buildPlan", (_e, sessionId: string, eventId: string) =>
-    sessions.buildPlan(sessionId, eventId),
-  );
   ipcMain.handle("session:configMenu", (event, sessionId: string, category: ConfigMenuCategory) =>
     sessions.showConfigMenu(BrowserWindow.fromWebContents(event.sender), sessionId, category),
   );

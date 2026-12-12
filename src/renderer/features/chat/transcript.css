@@ -70,13 +70,13 @@ html[data-details="hidden"] .event-timestamp {
 }
 
 html[data-details="hidden"] .message.user .kind-pill,
-html[data-details="hidden"] .message.assistant:not(.plan-reply) .kind-pill {
+html[data-details="hidden"] .message.assistant .kind-pill {
   display: none;
 }
 
 /* Drop the header row when zen hid everything in it (user/assistant only had pill + timestamp). */
 html[data-details="hidden"] .message.user > .row:not(:has(.tool-status)):not(:has(.queued-status)),
-html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(.tool-status)):not(:has(.queued-status)) {
+html[data-details="hidden"] .message.assistant > .row:not(:has(.tool-status)):not(:has(.queued-status)) {
   display: none;
 }
 
@@ -99,24 +99,6 @@ html[data-details="hidden"] .message.assistant:not(.plan-reply) > .row:not(:has(
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--bg-3);
-}
-
-.plan-reply .kind-pill {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.plan-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-block-start: var(--space-3);
-}
-
-.plan-error {
-  color: var(--danger-text);
-  font-size: var(--font-ui-size);
 }
 
 .kind-pill.permission,

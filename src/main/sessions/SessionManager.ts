@@ -47,7 +47,6 @@ import { showSessionConfigMenu } from "./showSessionConfigMenu";
 import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
 import { setSessionUnread } from "./setSessionUnread";
-import { setSessionPlanningMode } from "./setSessionPlanningMode";
 import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
@@ -243,15 +242,6 @@ export class SessionManager {
   /** Reopen an archived on-disk session onto the rail without changing the desktop's active tab. */
   reopenSession(sessionId: string): Promise<Session | null> {
     return reopenArchivedSession(this.deps, sessionId);
-  }
-
-  setPlanningMode(sessionId: string, active: boolean): Promise<void> {
-    return setSessionPlanningMode(this.deps, sessionId, active);
-  }
-
-  async buildPlan(sessionId: string, eventId: string): Promise<void> {
-    this.workflows.noteReply(sessionId);
-    await promptSession(this.deps, sessionId, { planEventId: eventId }, { fromUser: true });
   }
 
   /** Send `resume` to every session interrupted by quitting. */

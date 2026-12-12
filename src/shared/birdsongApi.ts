@@ -115,8 +115,6 @@ export interface BirdsongApi {
   setSessionBookmark: (sessionId: string, turnId: string, eventId: string, saved: boolean) => Promise<SessionBookmarkSnapshot>;
   onSessionBookmarks: (cb: (event: { sessionId: string; snapshot: SessionBookmarkSnapshot }) => void) => () => void;
   sendPrompt: (sessionId: string, text: string, draftRevision?: number) => Promise<void>;
-  setPlanningMode: (sessionId: string, active: boolean) => Promise<void>;
-  buildPlan: (sessionId: string, eventId: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
