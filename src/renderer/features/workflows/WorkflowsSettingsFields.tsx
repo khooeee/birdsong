@@ -4,7 +4,6 @@ import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { exampleWorkflow } from "./exampleWorkflow";
 import type { useWorkflowsEditor } from "./useWorkflowsEditor";
 import { WorkflowForm } from "./WorkflowForm";
-import { workflowSummary } from "./workflowSummary";
 import "../crons/crons.css";
 import "./workflows.css";
 
@@ -30,10 +29,9 @@ export function WorkflowsSettingsFields({ editor, busy }: { editor: ReturnType<t
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}
       <ul className="crons-list">
         {workflows.map((workflow, index) => (
-          <li key={workflow.name} className="cron-row">
+          <li key={workflow.name} className="cron-row workflow-list-item">
             <div className="cron-details">
               <h3>{workflow.name}</h3>
-              <p className="cron-summary">{workflowSummary(workflow)}</p>
             </div>
             <div className="cron-actions">
               <button type="button" className="btn" disabled={blocked} onClick={() => edit(index)}>Edit</button>
