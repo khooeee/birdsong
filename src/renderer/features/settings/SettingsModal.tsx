@@ -12,6 +12,7 @@ import { useWorkflowsEditor } from "../workflows/useWorkflowsEditor";
 import { WorkflowsSettingsFields } from "../workflows/WorkflowsSettingsFields";
 import { voiceKeyPresence } from "../voice/voiceKeyPresence";
 import { chordFromEvent, matchesKeybinding } from "../shortcuts/desktopKeybindings";
+import { AgentSettingsFields } from "./AgentSettingsFields";
 import { getAppSettingsCache, patchAppSettings } from "./appSettingsCache";
 import { draftFromSettings } from "./draftFromSettings";
 import { GeneralSettingsFields } from "./GeneralSettingsFields";
@@ -220,6 +221,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         <SettingsPanel titleId={titleId} section="general" active={section}>
           <div className="settings-fields">
             <GeneralSettingsFields draft={draft} busy={busy} onChange={onChange} />
+          </div>
+        </SettingsPanel>
+        <SettingsPanel titleId={titleId} section="agent" active={section}>
+          <div className="settings-fields">
+            <AgentSettingsFields draft={draft} busy={busy} onChange={onChange} />
           </div>
         </SettingsPanel>
         <SettingsPanel titleId={titleId} section="home" active={section}>

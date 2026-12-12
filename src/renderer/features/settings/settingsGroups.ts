@@ -1,5 +1,6 @@
 import { HouseIcon } from "../icons/HouseIcon";
 import { MicIcon } from "../voice/MicIcon";
+import { AgentIcon } from "./AgentIcon";
 import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
 import { KeyboardIcon } from "./KeyboardIcon";
@@ -15,6 +16,7 @@ export const settingsGroups = [
     label: null,
     sections: [
       { id: "general", label: "General", Icon: GearIcon },
+      { id: "agent", label: "Agent", Icon: AgentIcon },
       { id: "home", label: "Home", Icon: HouseIcon },
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
