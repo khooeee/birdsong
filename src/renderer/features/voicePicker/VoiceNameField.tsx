@@ -34,7 +34,7 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
     <div className="settings-field">
       <InworldPicker
         label="Voice"
-        placeholder="Voice ID, e.g. Sarah"
+        placeholder="Voice ID, e.g. Rupert"
         items={voices}
         optionsFor={voiceOptions}
         value={chosen?.voiceId ?? value}
