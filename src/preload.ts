@@ -1,5 +1,4 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { CursorAskQuestionRequest } from "./shared/agentRequests";
 import type { AppSettings } from "./shared/appSettings";
 import type { CreateSessionInput } from "./shared/createSessionInput";
 import type { FindInSessionsHit } from "./shared/findInSessionsHit";
@@ -74,8 +73,8 @@ const api: BirdsongApi = {
   resumeInterrupted: () => ipcRenderer.invoke("sessions:resumeInterrupted"),
   answerPermission: (sessionId, requestId, optionId) =>
     ipcRenderer.invoke("session:answerPermission", sessionId, requestId, optionId),
-  respondAskQuestion: (requestId, outcome) =>
-    ipcRenderer.invoke("session:askQuestion", requestId, outcome),
+  answerQuestion: (sessionId, requestId, reply) =>
+    ipcRenderer.invoke("session:answerQuestion", sessionId, requestId, reply),
   pickFolder: (startPath?: string) => ipcRenderer.invoke("fs:pickFolder", startPath),
   confirmCreateFolder: (path: string) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
   getCrons: () => ipcRenderer.invoke("crons:get"),
@@ -155,8 +154,6 @@ const api: BirdsongApi = {
     subscribe<{ sessionId: string; subagentId: string; turn: TranscriptTurn }>("subagent:turn", cb),
   onTranscriptReset: (cb) =>
     subscribe<{ sessionId: string; turns: TranscriptTurn[]; draft?: string }>("transcript:reset", cb),
-  onQuestionSettled: (cb) => subscribe<{ requestId: string }>("question:settled", cb),
-  onAskQuestion: (cb) => subscribe<CursorAskQuestionRequest>("ask-question", cb),
   onPromptComplete: (cb) => {
     const unsubscribe = subscribe<{ sessionId: string; announced?: boolean }>("prompt:complete", cb);
     ipcRenderer.send("prompt:completionListenerReady");

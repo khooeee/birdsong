@@ -16,7 +16,7 @@ import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
 import { ControlServer } from "./main/control/ControlServer";
 import { CronScheduler } from "./main/crons/CronScheduler";
 import { notifyCronFailed } from "./main/crons/notifyCronFailed";
-import { PermissionAlerts } from "./main/notifications/PermissionAlerts";
+import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
 import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
@@ -70,7 +70,7 @@ const voice = new VoiceAgent({
 });
 const fileOpens = new FileOpenQueue(sessions, () => mainWindow);
 const control = new ControlServer(sessions, voice, (paths) => fileOpens.add(paths));
-new PermissionAlerts(sessions, control.push, () => mainWindow);
+new WaitingAlerts(sessions, control.push, () => mainWindow);
 sessions.setObserver(voice.observer);
 
 const railMode = () => sessions.getSettings().railMode;

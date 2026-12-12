@@ -1,12 +1,11 @@
 import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
-import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
+import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
 import type { PlanningMode } from "../../shared/planningMode";
 import type { TranscriptTurn } from "../../shared/transcript";
 
 export interface SessionCallbacks {
-  onQuestionSettled?: (requestId: string) => void;
   onPromptStart?: () => void;
   onPromptComplete: () => void;
   /** Continue after a usage reset (epoch ms), optionally resending the refused prompt. */
@@ -29,7 +28,10 @@ export interface SessionCallbacks {
   /** A turn in one of this session's subagent transcripts started or changed. */
   onSubagentTurn?: (subagentId: string, turn: TranscriptTurn) => void;
   onStatus: (status: "connecting" | "ready" | "running" | "error" | "idle", error?: string | null) => void;
-  onAskQuestion: (req: CursorAskQuestionRequest) => void;
+  /** The oldest agent question waiting for the user changed; null when none is left. */
+  onQuestion?: (question: AgentQuestion | null) => void;
+  /** A cron started the session; it skips questions instead of waiting. */
+  cronRun?: () => boolean;
   /** The oldest permission request waiting for the user changed; null when none is left. */
   onPermissionRequest?: (request: AgentPermissionRequest | null) => void;
   getSessionTitle: () => string;

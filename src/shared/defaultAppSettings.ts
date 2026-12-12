@@ -7,6 +7,7 @@ export function defaultAppSettings(): AppSettings {
     soundEnabled: true,
     promptSuggestions: true,
     askAgentPermissions: false,
+    agentQuestions: false,
     railWidth: 160,
     railMode: "sessions",
     explorerWidth: 240,

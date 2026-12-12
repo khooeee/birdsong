@@ -3,7 +3,7 @@ import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
 import type { WorkingFolder } from "./workingFolder";
 import type { GitDiffScope, GitDiffSnapshot, GitFilePatch } from "./gitDiff";
 import type { ActiveTabId } from "./activeTabId";
-import type { CursorAskQuestionRequest } from "./agentRequests";
+import type { AgentQuestionReply } from "./agentQuestionReply";
 import type { AgentKind } from "./agentKind";
 import type { AgentUsage } from "./agentUsage";
 import type { AgentHealth } from "./agentHealth";
@@ -123,16 +123,8 @@ export interface BirdsongApi {
   resumeInterrupted: () => Promise<void>;
   /** Answer a tool call waiting for approval; false when it is no longer waiting. */
   answerPermission: (sessionId: string, requestId: string, optionId: string) => Promise<boolean>;
-  respondAskQuestion: (
-    requestId: string,
-    outcome:
-      | {
-          outcome: "answered";
-          answers: Array<{ questionId: string; selectedOptionIds: string[] }>;
-        }
-      | { outcome: "skipped"; reason?: string }
-      | { outcome: "cancelled" },
-  ) => Promise<void>;
+  /** Answer or skip the agent question a session waits on; false when it is gone or the reply does not fit it. */
+  answerQuestion: (sessionId: string, requestId: string, reply: AgentQuestionReply) => Promise<boolean>;
   pickFolder: (startPath?: string) => Promise<string | null>;
   /** Ask to create `path` when it doesn't exist; false when the user declines. */
   confirmCreateFolder: (path: string) => Promise<boolean>;
@@ -273,8 +265,6 @@ export interface BirdsongApi {
   onTranscriptReset: (
     cb: (payload: { sessionId: string; turns: TranscriptTurn[]; draft?: string }) => void,
   ) => () => void;
-  onQuestionSettled: (cb: (payload: { requestId: string }) => void) => () => void;
-  onAskQuestion: (cb: (req: CursorAskQuestionRequest) => void) => () => void;
   /** `announced`: the voice agent will speak about it, so skip the completion sound. */
   onPromptComplete: (cb: (payload: { sessionId: string; announced?: boolean }) => void) => () => void;
   /** A session's mic: start voice for that session (moving it from any other), or stop it there. */

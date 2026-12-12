@@ -17,7 +17,6 @@ export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
   const turns = agentTurns(await ctx.sessions.getTranscript(session.id));
   const latest = turns.at(-1);
   const finished = turns.findLast((turn) => turn.status !== "running");
-  const question = [...ctx.questions.values()].find((request) => request.sessionId === session.id);
   const searching = ctx.searching();
   const unannounced = ctx.takeNotices();
   return {
@@ -25,7 +24,7 @@ export async function getStatusTool(ctx: VoiceToolContext): Promise<unknown> {
     ...(session.error ? { error: session.error } : {}),
     ...(latest?.status === "running" ? { current: turnSnapshot(latest) } : {}),
     ...(finished ? { lastResult: turnSnapshot(finished) } : {}),
-    ...(question ? { question: questionPayload(question) } : {}),
+    ...(session.question ? { question: questionPayload(session.question) } : {}),
     ...(session.permissionRequest ? { permission: permissionPayload(session.permissionRequest) } : {}),
     ...(searching.length ? { searching } : {}),
     ...(unannounced.length ? { unannounced } : {}),

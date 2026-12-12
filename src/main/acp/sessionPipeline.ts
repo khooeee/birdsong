@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
+import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { PlanningMode } from "../../shared/planningMode";
 import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
@@ -8,6 +9,7 @@ import type { AcpSession } from "./session";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import { PendingPermissions } from "./PendingPermissions";
 import { PendingQuestions } from "./PendingQuestions";
+import { askUserQuestion } from "./askUserQuestion";
 import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
 import { SessionPlanning } from "./SessionPlanning";
@@ -42,11 +44,7 @@ type Deps = {
 /** Turns, prompts, questions, permission requests, and update routing for one AcpSession. */
 export function sessionPipeline(deps: Deps) {
   const sessionCallbacks = deps.sessionCallbacks;
-  const questions = new PendingQuestions(
-    deps.id,
-    (req) => sessionCallbacks().onAskQuestion(req),
-    (requestId) => sessionCallbacks().onQuestionSettled?.(requestId),
-  );
+  const questions = new PendingQuestions((question) => sessionCallbacks().onQuestion?.(question));
   const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
@@ -68,6 +66,8 @@ export function sessionPipeline(deps: Deps) {
     if (deps.isDisposed() || !deps.mirroring()) return;
     turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
   };
+  const ask = (question: AgentQuestion, signal?: AbortSignal) =>
+    askUserQuestion({ questions, noteSystem, cronRun: () => sessionCallbacks().cronRun?.() ?? false }, question, signal);
   const finishPending = (status: string) => {
     questions.cancel();
     permissions.cancel();
@@ -113,5 +113,5 @@ export function sessionPipeline(deps: Deps) {
     onCurrentMode: (modeId) => config.planning.noteCurrentMode(modeId),
     owner: deps.owner,
   });
-  return { questions, permissions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
+  return { questions, ask, permissions, output, turns, runner, config, planning, updates, finishPending, noteSystem };
 }

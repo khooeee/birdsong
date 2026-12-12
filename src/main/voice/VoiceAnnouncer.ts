@@ -1,5 +1,5 @@
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
-import type { CursorAskQuestionRequest } from "../../shared/agentRequests";
+import type { AgentQuestion } from "../../shared/agentQuestion";
 import { agentTurns } from "../../shared/agentTurns";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
@@ -11,9 +11,6 @@ import type { VoiceNotices } from "./VoiceNotices";
  * Other sessions are never announced, so their finished turns play the usual completion sound.
  */
 export class VoiceAnnouncer implements SessionObserver {
-  /** Open agent questions by request id (kept while voice is off too, for get_status). */
-  readonly questions = new Map<string, CursorAskQuestionRequest>();
-
   constructor(
     private readonly sessions: SessionManager,
     private readonly notices: VoiceNotices,
@@ -36,13 +33,8 @@ export class VoiceAnnouncer implements SessionObserver {
     return false;
   }
 
-  askQuestion(request: CursorAskQuestionRequest): void {
-    this.questions.set(request.requestId, request);
-    if (this.isVoiced(request.sessionId)) this.notices.push(voiceNoticeText.question(request));
-  }
-
-  questionSettled(requestId: string): void {
-    this.questions.delete(requestId);
+  questionAsked(sessionId: string, question: AgentQuestion): void {
+    if (this.isVoiced(sessionId)) this.notices.push(voiceNoticeText.question(question));
   }
 
   permissionRequested(sessionId: string, request: AgentPermissionRequest): void {

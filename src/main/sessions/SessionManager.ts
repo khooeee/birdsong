@@ -47,9 +47,9 @@ import { getSessionConfigPickers } from "./getSessionConfigPickers";
 import { setSessionConfigOption } from "./setSessionConfigOption";
 import { setSessionUnread } from "./setSessionUnread";
 import { setSessionPlanningMode } from "./setSessionPlanningMode";
-import { respondAskQuestion } from "./respondAskQuestion";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
+import { SessionQuestions } from "./SessionQuestions";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
@@ -88,6 +88,7 @@ export class SessionManager {
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
+  readonly questions = new SessionQuestions(this.state);
 
   setWindow(win: BrowserWindow): void {
     this.state.window = win;
@@ -272,10 +273,6 @@ export class SessionManager {
   /** Pick a model, effort or per-model setting; returns the updated choices. */
   setConfigOption(sessionId: string, configId: string, value: string): Promise<SessionConfigPickers> {
     return setSessionConfigOption(this.deps, sessionId, configId, value);
-  }
-
-  respondAskQuestion(requestId: string, outcome: unknown): void {
-    respondAskQuestion(this.state, requestId, outcome);
   }
 
   async getTranscript(sessionId: string): Promise<TranscriptTurn[]> {

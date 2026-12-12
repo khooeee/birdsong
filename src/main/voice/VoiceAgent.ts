@@ -86,7 +86,6 @@ export class VoiceAgent {
     });
     this.tools = createVoiceTools({
       ...deps,
-      questions: this.announcer.questions,
       notices: this.notices,
       sessionId: () => this.voicedId(),
       key: () => this.key,
