@@ -17,7 +17,7 @@ export function workflowProgress(
 
   const error = run.error ?? (
     run.starting ? undefined :
-    step.kind === "wait" && !session.snoozes?.some((snooze) => run.wait && sameSnoozeTrigger(snooze, run.wait))
+    step.kind === "wait" && !(session.snooze && run.wait && sameSnoozeTrigger(session.snooze, run.wait))
       ? "The snooze was cancelled." :
     !worker ? "The session doing this step was closed." :
     undefined);

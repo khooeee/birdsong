@@ -17,8 +17,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let error: String?
     let createdAt: Double
     let resumeAt: Double?
-    /// Pending snoozes in the order added; absent when there are none, or from an older Mac app.
-    let snoozes: [SessionSnooze]?
+    /// The pending snooze; absent when there is none.
+    let snooze: SessionSnooze?
     let pullRequestUrls: [String]?
     /// Quitting interrupted this session mid-turn.
     private let interrupted: Bool?
@@ -43,7 +43,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let permissionRequest: PermissionRequest?
 
     var isInterrupted: Bool { interrupted ?? false }
-    var isSnoozed: Bool { !(snoozes ?? []).isEmpty }
+    var isSnoozed: Bool { snooze != nil }
     /// Starting or mid-turn, as the desktop reports it.
     var isBusy: Bool { status == .running || status == .connecting }
 

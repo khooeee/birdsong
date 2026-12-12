@@ -59,13 +59,13 @@ export function SessionRailMenu({
         />
       )}
       <SessionRailMenuItem
-        label={snoozed ? "Edit Snoozes…" : "Snooze…"}
+        label={snoozed ? "Edit Snooze…" : "Snooze…"}
         onSelect={() => onSnooze(session)}
         onDismiss={onDismiss}
       />
       {session.home && snoozed && (
-        // Pinning ends every snooze; Home is already pinned, so this only cancels them.
-        <SessionRailMenuItem label={(session.snoozes?.length ?? 0) > 1 ? "Cancel Snoozes" : "Cancel Snooze"}
+        // Pinning ends the snooze; Home is already pinned, so this only cancels it.
+        <SessionRailMenuItem label="Cancel Snooze"
           onSelect={() => onPin(session.id)} onDismiss={onDismiss} />
       )}
       <SessionRailMenuItem

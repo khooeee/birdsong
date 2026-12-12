@@ -11,13 +11,13 @@ export async function startWaitStep(
   // Note what the run waits for first, since the snooze can end before the call returns.
   if (step.until === "time") {
     const until = Date.now() + Math.round((step.minutes ?? 0) * 60_000);
-    run.wait = { until };
+    run.wait = { kind: "time", until };
     await snoozes.snooze(session.id, new Date(until).toISOString());
     return;
   }
   // The session lists the pull request it mentioned last first.
   const url = run.pullRequestUrl ?? session.pullRequestUrls?.[0];
   if (!url) throw new Error("No pull request to wait for. Add one to this session, then retry.");
-  run.wait = { pullRequest: { url, condition: step.until } };
+  run.wait = { kind: "pullRequest", url, condition: step.until };
   await snoozes.snoozeForPullRequest(session.id, url, step.until, undefined, false);
 }

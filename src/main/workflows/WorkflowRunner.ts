@@ -164,8 +164,7 @@ export class WorkflowRunner {
   private async cancelWait(session: ManagedSession, run: WorkflowRun): Promise<void> {
     const { wait } = run;
     run.wait = undefined;
-    const snooze = wait && session.snoozes?.find((pending) => sameSnoozeTrigger(pending, wait));
-    if (snooze) await this.host.snoozes().cancel(session.id, snooze.id);
+    if (wait && session.snooze && sameSnoozeTrigger(session.snooze, wait)) await this.host.snoozes().cancel(session.id);
   }
 
   /** Whether the step's prompt has reached its agent. One waiting behind the last step's turn hasn't. */

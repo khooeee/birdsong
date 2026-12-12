@@ -36,7 +36,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Add a snooze to a pinned or unpinned session: until a time, until GitHub checks finish, until a PR is approved, until a PR is merged or closed, until the combined commit status on a PR's merge commit leaves pending, or until another session finishes. A session can have any number. Each sends its prompt, if given, when it ends; the session stays in Snoozed until the last one ends, then Birdsong pins it. Home stays pinned. Give exactly one trigger; the same time, the same PR and condition, or the same session replaces that snooze's prompt. Pinning cancels every snooze, including on Home.",
+      summary: "Snooze a pinned or unpinned session: until a time, until GitHub checks finish, until a PR is approved, until a PR is merged or closed, until the combined commit status on a PR's merge commit leaves pending, or until another session finishes. A session has one snooze; snoozing again replaces it and drops its prompt unsent. It sends its prompt, if given, when it ends, and Birdsong pins the session. Home stays pinned. Give exactly one trigger. Pinning cancels the snooze, including on Home.",
       body: {
         at: "optional string — future ISO 8601 date and time (desktop local time if no offset)",
         inMinutes: "optional number — minutes from now",
@@ -50,10 +50,9 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       },
       response: {
         sessionId: "string",
-        snoozeId: "string",
+        snooze: "the snooze, as in the session's snooze field",
         pending: "boolean — false when the PR or session had already finished, which ended the snooze at once",
         pinned: "boolean",
-        snoozes: "the session's pending snoozes, as in the session's snoozes field",
         ok: "true",
       },
       example:
@@ -62,11 +61,11 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
     },
     {
       method: "DELETE",
-      path: "/sessions/:id/snooze/:snoozeId",
+      path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Cancel one pending snooze without sending its prompt. Cancelling the last one pins the session.",
-      response: { sessionId: "string", pinned: "boolean", snoozes: "the session's pending snoozes", ok: "true" },
-      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze/<snoozeId>`,
+      summary: "Cancel the session's snooze without sending its prompt, and pin the session.",
+      response: { sessionId: "string", pinned: "boolean", ok: "true" },
+      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze`,
     },
   ];
 }

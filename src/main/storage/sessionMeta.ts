@@ -7,6 +7,7 @@ import type { ManagedSession } from "../sessions/ManagedSession";
 import { metaFromSession } from "./metaFromSession";
 import { isMissingFile } from "./isMissingFile";
 import { readPullRequestEdits } from "./readPullRequestEdits";
+import { readSessionSnooze } from "./readSessionSnooze";
 import { sessionMetaPath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 import { readWorkflowRun } from "../workflows/readWorkflowRun";
@@ -27,6 +28,7 @@ export type SessionMeta = Pick<
   | "autoTitle"
   | "resumeAt"
   | "resumePrompt"
+  | "snooze"
   | "interrupted"
   | "unread"
   | "tags"
@@ -86,6 +88,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       resumePrompt: Number.isFinite(parsed.resumeAt) && typeof parsed.resumePrompt === "string"
         ? parsed.resumePrompt
         : undefined,
+      snooze: readSessionSnooze(parsed.snooze),
       interrupted: parsed.interrupted === true || undefined,
       unread: parsed.unread === true || undefined,
       tags: readNameList(parsed.tags),

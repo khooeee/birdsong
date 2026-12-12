@@ -6,9 +6,9 @@ import { DateTimeField } from "../dateTimePicker/DateTimeField";
 import { dateTimeInputValue } from "../dateTimePicker/dateTimeInputValue";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
+import { CurrentSnooze } from "./CurrentSnooze";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozeAfterSessionField } from "./SnoozeAfterSessionField";
-import { SnoozeList } from "./SnoozeList";
 import { SnoozePresets } from "./SnoozePresets";
 import { snoozeTargetSessions } from "./snoozeTargetSessions";
 import { SnoozePullRequestFields } from "./SnoozePullRequestFields";
@@ -18,7 +18,7 @@ import "./snoozeSessionDialog.css";
 type Trigger = "time" | PullRequestSnooze["condition"] | "session";
 
 /**
- * Lists a session's pending snoozes, each cancellable, and adds another. It can wait for the running `sessions`.
+ * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
  * `prefill` starts it on a pull request and condition.
  */
 export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
@@ -45,7 +45,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const pending = session.snoozes ?? [];
+  const current = session.snooze;
   const urls = session.pullRequestUrls;
   const watchesPullRequest = kind !== "time" && kind !== "session";
 
@@ -96,11 +96,11 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
     <Modal ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
       dismissDisabled={saving || pickerOpen} initialFocusRef={prefill && promptField}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
-        <h2 id="snooze-title">Snoozes</h2>
-        {pending.length > 0 && (
+        <h2 id="snooze-title">Snooze</h2>
+        {current && (
           <>
-            <SnoozeList sessionId={session.id} snoozes={pending} disabled={saving} onError={setError} />
-            <h3>Add another snooze</h3>
+            <CurrentSnooze sessionId={session.id} snooze={current} disabled={saving} onError={setError} />
+            <h3>Replace it</h3>
           </>
         )}
         <label>
@@ -142,7 +142,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
         {error && <p className="snooze-error" role="alert">{error}</p>}
         <div className="snooze-actions">
           <button type="button" className="btn" disabled={saving} onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="btn primary" disabled={saving}>{saving ? "Saving…" : pending.length ? "Add Snooze" : "Snooze"}</button>
+          <button type="submit" className="btn primary" disabled={saving}>{saving ? "Saving…" : current ? "Replace Snooze" : "Snooze"}</button>
         </div>
       </form>
     </Modal>

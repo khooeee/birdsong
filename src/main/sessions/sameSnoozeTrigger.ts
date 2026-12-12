@@ -1,12 +1,8 @@
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 
-type Trigger = Pick<SessionSnooze, "until" | "pullRequest" | "afterSession">;
-
 /** Whether two snoozes wait for the same thing. */
-export function sameSnoozeTrigger(a: Trigger, b: Trigger): boolean {
-  if (a.pullRequest && b.pullRequest) {
-    return a.pullRequest.url === b.pullRequest.url && a.pullRequest.condition === b.pullRequest.condition;
-  }
-  if (a.afterSession && b.afterSession) return a.afterSession.sessionId === b.afterSession.sessionId;
-  return a.until !== undefined && a.until === b.until;
+export function sameSnoozeTrigger(a: SessionSnooze, b: SessionSnooze): boolean {
+  if (a.kind === "pullRequest" && b.kind === "pullRequest") return a.url === b.url && a.condition === b.condition;
+  if (a.kind === "session" && b.kind === "session") return a.sessionId === b.sessionId;
+  return a.kind === "time" && b.kind === "time" && a.until === b.until;
 }

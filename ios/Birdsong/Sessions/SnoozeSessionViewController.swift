@@ -1,6 +1,6 @@
 import UIKit
 
-/// Lists a session's pending snoozes, each cancellable, and adds another.
+/// Snoozes a session, or shows its snooze, cancellable, and replaces it.
 final class SnoozeSessionViewController: UIViewController {
     private enum Trigger: CaseIterable {
         case time, session, checks, approval, merge, commitStatus
@@ -34,7 +34,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let onSaved: (Bool) -> Void
     private let triggerPicker = UIButton(configuration: .gray())
     private let addHeading = UILabel()
-    private let pendingList: SnoozeListView
+    private let currentSnooze: CurrentSnoozeView
     private let timeFields: SnoozeTimeFields
     private let pullRequestFields = SnoozePullRequestFields()
     private let afterSessionFields: SnoozeAfterSessionFields
@@ -43,7 +43,7 @@ final class SnoozeSessionViewController: UIViewController {
     private var isSaving = false
     private var loadedCandidates = false
     private var trigger = Trigger.time
-    private var confirmTitle: String { pendingList.isEmpty ? "Snooze" : "Add Snooze" }
+    private var confirmTitle: String { currentSnooze.isHidden ? "Snooze" : "Replace Snooze" }
     private lazy var saveButton = UIBarButtonItem(
         title: confirmTitle, primaryAction: UIAction { [weak self] _ in self?.save() }
     )
@@ -58,7 +58,7 @@ final class SnoozeSessionViewController: UIViewController {
         self.session = session
         self.prefill = prefill
         self.onSaved = onSaved
-        pendingList = SnoozeListView(session.snoozes ?? [])
+        currentSnooze = CurrentSnoozeView(session.snooze)
         timeFields = SnoozeTimeFields(label: session.home == true ? "Wake at" : "Pin at")
         afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
         super.init(nibName: nil, bundle: nil)
@@ -69,7 +69,7 @@ final class SnoozeSessionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setUpFormSheet(title: "Snoozes", confirm: saveButton)
+        setUpFormSheet(title: "Snooze", confirm: saveButton)
         triggerPicker.configuration?.image = UIImage(systemName: "chevron.down")
         triggerPicker.configuration?.imagePlacement = .trailing
         triggerPicker.configuration?.imagePadding = 8
@@ -82,22 +82,22 @@ final class SnoozeSessionViewController: UIViewController {
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
         }
-        pendingList.onCancel = { [weak self] snooze in self?.cancel(snooze) }
-        addHeading.text = "Add another snooze"
+        currentSnooze.onCancel = { [weak self] in self?.cancel() }
+        addHeading.text = "Replace it"
         addHeading.font = .preferredFont(forTextStyle: .headline)
         addHeading.adjustsFontForContentSizeCategory = true
         addHeading.accessibilityTraits = .header
 
         let stack = UIStackView(arrangedSubviews: [
-            pendingList, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeFields, pullRequestFields,
+            currentSnooze, addHeading, UILabel.formLabel("Snooze until"), triggerPicker, timeFields, pullRequestFields,
             afterSessionFields, UILabel.formLabel("Prompt"), promptField, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
-        // Sets the new snooze form apart from the pending list above it.
-        stack.setCustomSpacing(40, after: pendingList)
+        // Sets the replacing form apart from the current snooze above it.
+        stack.setCustomSpacing(40, after: currentSnooze)
         embedFormStack(stack)
-        updatePending()
+        updateCurrentSnooze()
         if let prefill, let pr = GitHubPullRequest(prefill.url) {
             trigger = Trigger.allCases.first { $0.pullRequestCondition == prefill.condition } ?? .checks
             pullRequestFields.choose(pr, from: session.pullRequestUrls ?? [])
@@ -176,17 +176,17 @@ final class SnoozeSessionViewController: UIViewController {
         }
     }
 
-    /// Cancels at once; cancelling the last snooze pins the session.
-    private func cancel(_ snooze: SessionSnooze) {
+    /// Cancels at once, which pins the session.
+    private func cancel() {
         guard !isSaving else { return }
         setSaving(true)
         errorLabel.isHidden = true
         Task { [weak self, client, session] in
             do {
-                let pinned = try await client.cancelSnooze(session.id, snoozeId: snooze.id)
+                let pinned = try await client.cancelSnooze(session.id)
                 guard let self else { return }
-                pendingList.remove(snooze.id)
-                updatePending()
+                currentSnooze.isHidden = true
+                updateCurrentSnooze()
                 setSaving(false)
                 if pinned, session.home != true { onSaved(true) }
             } catch {
@@ -197,15 +197,15 @@ final class SnoozeSessionViewController: UIViewController {
         }
     }
 
-    private func updatePending() {
-        addHeading.isHidden = pendingList.isEmpty
+    private func updateCurrentSnooze() {
+        addHeading.isHidden = currentSnooze.isHidden
         saveButton.title = confirmTitle
     }
 
     private func setSaving(_ saving: Bool) {
         isSaving = saving
         setFormSubmitting(saving, confirmTitle: saving ? "Saving…" : confirmTitle)
-        pendingList.setEnabled(!saving)
+        currentSnooze.setEnabled(!saving)
         triggerPicker.isEnabled = !saving
         timeFields.setEnabled(!saving)
         pullRequestFields.setEnabled(!saving)

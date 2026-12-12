@@ -60,9 +60,9 @@ extension BirdsongClient {
         try await sendSnooze(sessionId, body: SnoozeBody(afterSessionId: afterSession, prompt: prompt))
     }
 
-    /// Cancels one snooze; true when it was the last, which pins the session.
-    func cancelSnooze(_ sessionId: String, snoozeId: String) async throws -> Bool {
-        let request = config.request(["sessions", sessionId, "snooze", snoozeId], method: "DELETE")
+    /// Cancels the snooze and pins the session; true when it is pinned, which Home always is.
+    func cancelSnooze(_ sessionId: String) async throws -> Bool {
+        let request = config.request(["sessions", sessionId, "snooze"], method: "DELETE")
         return try await sendJSON(request, as: SnoozeReply.self).pinned
     }
 

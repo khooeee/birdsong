@@ -85,20 +85,20 @@ export interface BirdsongApi {
   setSessionTags: (sessionId: string, tags: string[]) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
   unpinSession: (sessionId: string) => Promise<void>;
-  /** Adds a snooze; one with the same trigger takes the new prompt instead. */
+  /** Snoozes until a time, replacing any snooze the session has. */
   snoozeSession: (sessionId: string, at: string, prompt?: string) => Promise<SessionSnooze>;
   snoozeSessionForPullRequest: (
     sessionId: string, url: string, condition: PullRequestSnooze["condition"], prompt?: string, rememberUrl?: boolean,
   ) => Promise<SessionSnooze>;
-  /** Adds a snooze until another session finishes its work; one already done ends it at once. */
+  /** Snoozes until another session finishes its work; one already done ends it at once. */
   snoozeSessionAfterSession: (sessionId: string, afterSessionId: string, prompt?: string) => Promise<SessionSnooze>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;
   addSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
   removeSessionPullRequest: (sessionId: string, url: string) => Promise<void>;
-  /** Cancels one snooze; cancelling the last pins the session. */
-  cancelSnooze: (sessionId: string, snoozeId: string) => Promise<void>;
-  /** Cancels every snooze and moves the session to the top of Recent, not Pinned. */
-  cancelSnoozesToRecent: (sessionId: string) => Promise<void>;
+  /** Cancels the snooze and pins the session. */
+  cancelSnooze: (sessionId: string) => Promise<void>;
+  /** Cancels the snooze and moves the session to the top of Recent, not Pinned. */
+  cancelSnoozeToRecent: (sessionId: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */
