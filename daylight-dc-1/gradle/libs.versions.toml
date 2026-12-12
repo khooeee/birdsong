@@ -9,10 +9,10 @@ okhttp = "5.5.1"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 commonmark = "0.33.0"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 # Google's libwebrtc, prebuilt: voice audio goes from the tablet straight to Inworld.
-webrtc = "150.7871.09"
+webrtc = "150.7871.10"
 # The file editor: a code editor view with TextMate highlighting.
 sora = "0.24.7"
 
