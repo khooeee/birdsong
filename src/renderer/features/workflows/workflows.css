@@ -44,7 +44,7 @@
 .workflow-card-open:hover:enabled strong { color: var(--accent-text); }
 .workflow-card-open span { color: var(--text); font-size: 0.9em; }
 
-.workflow-card .workflow-card-delete {
+.workflow-card .btn {
   padding: 5px 10px;
   border-color: transparent;
   background: none;

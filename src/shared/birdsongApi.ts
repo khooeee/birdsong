@@ -131,6 +131,9 @@ export interface BirdsongApi {
   getWorkflows: () => Promise<WorkflowsSnapshot>;
   workflowAgentConfig: (agent: AgentKind, modelValue?: string) => Promise<SessionConfigPickers>;
   saveWorkflows: (workflows: Workflow[], revision: string) => Promise<WorkflowsSnapshot>;
+  /** Pick one workflow to review in the editor. Cancelling returns null. */
+  importWorkflow: () => Promise<Workflow | null>;
+  exportWorkflow: (workflow: Workflow) => Promise<void>;
   /** Move the session's workflow on without its current step. */
   skipWorkflowStep: (sessionId: string) => Promise<void>;
   /** Run the workflow's current step again. */
