@@ -18,7 +18,7 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
   return (
     <>
       <label>
-        Agent
+        Home agent
         <ModalSelect
           value={selected}
           disabled={busy || options.length === 0}
@@ -36,7 +36,7 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
       </label>
       <div className="settings-field">
         <label>
-          Folder
+          Home folder
           <div style={{ display: "flex", gap: 8 }}>
             <input
               value={draft.homeCwd}
