@@ -13,6 +13,9 @@ export class VoiceConversation {
   trigger: "user" | "notice" = "notice";
   /** Only accepted speech from the current call can request a personal memory edit. */
   lastSpeech = "";
+  /** Unique even if the user repeats a question. Any reply audio, including Inworld's filler, clears it. */
+  unansweredTurn?: symbol;
+  private heardBackchannel = false;
   private responseSince: number | null = null;
   private playbackSince: number | null = null;
   private speakingUntil = 0;
@@ -24,6 +27,8 @@ export class VoiceConversation {
     this.userSpeaking = false;
     this.trigger = "notice";
     this.lastSpeech = "";
+    this.unansweredTurn = undefined;
+    this.heardBackchannel = false;
     this.responseSince = null;
     this.playbackSince = null;
     this.speakingUntil = 0;
@@ -48,6 +53,7 @@ export class VoiceConversation {
   noticeSent(): void {
     this.trigger = "notice";
     this.lastSpeech = "";
+    this.unansweredTurn = undefined;
     this.responseStarted();
     this.chat.close();
   }
@@ -62,13 +68,27 @@ export class VoiceConversation {
     // A leading TTS direction is silent. Keep it out of chat, reconnect history and the playback estimate.
     const text = String(transcript ?? "").trim().replace(/^\[speak [^\]\r\n]+\]\s*/i, "");
     if (!text) return;
+    this.unansweredTurn = undefined;
     this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
     this.chat.write("said", text);
+  }
+
+  speechStarted(): void {
+    this.userSpeaking = true;
+    this.heardBackchannel = false;
+    this.touch();
+  }
+
+  /** A listening cue can play before the user's transcript arrives. */
+  backchannelPlayed(): void {
+    this.heardBackchannel = true;
+    this.unansweredTurn = undefined;
   }
 
   /** Only accepted user turns enter chat and reconnect history. */
   heard(text: string): void {
     this.lastSpeech = text;
+    this.unansweredTurn = this.heardBackchannel ? undefined : Symbol();
     this.chat.write("heard", text);
   }
 
@@ -78,6 +98,7 @@ export class VoiceConversation {
   }
 
   audioStarted(): void {
+    this.unansweredTurn = undefined;
     this.playbackSince = Date.now();
     this.touch();
   }

@@ -61,7 +61,7 @@ export const voiceToolDefs = [
     "web_search",
     "Search the web for current or very specific facts. Wait quietly for the answer to arrive as a notice.",
     {
-      query: { type: "string" },
+      query: { type: "string", description: "A self-contained question with the subject, relevant place, dates and constraints resolved from the conversation." },
       depth: { type: "string", enum: ["quick", "deep"], description: "deep for hard questions or 'look into it'. Default quick." },
     },
     ["query"],

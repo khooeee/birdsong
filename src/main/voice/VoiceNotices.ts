@@ -24,6 +24,12 @@ export class VoiceNotices {
     this.schedule();
   }
 
+  /** Progress is useful only right now. Never queue it behind speech or a real result. */
+  acknowledgeSearch(): void {
+    if (this.queue.length || !this.isActive() || !this.isQuiet(QUIET_MS)) return;
+    this.deliver(`${VoiceNotices.HEADER} Web search in progress. Say only that you're still looking.`);
+  }
+
   /** Conversation state changed; check again after the quiet window. */
   poke(): void {
     if (this.queue.length) this.schedule();

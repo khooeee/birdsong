@@ -91,7 +91,7 @@ export class VoiceAgent {
     this.tools = createVoiceTools({
       ...deps,
       preferences: this.preferences,
-      lastSpeech: () => this.conversation.lastSpeech,
+      conversation: this.conversation,
       notices: this.notices,
       sessionId: () => this.voicedId(),
       key: () => this.key,
