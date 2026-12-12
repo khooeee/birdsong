@@ -61,10 +61,13 @@ export function sessionPipeline(deps: Deps) {
     if (deps.isDisposed() || !deps.mirroring()) return;
     turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
   };
-  const ask = (question: AgentQuestion, signal?: AbortSignal) =>
-    askUserQuestion({ questions, noteSystem, cronRun: () => sessionCallbacks().cronRun?.() ?? false }, question, signal);
+  const ask = (question: AgentQuestion, signal?: AbortSignal, keepAfterTurn = false) =>
+    askUserQuestion(
+      { questions, noteSystem, cronRun: () => sessionCallbacks().cronRun?.() ?? false }, question, signal, keepAfterTurn,
+    );
   const finishPending = (status: string) => {
-    questions.cancel();
+    if (status === "status unavailable") questions.cancelAtTurnEnd();
+    else questions.cancel();
     permissions.cancel();
     output.finish(status);
     updates.subagents.finish();
