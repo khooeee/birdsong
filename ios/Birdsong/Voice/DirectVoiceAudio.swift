@@ -22,6 +22,7 @@ final class DirectVoiceAudio {
     private var pendingMic: [Float]?
     private var configurationObserver: NSObjectProtocol?
     private var playbackReady = false
+    private var playbackGeneration = 0
 
     func start(processing: Bool) throws {
         if processing { try engine.inputNode.setVoiceProcessingEnabled(true) }
@@ -68,6 +69,7 @@ final class DirectVoiceAudio {
     }
 
     func stop() {
+        playbackGeneration += 1
         if let configurationObserver { NotificationCenter.default.removeObserver(configurationObserver) }
         configurationObserver = nil
         onMic = nil
@@ -110,7 +112,7 @@ final class DirectVoiceAudio {
 
     /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays
     /// local sounds (the voice-on chime) through the same node as the agent's voice.
-    func play(_ data: Data) {
+    func play(_ data: Data, played: (@MainActor () -> Void)? = nil) {
         guard data.count >= 2, engine.isRunning else { return }
         // Whole frames only: an odd byte count would write past the buffer's capacity.
         let frames = data.count / 2
@@ -121,12 +123,21 @@ final class DirectVoiceAudio {
         data.withUnsafeBytes { bytes in
             if let base = bytes.baseAddress { memcpy(channel, base, frames * 2) }
         }
-        player.scheduleBuffer(buffer)
+        guard let played else { return player.scheduleBuffer(buffer) }
+        let generation = playbackGeneration
+        player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { @Sendable [weak self] _ in
+            Task { @MainActor [weak self] in
+                // Stopping the player also completes all its discarded buffers.
+                guard self?.playbackGeneration == generation else { return }
+                played()
+            }
+        }
     }
 
     /// Barge-in: drop everything queued, like the desktop's stopPlayback.
     func stopPlayback() {
         guard playbackReady, engine.isRunning else { return }
+        playbackGeneration += 1
         player.stop()
         player.play()
     }

@@ -62,7 +62,7 @@ export class PhoneVoiceLink {
       return this.deps.fail(message);
     }
     if (this.socket !== socket) return;
-    this.deps.directPeer.setPlaySink((event) => socket.play(event), params.ackGain);
+    this.deps.directPeer.setPlaySink((event) => socket.play(event), params.ackGain, socket.echo);
     this.deps.markListening();
     if (this.deps.status().state === "listening") socket.sendOpen();
     else socket.fail(this.deps.status().error ?? "Voice is not listening.");
@@ -103,7 +103,7 @@ export class PhoneVoiceLink {
       if (this.deps.status().peer === "phone") this.deps.stop();
       return;
     }
-    this.deps.setStatus({ micPaused: message.paused });
+    if (message.type === "mic") this.deps.setStatus({ micPaused: message.paused });
   }
 
   /** The socket dropped: keep the call for a resume, but only the phone's minute to return. */

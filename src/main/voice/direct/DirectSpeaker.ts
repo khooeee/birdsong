@@ -1,6 +1,7 @@
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import { inworldRequest } from "../inworldRequest";
 import { VOICE_TTS_MODEL } from "../voiceTtsModel";
+import type { SpeakerEcho, WordAlignment } from "./SpeakerEcho";
 
 /** Streaming TTS takes at most 4,000 UTF-16 code units per request. */
 const MAX_CHUNK = 3800;
@@ -23,6 +24,7 @@ function chunks(text: string): string[] {
 type Deps = {
   key: () => string | null;
   voiceId: () => string;
+  echo: () => SpeakerEcho | undefined;
   emit: (event: VoiceDirectPlay) => void;
 };
 
@@ -93,7 +95,9 @@ export class DirectSpeaker {
     if (!key) throw new Error("No Inworld API key.");
     this.abort = new AbortController();
     const alive = () => generation === this.generation;
-    this.deps.emit({ type: "start" });
+    const echo = this.deps.echo();
+    const id = echo?.begin();
+    this.deps.emit({ type: "start", id });
     try {
       const res = await inworldRequest(key, "/tts/v1/voice:stream", {
         method: "POST",
@@ -103,6 +107,8 @@ export class DirectSpeaker {
           voiceId: this.deps.voiceId(),
           modelId: VOICE_TTS_MODEL,
           deliveryMode: "CREATIVE",
+          // The iPhone can finish playing the first phrase before synthesis ends.
+          ...(id !== undefined && { timestampType: "WORD", timestampTransportStrategy: "SYNC" }),
           audioConfig: { audioEncoding: "PCM", sampleRateHertz: 24_000 },
         }),
         signal: this.abort.signal,
@@ -113,8 +119,13 @@ export class DirectSpeaker {
       let pending = "";
       const consume = (line: string) => {
         if (!line.trim() || !alive()) return;
-        const message = JSON.parse(line) as { result?: { audioContent?: string }; error?: { message?: string } };
+        const message = JSON.parse(line) as {
+          result?: { audioContent?: string; timestampInfo?: { wordAlignment?: WordAlignment } };
+          error?: { message?: string };
+        };
         if (message.error) throw new Error(message.error.message ?? "Speech synthesis failed.");
+        const alignment = message.result?.timestampInfo?.wordAlignment;
+        if (alignment && id !== undefined) echo?.align(id, alignment);
         const audio = message.result?.audioContent;
         if (audio) this.deps.emit({ type: "chunk", pcm: new Uint8Array(Buffer.from(audio, "base64")) });
       };

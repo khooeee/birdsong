@@ -1,6 +1,7 @@
 import type { WebSocket } from "ws";
 import type { VoiceDirectPlay } from "../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../shared/voiceStatus";
+import { SpeakerEcho } from "./direct/SpeakerEcho";
 import type { PhoneVoiceClientMessage, PhoneVoiceServerMessage } from "./phoneVoiceMessages";
 
 type Handlers = {
@@ -12,6 +13,7 @@ type Handlers = {
 
 /** One phone's side of a direct voice call: binary PCM both ways, JSON for control. */
 export class PhoneVoiceSocket {
+  readonly echo = new SpeakerEcho();
   private ended = false;
 
   constructor(private readonly ws: WebSocket, private readonly handlers: Handlers) {
@@ -23,7 +25,11 @@ export class PhoneVoiceSocket {
       }
       try {
         const message = JSON.parse(bytes.toString()) as PhoneVoiceClientMessage;
-        if (message.type === "stop" || (message.type === "mic" && typeof message.paused === "boolean")) {
+        if (message.type === "speaker" && typeof message.active === "boolean") {
+          this.echo.setActive(message.active);
+        } else if (message.type === "played" && Number.isSafeInteger(message.id) && Number.isSafeInteger(message.frames)) {
+          this.echo.played(message.id, message.frames);
+        } else if (message.type === "stop" || (message.type === "mic" && typeof message.paused === "boolean")) {
           this.handlers.control(message);
         }
       } catch {
@@ -45,7 +51,8 @@ export class PhoneVoiceSocket {
       this.sendBinary(event.pcm);
       return;
     }
-    this.send({ type: "play", event: event.type });
+    if (event.type === "stop") this.echo.interrupt();
+    this.send({ type: "play", event: event.type, id: event.type === "start" ? event.id : undefined });
   }
 
   sendOpen(): void {

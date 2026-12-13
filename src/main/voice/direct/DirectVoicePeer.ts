@@ -6,6 +6,7 @@ import type { VoicePreferencesStore } from "../memory/VoicePreferencesStore";
 import type { VoiceRendererLink } from "../VoiceRendererLink";
 import { DirectObserver } from "./DirectObserver";
 import { DirectVoiceCall } from "./DirectVoiceCall";
+import type { SpeakerEcho } from "./SpeakerEcho";
 
 type Deps = {
   sessions: SessionManager;
@@ -48,9 +49,12 @@ export class DirectVoicePeer {
   }
 
   /** Where TTS events go: the renderer for desktop, the phone's socket while it's attached. */
-  setPlaySink(sink: ((event: VoiceDirectPlay) => void) | null, ackGain = 1): void {
+  setPlaySink(sink: ((event: VoiceDirectPlay) => void) | null, ackGain = 1, echo?: SpeakerEcho): void {
     this.playSink = sink;
-    if (this.call) this.call.ackGain = ackGain;
+    if (this.call) {
+      this.call.ackGain = ackGain;
+      this.call.echo = echo;
+    }
   }
 
   private async start(

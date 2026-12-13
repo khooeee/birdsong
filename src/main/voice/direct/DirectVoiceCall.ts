@@ -15,6 +15,7 @@ import { DirectStt, type SttEvent } from "./DirectStt";
 import { permissionChoice, permissionPrompt } from "./permissionSpeech";
 import { answerQuestionAsk, newQuestionAsk, questionPrompt, type QuestionAsk } from "./questionSpeech";
 import { speakableText } from "./speakableText";
+import type { SpeakerEcho } from "./SpeakerEcho";
 import { isStopCommand } from "./stopCommand";
 import { sttLanguage } from "./sttLanguage";
 
@@ -43,6 +44,7 @@ type Awaiting =
 export class DirectVoiceCall {
   /** The playback device can change during a call. Only the chime follows this gain. */
   ackGain = 1;
+  echo?: SpeakerEcho;
   private stt: DirectStt | null = null;
   private readonly speaker: DirectSpeaker;
   private awaiting?: Awaiting;
@@ -53,6 +55,7 @@ export class DirectVoiceCall {
     this.speaker = new DirectSpeaker({
       key: () => this.key,
       voiceId: () => deps.sessions.getSettings().voiceName,
+      echo: () => this.echo,
       emit: deps.emitPlay,
     });
   }
@@ -160,6 +163,8 @@ export class DirectVoiceCall {
       void this.speak("Okay, stopping.");
       return;
     }
+    // Speaker leakage must not cut off a reply, answer a question or enqueue a prompt.
+    if (this.echo?.matches(text)) return;
     if (this.awaiting) {
       if (this.awaitingCurrent(sessionId)) {
         this.speaker.stop();
