@@ -15,10 +15,10 @@ export function useCompletionSound(): void {
     };
     syncPreference();
     const unsubscribePreference = soundPreference.subscribe(syncPreference);
-    const unsubscribe = window.birdsong.onPromptComplete(() => {
+    const unsubscribe = window.birdsong.onPromptComplete(({ announced }) => {
       syncPreference();
-      // Voice sessions announce out loud too; the chime still marks the finish.
-      if (sound.muted) return;
+      // Voice sessions speak announced completions.
+      if (announced || sound.muted) return;
       sound.currentTime = 0;
       void sound.play().catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
