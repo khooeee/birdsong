@@ -1,0 +1,31 @@
+.voice-cost-table {
+  border-collapse: collapse;
+  font-size: var(--font-ui-size);
+}
+
+.voice-cost-table th,
+.voice-cost-table td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.voice-cost-table thead th {
+  color: color-mix(in srgb, var(--text) 65%, transparent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.voice-cost-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.voice-cost-table td {
+  white-space: nowrap;
+}
+
+.voice-cost-table td:last-child {
+  white-space: normal;
+}
