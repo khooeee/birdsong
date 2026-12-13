@@ -17,6 +17,7 @@ import { answerQuestionAsk, newQuestionAsk, questionPrompt, type QuestionAsk } f
 import { speakableText } from "./speakableText";
 import { isStopCommand } from "./stopCommand";
 import { sttLanguage } from "./sttLanguage";
+import { sttTurnSilence } from "./sttTurnSilence";
 
 /** Backchannels and stray noises that should never become a prompt; real answers bypass this when a question waits. */
 const BACKCHANNEL = /^(?:m+h*m*|h+m+|u+h+|mm+|hmm+|uh+|um+|er+|ah+|oh+|yeah|yep|yup|ok(?:ay)?|right|sure|hi+|hello)[.!?\s]*$/i;
@@ -84,6 +85,7 @@ export class DirectVoiceCall {
       {
         language: sttLanguage(settings.voiceLanguage),
         prompts: voiceVocabulary(session, preferences?.vocabulary ?? [], recent),
+        turnSilence: sttTurnSilence(settings.voiceTurnDetection),
       },
       (event) => this.onStt(event),
     );
