@@ -21,20 +21,19 @@ export function VoiceCostTable() {
             <td>0.17¢</td>
             <td>$0.10</td>
             <td>$2.40</td>
-            <td>STT while the mic streams. Muting or ending the call stops billing.</td>
+            <td>STT; muting or ending the call stops billing.</td>
           </tr>
           <tr>
-            <th scope="row">Agent speaking</th>
+            <th scope="row">Speaking</th>
             <td>~2.40¢</td>
             <td>~$1.44</td>
             <td>~$34.56</td>
-            <td>TTS for replies, plus STT and LLM usage.</td>
+            <td>STT, TTS &amp; LLM</td>
           </tr>
         </tbody>
       </table>
       <div className="settings-note">
-        Costs use Inworld&apos;s Creator plan ($25/mo). On-Demand is about twice as much and higher tiers cost
-        less. Voice web searches bill extra.
+        Based on Inworld&apos;s Creator plan ($25/mo). Web searches bill extra.
       </div>
     </div>
   );
