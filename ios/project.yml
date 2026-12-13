@@ -97,8 +97,9 @@ targets:
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: Talk to Birdsong's voice agent about your sessions.
         NSCameraUsageDescription: Take a photo to attach to a prompt.
-        # Voice keeps hearing and talking with the screen locked or another app open.
-        UIBackgroundModes: [audio]
+        # Voice keeps hearing and talking with the screen locked or another app open. CallKit refuses to start voice's
+        # call (error "unentitled") without voip.
+        UIBackgroundModes: [audio, voip]
         UIApplicationSupportsIndirectInputEvents: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
