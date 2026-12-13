@@ -37,7 +37,7 @@ export function defaultAppSettings(): AppSettings {
     voiceIdleMinutes: 30,
     otlpEndpoint: "",
     remoteEnabled: false,
-    controlPort: 7389,
+    controlPort: 7443,
     tailscaleServePort: 8443,
     apnsKeyId: "",
     apnsTeamId: "",

@@ -324,7 +324,7 @@ Voice runs as an iOS call named after the session, so it shows in the Dynamic Is
 
 Audio goes straight to Inworld. The Mac uses Inworld’s sideband (beta) to configure the call, run tools and speak notices. The phone stays connected to the Mac for mic controls, even with the screen locked. If the call drops, the phone reconnects with the same mic state and the agent picks up where it left off.
 
-The phone uses the localhost control API, on a fixed port (7389 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 
@@ -356,7 +356,7 @@ Open **Find in History** from the **…** menu in the rail's top bar to search e
 
 Tap the waveform at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The button fills gray while connecting, then black when live. Dots appear while the agent thinks and a speaker appears while it speaks. A waveform marks the active voice session in the session list. Tap the outlined waveform in another session to move voice there. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
-To try it in the emulator, run `adb reverse tcp:7389 tcp:7389` and pair with `birdsong://localhost:7389?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
+To try it in the emulator, run `adb reverse tcp:7443 tcp:7443` and pair with `birdsong://localhost:7443?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 
 ### Alerts on Android
 
