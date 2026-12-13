@@ -24,11 +24,11 @@ export function VoiceCostTable() {
             <td>STT; muting or ending the call stops billing.</td>
           </tr>
           <tr>
-            <th scope="row">Agent speaking</th>
+            <th scope="row">Speaking</th>
             <td>~2.40¢</td>
             <td>~$1.44</td>
             <td>~$34.56</td>
-            <td>TTS for replies, plus STT and LLM usage.</td>
+            <td>STT, TTS &amp; LLM</td>
           </tr>
         </tbody>
       </table>
