@@ -3,7 +3,7 @@ const RATE = 24_000;
 
 /**
  * A gentle two-note acknowledgment chime as headerless PCM16 mono: soft sine partials with a fast
- * attack and exponential decay, quiet enough to sit under a call. No TTS cost, no words to mishear.
+ * attack and exponential decay. Loud enough to hear on a phone speaker; no TTS cost, no words to mishear.
  */
 export function ackSound(): Uint8Array {
   const seconds = 0.55;
@@ -22,7 +22,7 @@ export function ackSound(): Uint8Array {
       const decay = Math.exp(-t * 7);
       // A quiet octave partial keeps the sine from sounding sterile.
       const sample = Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t);
-      samples[first + i] += sample * attack * decay * gain * 0.4;
+      samples[first + i] += sample * attack * decay * gain * 0.8;
     }
   }
   const out = new Int16Array(samples.length);
