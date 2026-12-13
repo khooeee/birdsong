@@ -107,25 +107,27 @@ curl -fsSL https://opencode.ai/v2/install | bash
 Login:
 
 ```sh
+agy
+
 claude
 
 codex
 
-copilot
-/login
+copilot # will use gh credentials if available
 
-devin auth login
+devin
 
 grok
 
-kilo auth login
-
-opencode
-/login
+kilo
 
 vibe
 
-# TODO: logins for everything else
+muse
+
+opencode
+
+pi
 ```
 
 ## Develop
