@@ -23,6 +23,8 @@
   position: absolute;
   top: 0;
   left: calc(100% - 4px);
+  max-height: min(360px, calc(100vh - 16px));
+  overflow-y: auto;
 }
 
 .context-flyout.align-left {
