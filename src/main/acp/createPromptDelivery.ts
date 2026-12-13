@@ -39,7 +39,13 @@ export function createPromptDelivery(
             text: prompt.map((block) => block.text).join("\n\n"),
           });
           // Grok's queue holds interjections for the running turn, consumed at its next safe point.
-          if (response && typeof response === "object" && "status" in response && response.status === "queued") {
+          // Grok nests the reply one level down: { result: { status: "queued" } }.
+          const body =
+            response && typeof response === "object" && "result" in response &&
+            response.result && typeof response.result === "object"
+              ? response.result
+              : response;
+          if (body && typeof body === "object" && "status" in body && body.status === "queued") {
             return "injected";
           }
         } else {
