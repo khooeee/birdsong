@@ -58,7 +58,7 @@ export interface AppSettings {
   voiceName: string;
   /** Language the voice agent speaks and expects to hear, interpolated into its instructions. */
   voiceLanguage: string;
-  /** Turn voice off after this many minutes without speech (0 = never). */
+  /** Turn voice off after this many minutes without speech; 0 or less never turns it off. */
   voiceIdleMinutes: number;
   /** OTLP/HTTP address that gets a trace of each agent turn; empty sends nothing. */
   otlpEndpoint: string;
