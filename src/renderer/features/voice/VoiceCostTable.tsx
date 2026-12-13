@@ -25,9 +25,9 @@ export function VoiceCostTable() {
           </tr>
           <tr>
             <th scope="row">Speaking</th>
-            <td>~2.40¢</td>
-            <td>~$1.44</td>
-            <td>~$34.56</td>
+            <td>2.40¢</td>
+            <td>$1.44</td>
+            <td>$34.56</td>
             <td>STT, TTS &amp; LLM</td>
           </tr>
         </tbody>
