@@ -125,7 +125,12 @@ export class VoiceServerEvents {
         notices.poke();
         return;
       case "response.output_audio_transcript.delta":
-        if (typeof event.delta === "string") c.replyText.delta(responseId, event.delta);
+        if (typeof event.delta === "string") {
+          c.replyText.delta(responseId, event.delta);
+          // WebRTC calls get no output_audio_buffer events, so a transcript delta is the first sign this
+          // reply's audio is playing. Events from cancelled replies are dropped before reaching here.
+          c.replyText.audible(responseId);
+        }
         return;
       case "response.output_audio_transcript.done":
         clearTimeout(this.waiting);
