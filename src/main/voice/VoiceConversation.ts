@@ -22,6 +22,9 @@ export class VoiceConversation {
   private heardBackchannel = false;
   private responseSince: number | null = null;
   private playbackSince: number | null = null;
+  /** When the playing reply's audio should end; alignment timestamps make it exact, else it's an estimate. */
+  private playbackUntil = 0;
+  private playbackExact = false;
   private lastPlayed?: string;
   private waitingSince: number | null = null;
   private speakingUntil = 0;
@@ -40,6 +43,8 @@ export class VoiceConversation {
     this.heardBackchannel = false;
     this.responseSince = null;
     this.playbackSince = null;
+    this.playbackUntil = 0;
+    this.playbackExact = false;
     this.lastPlayed = undefined;
     this.waitingSince = null;
     this.speakingUntil = 0;
@@ -83,7 +88,15 @@ export class VoiceConversation {
     this.unansweredTurn = undefined;
     // A late transcript must not restart the estimate for audio that already stopped.
     if (responseId !== this.lastPlayed) {
-      this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
+      // Anchor the estimate at playback start: audio plays in real time, so it ends about one
+      // transcript-length after it began, not one transcript-length after the transcript arrived.
+      const estimate = (this.playbackSince ?? Date.now()) + (text.length / CHARS_PER_SECOND) * 1000;
+      if (this.playbackExact) {
+        this.speakingUntil = Math.max(this.speakingUntil, this.playbackUntil);
+      } else {
+        if (this.playbackSince !== null) this.playbackUntil = Math.min(this.playbackUntil, estimate);
+        this.speakingUntil = Math.max(this.speakingUntil, estimate);
+      }
     }
     return true;
   }
@@ -124,16 +137,33 @@ export class VoiceConversation {
     this.unansweredTurn = undefined;
     this.lastPlayed = undefined;
     this.playbackSince = Date.now();
+    this.playbackUntil = this.playbackSince + VoiceConversation.STALE_RESPONSE_MS;
+    this.playbackExact = false;
     this.touch();
   }
 
+  /** An alignment chunk reports the synthesized audio's length so far, relative to its start. */
+  playbackProgress(seconds: number): void {
+    if (this.playbackSince === null || seconds <= 0) return;
+    this.playbackExact = true;
+    this.playbackUntil = Math.max(this.playbackUntil, this.playbackSince + seconds * 1000);
+    this.touch();
+  }
+
+  /** Absolute time the playing reply's audio should end, or null when nothing plays. */
+  get playbackEnd(): number | null {
+    return this.playbackSince === null ? null : this.playbackUntil;
+  }
+
   get playing(): boolean {
-    return this.playbackSince !== null && Date.now() - this.playbackSince < VoiceConversation.STALE_RESPONSE_MS;
+    return this.playbackSince !== null && Date.now() < this.playbackUntil;
   }
 
   /** The server reported its audio finished playing. */
   audioStopped(responseId?: string): void {
     this.playbackSince = null;
+    this.playbackUntil = 0;
+    this.playbackExact = false;
     this.lastPlayed = responseId;
     this.speakingUntil = 0;
     this.touch();
