@@ -81,7 +81,7 @@ final class DirectVoicePeer: VoicePeerLink {
         switch type {
         case "open":
             connectTimer?.cancel()
-            startEngine()
+            guard startEngineIfNeeded() else { return }
             onOpen?(self)
         case "activity":
             if let activity = json["activity"] as? String { onEvent?(self, activity) }
@@ -144,33 +144,48 @@ final class DirectVoicePeer: VoicePeerLink {
 
     // MARK: - Engine: mic up, speech down
 
-    private func startEngine() {
+    /// Speech can arrive before "open". Keep capture and playback on one engine in either order.
+    private func startEngineIfNeeded() -> Bool {
+        guard !finished else { return false }
+        if engine != nil { return true }
         let engine = AVAudioEngine()
         let input = engine.inputNode
+        // Enable echo cancellation on both I/O nodes before reading the processed mic format.
+        do {
+            try input.setVoiceProcessingEnabled(true)
+        } catch {
+            end("Couldn't enable echo cancellation: \(error.localizedDescription)")
+            return false
+        }
         let output = AVAudioPlayerNode()
         engine.attach(output)
         engine.connect(output, to: engine.mainMixerNode, format: Self.playFormat)
-        // The tap asks for mono float at the input's rate: AVAudioConverter won't downmix channels.
-        let tapRate = input.outputFormat(forBus: 0).sampleRate
-        guard let tapFormat = AVAudioFormat(
-            commonFormat: .pcmFormatFloat32, sampleRate: tapRate, channels: 1, interleaved: false
-        ), let converter = AVAudioConverter(from: tapFormat, to: Self.micFormat) else { return }
-        self.converter = converter
+        // Leave the voice I/O format intact. The converter receives just the first float channel.
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0, format.isStandard,
+              let mono = AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 1),
+              let converter = AVAudioConverter(from: mono, to: Self.micFormat) else {
+            end("Couldn't configure the microphone for voice.")
+            return false
+        }
         // The tap runs on an audio queue. Without @Sendable it inherits MainActor and traps on entry.
-        input.installTap(onBus: 0, bufferSize: 4096, format: tapFormat) { @Sendable [weak self] buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 4096, format: nil) { @Sendable [weak self] buffer, _ in
             // The engine may recycle the buffer once this callback returns; copy before hopping actors.
             guard buffer.frameLength > 0, let channel = buffer.floatChannelData?[0] else { return }
             let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
             Task { @MainActor [weak self] in self?.mic(samples) }
         }
-        self.engine = engine
-        self.player = output
         do {
             try engine.start()
             output.play()
         } catch {
             end("The microphone failed: \(error.localizedDescription)")
+            return false
         }
+        self.engine = engine
+        self.player = output
+        self.converter = converter
+        return true
     }
 
     /// Convert the tap's mono float samples to 16 kHz PCM16 and send them to the Mac.
@@ -202,15 +217,10 @@ final class DirectVoicePeer: VoicePeerLink {
     /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays
     /// local sounds (the voice-on chime) through the same node as the agent's voice.
     func play(_ data: Data) {
-        guard data.count >= 2 else { return }
-        if player == nil {
-            // Speech can beat "open" on a fast link; the engine normally starts there.
-            guard engine == nil else { return }
-            startEngine()
-        }
+        guard data.count >= 2, startEngineIfNeeded(), let player else { return }
         // Whole frames only: an odd byte count would write past the buffer's capacity.
         let frames = data.count / 2
-        guard let player, let buffer = AVAudioPCMBuffer(
+        guard let buffer = AVAudioPCMBuffer(
             pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(frames)
         ), let channel = buffer.int16ChannelData?[0] else { return }
         buffer.frameLength = AVAudioFrameCount(frames)

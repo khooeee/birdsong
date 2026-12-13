@@ -6,7 +6,7 @@ enum VoiceAudioSession {
     private static let setup: Void = {
         let config = RTCAudioSessionConfiguration.webRTC()
         config.category = AVAudioSession.Category.playAndRecord.rawValue
-        // Voice chat turns on Apple's echo cancellation, so the agent doesn't hear itself on the speaker.
+        // Voice chat configures call routing. DirectVoicePeer enables echo cancellation on its engine.
         config.mode = AVAudioSession.Mode.voiceChat.rawValue
         config.categoryOptions = [.defaultToSpeaker, .allowBluetoothHFP]
         RTCAudioSessionConfiguration.setWebRTC(config)
