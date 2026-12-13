@@ -59,7 +59,6 @@ export function VoiceNameField({ value, hasKey, busy, onChange }: Props) {
       {status && <div className={error ? "settings-warning" : "settings-note"}>{status}</div>}
       {sampleError && <div className="settings-warning" role="alert">{sampleError}</div>}
       <div className="settings-note">
-        Saving switches the voice at once, even mid-call on the iPhone.{" "}
         <a href="https://platform.inworld.ai/voice-library" target="_blank" rel="noopener noreferrer">
           Inworld voice library
         </a>
