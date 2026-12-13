@@ -1,0 +1,215 @@
+import AVFAudio
+import Foundation
+
+/// The phone's direct voice call: mic PCM up and agent speech down over one WebSocket to the
+/// Mac, which runs speech-to-text and text-to-speech itself — no WebRTC, no realtime agent.
+/// Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
+/// carry open, activity, playback control and end.
+@MainActor
+final class DirectVoicePeer: VoicePeerLink {
+    var onOpen: ((VoicePeerLink) -> Void)?
+    var onEnded: ((VoicePeerLink, String) -> Void)?
+    var onEvent: ((VoicePeerLink, String) -> Void)?
+    var onRefused: ((VoicePeerLink, String?) -> Void)?
+
+    private static let connectTimeout: Duration = .seconds(15)
+    private static let micFormat = AVAudioFormat(
+        commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true
+    )!
+    private static let playFormat = AVAudioFormat(
+        commonFormat: .pcmFormatInt16, sampleRate: 24_000, channels: 1, interleaved: true
+    )!
+
+    private let socket: URLSessionWebSocketTask
+    private var receiveTask: Task<Void, Never>?
+    private var connectTimer: Task<Void, Never>?
+    private var engine: AVAudioEngine?
+    private var player: AVAudioPlayerNode?
+    private var converter: AVAudioConverter?
+    private var micPaused = false
+    private var finished = false
+
+    init(url: URL) {
+        socket = URLSession.shared.webSocketTask(with: url)
+    }
+
+    /// Open the socket and start listening; the Mac's "open" message marks the call live.
+    func connect() {
+        socket.resume()
+        receiveTask = Task { [weak self] in await self?.receiveLoop() }
+        connectTimer = after(Self.connectTimeout) { $0.end("The call didn't connect.") }
+    }
+
+    func setMicPaused(_ paused: Bool) {
+        micPaused = paused
+        send(#"{"type":"mic","paused":\#(paused)}"#)
+    }
+
+    func close() {
+        finished = true
+        connectTimer?.cancel()
+        receiveTask?.cancel()
+        socket.cancel(with: .normalClosure, reason: nil)
+        engine?.stop()
+        engine = nil
+        player = nil
+        converter = nil
+    }
+
+    // MARK: - Socket
+
+    private func receiveLoop() async {
+        while !Task.isCancelled {
+            do {
+                let message = try await socket.receive()
+                switch message {
+                case .data(let data): play(data)
+                case .string(let text): control(text)
+                @unknown default: break
+                }
+            } catch {
+                if !finished { end("The connection closed.") }
+                return
+            }
+        }
+    }
+
+    private func control(_ text: String) {
+        guard let data = text.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let type = json["type"] as? String else { return }
+        switch type {
+        case "open":
+            connectTimer?.cancel()
+            startEngine()
+            onOpen?(self)
+        case "activity":
+            if let activity = json["activity"] as? String { onEvent?(self, activity) }
+        case "play":
+            if json["event"] as? String == "stop" { stopPlayback() }
+        case "ended":
+            end(json["reason"] as? String ?? "The call ended.")
+        case "error":
+            let message = json["message"] as? String ?? "Voice failed."
+            if json["conflict"] as? Bool == true { refuse(message) } else { end(message) }
+        default:
+            break
+        }
+    }
+
+    private func send(_ text: String) {
+        socket.send(.string(text)) { _ in }
+    }
+
+    private func sendAudio(_ data: Data) {
+        socket.send(.data(data)) { _ in }
+    }
+
+    // MARK: - Endings
+
+    private func end(_ reason: String) {
+        guard !finished else { return }
+        finished = true
+        connectTimer?.cancel()
+        receiveTask?.cancel()
+        socket.cancel(with: .normalClosure, reason: nil)
+        engine?.stop()
+        engine = nil
+        player = nil
+        converter = nil
+        onEnded?(self, reason)
+    }
+
+    /// The Mac refused the call (voice stopped or moved): report it, don't retry.
+    private func refuse(_ message: String?) {
+        guard !finished else { return }
+        finished = true
+        connectTimer?.cancel()
+        receiveTask?.cancel()
+        engine?.stop()
+        engine = nil
+        player = nil
+        converter = nil
+        socket.cancel(with: .normalClosure, reason: nil)
+        onRefused?(self, message)
+    }
+
+    private func after(_ delay: Duration, _ action: @escaping @MainActor (DirectVoicePeer) -> Void) -> Task<Void, Never> {
+        Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard let self, !Task.isCancelled else { return }
+            action(self)
+        }
+    }
+
+    // MARK: - Engine: mic up, speech down
+
+    private func startEngine() {
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        let output = AVAudioPlayerNode()
+        engine.attach(output)
+        engine.connect(output, to: engine.mainMixerNode, format: Self.playFormat)
+        // The tap asks for mono float at the input's rate: AVAudioConverter won't downmix channels.
+        let tapRate = input.outputFormat(forBus: 0).sampleRate
+        guard let tapFormat = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: tapRate, channels: 1, interleaved: false
+        ), let converter = AVAudioConverter(from: tapFormat, to: Self.micFormat) else { return }
+        self.converter = converter
+        input.installTap(onBus: 0, bufferSize: 4096, format: tapFormat) { [weak self] buffer, _ in
+            Task { @MainActor [weak self] in self?.mic(buffer) }
+        }
+        self.engine = engine
+        self.player = output
+        do {
+            try engine.start()
+            output.play()
+        } catch {
+            end("The microphone failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// A tap buffer on the audio thread hops to the main actor to convert and send.
+    private func mic(_ buffer: AVAudioPCMBuffer) {
+        guard !micPaused, let converter else { return }
+        guard let output = AVAudioPCMBuffer(pcmFormat: Self.micFormat, frameCapacity: 8192) else { return }
+        var error: NSError?
+        var consumed = false
+        converter.convert(to: output, error: &error) { _, status in
+            if consumed {
+                status.pointee = .endOfStream
+                return nil
+            }
+            consumed = true
+            status.pointee = .haveData
+            return buffer
+        }
+        guard error == nil, output.frameLength > 0, let channel = output.int16ChannelData?[0] else { return }
+        let bytes = Int(output.frameLength) * 2
+        sendAudio(Data(bytes: UnsafeRawPointer(channel), count: bytes))
+    }
+
+    /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue.
+    private func play(_ data: Data) {
+        guard data.count >= 2 else { return }
+        if player == nil {
+            // Speech can beat "open" on a fast link; the engine normally starts there.
+            guard engine == nil else { return }
+            startEngine()
+        }
+        guard let player, let buffer = AVAudioPCMBuffer(
+            pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(data.count / 2)
+        ), let channel = buffer.int16ChannelData?[0] else { return }
+        buffer.frameLength = AVAudioFrameCount(data.count / 2)
+        data.withUnsafeBytes { bytes in
+            if let base = bytes.baseAddress { memcpy(channel, base, data.count) }
+        }
+        player.scheduleBuffer(buffer)
+    }
+
+    /// Barge-in: drop everything queued, like the desktop's stopPlayback.
+    private func stopPlayback() {
+        player?.stop()
+        player?.play()
+    }
+}

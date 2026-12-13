@@ -8,11 +8,11 @@ enum class VoiceActivity {
     ;
 
     companion object {
-        /** The activity an event moves to; null when the event doesn't change it. */
+        /** The activity an event moves to; null when the event doesn't change it. Direct voice sends the activity names themselves. */
         fun from(eventType: String): VoiceActivity? = when (eventType) {
-            "response.created" -> Thinking
-            "response.content_part.added", "output_audio_buffer.started" -> Speaking
-            "output_audio_buffer.stopped", "output_audio_buffer.cleared", "response.done" -> Idle
+            "response.created", "thinking" -> Thinking
+            "response.content_part.added", "output_audio_buffer.started", "speaking" -> Speaking
+            "output_audio_buffer.stopped", "output_audio_buffer.cleared", "response.done", "idle" -> Idle
             else -> null
         }
     }

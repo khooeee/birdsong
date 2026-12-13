@@ -4,16 +4,18 @@ import Foundation
 /// The phone's side of a voice call: mic up, agent audio down (WebRTC plays it). The Mac drives the call over its
 /// own sideband. The data channel carries activity and the audio of short acknowledgments.
 @MainActor
-final class VoicePeer: NSObject {
+final class VoicePeer: NSObject, VoicePeerLink {
     struct Failure: LocalizedError {
         let errorDescription: String?
     }
 
-    var onOpen: ((VoicePeer) -> Void)?
+    var onOpen: ((VoicePeerLink) -> Void)?
     /// Once per peer: the call closed, failed, never connected, or dropped for too long.
-    var onEnded: ((VoicePeer, String) -> Void)?
+    var onEnded: ((VoicePeerLink, String) -> Void)?
     /// Each realtime event type the agent sends (streaming deltas skipped).
-    var onEvent: ((VoicePeer, String) -> Void)?
+    var onEvent: ((VoicePeerLink, String) -> Void)?
+    /// Unused: the realtime path reports refusals as a failed call instead.
+    var onRefused: ((VoicePeerLink, String?) -> Void)?
 
     private static let factory: RTCPeerConnectionFactory = {
         RTCInitializeSSL()

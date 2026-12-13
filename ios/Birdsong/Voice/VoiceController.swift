@@ -36,13 +36,17 @@ final class VoiceController {
     private let call: VoiceCall
     /// The call's name: the session's title.
     private var title = ""
-    private var peer: VoicePeer?
+    private var peer: VoicePeerLink?
     /// Ended peers, closed once the next one opens.
-    private var retired: [VoicePeer] = []
+    private var retired: [VoicePeerLink] = []
     private var task: Task<Void, Never>?
     /// Opened at least once since start, so drops resume instead of failing.
     private var opened = false
     private var failures = 0
+    /// Whether the Mac takes direct voice; checked once per start (nil = not yet asked).
+    private var directVoice: Bool?
+    /// The attempt in flight was a resume, so a refusal ends quietly like a 409.
+    private var resumeAttempt = false
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     init(client: BirdsongClient, call: VoiceCall) {
@@ -120,6 +124,7 @@ final class VoiceController {
         error = nil
         opened = false
         failures = 0
+        directVoice = nil
         connect(resume: false, reason: nil)
     }
 
@@ -144,6 +149,7 @@ final class VoiceController {
 
     private func attempt(resume: Bool, reason: String?) async {
         guard let sessionId else { return }
+        resumeAttempt = resume
         do {
             if !resume {
                 let allowed = await AVAudioApplication.requestRecordPermission()
@@ -153,6 +159,15 @@ final class VoiceController {
                 }
                 try await call.start(name: title)
                 try Task.checkCancellation()
+            }
+            if directVoice == nil { directVoice = await client.supportsDirectVoice() }
+            if directVoice == true,
+               let url = client.directVoiceURL(sessionId: sessionId, resume: resume, micPaused: micPaused) {
+                // The socket itself starts (or resumes) the call on the Mac.
+                let peer = DirectVoicePeer(url: url)
+                adopt(peer)
+                peer.connect()
+                return
             }
             let start = try await client.start(sessionId: sessionId, resume: resume, micPaused: micPaused, reason: reason)
             try Task.checkCancellation()
@@ -176,7 +191,7 @@ final class VoiceController {
         }
     }
 
-    private func adopt(_ next: VoicePeer) {
+    private func adopt(_ next: VoicePeerLink) {
         if let peer { retired.append(peer) }
         peer = next
         next.onOpen = { [weak self] peer in self?.peerOpened(peer) }
@@ -188,9 +203,14 @@ final class VoiceController {
             guard let self, peer === self.peer, case .live = state, let activity = VoiceActivity(eventType: type) else { return }
             state = .live(activity)
         }
+        next.onRefused = { [weak self] peer, message in
+            guard let self, peer === self.peer, state != .off else { return }
+            // Like a 409 on the realtime path: voice stopped or moved, so end without retrying.
+            finish(error: resumeAttempt ? nil : message, ended: .remoteEnded)
+        }
     }
 
-    private func peerOpened(_ peer: VoicePeer) {
+    private func peerOpened(_ peer: VoicePeerLink) {
         guard peer === self.peer, state != .off else { return }
         // Once per start, like the desktop: reconnects stay quiet.
         if !opened { VoiceOnChime.play() }

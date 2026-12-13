@@ -1,3 +1,4 @@
+import type { VoiceCommand } from "../../../shared/voiceCommand";
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../../shared/voiceStatus";
 import type { SessionManager } from "../../sessions/SessionManager";
@@ -19,12 +20,14 @@ type Deps = {
 };
 
 /**
- * The desktop's direct voice call: owns the STT/TTS pipeline and its session observer. VoiceAgent
- * delegates to it while the peer is the desktop; the phone keeps the realtime agent.
+ * A direct voice call: owns the STT/TTS pipeline and its session observer. The desktop peer
+ * streams mic PCM from the renderer and plays TTS there; a phone does both over its socket,
+ * attached later with `setPlaySink`.
  */
 export class DirectVoicePeer {
   private call: DirectVoiceCall | null = null;
   observer: DirectObserver | null = null;
+  private playSink: ((event: VoiceDirectPlay) => void) | null = null;
 
   constructor(private readonly deps: Deps) {}
 
@@ -32,15 +35,33 @@ export class DirectVoicePeer {
     return this.call !== null;
   }
 
-  /** Open STT and hand the renderer the "direct" command; it reports "open" once its mic streams. */
-  async connect(micPaused: boolean): Promise<void> {
+  /** Desktop: open STT, tell the renderer to stream its mic, and play TTS back to it. */
+  connectDesktop(micPaused: boolean): Promise<void> {
+    return this.start({ type: "direct", micPaused }, (event) => this.deps.link.play(event));
+  }
+
+  /** Phone: open STT; its socket attaches as the play sink once it finishes connecting. */
+  connectPhone(): Promise<void> {
+    return this.start(undefined, null);
+  }
+
+  /** Where TTS events go: the renderer for desktop, the phone's socket while it's attached. */
+  setPlaySink(sink: ((event: VoiceDirectPlay) => void) | null): void {
+    this.playSink = sink;
+  }
+
+  private async start(
+    command: VoiceCommand | undefined,
+    sink: ((event: VoiceDirectPlay) => void) | null,
+  ): Promise<void> {
     this.stop();
+    this.playSink = sink;
     this.deps.setStatus({ state: "connecting", activity: "idle", error: null });
     const call = new DirectVoiceCall({
       sessions: this.deps.sessions,
       preferences: this.deps.preferences,
       voicedId: this.deps.voicedId,
-      emitPlay: (event: VoiceDirectPlay) => this.deps.link.play(event),
+      emitPlay: (event) => this.playSink?.(event),
       setActivity: this.deps.setActivity,
       resetIdle: this.deps.resetIdle,
       onFatal: this.deps.onFatal,
@@ -55,10 +76,10 @@ export class DirectVoicePeer {
       this.observer = null;
       throw error;
     }
-    this.deps.link.command({ type: "direct", micPaused });
+    if (command) this.deps.link.command(command);
   }
 
-  /** A PCM16 16 kHz mono mic chunk from the renderer. */
+  /** A PCM16 16 kHz mono mic chunk from the peer. */
   audio(pcm: Uint8Array): void {
     this.call?.audio(pcm);
   }
@@ -67,5 +88,6 @@ export class DirectVoicePeer {
     this.call?.stop();
     this.call = null;
     this.observer = null;
+    this.playSink = null;
   }
 }

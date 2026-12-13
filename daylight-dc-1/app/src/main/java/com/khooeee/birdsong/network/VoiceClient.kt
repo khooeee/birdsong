@@ -3,12 +3,14 @@ package com.khooeee.birdsong.network
 import com.khooeee.birdsong.model.VoiceMic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl
 
 /** The Mac coordinates the mic and drives the call. Audio goes straight to Inworld. */
 class VoiceClient(private val http: BirdsongHttp, private val client: BirdsongClient) {
@@ -56,6 +58,25 @@ class VoiceClient(private val http: BirdsongHttp, private val client: BirdsongCl
     suspend fun stop() {
         post("stop")
     }
+
+    /** GET /voice's `directVoice` flag: current Macs take voice over the `/voice/phone` socket. */
+    suspend fun supportsDirectVoice(): Boolean = runCatching {
+        BirdsongJson.parseToJsonElement(http.send(listOf("voice"))).jsonObject["directVoice"]
+            ?.jsonPrimitive?.booleanOrNull == true
+    }.getOrDefault(false)
+
+    /** The direct voice socket URL; connecting it starts (or resumes) the call on the Mac. OkHttp upgrades the https request itself. */
+    fun directVoiceUrl(sessionId: String, resume: Boolean, micPaused: Boolean): HttpUrl =
+        client.config.baseUrl.newBuilder()
+            .encodedPath("/voice/phone")
+            .query(null)
+            .addQueryParameter("token", client.config.token)
+            .addQueryParameter("sessionId", sessionId)
+            .apply {
+                if (resume) addQueryParameter("resume", "1")
+                if (micPaused) addQueryParameter("micPaused", "1")
+            }
+            .build()
 
     private suspend fun post(route: String, json: JsonObject = JsonObject(emptyMap())) =
         http.send(listOf("voice", route), "POST", json)
