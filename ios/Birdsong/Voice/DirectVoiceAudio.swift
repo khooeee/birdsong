@@ -1,13 +1,11 @@
 import AVFAudio
+import Accelerate
 import Foundation
 
 /// One duplex engine per audio route. Keep mic conversion and speaker playback together so
 /// voice processing can use the speaker signal to cancel echo.
 @MainActor
 final class DirectVoiceAudio {
-    private static let micFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true
-    )!
     private static let playFormat = AVAudioFormat(
         commonFormat: .pcmFormatInt16, sampleRate: 24_000, channels: 1, interleaved: true
     )!
@@ -17,28 +15,31 @@ final class DirectVoiceAudio {
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
-    private var converter: AVAudioConverter?
+    private var micTap: VoiceAudioTap?
+    private var speakerTap: VoiceAudioTap?
+    private var echo = VoiceEchoFilter()
+    private var renderedThrough = 0.0
+    private var pendingMic: [Float]?
     private var configurationObserver: NSObjectProtocol?
     private var playbackReady = false
 
     func start(processing: Bool) throws {
         if processing { try engine.inputNode.setVoiceProcessingEnabled(true) }
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0, format.isStandard,
-              let mono = AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 1),
-              let converter = AVAudioConverter(from: mono, to: Self.micFormat) else {
-            throw VoiceCall.Failure(errorDescription: "Couldn't configure the microphone for voice.")
-        }
-        self.converter = converter
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: Self.playFormat)
-        // The tap runs on an audio queue. Without @Sendable it inherits MainActor and traps on entry.
-        input.installTap(onBus: 0, bufferSize: 4096, format: processing ? nil : mono) { @Sendable [weak self] buffer, _ in
-            // The engine may recycle the buffer once this callback returns; copy before hopping actors.
-            guard buffer.frameLength > 0, let channel = buffer.floatChannelData?[0] else { return }
-            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-            Task { @MainActor [weak self] in self?.mic(samples) }
+        micTap = VoiceAudioTap(engine.inputNode, mono: !processing) { [weak self] samples, end in
+            self?.capture(samples, through: end)
+        }
+        guard micTap != nil else {
+            throw VoiceCall.Failure(errorDescription: "Couldn't configure the microphone for voice.")
+        }
+        // Tap the mixer after rate conversion. Queued speech may be seconds ahead of
+        // the speaker, or may never play if the user interrupts.
+        speakerTap = VoiceAudioTap(engine.mainMixerNode) { [weak self] samples, end in
+            guard let self else { return }
+            renderedThrough = end
+            echo.rendered(samples)
+            flushMic()
         }
 
         // A hardware format change can stop the whole engine even after start() succeeded.
@@ -72,34 +73,39 @@ final class DirectVoiceAudio {
         onMic = nil
         onStopped = nil
         engine.stop()
-        if converter != nil { engine.inputNode.removeTap(onBus: 0) }
-        converter = nil
+        micTap?.stop()
+        speakerTap?.stop()
+        micTap = nil
+        speakerTap = nil
+        pendingMic = nil
     }
 
-    /// Convert the tap's mono float samples to 16 kHz PCM16 and send them to the Mac.
-    private func mic(_ samples: [Float]) {
-        guard playbackReady, engine.isRunning, let converter else { return }
-        let frames = AVAudioFrameCount(samples.count)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: converter.inputFormat, frameCapacity: frames),
-              let input = buffer.floatChannelData?[0],
-              let output = AVAudioPCMBuffer(pcmFormat: Self.micFormat, frameCapacity: 8192) else { return }
-        input.update(from: samples, count: samples.count)
-        buffer.frameLength = frames
-        var error: NSError?
-        var consumed = false
-        converter.convert(to: output, error: &error) { _, status in
-            if consumed {
-                // The next tap continues the same stream through this converter.
-                status.pointee = .noDataNow
-                return nil
-            }
-            consumed = true
-            status.pointee = .haveData
-            return buffer
+    func discardPendingMic() {
+        pendingMic = nil
+    }
+
+    /// If the mic wins the race, allow the matching mixer buffer to arrive. Never wait
+    /// longer than one mic buffer or hold up call startup for the reference tap.
+    private func capture(_ samples: [Float], through end: Double) {
+        guard playbackReady, engine.isRunning else { return }
+        // If the mixer stopped delivering buffers, retire its stale half-second of audio.
+        if renderedThrough > 0, end - renderedThrough > 0.5 {
+            renderedThrough = 0
+            echo = VoiceEchoFilter()
         }
-        guard error == nil, output.frameLength > 0, let channel = output.int16ChannelData?[0] else { return }
-        let bytes = Int(output.frameLength) * 2
-        onMic?(Data(bytes: UnsafeRawPointer(channel), count: bytes))
+        flushMic()
+        pendingMic = samples
+        if renderedThrough == 0 || renderedThrough >= end { flushMic() }
+    }
+
+    private func flushMic() {
+        guard let pendingMic, engine.isRunning else { return }
+        self.pendingMic = nil
+        let samples = echo.clean(pendingMic)
+        var pcm = [Int16](repeating: 0, count: samples.count)
+        let scaled = vDSP.clip(vDSP.multiply(32_768, samples), to: -32_768...32_767)
+        vDSP_vfixr16(scaled, 1, &pcm, 1, vDSP_Length(samples.count))
+        onMic?(pcm.withUnsafeBytes { Data($0) })
     }
 
     /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays

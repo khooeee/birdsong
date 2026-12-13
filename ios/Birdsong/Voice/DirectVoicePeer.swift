@@ -38,6 +38,8 @@ final class DirectVoicePeer {
     }
 
     func setMicPaused(_ paused: Bool) {
+        // A buffer captured while muted must never be sent after unmuting.
+        audio?.discardPendingMic()
         micPaused = paused
         send(#"{"type":"mic","paused":\#(paused)}"#)
     }
