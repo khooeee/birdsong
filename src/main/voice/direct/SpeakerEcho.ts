@@ -3,11 +3,11 @@ export type WordAlignment = {
   wordEndTimeSeconds: number[];
 };
 
-type Word = { text: string; end: number };
+type Word = { text: string; end: number; playedAt?: number };
 type Utterance = {
   words: Word[];
   through: number;
-  reportedAt: number;
+  stopped: boolean;
 };
 
 /** Allow time for mic buffering, speech endpoint detection and the final transcript. */
@@ -20,16 +20,20 @@ const SMALL = [
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const APPROXIMATE = new Set(["around", "about", "roughly", "approximately"]);
 
+function isNumber(word: string): boolean {
+  return /^\d+$/.test(word) || SMALL.includes(word) || TENS.includes(word);
+}
+
 /** TTS can align "~48" to one word while recognition writes "around forty-eight". */
 function appendWords(words: Word[], text: string, end: number): void {
   const tokens = text.toLowerCase().replace(/['’]/g, "").match(/[\p{L}\p{N}]+/gu) ?? [];
   for (const token of tokens) {
-    const digit = /^\d{1,2}$/.test(token);
-    if (digit || SMALL.includes(token) || TENS.includes(token)) {
-      if (APPROXIMATE.has(words.at(-1)?.text ?? "")) words.pop();
-    }
-    if (!digit) {
-      words.push({ text: token, end });
+    const previous = words.at(-1)?.text ?? "";
+    if (APPROXIMATE.has(previous) && isNumber(token)) words.pop();
+    if (!/^\d{1,2}$/.test(token)) {
+      // The same duration can be transcribed as "ten years" or "ten-year".
+      const unit = isNumber(previous) && /^(second|minute|hour|day|week|month|year)s$/.test(token);
+      words.push({ text: unit ? token.slice(0, -1) : token, end });
       continue;
     }
     const n = Number(token);
@@ -50,18 +54,19 @@ export class SpeakerEcho {
 
   setActive(active: boolean): void {
     this.active = active;
-    if (!active) this.clear();
+    if (!active) this.replies.clear();
   }
 
-  clear(): void {
-    this.replies.clear();
+  /** A final transcript of already played speech can arrive after an interruption. */
+  interrupt(): void {
+    for (const reply of this.replies.values()) reply.stopped = true;
   }
 
   /** Each synthesis request has its own timeline starting at zero. Chimes have none. */
   begin(): number | undefined {
     if (!this.active) return;
     const id = ++this.nextId;
-    this.replies.set(id, { words: [], through: 0, reportedAt: 0 });
+    this.replies.set(id, { words: [], through: 0, stopped: false });
     // Bound memory even if the phone never reports playback.
     this.replies.delete(id - 8);
     return id;
@@ -69,7 +74,7 @@ export class SpeakerEcho {
 
   align(id: number, alignment: WordAlignment): void {
     const reply = this.replies.get(id);
-    if (!reply || !Array.isArray(alignment.words)) return;
+    if (!reply || reply.stopped || !Array.isArray(alignment.words)) return;
     alignment.words.forEach((word, index) => {
       const end = alignment.wordEndTimeSeconds?.[index];
       if (typeof word !== "string" || !Number.isFinite(end)) return;
@@ -81,9 +86,14 @@ export class SpeakerEcho {
   played(id: number, frames: number): void {
     const reply = this.replies.get(id);
     const through = frames / 24_000;
-    if (!reply || through <= reply.through) return;
+    if (!reply || reply.stopped || through <= reply.through) return;
     reply.through = through;
-    reply.reportedAt = Date.now();
+    // Timestamp each word once. A later buffer after a playback gap must not
+    // make an old phrase look recent again.
+    const now = Date.now();
+    for (const word of reply.words) {
+      if (word.end <= through) word.playedAt ??= now - (through - word.end) * 1_000;
+    }
   }
 
   matches(transcript: string): boolean {
@@ -92,16 +102,14 @@ export class SpeakerEcho {
     appendWords(heard, transcript, 0);
     if (heard.length < 2 || !/\s/.test(transcript.trim())) return false;
     const now = Date.now();
-    for (const { words, through, reportedAt } of this.replies.values()) {
-      const elapsed = now - reportedAt;
-      if (!through || elapsed > FINAL_DELAY_MS) continue;
+    for (const { words } of this.replies.values()) {
       // Require the whole transcript in order, ending at a word just played.
       // Sharing vocabulary or quoting an earlier sentence isn't enough.
       for (let i = heard.length - 1; i < words.length; i++) {
-        const age = through - words[i].end;
-        if (age < 0 || age * 1_000 + elapsed > FINAL_DELAY_MS) continue;
+        const playedAt = words[i].playedAt;
+        if (playedAt === undefined || now - playedAt > FINAL_DELAY_MS) continue;
         const start = i + 1 - heard.length;
-        if (heard.every((word, j) => words[start + j].text === word.text)) return true;
+        if (heard.every((word, j) => words[start + j].playedAt !== undefined && words[start + j].text === word.text)) return true;
       }
     }
     return false;

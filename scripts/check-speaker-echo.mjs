@@ -14,6 +14,7 @@ test("a short echo must be contiguous, played and recent", (t) => {
   echo.played(id, 12_000);
   assert.equal(echo.matches("All set."), true);
   assert.equal(echo.matches("Let's start."), false);
+  t.mock.timers.tick(1_000);
   echo.played(id, 36_000);
   assert.equal(echo.matches("Let's start."), true);
   for (const text of ["Start.", "Set all.", "All start.", "Let's start over.", "No, all set."]) {
@@ -36,16 +37,41 @@ test("speech can cross alignment chunks and spell out a number", () => {
   assert.equal(echo.matches("It took thirty-six minutes."), false);
 });
 
-test("interruption and route changes invalidate late playback callbacks", () => {
+test("duration inflections can vary but the quantity must match", () => {
   const echo = new SpeakerEcho();
   echo.setActive(true);
-  for (const reset of [() => echo.clear(), () => echo.setActive(false)]) {
-    const id = echo.begin();
-    echo.align(id, { words: ["First", "choice"], wordEndTimeSeconds: [0.3, 0.7] });
-    echo.played(id, 24_000);
-    assert.equal(echo.matches("First choice"), true);
-    reset();
-    echo.played(id, 48_000);
-    assert.equal(echo.matches("First choice"), false);
-  }
+  const id = echo.begin();
+  echo.align(id, { words: ["A", "120-years", "cycle."], wordEndTimeSeconds: [0.1, 1, 1.5] });
+  echo.played(id, 36_000);
+  assert.equal(echo.matches("A 120 year cycle."), true);
+  assert.equal(echo.matches("A 121 year cycle."), false);
+});
+
+test("interruption keeps only recent played words, and a route change clears them", (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const echo = new SpeakerEcho();
+  echo.setActive(true);
+  const id = echo.begin();
+  echo.align(id, { words: ["First", "choice.", "Next", "one."], wordEndTimeSeconds: [0.3, 0.7, 1.3, 1.7] });
+  echo.played(id, 24_000);
+  echo.interrupt();
+  t.mock.timers.tick(500);
+  echo.played(id, 48_000);
+  assert.equal(echo.matches("First choice"), true);
+  assert.equal(echo.matches("Next one"), false);
+  echo.setActive(false);
+  assert.equal(echo.matches("First choice"), false);
+});
+
+test("resuming after a playback gap does not revive a stale phrase", (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const echo = new SpeakerEcho();
+  echo.setActive(true);
+  const id = echo.begin();
+  echo.align(id, { words: ["All", "done.", "Go", "ahead."], wordEndTimeSeconds: [0.2, 0.5, 0.8, 1] });
+  echo.played(id, 12_000);
+  t.mock.timers.tick(4_000);
+  echo.played(id, 24_000);
+  assert.equal(echo.matches("All done."), false);
+  assert.equal(echo.matches("Go ahead."), true);
 });

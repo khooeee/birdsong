@@ -51,7 +51,7 @@ export class PhoneVoiceSocket {
       this.sendBinary(event.pcm);
       return;
     }
-    if (event.type === "stop") this.echo.clear();
+    if (event.type === "stop") this.echo.interrupt();
     this.send({ type: "play", event: event.type, id: event.type === "start" ? event.id : undefined });
   }
 
