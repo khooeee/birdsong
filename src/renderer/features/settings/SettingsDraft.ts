@@ -2,6 +2,7 @@ import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
+import type { VoiceTurnDetection } from "../../../shared/voiceTurnDetection";
 
 /** Settings modal form state; number fields stay text while typing. */
 export type SettingsDraft = {
@@ -27,6 +28,7 @@ export type SettingsDraft = {
   voicePreferences: VoicePreferences | null;
   voiceName: string;
   voiceLanguage: string;
+  voiceTurnDetection: VoiceTurnDetection;
   voiceIdleMinutes: string;
   otlpEndpoint: string;
   remoteEnabled: boolean;

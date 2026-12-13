@@ -6,6 +6,7 @@ import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
 import { VoiceVocabularyField } from "./VoiceVocabularyField";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
+import { VOICE_TURN_DETECTIONS } from "../../../shared/voiceTurnDetection";
 
 /** Stand-in shown for a saved key, which never leaves main. */
 const KEY_MASK = "•".repeat(16);
@@ -67,6 +68,23 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           </ModalSelect>
         </label>
         <div className="settings-note">The transcription language takes effect on the next call.</div>
+      </div>
+      <div className="settings-field">
+        <label>
+          Pause before sending
+          <ModalSelect
+            value={draft.voiceTurnDetection}
+            disabled={busy}
+            onChange={(e) => onChange({ voiceTurnDetection: e.target.value as typeof draft.voiceTurnDetection })}
+          >
+            {VOICE_TURN_DETECTIONS.map((d) => (
+              <option key={d.value} value={d.value}>{d.label}</option>
+            ))}
+          </ModalSelect>
+        </label>
+        <div className="settings-note">
+          How long transcription waits through pauses before your words go to the agent. Takes effect on the next call.
+        </div>
       </div>
       <div className="settings-field">
         <label>

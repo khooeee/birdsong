@@ -3,6 +3,7 @@ import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { AgentKind } from "./agentKind";
 import type { RailMode } from "./railMode";
 import type { SessionModelConfig } from "./session";
+import type { VoiceTurnDetection } from "./voiceTurnDetection";
 
 /** UI preferences persisted across portable settings and machine-local state. */
 export interface AppSettings {
@@ -53,6 +54,8 @@ export interface AppSettings {
   voiceName: string;
   /** Language for speech recognition. */
   voiceLanguage: string;
+  /** How long transcription waits through pauses before a transcript becomes a prompt. */
+  voiceTurnDetection: VoiceTurnDetection;
   /** Turn voice off after this many minutes without speech; 0 or less never turns it off. */
   voiceIdleMinutes: number;
   /** OTLP/HTTP address that gets a trace of each agent turn; empty sends nothing. */

@@ -7,6 +7,7 @@ import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
 import { parseOtlpEndpoint } from "./parseOtlpEndpoint";
 import { readNameList } from "./readNameList";
+import { VOICE_TURN_DETECTIONS, type VoiceTurnDetection } from "./voiceTurnDetection";
 
 /** Keep only known agents with a boolean answer from a saved settings file. */
 function parseAgentSteering(value: unknown): Partial<Record<AgentKind, boolean>> {
@@ -33,5 +34,8 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     snoozeTypes: snoozePreferences(partial?.snoozeTypes),
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
+    voiceTurnDetection: VOICE_TURN_DETECTIONS.some((d) => d.value === partial?.voiceTurnDetection)
+      ? (partial?.voiceTurnDetection as VoiceTurnDetection)
+      : defaults.voiceTurnDetection,
   };
 }
