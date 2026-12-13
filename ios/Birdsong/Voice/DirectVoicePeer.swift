@@ -1,3 +1,4 @@
+import AVFAudio
 import Foundation
 
 /// The phone's direct voice call: mic PCM up and agent speech down over one WebSocket to the
@@ -18,7 +19,10 @@ final class DirectVoicePeer {
     private var connectTimer: Task<Void, Never>?
     private var audio: DirectVoiceAudio?
     private var audioTimer: Task<Void, Never>?
-    private var queuedPlayback: [Data] = []
+    private var queuedPlayback: [(data: Data, id: Int?, offset: Int)] = []
+    private var speakerActive = false
+    private var playbackID: Int?
+    private var receivedFrames = 0
     private var socketOpen = false
     private var opened = false
     private var micPaused: Bool
@@ -60,7 +64,9 @@ final class DirectVoicePeer {
             do {
                 let message = try await socket.receive()
                 switch message {
-                case .data(let data): play(data)
+                case .data(let data):
+                    play(data, id: playbackID, offset: receivedFrames)
+                    receivedFrames += data.count / 2
                 case .string(let text): control(text)
                 @unknown default: break
                 }
@@ -82,9 +88,17 @@ final class DirectVoicePeer {
         case "activity":
             if let activity = json["activity"] as? String { onEvent?(self, activity) }
         case "play":
-            if json["event"] as? String == "stop" {
+            switch json["event"] as? String {
+            case "start":
+                playbackID = json["id"] as? Int
+                receivedFrames = 0
+            case "end":
+                playbackID = nil
+            case "stop":
+                playbackID = nil
                 queuedPlayback.removeAll()
                 audio?.stopPlayback()
+            default: break
             }
         case "ended":
             end(json["reason"] as? String ?? "The call ended.")
@@ -142,6 +156,7 @@ final class DirectVoicePeer {
         audioTimer = nil
         audio?.stop()
         audio = nil
+        if !finished { reportSpeaker(false) }
     }
 
     private func startAudio(processing: Bool) {
@@ -171,8 +186,15 @@ final class DirectVoicePeer {
         if processing { startAudio(processing: false) } else { end(reason) }
     }
 
+    private func reportSpeaker(_ active: Bool) {
+        guard speakerActive != active else { return }
+        speakerActive = active
+        send(#"{"type":"speaker","active":\#(active)}"#)
+    }
+
     private func mic(_ data: Data) {
-        guard let audio else { return }
+        guard audio != nil else { return }
+        reportSpeaker(AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker })
         if audioTimer != nil {
             audioTimer?.cancel()
             audioTimer = nil
@@ -181,19 +203,29 @@ final class DirectVoicePeer {
                 connectTimer?.cancel()
                 onOpen?(self)
             }
-            queuedPlayback.forEach { audio.play($0) }
+            queuedPlayback.forEach { play($0.data, id: $0.id, offset: $0.offset) }
             queuedPlayback.removeAll()
         }
         if !micPaused { socket.send(.data(data)) { _ in } }
     }
 
-    func play(_ data: Data) {
+    func play(_ data: Data, id: Int? = nil, offset: Int = 0) {
         guard !finished, !opened || call.audioActive else { return }
         // Hold early replies until the engine is ready for the startup chime.
         guard let audio, audioTimer == nil else {
-            queuedPlayback.append(data)
+            queuedPlayback.append((data, id, offset))
             return
         }
-        audio.play(data)
+        guard let id else { return audio.play(data) }
+        // A network chunk can contain seconds of speech. Report playback at least
+        // every 250 ms so recognition can finish before the whole chunk plays.
+        for start in stride(from: 0, to: data.count, by: 12_000) {
+            let end = min(start + 12_000, data.count)
+            let frames = offset + end / 2
+            audio.play(data.subdata(in: start..<end)) { [weak self] in
+                guard let self, !finished, speakerActive else { return }
+                send(#"{"type":"played","id":\#(id),"frames":\#(frames)}"#)
+            }
+        }
     }
 }
