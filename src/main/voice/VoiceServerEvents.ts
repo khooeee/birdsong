@@ -2,7 +2,6 @@ import type { VoiceStatus } from "../../shared/voiceStatus";
 import { isRecord } from "../../shared/isRecord";
 import { realtimeErrorMessage } from "./realtimeErrorMessage";
 import { VoiceConversation } from "./VoiceConversation";
-import { logVoiceEvent, resetVoiceEventLog } from "./voiceEventLog";
 import type { VoiceNotices } from "./VoiceNotices";
 import { VoiceTurnTaking } from "./VoiceTurnTaking";
 
@@ -38,7 +37,6 @@ export class VoiceServerEvents {
   startCall(model: string): void {
     this.endCall();
     this.model = model;
-    resetVoiceEventLog();
   }
 
   endCall(): void {
@@ -49,7 +47,6 @@ export class VoiceServerEvents {
   }
 
   handle(event: Record<string, unknown>): void {
-    logVoiceEvent(event);
     const c = this.conversation;
     const { notices } = this.host;
     const item = typeof event.item_id === "string" ? event.item_id : "";

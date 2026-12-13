@@ -49,9 +49,6 @@ export const ephemeralPath = dataPath("ephemeral.json");
 /** Inworld API key, encrypted with safeStorage; never sent to the renderer. */
 export const voiceKeyPath = dataPath("inworld-key.enc");
 
-/** Metadata-only log of realtime server events during a voice call, for diagnosing reply streaming. */
-export const voiceEventsLogPath = dataPath("voice-events.jsonl");
-
 /** Explicit voice preferences stay on this Mac, outside portable settings. */
 export const voicePreferencesPath = dataPath("voice-preferences.json");
 
