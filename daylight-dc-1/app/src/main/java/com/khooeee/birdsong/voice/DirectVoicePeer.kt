@@ -2,15 +2,12 @@ package com.khooeee.birdsong.voice
 
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.AudioTrack
 import android.media.MediaRecorder
 import com.khooeee.birdsong.network.BirdsongJson
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -40,14 +37,11 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
     override var onRefused: ((VoicePeerLink, String?) -> Unit)? = null
 
     private val scope = MainScope()
+    private val playback = DirectVoicePlayback(scope)
     private val client = OkHttpClient.Builder().pingInterval(15, java.util.concurrent.TimeUnit.SECONDS).build()
     private val socket: WebSocket = client.newWebSocket(Request.Builder().url(url).build(), this)
-    private val playQueue = Channel<PlayMessage>(Channel.UNLIMITED)
 
     private var recorder: AudioRecord? = null
-
-    @Volatile
-    private var track: AudioTrack? = null
 
     @Volatile
     private var micPaused = false
@@ -59,14 +53,6 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
         scope.launch {
             delay(CONNECT_TIMEOUT)
             if (!opened) end("The call didn't connect.")
-        }
-        scope.launch(Dispatchers.IO) {
-            for (message in playQueue) {
-                when (message) {
-                    is PlayMessage.Chunk -> write(message.bytes)
-                    PlayMessage.Stop -> track?.flush()
-                }
-            }
         }
     }
 
@@ -85,7 +71,7 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
     // MARK: - WebSocketListener (OkHttp threads)
 
     override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-        playQueue.trySend(PlayMessage.Chunk(bytes.toByteArray()))
+        playback.enqueue(bytes.toByteArray())
     }
 
     override fun onMessage(webSocket: WebSocket, text: String) {
@@ -112,13 +98,13 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
             "open" -> scope.launch {
                 opened = true
                 startMic()
-                ensureTrack()
+                playback.start()
                 onOpen?.invoke(this@DirectVoicePeer)
             }
             "activity" -> json["activity"]?.jsonPrimitive?.contentOrNull?.let { activity ->
                 scope.launch { onEvent?.invoke(this@DirectVoicePeer, activity) }
             }
-            "play" -> if (json["event"]?.jsonPrimitive?.contentOrNull == "stop") playQueue.trySend(PlayMessage.Stop)
+            "play" -> if (json["event"]?.jsonPrimitive?.contentOrNull == "stop") playback.interrupt()
             "ended" -> end(json["reason"]?.jsonPrimitive?.contentOrNull ?: "The call ended.")
             "error" -> {
                 val message = json["message"]?.jsonPrimitive?.contentOrNull ?: "Voice failed."
@@ -156,36 +142,6 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
         }
     }
 
-    // MARK: - Speech down
-
-    @Synchronized
-    private fun ensureTrack() {
-        if (track != null) return
-        val min = AudioTrack.getMinBufferSize(PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val attributes = android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
-            .build()
-        val format = AudioFormat.Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(PLAY_RATE)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-            .build()
-        track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(format)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(min * 4)
-            .build()
-            .apply { play() }
-    }
-
-    /** Blocking write paces playback, like the desktop's scheduled sources. */
-    private fun write(bytes: ByteArray) {
-        ensureTrack()
-        track?.write(bytes, 0, bytes.size)
-    }
-
     // MARK: - Endings
 
     private fun end(reason: String) {
@@ -206,7 +162,7 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
     }
 
     private fun releaseAudio() {
-        playQueue.close()
+        playback.close()
         runCatching {
             recorder?.let {
                 it.stop()
@@ -214,23 +170,10 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
             }
         }
         recorder = null
-        runCatching {
-            track?.let {
-                it.stop()
-                it.release()
-            }
-        }
-        track = null
-    }
-
-    private sealed interface PlayMessage {
-        data class Chunk(val bytes: ByteArray) : PlayMessage
-        data object Stop : PlayMessage
     }
 
     private companion object {
         const val MIC_RATE = 16_000
-        const val PLAY_RATE = 24_000
         val CONNECT_TIMEOUT = 15.seconds
     }
 }
