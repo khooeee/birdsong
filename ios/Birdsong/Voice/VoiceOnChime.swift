@@ -1,30 +1,21 @@
-import AVFAudio
 import Foundation
 
-/// The desktop's voice-on sound: two soft rising sine notes (a fifth apart) that confirm voice is listening. Played
-/// through the call's audio session, so it comes out wherever the agent's voice does (speaker or AirPods).
-@MainActor
+/// The desktop's voice-on sound: two soft rising sine notes (a fifth apart) that confirm voice is listening.
+/// Headerless PCM16 mono at the call's playback rate, so the peer plays it like the agent's voice — an
+/// AVAudioPlayer here is "other audio" to iOS during the call and comes out barely audible.
 enum VoiceOnChime {
-    private static let sampleRate = 48_000
+    private static let sampleRate = 24_000
     /// Each note's pitch and start, in seconds; the same shape as the desktop's Web Audio chime.
     private static let notes: [(hz: Double, at: Double)] = [(660, 0), (990, 0.09)]
     private static let attack = 0.015
     private static let length = 0.3
     private static let peak = 0.1
     private static let floor = 0.0001
-    /// The desktop's shape, 8× (about 18 dB) louder: iOS turns the app's other audio far down during a voice call.
-    /// Both notes together peak near 0.86, under full scale.
+    /// Loud enough to hear on a phone speaker; both notes together peak near 0.86, under full scale.
     private static let boost = 8.0
-    private static let wav = makeWav()
-    /// Held until the next chime so playback isn't cut short.
-    private static var player: AVAudioPlayer?
+    static let pcm = makePcm()
 
-    static func play() {
-        player = try? AVAudioPlayer(data: wav)
-        player?.play()
-    }
-
-    private static func makeWav() -> Data {
+    private static func makePcm() -> Data {
         let frames = Int((notes.last!.at + length) * Double(sampleRate))
         var pcm = Data(capacity: frames * 2)
         for frame in 0..<frames {
@@ -33,7 +24,7 @@ enum VoiceOnChime {
             var value = Int16(sample * Double(Int16.max)).littleEndian
             withUnsafeBytes(of: &value) { pcm.append(contentsOf: $0) }
         }
-        return voiceWav(pcm, sampleRate: sampleRate)
+        return pcm
     }
 
     /// One note `t` seconds in: a 15 ms fade-in to `peak`, then an exponential fall to near silence at `length`.

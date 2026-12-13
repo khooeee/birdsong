@@ -213,7 +213,7 @@ final class VoiceController {
     private func peerOpened(_ peer: VoicePeerLink) {
         guard peer === self.peer, state != .off else { return }
         // Once per start, like the desktop: reconnects stay quiet.
-        if !opened { VoiceOnChime.play() }
+        if !opened { peer.play(VoiceOnChime.pcm) }
         opened = true
         call.didConnect()
         failures = 0
