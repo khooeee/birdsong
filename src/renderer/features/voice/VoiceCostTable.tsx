@@ -33,8 +33,7 @@ export function VoiceCostTable() {
         </tbody>
       </table>
       <div className="settings-note">
-        Costs use Inworld&apos;s Creator plan ($25/mo). On-Demand is about twice as much and higher tiers cost
-        less. Voice web searches bill extra.
+        Based on Inworld&apos;s Creator plan ($25/mo). Web searches bill extra.
       </div>
     </div>
   );
