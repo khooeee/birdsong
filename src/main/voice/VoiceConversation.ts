@@ -1,5 +1,6 @@
 import { ThinkingAloud } from "./ThinkingAloud";
 import type { VoiceChat } from "./VoiceChat";
+import { VoiceReplyText } from "./VoiceReplyText";
 
 /** Rough TTS pace, to guess when speech that outlives `response.done` ends. */
 const CHARS_PER_SECOND = 14;
@@ -11,6 +12,7 @@ export class VoiceConversation {
 
   userSpeaking = false;
   readonly thinkingAloud = new ThinkingAloud();
+  readonly replyText: VoiceReplyText;
   /** A request for feedback ends a brainstorm without authorizing work. */
   trigger: "user" | "feedback" | "notice" = "notice";
   /** Only accepted speech from the current call can request a personal memory edit. */
@@ -25,7 +27,9 @@ export class VoiceConversation {
   private speakingUntil = 0;
   private lastChange = Date.now();
 
-  constructor(readonly chat: VoiceChat) {}
+  constructor(readonly chat: VoiceChat) {
+    this.replyText = new VoiceReplyText(chat);
+  }
 
   reset(): void {
     this.userSpeaking = false;
@@ -39,6 +43,7 @@ export class VoiceConversation {
     this.lastPlayed = undefined;
     this.waitingSince = null;
     this.speakingUntil = 0;
+    this.replyText.reset();
     this.chat.close();
     this.touch();
   }
@@ -71,17 +76,15 @@ export class VoiceConversation {
     this.touch();
   }
 
-  /** The agent said `text`; its audio may keep playing after the response is done. */
+  /** The agent finished saying `transcript`; its audio may keep playing after the response is done. */
   said(transcript: unknown, responseId: string): boolean {
-    // A leading TTS direction is silent. Keep it out of chat, reconnect history and the playback estimate.
-    const text = String(transcript ?? "").trim().replace(/^\[speak [^\]\r\n]+\]\s*/i, "");
+    const text = this.replyText.done(responseId, String(transcript ?? ""));
     if (!text) return false;
     this.unansweredTurn = undefined;
     // A late transcript must not restart the estimate for audio that already stopped.
     if (responseId !== this.lastPlayed) {
       this.speakingUntil = Math.max(this.speakingUntil, Date.now() + (text.length / CHARS_PER_SECOND) * 1000);
     }
-    this.chat.write("said", text);
     return true;
   }
 

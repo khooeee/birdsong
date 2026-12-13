@@ -86,6 +86,8 @@ export class VoiceTurnTaking {
       this.interrupt();
       if (this.pending) this.respond(this.pending);
     }
+    // An interrupted reply has already stopped playing.
+    if (this.playing) this.conversation.replyText.audible(this.playing);
   }
 
   /** WebRTC buffer events may omit the response id. Use the id captured when playback began. */
