@@ -5,6 +5,7 @@ import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceModelField } from "../voicePicker/VoiceModelField";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
+import { VoiceCostTable } from "./VoiceCostTable";
 import { VoiceMemoryFields } from "./VoiceMemoryFields";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
 
@@ -108,6 +109,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           onChange={(e) => onChange({ voiceIdleMinutes: e.target.value })}
         />
       </label>
+      <VoiceCostTable />
       <VoiceMemoryFields draft={draft} busy={busy} onChange={onChange} />
     </>
   );
