@@ -4,8 +4,13 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 
-/** Short mono PCM16 clips follow the call to the speaker or headset. */
-internal fun voiceAudioTrack(sampleRate: Int, bytes: Int, contentType: Int): AudioTrack {
+/** Mono PCM16 clips and streamed speech follow the call to the speaker or headset. */
+internal fun voiceAudioTrack(
+    sampleRate: Int,
+    bytes: Int,
+    contentType: Int,
+    transferMode: Int = AudioTrack.MODE_STATIC,
+): AudioTrack {
     val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
         .setContentType(contentType)
@@ -18,7 +23,7 @@ internal fun voiceAudioTrack(sampleRate: Int, bytes: Int, contentType: Int): Aud
     return AudioTrack.Builder()
         .setAudioAttributes(attributes)
         .setAudioFormat(format)
-        .setTransferMode(AudioTrack.MODE_STATIC)
+        .setTransferMode(transferMode)
         .setBufferSizeInBytes(bytes)
         .build()
 }
