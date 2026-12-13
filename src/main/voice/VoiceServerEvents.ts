@@ -121,6 +121,9 @@ export class VoiceServerEvents {
         if (!c.responding) this.activity("idle");
         notices.poke();
         return;
+      case "response.output_audio_transcript.delta":
+        if (typeof event.delta === "string") c.replyText.delta(responseId, event.delta);
+        return;
       case "response.output_audio_transcript.done":
         clearTimeout(this.waiting);
         if (c.said(event.transcript, responseId)) notices.said(responseId);
