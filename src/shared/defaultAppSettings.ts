@@ -32,7 +32,6 @@ export function defaultAppSettings(): AppSettings {
     snoozeNextDayTime: "09:00",
     voiceName: "Jarrah",
     voiceLanguage: "English",
-    voiceTurnDetection: "default",
     voiceIdleMinutes: 10,
     otlpEndpoint: "",
     remoteEnabled: false,

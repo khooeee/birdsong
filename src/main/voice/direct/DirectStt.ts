@@ -1,5 +1,4 @@
 import { isRecord } from "../../../shared/isRecord";
-import type { SttTurnSilence } from "./sttTurnSilence";
 
 export type SttEvent =
   | { type: "speechStarted" }
@@ -14,7 +13,6 @@ const MAX_QUEUED_MS = 10_000;
 type Config = {
   language?: string;
   prompts: string[];
-  turnSilence?: SttTurnSilence;
 };
 
 /**
@@ -48,7 +46,6 @@ export class DirectStt {
           numberOfChannels: 1,
           ...(this.config.language ? { language: this.config.language } : {}),
           ...(this.config.prompts.length ? { prompts: this.config.prompts } : {}),
-          ...(this.config.turnSilence ? { inworldSttV1Config: this.config.turnSilence } : {}),
         },
         audioProtocol: "BINARY",
       }));
