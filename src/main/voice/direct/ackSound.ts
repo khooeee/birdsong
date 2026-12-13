@@ -22,7 +22,7 @@ export function ackSound(): Uint8Array {
       const decay = Math.exp(-t * 7);
       // A quiet octave partial keeps the sine from sounding sterile.
       const sample = Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t);
-      samples[first + i] += sample * attack * decay * gain * 0.8;
+      samples[first + i] += sample * attack * decay * gain * 0.6;
     }
   }
   const out = new Int16Array(samples.length);
