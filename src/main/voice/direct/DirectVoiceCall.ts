@@ -21,11 +21,6 @@ import { sttLanguage } from "./sttLanguage";
 /** Backchannels and stray noises that should never become a prompt; real answers bypass this when a question waits. */
 const BACKCHANNEL = /^(?:m+h*m*|h+m+|u+h+|mm+|hmm+|uh+|um+|er+|ah+|oh+|yeah|yep|yup|ok(?:ay)?|right|sure|hi+|hello)[.!?\s]*$/i;
 
-/** Words longer than two letters, for echo comparison. */
-function wordsOf(text: string): Set<string> {
-  return new Set(text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").split(" ").filter((word) => word.length > 2));
-}
-
 type Deps = {
   sessions: SessionManager;
   preferences: VoicePreferencesStore;
@@ -51,8 +46,6 @@ export class DirectVoiceCall {
   private awaiting?: Awaiting;
   private agentBusy = false;
   private ended = false;
-  /** What we recently spoke, with the time its echo should stop mattering; the mic hears the speakers. */
-  private readonly spoken: Array<{ words: Set<string>; until: number }> = [];
 
   constructor(private readonly deps: Deps) {
     this.speaker = new DirectSpeaker({
@@ -159,7 +152,6 @@ export class DirectVoiceCall {
       void this.speak("Okay, stopping.");
       return;
     }
-    if (this.isEcho(text)) return;
     if (this.awaiting) {
       if (this.awaitingCurrent(sessionId)) {
         this.speaker.stop();
@@ -216,29 +208,16 @@ export class DirectVoiceCall {
     this.refresh();
   }
 
-  /** A transcript made of words we just spoke is our own voice coming back through the mic. */
-  private isEcho(text: string): boolean {
-    const words = wordsOf(text);
-    if (words.size < 2) return false;
-    const now = Date.now();
-    return this.spoken.some((entry) => now < entry.until && [...words].every((word) => entry.words.has(word)));
-  }
-
   /** Speak `text` aloud; the agent's own turn already records what was said. */
   private async speak(text: string): Promise<void> {
     const sessionId = this.deps.voicedId();
     if (!sessionId || this.ended) return;
-    const entry = { words: wordsOf(text), until: Number.POSITIVE_INFINITY };
-    this.spoken.push(entry);
-    if (this.spoken.length > 6) this.spoken.shift();
     try {
       await this.speaker.speak(text);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       void this.deps.sessions.noteVoice(sessionId, "error", `Voice speech failed: ${message}`);
     }
-    // Echo can trail the audio by a moment; cover playback plus a short tail.
-    entry.until = this.speaker.playbackEnd + 1200;
     this.refresh();
   }
 
