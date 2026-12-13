@@ -36,10 +36,12 @@ export function handleVoiceUpgrade(req: IncomingMessage, socket: Duplex, head: B
     bearerAuthorized(req.headers.authorization, context.remoteToken) ||
     (queryToken !== null && bearerAuthorized(`Bearer ${queryToken}`, context.remoteToken));
   if (!authorized) return refuse(socket, 401);
+  const ackGain = Number(url.searchParams.get("ackGain") ?? 1);
   const params: PhoneVoiceParams = {
     sessionId: url.searchParams.get("sessionId") ?? undefined,
     resume: url.searchParams.get("resume") === "1",
     micPaused: url.searchParams.get("micPaused") === "1",
+    ackGain: ackGain > 0 && ackGain <= 1 ? ackGain : 1,
   };
   try {
     wss.handleUpgrade(req, socket, head, (ws) => context.voice.phoneSocket(ws, params));
