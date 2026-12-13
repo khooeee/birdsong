@@ -1,12 +1,13 @@
-import { useLayoutEffect } from "react";
+import { useInsertionEffect } from "react";
 import { rightRailWidth } from "./rightRailWidth";
 
 /**
- * Show the right rail at `tabId`'s width while mounted; hide it (keeping the width) on unmount.
- * Layout effect: the width must be in place before the rail restores its scroll offset.
+ * Set the rail's CSS width before either pane restores scroll. Strict Mode replays layout
+ * effects on mount. Hiding the rail during that replay would widen the transcript and
+ * clamp its restored scroll position to the shorter layout's bottom.
  */
 export function useShowRightRail(tabId: string): void {
-  useLayoutEffect(() => {
+  useInsertionEffect(() => {
     rightRailWidth.show(tabId);
     return () => {
       rightRailWidth.hide();
