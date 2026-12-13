@@ -16,7 +16,8 @@ export async function handleVoiceRequest(
 ): Promise<void> {
   try {
     const method = (req.method ?? "GET").toUpperCase();
-    if (method === "GET" && pathname === "/voice") return sendJson(res, 200, voice.getStatus());
+    // `directVoice` tells current apps to use the `/voice/phone` socket instead of the realtime call.
+    if (method === "GET" && pathname === "/voice") return sendJson(res, 200, { ...voice.getStatus(), directVoice: true });
     if (method !== "POST") return sendJson(res, 404, { error: "Not found" });
 
     if (pathname === "/voice/start") {

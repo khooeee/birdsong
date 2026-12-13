@@ -32,6 +32,16 @@ struct ServerConfig: Sendable, Equatable {
         self.name = rawName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
+    /// A WebSocket URL for a path under the Mac (http→ws, https→wss); auth rides in the query.
+    func webSocketURL(path: [String], query: [URLQueryItem] = []) -> URL? {
+        guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
+        components.scheme = baseURL.scheme == "https" ? "wss" : "ws"
+        components.path = "/" + path.joined(separator: "/")
+        components.queryItems = query.isEmpty ? nil : query
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return components.url
+    }
+
     /// An authorized request for a path under the Mac's base URL.
     func request(_ path: [String], query: [URLQueryItem] = [], method: String = "GET") -> URLRequest {
         var url = path.reduce(baseURL) { $0.appending(component: $1) }

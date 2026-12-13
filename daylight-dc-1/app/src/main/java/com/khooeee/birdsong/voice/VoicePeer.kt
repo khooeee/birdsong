@@ -30,14 +30,16 @@ import org.webrtc.SessionDescription
  * The tablet's side of a voice call: mic up, agent audio down (WebRTC plays it). The Mac drives the call over its own
  * sideband. The data channel carries activity and the audio of short acknowledgments.
  */
-class VoicePeer(context: Context, iceServers: List<VoiceIceServer>, micPaused: Boolean) {
-    var onOpen: ((VoicePeer) -> Unit)? = null
+class VoicePeer(context: Context, iceServers: List<VoiceIceServer>, micPaused: Boolean) : VoicePeerLink {
+    override var onOpen: ((VoicePeerLink) -> Unit)? = null
 
     /** Once per peer: the call closed, failed, never connected, or dropped for too long. */
-    var onEnded: ((VoicePeer, String) -> Unit)? = null
+    override var onEnded: ((VoicePeerLink, String) -> Unit)? = null
 
     /** Each realtime event type the agent sends (streaming deltas skipped). */
-    var onEvent: ((VoicePeer, String) -> Unit)? = null
+    override var onEvent: ((VoicePeerLink, String) -> Unit)? = null
+    /** Unused: the realtime path reports refusals as a failed call instead. */
+    override var onRefused: ((VoicePeerLink, String?) -> Unit)? = null
 
     private val scope = MainScope()
     private val backchannel = VoiceBackchannel()
@@ -90,11 +92,11 @@ class VoicePeer(context: Context, iceServers: List<VoiceIceServer>, micPaused: B
         connectTimer = after(CONNECT_TIMEOUT) { end("The call didn't connect.") }
     }
 
-    fun setMicPaused(paused: Boolean) {
+    override fun setMicPaused(paused: Boolean) {
         mic.setEnabled(!paused)
     }
 
-    fun close() {
+    override fun close() {
         val connection = connection ?: return
         finished = true
         backchannel.close()

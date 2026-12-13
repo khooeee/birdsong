@@ -15,6 +15,7 @@ import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { clearControlFile, writeControlFile, type ControlEndpoint } from "./controlFile";
 import { createRemoteToken } from "./createRemoteToken";
 import { handleServerRequest } from "./handleServerRequest";
+import { handleVoiceUpgrade } from "./voiceUpgradeRoute";
 import { liveControlEndpoint } from "./liveControlEndpoint";
 import { loadRemoteToken } from "./loadRemoteToken";
 import { sendJson } from "./sendJson";
@@ -162,6 +163,13 @@ export class ControlServer {
       }).catch((error) => {
         if (res.headersSent) res.end();
         else sendJson(res, 400, { error: errorMessage(error) });
+      });
+    });
+    server.on("upgrade", (req, socket, head) => {
+      handleVoiceUpgrade(req, socket, head, {
+        remoteToken: this.remoteToken,
+        remoteEnabled: () => this.remoteEnabled,
+        voice: this.voice,
       });
     });
     await new Promise<void>((resolve, reject) => {
