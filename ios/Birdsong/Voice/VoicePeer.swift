@@ -1,3 +1,4 @@
+import AVFAudio
 import Foundation
 @preconcurrency import WebRTC
 
@@ -40,6 +41,8 @@ final class VoicePeer: NSObject, VoicePeerLink {
     private var connectTimer: Task<Void, Never>?
     private var dropTimer: Task<Void, Never>?
     private var finished = false
+    /// Holds the last local sound (the voice-on chime) while it plays.
+    private var localPlayer: AVAudioPlayer?
 
     init(iceServers: [VoiceIceServer], micPaused: Bool) throws {
         expectsRelay = iceServers.contains { $0.urls.contains { $0.hasPrefix("turn") } }
@@ -82,6 +85,12 @@ final class VoicePeer: NSObject, VoicePeerLink {
 
     func setMicPaused(_ paused: Bool) {
         mic?.isEnabled = !paused
+    }
+
+    /// Local call sounds: WebRTC owns the call's audio, so these play as other audio.
+    func play(_ pcm: Data) {
+        localPlayer = try? AVAudioPlayer(data: voiceWav(pcm, sampleRate: 24_000))
+        localPlayer?.play()
     }
 
     func close() {

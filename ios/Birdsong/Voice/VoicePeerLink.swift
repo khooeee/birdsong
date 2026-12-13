@@ -11,6 +11,8 @@ protocol VoicePeerLink: AnyObject {
     var onEvent: ((VoicePeerLink, String) -> Void)? { get set }
     /// The Mac refused to (re)start voice: stopped or moved meanwhile. Don't retry.
     var onRefused: ((VoicePeerLink, String?) -> Void)? { get set }
+    /// Play headerless PCM16 mono 24 kHz audio (the voice-on chime) like the agent's voice.
+    func play(_ pcm: Data)
     func setMicPaused(_ paused: Bool)
     func close()
 }

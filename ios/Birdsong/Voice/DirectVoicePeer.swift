@@ -189,8 +189,9 @@ final class DirectVoicePeer: VoicePeerLink {
         sendAudio(Data(bytes: UnsafeRawPointer(channel), count: bytes))
     }
 
-    /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue.
-    private func play(_ data: Data) {
+    /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays
+    /// local sounds (the voice-on chime) through the same node as the agent's voice.
+    func play(_ data: Data) {
         guard data.count >= 2 else { return }
         if player == nil {
             // Speech can beat "open" on a fast link; the engine normally starts there.
