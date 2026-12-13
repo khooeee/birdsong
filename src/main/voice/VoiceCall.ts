@@ -10,6 +10,8 @@ type Handlers = {
 
 const SIDEBAND_URL = "wss://api.inworld.ai/v1/realtime";
 const ATTACH_TIMEOUT_MS = 10_000;
+const TRANSCRIPT_DELTAS = new Set(["conversation.item.input_audio_transcription.delta", "response.output_audio_transcript.delta"]);
+
 /** Waits before each reattach; a call that has ended refuses them all. */
 const REATTACH_DELAYS_MS = [500, 1500, 3000];
 
@@ -109,8 +111,9 @@ export class VoiceCall {
     try {
       const event = JSON.parse(data) as unknown;
       if (!isRecord(event) || typeof event.type !== "string") return;
-      // Partial user speech lets us yield before the user finishes an interruption. Audio stays on the peer.
-      if (event.type.endsWith(".delta") && event.type !== "conversation.item.input_audio_transcription.delta") return;
+      // Audio stays on the peer. Partial user speech lets us yield before the user finishes an interruption,
+      // and partial reply text streams into the chat as the reply plays.
+      if (event.type.endsWith(".delta") && !TRANSCRIPT_DELTAS.has(event.type)) return;
       this.handlers.onEvent(event);
     } catch {
       // Not JSON; nothing main can use.
