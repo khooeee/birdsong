@@ -37,8 +37,8 @@ type Awaiting =
   | { kind: "permission"; request: AgentPermissionRequest };
 
 /**
- * Mic transcripts go straight to the session as
- * prompts, and its replies, questions and approval requests are spoken back through TTS.
+ * Mic transcripts go straight to the session as prompts. Speech synthesis reads back its
+ * replies, questions and approval requests.
  */
 export class DirectVoiceCall {
   /** The playback device can change during a call. Only the chime follows this gain. */
@@ -59,12 +59,18 @@ export class DirectVoiceCall {
 
   private key: string | null = null;
 
+  /** A handoff can reuse speech recognition once it can queue audio. */
+  get started(): boolean {
+    return this.stt !== null;
+  }
+
   /** Only the device providing audio needs microphone permission. */
   async start(desktopMic: boolean): Promise<void> {
     const sessionId = this.deps.voicedId();
     const session = sessionId ? this.deps.sessions.getSession(sessionId) : undefined;
     if (!session) throw new Error("Voice has no session.");
     this.key = await voiceKeyStore.read();
+    if (this.ended) return;
     if (!this.key) throw new Error("Add your Inworld API key in Settings → Voice.");
     if (desktopMic) await ensureMicAccess();
     const settings = this.deps.sessions.getSettings();

@@ -34,7 +34,7 @@ export class DirectVoicePeer {
   }
 
   get active(): boolean {
-    return this.call !== null;
+    return this.call?.started ?? false;
   }
 
   /** Desktop: open STT, tell the renderer to stream its mic, and play TTS back to it. */
