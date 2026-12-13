@@ -72,6 +72,7 @@ class VoiceClient(private val http: BirdsongHttp, private val client: BirdsongCl
             .query(null)
             .addQueryParameter("token", client.config.token)
             .addQueryParameter("sessionId", sessionId)
+            .addQueryParameter("ackGain", "0.25") // Lower the chime by 12 dB without changing speech.
             .apply {
                 if (resume) addQueryParameter("resume", "1")
                 if (micPaused) addQueryParameter("micPaused", "1")

@@ -41,6 +41,8 @@ type Awaiting =
  * prompts, and its replies, questions and approval requests are spoken back through TTS.
  */
 export class DirectVoiceCall {
+  /** The playback device can change during a call. Only the chime follows this gain. */
+  ackGain = 1;
   private stt: DirectStt | null = null;
   private readonly speaker: DirectSpeaker;
   private awaiting?: Awaiting;
@@ -167,7 +169,7 @@ export class DirectVoiceCall {
     this.agentBusy = true;
     void this.deps.sessions.enqueuePrompt(sessionId, text, { fromUser: true });
     this.refresh();
-    void this.speaker.play(ackSound()).finally(() => this.refresh());
+    void this.speaker.play(ackSound(this.ackGain)).finally(() => this.refresh());
   }
 
   /** The waiting question or approval is still the session's oldest pending one. */

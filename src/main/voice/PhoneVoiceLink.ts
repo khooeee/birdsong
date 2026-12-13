@@ -5,7 +5,7 @@ import type { DirectVoicePeer } from "./direct/DirectVoicePeer";
 import type { PhoneVoiceClientMessage } from "./phoneVoiceMessages";
 import { PhoneVoiceSocket } from "./PhoneVoiceSocket";
 
-export type PhoneVoiceParams = { sessionId?: string; resume?: boolean; micPaused?: boolean };
+export type PhoneVoiceParams = { sessionId?: string; resume?: boolean; micPaused?: boolean; ackGain?: number };
 
 type Deps = {
   requireSession: (sessionId: string) => void;
@@ -59,7 +59,7 @@ export class PhoneVoiceLink {
     }
     this.socket?.end();
     this.socket = socket;
-    this.deps.directPeer().setPlaySink((event) => socket.play(event));
+    this.deps.directPeer().setPlaySink((event) => socket.play(event), params.ackGain);
     this.deps.open();
     if (this.deps.status().state === "listening") socket.sendOpen();
     else socket.fail(this.deps.status().error ?? "Voice is not listening.");

@@ -46,8 +46,9 @@ export class DirectVoicePeer {
   }
 
   /** Where TTS events go: the renderer for desktop, the phone's socket while it's attached. */
-  setPlaySink(sink: ((event: VoiceDirectPlay) => void) | null): void {
+  setPlaySink(sink: ((event: VoiceDirectPlay) => void) | null, ackGain = 1): void {
     this.playSink = sink;
+    if (this.call) this.call.ackGain = ackGain;
   }
 
   private async start(
