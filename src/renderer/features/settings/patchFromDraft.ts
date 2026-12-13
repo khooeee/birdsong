@@ -35,7 +35,6 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     agentOrder: parseAgentOrder(draft.agentOrder),
     voiceName: draft.voiceName.trim() || prefs.voiceName,
     voiceLanguage: draft.voiceLanguage.trim() || prefs.voiceLanguage,
-    voiceTurnDetection: draft.voiceTurnDetection,
     voiceIdleMinutes: wholeNumber(draft.voiceIdleMinutes, prefs.voiceIdleMinutes),
     otlpEndpoint: parseOtlpEndpoint(draft.otlpEndpoint) ?? prefs.otlpEndpoint,
     remoteEnabled: draft.remoteEnabled,
