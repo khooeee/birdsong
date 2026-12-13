@@ -2,7 +2,6 @@ import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../../shared/voiceStatus";
 import type { SessionManager } from "../../sessions/SessionManager";
 import type { VoicePreferencesStore } from "../memory/VoicePreferencesStore";
-import { VoiceChat } from "../VoiceChat";
 import type { VoiceRendererLink } from "../VoiceRendererLink";
 import { DirectObserver } from "./DirectObserver";
 import { DirectVoiceCall } from "./DirectVoiceCall";
@@ -37,11 +36,9 @@ export class DirectVoicePeer {
   async connect(micPaused: boolean): Promise<void> {
     this.stop();
     this.deps.setStatus({ state: "connecting", activity: "idle", error: null });
-    const chat = new VoiceChat(this.deps.sessions, this.deps.voicedId);
     const call = new DirectVoiceCall({
       sessions: this.deps.sessions,
       preferences: this.deps.preferences,
-      chat,
       voicedId: this.deps.voicedId,
       emitPlay: (event: VoiceDirectPlay) => this.deps.link.play(event),
       setActivity: this.deps.setActivity,

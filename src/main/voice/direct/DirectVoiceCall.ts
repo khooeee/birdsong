@@ -4,7 +4,6 @@ import type { TranscriptTurn } from "../../../shared/transcript";
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../../shared/voiceStatus";
 import type { SessionManager } from "../../sessions/SessionManager";
-import type { VoiceChat } from "../VoiceChat";
 import type { VoicePreferencesStore } from "../memory/VoicePreferencesStore";
 import { voiceHistory } from "../memory/voiceHistory";
 import { voiceVocabulary } from "../memory/voiceVocabulary";
@@ -25,7 +24,6 @@ const BACKCHANNEL = /^(?:m+h*m*|h+m+|u+h+|mm+|hmm+|uh+|um+|er+|ah+|oh+|yeah|yep|
 type Deps = {
   sessions: SessionManager;
   preferences: VoicePreferencesStore;
-  chat: VoiceChat;
   /** The session voice is on, or null while it is off. */
   voicedId: () => string | null;
   emitPlay: (event: VoiceDirectPlay) => void;
@@ -47,7 +45,6 @@ export class DirectVoiceCall {
   private readonly speaker: DirectSpeaker;
   private awaiting?: Awaiting;
   private agentBusy = false;
-  private speakSeq = 0;
   private ended = false;
 
   constructor(private readonly deps: Deps) {
@@ -71,7 +68,7 @@ export class DirectVoiceCall {
     const settings = this.deps.sessions.getSettings();
     const [preferences, recent] = await Promise.all([
       this.deps.preferences.read().catch(() => undefined),
-      this.deps.chat.transcript(session.id).then((turns) => voiceHistory(turns)).catch(() => []),
+      this.deps.sessions.getTranscript(session.id).then((turns) => voiceHistory(turns)).catch(() => []),
     ]);
     if (this.ended) return;
     this.stt = new DirectStt(
@@ -149,7 +146,6 @@ export class DirectVoiceCall {
     if (!sessionId || this.ended) return;
     this.deps.resetIdle();
     if (isStopCommand(text)) {
-      this.deps.chat.write("heard", text);
       this.awaiting = undefined;
       this.agentBusy = false;
       this.speaker.stop();
@@ -159,14 +155,12 @@ export class DirectVoiceCall {
     }
     if (this.awaiting) {
       if (this.awaitingCurrent(sessionId)) {
-        this.deps.chat.write("heard", text);
         await this.answerAwaiting(sessionId, text);
         return;
       }
       this.awaiting = undefined;
     }
     if (BACKCHANNEL.test(text)) return;
-    this.deps.chat.write("heard", text);
     const session = this.deps.sessions.getSession(sessionId);
     if (!session) return;
     this.agentBusy = true;
@@ -213,17 +207,15 @@ export class DirectVoiceCall {
     this.refresh();
   }
 
-  /** Speak `text` aloud and record it as a voice reply in the session's chat. */
+  /** Speak `text` aloud; the agent's own turn already records what was said. */
   private async speak(text: string): Promise<void> {
     const sessionId = this.deps.voicedId();
     if (!sessionId || this.ended) return;
-    const id = `direct-${++this.speakSeq}`;
-    this.deps.chat.say(id, text);
-    this.refresh();
     try {
       await this.speaker.speak(text);
     } catch (error) {
-      this.deps.chat.write("error", `Voice speech failed: ${error instanceof Error ? error.message : String(error)}`);
+      const message = error instanceof Error ? error.message : String(error);
+      void this.deps.sessions.noteVoice(sessionId, "error", `Voice speech failed: ${message}`);
     }
     this.refresh();
   }
