@@ -14,27 +14,26 @@ export class DirectObserver implements SessionObserver {
     private readonly sessions: SessionManager,
     /** The session voice is on, or null while it is off. */
     private readonly voicedId: () => string | null,
-    private readonly call: DirectVoiceCall,
+    private readonly currentCall: () => DirectVoiceCall | null,
   ) {}
 
   promptComplete(sessionId: string, result: TranscriptTurn | string): boolean {
-    if (!this.isVoiced(sessionId)) return false;
-    return this.call.turnFinished(result);
+    return this.callFor(sessionId)?.turnFinished(result) ?? false;
   }
 
   questionAsked(sessionId: string, question: AgentQuestion): void {
-    if (this.isVoiced(sessionId)) this.call.questionAsked(question);
+    this.callFor(sessionId)?.questionAsked(question);
   }
 
   permissionRequested(sessionId: string, request: AgentPermissionRequest): void {
-    if (this.isVoiced(sessionId)) this.call.permissionRequested(request);
+    this.callFor(sessionId)?.permissionRequested(request);
   }
 
   sessionError(sessionId: string, error: string): void {
-    if (this.isVoiced(sessionId)) this.call.sessionError(error);
+    this.callFor(sessionId)?.sessionError(error);
   }
 
-  private isVoiced(sessionId: string): boolean {
-    return sessionId === this.voicedId() && !!this.sessions.getSession(sessionId);
+  private callFor(sessionId: string): DirectVoiceCall | null {
+    return sessionId === this.voicedId() && this.sessions.getSession(sessionId) ? this.currentCall() : null;
   }
 }

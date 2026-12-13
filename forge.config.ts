@@ -71,7 +71,7 @@ const config: ForgeConfig = {
     // `cli` is the `birdsong` command, which Settings links onto the user's `PATH`.
     extraResource: ["./assets/icon.png", "./assets/pi-mcp", "./assets/cli"],
     extendInfo: {
-      NSMicrophoneUsageDescription: "Birdsong listens for voice commands while the voice agent is on.",
+      NSMicrophoneUsageDescription: "Speak to the agent in your Birdsong session.",
       // Lists Birdsong under Finder's Open With for any file, and accepts drops on the Dock icon.
       // `Alternate` never makes Birdsong a file's default app.
       CFBundleDocumentTypes: [{

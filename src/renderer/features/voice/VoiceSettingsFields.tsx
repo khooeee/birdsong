@@ -3,9 +3,7 @@ import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
-import { VoiceModelField } from "../voicePicker/VoiceModelField";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
-import { VoiceCostTable } from "./VoiceCostTable";
 import { VoiceVocabularyField } from "./VoiceVocabularyField";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
 
@@ -39,17 +37,13 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             autoComplete="off"
           />
         </label>
+        <div className="settings-note">
+          Inworld transcribes your speech and reads replies aloud. Your session’s agent handles the prompts.
+        </div>
         {keyInfo && !keyInfo.secure && (
           <div className="settings-warning">No OS keyring found, so the key is only obfuscated on disk.</div>
         )}
       </div>
-      <VoiceModelField
-        value={draft.voiceModel}
-        hasKey={keyInfo?.hasKey ?? false}
-        busy={busy}
-        onChange={(voiceModel) => onChange({ voiceModel })}
-      />
-      <div className="settings-note">Only used for voice calls from your phone; desktop voice has no language model.</div>
       <VoiceNameField
         value={draft.voiceName}
         hasKey={keyInfo?.hasKey ?? false}
@@ -72,7 +66,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             ))}
           </ModalSelect>
         </label>
-        <div className="settings-note">The speaking voice and transcription language take effect on the next call.</div>
+        <div className="settings-note">The transcription language takes effect on the next call.</div>
       </div>
       <div className="settings-field">
         <label>
@@ -89,7 +83,6 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           <div className="settings-warning" role="alert">{voiceIdleMinutesError(draft.voiceIdleMinutes)}</div>
         )}
       </div>
-      <VoiceCostTable />
       <VoiceVocabularyField draft={draft} busy={busy} onChange={onChange} />
     </>
   );

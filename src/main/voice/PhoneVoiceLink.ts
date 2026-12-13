@@ -13,17 +13,13 @@ type Deps = {
   status: () => VoiceStatus;
   begin: (sessionId: string) => void;
   takeFromDesktop: () => void;
-  endCall: () => void;
   stop: () => void;
   fail: (message: string) => void;
-  open: () => void;
+  markListening: () => void;
   setStatus: (patch: Partial<VoiceStatus>) => void;
   phoneWaitReset: () => void;
-  directPeer: () => DirectVoicePeer;
+  directPeer: DirectVoicePeer;
 };
-
-/** Refused before touching voice state: the phone must not retry. */
-class PhoneVoiceRefuse extends Error {}
 
 /**
  * A phone's direct voice call over `/voice/phone`: the socket itself starts (or resumes) the
@@ -48,19 +44,26 @@ export class PhoneVoiceLink {
       closed: () => this.closed(socket),
     });
     try {
-      await this.start(params.sessionId ?? "", params.resume === true, params.micPaused === true);
+      this.claim(params.sessionId ?? "", params.resume === true);
     } catch (error) {
-      if (error instanceof PhoneVoiceRefuse) socket.fail(error.message, true);
-      else {
-        this.deps.fail(errorMessage(error));
-        socket.fail(errorMessage(error));
-      }
-      return;
+      return socket.fail(errorMessage(error), true);
     }
+    // A stop, disconnect or handoff during speech setup must invalidate this socket.
     this.socket?.end();
     this.socket = socket;
-    this.deps.directPeer().setPlaySink((event) => socket.play(event), params.ackGain);
-    this.deps.open();
+    this.deps.setStatus({ peer: "phone", micPaused: params.micPaused === true, state: "connecting", activity: "idle" });
+    try {
+      if (!this.deps.directPeer.active) await this.deps.directPeer.connectPhone();
+    } catch (error) {
+      if (this.socket !== socket) return;
+      this.socket = null;
+      const message = errorMessage(error);
+      socket.fail(message);
+      return this.deps.fail(message);
+    }
+    if (this.socket !== socket) return;
+    this.deps.directPeer.setPlaySink((event) => socket.play(event), params.ackGain);
+    this.deps.markListening();
     if (this.deps.status().state === "listening") socket.sendOpen();
     else socket.fail(this.deps.status().error ?? "Voice is not listening.");
   }
@@ -77,35 +80,22 @@ export class PhoneVoiceLink {
     this.socket?.sendActivity(activity);
   }
 
-  private async start(sessionId: string, resume: boolean, micPaused: boolean): Promise<void> {
-    if (!sessionId) throw new PhoneVoiceRefuse("sessionId is required.");
+  /** Reject stale resumes before changing the current call. */
+  private claim(sessionId: string, resume: boolean): void {
+    if (!sessionId) throw new Error("sessionId is required.");
     const phoneOn = this.deps.voicedId() === sessionId && this.deps.status().peer === "phone";
-    if (resume && !phoneOn) throw new PhoneVoiceRefuse("Voice is off.");
-    try {
-      this.deps.requireSession(sessionId);
-    } catch (error) {
-      throw new PhoneVoiceRefuse(errorMessage(error));
-    }
+    if (resume && !phoneOn) throw new Error("Voice is off.");
+    this.deps.requireSession(sessionId);
     if (this.deps.voicedId() !== sessionId) this.deps.stop();
     const status = this.deps.status();
     if (status.state === "off") this.deps.begin(sessionId);
     else if (status.peer === "desktop") this.deps.takeFromDesktop();
-    // The attaching phone declares its own mute state; nothing else may pause its mic.
-    this.deps.setStatus({ peer: "phone", micPaused: micPaused });
-    const peer = this.deps.directPeer();
-    if (!peer.active) {
-      this.deps.endCall();
-      this.deps.setStatus({ state: "connecting", activity: "idle", error: null });
-      await peer.connectPhone();
-    } else {
-      this.deps.setStatus({ state: "connecting", activity: "idle" });
-    }
-    this.deps.phoneWaitReset();
   }
 
   private audio(pcm: Uint8Array): void {
-    if (this.deps.status().peer !== "phone") return;
-    this.deps.directPeer().audio(pcm);
+    const status = this.deps.status();
+    if (status.peer !== "phone" || status.micPaused) return;
+    this.deps.directPeer.audio(pcm);
   }
 
   private control(message: PhoneVoiceClientMessage): void {
@@ -120,7 +110,7 @@ export class PhoneVoiceLink {
   private closed(socket: PhoneVoiceSocket): void {
     if (this.socket !== socket) return;
     this.socket = null;
-    this.deps.directPeer().setPlaySink(null);
+    this.deps.directPeer.setPlaySink(null);
     const status = this.deps.status();
     if (status.state === "off" || status.peer !== "phone") return;
     this.deps.setStatus({ state: "connecting", activity: "idle" });

@@ -37,8 +37,8 @@ type Awaiting =
   | { kind: "permission"; request: AgentPermissionRequest };
 
 /**
- * Desktop voice without the realtime agent: mic transcripts go straight to the coding session as
- * prompts, and its replies, questions and approval requests are spoken back through TTS.
+ * Mic transcripts go straight to the session as prompts. Speech synthesis reads back its
+ * replies, questions and approval requests.
  */
 export class DirectVoiceCall {
   /** The playback device can change during a call. Only the chime follows this gain. */
@@ -59,18 +59,24 @@ export class DirectVoiceCall {
 
   private key: string | null = null;
 
-  /** Key, mic access, STT stream and vocabulary; the renderer starts sending audio on its "direct" command. */
-  async start(): Promise<void> {
+  /** A handoff can reuse speech recognition once it can queue audio. */
+  get started(): boolean {
+    return this.stt !== null;
+  }
+
+  /** Only the device providing audio needs microphone permission. */
+  async start(desktopMic: boolean): Promise<void> {
     const sessionId = this.deps.voicedId();
     const session = sessionId ? this.deps.sessions.getSession(sessionId) : undefined;
     if (!session) throw new Error("Voice has no session.");
     this.key = await voiceKeyStore.read();
+    if (this.ended) return;
     if (!this.key) throw new Error("Add your Inworld API key in Settings → Voice.");
-    await ensureMicAccess();
+    if (desktopMic) await ensureMicAccess();
     const settings = this.deps.sessions.getSettings();
     const [preferences, recent] = await Promise.all([
       this.deps.preferences.read().catch(() => undefined),
-      this.deps.sessions.getTranscript(session.id).then((turns) => voiceHistory(turns)).catch(() => []),
+      this.deps.sessions.getTranscript(session.id).then(voiceHistory).catch(() => []),
     ]);
     if (this.ended) return;
     this.stt = new DirectStt(
@@ -84,7 +90,7 @@ export class DirectVoiceCall {
     this.stt.start();
   }
 
-  /** One PCM16 16 kHz mono chunk from the renderer's mic. */
+  /** One PCM16 16 kHz mono chunk from the active microphone. */
   audio(pcm: Uint8Array): void {
     this.stt?.sendAudio(pcm);
   }
@@ -218,7 +224,7 @@ export class DirectVoiceCall {
       await this.speaker.speak(text);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      void this.deps.sessions.noteVoice(sessionId, "error", `Voice speech failed: ${message}`);
+      void this.deps.sessions.noteVoiceError(sessionId, `Voice speech failed: ${message}`);
     }
     this.refresh();
   }

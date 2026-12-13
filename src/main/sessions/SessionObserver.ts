@@ -2,7 +2,7 @@ import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest
 import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { TranscriptTurn } from "../../shared/transcript";
 
-/** Main-process listener for session events (the voice agent announces them). */
+/** Main-process listener for session events (voice reads them aloud). */
 export interface SessionObserver {
   /**
    * The finished turn (newer prompts may already be queued), or a notice such as a snooze ending.

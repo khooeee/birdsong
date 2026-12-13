@@ -25,10 +25,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.0.1"
-        // libwebrtc ships four ABIs: the DC-1 is arm64, and x86_64 runs on the emulator.
-        ndk {
-            abiFilters += setOf("arm64-v8a", "x86_64")
-        }
     }
 
     buildTypes {
@@ -69,7 +65,6 @@ dependencies {
     implementation(libs.commonmark.tables)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
-    implementation(libs.webrtc)
     implementation(platform(libs.sora.bom))
     implementation(libs.sora.editor)
     implementation(libs.sora.language.textmate)

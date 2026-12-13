@@ -4,7 +4,7 @@ import type { SessionManager } from "../sessions/SessionManager";
 type Handlers = {
   /** The session was closed. */
   onClosed: () => void;
-  /** It was renamed, so the call's instructions need its new title. */
+  /** It was renamed, so the voice indicator needs its new title. */
   onRenamed: (session: Session) => void;
 };
 

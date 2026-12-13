@@ -4,9 +4,9 @@ export interface VoiceStatus {
   state: "off" | "connecting" | "listening";
   /** Retained across reconnects, independent of playback and announcements. */
   micPaused: boolean;
-  /** What the voice agent is doing while connected. */
+  /** What the session is doing while connected. */
   activity: "idle" | "thinking" | "speaking";
-  /** Last connection or realtime failure; cleared on a new connection or a successful reply. */
+  /** Last call failure, cleared on a new connection. */
   error: string | null;
   /** Where the mic and speaker are: this window or the mobile app that started voice. */
   peer: "desktop" | "phone";

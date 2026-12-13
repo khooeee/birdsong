@@ -3,7 +3,7 @@ import type { VoiceCommand } from "../../shared/voiceCommand";
 import type { VoiceDirectPlay } from "../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 
-/** Main → renderer voice channels; the renderer owns the WebRTC audio while voice is on the desktop. */
+/** Main → renderer voice channels; the renderer owns the desktop microphone and speaker. */
 export class VoiceRendererLink {
   constructor(private readonly getWindow: () => BrowserWindow | null) {}
 
@@ -17,10 +17,6 @@ export class VoiceRendererLink {
 
   play(event: VoiceDirectPlay): void {
     this.post("voice:direct:play", event);
-  }
-
-  openSettings(): void {
-    this.post("settings:open", "voice");
   }
 
   private post(channel: string, payload?: unknown): void {

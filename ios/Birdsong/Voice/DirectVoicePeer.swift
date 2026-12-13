@@ -1,15 +1,15 @@
 import Foundation
 
 /// The phone's direct voice call: mic PCM up and agent speech down over one WebSocket to the
-/// Mac, which runs speech-to-text and text-to-speech itself — no WebRTC, no realtime agent.
+/// Mac, which handles speech recognition and synthesis.
 /// Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
 /// carry open, activity, playback control and end.
 @MainActor
-final class DirectVoicePeer: VoicePeerLink {
-    var onOpen: ((VoicePeerLink) -> Void)?
-    var onEnded: ((VoicePeerLink, String) -> Void)?
-    var onEvent: ((VoicePeerLink, String) -> Void)?
-    var onRefused: ((VoicePeerLink, String?) -> Void)?
+final class DirectVoicePeer {
+    var onOpen: ((DirectVoicePeer) -> Void)?
+    var onEnded: ((DirectVoicePeer, String) -> Void)?
+    var onEvent: ((DirectVoicePeer, String) -> Void)?
+    var onRefused: ((DirectVoicePeer, String?) -> Void)?
 
     private static let connectTimeout: Duration = .seconds(15)
     private let call: VoiceCall

@@ -28,7 +28,7 @@ function parse(value: unknown): VoicePreferences {
   return { revision: value.revision, memories: lines(value.memories, false), vocabulary: lines(value.vocabulary, true) };
 }
 
-/** Reject a stale settings draft if a spoken edit has changed the saved list. */
+/** Reject a stale settings draft when the saved list has changed. */
 export class VoicePreferencesStore {
   private pending = Promise.resolve();
 
@@ -44,7 +44,7 @@ export class VoicePreferencesStore {
       const next = parse(input);
       const current = await this.load();
       if (next.revision !== current.revision) {
-        throw new Error("Voice memories changed. Reload them and try again.");
+        throw new Error("Voice preferences changed. Reload them and try again.");
       }
       next.revision = randomUUID();
       await writeFileAtomic(this.path(), JSON.stringify(next, null, 2), 0o600);
