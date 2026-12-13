@@ -1,7 +1,7 @@
 /**
- * Devin's mid-turn prompts: a `session/prompt` sent while a turn runs joins that turn,
- * and its request resolves when the turn ends. One that lands just after the turn ended
- * starts the next turn instead, so the running prompt waits for these before settling.
+ * Antigravity and Devin accept a concurrent `session/prompt` as steering. A prompt
+ * that arrives just after the turn ends can start another turn, so wait for all
+ * outstanding requests before marking the session idle.
  */
 export class MidTurnPrompts {
   private inFlight = new Set<Promise<string | null>>();

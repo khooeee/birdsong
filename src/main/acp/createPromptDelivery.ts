@@ -6,6 +6,7 @@ import type { MidTurnPrompts } from "./MidTurnPrompts";
 import { PromptDelivery } from "./PromptDelivery";
 import { withHostPrompt } from "./withHostPrompt";
 import { isPiAdapterCommand } from "./piAdapterCommandWorkaround";
+import { isNativeSlashCommand } from "./isNativeSlashCommand";
 
 /** A session's delivery: steer the running turn where the agent can, else queue a prompt. */
 export function createPromptDelivery(
@@ -22,19 +23,39 @@ export function createPromptDelivery(
   };
 
   return new PromptDelivery({
+    agent: host.agent,
     isRunning,
     prompt: (text, id) => prompts.send(text, id),
-    steer: async (text) => {
-      if (host.agent === "pi" && isPiAdapterCommand(text)) return { outcome: "promptRequired" };
+    steer: async (method, text) => {
+      if (host.agent === "pi" && isPiAdapterCommand(text)) return "promptRequired";
+      // Grok parses slash commands on session/prompt. Interjections go directly to the model.
+      if (method === "_x.ai/interject" && isNativeSlashCommand(text, host.slashCommands())) return "promptRequired";
       const { connection, sessionId } = live();
-      return withHostPrompt(host, text, (prompt) => connection.agent.request("_session/steering", {
-        sessionId,
-        prompt,
-        _meta: { steering: { idleBehavior: "promptRequired" } },
-      }), (response) => {
-        if (!response || typeof response !== "object" || !("outcome" in response)) return false;
-        return response.outcome === "injected" || response.outcome === "startedNewTurn";
-      });
+      return withHostPrompt(host, text, async (prompt) => {
+        if (method === "_x.ai/interject") {
+          if (!prompt.every((block) => block.type === "text")) return "promptRequired";
+          const response = await connection.agent.request(method, {
+            sessionId,
+            text: prompt.map((block) => block.text).join("\n\n"),
+          });
+          // Grok's queue holds interjections for the running turn, consumed at its next safe point.
+          if (response && typeof response === "object" && "status" in response && response.status === "queued") {
+            return "injected";
+          }
+        } else {
+          const response = await connection.agent.request(method, {
+            sessionId,
+            prompt,
+            _meta: { steering: { idleBehavior: "promptRequired" } },
+          });
+          if (response && typeof response === "object" && "outcome" in response) {
+            const { outcome } = response;
+            if (outcome === "injected" || outcome === "startedNewTurn" || outcome === "promptRequired") return outcome;
+          }
+        }
+        // Retrying an ambiguous failure could deliver the same instruction twice.
+        throw new Error("The agent did not confirm delivery of the steering message.");
+      }, (outcome) => outcome !== "promptRequired");
     },
     injectPrompt: (text) => {
       const turnId = host.turns.activeTurnId() ?? undefined;

@@ -1,6 +1,7 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SlashCommand } from "../../shared/session";
 import { BIRDSONG_INSTRUCTIONS } from "../mcp/birdsongInstructions";
+import { isNativeSlashCommand } from "./isNativeSlashCommand";
 
 /**
  * Attach app context at delivery time; the saved user message remains exactly as typed. `takeContext` hands over
@@ -14,9 +15,7 @@ export function agentPrompt(
 ): acp.ContentBlock[] {
   const user: acp.ContentBlock = { type: "text", text };
   // Adapters parse native slash commands from a single text block.
-  const command = /^\s*\/(\S+)/.exec(text)?.[1];
-  const native = command !== undefined && commands.some((item) => item.name.replace(/^\//, "") === command);
-  if (native) return [user];
+  if (isNativeSlashCommand(text, commands)) return [user];
   const once = takeContext();
   const tools = hasBirdsongTools ? [BIRDSONG_INSTRUCTIONS] : [];
   const context = once ? [...tools, once] : tools;
