@@ -41,17 +41,6 @@ export function VoiceVocabularyField({ draft, busy, onChange }: SettingsFieldsPr
         Add names and technical terms that voice mishears, one per line. You can save up to 20 entries.
       </div>
       {error && <div className="settings-warning" role="alert">{error}</div>}
-      <button
-        type="button"
-        className="btn"
-        disabled={busy || loading}
-        onClick={() => {
-          onChange({ voicePreferences: null });
-          setLoading(true);
-        }}
-      >
-        {draft.voicePreferences ? "Discard edits and reload saved entries" : "Reload saved entries"}
-      </button>
     </div>
   );
 }
