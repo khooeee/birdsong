@@ -31,7 +31,7 @@ export function VoiceVocabularyField({ draft, busy, onChange }: SettingsFieldsPr
         <textarea
           rows={3}
           value={current?.vocabulary.join("\n") ?? ""}
-          placeholder={"Daylight\nWebRTC"}
+          placeholder={"Kubernetes\nPostgreSQL"}
           spellCheck={false}
           disabled={busy || loading || !current}
           onChange={(e) => current && onChange({ voicePreferences: { ...current, vocabulary: e.target.value.split("\n") } })}
