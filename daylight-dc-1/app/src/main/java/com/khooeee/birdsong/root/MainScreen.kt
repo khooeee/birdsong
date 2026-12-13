@@ -158,8 +158,8 @@ fun MainScreen(
     AskForAlerts(app)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // About 320dp of a portrait DC-1's ~900dp, and 380dp of landscape's ~1200dp.
-        val railWidth = (maxWidth * 0.34f).coerceIn(280.dp, 380.dp)
+        // About 340dp of a portrait DC-1's ~900dp, and 400dp of landscape's ~1200dp.
+        val railWidth = (maxWidth * 0.37f).coerceIn(300.dp, 400.dp)
         Row(Modifier.fillMaxSize()) {
             if (!railCollapsed) {
                 SessionListPane(
