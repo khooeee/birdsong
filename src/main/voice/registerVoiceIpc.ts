@@ -36,4 +36,7 @@ export function registerVoiceIpc(voice: VoiceAgent): void {
   ipcMain.on("voice:connection", (_e, event: unknown) => {
     if (isRecord(event) && typeof event.type === "string") voice.handleConnection(event as VoiceConnectionEvent);
   });
+  ipcMain.on("voice:direct:audio", (_e, pcm: unknown) => {
+    if (pcm instanceof Uint8Array || pcm instanceof ArrayBuffer) voice.directAudio(pcm);
+  });
 }

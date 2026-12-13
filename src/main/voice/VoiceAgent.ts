@@ -6,6 +6,7 @@ import type { VoiceStatus } from "../../shared/voiceStatus";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { SessionObserver } from "../sessions/SessionObserver";
 import { voicePreferencesPath } from "../storage/userDataPaths";
+import { DirectVoicePeer } from "./direct/DirectVoicePeer";
 import { VoicePreferencesStore } from "./memory/VoicePreferencesStore";
 import { answerToolCall } from "./answerToolCall";
 import { createVoiceTools } from "./createVoiceTools";
@@ -16,11 +17,13 @@ import { VoiceAnnouncer } from "./VoiceAnnouncer";
 import { VoiceCallMessages } from "./VoiceCallMessages";
 import { VoiceChat } from "./VoiceChat";
 import { VoiceConversation } from "./VoiceConversation";
+import { VoiceObserverRouter } from "./VoiceObserverRouter";
+import { VoiceRendererLink } from "./VoiceRendererLink";
+import { VoiceServerEvents } from "./VoiceServerEvents";
 import { VoiceSessionBinding } from "./VoiceSessionBinding";
 import { VoiceIdleTimer } from "./VoiceIdleTimer";
 import { VoiceNotices } from "./VoiceNotices";
-import { VoiceRendererLink } from "./VoiceRendererLink";
-import { VoiceServerEvents } from "./VoiceServerEvents";
+import { VoiceReconnect } from "./VoiceReconnect";
 
 type Deps = {
   sessions: SessionManager;
@@ -28,13 +31,13 @@ type Deps = {
 };
 type VoicePeer = VoiceStatus["peer"];
 
-const MAX_RETRIES = 3;
 const PHONE_WAIT_MINUTES = 1;
 
-/** Drives one call over its sideband. The renderer or mobile app owns the WebRTC audio. */
+/** Owns voice for one session: direct STT/TTS on the desktop, the realtime agent on phones. */
 export class VoiceAgent {
   readonly observer: SessionObserver;
   readonly preferences = new VoicePreferencesStore(voicePreferencesPath);
+  private readonly announcer: VoiceAnnouncer;
   readonly phoneMic = new PhoneMic({
     paused: () => this.status.micPaused,
     setPaused: (paused) => this.setMicPaused(paused),
@@ -61,12 +64,9 @@ export class VoiceAgent {
     onEnded: (reason) => this.callEnded(reason),
   });
   private key: string | null = null;
-  /** Opened at least once since start, so drops reconnect instead of failing. */
-  private opened = false;
-  private retries = 0;
-  private reconnecting = false;
-  /** Bumped on every start, so a reconnect waiting out its backoff can tell voice restarted meanwhile. */
-  private run = 0;
+  /** Desktop voice: transcripts go straight to the session, replies come back as speech. */
+  private readonly directPeer: DirectVoicePeer;
+  private readonly reconnect: VoiceReconnect;
 
   constructor(private readonly deps: Deps) {
     this.link = new VoiceRendererLink(deps.getWindow);
@@ -77,7 +77,28 @@ export class VoiceAgent {
       (quietMs) => this.status.state === "listening" && !!this.call.current?.connected && this.conversation.isQuiet(quietMs),
       (text, requestId) => this.messages.notice(text, requestId),
     );
-    this.observer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
+    this.announcer = new VoiceAnnouncer(deps.sessions, this.notices, () => this.voicedId());
+    this.directPeer = new DirectVoicePeer({
+      sessions: deps.sessions,
+      preferences: this.preferences,
+      voicedId: () => this.voicedId(),
+      link: this.link,
+      setStatus: (patch) => this.setStatus(patch),
+      setActivity: (activity) => {
+        if (this.status.state === "listening") this.setStatus({ activity });
+      },
+      resetIdle: () => this.resetIdle(),
+      onFatal: (message) => void this.reconnect.dropped(message),
+    });
+    this.observer = new VoiceObserverRouter(this.announcer, () => this.directPeer.observer);
+    this.reconnect = new VoiceReconnect({
+      endCall: () => this.endCall(),
+      disconnect: () => this.link.command({ type: "disconnect" }),
+      setStatus: (state) => this.setStatus({ state, activity: "idle" }),
+      pending: () => this.status.state === "connecting" && this.status.peer === "desktop",
+      connect: () => this.connect(),
+      fail: (reason) => this.fail(reason),
+    });
     this.binding = new VoiceSessionBinding(deps.sessions, {
       onClosed: () => this.stop(),
       onRenamed: (session) => {
@@ -125,8 +146,7 @@ export class VoiceAgent {
   }
 
   async toggle(sessionId: string): Promise<void> {
-    if (this.voicedId() === sessionId) return this.stop();
-    await this.start(sessionId);
+    return this.voicedId() === sessionId ? this.stop() : this.start(sessionId);
   }
 
   async start(sessionId: string): Promise<void> {
@@ -148,8 +168,13 @@ export class VoiceAgent {
     // Either end may have paused just before the old connection dropped.
     this.setStatus({ peer: "phone", micPaused: this.status.micPaused || paused === true });
     try {
-      const iceServers = await this.prepare();
-      if (!iceServers) return null;
+      // Key, mic access and ICE servers for the phone's realtime call; null if voice stopped meanwhile.
+      this.endCall();
+      this.setStatus({ state: "connecting", activity: "idle", error: null });
+      if (!this.deps.sessions.getSettings().voiceModel?.trim()) throw new Error("Enter a model in Settings → Voice.");
+      const { key, iceServers } = await prepareVoiceCall(false, () => this.link.openSettings());
+      if (this.status.state !== "connecting") return null;
+      this.key = key;
       if (paused !== undefined) this.phoneMic.start();
       this.phoneWait.reset(PHONE_WAIT_MINUTES);
       return iceServers;
@@ -178,9 +203,17 @@ export class VoiceAgent {
   /** The peer's SDP offer → Inworld's answer, with main attached to the call (the key never leaves main). */
   async answer(offer: string, peer: VoicePeer): Promise<string> {
     const key = this.key;
-    if (!key || this.status.state !== "connecting" || this.status.peer !== peer) throw new Error("Voice is not connecting.");
+    if (!key || this.status.state !== "connecting" || this.status.peer !== peer || this.directPeer.active) {
+      throw new Error("Voice is not connecting.");
+    }
     const session = this.binding.require(this.status.sessionId ?? "");
     return this.messages.connect(key, offer, session, this.serverEvents);
+  }
+
+  /** A PCM16 16 kHz mono mic chunk from the desktop renderer's direct voice connection. */
+  directAudio(pcm: Uint8Array | ArrayBuffer): void {
+    if (this.status.peer !== "desktop") return;
+    this.directPeer.audio(pcm instanceof Uint8Array ? pcm : new Uint8Array(pcm));
   }
 
   /** Settings changed the speaking voice: switch a live call now (desktop or phone); new calls read settings. */
@@ -189,9 +222,9 @@ export class VoiceAgent {
   }
 
   open(peer: VoicePeer): void {
-    if (this.status.state !== "connecting" || this.status.peer !== peer || !this.call.current) return;
-    this.opened = true;
-    this.retries = 0;
+    const connected = peer === "desktop" ? this.directPeer.active : !!this.call.current;
+    if (this.status.state !== "connecting" || this.status.peer !== peer || !connected) return;
+    this.reconnect.openedOnce();
     this.phoneWait.clear();
     // The sideband may already have reported a rejected session.update.
     this.setStatus({ state: "listening", activity: "idle" });
@@ -205,15 +238,12 @@ export class VoiceAgent {
     if (event.type === "open") return this.open("desktop");
     if (this.status.state === "off") return;
     const reason = event.type === "failed" ? event.error : event.type === "ready" ? "The window reloaded." : "The connection closed.";
-    void this.reconnect(reason);
+    void this.reconnect.dropped(reason);
   }
 
   private begin(peer: VoicePeer, sessionId: string): void {
     this.binding.set(sessionId);
-    this.run += 1;
-    this.opened = false;
-    this.retries = 0;
-    this.reconnecting = false;
+    this.reconnect.begin();
     this.setStatus({ peer, sessionId, sessionTitle: this.binding.require(sessionId).title });
   }
 
@@ -222,57 +252,27 @@ export class VoiceAgent {
     return this.status.state === "off" ? null : this.status.sessionId;
   }
 
+  /** Desktop voice skips the realtime agent: the renderer streams mic PCM to main's STT. */
   private async connect(): Promise<void> {
     try {
-      const iceServers = await this.prepare();
-      if (iceServers) this.link.command({ type: "connect", iceServers, micPaused: this.status.micPaused });
+      await this.directPeer.connect(this.status.micPaused);
     } catch (error) {
       this.fail(errorMessage(error));
     }
   }
 
-  /** Key, mic access and ICE servers for a new call; null if voice stopped meanwhile. */
-  private async prepare(): Promise<RTCIceServer[] | null> {
-    this.endCall();
-    this.setStatus({ state: "connecting", activity: "idle", error: null });
-    if (!this.deps.sessions.getSettings().voiceModel?.trim()) {
-      if (this.status.peer === "desktop") this.link.openSettings();
-      throw new Error("Enter a model in Settings → Voice.");
-    }
-    const { key, iceServers } = await prepareVoiceCall(this.status.peer === "desktop", () => this.link.openSettings());
-    if (this.status.state !== "connecting") return null;
-    this.key = key;
-    return iceServers;
-  }
-
   /** The sideband is gone: the desktop reconnects; the phone resumes by itself once it can. */
   private callEnded(reason: string): void {
     if (this.status.state === "off") return;
-    if (this.status.peer === "desktop") return void this.reconnect(reason);
+    if (this.status.peer === "desktop") return void this.reconnect.dropped(reason);
     this.endCall();
     this.setStatus({ state: "connecting", activity: "idle" });
     this.phoneWait.reset(PHONE_WAIT_MINUTES);
   }
 
-  /** Drops after a successful open retry with backoff; failures before the first open are final. */
-  private async reconnect(reason: string): Promise<void> {
-    if (this.reconnecting) return;
-    if (!this.opened || this.retries >= MAX_RETRIES) return this.fail(reason);
-    this.retries += 1;
-    this.reconnecting = true;
-    const run = this.run;
-    this.endCall();
-    this.link.command({ type: "disconnect" });
-    this.setStatus({ state: "connecting", activity: "idle" });
-    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** (this.retries - 1)));
-    if (run !== this.run) return;
-    this.reconnecting = false;
-    if (this.status.state !== "connecting" || this.status.peer !== "desktop") return;
-    await this.connect();
-  }
-
   private endCall(): void {
     this.phoneMic.end();
+    this.directPeer.stop();
     this.conversation.reset();
     this.serverEvents.endCall();
     this.call.end();

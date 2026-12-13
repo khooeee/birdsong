@@ -1,0 +1,234 @@
+import type { AgentPermissionRequest } from "../../../shared/agentPermissionRequest";
+import type { AgentQuestion } from "../../../shared/agentQuestion";
+import type { TranscriptTurn } from "../../../shared/transcript";
+import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
+import type { VoiceStatus } from "../../../shared/voiceStatus";
+import type { SessionManager } from "../../sessions/SessionManager";
+import type { VoiceChat } from "../VoiceChat";
+import type { VoicePreferencesStore } from "../memory/VoicePreferencesStore";
+import { voiceHistory } from "../memory/voiceHistory";
+import { voiceVocabulary } from "../memory/voiceVocabulary";
+import { ensureMicAccess } from "../ensureMicAccess";
+import { voiceKeyStore } from "../voiceKeyStore";
+import { ackPhrase } from "./ackPhrases";
+import { DirectSpeaker } from "./DirectSpeaker";
+import { DirectStt, type SttEvent } from "./DirectStt";
+import { permissionChoice, permissionPrompt } from "./permissionSpeech";
+import { answerQuestionAsk, newQuestionAsk, questionPrompt, type QuestionAsk } from "./questionSpeech";
+import { speakableText } from "./speakableText";
+import { isStopCommand } from "./stopCommand";
+import { sttLanguage } from "./sttLanguage";
+
+/** Backchannels and stray noises that should never become a prompt; real answers bypass this when a question waits. */
+const BACKCHANNEL = /^(?:m+h*m*|h+m+|u+h+|mm+|hmm+|uh+|um+|er+|ah+|oh+|yeah|yep|yup|ok(?:ay)?|right|sure|hi+|hello)[.!?\s]*$/i;
+
+type Deps = {
+  sessions: SessionManager;
+  preferences: VoicePreferencesStore;
+  chat: VoiceChat;
+  /** The session voice is on, or null while it is off. */
+  voicedId: () => string | null;
+  emitPlay: (event: VoiceDirectPlay) => void;
+  setActivity: (activity: VoiceStatus["activity"]) => void;
+  resetIdle: () => void;
+  onFatal: (message: string) => void;
+};
+
+type Awaiting =
+  | { kind: "question"; ask: QuestionAsk }
+  | { kind: "permission"; request: AgentPermissionRequest };
+
+/**
+ * Desktop voice without the realtime agent: mic transcripts go straight to the coding session as
+ * prompts, and its replies, questions and approval requests are spoken back through TTS.
+ */
+export class DirectVoiceCall {
+  private stt: DirectStt | null = null;
+  private readonly speaker: DirectSpeaker;
+  private awaiting?: Awaiting;
+  private agentBusy = false;
+  private speakSeq = 0;
+  private ended = false;
+
+  constructor(private readonly deps: Deps) {
+    this.speaker = new DirectSpeaker({
+      key: () => this.key,
+      voiceId: () => deps.sessions.getSettings().voiceName,
+      emit: deps.emitPlay,
+    });
+  }
+
+  private key: string | null = null;
+
+  /** Key, mic access, STT stream and vocabulary; the renderer starts sending audio on its "direct" command. */
+  async start(): Promise<void> {
+    const sessionId = this.deps.voicedId();
+    const session = sessionId ? this.deps.sessions.getSession(sessionId) : undefined;
+    if (!session) throw new Error("Voice has no session.");
+    this.key = await voiceKeyStore.read();
+    if (!this.key) throw new Error("Add your Inworld API key in Settings → Voice.");
+    await ensureMicAccess();
+    const settings = this.deps.sessions.getSettings();
+    const [preferences, recent] = await Promise.all([
+      this.deps.preferences.read().catch(() => undefined),
+      this.deps.chat.transcript(session.id).then((turns) => voiceHistory(turns)).catch(() => []),
+    ]);
+    if (this.ended) return;
+    this.stt = new DirectStt(
+      this.key,
+      {
+        language: sttLanguage(settings.voiceLanguage),
+        prompts: voiceVocabulary(session, preferences?.vocabulary ?? [], recent),
+      },
+      (event) => this.onStt(event),
+    );
+    this.stt.start();
+  }
+
+  /** One PCM16 16 kHz mono chunk from the renderer's mic. */
+  audio(pcm: Uint8Array): void {
+    this.stt?.sendAudio(pcm);
+  }
+
+  stop(): void {
+    this.ended = true;
+    this.stt?.end();
+    this.stt = null;
+    this.speaker.stop();
+  }
+
+  // --- SessionObserver-facing ---
+
+  /** A finished turn (or a plain notice): speak the reply text; false when there was nothing to say. */
+  turnFinished(result: TranscriptTurn | string): boolean {
+    this.agentBusy = false;
+    const text = typeof result === "string" ? result : speakableText(result.assistant?.text ?? "");
+    const spoke = !!text.trim();
+    if (spoke) void this.speak(text);
+    this.refresh();
+    return spoke;
+  }
+
+  questionAsked(question: AgentQuestion): void {
+    const ask = newQuestionAsk(question);
+    this.awaiting = { kind: "question", ask };
+    this.agentBusy = false;
+    void this.speak(questionPrompt(ask));
+    this.refresh();
+  }
+
+  permissionRequested(request: AgentPermissionRequest): void {
+    this.awaiting = { kind: "permission", request };
+    this.agentBusy = false;
+    void this.speak(permissionPrompt(request));
+    this.refresh();
+  }
+
+  sessionError(error: string): void {
+    this.agentBusy = false;
+    void this.speak(`The agent hit an error. ${error.slice(0, 300)}`);
+    this.refresh();
+  }
+
+  // --- STT events ---
+
+  private onStt(event: SttEvent): void {
+    if (this.ended) return;
+    if (event.type === "speechStarted") {
+      // Barge-in: cut whatever is playing; the transcript that follows routes normally.
+      this.speaker.stop();
+      this.deps.resetIdle();
+      return;
+    }
+    if (event.type === "error") return this.deps.onFatal(event.message);
+    if (event.type === "final") void this.heard(event.text);
+  }
+
+  private async heard(text: string): Promise<void> {
+    const sessionId = this.deps.voicedId();
+    if (!sessionId || this.ended) return;
+    this.deps.resetIdle();
+    if (isStopCommand(text)) {
+      this.deps.chat.write("heard", text);
+      this.awaiting = undefined;
+      this.agentBusy = false;
+      this.speaker.stop();
+      void this.deps.sessions.cancelPrompt(sessionId);
+      void this.speak("Okay, stopping.");
+      return;
+    }
+    if (this.awaiting) {
+      if (this.awaitingCurrent(sessionId)) {
+        this.deps.chat.write("heard", text);
+        await this.answerAwaiting(sessionId, text);
+        return;
+      }
+      this.awaiting = undefined;
+    }
+    if (BACKCHANNEL.test(text)) return;
+    this.deps.chat.write("heard", text);
+    const session = this.deps.sessions.getSession(sessionId);
+    if (!session) return;
+    this.agentBusy = true;
+    void this.deps.sessions.enqueuePrompt(sessionId, text, { fromUser: true });
+    this.refresh();
+    if (this.deps.sessions.getSettings().voiceLanguage === "English") void this.speak(ackPhrase());
+  }
+
+  /** The waiting question or approval is still the session's oldest pending one. */
+  private awaitingCurrent(sessionId: string): boolean {
+    const session = this.deps.sessions.getSession(sessionId);
+    if (!session || !this.awaiting) return false;
+    return this.awaiting.kind === "question"
+      ? session.question?.requestId === this.awaiting.ask.question.requestId
+      : session.permissionRequest?.requestId === this.awaiting.request.requestId;
+  }
+
+  private async answerAwaiting(sessionId: string, text: string): Promise<void> {
+    const awaiting = this.awaiting!;
+    if (awaiting.kind === "permission") {
+      const optionId = permissionChoice(awaiting.request, text);
+      if (!optionId) return void this.speak(`Sorry, I didn't catch that. ${permissionPrompt(awaiting.request)}`);
+      this.awaiting = undefined;
+      this.agentBusy = true;
+      this.deps.sessions.permissions.answer(sessionId, awaiting.request.requestId, optionId);
+      this.refresh();
+      return;
+    }
+    const result = answerQuestionAsk(awaiting.ask, text);
+    if (result.type === "retry") {
+      return void this.speak(`Sorry, I didn't catch that. ${questionPrompt(awaiting.ask)}`);
+    }
+    if (result.type === "advance") {
+      this.awaiting = { kind: "question", ask: result.ask };
+      return void this.speak(questionPrompt(result.ask));
+    }
+    this.awaiting = undefined;
+    this.agentBusy = true;
+    this.deps.sessions.questions.answer(
+      sessionId,
+      awaiting.ask.question.requestId,
+      result.type === "decline" ? { action: "decline" } : result.reply,
+    );
+    this.refresh();
+  }
+
+  /** Speak `text` aloud and record it as a voice reply in the session's chat. */
+  private async speak(text: string): Promise<void> {
+    const sessionId = this.deps.voicedId();
+    if (!sessionId || this.ended) return;
+    const id = `direct-${++this.speakSeq}`;
+    this.deps.chat.say(id, text);
+    this.refresh();
+    try {
+      await this.speaker.speak(text);
+    } catch (error) {
+      this.deps.chat.write("error", `Voice speech failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    this.refresh();
+  }
+
+  private refresh(): void {
+    this.deps.setActivity(this.speaker.speaking ? "speaking" : this.agentBusy ? "thinking" : "idle");
+  }
+}
