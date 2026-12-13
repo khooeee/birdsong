@@ -17,6 +17,11 @@
   white-space: nowrap;
 }
 
+.voice-cost-table thead th:nth-child(2),
+.voice-cost-table thead th:nth-child(3) {
+  text-align: center;
+}
+
 .voice-cost-table tbody th {
   font-weight: 600;
   white-space: nowrap;
