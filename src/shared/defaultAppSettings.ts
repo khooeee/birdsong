@@ -34,7 +34,7 @@ export function defaultAppSettings(): AppSettings {
     voiceReasoning: "NONE",
     voiceName: "Jason",
     voiceLanguage: "English",
-    voiceIdleMinutes: 30,
+    voiceIdleMinutes: 10,
     otlpEndpoint: "",
     remoteEnabled: false,
     controlPort: 7443,

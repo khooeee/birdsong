@@ -19,6 +19,7 @@ import { GeneralSettingsFields } from "./GeneralSettingsFields";
 import { KeybindingFields } from "./KeybindingFields";
 import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
+import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
@@ -149,6 +150,12 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     if (!draft.voiceModel?.trim()) {
       setSection("voice");
       setError("Enter a voice model.");
+      return;
+    }
+    const idleError = voiceIdleMinutesError(draft.voiceIdleMinutes);
+    if (idleError) {
+      setSection("voice");
+      setError(idleError);
       return;
     }
     setSaving(true);

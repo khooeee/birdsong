@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
+import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceModelField } from "../voicePicker/VoiceModelField";
@@ -99,16 +100,21 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         </label>
         <div className="settings-note">Changes to the language model, reasoning and language take effect the next time you connect.</div>
       </div>
-      <label>
-        Turn voice off after idle minutes (0 = never)
-        <input
-          type="number"
-          min={0}
-          value={draft.voiceIdleMinutes}
-          disabled={busy}
-          onChange={(e) => onChange({ voiceIdleMinutes: e.target.value })}
-        />
-      </label>
+      <div className="settings-field">
+        <label>
+          Turn voice off after idle minutes
+          <input
+            type="number"
+            min={1}
+            value={draft.voiceIdleMinutes}
+            disabled={busy}
+            onChange={(e) => onChange({ voiceIdleMinutes: e.target.value })}
+          />
+        </label>
+        {voiceIdleMinutesError(draft.voiceIdleMinutes) && (
+          <div className="settings-warning" role="alert">{voiceIdleMinutesError(draft.voiceIdleMinutes)}</div>
+        )}
+      </div>
       <VoiceCostTable />
       <VoiceMemoryFields draft={draft} busy={busy} onChange={onChange} />
     </>
