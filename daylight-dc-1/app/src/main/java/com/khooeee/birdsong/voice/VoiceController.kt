@@ -3,10 +3,7 @@ package com.khooeee.birdsong.voice
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import com.khooeee.birdsong.network.EventSubscription
-import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.network.VoiceClient
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
@@ -16,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -31,19 +27,12 @@ class VoiceController(private val context: Context) {
     val status: StateFlow<VoiceStatus> = mutableStatus.asStateFlow()
 
     private var client: VoiceClient? = null
-    private var peer: VoicePeerLink? = null
+    private var peer: DirectVoicePeer? = null
     private var attempt: Job? = null
-    private var micEvents: EventSubscription? = null
-    private var micWrite: Job? = null
-    private var micId: String? = null
 
     /** Opened at least once since start, so drops resume instead of failing. */
     private var opened = false
     private var failures = 0
-    /** Whether the Mac takes direct voice; checked once per start (null = not yet asked). */
-    private var directVoice: Boolean? = null
-    /** The attempt in flight was a resume, so a refusal ends quietly like a 409. */
-    private var resumeAttempt = false
 
     private val state get() = status.value.state
 
@@ -64,11 +53,10 @@ class VoiceController(private val context: Context) {
         this.client = client
         opened = false
         failures = 0
-        directVoice = null
         mutableStatus.value = VoiceStatus(sessionId, VoiceState.Connecting)
         route.begin()
         VoiceService.start(context, sessionId)
-        connect(resume = false, reason = null)
+        connect(resume = false)
     }
 
     fun stop() {
@@ -78,36 +66,11 @@ class VoiceController(private val context: Context) {
         scope.launch { runCatching { client?.stop() } }
     }
 
-    /** Mute locally right away. Only a tap can re-enable the track, after the Mac is ready for speech. */
     fun toggleListening(sessionId: String) {
-        if (status.value.sessionId != sessionId || state !is VoiceState.Live || micWrite?.isActive == true) return
-        updateMic(!status.value.micPaused)
-    }
-
-    private fun updateMic(paused: Boolean) {
-        val client = client ?: return
-        val id = micId ?: return setMicPaused(paused)
-        if (paused) setMicPaused(true)
-        micWrite = scope.launch {
-            try {
-                client.setMic(id, paused)
-                if (!paused && isActive) setMicPaused(false)
-            } catch (e: Exception) {
-                if (isActive) failed(e.message ?: "Couldn’t update the microphone.")
-            }
-        }
-    }
-
-    private fun setMicPaused(paused: Boolean) {
+        if (status.value.sessionId != sessionId || state !is VoiceState.Live) return
+        val paused = !status.value.micPaused
         peer?.setMicPaused(paused)
         mutableStatus.update { it.copy(micPaused = paused) }
-    }
-
-    private fun stopMicUpdates() {
-        micWrite?.cancel()
-        micEvents?.stop()
-        micEvents = null
-        micId = null
     }
 
     /** The last error was shown. */
@@ -115,53 +78,25 @@ class VoiceController(private val context: Context) {
         mutableStatus.update { it.copy(error = null) }
     }
 
-    private fun connect(resume: Boolean, reason: String?, after: Duration = Duration.ZERO) {
+    private fun connect(resume: Boolean, after: Duration = Duration.ZERO) {
         attempt?.cancel()
-        stopMicUpdates()
-        peer?.setMicPaused(true)
         mutableStatus.update { it.copy(state = VoiceState.Connecting) }
         attempt = scope.launch {
             delay(after)
-            attempt(resume, reason)
-        }
-    }
-
-    private suspend fun attempt(resume: Boolean, reason: String?) {
-        val client = client ?: return
-        val sessionId = status.value.sessionId ?: return
-        resumeAttempt = resume
-        try {
-            if (directVoice == null) directVoice = client.supportsDirectVoice()
-            if (directVoice == true) {
-                // The socket itself starts (or resumes) the call on the Mac.
-                adopt(DirectVoicePeer(client.directVoiceUrl(sessionId, resume, status.value.micPaused)))
-                return
+            val client = client ?: return@launch
+            val sessionId = status.value.sessionId ?: return@launch
+            val paused = status.value.micPaused
+            try {
+                val url = client.directVoiceUrl(sessionId, resume, paused)
+                adopt(DirectVoicePeer(url, paused), resume)
+            } catch (e: Exception) {
+                failed(e.message ?: "Voice failed.")
             }
-            val start = client.start(sessionId, resume, status.value.micPaused, reason)
-            micId = start.mic?.id
-            if (start.mic?.paused == true) mutableStatus.update { it.copy(micPaused = true) }
-            val peer = VoicePeer(context, start.iceServers, status.value.micPaused)
-            adopt(peer)
-            if (micId != null) {
-                micEvents = client.micEvents(scope) { mic ->
-                    if (mic.id == micId && mic.paused && !status.value.micPaused) updateMic(true)
-                }.also { it.start() }
-            }
-            val answer = client.answer(peer.offer())
-            peer.accept(answer)
-        } catch (e: CancellationException) {
-            // Stopped, or superseded by a newer attempt.
-            throw e
-        } catch (e: ServerError) {
-            // 409: voice was stopped meanwhile (on the Mac, by its idle timer, or by the agent) or moved to another session.
-            if (e.status == 409) finish(error = if (resume) null else e.message) else failed(e.message.orEmpty())
-        } catch (e: Exception) {
-            failed(e.message ?: "Voice failed.")
         }
     }
 
     /** The new call replaces the last one, which is closed: the service keeps the app alive meanwhile. */
-    private fun adopt(next: VoicePeerLink) {
+    private fun adopt(next: DirectVoicePeer, resume: Boolean) {
         peer?.close()
         peer = next
         next.onOpen = { if (it === peer && state != VoiceState.Off) peerOpened() }
@@ -174,8 +109,8 @@ class VoiceController(private val context: Context) {
         }
         next.onRefused = { from, message ->
             if (from === peer && state != VoiceState.Off) {
-                // Like a 409 on the realtime path: voice stopped or moved, so end without retrying.
-                finish(error = if (resumeAttempt) null else message)
+                // Voice stopped or moved while reconnecting.
+                finish(error = if (resume) null else message)
             }
         }
     }
@@ -186,14 +121,6 @@ class VoiceController(private val context: Context) {
         opened = true
         failures = 0
         mutableStatus.update { it.copy(state = VoiceState.Live(VoiceActivity.Idle)) }
-        val client = client ?: return
-        scope.launch {
-            // Until the Mac hears this it holds back notices, so try a few times.
-            repeat(3) {
-                if (runCatching { client.opened() }.isSuccess) return@launch
-                delay(1.seconds)
-            }
-        }
     }
 
     private fun failed(reason: String) {
@@ -201,13 +128,12 @@ class VoiceController(private val context: Context) {
         if (!opened || failures > MAX_FAILURES) return finish(error = reason)
         // At once the first time (usually a network switch), then back off.
         val delay = if (failures == 1) Duration.ZERO else (1 shl (failures - 2)).seconds
-        connect(resume = true, reason = reason, after = delay)
+        connect(resume = true, after = delay)
     }
 
     private fun finish(error: String?) {
         attempt?.cancel()
         attempt = null
-        stopMicUpdates()
         peer?.close()
         peer = null
         route.end()

@@ -30,8 +30,6 @@ export function defaultAppSettings(): AppSettings {
     snoozeTypes: snoozePreferences(),
     snoozeNextDayEnabled: false,
     snoozeNextDayTime: "09:00",
-    voiceModel: "inworld/models/deepseek-v4.1-flash",
-    voiceReasoning: "NONE",
     voiceName: "Jarrah",
     voiceLanguage: "English",
     voiceIdleMinutes: 10,

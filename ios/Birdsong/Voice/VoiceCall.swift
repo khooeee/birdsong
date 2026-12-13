@@ -141,7 +141,10 @@ extension VoiceCall: CXProviderDelegate {
     }
 
     nonisolated func provider(_ provider: CXProvider, perform action: CXStartCallAction) {
-        VoiceAudioSession.prepare()
+        // CallKit activates the session. The voice engine handles echo cancellation.
+        try? AVAudioSession.sharedInstance().setCategory(
+            .playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetoothHFP]
+        )
         action.fulfill()
         provider.reportOutgoingCall(with: action.callUUID, startedConnectingAt: nil)
     }
@@ -155,12 +158,10 @@ extension VoiceCall: CXProviderDelegate {
     }
 
     nonisolated func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
-        VoiceAudioSession.activated(audioSession)
         MainActor.assumeIsolated { audioActive = uuid != nil }
     }
 
     nonisolated func provider(_ provider: CXProvider, didDeactivate audioSession: AVAudioSession) {
         MainActor.assumeIsolated { audioActive = false }
-        VoiceAudioSession.deactivated(audioSession)
     }
 }

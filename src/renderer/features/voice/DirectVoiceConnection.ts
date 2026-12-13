@@ -6,7 +6,7 @@ const PLAY_RATE = 24_000;
 
 /**
  * Desktop direct voice's audio peer: mic PCM16 up to main's speech-to-text, TTS PCM down to the
- * speakers. No WebRTC — main owns both Inworld connections.
+ * speakers. Main owns both Inworld connections.
  */
 export class DirectVoiceConnection {
   private readonly mic = new MicPcmCaptureWorkaround();

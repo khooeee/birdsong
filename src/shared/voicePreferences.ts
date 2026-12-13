@@ -1,4 +1,4 @@
-/** Personal notes and spellings the user chose to share across voice calls. */
+/** Vocabulary for recognition. Preserve old personal notes locally when editing the list. */
 export interface VoicePreferences {
   revision: string;
   memories: string[];

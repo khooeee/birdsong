@@ -13,13 +13,12 @@ type Deps = {
   status: () => VoiceStatus;
   begin: (sessionId: string) => void;
   takeFromDesktop: () => void;
-  endCall: () => void;
   stop: () => void;
   fail: (message: string) => void;
-  open: () => void;
+  markListening: () => void;
   setStatus: (patch: Partial<VoiceStatus>) => void;
   phoneWaitReset: () => void;
-  directPeer: () => DirectVoicePeer;
+  directPeer: DirectVoicePeer;
 };
 
 /** Refused before touching voice state: the phone must not retry. */
@@ -59,8 +58,8 @@ export class PhoneVoiceLink {
     }
     this.socket?.end();
     this.socket = socket;
-    this.deps.directPeer().setPlaySink((event) => socket.play(event), params.ackGain);
-    this.deps.open();
+    this.deps.directPeer.setPlaySink((event) => socket.play(event), params.ackGain);
+    this.deps.markListening();
     if (this.deps.status().state === "listening") socket.sendOpen();
     else socket.fail(this.deps.status().error ?? "Voice is not listening.");
   }
@@ -92,9 +91,8 @@ export class PhoneVoiceLink {
     else if (status.peer === "desktop") this.deps.takeFromDesktop();
     // The attaching phone declares its own mute state; nothing else may pause its mic.
     this.deps.setStatus({ peer: "phone", micPaused: micPaused });
-    const peer = this.deps.directPeer();
+    const peer = this.deps.directPeer;
     if (!peer.active) {
-      this.deps.endCall();
       this.deps.setStatus({ state: "connecting", activity: "idle", error: null });
       await peer.connectPhone();
     } else {
@@ -105,7 +103,7 @@ export class PhoneVoiceLink {
 
   private audio(pcm: Uint8Array): void {
     if (this.deps.status().peer !== "phone") return;
-    this.deps.directPeer().audio(pcm);
+    this.deps.directPeer.audio(pcm);
   }
 
   private control(message: PhoneVoiceClientMessage): void {
@@ -120,7 +118,7 @@ export class PhoneVoiceLink {
   private closed(socket: PhoneVoiceSocket): void {
     if (this.socket !== socket) return;
     this.socket = null;
-    this.deps.directPeer().setPlaySink(null);
+    this.deps.directPeer.setPlaySink(null);
     const status = this.deps.status();
     if (status.state === "off" || status.peer !== "phone") return;
     this.deps.setStatus({ state: "connecting", activity: "idle" });

@@ -6,7 +6,6 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import com.khooeee.birdsong.network.BirdsongJson
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -29,15 +28,15 @@ import okio.ByteString.Companion.toByteString
 
 /**
  * The tablet's direct voice call: mic PCM up and agent speech down over one WebSocket to the
- * Mac, which runs speech-to-text and text-to-speech itself — no WebRTC, no realtime agent.
+ * Mac, which handles speech recognition and synthesis.
  * Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
  * carry open, activity, playback control and end.
  */
-class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
-    override var onOpen: ((VoicePeerLink) -> Unit)? = null
-    override var onEnded: ((VoicePeerLink, String) -> Unit)? = null
-    override var onEvent: ((VoicePeerLink, String) -> Unit)? = null
-    override var onRefused: ((VoicePeerLink, String?) -> Unit)? = null
+class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListener() {
+    var onOpen: ((DirectVoicePeer) -> Unit)? = null
+    var onEnded: ((DirectVoicePeer, String) -> Unit)? = null
+    var onEvent: ((DirectVoicePeer, String) -> Unit)? = null
+    var onRefused: ((DirectVoicePeer, String?) -> Unit)? = null
 
     private val scope = MainScope()
     private val client = OkHttpClient.Builder().pingInterval(15, java.util.concurrent.TimeUnit.SECONDS).build()
@@ -50,12 +49,11 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
     private var track: AudioTrack? = null
 
     @Volatile
-    private var micPaused = false
+    private var micPaused = initiallyPaused
     private var opened = false
     private var finished = false
 
     init {
-        // Like the WebRTC peer's connect timeout: a socket that never opens is a failure.
         scope.launch {
             delay(CONNECT_TIMEOUT)
             if (!opened) end("The call didn't connect.")
@@ -70,12 +68,12 @@ class DirectVoicePeer(url: HttpUrl) : VoicePeerLink, WebSocketListener() {
         }
     }
 
-    override fun setMicPaused(paused: Boolean) {
+    fun setMicPaused(paused: Boolean) {
         micPaused = paused
         socket.send("""{"type":"mic","paused":$paused}""")
     }
 
-    override fun close() {
+    fun close() {
         finished = true
         socket.cancel()
         scope.cancel()

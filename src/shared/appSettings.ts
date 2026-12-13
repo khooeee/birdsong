@@ -3,7 +3,6 @@ import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { AgentKind } from "./agentKind";
 import type { RailMode } from "./railMode";
 import type { SessionModelConfig } from "./session";
-import type { VoiceReasoningEffort } from "./voiceReasoningEffort";
 
 /** UI preferences persisted across portable settings and machine-local state. */
 export interface AppSettings {
@@ -50,13 +49,9 @@ export interface AppSettings {
   snoozeTypes: SnoozePreference[];
   /** Local re-pin time in HH:mm, retained while the preference is off. */
   snoozeNextDayTime: string;
-  /** Inworld realtime LLM; also answers web searches. */
-  voiceModel: string;
-  /** Reasoning effort for the realtime LLM; NONE keeps spoken replies fast. */
-  voiceReasoning: VoiceReasoningEffort;
   /** Inworld TTS voice name. */
   voiceName: string;
-  /** Language the voice agent speaks and expects to hear, interpolated into its instructions. */
+  /** Language for speech recognition. */
   voiceLanguage: string;
   /** Turn voice off after this many minutes without speech; 0 or less never turns it off. */
   voiceIdleMinutes: number;

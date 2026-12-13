@@ -33,8 +33,6 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     homeCwd: draft.homeCwd.trim(),
     homeAgent: isAgentKind(draft.homeAgent) ? draft.homeAgent : prefs.homeAgent,
     agentOrder: parseAgentOrder(draft.agentOrder),
-    voiceModel: draft.voiceModel.trim(),
-    voiceReasoning: draft.voiceReasoning,
     voiceName: draft.voiceName.trim() || prefs.voiceName,
     voiceLanguage: draft.voiceLanguage.trim() || prefs.voiceLanguage,
     voiceIdleMinutes: wholeNumber(draft.voiceIdleMinutes, prefs.voiceIdleMinutes),

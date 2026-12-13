@@ -4,7 +4,7 @@ import type { Session } from "../../../shared/session";
 import { vocabularyTerm } from "./vocabularyTerm";
 
 /** Prefer the user's spellings and the active project. A long glossary weakens each recognition hint. */
-export function voiceVocabulary(session: Session, saved: string[], recent: { user: string }[]): string[] {
+export function voiceVocabulary(session: Session, saved: string[], recent: string[]): string[] {
   const terms = new Map<string, string>();
   function add(raw: string) {
     const term = vocabularyTerm(raw);
@@ -18,7 +18,7 @@ export function voiceVocabulary(session: Session, saved: string[], recent: { use
 
   // Pick out technical spellings (WebRTC, iOS, JSON) and recurring names from speech.
   const names = new Map<string, number>();
-  for (const line of [session.title, ...recent.map(({ user }) => user)]) {
+  for (const line of [session.title, ...recent]) {
     for (const [index, word] of (line.match(/[\p{L}\p{N}]+/gu) ?? []).entries()) {
       if (word.length < 2 || word.length > 24 || !/\p{Lu}/u.test(word)) continue;
       // Skip ordinary sentence openings like "What" and "Remember".

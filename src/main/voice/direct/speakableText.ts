@@ -1,4 +1,4 @@
-import { spokenText } from "../spokenText";
+const DIRECTION = /^\[speak [^\]\r\n]+\]\s*/i;
 
 /** Past this, the reply is summarized by truncation and the chat has the rest. */
 const MAX_SPOKEN = 1200;
@@ -32,7 +32,7 @@ function plain(text: string): string {
  * capped so a wall of text doesn't hold the call.
  */
 export function speakableText(reply: string): string {
-  const text = plain(spokenText(reply, false));
+  const text = plain(reply.trim().replace(DIRECTION, ""));
   if (text.length <= MAX_SPOKEN) return text;
   const cut = text.slice(0, MAX_SPOKEN);
   const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf("\n"));

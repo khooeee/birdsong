@@ -9,11 +9,9 @@ type Deps = {
   stop: () => void;
   connect: () => Promise<void>;
   applyMicPaused: (paused: boolean) => void;
-  connected: () => boolean;
   markListening: () => void;
   dropped: (reason: string) => unknown;
   audio: (pcm: Uint8Array) => void;
-  voiceChanged: () => void;
 };
 
 /** The desktop peer: the renderer streams mic PCM to main and plays TTS back. */
@@ -44,22 +42,11 @@ export class DesktopVoiceLink {
     this.deps.audio(pcm instanceof Uint8Array ? pcm : new Uint8Array(pcm));
   }
 
-  /** Settings changed the speaking voice: switch a live call now; new calls read settings. */
-  voiceChanged(): void {
-    if (this.deps.status().state !== "off") this.deps.voiceChanged();
-  }
-
-  open(): void {
-    const status = this.deps.status();
-    if (status.state !== "connecting" || status.peer !== "desktop" || !this.deps.connected()) return;
-    this.deps.markListening();
-  }
-
   /** The renderer's peer; ignored while the phone has voice. */
   handleConnection(event: VoiceConnectionEvent): void {
     const status = this.deps.status();
     if (status.peer !== "desktop") return;
-    if (event.type === "open") return this.open();
+    if (event.type === "open") return this.deps.markListening();
     if (status.state === "off") return;
     const reason = event.type === "failed" ? event.error : event.type === "ready" ? "The window reloaded." : "The connection closed.";
     void this.deps.dropped(reason);

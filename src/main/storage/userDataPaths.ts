@@ -34,7 +34,6 @@ export const sessionMetaPath = sessionPath("meta.json");
 export const sessionDraftPath = sessionPath("draft.json");
 export const sessionBookmarksPath = sessionPath("bookmarks.json");
 export const sessionTranscriptPath = sessionPath("transcript.jsonl");
-export const sessionVoiceMemoryPath = sessionPath("voice-memory.json");
 export const subagentsDir = sessionPath("subagents");
 
 export function subagentTranscriptPath(sessionId: string, subagentId: string): string {

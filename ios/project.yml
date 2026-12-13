@@ -8,10 +8,6 @@ options:
   # Marks the project as checked against this Xcode, so it stops offering "recommended settings".
   xcodeVersion: "27.2"
 packages:
-  # Google's libwebrtc, prebuilt: the voice call's audio goes from the phone straight to Inworld.
-  WebRTC:
-    url: https://github.com/stasel/WebRTC
-    exactVersion: 159.0.0
   # The file editor: a syntax-highlighting text view and its Tree-sitter grammars.
   Runestone:
     url: https://github.com/simonbs/Runestone
@@ -49,7 +45,6 @@ targets:
         embed: true
         copy:
           destination: plugins
-      - package: WebRTC
       - package: Runestone
       - package: TreeSitterLanguages
         product: TreeSitterBashRunestone
@@ -95,7 +90,7 @@ targets:
       properties:
         CFBundleDisplayName: Birdsong
         UILaunchScreen: {}
-        NSMicrophoneUsageDescription: Talk to Birdsong's voice agent about your sessions.
+        NSMicrophoneUsageDescription: Speak to the agent in your Birdsong session.
         NSCameraUsageDescription: Take a photo to attach to a prompt.
         # Voice keeps hearing and talking with the screen locked or another app open. CallKit refuses to start voice's
         # call (error "unentitled") without voip.

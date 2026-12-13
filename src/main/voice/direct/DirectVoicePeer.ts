@@ -26,10 +26,12 @@ type Deps = {
  */
 export class DirectVoicePeer {
   private call: DirectVoiceCall | null = null;
-  observer: DirectObserver | null = null;
+  readonly observer: DirectObserver;
   private playSink: ((event: VoiceDirectPlay) => void) | null = null;
 
-  constructor(private readonly deps: Deps) {}
+  constructor(private readonly deps: Deps) {
+    this.observer = new DirectObserver(deps.sessions, deps.voicedId, () => this.call);
+  }
 
   get active(): boolean {
     return this.call !== null;
@@ -68,16 +70,14 @@ export class DirectVoicePeer {
       onFatal: this.deps.onFatal,
     });
     this.call = call;
-    this.observer = new DirectObserver(this.deps.sessions, this.deps.voicedId, call);
     try {
-      await call.start();
+      await call.start(command !== undefined);
     } catch (error) {
-      call.stop();
-      this.call = null;
-      this.observer = null;
+      if (this.call !== call) return;
+      this.stop();
       throw error;
     }
-    if (command) this.deps.link.command(command);
+    if (command && this.call === call && this.playSink === sink) this.deps.link.command(command);
   }
 
   /** A PCM16 16 kHz mono mic chunk from the peer. */
@@ -88,7 +88,6 @@ export class DirectVoicePeer {
   stop(): void {
     this.call?.stop();
     this.call = null;
-    this.observer = null;
     this.playSink = null;
   }
 }
