@@ -11,6 +11,7 @@ export function VoiceCostTable() {
             <th />
             <th>1 minute</th>
             <th>1 hour</th>
+            <th>1 day</th>
             <th>Detail</th>
           </tr>
         </thead>
@@ -19,13 +20,15 @@ export function VoiceCostTable() {
             <th scope="row">Idle</th>
             <td>0.17¢</td>
             <td>$0.10</td>
-            <td>Speech-to-text while the mic streams. Muting or ending the call stops billing.</td>
+            <td>$2.40</td>
+            <td>STT while the mic streams. Muting or ending the call stops billing.</td>
           </tr>
           <tr>
             <th scope="row">Agent speaking</th>
-            <td>~2.4¢</td>
-            <td>~$1.45</td>
-            <td>Text-to-speech for replies, plus speech-to-text and the language model.</td>
+            <td>~2.40¢</td>
+            <td>~$1.44</td>
+            <td>~$34.56</td>
+            <td>TTS for replies, plus STT and LLM usage.</td>
           </tr>
         </tbody>
       </table>
