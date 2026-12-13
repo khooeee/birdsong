@@ -26,6 +26,11 @@
   white-space: nowrap;
 }
 
+.voice-cost-table td:nth-child(2),
+.voice-cost-table td:nth-child(3) {
+  text-align: end;
+}
+
 .voice-cost-table td:last-child {
   white-space: normal;
 }
