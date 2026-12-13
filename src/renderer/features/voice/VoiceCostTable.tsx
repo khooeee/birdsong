@@ -21,7 +21,7 @@ export function VoiceCostTable() {
             <td>0.17¢</td>
             <td>$0.10</td>
             <td>$2.40</td>
-            <td>STT while the mic streams. Muting or ending the call stops billing.</td>
+            <td>STT; muting or ending the call stops billing.</td>
           </tr>
           <tr>
             <th scope="row">Agent speaking</th>
