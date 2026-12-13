@@ -156,10 +156,12 @@ final class DirectVoicePeer: VoicePeerLink {
             commonFormat: .pcmFormatFloat32, sampleRate: tapRate, channels: 1, interleaved: false
         ), let converter = AVAudioConverter(from: tapFormat, to: Self.micFormat) else { return }
         self.converter = converter
-        input.installTap(onBus: 0, bufferSize: 4096, format: tapFormat) { [weak self] buffer, _ in
+        // The tap runs on an audio queue. Without @Sendable it inherits MainActor and traps on entry.
+        input.installTap(onBus: 0, bufferSize: 4096, format: tapFormat) { @Sendable [weak self] buffer, _ in
             // The engine may recycle the buffer once this callback returns; copy before hopping actors.
-            guard let copy = Self.copy(buffer) else { return }
-            Task { @MainActor [weak self] in self?.mic(copy) }
+            guard buffer.frameLength > 0, let channel = buffer.floatChannelData?[0] else { return }
+            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+            Task { @MainActor [weak self] in self?.mic(samples) }
         }
         self.engine = engine
         self.player = output
@@ -171,25 +173,21 @@ final class DirectVoicePeer: VoicePeerLink {
         }
     }
 
-    /// A tap buffer copied for the main actor: float32 mono, one channel of `frameLength` samples.
-    private nonisolated static func copy(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength),
-              let source = buffer.floatChannelData?[0],
-              let destination = copy.floatChannelData?[0] else { return nil }
-        memcpy(destination, source, Int(buffer.frameLength) * MemoryLayout<Float>.stride)
-        copy.frameLength = buffer.frameLength
-        return copy
-    }
-
-    /// A tap buffer on the audio thread hops to the main actor to convert and send.
-    private func mic(_ buffer: AVAudioPCMBuffer) {
+    /// Convert the tap's mono float samples to 16 kHz PCM16 and send them to the Mac.
+    private func mic(_ samples: [Float]) {
         guard !micPaused, let converter else { return }
-        guard let output = AVAudioPCMBuffer(pcmFormat: Self.micFormat, frameCapacity: 8192) else { return }
+        let frames = AVAudioFrameCount(samples.count)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: converter.inputFormat, frameCapacity: frames),
+              let input = buffer.floatChannelData?[0],
+              let output = AVAudioPCMBuffer(pcmFormat: Self.micFormat, frameCapacity: 8192) else { return }
+        input.update(from: samples, count: samples.count)
+        buffer.frameLength = frames
         var error: NSError?
         var consumed = false
         converter.convert(to: output, error: &error) { _, status in
             if consumed {
-                status.pointee = .endOfStream
+                // The next tap continues the same stream through this converter.
+                status.pointee = .noDataNow
                 return nil
             }
             consumed = true
