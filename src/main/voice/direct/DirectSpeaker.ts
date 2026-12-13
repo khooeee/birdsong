@@ -35,20 +35,11 @@ export class DirectSpeaker {
   private active = 0;
   private abort?: AbortController;
   private generation = 0;
-  /** Emitted audio as {emit time, duration ms}; the renderer plays it back in realtime. */
-  private windows: Array<{ at: number; ms: number }> = [];
 
   constructor(private readonly deps: Deps) {}
 
-  /** When the queued audio should fall silent; synthesis can finish long before playback does. */
-  get playbackEnd(): number {
-    let end = 0;
-    for (const { at, ms } of this.windows) end = Math.max(at, end) + ms;
-    return end;
-  }
-
   get speaking(): boolean {
-    return this.active > 0 || Date.now() < this.playbackEnd;
+    return this.active > 0;
   }
 
   /** Queue an utterance; resolves when it has been synthesized and handed to the renderer. */
@@ -80,7 +71,7 @@ export class DirectSpeaker {
       try {
         if (generation !== this.generation) return;
         this.deps.emit({ type: "start" });
-        this.emitChunk(pcm);
+        this.deps.emit({ type: "chunk", pcm });
         this.deps.emit({ type: "end" });
       } finally {
         this.active -= 1;
@@ -94,15 +85,7 @@ export class DirectSpeaker {
   stop(): void {
     this.generation += 1;
     this.abort?.abort();
-    this.windows = [];
     this.deps.emit({ type: "stop" });
-  }
-
-  /** 24 kHz PCM16 mono is 48 bytes per ms of audio. */
-  private emitChunk(pcm: Uint8Array): void {
-    this.deps.emit({ type: "chunk", pcm });
-    this.windows.push({ at: Date.now(), ms: pcm.byteLength / 48 });
-    if (this.windows.length > 500) this.windows.splice(0, 250);
   }
 
   private async stream(text: string, generation: number): Promise<void> {
@@ -133,7 +116,7 @@ export class DirectSpeaker {
         const message = JSON.parse(line) as { result?: { audioContent?: string }; error?: { message?: string } };
         if (message.error) throw new Error(message.error.message ?? "Speech synthesis failed.");
         const audio = message.result?.audioContent;
-        if (audio) this.emitChunk(new Uint8Array(Buffer.from(audio, "base64")));
+        if (audio) this.deps.emit({ type: "chunk", pcm: new Uint8Array(Buffer.from(audio, "base64")) });
       };
       for (;;) {
         const { done, value } = await reader.read();
