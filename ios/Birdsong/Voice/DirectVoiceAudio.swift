@@ -6,15 +6,11 @@ import Foundation
 /// voice processing can use the speaker signal to cancel echo.
 @MainActor
 final class DirectVoiceAudio {
-    private static let playFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16, sampleRate: 24_000, channels: 1, interleaved: true
-    )!
-
     var onMic: ((Data) -> Void)?
     var onStopped: (() -> Void)?
 
     private let engine = AVAudioEngine()
-    private let player = AVAudioPlayerNode()
+    let playback = VoicePlayback()
     private var micTap: VoiceAudioTap?
     private var speakerTap: VoiceAudioTap?
     private var echo = VoiceEchoFilter()
@@ -26,8 +22,7 @@ final class DirectVoiceAudio {
 
     func start(processing: Bool) throws {
         if processing { try engine.inputNode.setVoiceProcessingEnabled(true) }
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: Self.playFormat)
+        playback.connect(to: engine)
         micTap = VoiceAudioTap(engine.inputNode, mono: !processing) { [weak self] samples, end in
             self?.capture(samples, through: end)
         }
@@ -54,18 +49,15 @@ final class DirectVoiceAudio {
         }
         // Render 10 ms of silence before the chime. A running engine alone doesn't tell us
         // whether the speaker path has started, and waiting for audible speech would deadlock.
-        let frames = AVAudioFrameCount(Self.playFormat.sampleRate / 100)
-        guard let silence = AVAudioPCMBuffer(pcmFormat: Self.playFormat, frameCapacity: frames),
-              let samples = silence.int16ChannelData?[0] else {
+        let frames = Int(VoicePlayback.format.sampleRate / 100)
+        guard let silence = playback.buffer(Data(count: frames * 2), speech: false) else {
             throw VoiceCall.Failure(errorDescription: "Couldn't prepare voice playback.")
         }
-        silence.frameLength = frames
-        samples.update(repeating: 0, count: Int(frames))
-        player.scheduleBuffer(silence, completionCallbackType: .dataRendered) { @Sendable [weak self] _ in
+        playback.player.scheduleBuffer(silence, completionCallbackType: .dataRendered) { @Sendable [weak self] _ in
             Task { @MainActor [weak self] in self?.playbackReady = true }
         }
         try engine.start()
-        player.play()
+        playback.player.play()
     }
 
     func stop() {
@@ -113,19 +105,11 @@ final class DirectVoiceAudio {
     /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays
     /// local sounds (the voice-on chime) through the same node as the agent's voice.
     func play(_ data: Data, played: (@MainActor () -> Void)? = nil) {
-        guard data.count >= 2, engine.isRunning else { return }
-        // Whole frames only: an odd byte count would write past the buffer's capacity.
-        let frames = data.count / 2
-        guard let buffer = AVAudioPCMBuffer(
-            pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(frames)
-        ), let channel = buffer.int16ChannelData?[0] else { return }
-        buffer.frameLength = AVAudioFrameCount(frames)
-        data.withUnsafeBytes { bytes in
-            if let base = bytes.baseAddress { memcpy(channel, base, frames * 2) }
-        }
-        guard let played else { return player.scheduleBuffer(buffer) }
+        // Only tagged speaker replies request playback reports. Both chimes are untagged.
+        guard engine.isRunning, let buffer = playback.buffer(data, speech: played != nil) else { return }
+        guard let played else { return playback.player.scheduleBuffer(buffer) }
         let generation = playbackGeneration
-        player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { @Sendable [weak self] _ in
+        playback.player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { @Sendable [weak self] _ in
             Task { @MainActor [weak self] in
                 // Stopping the player also completes all its discarded buffers.
                 guard self?.playbackGeneration == generation else { return }
@@ -138,7 +122,7 @@ final class DirectVoiceAudio {
     func stopPlayback() {
         guard playbackReady, engine.isRunning else { return }
         playbackGeneration += 1
-        player.stop()
-        player.play()
+        playback.player.stop()
+        playback.player.play()
     }
 }

@@ -160,6 +160,7 @@ final class DirectVoicePeer {
     }
 
     private func startAudio(processing: Bool) {
+        call.configureMode(processing: processing)
         let audio = DirectVoiceAudio()
         self.audio = audio
         audio.onMic = { [weak self] data in self?.mic(data) }
@@ -189,6 +190,7 @@ final class DirectVoicePeer {
     private func reportSpeaker(_ active: Bool) {
         guard speakerActive != active else { return }
         speakerActive = active
+        audio?.playback.setSpeaker(active)
         send(#"{"type":"speaker","active":\#(active)}"#)
     }
 

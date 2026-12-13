@@ -72,6 +72,14 @@ final class VoiceCall: NSObject {
         provider.reportOutgoingCall(with: uuid, connectedAt: nil)
     }
 
+    /// Chat mode lowers playback when the engine falls back to plain I/O.
+    /// Only change mode between engines. CallKit still owns activation and routing.
+    func configureMode(processing: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        let mode: AVAudioSession.Mode = processing ? .voiceChat : .default
+        if session.mode != mode { try? session.setMode(mode) }
+    }
+
     /// Voice stopped here: hang up through the system. Pass a reason when voice stopped by itself instead.
     func end(reason: CXCallEndedReason? = nil) {
         guard let uuid else { return }
