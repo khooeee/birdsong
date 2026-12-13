@@ -29,7 +29,7 @@ export const voiceToolDefs = [
   ),
   tool(
     "send_prompt",
-    "Send work or a question to the coding agent only on a clear user request. Keep brainstorming and advice in conversation. Steers or queues if busy.",
+    "Send work or a question to the coding agent on a clear user request, including requests for things only it can do like the codebase. Keep brainstorming and advice in conversation. Steers or queues if busy.",
     { text: { type: "string", description: "A self-contained request in the user's words, limited to the chosen idea and its constraints." } },
     ["text"],
   ),
