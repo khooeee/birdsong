@@ -30,6 +30,9 @@ export function voiceSessionConfig(settings: AppSettings, session: Session, prom
       tools: voiceToolDefs,
       tool_choice: "auto",
       providerData: {
+        // Word alignment makes Inworld stream the reply transcript as it is synthesized; without it the
+        // transcript arrives in one delta after the audio, so the chat can't stream the reply's text.
+        tts: { timestamp_type: "WORD" },
         // Check for a complete thought sooner, but keep low eagerness's confidence and noise thresholds.
         stt: { voice_profile: false, min_end_of_turn_silence: 220, max_turn_silence: 2_000 },
         memory: { enabled: true, turn_interval: 5, max_memory_length: 2000, max_facts: 10 },
