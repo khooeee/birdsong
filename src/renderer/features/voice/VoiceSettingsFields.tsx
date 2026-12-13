@@ -1,28 +1,18 @@
 import { useEffect, useState } from "react";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
-import { VOICE_REASONING_EFFORTS, type VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceModelField } from "../voicePicker/VoiceModelField";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
 import { VoiceCostTable } from "./VoiceCostTable";
-import { VoiceMemoryFields } from "./VoiceMemoryFields";
+import { VoiceVocabularyField } from "./VoiceVocabularyField";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
 
 /** Stand-in shown for a saved key, which never leaves main. */
 const KEY_MASK = "•".repeat(16);
 
-const REASONING_LABELS: Record<VoiceReasoningEffort, string> = {
-  NONE: "None (fastest)",
-  MINIMAL: "Minimal",
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
-  DEFAULT: "Model default",
-};
-
-/** Inworld key (write-only; stored encrypted in main; clear the field to remove it), model, reasoning, voice, language, idle timeout. */
+/** Inworld key (write-only; stored encrypted in main; clear the field to remove it), voice, language, idle timeout. */
 export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [keyInfo, setKeyInfo] = useState<SecretKeyInfo | null>(null);
   // Keep a previously typed language available if the user changes their mind before saving.
@@ -59,23 +49,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         busy={busy}
         onChange={(voiceModel) => onChange({ voiceModel })}
       />
-      <div className="settings-field">
-        <label>
-          Reasoning
-          <ModalSelect
-            value={draft.voiceReasoning}
-            disabled={busy}
-            onChange={(e) => onChange({ voiceReasoning: e.target.value as VoiceReasoningEffort })}
-          >
-            {VOICE_REASONING_EFFORTS.map((effort) => (
-              <option key={effort} value={effort}>
-                {REASONING_LABELS[effort]}
-              </option>
-            ))}
-          </ModalSelect>
-        </label>
-        <div className="settings-note">Reasoning delays spoken replies. Some models reject some levels.</div>
-      </div>
+      <div className="settings-note">Only used for voice calls from your phone; desktop voice has no language model.</div>
       <VoiceNameField
         value={draft.voiceName}
         hasKey={keyInfo?.hasKey ?? false}
@@ -98,7 +72,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
             ))}
           </ModalSelect>
         </label>
-        <div className="settings-note">Changes to the language model, reasoning and language take effect the next time you connect.</div>
+        <div className="settings-note">The speaking voice and transcription language take effect on the next call.</div>
       </div>
       <div className="settings-field">
         <label>
@@ -116,7 +90,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         )}
       </div>
       <VoiceCostTable />
-      <VoiceMemoryFields draft={draft} busy={busy} onChange={onChange} />
+      <VoiceVocabularyField draft={draft} busy={busy} onChange={onChange} />
     </>
   );
 }

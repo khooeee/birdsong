@@ -9,6 +9,7 @@ import type { Session, SlashCommand } from "./session";
 import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
 import type { TranscriptTurn } from "./transcript";
 import type { VoiceCommand } from "./voiceCommand";
+import type { VoiceDirectPlay } from "./voiceDirectPlay";
 import type { VoiceStatus } from "./voiceStatus";
 
 export interface SessionListPayload {
@@ -48,4 +49,5 @@ export interface BirdsongEvents extends SessionEvents {
   "app:prepareQuit": { requestId: number };
   "voice:command": VoiceCommand;
   "voice:status": VoiceStatus;
+  "voice:direct:play": VoiceDirectPlay;
 }

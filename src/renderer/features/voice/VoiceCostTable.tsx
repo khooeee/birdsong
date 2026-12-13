@@ -28,7 +28,7 @@ export function VoiceCostTable() {
             <td>2.40¢</td>
             <td>$1.44</td>
             <td>$34.56</td>
-            <td>STT, TTS &amp; LLM</td>
+            <td>STT, TTS &amp; LLM (desktop voice skips the LLM)</td>
           </tr>
         </tbody>
       </table>

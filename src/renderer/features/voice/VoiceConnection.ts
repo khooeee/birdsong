@@ -18,7 +18,7 @@ export class VoiceConnection {
 
   handle(command: VoiceCommand): void {
     if (command.type === "connect") return void this.connect(command.iceServers, command.micPaused);
-    if (command.type === "disconnect") return this.disconnect();
+    if (command.type === "direct" || command.type === "disconnect") return this.disconnect();
     for (const track of this.mic?.getAudioTracks() ?? []) track.enabled = !command.paused;
   }
 

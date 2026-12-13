@@ -1,5 +1,6 @@
 import type { BrowserWindow } from "electron";
 import type { VoiceCommand } from "../../shared/voiceCommand";
+import type { VoiceDirectPlay } from "../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 
 /** Main → renderer voice channels; the renderer owns the WebRTC audio while voice is on the desktop. */
@@ -12,6 +13,10 @@ export class VoiceRendererLink {
 
   status(status: VoiceStatus): void {
     this.post("voice:status", status);
+  }
+
+  play(event: VoiceDirectPlay): void {
+    this.post("voice:direct:play", event);
   }
 
   openSettings(): void {

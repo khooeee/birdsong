@@ -268,8 +268,11 @@ export interface BirdsongApi {
   /** Exchange the WebRTC SDP offer for Inworld's answer (main holds the key). */
   voiceAnswer: (offerSdp: string) => Promise<string>;
   voiceConnection: (event: VoiceConnectionEvent) => void;
+  /** Stream one PCM16 16 kHz mono mic chunk to main's speech-to-text while desktop voice is on. */
+  voiceDirectAudio: (pcm: ArrayBuffer) => void;
   onVoiceCommand: Subscription<"voice:command">;
   onVoiceStatus: Subscription<"voice:status">;
+  onVoiceDirectPlay: Subscription<"voice:direct:play">;
   onNavigateToEvent: Subscription<"navigate-event">;
   navigateToEvent: (sessionId: string, turnId: string, eventId: string) => Promise<void>;
 }
