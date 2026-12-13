@@ -23,7 +23,16 @@ export class VoiceServerEvents {
   private readonly turns: VoiceTurnTaking;
 
   constructor(private readonly conversation: VoiceConversation, private readonly host: Host) {
-    this.turns = new VoiceTurnTaking(conversation, host.send, host.stopListening, (id, state) => host.notices.playback(id, state));
+    this.turns = new VoiceTurnTaking(
+      conversation,
+      host.send,
+      host.stopListening,
+      (id, state) => host.notices.playback(id, state),
+      () => {
+        if (!conversation.responding) this.activity("idle");
+        host.notices.poke();
+      },
+    );
   }
 
   pauseInput(): void {
@@ -132,6 +141,13 @@ export class VoiceServerEvents {
       case "response.output_audio_transcript.done":
         clearTimeout(this.waiting);
         if (c.said(event.transcript, responseId)) notices.said(responseId);
+        this.turns.syncPlaybackEnd();
+        return;
+      case "response.output_audio.delta":
+        // WebRTC calls get no output_audio_buffer events; alignment chunks are the playback signal.
+        if (this.turns.audioChunk(responseId, audioEndSeconds(event.timestamp_info))) {
+          return this.activity(c.playing ? "speaking" : c.responding ? "thinking" : "idle");
+        }
         return;
       case "response.done": {
         const completed = response?.status === "completed";
@@ -167,4 +183,16 @@ export class VoiceServerEvents {
     this.conversation.error(this.model, error);
     this.activity("idle", error);
   }
+}
+
+/** The largest word or character end time in an alignment payload, in seconds; 0 when absent. */
+function audioEndSeconds(info: unknown): number {
+  if (!isRecord(info)) return 0;
+  const word = isRecord(info.word_alignment) ? info.word_alignment : undefined;
+  const char = isRecord(info.character_alignment) ? info.character_alignment : undefined;
+  const ends = word?.word_end_time_seconds ?? char?.character_end_time_seconds;
+  if (!Array.isArray(ends)) return 0;
+  let max = 0;
+  for (const end of ends) if (typeof end === "number" && end > max) max = end;
+  return max;
 }

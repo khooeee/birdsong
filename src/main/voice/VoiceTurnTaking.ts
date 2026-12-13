@@ -18,12 +18,14 @@ export class VoiceTurnTaking {
   private playing?: string;
   private interrupted?: string;
   private pending?: Reply;
+  private playbackTimer?: NodeJS.Timeout;
 
   constructor(
     private readonly conversation: VoiceConversation,
     private readonly send: (event: object) => void,
     private readonly stopListening: () => void,
     private readonly playback: (id: string, state: "started" | "stopped" | "cleared") => void,
+    private readonly playbackEnded: () => void,
   ) {}
 
   /** Discard unfinished speech even if its transcript arrives just after the mic is re-enabled. */
@@ -53,6 +55,8 @@ export class VoiceTurnTaking {
   }
 
   reset(): void {
+    clearTimeout(this.playbackTimer);
+    this.playbackTimer = undefined;
     this.inputs.clear();
     this.pending = undefined;
     this.latestResponse = this.generating = this.playing = this.interrupted = undefined;
@@ -90,8 +94,29 @@ export class VoiceTurnTaking {
     if (this.playing) this.conversation.replyText.audible(this.playing);
   }
 
+  /**
+   * An audio alignment chunk: the first one for a response means its playback started, and each one's
+   * timestamp extends the estimated end. WebRTC calls get no output_audio_buffer events, so this is the
+   * playback signal.
+   */
+  audioChunk(id: string, endSeconds: number): boolean {
+    if (!id) return false;
+    const started = this.playing !== id;
+    if (started) this.audioStarted(id);
+    this.conversation.playbackProgress(endSeconds);
+    this.schedulePlaybackEnd();
+    return started;
+  }
+
+  /** The final transcript can tighten the playback estimate when no alignment arrived. */
+  syncPlaybackEnd(): void {
+    if (this.playing) this.schedulePlaybackEnd();
+  }
+
   /** WebRTC buffer events may omit the response id. Use the id captured when playback began. */
   audioStopped(id: string | undefined, cleared: boolean): boolean {
+    clearTimeout(this.playbackTimer);
+    this.playbackTimer = undefined;
     if (id && this.playing && id !== this.playing) return false;
     const stopped = id || this.playing;
     this.playing = undefined;
@@ -179,6 +204,20 @@ export class VoiceTurnTaking {
     if (this.generating !== this.playing) this.playback(this.generating, "cleared");
     this.generating = undefined;
     this.conversation.responseEnded();
+  }
+
+  /** Fire playback's end when the estimate says the audio should be done, so notices and quiet checks see it. */
+  private schedulePlaybackEnd(): void {
+    const end = this.conversation.playbackEnd;
+    if (end === null) return;
+    clearTimeout(this.playbackTimer);
+    this.playbackTimer = setTimeout(() => this.audioPlaybackEnded(), Math.max(0, end - Date.now()));
+  }
+
+  private audioPlaybackEnded(): void {
+    this.playbackTimer = undefined;
+    if (this.playing) this.audioStopped(this.playing, false);
+    this.playbackEnded();
   }
 
   private interrupt(): void {
