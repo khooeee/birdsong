@@ -1,28 +1,37 @@
+import type { AgentKind } from "../../shared/agentKind";
+
 /** Steer outcomes include a completion; prompt mode must be started by the caller after opening a turn. */
 type DeliveryDecision =
   | { mode: "injected" | "startedNewTurn"; completion: Promise<void> }
   | { mode: "prompt" };
 
+type SteeringMethod = "_session/steering" | "_x.ai/interject";
+type SteeringStyle = SteeringMethod | "midTurnPrompt" | null;
+
 interface Options {
+  agent: AgentKind;
   isRunning: () => boolean;
   prompt: (text: string, id: string) => Promise<void>;
-  steer: (text: string) => Promise<unknown>;
-  /** Send a prompt into the running turn without waiting for it (Devin's mid-turn prompts). */
+  steer: (method: SteeringMethod, text: string) => Promise<"injected" | "startedNewTurn" | "promptRequired">;
+  /** Send a prompt into the running turn without waiting for it. */
   injectPrompt: (text: string) => void;
   onSupport: (supported: boolean) => void;
 }
 
-/** How a busy agent takes steering: a `_session/steering` request, or another `session/prompt`. */
-type SteeringStyle = "steeringRequest" | "midTurnPrompt" | null;
-
-function steeringStyle(metadata: unknown): SteeringStyle {
-  if (!metadata || typeof metadata !== "object") return null;
-  const steering = "steering" in metadata ? metadata.steering : null;
-  if (steering && typeof steering === "object" && "supported" in steering && steering.supported === true) {
-    return "steeringRequest";
+function steeringStyle(agent: AgentKind, metadata: unknown): SteeringStyle {
+  if (metadata && typeof metadata === "object") {
+    const steering = "steering" in metadata ? metadata.steering : null;
+    if (steering && typeof steering === "object" && "supported" in steering && steering.supported === true) {
+      return "_session/steering";
+    }
+    if ("cognition.ai/midTurnPrompts" in metadata && metadata["cognition.ai/midTurnPrompts"] === true) {
+      return "midTurnPrompt";
+    }
   }
-  return "cognition.ai/midTurnPrompts" in metadata && metadata["cognition.ai/midTurnPrompts"] === true
-    ? "midTurnPrompt" : null;
+  // Neither CLI advertises its native steering mechanism in ACP initialize.
+  if (agent === "antigravity") return "midTurnPrompt";
+  if (agent === "grok") return "_x.ai/interject";
+  return null;
 }
 
 export class PromptDelivery {
@@ -32,7 +41,7 @@ export class PromptDelivery {
   constructor(private options: Options) {}
 
   configure(metadata: unknown): void {
-    this.style = steeringStyle(metadata);
+    this.style = steeringStyle(this.options.agent, metadata);
     this.options.onSupport(this.style !== null);
   }
 
@@ -60,37 +69,21 @@ export class PromptDelivery {
   }
 
   private async deliver(text: string, queue: boolean): Promise<DeliveryDecision> {
-    if (queue) return { mode: "prompt" };
-    if (this.style === "midTurnPrompt" && this.options.isRunning()) {
+    if (queue || !this.style || !this.options.isRunning()) return { mode: "prompt" };
+    if (this.style === "midTurnPrompt") {
       this.options.injectPrompt(text);
       return { mode: "injected", completion: Promise.resolve() };
     }
-    if (this.style === "steeringRequest" && this.options.isRunning()) {
-      let response: unknown;
-      try {
-        response = await this.options.steer(text);
-      } catch (error) {
-        if (!error || typeof error !== "object" || !("code" in error) || error.code !== -32601) {
-          throw error;
-        }
-        // A stale capability flag must not prevent the message from being sent.
-        this.style = null;
-        this.options.onSupport(false);
-        return { mode: "prompt" };
-      }
-      const outcome = response && typeof response === "object" && "outcome" in response
-        ? response.outcome : undefined;
-      if (outcome === "injected") {
-        return { mode: "injected", completion: Promise.resolve() };
-      }
-      if (outcome === "startedNewTurn") {
-        return { mode: "startedNewTurn", completion: Promise.resolve() };
-      }
-      if (outcome !== "promptRequired") {
-        // Retrying an ambiguous failure could deliver the same instruction twice.
-        throw new Error("The agent did not confirm delivery of the steering message.");
-      }
+    try {
+      const outcome = await this.options.steer(this.style, text);
+      if (outcome === "promptRequired") return { mode: "prompt" };
+      return { mode: outcome, completion: Promise.resolve() };
+    } catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || error.code !== -32601) throw error;
+      // The installed agent has no such method. Queue this message and future ones on this connection.
+      this.style = null;
+      this.options.onSupport(false);
+      return { mode: "prompt" };
     }
-    return { mode: "prompt" };
   }
 }
