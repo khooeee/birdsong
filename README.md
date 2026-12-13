@@ -69,19 +69,64 @@ sudo apt install ./birdsong_*_amd64.deb
 
 At least one agent CLI installed and authenticated. The Claude Code, Codex, and Pi ACP adapters ship with the app, but every agent runs on your own installed CLI. Those bundled adapters need **Node.js 22.12+** on `PATH` (Pi needs 22.19+); Grok Build, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code do not.
 
+- **Antigravity**: Antigravity CLI `agy` on `PATH` and a Google sign-in, from running `agy` once or `agy acp --login`
 - **Claude Code**: `claude` on `PATH` (e.g. `brew install --cask claude-code`) and Claude login or `ANTHROPIC_API_KEY`
 - **Codex**: `codex` on `PATH` (e.g. `brew install --cask codex`) and Codex/ChatGPT login or `OPENAI_API_KEY` / `CODEX_API_KEY`
-- **Grok Build** requires the Grok Build 2.x CLI and `grok login`. Birdsong starts the agent with `grok acp`. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
-- **Pi**: `pi` v0.99.0 or later on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
-- **Antigravity**: Antigravity CLI `agy` on `PATH` and a Google sign-in, from running `agy` once or `agy acp --login`
-- **Devin**: Devin CLI `devin` on `PATH` (e.g. `brew install --cask devin-cli`) and `devin auth login`, or `WINDSURF_API_KEY`
 - **Copilot**: GitHub Copilot CLI `copilot` on `PATH` (e.g. `brew install --cask copilot-cli`) and `copilot login`
-- **OpenCode**: OpenCode CLI `opencode` on `PATH` (e.g. `brew install opencode`) and `opencode auth login` for any provider beyond its free models
-- **Mistral Vibe**: `vibe-acp` on `PATH`, installed with Vibe (e.g. `uv tool install mistral-vibe`), and a sign-in from running `vibe` once, or `MISTRAL_API_KEY`
+- **Devin**: Devin CLI `devin` on `PATH` (e.g. `brew install --cask devin-cli`) and `devin auth login`, or `WINDSURF_API_KEY`
+- **Grok Build** requires the Grok Build 2.x CLI and `grok login`. Birdsong starts the agent with `grok acp`. [Grok Build installation guide](https://docs.grok.com/build/whats-new)
 - **Kilo**: Kilo CLI `kilo` on `PATH` (e.g. `npm install -g @kilocode/cli`) and `kilo auth login` for anything beyond Kilo Gateway's free models
+- **Mistral Vibe**: `vibe-acp` on `PATH`, installed with Vibe (e.g. `uv tool install mistral-vibe`), and a sign-in from running `vibe` once, or `MISTRAL_API_KEY`
 - **Muse Code**: Meta's `muse` on `PATH` (typically `~/.local/bin/muse`) and `muse login`. Birdsong runs it with its shell sandbox off and, unless **Agent permissions** is set to **Ask me**, every session in its **Allow all** approval mode
+- **OpenCode**: OpenCode CLI `opencode` on `PATH` (e.g. `brew install opencode`) and `opencode auth login` for any provider beyond its free models
+- **Pi**: `pi` v0.99.0 or later on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
 
 `PATH` here means your terminal's `PATH`. On startup Birdsong runs your login shell once (`$SHELL -i -l`), so agents get the same environment as a new terminal window, even when you open the app from the Dock. While it runs, `BIRDSONG_RESOLVING_SHELL_ENV=1` is set, so your rc files can skip slow steps. If the shell fails or takes more than 10 seconds, agents use Birdsong's own environment plus common bin dirs. After editing rc files, restart Birdsong.
+
+Install coding agents on Mac:
+
+```sh
+brew install antigravity-cli claude-code codex copilot-cli devin-cli grok-build mistral-vibe muse-code opencode
+npm -g install @kilocode/cli @earendil-works/pi-coding-agent
+```
+
+Install coding agents on Ubuntu:
+
+```sh
+npm install -g @openai/codex @github/copilot @kilocode/cli @earendil-works/pi-coding-agent
+
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://cli.devin.ai/install.sh | bash
+curl -fsSL https://x.ai/cli/unified/install.sh | bash
+curl -LsSf https://mistral.ai/vibe/install.sh | bash
+curl -fsSL https://dev.meta.ai/install.sh | bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+Login:
+
+```sh
+claude
+
+codex
+
+copilot
+/login
+
+devin auth login
+
+grok
+
+kilo auth login
+
+opencode
+/login
+
+vibe
+
+# TODO: logins for everything else
+```
 
 ## Develop
 
