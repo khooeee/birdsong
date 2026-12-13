@@ -157,7 +157,9 @@ final class DirectVoicePeer: VoicePeerLink {
         ), let converter = AVAudioConverter(from: tapFormat, to: Self.micFormat) else { return }
         self.converter = converter
         input.installTap(onBus: 0, bufferSize: 4096, format: tapFormat) { [weak self] buffer, _ in
-            Task { @MainActor [weak self] in self?.mic(buffer) }
+            // The engine may recycle the buffer once this callback returns; copy before hopping actors.
+            guard let copy = Self.copy(buffer) else { return }
+            Task { @MainActor [weak self] in self?.mic(copy) }
         }
         self.engine = engine
         self.player = output
@@ -167,6 +169,16 @@ final class DirectVoicePeer: VoicePeerLink {
         } catch {
             end("The microphone failed: \(error.localizedDescription)")
         }
+    }
+
+    /// A tap buffer copied for the main actor: float32 mono, one channel of `frameLength` samples.
+    private nonisolated static func copy(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength),
+              let source = buffer.floatChannelData?[0],
+              let destination = copy.floatChannelData?[0] else { return nil }
+        memcpy(destination, source, Int(buffer.frameLength) * MemoryLayout<Float>.stride)
+        copy.frameLength = buffer.frameLength
+        return copy
     }
 
     /// A tap buffer on the audio thread hops to the main actor to convert and send.
@@ -198,12 +210,14 @@ final class DirectVoicePeer: VoicePeerLink {
             guard engine == nil else { return }
             startEngine()
         }
+        // Whole frames only: an odd byte count would write past the buffer's capacity.
+        let frames = data.count / 2
         guard let player, let buffer = AVAudioPCMBuffer(
-            pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(data.count / 2)
+            pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(frames)
         ), let channel = buffer.int16ChannelData?[0] else { return }
-        buffer.frameLength = AVAudioFrameCount(data.count / 2)
+        buffer.frameLength = AVAudioFrameCount(frames)
         data.withUnsafeBytes { bytes in
-            if let base = bytes.baseAddress { memcpy(channel, base, data.count) }
+            if let base = bytes.baseAddress { memcpy(channel, base, frames * 2) }
         }
         player.scheduleBuffer(buffer)
     }
