@@ -1,4 +1,3 @@
-import AVFAudio
 import Foundation
 
 /// The phone's direct voice call: mic PCM up and agent speech down over one WebSocket to the
@@ -13,28 +12,26 @@ final class DirectVoicePeer: VoicePeerLink {
     var onRefused: ((VoicePeerLink, String?) -> Void)?
 
     private static let connectTimeout: Duration = .seconds(15)
-    private static let micFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true
-    )!
-    private static let playFormat = AVAudioFormat(
-        commonFormat: .pcmFormatInt16, sampleRate: 24_000, channels: 1, interleaved: true
-    )!
-
+    private let call: VoiceCall
     private let socket: URLSessionWebSocketTask
     private var receiveTask: Task<Void, Never>?
     private var connectTimer: Task<Void, Never>?
-    private var engine: AVAudioEngine?
-    private var player: AVAudioPlayerNode?
-    private var converter: AVAudioConverter?
-    private var micPaused = false
+    private var audio: DirectVoiceAudio?
+    private var audioTimer: Task<Void, Never>?
+    private var queuedPlayback: [Data] = []
+    private var socketOpen = false
+    private var opened = false
+    private var micPaused: Bool
     private var finished = false
 
-    init(url: URL) {
+    init(url: URL, call: VoiceCall, micPaused: Bool) {
+        self.call = call
+        self.micPaused = micPaused
         socket = URLSession.shared.webSocketTask(with: url)
     }
 
-    /// Open the socket and start listening; the Mac's "open" message marks the call live.
     func connect() {
+        call.onAudioChange = { [weak self] in self?.syncAudio() }
         socket.resume()
         receiveTask = Task { [weak self] in await self?.receiveLoop() }
         connectTimer = after(Self.connectTimeout) { $0.end("The call didn't connect.") }
@@ -50,10 +47,8 @@ final class DirectVoicePeer: VoicePeerLink {
         connectTimer?.cancel()
         receiveTask?.cancel()
         socket.cancel(with: .normalClosure, reason: nil)
-        engine?.stop()
-        engine = nil
-        player = nil
-        converter = nil
+        stopAudio()
+        queuedPlayback.removeAll()
     }
 
     // MARK: - Socket
@@ -80,13 +75,15 @@ final class DirectVoicePeer: VoicePeerLink {
               let type = json["type"] as? String else { return }
         switch type {
         case "open":
-            connectTimer?.cancel()
-            guard startEngineIfNeeded() else { return }
-            onOpen?(self)
+            socketOpen = true
+            syncAudio()
         case "activity":
             if let activity = json["activity"] as? String { onEvent?(self, activity) }
         case "play":
-            if json["event"] as? String == "stop" { stopPlayback() }
+            if json["event"] as? String == "stop" {
+                queuedPlayback.removeAll()
+                audio?.stopPlayback()
+            }
         case "ended":
             end(json["reason"] as? String ?? "The call ended.")
         case "error":
@@ -101,36 +98,18 @@ final class DirectVoicePeer: VoicePeerLink {
         socket.send(.string(text)) { _ in }
     }
 
-    private func sendAudio(_ data: Data) {
-        socket.send(.data(data)) { _ in }
-    }
-
     // MARK: - Endings
 
     private func end(_ reason: String) {
         guard !finished else { return }
-        finished = true
-        connectTimer?.cancel()
-        receiveTask?.cancel()
-        socket.cancel(with: .normalClosure, reason: nil)
-        engine?.stop()
-        engine = nil
-        player = nil
-        converter = nil
+        close()
         onEnded?(self, reason)
     }
 
     /// The Mac refused the call (voice stopped or moved): report it, don't retry.
     private func refuse(_ message: String?) {
         guard !finished else { return }
-        finished = true
-        connectTimer?.cancel()
-        receiveTask?.cancel()
-        engine?.stop()
-        engine = nil
-        player = nil
-        converter = nil
-        socket.cancel(with: .normalClosure, reason: nil)
+        close()
         onRefused?(self, message)
     }
 
@@ -142,97 +121,77 @@ final class DirectVoicePeer: VoicePeerLink {
         }
     }
 
-    // MARK: - Engine: mic up, speech down
+    // MARK: - Call audio
 
-    /// Speech can arrive before "open". Keep capture and playback on one engine in either order.
-    private func startEngineIfNeeded() -> Bool {
-        guard !finished else { return false }
-        if engine != nil { return true }
-        let engine = AVAudioEngine()
-        let input = engine.inputNode
-        // Enable echo cancellation on both I/O nodes before reading the processed mic format.
-        do {
-            try input.setVoiceProcessingEnabled(true)
-        } catch {
-            end("Couldn't enable echo cancellation: \(error.localizedDescription)")
-            return false
+    /// The socket and CallKit can become ready in either order. Only CallKit owns activation.
+    private func syncAudio() {
+        guard !finished, socketOpen else { return }
+        guard call.audioActive else {
+            stopAudio()
+            if opened { queuedPlayback.removeAll() }
+            return
         }
-        let output = AVAudioPlayerNode()
-        engine.attach(output)
-        engine.connect(output, to: engine.mainMixerNode, format: Self.playFormat)
-        // Leave the voice I/O format intact. The converter receives just the first float channel.
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0, format.isStandard,
-              let mono = AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 1),
-              let converter = AVAudioConverter(from: mono, to: Self.micFormat) else {
-            end("Couldn't configure the microphone for voice.")
-            return false
-        }
-        // The tap runs on an audio queue. Without @Sendable it inherits MainActor and traps on entry.
-        input.installTap(onBus: 0, bufferSize: 4096, format: nil) { @Sendable [weak self] buffer, _ in
-            // The engine may recycle the buffer once this callback returns; copy before hopping actors.
-            guard buffer.frameLength > 0, let channel = buffer.floatChannelData?[0] else { return }
-            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-            Task { @MainActor [weak self] in self?.mic(samples) }
-        }
-        do {
-            try engine.start()
-            output.play()
-        } catch {
-            end("The microphone failed: \(error.localizedDescription)")
-            return false
-        }
-        self.engine = engine
-        self.player = output
-        self.converter = converter
-        return true
+        guard audio == nil else { return }
+        startAudio(processing: true)
     }
 
-    /// Convert the tap's mono float samples to 16 kHz PCM16 and send them to the Mac.
-    private func mic(_ samples: [Float]) {
-        guard !micPaused, let converter else { return }
-        let frames = AVAudioFrameCount(samples.count)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: converter.inputFormat, frameCapacity: frames),
-              let input = buffer.floatChannelData?[0],
-              let output = AVAudioPCMBuffer(pcmFormat: Self.micFormat, frameCapacity: 8192) else { return }
-        input.update(from: samples, count: samples.count)
-        buffer.frameLength = frames
-        var error: NSError?
-        var consumed = false
-        converter.convert(to: output, error: &error) { _, status in
-            if consumed {
-                // The next tap continues the same stream through this converter.
-                status.pointee = .noDataNow
-                return nil
+    private func stopAudio() {
+        audioTimer?.cancel()
+        audioTimer = nil
+        audio?.stop()
+        audio = nil
+    }
+
+    private func startAudio(processing: Bool) {
+        let audio = DirectVoiceAudio()
+        self.audio = audio
+        audio.onMic = { [weak self] data in self?.mic(data) }
+        audio.onStopped = { [weak self] in
+            guard let self, audioTimer == nil else { return }
+            stopAudio()
+            syncAudio()
+        }
+        do {
+            try audio.start(processing: processing)
+        } catch {
+            audioFailed(error.localizedDescription, processing: processing)
+            return
+        }
+        // A successful start alone doesn't mean the engine is delivering audio.
+        audioTimer = after(.seconds(2)) { peer in
+            peer.audioFailed("Call audio didn't start.", processing: processing)
+        }
+    }
+
+    /// Give a stalled voice processor one retry on the original plain audio path.
+    private func audioFailed(_ reason: String, processing: Bool) {
+        stopAudio()
+        if processing { startAudio(processing: false) } else { end(reason) }
+    }
+
+    private func mic(_ data: Data) {
+        guard let audio else { return }
+        if audioTimer != nil {
+            audioTimer?.cancel()
+            audioTimer = nil
+            if !opened {
+                opened = true
+                connectTimer?.cancel()
+                onOpen?(self)
             }
-            consumed = true
-            status.pointee = .haveData
-            return buffer
+            queuedPlayback.forEach { audio.play($0) }
+            queuedPlayback.removeAll()
         }
-        guard error == nil, output.frameLength > 0, let channel = output.int16ChannelData?[0] else { return }
-        let bytes = Int(output.frameLength) * 2
-        sendAudio(Data(bytes: UnsafeRawPointer(channel), count: bytes))
+        if !micPaused { socket.send(.data(data)) { _ in } }
     }
 
-    /// A PCM16 24 kHz chunk down, played back to back like the desktop's playback queue. Also plays
-    /// local sounds (the voice-on chime) through the same node as the agent's voice.
     func play(_ data: Data) {
-        guard data.count >= 2, startEngineIfNeeded(), let player else { return }
-        // Whole frames only: an odd byte count would write past the buffer's capacity.
-        let frames = data.count / 2
-        guard let buffer = AVAudioPCMBuffer(
-            pcmFormat: Self.playFormat, frameCapacity: AVAudioFrameCount(frames)
-        ), let channel = buffer.int16ChannelData?[0] else { return }
-        buffer.frameLength = AVAudioFrameCount(frames)
-        data.withUnsafeBytes { bytes in
-            if let base = bytes.baseAddress { memcpy(channel, base, frames * 2) }
+        guard !finished, !opened || call.audioActive else { return }
+        // Hold early replies until the engine is ready for the startup chime.
+        guard let audio, audioTimer == nil else {
+            queuedPlayback.append(data)
+            return
         }
-        player.scheduleBuffer(buffer)
-    }
-
-    /// Barge-in: drop everything queued, like the desktop's stopPlayback.
-    private func stopPlayback() {
-        player?.stop()
-        player?.play()
+        audio.play(data)
     }
 }

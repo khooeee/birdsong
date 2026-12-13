@@ -161,10 +161,11 @@ final class VoiceController {
                 try Task.checkCancellation()
             }
             if directVoice == nil { directVoice = await client.supportsDirectVoice() }
+            try Task.checkCancellation()
             if directVoice == true,
                let url = client.directVoiceURL(sessionId: sessionId, resume: resume, micPaused: micPaused) {
                 // The socket itself starts (or resumes) the call on the Mac.
-                let peer = DirectVoicePeer(url: url)
+                let peer = DirectVoicePeer(url: url, call: call, micPaused: micPaused)
                 adopt(peer)
                 peer.connect()
                 return

@@ -14,10 +14,24 @@ final class VoiceCall: NSObject {
     var onEnd: (() -> Void)?
     /// The system's mute button. Return false to refuse it, and the button springs back.
     var onMute: ((Bool) -> Bool)?
+    /// CallKit can activate audio before or after the Mac accepts the call.
+    var onAudioChange: (() -> Void)?
+    private(set) var audioActive = false {
+        didSet {
+            if audioActive != oldValue { onAudioChange?() }
+        }
+    }
 
     private let provider: CXProvider
     private let controller = CXCallController()
-    private var uuid: UUID?
+    private var uuid: UUID? {
+        didSet {
+            if uuid == nil {
+                audioActive = false
+                mirrored.removeAll()
+            }
+        }
+    }
     private var muted = false
     private var connected = false
     /// Mute actions this app asked for to mirror the mic, so they don't count as presses.
@@ -62,7 +76,6 @@ final class VoiceCall: NSObject {
     func end(reason: CXCallEndedReason? = nil) {
         guard let uuid else { return }
         self.uuid = nil
-        mirrored.removeAll()
         if let reason { return provider.reportCall(with: uuid, endedAt: nil, reason: reason) }
         let controller = controller, provider = provider
         Task {
@@ -100,11 +113,7 @@ final class VoiceCall: NSObject {
     }
 
     private func perform(_ action: CXEndCallAction) {
-        if action.callUUID == uuid {
-            uuid = nil
-            mirrored.removeAll()
-            onEnd?()
-        }
+        if action.callUUID == uuid { reset() }
         action.fulfill()
     }
 
@@ -121,7 +130,6 @@ final class VoiceCall: NSObject {
     private func reset() {
         guard uuid != nil else { return }
         uuid = nil
-        mirrored.removeAll()
         onEnd?()
     }
 }
@@ -148,9 +156,11 @@ extension VoiceCall: CXProviderDelegate {
 
     nonisolated func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
         VoiceAudioSession.activated(audioSession)
+        MainActor.assumeIsolated { audioActive = uuid != nil }
     }
 
     nonisolated func provider(_ provider: CXProvider, didDeactivate audioSession: AVAudioSession) {
+        MainActor.assumeIsolated { audioActive = false }
         VoiceAudioSession.deactivated(audioSession)
     }
 }
