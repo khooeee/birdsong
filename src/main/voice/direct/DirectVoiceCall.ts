@@ -9,7 +9,7 @@ import { voiceHistory } from "../memory/voiceHistory";
 import { voiceVocabulary } from "../memory/voiceVocabulary";
 import { ensureMicAccess } from "../ensureMicAccess";
 import { voiceKeyStore } from "../voiceKeyStore";
-import { ackPhrase } from "./ackPhrases";
+import { ackSound } from "./ackSound";
 import { DirectSpeaker } from "./DirectSpeaker";
 import { DirectStt, type SttEvent } from "./DirectStt";
 import { permissionChoice, permissionPrompt } from "./permissionSpeech";
@@ -166,7 +166,7 @@ export class DirectVoiceCall {
     this.agentBusy = true;
     void this.deps.sessions.enqueuePrompt(sessionId, text, { fromUser: true });
     this.refresh();
-    if (this.deps.sessions.getSettings().voiceLanguage === "English") void this.speak(ackPhrase());
+    void this.speaker.play(ackSound()).finally(() => this.refresh());
   }
 
   /** The waiting question or approval is still the session's oldest pending one. */

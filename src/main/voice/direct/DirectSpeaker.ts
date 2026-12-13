@@ -62,6 +62,25 @@ export class DirectSpeaker {
     return run;
   }
 
+  /** Queue raw PCM playback (the ack chime); same ordering and barge-in as speech. */
+  play(pcm: Uint8Array): Promise<void> {
+    if (!pcm.byteLength) return Promise.resolve();
+    const generation = this.generation;
+    this.active += 1;
+    const run = this.tail.then(async () => {
+      try {
+        if (generation !== this.generation) return;
+        this.deps.emit({ type: "start" });
+        this.deps.emit({ type: "chunk", pcm });
+        this.deps.emit({ type: "end" });
+      } finally {
+        this.active -= 1;
+      }
+    });
+    this.tail = run.catch(() => undefined);
+    return run;
+  }
+
   /** Cut the current utterance and skip what is queued (barge-in or end of call). */
   stop(): void {
     this.generation += 1;
