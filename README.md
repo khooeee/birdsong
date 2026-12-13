@@ -7,7 +7,7 @@ Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude 
 - **Snooze until it's ready.** Set a session aside until PR checks pass, a PR is approved or merged, or another session finishes. It wakes up and gets your next prompt.
 - **Continue with another agent.** When Claude Code hits its usage limit, switch the session to Codex in place, with its title and history.
 - **Let sessions drive each other.** One agent can start, prompt and wait on others, such as working a batch of GitHub issues in parallel.
-- **Answer from anywhere.** Reply, approve and steer from your phone or a hands-free voice agent, or answer from your watch.
+- **Answer from anywhere.** Reply, approve and steer from your phone or by voice, or answer from your watch.
 
 [Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
 
@@ -43,19 +43,11 @@ I built Birdsong to spark joy in my own coding with a dozen agents at once. It s
 There are also orchestration features:
 - Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
 - Drag installed agents in **Settings → Agent** to set their order. Usage, Agent Health, New Session and Continue with follow it on the Mac, iPhone and Daylight, and so does the Home agent menu on the Mac. The order is edited on the Mac. Agents that are not installed stay at the end, and a new agent shows there until you move it. **Reset to Defaults** restores the original order.
-- A hands-free voice agent ([Inworld Realtime](https://docs.inworld.ai/realtime/overview)) for each session: click the waveform at the top right of a session to talk to it. Ask what it's doing, send or steer prompts, stop it, answer its questions and approval requests, and hear its finished turns, questions, approval requests and errors announced; other sessions finishing play the usual completion sound. It also answers general questions and searches the web. A waveform marks the active voice session in the session list. Click the outlined waveform in another session to switch to its voice conversation. Add your Inworld API key first (**…** right of **New Session** → **Settings** → **Voice**). Click **Browse voices** to search Inworld’s voices and any you cloned or designed.
+- Talk to the agent in a session by clicking the waveform at the top right. On Mac, iPhone and Daylight, Birdsong sends your transcribed prompts to that session and reads its replies, questions, approval requests and errors aloud. Other sessions still play the usual completion sound. Click the outlined waveform in another session to switch.
+  - Add your Inworld API key in **Settings → Voice** on the Mac. Birdsong uses Inworld for transcription and speech synthesis. Click **Browse voices** to search Inworld’s voices and any you cloned or designed.
   - Filter by gender, language, age, or tags. Click a tag on a voice to filter by it. Use the play button to hear a sample without changing your selection. Choose a row and click **Select voice**, or use the arrow keys and Enter. **Save** applies the voice immediately, even mid-call.
-  - Under **Language model**, type a provider or model name to filter the list of models that support voice agent tools. Click a result or press Enter to select it, including a custom model or router ID. Save and reconnect to use the new model.
-  - Talk through an idea with voice before asking the coding agent to act. “Would retries help?” asks for advice. “Add retries to the upload on iOS” sends a task. If you've settled on a plan, “let's build it” asks voice to pass along the plan and your constraints.
-  - Keep chatting while the coding agent works. Voice gives you the result at the next break in conversation, including any decision it needs from you. If you interrupt the update, Voice tries again after you finish.
-  - Say “let me think out loud” or “hear me out” to keep talking across pauses. Birdsong keeps listening and holds replies and announcements. Say “what do you think?” or “your turn” for feedback on the whole idea. After a minute of silence, normal conversation resumes without an automatic reply.
-  - Say “stop listening” or press the mic beside the waveform to mute yourself. You’ll still hear replies and announcements. Press the crossed-out mic on the device carrying the call to resume. A reconnect keeps the mic muted. The usual idle timeout still applies. Press the waveform or say “goodbye” while listening to end voice.
-  - You can pause mid-thought. During a longer explanation you may hear a quiet “mm-hmm.” While Birdsong is speaking, a brief “yeah” lets it continue. Say “wait” to interrupt or “yes” to answer a question.
-  - Ask “Will it rain in Seattle today?” and then “What about tomorrow?” Voice carries the topic and place into the next search. If a quick search is inconclusive, Birdsong tries a deeper search once. After five seconds, you may hear a brief update if the call is quiet and Birdsong hasn't already acknowledged you.
-  - Pick up a conversation on the Mac, iPhone or Daylight. Birdsong saves [Inworld’s periodic recap](https://docs.inworld.ai/realtime/usage/long-term-memory) on the Mac. Each call sends Inworld that session’s recap, when available, and excerpts from up to eight recent spoken exchanges. Ask “What did we decide about retries?” to look up older wording in that session’s voice transcript.
-  - Say “Remember I prefer brief examples” to save a personal preference for all voice sessions. Ask “What have you saved about me?” to review it or “Forget that” to remove it. You can also edit or delete individual lines in **Settings → Voice → Personal memories**. Removing an entry leaves past conversations and their recaps intact.
-  - Say “Remember how to spell WebRTC” or add names and terms under **Settings → Voice → Vocabulary**. On the next call Birdsong sends Inworld your personal memories and [recognition hints](https://docs.inworld.ai/realtime/usage/using-realtime-models) from your vocabulary, active project and agent, and recent speech. Both lists live on the Mac and hold up to 20 entries each.
-  - [Inworld's conversational mode](https://docs.inworld.ai/realtime/provider-data#conversational-tts) uses earlier audio in the same call to shape the tone and rhythm of replies. It waits for the full reply before speaking, so longer answers can take more time to start. This mode can cost slightly more per turn.
+  - Set the transcription language and add up to 20 names and terms under **Vocabulary** to help with recognition on the next call.
+  - Say “stop” to interrupt the current task. Press the mic beside the waveform to mute or resume listening. While muted, you’ll still hear replies. Press the waveform again to end the call.
 
 ## Install (macOS)
 
@@ -316,13 +308,13 @@ Xcode installs use Apple's sandbox gateway, and this key works for that.
 
 ### Voice on the iPhone
 
-Tap the waveform at the top right of a session to talk to its voice agent. It uses your Mac’s Inworld key and voice settings. Changing the voice on the Mac also changes it on an active call. Tap the mic beside the waveform to stop or resume listening.
+Tap the waveform at the top right of a session to talk to its agent. Voice uses your Mac’s Inworld key and voice settings. Changing the voice on the Mac also changes it on an active call. Tap the mic beside the waveform to stop or resume listening.
 
 Starting voice on the iPhone takes the call over from the Mac and keeps the conversation. The waveform in the session list marks the active session. Tap the indigo waveform in another session to move voice there. The desktop waveform on the active session ends the call on either device.
 
 Voice runs as an iOS call named after the session, so it shows in the Dynamic Island and on the Lock Screen. End or mute it there, in Control Center or with your AirPods; mute is the same as the mic beside the waveform. Moving voice to another session keeps the call and renames it. A phone call during voice offers **End & Accept**, with no hold. Voice calls stay out of the Phone app's Recents.
 
-Audio goes straight to Inworld. The Mac uses Inworld’s sideband (beta) to configure the call, run tools and speak notices. The phone stays connected to the Mac for mic controls, even with the screen locked. If the call drops, the phone reconnects with the same mic state and the agent picks up where it left off.
+The phone streams microphone audio to the Mac and receives spoken replies over the same connection, even with the screen locked. If the call drops, the phone reconnects with the same mic state and the agent picks up where it left off.
 
 The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
@@ -354,7 +346,7 @@ Open **Find in History** from the **…** menu in the rail's top bar to search e
 
 ### Voice on the Daylight
 
-Tap the waveform at the top right of a session to talk to its voice agent; voice works as it does on the iPhone, with the same handover between devices and sessions, and the tablet's audio going straight to Inworld. The first tap asks for the microphone. The button fills gray while connecting, then black when live. Dots appear while the agent thinks and a speaker appears while it speaks. A waveform marks the active voice session in the session list. Tap the outlined waveform in another session to move voice there. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
+Tap the waveform at the top right of a session to talk to its agent. The tablet streams audio through your Mac and supports the same handover between devices and sessions as the iPhone. The first tap asks for the microphone. The button fills gray while connecting, then black when live. Dots appear while the agent thinks and a speaker appears while it speaks. A waveform marks the active voice session in the session list. Tap the outlined waveform in another session to move voice there. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
 To try it in the emulator, run `adb reverse tcp:7443 tcp:7443` and pair with `birdsong://localhost:7443?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 
@@ -374,20 +366,6 @@ It's likely you don't have to read this section ever, but it's here in case your
 - If the session is slow due to a long transcript, you should just start a new session.
 - By default, the session list is capped at 200 on app startup and whenever a session is created. You can change the cap via `settings.sessionListMax`. The oldest sessions are removed from the list but are still on disk. You can still find these sessions through "Find in History".
 - If you're running out of disk space, open `~/Library/Application Support/Birdsong/sessions` and archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
-
-## Inworld Model Research
-
-```
-inworld/models/gemma-4-26b-a4b-it
-# under 0.15s TTFT, 237 tok/s, $0.07 input, $0.34 output
-
-inworld/models/mimo-v2.6-pro
-# under 0.18s TTFT, 273 tok/s, $0.43 input, $0.87 output
-```
-
-See [Inworld's list of models](https://inworld.ai/models).
-
-For intelligence comparisons, see [Artificial Analysis](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index?models=mimo-v2-6-pro%2Cgemma-4-31b%2Cglm-5-3-flash%2Cdeepseek-v4-1-flash-1017-non-reasoning%2Cdeepseek-v4-1-flash-1017%2Cdeepseek-v4-1-flash-1017-high).
 
 ## Features
 

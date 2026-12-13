@@ -38,7 +38,7 @@ export function VoiceVocabularyField({ draft, busy, onChange }: SettingsFieldsPr
         />
       </label>
       <div className="settings-note">
-        Add names and technical terms that voice mishears, one per line. Each list holds up to 20 entries.
+        Add names and technical terms that voice mishears, one per line. You can save up to 20 entries.
       </div>
       {error && <div className="settings-warning" role="alert">{error}</div>}
       <button

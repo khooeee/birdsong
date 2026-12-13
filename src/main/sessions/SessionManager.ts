@@ -33,8 +33,7 @@ import { forkSession } from "./forkSession";
 import { continueSession } from "./continueSession";
 import { setActiveTab } from "./setActiveTab";
 import { navigateToEvent } from "./navigateToEvent";
-import { noteVoice } from "./noteVoice";
-import { noteVoiceReply } from "./noteVoiceReply";
+import { addSessionNotice } from "./addSessionNotice";
 import { promptSession } from "./promptSession";
 import { resumeInterruptedSessions } from "./resumeInterruptedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
@@ -229,14 +228,9 @@ export class SessionManager {
     return setActiveTab(this.deps, tabId);
   }
 
-  /** Add the user's speech or a voice error to the chat; returns the turn a reply can join. */
-  noteVoice(sessionId: string, kind: "heard" | "error", text: string): Promise<string | null> {
-    return noteVoice(this.deps, sessionId, kind, text);
-  }
-
-  /** Add or update a streaming voice reply in the chat (see noteVoiceReply). */
-  noteVoiceReply(sessionId: string, text: string, place: Parameters<typeof noteVoiceReply>[3]) {
-    return noteVoiceReply(this.deps, sessionId, text, place);
+  /** Record a speech error without asking voice to announce its own failure. */
+  noteVoiceError(sessionId: string, text: string): Promise<void> {
+    return addSessionNotice(this.deps, sessionId, text, { report: "none" });
   }
 
   navigateToEvent(sessionId: string, turnId: string, eventId: string): Promise<void> {

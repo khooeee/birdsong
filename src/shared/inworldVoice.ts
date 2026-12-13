@@ -1,6 +1,6 @@
 /** One voice from the Inworld workspace's catalog: a system voice or one the workspace cloned or designed. */
 export interface InworldVoice {
-  /** Passed unchanged as the realtime session's `audio.output.voice`. */
+  /** Shared by voice previews and speech synthesis. */
   voiceId: string;
   displayName: string;
   description: string;

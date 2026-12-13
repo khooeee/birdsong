@@ -147,11 +147,6 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       setSection("keybindings");
       return;
     }
-    if (!draft.voiceModel?.trim()) {
-      setSection("voice");
-      setError("Enter a voice model.");
-      return;
-    }
     const idleError = voiceIdleMinutesError(draft.voiceIdleMinutes);
     if (idleError) {
       setSection("voice");

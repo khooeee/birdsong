@@ -13,7 +13,10 @@ const localKeys = [
 ] as const satisfies readonly (keyof AppSettings)[];
 
 export function splitAppSettings(settings?: Partial<AppSettings>) {
-  const portable = { ...settings };
+  // Discard settings left by the retired Inworld conversation model.
+  const portable: Partial<AppSettings> & { voiceModel?: unknown; voiceReasoning?: unknown } = { ...settings };
+  delete portable.voiceModel;
+  delete portable.voiceReasoning;
   const local = [];
   for (const key of localKeys) {
     if (portable[key] !== undefined) local.push([key, portable[key]] as const);

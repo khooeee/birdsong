@@ -33,12 +33,10 @@ import { saveMcpServersFile } from "./mcp/custom/saveMcpServersFile";
 import { sessionMcpChoices } from "./mcp/sessionMcpChoices";
 import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
-import type { VoiceAgent } from "./voice/VoiceAgent";
 
 type IpcContext = {
   sessions: SessionManager;
   control: ControlServer;
-  voice: VoiceAgent;
   getMainWindow: () => BrowserWindow | null;
   refreshMenus: () => void;
   applyWindowTheme: () => void;
@@ -48,7 +46,6 @@ type IpcContext = {
 export function registerIpc({
   sessions,
   control,
-  voice,
   getMainWindow,
   refreshMenus,
   applyWindowTheme,
@@ -176,10 +173,7 @@ export function registerIpc({
     return theme;
   });
   ipcMain.handle("settings:update", async (_e, patch: Partial<AppSettings>) => {
-    const prev = sessions.getSettings();
     const next = await sessions.updateSettings(patch);
-    // A live call (on this Mac or the phone) switches voice at once; everything else waits for the next connect.
-    if (next.voiceName !== prev.voiceName) voice.voiceChanged();
     // Keep command availability and the Word Wrap checkmark in sync with settings.
     if (patch.railMode !== undefined || patch.editorWordWrap !== undefined) refreshMenus();
     await control.apply(next);

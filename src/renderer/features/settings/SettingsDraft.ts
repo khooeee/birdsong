@@ -2,7 +2,6 @@ import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
-import type { VoiceReasoningEffort } from "../../../shared/voiceReasoningEffort";
 
 /** Settings modal form state; number fields stay text while typing. */
 export type SettingsDraft = {
@@ -26,8 +25,6 @@ export type SettingsDraft = {
   voiceKey: string | null;
   /** Null until edited. A call can save a memory while Settings is open. */
   voicePreferences: VoicePreferences | null;
-  voiceModel: string;
-  voiceReasoning: VoiceReasoningEffort;
   voiceName: string;
   voiceLanguage: string;
   voiceIdleMinutes: string;
