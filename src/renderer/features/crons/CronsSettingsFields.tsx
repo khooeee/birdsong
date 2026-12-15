@@ -2,6 +2,7 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import { cronLabel } from "../../../shared/cronLabel";
 import { CronForm } from "./CronForm";
+import { sampleCron } from "./sampleCron";
 import type { useCronsEditor } from "./useCronsEditor";
 import "./crons.css";
 
@@ -54,7 +55,11 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
               </li>
             ))}
           </ul>
-          <button ref={addRef} type="button" className="btn primary" disabled={blocked} onClick={() => edit(-1)}>Add cron</button>
+          <div className="crons-add">
+            <button ref={addRef} type="button" className="btn primary" disabled={blocked} onClick={() => edit(-1)}>Add cron</button>
+            <button type="button" className="btn" disabled={blocked}
+              onClick={() => void save([...crons, sampleCron])}>Add sample cron</button>
+          </div>
         </>
       )}
     </>
