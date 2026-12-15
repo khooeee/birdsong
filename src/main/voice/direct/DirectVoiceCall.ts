@@ -17,6 +17,7 @@ import { answerQuestionAsk, newQuestionAsk, questionPrompt, type QuestionAsk } f
 import { speakableText } from "./speakableText";
 import type { SpeakerEcho } from "./SpeakerEcho";
 import { isStopCommand } from "./stopCommand";
+import { isStopListeningCommand } from "./stopListeningCommand";
 import { sttLanguage } from "./sttLanguage";
 
 /** Backchannels and stray noises that should never become a prompt; real answers bypass this when a question waits. */
@@ -30,6 +31,7 @@ type Deps = {
   emitPlay: (event: VoiceDirectPlay) => void;
   setActivity: (activity: VoiceStatus["activity"]) => void;
   resetIdle: () => void;
+  pauseMic: () => void;
   onFatal: (message: string) => void;
 };
 
@@ -165,6 +167,8 @@ export class DirectVoiceCall {
     }
     // Speaker leakage must not cut off a reply, answer a question or enqueue a prompt.
     if (this.echo?.matches(text)) return;
+    // Only the mic pauses: the agent, its speech and a waiting question carry on.
+    if (isStopListeningCommand(text)) return this.deps.pauseMic();
     if (this.awaiting) {
       if (this.awaitingCurrent(sessionId)) {
         this.speaker.stop();

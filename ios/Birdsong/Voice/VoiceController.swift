@@ -142,6 +142,10 @@ final class VoiceController {
             guard let self, peer === self.peer, case .live = state, let activity = VoiceActivity(rawValue: type) else { return }
             state = .live(activity)
         }
+        next.onMicPaused = { [weak self] peer, paused in
+            guard let self, peer === self.peer, case .live = state else { return }
+            setMicPaused(paused)
+        }
         next.onRefused = { [weak self] peer, message in
             guard let self, peer === self.peer, state != .off else { return }
             // Voice stopped or moved while reconnecting.

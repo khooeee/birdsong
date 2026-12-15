@@ -47,7 +47,7 @@ There are also orchestration features:
   - Add your Inworld API key in **Settings → Voice** on the Mac. Birdsong uses Inworld for transcription and speech synthesis. Click **Browse voices** to search Inworld’s voices and any you cloned or designed.
   - Filter by gender, language, age, or tags. Click a tag on a voice to filter by it. Use the play button to hear a sample without changing your selection. Choose a row and click **Select voice**, or use the arrow keys and Enter. **Save** applies the voice immediately, even mid-call.
   - Set the transcription language and add up to 20 names and terms under **Vocabulary** to help with recognition on the next call.
-  - Say “stop” to interrupt the current task. Press the mic beside the waveform to mute or resume listening. While muted, you’ll still hear replies. Press the waveform again to end the call.
+  - Say “stop” to interrupt the current task. Say “stop listening” or press the mic beside the waveform to mute. The agent keeps working and you’ll still hear replies. Press the mic again to resume listening. Press the waveform again to end the call.
 
 ## Install (macOS)
 
@@ -355,7 +355,7 @@ Xcode installs use Apple's sandbox gateway, and this key works for that.
 
 ### Voice on the iPhone
 
-Tap the waveform at the top right of a session to talk to its agent. Voice uses your Mac’s Inworld key and voice settings. Changing the voice on the Mac also changes it on an active call. Tap the mic beside the waveform to stop or resume listening.
+Tap the waveform at the top right of a session to talk to its agent. Voice uses your Mac’s Inworld key and voice settings. Changing the voice on the Mac also changes it on an active call. Tap the mic beside the waveform to stop or resume listening, or say “stop listening” to stop.
 
 Starting voice on the iPhone takes the call over from the Mac and keeps the conversation. The waveform in the session list marks the active session. Tap the indigo waveform in another session to move voice there. The desktop waveform on the active session ends the call on either device.
 

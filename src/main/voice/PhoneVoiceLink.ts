@@ -80,6 +80,11 @@ export class PhoneVoiceLink {
     this.socket?.sendActivity(activity);
   }
 
+  /** The phone owns its mic state: it pauses, then reports back with its own `mic` message. */
+  pauseMic(): void {
+    this.socket?.sendPauseMic();
+  }
+
   /** Reject stale resumes before changing the current call. */
   private claim(sessionId: string, resume: boolean): void {
     if (!sessionId) throw new Error("sessionId is required.");

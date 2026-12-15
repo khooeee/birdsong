@@ -4,13 +4,15 @@ import Foundation
 /// The phone's direct voice call: mic PCM up and agent speech down over one WebSocket to the
 /// Mac, which handles speech recognition and synthesis.
 /// Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
-/// carry open, activity, playback control and end.
+/// carry open, activity, mic pause, playback control and end.
 @MainActor
 final class DirectVoicePeer {
     var onOpen: ((DirectVoicePeer) -> Void)?
     var onEnded: ((DirectVoicePeer, String) -> Void)?
     var onEvent: ((DirectVoicePeer, String) -> Void)?
     var onRefused: ((DirectVoicePeer, String?) -> Void)?
+    /// The user asked by voice to pause the mic.
+    var onMicPaused: ((DirectVoicePeer, Bool) -> Void)?
 
     private static let connectTimeout: Duration = .seconds(15)
     private let call: VoiceCall
@@ -87,6 +89,8 @@ final class DirectVoicePeer {
             syncAudio()
         case "activity":
             if let activity = json["activity"] as? String { onEvent?(self, activity) }
+        case "mic":
+            if let paused = json["paused"] as? Bool { onMicPaused?(self, paused) }
         case "play":
             switch json["event"] as? String {
             case "start":

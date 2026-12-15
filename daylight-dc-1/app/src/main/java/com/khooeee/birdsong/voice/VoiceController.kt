@@ -68,7 +68,11 @@ class VoiceController(private val context: Context) {
 
     fun toggleListening(sessionId: String) {
         if (status.value.sessionId != sessionId || state !is VoiceState.Live) return
-        val paused = !status.value.micPaused
+        setMicPaused(!status.value.micPaused)
+    }
+
+    private fun setMicPaused(paused: Boolean) {
+        if (paused == status.value.micPaused) return
         peer?.setMicPaused(paused)
         mutableStatus.update { it.copy(micPaused = paused) }
     }
@@ -106,6 +110,9 @@ class VoiceController(private val context: Context) {
             if (from === peer && state is VoiceState.Live && activity != null) {
                 mutableStatus.update { it.copy(state = VoiceState.Live(activity)) }
             }
+        }
+        next.onMicPaused = { from, paused ->
+            if (from === peer && state is VoiceState.Live) setMicPaused(paused)
         }
         next.onRefused = { from, message ->
             if (from === peer && state != VoiceState.Off) {

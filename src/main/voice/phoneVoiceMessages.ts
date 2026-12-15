@@ -13,6 +13,7 @@ export type PhoneVoiceClientMessage =
 export type PhoneVoiceServerMessage =
   | { type: "open" }
   | { type: "activity"; activity: VoiceStatus["activity"] }
+  | { type: "mic"; paused: boolean }
   | { type: "play"; event: "start" | "end" | "stop"; id?: number }
   | { type: "ended"; reason?: string }
   | { type: "error"; message: string; conflict?: boolean };

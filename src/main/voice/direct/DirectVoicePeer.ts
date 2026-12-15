@@ -17,6 +17,8 @@ type Deps = {
   setStatus: (patch: Partial<VoiceStatus>) => void;
   setActivity: (activity: VoiceStatus["activity"]) => void;
   resetIdle: () => void;
+  /** The user asked by voice to stop listening. */
+  pauseMic: () => void;
   onFatal: (message: string) => void;
 };
 
@@ -71,6 +73,7 @@ export class DirectVoicePeer {
       emitPlay: (event) => this.playSink?.(event),
       setActivity: this.deps.setActivity,
       resetIdle: this.deps.resetIdle,
+      pauseMic: this.deps.pauseMic,
       onFatal: this.deps.onFatal,
     });
     this.call = call;

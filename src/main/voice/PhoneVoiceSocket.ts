@@ -63,6 +63,10 @@ export class PhoneVoiceSocket {
     this.send({ type: "activity", activity });
   }
 
+  sendPauseMic(): void {
+    this.send({ type: "mic", paused: true });
+  }
+
   /** Voice ended on the Mac; the phone hangs up. */
   end(reason?: string): void {
     this.send({ type: "ended", ...(reason ? { reason } : {}) });

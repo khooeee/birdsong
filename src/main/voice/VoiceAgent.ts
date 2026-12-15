@@ -55,6 +55,10 @@ export class VoiceAgent {
         this.phoneVoice.activity(activity);
       },
       resetIdle: () => this.resetIdle(),
+      pauseMic: () => {
+        if (this.status.peer === "phone") this.phoneVoice.pauseMic();
+        else this.setMicPaused(true);
+      },
       onFatal: (message) => {
         // A phone call can't retry from main; its socket resume handles drops, a fatal ends it.
         if (this.status.peer === "phone") this.fail(message);

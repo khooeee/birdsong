@@ -28,13 +28,16 @@ import okio.ByteString.Companion.toByteString
  * The tablet's direct voice call: mic PCM up and agent speech down over one WebSocket to the
  * Mac, which handles speech recognition and synthesis.
  * Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
- * carry open, activity, playback control and end.
+ * carry open, activity, mic pause, playback control and end.
  */
 class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListener() {
     var onOpen: ((DirectVoicePeer) -> Unit)? = null
     var onEnded: ((DirectVoicePeer, String) -> Unit)? = null
     var onEvent: ((DirectVoicePeer, String) -> Unit)? = null
     var onRefused: ((DirectVoicePeer, String?) -> Unit)? = null
+
+    /** The user asked by voice to pause the mic. */
+    var onMicPaused: ((DirectVoicePeer, Boolean) -> Unit)? = null
 
     private val scope = MainScope()
     private val playback = DirectVoicePlayback(scope)
@@ -102,6 +105,9 @@ class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListene
             }
             "activity" -> json["activity"]?.jsonPrimitive?.contentOrNull?.let { activity ->
                 scope.launch { onEvent?.invoke(this@DirectVoicePeer, activity) }
+            }
+            "mic" -> json["paused"]?.jsonPrimitive?.booleanOrNull?.let { paused ->
+                scope.launch { onMicPaused?.invoke(this@DirectVoicePeer, paused) }
             }
             "play" -> if (json["event"]?.jsonPrimitive?.contentOrNull == "stop") playback.interrupt()
             "ended" -> end(json["reason"]?.jsonPrimitive?.contentOrNull ?: "The call ended.")
