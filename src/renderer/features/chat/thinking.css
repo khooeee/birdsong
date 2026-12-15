@@ -30,7 +30,8 @@
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-  animation: thinking-shimmer 1.8s linear infinite;
+  /* Background-position repaints the text on every change; steps cap that at ~16 a second instead of every frame. */
+  animation: thinking-shimmer 1.8s steps(30) infinite;
 }
 
 @keyframes thinking-shimmer {

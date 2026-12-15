@@ -13,6 +13,9 @@ export class VoiceRendererLink {
 
   status(status: VoiceStatus): void {
     this.post("voice:status", status);
+    // Desktop voice keeps talking and hearing while the window is hidden. Otherwise a hidden page may sleep.
+    const desktopCall = status.peer === "desktop" && status.state !== "off";
+    this.getWindow()?.webContents.setBackgroundThrottling(!desktopCall);
   }
 
   play(event: VoiceDirectPlay): void {

@@ -11,6 +11,7 @@ import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { keepHomeFirst } from "../railLists/keepHomeFirst";
 import type { SessionRailLists } from "../railLists/SessionRailLists";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
+import { IdleAgentReaper } from "./IdleAgentReaper";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionEvent } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
@@ -27,6 +28,8 @@ export class SessionState {
   private lists: SessionRailLists = { pinnedIds: [], unpinnedIds: [] };
   private home: string | null = null;
   agents = new Map<string, AcpSession>();
+  /** Stops agents of sessions left idle; every status change restarts a session's clock. */
+  readonly idleAgents: IdleAgentReaper = new IdleAgentReaper(this);
   readonly switchingAgents = new Set<string>();
   transcripts = new Map<string, TranscriptTurn[]>();
   subagentTranscripts = new SubagentTranscriptStore();

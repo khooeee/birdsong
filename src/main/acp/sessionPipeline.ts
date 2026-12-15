@@ -14,6 +14,7 @@ import { PromptRunner } from "./PromptRunner";
 import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
+import { startsBackgroundWork } from "./startsBackgroundWork";
 import { TurnBuilder } from "./TurnBuilder";
 import { USAGE_LIMIT_RESOLVERS } from "./usageLimitResolvers";
 
@@ -45,11 +46,15 @@ export function sessionPipeline(deps: Deps) {
   const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
+  // Replayed history ran on an earlier process, so only live tool calls count.
+  let startedBackgroundWork = false;
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
   }, (tool) => {
-    if (deps.mirroring()) sessionCallbacks().onToolCall?.(tool);
+    if (!deps.mirroring()) return;
+    if (startsBackgroundWork(tool)) startedBackgroundWork = true;
+    sessionCallbacks().onToolCall?.(tool);
   });
   const config = new SessionConfigOptions({
     connection: deps.connection,
@@ -109,5 +114,7 @@ export function sessionPipeline(deps: Deps) {
     onConfigOptions: (options) => config.note(options),
     owner: deps.owner,
   });
-  return { questions, ask, permissions, output, turns, runner, config, updates, finishPending, noteSystem };
+  /** Work that may outlive the turn: a background command, which stops with the agent process, or a live subagent. */
+  const worksInBackground = () => startedBackgroundWork || updates.subagents.hasLive();
+  return { questions, ask, permissions, output, turns, runner, config, updates, finishPending, noteSystem, worksInBackground };
 }

@@ -118,8 +118,8 @@ const createWindow = async () => {
       additionalArguments: [INITIAL_THEME_ARG + JSON.stringify({ ...theme, mode: applied.appearance })],
       contextIsolation: true,
       autoplayPolicy: "no-user-gesture-required",
-      // Voice keeps talking and hearing while the window is hidden.
-      backgroundThrottling: false,
+      // Hidden, the page stops animating and polling. Desktop voice turns throttling off while it runs (VoiceRendererLink).
+      backgroundThrottling: true,
       nodeIntegration: false,
       sandbox: true,
     },
