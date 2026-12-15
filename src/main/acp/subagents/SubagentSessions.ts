@@ -67,6 +67,12 @@ export class SubagentSessions {
     if (subagent) this.settle(subagent, update.state);
   }
 
+  /** A subagent is still running, even if its parent's turn has ended. */
+  hasLive(): boolean {
+    for (const subagent of this.byId.values()) if (subagent.live) return true;
+    return false;
+  }
+
   /** The agent connection ended: nothing still running will report back. */
   finish(): void {
     for (const subagent of this.byId.values()) this.settle(subagent, "cancelled");

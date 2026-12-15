@@ -105,12 +105,16 @@ export class SessionAgents {
     return acp;
   }
 
-  /** Keep a started session ready for every installed agent in `cwd`. */
+  /**
+   * Keep a started session ready in `cwd` for the last agent New Session used, if it is installed.
+   * Only that one: each warm agent is an idle process, and other agents start when picked.
+   */
   ensureWarm(cwd: string): void {
     this.warmCwd = cwd;
     void availableAgents().then((agents) => {
+      const agent = getAppSettings().lastAgent;
       const openers = new Map<string, () => AcpSession>();
-      for (const agent of agents) openers.set(agent, () => this.openWarm(agent, cwd));
+      if (agents.includes(agent)) openers.set(agent, () => this.openWarm(agent, cwd));
       this.state.warm.ensure(cwd, openers);
     });
   }

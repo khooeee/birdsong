@@ -188,6 +188,8 @@ export class AcpSession extends SharedAgentConnection {
     this.shareConnectionWith(child);
     child.setSessionId(forked.sessionId);
     child.initializationMeta = this.initializationMeta;
+    child.canLoad = this.canLoad;
+    child.canResume = this.canResume;
     child.pipeline.runner.configureDelivery(this.initializationMeta);
     // The fork's session record already copies the parent's model/effort; only report what differs.
     child.config.inherit(this.config);
@@ -267,6 +269,11 @@ export class AcpSession extends SharedAgentConnection {
   private pipelineFor(sessionId: string): ReturnType<typeof sessionPipeline> | null {
     const target = sessionRoutes.forUpdate(sessionId, this);
     return target.disposed ? null : target.pipeline;
+  }
+
+  /** True when the next prompt can reopen it with its history: not opening, no work outliving the turn, and load or resume. */
+  get canStopWhenIdle(): boolean {
+    return !this.starting && !this.pipeline.worksInBackground() && (this.canLoad || this.canResume);
   }
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */

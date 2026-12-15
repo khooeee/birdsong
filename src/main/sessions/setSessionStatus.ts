@@ -12,6 +12,7 @@ export function setSessionStatus(
   const newError = status === "error" && session.status !== "error";
   session.status = status;
   session.error = error;
+  state.idleAgents.touch(sessionId);
   state.emitSessions();
   if (newError) state.observer?.sessionError(sessionId, error ?? "Unknown error");
 }
