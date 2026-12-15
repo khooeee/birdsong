@@ -57,8 +57,10 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
           </ul>
           <div className="crons-add">
             <button ref={addRef} type="button" className="btn primary" disabled={blocked} onClick={() => edit(-1)}>Add cron</button>
-            <button type="button" className="btn" disabled={blocked}
-              onClick={() => void save([...crons, sampleCron])}>Add sample cron</button>
+            {!crons.length && (
+              <button type="button" className="btn" disabled={blocked}
+                onClick={() => void save([sampleCron])}>Add sample cron</button>
+            )}
           </div>
         </>
       )}
