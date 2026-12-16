@@ -35,6 +35,7 @@ import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session } from "./session";
 import type { SessionConfigPickers } from "./sessionConfigPickers";
+import type { SessionConfigSelect } from "./sessionConfigSelect";
 import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
@@ -178,8 +179,12 @@ export interface BirdsongApi {
     canCopy?: boolean;
     canSelectAll?: boolean;
   }) => Promise<void>;
-  /** Popup the session's model or effort picker; choosing a value sets it on the agent. */
-  showConfigMenu: (sessionId: string, category: ConfigMenuCategory) => Promise<void>;
+  /**
+   * Popup the session's model or effort picker; choosing a value sets it on the agent.
+   * A long model list opens no menu: its selects come back for the window to show with a filter box.
+   */
+  showConfigMenu: (sessionId: string, category: ConfigMenuCategory) => Promise<SessionConfigSelect[] | null>;
+  setConfigOption: (sessionId: string, configId: string, value: string) => Promise<SessionConfigPickers>;
   addWorkingFolder: (sessionId: string, path: string) => Promise<WorkingFolder[]>;
   removeWorkingFolder: (sessionId: string, folderId: string) => Promise<WorkingFolder[]>;
   moveWorkingFolder: (sessionId: string, folderId: string, beforeId?: string) => Promise<WorkingFolder[]>;
