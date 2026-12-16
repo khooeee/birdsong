@@ -50,6 +50,8 @@ struct TranscriptScrollAnchor {
     }
 
     let row: Row
+    /// The newest message when the reader was last at the end.
+    var seenMessage: String?
     private let offset: CGFloat
     private let height: CGFloat
     private let width: CGFloat

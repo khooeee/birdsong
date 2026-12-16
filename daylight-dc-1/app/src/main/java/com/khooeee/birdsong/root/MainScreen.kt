@@ -123,6 +123,7 @@ fun MainScreen(
             MainShortcut.PreviousSession -> model.stepSession(-1, filter)
             MainShortcut.PageUp -> scope.launch { model.transcriptScrollPositions.page(towardOlder = true) }
             MainShortcut.PageDown -> scope.launch { model.transcriptScrollPositions.page(towardOlder = false) }
+            MainShortcut.JumpToBottom -> model.transcriptScrollPositions.jumpToBottom()
             MainShortcut.ToggleUnread -> model.toggleUnreadActive()
             MainShortcut.StopAgent -> model.stopActive()
             MainShortcut.ShowSessions -> if (model.activeSession() != null) model.setRailMode(RailMode.Sessions)

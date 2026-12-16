@@ -13,6 +13,8 @@ import kotlin.math.roundToInt
 class TranscriptScrollPositions {
     data class Anchor(
         val key: String,
+        /** The newest message when the reader was last at the end. */
+        val seenMessage: String?,
         val listOffset: Int,
         private val offset: Int,
         private val height: Int,
@@ -35,6 +37,7 @@ class TranscriptScrollPositions {
 
     private val anchors = mutableMapOf<String, Anchor>()
     private var visibleList: LazyListState? = null
+    private var jumpVisibleToBottom: (() -> Unit)? = null
 
     operator fun get(sessionId: String): Anchor? = anchors[sessionId]
 
@@ -42,15 +45,18 @@ class TranscriptScrollPositions {
         anchors.remove(sessionId)
     }
 
-    fun attach(list: LazyListState) {
+    fun attach(list: LazyListState, jumpToBottom: () -> Unit) {
         visibleList = list
+        jumpVisibleToBottom = jumpToBottom
     }
 
     fun detach(list: LazyListState) {
-        if (visibleList === list) visibleList = null
+        if (visibleList !== list) return
+        visibleList = null
+        jumpVisibleToBottom = null
     }
 
-    fun save(sessionId: String, list: LazyListState, followsEnd: Boolean) {
+    fun save(sessionId: String, list: LazyListState, followsEnd: Boolean, seenMessage: String?) {
         val layout = list.layoutInfo
         // LazyColumn lays this transcript out from the bottom up. The last visible row is at the top.
         val row = layout.visibleItemsInfo.maxByOrNull { it.offset } ?: return
@@ -58,8 +64,12 @@ class TranscriptScrollPositions {
         if (followsEnd) {
             anchors.remove(sessionId)
         } else {
-            anchors[sessionId] = Anchor(key, -row.offset, -layout.topOf(row), row.size, layout.viewportSize.width)
+            anchors[sessionId] = Anchor(key, seenMessage, -row.offset, -layout.topOf(row), row.size, layout.viewportSize.width)
         }
+    }
+
+    fun jumpToBottom() {
+        jumpVisibleToBottom?.invoke()
     }
 
     suspend fun page(towardOlder: Boolean) {

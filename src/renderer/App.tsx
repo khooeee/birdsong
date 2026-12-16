@@ -9,6 +9,7 @@ import { ChatPanel } from "./features/chat/ChatPanel";
 import { RightRail } from "./features/chat/RightRail";
 import { useRightRail } from "./features/chat/useRightRail";
 import { useTurnDetailsEvent } from "./features/chat/useTurnDetailsEvent";
+import { transcriptEndStore } from "./features/chat/transcriptEndStore";
 import { useChatActions } from "./features/chat/useChatActions";
 import { useSessionScrollPosition } from "./features/sessions/useSessionScrollPosition";
 import { useAppShortcuts } from "./features/shortcuts/useAppShortcuts";
@@ -86,7 +87,7 @@ export function App() {
   } = useFindUiState(activeTabId);
   const chatRef = useRef<HTMLDivElement>(null);
   const rightRailScrollRef = useRef<HTMLDivElement>(null);
-  const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef);
+  const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef, transcriptEndStore.set);
 
   const {
     rightRailView,
@@ -203,6 +204,7 @@ export function App() {
                 focusEventKey={focusEvent?.key ?? 0}
                 promptFocus={promptFocus}
                 chatRef={chatRef}
+                onJumpToBottom={pinTranscriptToBottom}
                 onOpenRightRail={toggleRightRail}
                 onForceOpenRightRail={forceRightRail}
                 openSubagentId={rightRailView?.subagent?.id ?? null}

@@ -33,6 +33,7 @@ object BirdsongIcons {
         lineIcon("Usage", "M4.5 18a9 9 0 1 1 15 0", "m12 14 4-5", "M10.75 14a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0")
     }
     val ArrowUp: ImageVector by lazy { icon("ArrowUp", "M4,12l1.41,1.41L11,7.83V20h2V7.83l5.58,5.59L20,12l-8,-8 -8,8z") }
+    val ArrowDown: ImageVector by lazy { lineIcon("ArrowDown", "M12 5v14", "m6 13 6 6 6-6") }
     /** The rail's More menu glyphs: Agent Health (heartbeat) and Connection (radio waves), as on iOS. */
     val AgentHealth: ImageVector by lazy {
         lineIcon(

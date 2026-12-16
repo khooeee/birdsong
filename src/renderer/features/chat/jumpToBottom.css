@@ -1,0 +1,45 @@
+/* A zero-height row under the transcript, so the button floats over its last lines. */
+.jump-to-bottom {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  height: 0;
+}
+
+.jump-to-bottom button {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+}
+
+.jump-to-bottom button:hover {
+  background: var(--bg-3);
+}
+
+.jump-to-bottom button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.jump-to-bottom-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--unread);
+  box-shadow: 0 0 0 2px var(--bg-1);
+}

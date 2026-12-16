@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -15,14 +16,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
@@ -54,10 +59,20 @@ fun TranscriptList(
     }
     var followsEnd by remember { mutableStateOf(anchorIndex < 0 && targetRowKey == null) }
     var restored by remember { mutableStateOf(anchorIndex < 0) }
+    val newestMessage = remember(turns) { newestMessageKey(turns) }
+    var seenMessage by remember { mutableStateOf(anchor?.seenMessage) }
+    LaunchedEffect(newestMessage, followsEnd) {
+        if (followsEnd || seenMessage == null) seenMessage = newestMessage
+    }
+    val scope = rememberCoroutineScope()
+    val jumpToBottom: () -> Unit = {
+        followsEnd = true
+        scope.launch { listState.scrollToItem(0) }
+    }
     DisposableEffect(listState) {
-        positions.attach(listState)
+        positions.attach(listState, jumpToBottom)
         onDispose {
-            if (restored) positions.save(sessionId, listState, followsEnd)
+            if (restored) positions.save(sessionId, listState, followsEnd, seenMessage)
             positions.detach(listState)
         }
     }
@@ -95,41 +110,51 @@ fun TranscriptList(
             highlight = null
         }
     }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        state = listState,
-        reverseLayout = true,
-        contentPadding = PaddingValues(vertical = 12.dp),
-    ) {
-        items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
-            val eventId = row.bookmarkEventId
-            val bookmark: (@Composable () -> Unit)? = if (savedIds != null && eventId != null) {
-                val saved = (row.turnId to eventId) in savedIds
-                val button: @Composable () -> Unit = {
-                    BookmarkButton(saved, if (saved) "Remove Bookmark" else "Bookmark Message") {
-                        onSetBookmark(row.turnId, eventId, !saved)
+    val farFromEnd by rememberFarFromEnd(listState, rows)
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            reverseLayout = true,
+            contentPadding = PaddingValues(vertical = 12.dp),
+        ) {
+            items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
+                val eventId = row.bookmarkEventId
+                val bookmark: (@Composable () -> Unit)? = if (savedIds != null && eventId != null) {
+                    val saved = (row.turnId to eventId) in savedIds
+                    val button: @Composable () -> Unit = {
+                        BookmarkButton(saved, if (saved) "Remove Bookmark" else "Bookmark Message") {
+                            onSetBookmark(row.turnId, eventId, !saved)
+                        }
                     }
-                }
-                button
-            } else null
-            val background = if (highlight == row.key) {
-                Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-            } else Modifier
-            Box(Modifier.fillMaxWidth().then(background)) {
-                when (row) {
-                    is TranscriptRow.Reply -> ReplyBlock(client, row.turn, onDetails, bookmark)
-                    is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true, bookmark = bookmark) {
-                        onDetails(row.turn.id, false)
+                    button
+                } else null
+                val background = if (highlight == row.key) {
+                    Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
+                } else Modifier
+                Box(Modifier.fillMaxWidth().then(background)) {
+                    when (row) {
+                        is TranscriptRow.Reply -> ReplyBlock(client, row.turn, onDetails, bookmark)
+                        is TranscriptRow.Prompt -> PromptCard(row.turn.user, queued = row.turn.queued == true, bookmark = bookmark) {
+                            onDetails(row.turn.id, false)
+                        }
+                        is TranscriptRow.Handoff -> HandoffDivider(row.turn.user) { onDetails(row.turn.id, true) }
+                        is TranscriptRow.Steer -> PromptCard(
+                            row.text,
+                            // Mid-grey: the desktop's soft accent would wash out on the reflective screen.
+                            modifier = Modifier.steerRail(MaterialTheme.colorScheme.outline, row.joinsAbove, row.joinsBelow),
+                            bookmark = bookmark,
+                        ) { onDetails(row.turnId, false) }
                     }
-                    is TranscriptRow.Handoff -> HandoffDivider(row.turn.user) { onDetails(row.turn.id, true) }
-                    is TranscriptRow.Steer -> PromptCard(
-                        row.text,
-                        // Mid-grey: the desktop's soft accent would wash out on the reflective screen.
-                        modifier = Modifier.steerRail(MaterialTheme.colorScheme.outline, row.joinsAbove, row.joinsBelow),
-                        bookmark = bookmark,
-                    ) { onDetails(row.turnId, false) }
                 }
             }
+        }
+        if (farFromEnd && !followsEnd) {
+            JumpToBottomButton(
+                hasNew = seenMessage != null && seenMessage != newestMessage,
+                onClick = jumpToBottom,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.m),
+            )
         }
     }
 }

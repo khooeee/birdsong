@@ -66,8 +66,8 @@ extension TranscriptViewController {
 
 extension TranscriptViewController: UICollectionViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard scrollView.isTracking || scrollView.isDecelerating else { return }
-        scrollPosition.didScroll(collectionView)
+        if scrollView.isTracking || scrollView.isDecelerating { scrollPosition.didScroll(collectionView) }
+        updateJumpToBottom()
     }
 
     func collectionView(
