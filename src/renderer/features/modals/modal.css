@@ -54,6 +54,7 @@
 }
 
 .modal select,
+.modal .modal-select > button,
 .modal input,
 .modal textarea {
   border: 1px solid var(--border);
@@ -75,7 +76,8 @@
 }
 
 @media (forced-colors: none) {
-  .modal .modal-select > select {
+  .modal .modal-select > select,
+  .modal .modal-select > button {
     appearance: none;
     padding-right: 32px;
   }
@@ -90,12 +92,26 @@
     transform: translateY(-50%) rotate(90deg);
   }
 
-  .modal-select > select:disabled + svg {
+  .modal-select > :disabled + svg {
     opacity: 0.7;
   }
 }
 
+/* A dropdown that opens Birdsong's own list looks like the native selects beside it. */
+.modal-select > button {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.modal-select > button:disabled {
+  opacity: 0.7;
+}
+
 .modal select:focus-visible,
+.modal .modal-select > button:focus-visible,
 .modal input:not([type="checkbox"]):focus,
 .modal textarea:focus {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { formatAgentError } from "../../../shared/formatAgentError";
@@ -9,6 +8,7 @@ import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
 import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
+import { ComposerConfigPick } from "./ComposerConfigPick";
 import { ComposerPrompt } from "./ComposerPrompt";
 import { ComposerResumeNotice } from "./ComposerResumeNotice";
 import { applyPromptImagePaste } from "./applyPromptImagePaste";
@@ -71,21 +71,7 @@ export function ChatComposer({
     composerDraftStore.edit(session.id, text);
   };
 
-  /** Clickable model/effort label that opens the agent's picker. */
-  const configPick = (category: ConfigMenuCategory, label: string | undefined) => {
-    if (!label) return null;
-    const openMenu = () => {
-      void window.birdsong.showConfigMenu(session.id, category).catch((error: unknown) => {
-        setSendError({ sessionId: session.id, message: `Could not change ${label}: ${formatAgentError(error)}` });
-      });
-    };
-    return (
-      <>
-        {" · "}
-        <button type="button" className="composer-meta-pick" onClick={openMenu}>{label}</button>
-      </>
-    );
-  };
+  const showConfigError = (message: string) => setSendError({ sessionId: session.id, message });
 
   const send = () => {
     if (!canSend) return;
@@ -200,8 +186,14 @@ export function ChatComposer({
           ) : (
             <div className="composer-meta">
               {session.agent}
-              {configPick("model", model)}
-              {configPick("thought_level", effort && `${effort.toLowerCase()} effort`)}
+              {model && (
+                <ComposerConfigPick key={`model-${session.id}`} sessionId={session.id} category="model"
+                  label={model} onError={showConfigError} />
+              )}
+              {effort && (
+                <ComposerConfigPick key={`effort-${session.id}`} sessionId={session.id} category="thought_level"
+                  label={`${effort.toLowerCase()} effort`} onError={showConfigError} />
+              )}
               {" · "}{session.status === "connecting" ? "Creating" : session.status}
               {usageLabel ? (
                 <>

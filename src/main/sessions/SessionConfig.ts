@@ -1,7 +1,8 @@
 import type { BrowserWindow } from "electron";
 import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
-import { configChoices } from "../../shared/sessionConfigSelect";
+import { hasLongChoiceList } from "../../shared/hasLongChoiceList";
+import { configChoices, type SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { SessionConfigOptions } from "../acp/SessionConfigOptions";
 import { showConfigOptionMenu } from "../contextMenus/showConfigOptionMenu";
 import type { SessionDeps } from "./SessionDeps";
@@ -10,17 +11,27 @@ import type { SessionDeps } from "./SessionDeps";
 export class SessionConfig {
   constructor(private readonly deps: SessionDeps) {}
 
-  async showMenu(win: BrowserWindow | null, sessionId: string, category: ConfigMenuCategory): Promise<void> {
+  /** Native menus can't hold a filter box, so a long model list is returned for the window to show instead. */
+  async showMenu(
+    win: BrowserWindow | null,
+    sessionId: string,
+    category: ConfigMenuCategory,
+  ): Promise<SessionConfigSelect[] | null> {
     const config = await this.connect(sessionId);
-    const choice = await showConfigOptionMenu(win, config.pickers().options, category);
+    const { options } = config.pickers();
+    if (category === "model" && options.some((option) => option.category === category && hasLongChoiceList(option))) {
+      return options;
+    }
+    const choice = await showConfigOptionMenu(win, options, category);
     if (choice) await config.set(choice.configId, choice.value);
+    return null;
   }
 
   async pickers(sessionId: string): Promise<SessionConfigPickers> {
     return (await this.connect(sessionId)).pickers();
   }
 
-  /** Check the phone's choice is still available. Changing the model can replace the effort choices. */
+  /** Check the choice is still available. Changing the model can replace the effort choices. */
   async setOption(sessionId: string, configId: string, value: string): Promise<SessionConfigPickers> {
     const config = await this.connect(sessionId);
     const option = config.pickers().options.find((entry) => entry.id === configId);
