@@ -5,14 +5,17 @@ import UIKit
 final class TranscriptScrollPosition {
     typealias DataSource = UICollectionViewDiffableDataSource<Int, TranscriptScrollAnchor.Row>
 
-    private var followsEnd: Bool
+    private(set) var followsEnd: Bool
     private var anchor: TranscriptScrollAnchor?
     private var targetHit: FindInSessionsHit?
+    /// The newest message when the reader was last at the end; a different one now means something arrived since.
+    private var seenMessage: String?
     private let saveAnchor: (TranscriptScrollAnchor?) -> Void
 
     init(anchor: TranscriptScrollAnchor?, targetHit: FindInSessionsHit?, saveAnchor: @escaping (TranscriptScrollAnchor?) -> Void) {
         self.anchor = targetHit == nil ? anchor : nil
         self.targetHit = targetHit
+        seenMessage = anchor?.seenMessage
         self.saveAnchor = saveAnchor
         followsEnd = anchor == nil && targetHit == nil
     }
@@ -31,13 +34,27 @@ final class TranscriptScrollPosition {
         guard anchor == nil else { return }
         if followsEnd {
             saveAnchor(nil)
-        } else if let current = TranscriptScrollAnchor.capture(in: list, rowAt: dataSource.itemIdentifier(for:)) {
+        } else if var current = TranscriptScrollAnchor.capture(in: list, rowAt: dataSource.itemIdentifier(for:)) {
+            current.seenMessage = seenMessage
             saveAnchor(current)
         }
     }
 
     func layout(_ list: UICollectionView) {
         if followsEnd { list.scrollToFeedEnd() }
+    }
+
+    func jumpToEnd(of list: UICollectionView) {
+        // A flick still coasting would carry the list away again.
+        list.stopScrollingAndZooming()
+        followEnd()
+        layout(list)
+    }
+
+    /// Whether a message arrived since the reader left the end. `newest` is the transcript's `newestMessageKey`.
+    func hasNewMessage(newest: String?) -> Bool {
+        if followsEnd || seenMessage == nil { seenMessage = newest }
+        return seenMessage != newest
     }
 
     func prepareBookmarkJump() {

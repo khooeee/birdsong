@@ -27,6 +27,7 @@ export function sessionMenu(win: () => BrowserWindow | null, bindings: Keybindin
       item("Focus Prompt", "focusPrompt", "birdsong:focus-prompt"),
       item("Filter Sessions", "filterSessions", "birdsong:focus-filter"),
       item("Bookmarks", "openBookmarks", "birdsong:open-bookmarks"),
+      item("Jump to Bottom", "jumpToBottom", "birdsong:jump-to-bottom"),
       { type: "separator" },
       item("Next Session", "nextSession", "birdsong:next-session"),
       item("Previous Session", "previousSession", "birdsong:prev-session"),

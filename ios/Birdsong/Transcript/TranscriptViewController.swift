@@ -22,6 +22,11 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
     let bookmarks: TranscriptBookmarks
     private var pendingBookmark: MessageBookmark?
     private let pullRequests = SessionPullRequestLinks()
+    private lazy var jumpToBottom = JumpToBottomButton { [weak self] in
+        guard let self else { return }
+        scrollPosition.jumpToEnd(of: collectionView)
+        updateJumpToBottom()
+    }
     private(set) lazy var snoozeMenu = PullRequestSnoozeMenu(client: client, session: session)
     private lazy var continueWith = ContinueWithMenu(
         client: client,
@@ -100,6 +105,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
             view.addSubview(subview)
         }
         pullRequests.install(in: view, above: collectionView)
+        jumpToBottom.install(in: view, above: composer)
         NSLayoutConstraint.activate([
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -146,6 +152,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         super.viewDidLayoutSubviews()
         // The keyboard or a growing composer shrinks the list; keep the newest reply in view.
         scrollPosition.layout(collectionView)
+        updateJumpToBottom()
     }
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
@@ -255,7 +262,14 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         showAlert(title: title, message: message)
     }
 
+    func updateJumpToBottom() {
+        let hasNew = scrollPosition.hasNewMessage(newest: turns.newestMessageKey)
+        // Before the first appearance the list hasn't returned to its saved place yet.
+        jumpToBottom.show(isVisible && loaded && !scrollPosition.followsEnd && collectionView.isFarFromEnd, hasNew: hasNew)
+    }
+
     func updateScrollPosition() {
+        defer { updateJumpToBottom() }
         if isVisible, loaded, let bookmark = pendingBookmark {
             pendingBookmark = nil
             let row = turn(bookmark.turnId).flatMap { Row.bookmark(bookmark, in: $0) }

@@ -14,6 +14,7 @@ import { VoiceButton } from "../voice/VoiceButton";
 import { WorkflowBar } from "../workflows/WorkflowBar";
 import { SessionTranscript } from "./SessionTranscript";
 import { ChatComposer } from "./ChatComposer";
+import { JumpToBottomButton } from "./JumpToBottomButton";
 import { SessionPullRequestLinks } from "./SessionPullRequestLinks";
 import { SessionTitle } from "./SessionTitle";
 import "./transcript.css";
@@ -26,6 +27,7 @@ interface Props {
   focusEventKey: number;
   promptFocus: number;
   chatRef: RefObject<HTMLDivElement | null>;
+  onJumpToBottom: () => void;
   onOpenRightRail: (turnId: string, focusEventId?: string) => void;
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
   /** Subagent shown in the right rail; its chip in the transcript looks pressed. */
@@ -43,6 +45,7 @@ export function ChatPanel({
   focusEventKey,
   promptFocus,
   chatRef,
+  onJumpToBottom,
   onOpenRightRail,
   onForceOpenRightRail,
   openSubagentId,
@@ -94,6 +97,7 @@ export function ChatPanel({
           />
         </SessionBookmarksContext.Provider>
       </OpenSubagentIdContext.Provider>
+      <JumpToBottomButton sessionId={session.id} turns={turns} onJump={onJumpToBottom} />
 
       {session.workflow && <WorkflowBar key={session.id} sessionId={session.id} workflow={session.workflow} />}
       {session.question && (

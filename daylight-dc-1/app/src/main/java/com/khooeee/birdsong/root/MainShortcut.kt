@@ -19,6 +19,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     PreviousSession("previousSession", allowsRepeat = true),
     PageUp("pageUp", allowsRepeat = true),
     PageDown("pageDown", allowsRepeat = true),
+    JumpToBottom("jumpToBottom"),
     ToggleUnread("toggleUnread"),
     StopAgent("stopAgent"),
     ShowSessions("selectSessions"),
@@ -102,6 +103,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
             }
             return when (keyCode) {
                 KeyEvent.KEYCODE_I -> FocusPrompt
+                KeyEvent.KEYCODE_J -> JumpToBottom
                 KeyEvent.KEYCODE_P -> FocusSearch
                 KeyEvent.KEYCODE_N -> NewSession
                 KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_NUMPAD_1 -> ToggleHome

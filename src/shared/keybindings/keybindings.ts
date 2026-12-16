@@ -53,6 +53,7 @@ const keybindings = {
   stopAgent: { label: "Stop Agent", keys: ["Escape"], desktop: "sessions", daylight: "all" },
   pageUp: { label: "Page Up in Transcript", keys: ["Control+ArrowUp"], daylight: "all" },
   pageDown: { label: "Page Down in Transcript", keys: ["Control+ArrowDown"], daylight: "all" },
+  jumpToBottom: { label: "Jump to Bottom", keys: ["Primary+J"], desktop: "sessions", daylight: "sessions" },
   find: { label: "Find in Current View", keys: ["Primary+F"], desktop: "all" },
   matchCase: { label: "Match Case in Find", keys: ["Alt+C"], macKeys: ["Primary+Alt+C"], desktop: "all" },
   wholeWord: { label: "Match Whole Word in Find", keys: ["Alt+W"], macKeys: ["Primary+Alt+W"], desktop: "all" },

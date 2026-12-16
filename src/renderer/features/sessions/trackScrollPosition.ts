@@ -11,7 +11,8 @@ export interface ScrollPosition {
   anchor?: ScrollAnchor;
 }
 
-export function trackScrollPosition(element: HTMLElement, position: ScrollPosition): () => void {
+/** `onMove` runs after each scroll or layout change the position accounts for. */
+export function trackScrollPosition(element: HTMLElement, position: ScrollPosition, onMove?: () => void): () => void {
   let appliedTop = element.scrollTop;
   // Layout as of the last restore or handled scroll.
   let seenWidth = element.clientWidth;
@@ -41,6 +42,7 @@ export function trackScrollPosition(element: HTMLElement, position: ScrollPositi
     }
     appliedTop = element.scrollTop;
     noteLayout();
+    onMove?.();
   };
   const onScroll = () => {
     // Restoration also emits scroll events; keep the saved intent when content
@@ -55,6 +57,7 @@ export function trackScrollPosition(element: HTMLElement, position: ScrollPositi
     position.anchor = position.pinned ? undefined : captureScrollAnchor(element);
     appliedTop = element.scrollTop;
     noteLayout();
+    onMove?.();
   };
 
   const resize = new ResizeObserver(restore);

@@ -29,4 +29,9 @@ extension UICollectionView {
     var isNearEnd: Bool {
         contentOffset.y + bounds.height - adjustedContentInset.bottom >= contentSize.height - 40
     }
+
+    /// True when scrolled more than one screen above the end.
+    var isFarFromEnd: Bool {
+        endContentOffsetY - contentOffset.y > bounds.height
+    }
 }
