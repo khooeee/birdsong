@@ -1,16 +1,12 @@
-import * as fs from "node:fs/promises";
 import { isAgentKind } from "../../shared/agentKind";
 import type { Session } from "../../shared/session";
 import { getAppSettings } from "../appSettings";
+import { isFolder } from "../files/isFolder";
 import { createSession } from "../sessions/createSession";
 import { openSession } from "../sessions/openSession";
 import type { SessionDeps } from "../sessions/SessionDeps";
 import { setSessionStatus } from "../sessions/setSessionStatus";
 import { softCloseSession } from "../sessions/softCloseSession";
-
-async function directory(cwd: string): Promise<boolean> {
-  return !!(await fs.stat(cwd).catch(() => null))?.isDirectory();
-}
 
 const HOME_TITLE = "Home";
 
@@ -37,7 +33,7 @@ export class HomeSession {
       const home = this.current();
       const enabled = !!homeCwd && isAgentKind(homeAgent);
       if (home ? enabled && home.cwd === homeCwd && home.agent === homeAgent : !enabled) {
-        if (home && homeCwd && home.status !== "running" && !(await directory(homeCwd))) {
+        if (home && homeCwd && home.status !== "running" && !(await isFolder(homeCwd))) {
           setSessionStatus(state, home.id, "error", `Home folder not found: ${homeCwd}`);
         }
         return;
@@ -68,7 +64,7 @@ export class HomeSession {
       const { homeCwd, homeAgent } = getAppSettings();
       if (!homeCwd) throw new Error("Home is off. Turn it on in Settings.");
       if (!isAgentKind(homeAgent)) throw new Error("Choose a supported Home agent in Settings.");
-      if (!(await directory(homeCwd))) throw new Error(`Home folder not found: ${homeCwd}`);
+      if (!(await isFolder(homeCwd))) throw new Error(`Home folder not found: ${homeCwd}`);
       if (!this.current()) await this.replace(false);
       const home = this.current();
       if (!home) throw new Error("Home did not start");
@@ -90,7 +86,7 @@ export class HomeSession {
     if (homeCwd && isAgentKind(homeAgent)) {
       const input = { agent: homeAgent, cwd: homeCwd, title: HOME_TITLE, pin: true };
       const session = await createSession(this.deps, input, onScreen, true);
-      if (!(await directory(homeCwd)) && session.status !== "error") {
+      if (!(await isFolder(homeCwd)) && session.status !== "error") {
         setSessionStatus(state, session.id, "error", `Home folder not found: ${homeCwd}`);
       }
     } else {

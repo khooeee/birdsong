@@ -1,5 +1,5 @@
-import { createSign } from "node:crypto";
 import type { FcmServiceAccount } from "./parseFcmServiceAccount";
+import { signJwt } from "./signJwt";
 
 const SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 /** Tokens last an hour; fetch a new one this long before it runs out. */
@@ -24,14 +24,8 @@ export function fcmAccessToken(account: FcmServiceAccount, now = Date.now()): Pr
 async function requestToken(account: FcmServiceAccount, now: number): Promise<string> {
   const identity = `${account.clientEmail}\n${account.privateKey}`;
   const iat = Math.floor(now / 1000);
-  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = base64url(
-    JSON.stringify({ iss: account.clientEmail, scope: SCOPE, aud: account.tokenUri, iat, exp: iat + 3600 }),
-  );
-  const signer = createSign("RSA-SHA256");
-  signer.update(`${header}.${claims}`);
-  signer.end();
-  const assertion = `${header}.${claims}.${base64url(signer.sign(account.privateKey))}`;
+  const claims = { iss: account.clientEmail, scope: SCOPE, aud: account.tokenUri, iat, exp: iat + 3600 };
+  const assertion = signJwt({ alg: "RS256", typ: "JWT" }, claims, account.privateKey);
   const response = await fetch(account.tokenUri, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -45,8 +39,4 @@ async function requestToken(account: FcmServiceAccount, now: number): Promise<st
   const lifetimeMs = (typeof body.expires_in === "number" ? body.expires_in : 3600) * 1000;
   cached = { identity, token: body.access_token, until: now + lifetimeMs - MARGIN_MS };
   return body.access_token;
-}
-
-function base64url(value: string | Buffer): string {
-  return Buffer.from(value).toString("base64url");
 }

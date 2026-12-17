@@ -1,3 +1,4 @@
+import { errorMessage } from "../../../shared/errorMessage";
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import { MicPcmCaptureWorkaround } from "./MicPcmCaptureWorkaround";
 
@@ -28,7 +29,7 @@ export class DirectVoiceConnection {
       window.birdsong.voiceConnection({ type: "open" });
     } catch (error) {
       if (current()) {
-        window.birdsong.voiceConnection({ type: "failed", error: error instanceof Error ? error.message : String(error) });
+        window.birdsong.voiceConnection({ type: "failed", error: errorMessage(error) });
       }
     }
   }

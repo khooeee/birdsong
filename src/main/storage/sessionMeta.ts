@@ -6,6 +6,7 @@ import type { SessionModelConfig, SessionUsage } from "../../shared/session";
 import type { ManagedSession } from "../sessions/ManagedSession";
 import { metaFromSession } from "./metaFromSession";
 import { isMissingFile } from "./isMissingFile";
+import { KeyedQueue } from "./KeyedQueue";
 import { readPullRequestEdits } from "./readPullRequestEdits";
 import { readSessionSnooze } from "./readSessionSnooze";
 import { sessionMetaPath } from "./userDataPaths";
@@ -101,15 +102,15 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
   }
 }
 
-const pendingSaves = new Map<string, Promise<void>>();
+const saves = new KeyedQueue();
 
-export async function saveSessionMeta(
+export function saveSessionMeta(
   session: ManagedSession,
   editPullRequests?: (current: SessionMeta["pullRequestEdits"]) => SessionMeta["pullRequestEdits"],
 ): Promise<void> {
   const { id } = session;
   // Compute and publish the edit inside the same queue as everyday metadata saves.
-  const save = (pendingSaves.get(id) ?? Promise.resolve()).then(async () => {
+  return saves.run(id, async () => {
     const meta = metaFromSession(session);
     if (editPullRequests) {
       meta.pullRequestEdits = editPullRequests(meta.pullRequestEdits);
@@ -118,11 +119,4 @@ export async function saveSessionMeta(
     await writeFileAtomic(sessionMetaPath(id), JSON.stringify(meta, null, 2));
     if (editPullRequests) session.pullRequestEdits = meta.pullRequestEdits;
   });
-  const settled = save.catch(() => undefined);
-  pendingSaves.set(id, settled);
-  try {
-    await save;
-  } finally {
-    if (pendingSaves.get(id) === settled) pendingSaves.delete(id);
-  }
 }

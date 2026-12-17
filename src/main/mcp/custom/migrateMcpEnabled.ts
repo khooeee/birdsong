@@ -1,13 +1,10 @@
 import { errorMessage } from "../../../shared/errorMessage";
 import { formatMcpJson } from "../../../shared/formatMcpJson";
+import { isRecord } from "../../../shared/isRecord";
 import { getAppSettings, patchAppSettings } from "../../appSettings";
 import { mcpServersPath } from "../../storage/userDataPaths";
 import { writeFileAtomic } from "../../storage/writeFileAtomic";
 import { readMcpServersFile } from "./readMcpServersFile";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
 
 /**
  * Servers in mcp.json used to carry `enabled`; the new session modal now turns them on and off. Move each

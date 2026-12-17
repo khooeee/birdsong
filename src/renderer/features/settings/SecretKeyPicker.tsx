@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "../../../shared/errorMessage";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 
 type SecretKeyPickerProps = {
@@ -25,7 +26,7 @@ export function SecretKeyPicker({ name, busy, load, pick, remove }: SecretKeyPic
     setError(null);
     void action()
       .then((info) => setHasKey(info.hasKey))
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+      .catch((err) => setError(errorMessage(err)))
       .finally(() => setWorking(false));
   };
 

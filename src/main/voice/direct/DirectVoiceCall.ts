@@ -1,5 +1,6 @@
 import type { AgentPermissionRequest } from "../../../shared/agentPermissionRequest";
 import type { AgentQuestion } from "../../../shared/agentQuestion";
+import { errorMessage } from "../../../shared/errorMessage";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../../shared/voiceStatus";
@@ -232,8 +233,7 @@ export class DirectVoiceCall {
     try {
       await this.speaker.speak(text);
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      void this.deps.sessions.noteVoiceError(sessionId, `Voice speech failed: ${message}`);
+      void this.deps.sessions.noteVoiceError(sessionId, `Voice speech failed: ${errorMessage(error)}`);
     }
     this.refresh();
   }

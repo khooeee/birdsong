@@ -1,5 +1,6 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import { isFolder } from "../files/isFolder";
 import { runGit } from "../git/runGit";
 import type { WorktreeCommand } from "./shellWorktreeCommands";
 
@@ -11,7 +12,7 @@ const SLACK_MS = 2_000;
  * linked worktrees qualify when created since `since` and, if the command named one, on its branch.
  */
 export async function createdWorktrees(command: WorktreeCommand, since: number): Promise<string[]> {
-  if (command.path && await isDirectory(command.path)) return [command.path];
+  if (command.path && await isFolder(command.path)) return [command.path];
   const list = await runGit(command.dir, ["worktree", "list", "--porcelain"]).catch(() => "");
   // The first entry is the main worktree, which `worktree add` never creates.
   const linked = parseWorktreeList(list).slice(1);
@@ -34,8 +35,4 @@ function parseWorktreeList(output: string): { path: string; branch: string | nul
 async function createdSince(worktree: string, since: number): Promise<boolean> {
   const stat = await fs.stat(path.join(worktree, ".git")).catch(() => null);
   return stat !== null && stat.isFile() && stat.mtimeMs >= since - SLACK_MS;
-}
-
-async function isDirectory(folder: string): Promise<boolean> {
-  return (await fs.stat(folder).catch(() => null))?.isDirectory() ?? false;
 }

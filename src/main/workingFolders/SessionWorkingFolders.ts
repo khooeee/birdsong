@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import type { WorkingFolder } from "../../shared/workingFolder";
+import { KeyedQueue } from "../storage/KeyedQueue";
 import { canonicalFolderPath } from "./canonicalFolderPath";
 import { isMissingWorkingFolder } from "./isMissingWorkingFolder";
 
@@ -13,7 +14,7 @@ interface Host {
 
 /** Serialize list edits per session, including path resolution and persistence. */
 export class SessionWorkingFolders {
-  private pending = new Map<string, Promise<unknown>>();
+  private readonly changes = new KeyedQueue();
 
   constructor(private readonly host: Host) {}
 
@@ -74,7 +75,7 @@ export class SessionWorkingFolders {
   ): Promise<WorkingFolder[]> {
     const session = this.host.getSession(sessionId);
     if (!session) return Promise.reject(new Error("Session not found"));
-    const operation = (this.pending.get(sessionId) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    return this.changes.run(sessionId, async () => {
       if (this.host.getSession(sessionId) !== session) throw new Error("Session no longer exists");
       const next = await update(session);
       if (this.host.getSession(sessionId) !== session) throw new Error("Session no longer exists");
@@ -91,10 +92,5 @@ export class SessionWorkingFolders {
       }
       return session.workingFolders;
     });
-    this.pending.set(sessionId, operation);
-    void operation.finally(() => {
-      if (this.pending.get(sessionId) === operation) this.pending.delete(sessionId);
-    }).catch(() => undefined);
-    return operation;
   }
 }

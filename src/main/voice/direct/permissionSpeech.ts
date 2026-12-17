@@ -1,8 +1,5 @@
 import type { AgentPermissionRequest } from "../../../shared/agentPermissionRequest";
-
-function norm(text: string): string {
-  return text.toLowerCase().replace(/[\s.,!?'"-]+/g, " ").trim();
-}
+import { normalizeSpeech } from "./normalizeSpeech";
 
 /** What to say when the agent needs approval: what it wants, then the choices. */
 export function permissionPrompt(request: AgentPermissionRequest): string {
@@ -20,10 +17,10 @@ const ALWAYS = /\b(?:always|every time|from now on)\b/i;
  * keywords pick the matching kind. Null when nothing matched.
  */
 export function permissionChoice(request: AgentPermissionRequest, transcript: string): string | null {
-  const said = norm(transcript);
+  const said = normalizeSpeech(transcript);
   if (!said) return null;
   const named = request.options.find((option) => {
-    const name = norm(option.name);
+    const name = normalizeSpeech(option.name);
     return name && (said === name || said.includes(name) || (name.length > 3 && name.includes(said)));
   });
   if (named) return named.optionId;

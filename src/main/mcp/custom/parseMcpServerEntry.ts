@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/isRecord";
 import { isHttpUrl } from "./isHttpUrl";
 import type { McpServerEntry } from "./McpServerEntry";
 
@@ -19,16 +20,15 @@ function textList(value: unknown, field: string): string[] {
 
 function textRecord(value: unknown, field: string): Record<string, string> {
   if (value === undefined) return {};
-  const valid = value !== null && typeof value === "object" && !Array.isArray(value)
-    && Object.values(value).every((item) => typeof item === "string");
-  if (!valid) throw new Error(`${field} must map names to text`);
+  if (!isRecord(value) || !Object.values(value).every((item) => typeof item === "string")) {
+    throw new Error(`${field} must map names to text`);
+  }
   return value as Record<string, string>;
 }
 
 /** Validate one `mcpServers` entry. Only stdio and HTTP work in every agent. */
-export function parseMcpServerEntry(name: string, value: unknown): McpServerEntry {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("expected an object");
-  const raw = value as Record<string, unknown>;
+export function parseMcpServerEntry(name: string, raw: unknown): McpServerEntry {
+  if (!isRecord(raw)) throw new Error("expected an object");
   // Codex refuses the whole session over one SSE server, and Pi can't connect to it.
   if (raw.type === "sse") throw new Error("SSE is not supported; use the server's HTTP URL");
   const isHttp = raw.url !== undefined;

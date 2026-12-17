@@ -1,16 +1,11 @@
 import type { BrowserWindow } from "electron";
-import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import type { AgentKind } from "../../shared/agentKind";
 import type { HomeChangeCheck } from "../../shared/homeChangeCheck";
 import type { Session } from "../../shared/session";
+import { isFolder } from "../files/isFolder";
 import { confirmStopHome } from "./confirmStopHome";
-
-async function isFolder(cwd: string): Promise<boolean> {
-  const stat = await fs.stat(cwd).catch(() => null);
-  return !!stat?.isDirectory();
-}
 
 /**
  * Check a Home folder and agent before Settings saves them. The folder must already exist (Birdsong never

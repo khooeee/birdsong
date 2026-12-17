@@ -1,4 +1,4 @@
-import { isPlainObject } from "./isPlainObject";
+import { isRecord } from "../../../shared/isRecord";
 import type { McpServerFields } from "./McpServerFields";
 
 function text(value: unknown): string {
@@ -6,7 +6,7 @@ function text(value: unknown): string {
 }
 
 function textRecord(value: unknown): Record<string, string> {
-  if (!isPlainObject(value)) return {};
+  if (!isRecord(value)) return {};
   return Object.fromEntries(Object.entries(value).filter((pair): pair is [string, string] => typeof pair[1] === "string"));
 }
 

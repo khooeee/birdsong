@@ -1,6 +1,7 @@
 import type { AgentQuestion } from "../../../shared/agentQuestion";
 import type { AgentQuestionField } from "../../../shared/agentQuestionField";
 import type { AgentQuestionReply } from "../../../shared/agentQuestionReply";
+import { normalizeSpeech } from "./normalizeSpeech";
 
 /** The user is answering `question.fields[index]`; earlier answers are in `content`. */
 export type QuestionAsk = {
@@ -18,10 +19,6 @@ const DECLINE = /^(?:skip|never ?mind|no idea|don'?t know|dunno|pass|not sure|ma
 
 function isDecline(text: string): boolean {
   return DECLINE.test(text.trim());
-}
-
-function norm(text: string): string {
-  return text.toLowerCase().replace(/[\s.,!?'"-]+/g, " ").trim();
 }
 
 /** The spoken prompt for one field: its question, the choices, and how to answer. */
@@ -44,10 +41,10 @@ export function questionPrompt(ask: QuestionAsk): string {
 }
 
 function matchOption(field: AgentQuestionField, text: string): string[] {
-  const said = norm(text);
+  const said = normalizeSpeech(text);
   const hits = (field.options ?? []).filter((option) => {
-    const label = norm(option.label);
-    const value = norm(option.value);
+    const label = normalizeSpeech(option.label);
+    const value = normalizeSpeech(option.value);
     return said === label || said === value || (label.length > 2 && said.includes(label)) || (said.length > 2 && label.includes(said));
   });
   return hits.map((option) => option.value);
