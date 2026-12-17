@@ -14,6 +14,7 @@ export function SessionRailMenu({
   pinned,
   x,
   y,
+  showOpenFolder,
   onRename,
   onTags,
   onFork,
@@ -29,6 +30,8 @@ export function SessionRailMenu({
   pinned: boolean;
   x: number;
   y: number;
+  /** Option was held on right-click: add the hidden Open Session Data Folder item. */
+  showOpenFolder: boolean;
   onRename: (session: Session) => void;
   onTags: (session: Session) => void;
   onFork: (id: string) => void;
@@ -46,7 +49,7 @@ export function SessionRailMenu({
     if (!menu) return;
     menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth))}px`;
     menu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight))}px`;
-  }, [menuRef, pinned, session.home, x, y]);
+  }, [menuRef, pinned, session.home, showOpenFolder, x, y]);
 
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
@@ -112,6 +115,16 @@ export function SessionRailMenu({
           onSelect={() => onClose(session.id)}
           onDismiss={onDismiss}
         />
+      )}
+      {showOpenFolder && (
+        <>
+          <div className="context-separator" role="separator" />
+          <SessionRailMenuItem
+            label="Open Session Data Folder"
+            onSelect={() => void window.birdsong.openSessionFolder(session.id).catch(console.error)}
+            onDismiss={onDismiss}
+          />
+        </>
       )}
     </div>
   );
