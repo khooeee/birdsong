@@ -7,6 +7,7 @@ import { findOptionShortcut } from "./findOptionShortcut";
 import { useFindMatches } from "./useFindMatches";
 import "./findBar.css";
 import "./findHighlights.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 interface Props {
   query: string;
@@ -53,9 +54,9 @@ export function FindBar({
     };
     // Mount-only: a tab switch keeps whatever had focus when the tab was left.
     if (!fromTabSwitch || (findFocusMemory.has(focusKey) && !sessionListKeepsFocus(focusKey))) focus();
-    window.addEventListener("birdsong:find", focus);
+    const stopListening = listenForWindowEvents({ "birdsong:find": focus });
     return () => {
-      window.removeEventListener("birdsong:find", focus);
+      stopListening();
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected && !sessionListKeepsFocus()) {
         previousFocus.focus();
       }

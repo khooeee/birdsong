@@ -4,6 +4,7 @@ import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { TagFilterMenu } from "./TagFilterMenu";
 import { UnreadOnlyToggle } from "./UnreadOnlyToggle";
 import "./sessionRailFilter.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 /** Filter sessions by title, by the `tags` in use, and to unread ones. Cmd/Ctrl+P focuses the field and selects its text. */
 export function SessionRailFilter({
@@ -24,8 +25,7 @@ export function SessionRailFilter({
       inputRef.current?.focus();
       inputRef.current?.select();
     };
-    window.addEventListener("birdsong:focus-filter", focus);
-    return () => window.removeEventListener("birdsong:focus-filter", focus);
+    return listenForWindowEvents({ "birdsong:focus-filter": focus });
   }, [inputRef]);
 
   const { query } = value;

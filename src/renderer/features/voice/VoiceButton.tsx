@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { voiceOff } from "../../../shared/voiceOff";
 import { voiceToggleLabel } from "../../../shared/voiceToggleLabel";
-import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { ListeningButton } from "./ListeningButton";
 import { VoiceIcon } from "./VoiceIcon";
@@ -42,7 +42,7 @@ export function VoiceButton({ sessionId }: { sessionId: string }) {
         onClick={() => void window.birdsong.toggleVoice(sessionId)}
         onContextMenu={(event) => {
           event.preventDefault();
-          window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: "voice" }));
+          sendWindowEvent("birdsong:open-settings", "voice");
         }}
       >
         <VoiceIcon />

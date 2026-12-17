@@ -4,6 +4,7 @@ import {
   takePendingFindScope,
 } from "../find/pendingFindScope";
 import type { ActiveTabId } from "../../../shared/activeTabId";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 interface TabFind {
   open: boolean;
@@ -63,8 +64,7 @@ export function useFindUiState(activeTabId: ActiveTabId) {
       setFindScope(el);
       updateTabFind({ open: true });
     };
-    window.addEventListener("birdsong:find-scoped", onScoped);
-    return () => window.removeEventListener("birdsong:find-scoped", onScoped);
+    return listenForWindowEvents({ "birdsong:find-scoped": onScoped });
   }, [updateTabFind]);
 
   // A message scope points into the old tab's DOM, so it does not survive a switch.

@@ -3,6 +3,7 @@ import { errorMessage } from "../../../shared/errorMessage";
 import { fileBufferStore } from "./fileBufferStore";
 import { formatJson } from "./formatJson";
 import { useFileBuffer } from "./useFileBuffer";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 
 /** Prettify and Stringify for the open JSON file, as currently edited. Invalid JSON stays as it is and shows why. */
 export function JsonFormatButtons({ sessionId, path }: { sessionId: string; path: string }) {
@@ -15,7 +16,7 @@ export function JsonFormatButtons({ sessionId, path }: { sessionId: string; path
     try {
       const text = formatJson(buffer.live.state.doc.toString(), pretty);
       setError(null);
-      window.dispatchEvent(new CustomEvent("birdsong:replace-file-text", { detail: text }));
+      sendWindowEvent("birdsong:replace-file-text", text);
     } catch (err) {
       setError(errorMessage(err));
     }

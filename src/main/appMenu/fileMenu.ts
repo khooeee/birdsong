@@ -1,11 +1,12 @@
 import type { BrowserWindow } from "electron";
 import type { KeybindingId, KeybindingOverrides } from "../../shared/keybindings/keybindings";
+import type { WindowCommand } from "../../shared/windowEvents";
 import { menuKeybinding } from "./menuKeybinding";
 import { commandMenuItem } from "./commandMenuItem";
 
 /** File menu: the File Explorer mode commands and their shortcuts. Disabled in Sessions mode. */
 export function fileMenu(win: () => BrowserWindow | null, bindings: KeybindingOverrides): Electron.MenuItemConstructorOptions {
-  const item = (label: string, id: KeybindingId | undefined, event: string) =>
+  const item = (label: string, id: KeybindingId | undefined, event: WindowCommand) =>
     commandMenuItem(win, label, id ? menuKeybinding(id, bindings) : undefined, event);
   return {
     id: "file-menu",

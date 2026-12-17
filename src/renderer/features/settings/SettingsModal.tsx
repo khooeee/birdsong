@@ -35,6 +35,7 @@ import { SnoozeSettingsFields } from "./SnoozeSettingsFields";
 import { TerminalCommandFields } from "./TerminalCommandFields";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 
 const sectionOrder = settingsGroups.flatMap(({ sections }) => sections.map(({ id }) => id));
 
@@ -67,7 +68,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     if (event.defaultPrevented || (event.target instanceof Element && event.target.closest("dialog") !== event.currentTarget)) return;
     if (matchesKeybinding(event.nativeEvent, "find")) {
       event.preventDefault();
-      if (!event.repeat && !busy) window.dispatchEvent(new CustomEvent("birdsong:find"));
+      if (!event.repeat && !busy) sendWindowEvent("birdsong:find");
       return;
     }
     // The workflow editor handles Escape in its own dialog.

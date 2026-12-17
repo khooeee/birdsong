@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { BirdsongApi } from "./shared/birdsongApi";
 import type { BirdsongEvents } from "./shared/birdsongEvents";
+import type { WindowEventName } from "./shared/windowEvents";
 import { applyInitialTheme } from "./preload/applyInitialTheme";
 
 applyInitialTheme();
@@ -174,7 +175,7 @@ const api: BirdsongApi = {
 contextBridge.exposeInMainWorld("birdsong", api);
 
 /** Menu IPC channel → window event the renderer listens for (payload, if any, becomes `detail`). */
-const MENU_EVENTS: Record<string, string> = {
+const MENU_EVENTS: Record<string, WindowEventName> = {
   "find:open": "birdsong:find",
   "find:open-scoped": "birdsong:find-scoped",
   "turn:details": "birdsong:turn-details",

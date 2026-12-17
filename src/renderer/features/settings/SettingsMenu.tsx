@@ -1,4 +1,6 @@
-import { isBareEscape } from "../shortcuts/isBareEscape";
+import { listenForMenuDismiss } from "../shortcuts/listenForMenuDismiss";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toggleDetailsVisible } from "./details";
@@ -9,11 +11,9 @@ import { FindHistoryIcon } from "./FindHistoryIcon";
 import { AgentHealthIcon } from "./AgentHealthIcon";
 import { GearIcon } from "./GearIcon";
 import { ZenModeIcon } from "./ZenModeIcon";
-import { OPEN_SETTINGS_EVENT } from "./openSettingsEvent";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
 import { UsageIcon } from "../usage/UsageIcon";
 import { UsageModal } from "../usage/UsageModal";
-import { OPEN_AGENT_HEALTH_EVENT } from "../agentHealth/openAgentHealthEvent";
 import { SettingsModal } from "./SettingsModal";
 import { WakeSnoozeMenuItem } from "../sessions/WakeSnoozeMenuItem";
 import "./menus.css";
@@ -41,10 +41,10 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
   };
 
   useEffect(() => {
-    const openSettings = (event: Event) => {
+    const openSettings = (section?: string) => {
       if (dialogOpen()) return;
       setOpen(false);
-      setSettingsSection(event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : undefined);
+      setSettingsSection(section);
       setSettingsOpen(true);
     };
     const openHealth = () => {
@@ -56,14 +56,11 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
       setOpen(false);
       setUsageOpen(true);
     };
-    window.addEventListener(OPEN_SETTINGS_EVENT, openSettings);
-    window.addEventListener(OPEN_AGENT_HEALTH_EVENT, openHealth);
-    window.addEventListener("birdsong:open-usage", openUsage);
-    return () => {
-      window.removeEventListener(OPEN_SETTINGS_EVENT, openSettings);
-      window.removeEventListener(OPEN_AGENT_HEALTH_EVENT, openHealth);
-      window.removeEventListener("birdsong:open-usage", openUsage);
-    };
+    return listenForWindowEvents({
+      "birdsong:open-settings": openSettings,
+      "birdsong:open-agent-health": openHealth,
+      "birdsong:open-usage": openUsage,
+    });
   }, []);
 
   useEffect(() => {
@@ -73,25 +70,12 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
       if (!rect) return;
       setPos({ left: rect.right + 8, top: rect.top });
     };
-    const onPointerDown = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (isBareEscape(event)) {
-        event.preventDefault();
-        setOpen(false);
-      }
-    };
     place();
     window.addEventListener("resize", place);
-    window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKey);
+    const stopListening = listenForMenuDismiss([rootRef, menuRef], () => setOpen(false));
     return () => {
       window.removeEventListener("resize", place);
-      window.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
+      stopListening();
     };
   }, [open]);
 
@@ -115,7 +99,7 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
               className="settings-item"
               aria-keyshortcuts={findHistory.keys}
               onClick={closeThen(async () => {
-                window.dispatchEvent(new CustomEvent("birdsong:find-sessions"));
+                sendWindowEvent("birdsong:find-sessions");
               })}
             >
               <FindHistoryIcon />
