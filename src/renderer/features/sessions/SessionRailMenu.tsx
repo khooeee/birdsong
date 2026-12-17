@@ -30,7 +30,7 @@ export function SessionRailMenu({
   pinned: boolean;
   x: number;
   y: number;
-  /** Option was held on right-click: add the hidden Open Session Folder item. */
+  /** Option was held on right-click: add the hidden Open Session Data Folder item. */
   showOpenFolder: boolean;
   onRename: (session: Session) => void;
   onTags: (session: Session) => void;
@@ -120,7 +120,7 @@ export function SessionRailMenu({
         <>
           <div className="context-separator" role="separator" />
           <SessionRailMenuItem
-            label="Open Session Folder"
+            label="Open Session Data Folder"
             onSelect={() => void window.birdsong.openSessionFolder(session.id).catch(console.error)}
             onDismiss={onDismiss}
           />
