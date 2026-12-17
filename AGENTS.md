@@ -33,10 +33,12 @@ Read this before searching. When you add, move or rename a feature area, update 
 
 ## The apps
 
-- **Desktop** (Electron, TypeScript). `src/main/` is the Node side: agents, sessions, storage and the control server. `src/renderer/` is the React UI, with one folder per feature in `src/renderer/features/`. `src/shared/` holds types and pure helpers used by both. The renderer calls main through `window.birdsong` (`src/preload.ts`, typed by `src/shared/birdsongApi.ts`). Event payloads live in `src/shared/birdsongEvents.ts`. Handlers live in `src/main/registerIpc.ts` and the `register*Ipc.ts` files.
+- **Desktop** (Electron, TypeScript). `src/main/` is the Node side: agents, sessions, storage and the control server. `src/renderer/` is the React UI, with one folder per feature in `src/renderer/features/`. `src/shared/` holds types and pure helpers used by both. The renderer calls main through `window.birdsong` (`src/preload.ts`, typed by `src/shared/birdsongApi.ts`). Event payloads live in `src/shared/birdsongEvents.ts`. Handlers live in `src/main/registerIpc.ts` and the `register*Ipc.ts` files. Menu items, shortcuts and buttons reach the UI as the typed window events in `src/shared/windowEvents.ts`: send with `shortcuts/sendWindowEvent.ts`, listen with `shortcuts/listenForWindowEvents.ts`.
 - **iOS** (UIKit, Swift) in `ios/Birdsong/`. The Xcode project is generated from `ios/project.yml` and gitignored.
 - **Apple Watch** (SwiftUI) in `ios/BirdsongWatch/`. It uses Watch Connectivity with the iPhone relay in `ios/Birdsong/Watch/`, with shared messages in `ios/WatchShared/`. The Watch target is embedded in the iOS app.
 - **Daylight** (Android, Jetpack Compose, Kotlin) in `daylight-dc-1/app/src/main/java/com/khooeee/birdsong/`, written `<daylight>/` below.
+
+Reuse these before writing another copy: desktop `src/shared/isRecord.ts` and `errorMessage.ts`, `src/main/storage/KeyedQueue.ts` (one write at a time per key), `files/isFolder.ts`, renderer `settings/ReorderList.tsx` (drag lists) and `layout/paneWidth.ts` (side pane widths); iOS `Shared/` (`dismissButton`, `UIContentUnavailableConfiguration.message`, `styleAsCard`); Daylight `ui/LargeDialog.kt` and `network/RethrowIfCancelled.kt`.
 
 The phones are thin clients of the desktop's HTTP control server, reached over Tailscale:
 

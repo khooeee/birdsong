@@ -21,6 +21,7 @@ import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
@@ -30,7 +31,6 @@ import com.khooeee.birdsong.ui.ZoomControls
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.voice.VoiceButton
 import com.khooeee.birdsong.voice.VoiceController
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** The open session: its title and mic, streaming transcript, and the composer. */
@@ -71,7 +71,7 @@ fun TranscriptPane(
         bookmarkJump = bookmark
     }
     fun showBookmarkError(title: String, error: Exception) {
-        if (error is CancellationException) throw error
+        error.rethrowIfCancelled()
         onAlert(UserAlert(title, error.message.orEmpty()))
     }
     fun openBookmarks() {

@@ -10,7 +10,7 @@ import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
-import kotlinx.coroutines.CancellationException
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -58,9 +58,8 @@ class AgentHealthState(private val client: BirdsongClient, private val scope: Co
                 launch {
                     try {
                         health[agent.raw] = client.agentHealth(agent.raw)
-                    } catch (e: CancellationException) {
-                        throw e
                     } catch (e: Exception) {
+                        e.rethrowIfCancelled()
                         readErrors[agent.raw] = e.message ?: "Couldn't check ${agent.label}."
                     }
                 }
@@ -78,9 +77,8 @@ class AgentHealthState(private val client: BirdsongClient, private val scope: Co
                 val updates = client.startAgentUpdate(agent)
                 starting = null
                 apply(updates)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 starting = null
                 notes[agent] = AgentUpdateNote(ok = false, message = e.message ?: "Couldn't start the update.")
             }

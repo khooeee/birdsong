@@ -22,18 +22,10 @@ enum FindInHistoryEmptyState {
             return config
         }
         if let errorMessage {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "exclamationmark.triangle")
-            config.text = "Search failed"
-            config.secondaryText = errorMessage
-            return config
+            return .message("Search failed", detail: errorMessage, systemImage: "exclamationmark.triangle")
         }
         if !matchesQuery {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "magnifyingglass")
-            config.text = "Find in History"
-            config.secondaryText = "Type a query and tap Search."
-            return config
+            return .message("Find in History", detail: "Type a query and tap Search.", systemImage: "magnifyingglass")
         }
         if !hasResults {
             var config = UIContentUnavailableConfiguration.search()

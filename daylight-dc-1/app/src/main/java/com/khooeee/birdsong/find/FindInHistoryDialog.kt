@@ -3,10 +3,7 @@ package com.khooeee.birdsong.find
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +13,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,18 +39,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.RemoteEvent
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.EmptyState
-import com.khooeee.birdsong.ui.PaneHeader
+import com.khooeee.birdsong.ui.LargeDialog
 import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
@@ -122,9 +115,8 @@ fun FindInHistoryDialog(
                     }
                 searching = false
                 publishHits(pending.toList())
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 searching = false
                 errorMessage = e.message ?: "Search failed"
             }
@@ -141,83 +133,76 @@ fun FindInHistoryDialog(
     val showToggleAll = !searching && groups.isNotEmpty() && hits.size < 1000
     val allCollapsed = groups.isNotEmpty() && groups.all { it.sessionId in collapsed }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.9f), shape = MaterialTheme.shapes.large) {
-            Column {
-                PaneHeader("Find in History", subtitle = null) {
-                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier
-                            .weight(1f)
-                            .focusRequester(focusRequester)
-                            .submitOnEnter(enabled = trimmed.isNotEmpty()) { runSearch() },
-                        singleLine = true,
-                        shape = CircleShape,
-                        colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),
-                        placeholder = { Text("Search entire session history…") },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Filled.Clear, contentDescription = "Clear")
-                                }
-                            }
-                        },
-                    )
-                    OutlinedButton(onClick = ::runSearch, enabled = trimmed.isNotEmpty()) {
-                        Text("Search")
-                    }
-                }
-                if (searching || showToggleAll) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
-                        horizontalArrangement = if (searching) Arrangement.Center else Arrangement.End,
-                    ) {
-                        if (searching) {
-                            TextButton(onClick = {
-                                val id = activeSearchId ?: return@TextButton
-                                scope.launch { runCatching { client.stopFindInHistory(id) } }
-                            }) { Text("Show results now") }
-                        } else {
-                            TextButton(onClick = {
-                                collapsed = if (allCollapsed) emptySet() else groups.mapTo(mutableSetOf()) { it.sessionId }
-                            }) { Text(if (allCollapsed) "Expand all" else "Collapse all") }
+    LargeDialog("Find in History", onDismiss) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester)
+                    .submitOnEnter(enabled = trimmed.isNotEmpty()) { runSearch() },
+                singleLine = true,
+                shape = CircleShape,
+                colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),
+                placeholder = { Text("Search entire session history…") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Clear, contentDescription = "Clear")
                         }
                     }
+                },
+            )
+            OutlinedButton(onClick = ::runSearch, enabled = trimmed.isNotEmpty()) {
+                Text("Search")
+            }
+        }
+        if (searching || showToggleAll) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
+                horizontalArrangement = if (searching) Arrangement.Center else Arrangement.End,
+            ) {
+                if (searching) {
+                    TextButton(onClick = {
+                        val id = activeSearchId ?: return@TextButton
+                        scope.launch { runCatching { client.stopFindInHistory(id) } }
+                    }) { Text("Show results now") }
+                } else {
+                    TextButton(onClick = {
+                        collapsed = if (allCollapsed) emptySet() else groups.mapTo(mutableSetOf()) { it.sessionId }
+                    }) { Text(if (allCollapsed) "Expand all" else "Collapse all") }
                 }
-                HorizontalDivider()
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when {
-                        searching -> {
-                            val text = when {
-                                totalSessions > 0 && scanned >= totalSessions -> "Loading results…"
-                                totalSessions > 0 -> "Searching $scanned of $totalSessions sessions"
-                                else -> "Searching…"
-                            }
-                            EmptyState(text, loading = true)
-                        }
-                        errorMessage != null -> EmptyState("Search failed", errorMessage)
-                        !queryMatches -> EmptyState("Type a query and press Enter.")
-                        groups.isEmpty() -> EmptyState("No matches")
-                        else -> FindResultsList(
-                            groups = groups,
-                            collapsed = collapsed,
-                            query = searchedQuery.orEmpty(),
-                            onToggleGroup = { id ->
-                                collapsed = if (id in collapsed) collapsed - id else collapsed + id
-                            },
-                            onSelect = onSelect,
-                        )
+            }
+        }
+        HorizontalDivider()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                searching -> {
+                    val text = when {
+                        totalSessions > 0 && scanned >= totalSessions -> "Loading results…"
+                        totalSessions > 0 -> "Searching $scanned of $totalSessions sessions"
+                        else -> "Searching…"
                     }
+                    EmptyState(text, loading = true)
                 }
+                errorMessage != null -> EmptyState("Search failed", errorMessage)
+                !queryMatches -> EmptyState("Type a query and press Enter.")
+                groups.isEmpty() -> EmptyState("No matches")
+                else -> FindResultsList(
+                    groups = groups,
+                    collapsed = collapsed,
+                    query = searchedQuery.orEmpty(),
+                    onToggleGroup = { id ->
+                        collapsed = if (id in collapsed) collapsed - id else collapsed + id
+                    },
+                    onSelect = onSelect,
+                )
             }
         }
     }

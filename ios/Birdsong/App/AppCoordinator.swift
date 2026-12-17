@@ -77,10 +77,7 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill ?? store.load()?.link, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
-        pair.navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel,
-            primaryAction: UIAction { [weak pair] _ in pair?.dismiss(animated: true) }
-        )
+        pair.navigationItem.leftBarButtonItem = pair.dismissButton(.cancel)
         window.rootViewController?.present(UINavigationController(rootViewController: pair), animated: true)
     }
 

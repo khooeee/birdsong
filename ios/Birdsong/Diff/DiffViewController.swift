@@ -65,20 +65,13 @@ final class DiffViewController: UIViewController {
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
         var configuration: UIContentUnavailableConfiguration?
         if let failure {
-            var error = UIContentUnavailableConfiguration.empty()
-            error.text = "Couldn't load Git changes"
-            error.secondaryText = failure
-            error.button = .bordered()
-            error.button.title = "Retry"
-            error.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
-            configuration = error
+            configuration = .message(
+                "Couldn't load Git changes", detail: failure, retry: UIAction { [weak self] _ in self?.load() }
+            )
         } else if !loaded {
             configuration = .loading()
         } else if sections.isEmpty {
-            var empty = UIContentUnavailableConfiguration.empty()
-            empty.text = "No Git repositories"
-            empty.secondaryText = "Add a Git working folder in Files on your Mac."
-            configuration = empty
+            configuration = .message("No Git repositories", detail: "Add a Git working folder in Files on your Mac.")
         }
         contentUnavailableConfiguration = configuration
     }

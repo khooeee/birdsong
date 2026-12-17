@@ -159,9 +159,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         if !loaded {
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
         } else if turns.isEmpty {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.text = "No messages yet"
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message("No messages yet")
         } else {
             contentUnavailableConfiguration = nil
         }

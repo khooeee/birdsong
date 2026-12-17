@@ -149,21 +149,18 @@ class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListene
 
     // MARK: - Endings
 
-    private fun end(reason: String) {
-        if (finished) return
-        finished = true
-        socket.cancel()
-        releaseAudio()
-        scope.launch { onEnded?.invoke(this@DirectVoicePeer, reason) }
-    }
+    private fun end(reason: String) = finish { onEnded?.invoke(this, reason) }
 
     /** The Mac refused the call (voice stopped or moved): report it, don't retry. */
-    private fun refuse(message: String?) {
+    private fun refuse(message: String?) = finish { onRefused?.invoke(this, message) }
+
+    /** Ends the call once: closes the socket, releases audio, then reports how it ended. */
+    private fun finish(report: () -> Unit) {
         if (finished) return
         finished = true
         socket.cancel()
         releaseAudio()
-        scope.launch { onRefused?.invoke(this@DirectVoicePeer, message) }
+        scope.launch { report() }
     }
 
     private fun releaseAudio() {

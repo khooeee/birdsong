@@ -12,6 +12,7 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.network.StreamState
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.root.MainShortcutBindings
 import com.khooeee.birdsong.root.RailMode
@@ -19,7 +20,6 @@ import com.khooeee.birdsong.transcript.Drafts
 import com.khooeee.birdsong.transcript.TranscriptScrollPositions
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.voice.VoiceController
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -156,9 +156,8 @@ class MainViewModel(
             try {
                 val session = client.reopenSession(hit.sessionId)
                 selectMatch(session.id)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 mutableTargetHit.value = null
                 showAlert(UserAlert("Couldn't open session", e.message.orEmpty()))
             }
@@ -236,9 +235,8 @@ class MainViewModel(
         viewModelScope.launch {
             try {
                 client.cancel(session.id)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 showAlert(UserAlert("Couldn't stop agent", e.message.orEmpty()))
             }
         }

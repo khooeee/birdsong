@@ -31,10 +31,7 @@ final class TurnDetailsViewController: UIViewController, PullRequestSnoozing {
         super.viewDidLoad()
         title = "Turn Details"
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
+        navigationItem.rightBarButtonItem = dismissButton()
         collectionView.frame = view.bounds
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.delegate = self
@@ -72,17 +69,13 @@ final class TurnDetailsViewController: UIViewController, PullRequestSnoozing {
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
         if isGone {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.text = "This turn was removed"
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message("This turn was removed")
         } else if status != nil {
             contentUnavailableConfiguration = nil
         } else if case .offline(let message) = connection {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "exclamationmark.triangle")
-            config.text = "Can't load this turn"
-            config.secondaryText = message
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
+                "Can't load this turn", detail: message, systemImage: "exclamationmark.triangle"
+            )
         } else {
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
         }

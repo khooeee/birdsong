@@ -2,20 +2,11 @@ package com.khooeee.birdsong.turndetails
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,15 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.ui.EmptyState
-import com.khooeee.birdsong.ui.PaneHeader
+import com.khooeee.birdsong.ui.LargeDialog
 
 /**
  * One turn's prompt, thoughts, tool calls, steers, subagents and reply, live. Over the transcript, whose streams
@@ -58,21 +47,14 @@ fun TurnDetailsDialog(client: BirdsongClient, sessionId: String, turnId: String,
         else -> null
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(0.9f).fillMaxHeight(0.9f), shape = MaterialTheme.shapes.large) {
-            Column {
-                PaneHeader("Turn Details", subtitle) {
-                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") }
-                }
-                Box(Modifier.weight(1f)) {
-                    val offline = connection as? StreamState.Offline
-                    when {
-                        snapshot.gone -> EmptyState("This turn was removed")
-                        snapshot.status != null -> Steps(client, snapshot, openAtEnd)
-                        offline != null -> EmptyState("Can't load this turn", offline.message)
-                        else -> EmptyState(loading = true)
-                    }
-                }
+    LargeDialog("Turn Details", onDismiss, subtitle) {
+        Box(Modifier.weight(1f)) {
+            val offline = connection as? StreamState.Offline
+            when {
+                snapshot.gone -> EmptyState("This turn was removed")
+                snapshot.status != null -> Steps(client, snapshot, openAtEnd)
+                offline != null -> EmptyState("Can't load this turn", offline.message)
+                else -> EmptyState(loading = true)
             }
         }
     }

@@ -33,10 +33,10 @@ import com.khooeee.birdsong.model.GitDiffScope
 import com.khooeee.birdsong.model.GitFilePatch
 import com.khooeee.birdsong.model.GitFilePatch.Kind
 import com.khooeee.birdsong.network.DiffClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 
 @Composable
 internal fun DiffPatchPane(
@@ -56,9 +56,8 @@ internal fun DiffPatchPane(
     LaunchedEffect(client, sessionId, root, file, scope, fullContext, attempt) {
         try {
             patch = client.patch(sessionId, root, file, scope, fullContext)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            e.rethrowIfCancelled()
             failure = e.message ?: "Unknown error"
         }
     }

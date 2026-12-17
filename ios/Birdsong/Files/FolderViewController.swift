@@ -56,20 +56,17 @@ final class FolderViewController: UIViewController {
         if !loaded {
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
         } else if let failure {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "exclamationmark.triangle")
-            config.text = "Couldn't open this folder"
-            config.secondaryText = failure
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
+                "Couldn't open this folder", detail: failure, systemImage: "exclamationmark.triangle"
+            )
         } else if items.isEmpty {
-            var config = UIContentUnavailableConfiguration.empty()
             if case .workingFolders = location {
-                config.text = "No working folders"
-                config.secondaryText = "Add one in Files on your Mac."
+                contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
+                    "No working folders", detail: "Add one in Files on your Mac."
+                )
             } else {
-                config.text = "Empty folder"
+                contentUnavailableConfiguration = UIContentUnavailableConfiguration.message("Empty folder")
             }
-            contentUnavailableConfiguration = config
         } else {
             contentUnavailableConfiguration = nil
         }

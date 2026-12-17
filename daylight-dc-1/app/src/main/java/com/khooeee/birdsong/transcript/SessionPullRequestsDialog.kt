@@ -27,8 +27,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.sessions.GitHubPullRequest
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -51,9 +51,8 @@ internal fun SessionPullRequestsDialog(
         scope.launch {
             try {
                 operation()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (failure: Exception) {
+                failure.rethrowIfCancelled()
                 error = failure.message ?: "Couldn't update pull requests."
             } finally {
                 saving = false

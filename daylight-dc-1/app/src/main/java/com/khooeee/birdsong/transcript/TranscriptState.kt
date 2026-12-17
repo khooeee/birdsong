@@ -6,7 +6,7 @@ import com.khooeee.birdsong.model.SessionBookmarkSnapshot
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.EventSubscription
 import com.khooeee.birdsong.network.RemoteEvent
-import kotlinx.coroutines.CancellationException
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,9 +99,8 @@ class TranscriptState(
         scope.launch {
             try {
                 client.cancel(sessionId)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 onFailed(e)
             }
         }

@@ -15,10 +15,7 @@ class StackSheetViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
+        navigationItem.leftBarButtonItem = dismissButton()
         refreshButton.accessibilityLabel = "Refresh"
         navigationItem.rightBarButtonItem = refreshButton
 

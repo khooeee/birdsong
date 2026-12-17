@@ -35,13 +35,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.images.AttachButton
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -82,9 +82,8 @@ fun Composer(
                 try {
                     onSend(text)
                     dismissedSuggestion = suggestion?.id
-                } catch (error: CancellationException) {
-                    throw error
                 } catch (error: Exception) {
+                    error.rethrowIfCancelled()
                     onAlert(UserAlert("Couldn't reach Birdsong", error.message.orEmpty()))
                 } finally {
                     sending = false

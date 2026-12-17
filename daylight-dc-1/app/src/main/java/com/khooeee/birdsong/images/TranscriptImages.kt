@@ -19,7 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,13 +45,15 @@ sealed interface TranscriptImageLoad {
 
 /** Inline images a tool returned, stacked; tapping one opens the viewer, like the desktop's transcript images. */
 @Composable
-fun TranscriptImages(client: BirdsongClient, names: List<String>, modifier: Modifier = Modifier, onOpen: (String, List<String>) -> Unit) {
+fun TranscriptImages(client: BirdsongClient, names: List<String>, modifier: Modifier = Modifier) {
     if (names.isEmpty()) return
+    var viewing by remember { mutableStateOf<Int?>(null) }
     Column(modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (name in names) {
-            TranscriptImage(client, name, onClick = { onOpen(name, names) })
+        names.forEachIndexed { index, name ->
+            TranscriptImage(client, name, onClick = { viewing = index })
         }
     }
+    viewing?.let { ImageViewerDialog(client, names, it) { viewing = null } }
 }
 
 /** One saved transcript image: a thumbnail that loads async, tapping it opens the fullscreen viewer. */

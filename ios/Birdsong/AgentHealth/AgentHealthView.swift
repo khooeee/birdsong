@@ -15,12 +15,7 @@ final class AgentHealthView: UIStackView {
 
     init(_ model: Model, onUpdate: @escaping () -> Void) {
         super.init(frame: .zero)
-        axis = .vertical
-        spacing = 8
-        isLayoutMarginsRelativeArrangement = true
-        directionalLayoutMargins = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
-        backgroundColor = UIColor(resource: .raised)
-        layer.cornerRadius = 10
+        styleAsCard(spacing: 8)
 
         addArrangedSubview(UsageMeterView.label(model.name, style: .headline, color: .label))
         if let error = model.readError {

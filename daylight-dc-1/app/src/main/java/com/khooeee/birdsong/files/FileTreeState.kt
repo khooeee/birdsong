@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import com.khooeee.birdsong.model.DirEntry
 import com.khooeee.birdsong.model.WorkingFolder
 import com.khooeee.birdsong.network.FileClient
-import kotlin.coroutines.cancellation.CancellationException
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -43,9 +43,8 @@ class FileTreeState(private val files: FileClient, private val sessionId: String
                 roots = next
                 rootsError = null
                 expanded.filterValues { it }.keys.forEach(::load)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 rootsError = e.message ?: "Couldn't reach your Mac."
             }
         }
@@ -91,9 +90,8 @@ class FileTreeState(private val files: FileClient, private val sessionId: String
             folders[path] = try {
                 val listing = files.listFolder(path, sessionId)
                 listing.entries?.let { Folder.Loaded(it) } ?: Folder.Failed(listing.error ?: "Couldn't read this folder.")
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 Folder.Failed(e.message ?: "Couldn't reach your Mac.")
             }
         }

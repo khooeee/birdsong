@@ -3,7 +3,7 @@ package com.khooeee.birdsong.transcript
 import android.content.SharedPreferences
 import com.khooeee.birdsong.model.ComposerDraft
 import com.khooeee.birdsong.network.BirdsongClient
-import kotlinx.coroutines.CancellationException
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -99,9 +99,8 @@ class Drafts(
             val sending = entry.pending ?: return
             try {
                 receive(id, client.drafts.save(id, sending.text))
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                error.rethrowIfCancelled()
                 // Keep the local edit for the next reconnect or edit.
                 return
             }

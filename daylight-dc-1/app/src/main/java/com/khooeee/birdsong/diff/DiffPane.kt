@@ -40,10 +40,10 @@ import com.khooeee.birdsong.model.GitDiffFile
 import com.khooeee.birdsong.model.GitDiffScope
 import com.khooeee.birdsong.model.GitDiffSnapshot
 import com.khooeee.birdsong.network.DiffClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 
 private data class SelectedFile(val root: String, val file: GitDiffFile)
 
@@ -62,9 +62,8 @@ fun DiffPane(client: DiffClient, sessionId: String, modifier: Modifier = Modifie
         failure = null
         try {
             snapshot = client.snapshot(sessionId, scope)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            e.rethrowIfCancelled()
             failure = e.message ?: "Unknown error"
         }
         loading = false

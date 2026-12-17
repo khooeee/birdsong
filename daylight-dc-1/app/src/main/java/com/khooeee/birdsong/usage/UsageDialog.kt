@@ -25,7 +25,7 @@ import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.UsageAgent
 import com.khooeee.birdsong.model.UsageResetCredit
 import com.khooeee.birdsong.network.BirdsongClient
-import kotlinx.coroutines.CancellationException
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -49,9 +49,8 @@ fun UsageDialog(client: BirdsongClient, onDismiss: () -> Unit) {
         error = null
         val list = try {
             client.usageAgents()
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            e.rethrowIfCancelled()
             error = e.message ?: "Couldn't read usage."
             return@LaunchedEffect
         }
@@ -61,9 +60,8 @@ fun UsageDialog(client: BirdsongClient, onDismiss: () -> Unit) {
                 launch {
                     usage[agent.agent] = try {
                         client.usage(agent.agent)
-                    } catch (e: CancellationException) {
-                        throw e
                     } catch (e: Exception) {
+                        e.rethrowIfCancelled()
                         AgentUsage(agent.agent, agent.name, error = e.message ?: "Couldn't read usage.")
                     }
                 }
@@ -80,9 +78,8 @@ fun UsageDialog(client: BirdsongClient, onDismiss: () -> Unit) {
                 val message = resetOutcomeText(client.useResetCredit(agent, credit.id))
                 resetNotice = message
                 if (message == null) revision++
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 resetNotice = e.message ?: "Couldn't use reset."
             } finally {
                 resetting = false

@@ -24,10 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,9 +55,8 @@ fun AttachButton(
             try {
                 val images = withContext(Dispatchers.Default) { load() }
                 onAttached(images.map { client.images.upload(it, sessionId) })
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 onAlert(UserAlert("Couldn't attach the image", e.message.orEmpty()))
             } finally {
                 uploading = false
