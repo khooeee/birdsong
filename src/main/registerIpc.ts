@@ -19,6 +19,7 @@ import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
 import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
 import type { SessionManager } from "./sessions/SessionManager";
+import { openSessionFolder } from "./sessions/openSessionFolder";
 import { submitComposerEntry } from "./sessions/submitComposerEntry";
 import type { ControlServer } from "./control/ControlServer";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
@@ -115,6 +116,7 @@ export function registerIpc({
   ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });
+  ipcMain.handle("sessions:openFolder", (_e, sessionId: string) => openSessionFolder(requireSession(sessionId).id));
   ipcMain.handle("sessions:setActive", (_e, tabId: string) =>
     sessions.setActiveTab(tabId),
   );

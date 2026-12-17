@@ -81,7 +81,7 @@ export function SessionList({
 
   const openSessionMenu = useCallback((e: ReactMouseEvent, session: Session) => {
     e.preventDefault();
-    setMenu({ session, x: e.clientX, y: e.clientY });
+    setMenu({ session, x: e.clientX, y: e.clientY, altKey: e.altKey });
   }, [setMenu]);
 
   const selectWithKeyboard = (row: HTMLElement) => {
@@ -191,6 +191,7 @@ export function SessionList({
             pinned={pinned.some((session) => session.id === menuSession.id)}
             x={menu.x}
             y={menu.y}
+            showOpenFolder={menu.altKey}
             onRename={setRename}
             onTags={setTagging}
             onFork={onFork}

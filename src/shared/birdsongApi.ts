@@ -89,6 +89,8 @@ export interface BirdsongApi {
   /** Cancels the snooze and moves the session to the top of Recent, not Pinned. */
   cancelSnoozeToRecent: (sessionId: string) => Promise<void>;
   setSessionUnread: (sessionId: string, unread: boolean) => Promise<void>;
+  /** Opens the folder holding the session's saved data in Finder, not its project folder. */
+  openSessionFolder: (sessionId: string) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
   /** Show the Home session, starting it if needed; false when Home is off. */
   openHome: () => Promise<boolean>;

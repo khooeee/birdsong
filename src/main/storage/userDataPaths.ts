@@ -13,8 +13,13 @@ function settingsPath(name: string) {
   return () => path.join(settingsDir(), name);
 }
 
+/** Where Birdsong keeps one session's data, not the project folder its agent works in. */
+export function sessionDir(sessionId: string): string {
+  return path.join(sessionsDir(), sessionId);
+}
+
 function sessionPath(name: string) {
-  return (sessionId: string) => path.join(sessionsDir(), sessionId, name);
+  return (sessionId: string) => path.join(sessionDir(sessionId), name);
 }
 
 export const statePath = settingsPath("birdsong.json");
