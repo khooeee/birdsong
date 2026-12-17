@@ -25,13 +25,9 @@ export function CurrentSnooze({ sessionId, snooze, disabled, onError }: {
   };
 
   const label = snoozeLabel(snooze);
-  const preview = snooze.prompt && `Prompt: ${snooze.prompt}`;
   return (
     <div className="snooze-current">
-      <span className="snooze-current-text">
-        <span>{label}</span>
-        {preview && <span className="snooze-current-prompt" title={preview}>{preview}</span>}
-      </span>
+      <span className="snooze-current-text">{label}</span>
       <button type="button" className="btn snooze-current-cancel" aria-label={`Cancel: ${label}`}
         data-tooltip="Cancel snooze" disabled={disabled || cancelling} onClick={() => void cancel()}>×</button>
     </div>

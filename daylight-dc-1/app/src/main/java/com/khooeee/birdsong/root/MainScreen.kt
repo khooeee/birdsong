@@ -38,8 +38,8 @@ import com.khooeee.birdsong.agenthealth.AgentHealthDialog
 import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
 import com.khooeee.birdsong.find.FindInHistoryDialog
-import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
+import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
@@ -91,8 +91,6 @@ fun MainScreen(
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
-    // The pull request the Snooze dialog starts with; null when opened from the rail.
-    var snoozePrefill by remember { mutableStateOf<PullRequestSnooze?>(null) }
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
@@ -175,10 +173,7 @@ fun MainScreen(
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
-                    onSnooze = {
-                        snoozePrefill = null
-                        snoozing = it
-                    },
+                    onSnooze = { snoozing = it },
                     mode = railMode,
                     onMode = model::setRailMode,
                     onCollapse = { railCollapsed = true },
@@ -188,9 +183,8 @@ fun MainScreen(
                 // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
                 VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             }
-            val snoozePullRequest: (PullRequestSnooze) -> Unit = {
-                snoozePrefill = it
-                snoozing = model.activeSession()
+            val snoozePullRequest: (String, SnoozeType) -> Unit = { url, type ->
+                model.activeSession()?.let { model.actions.snoozeForPullRequest(it, url, type) }
             }
             CompositionLocalProvider(LocalPullRequestSnooze provides snoozePullRequest, LocalSnoozeTypes provides snoozeTypes) {
                 DetailPane(
@@ -242,7 +236,6 @@ fun MainScreen(
             session,
             sessions = list?.let { it.pinned + it.unpinned }.orEmpty(),
             types = snoozeTypes,
-            prefill = snoozePrefill,
             onDismiss = { snoozing = null },
         )
     }

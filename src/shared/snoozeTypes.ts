@@ -23,7 +23,7 @@ export const SNOOZE_TYPES = [
   },
   {
     key: "session", type: "session", kind: "session", label: "another session finishes",
-    description: "Wait for running and queued turns. Wakes immediately if idle, without a prompt if closed.",
+    description: "Wait for running and queued turns. Wakes immediately if idle, or when it is closed.",
     inputs: { afterSessionId: "Another Birdsong session's id" }, workflow: null,
   },
   github("checks", "GitHub PR checks finish", "checks", "Wait for checks on the latest commit.",

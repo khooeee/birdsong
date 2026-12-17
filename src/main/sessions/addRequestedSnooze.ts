@@ -42,7 +42,7 @@ export async function addRequestedSnooze(sessions: SessionManager, sessionId: st
   if (keys.length !== 1 || !Object.hasOwn(entry.inputs, keys[0])) {
     throw new Error(`Give exactly one input for ${entry.type}: ${Object.keys(entry.inputs).join(" or ")}.`);
   }
-  const { prompt, rememberPullRequest } = fields;
+  const { rememberPullRequest } = fields;
   if (rememberPullRequest !== undefined && typeof rememberPullRequest !== "boolean") {
     throw new Error("rememberPullRequest must be a boolean");
   }
@@ -53,15 +53,15 @@ export async function addRequestedSnooze(sessions: SessionManager, sessionId: st
       snooze = await snoozes.snoozeInGroup(sessionId, inputs.group);
       break;
     case "session":
-      snooze = await snoozes.snoozeAfterSession(sessionId, inputs.afterSessionId, prompt);
+      snooze = await snoozes.snoozeAfterSession(sessionId, inputs.afterSessionId);
       break;
     case "pullRequest":
-      snooze = await snoozes.snoozeForPullRequest(sessionId, inputs.url, entry.key, prompt, rememberPullRequest);
+      snooze = await snoozes.snoozeForPullRequest(sessionId, inputs.url, entry.key, rememberPullRequest);
       break;
     case "time": {
       const { at, inMinutes } = inputs;
       if (inMinutes !== undefined && typeof inMinutes !== "number") throw new Error("inMinutes must be a number");
-      snooze = await snoozes.snooze(sessionId, at, inMinutes, prompt);
+      snooze = await snoozes.snooze(sessionId, at, inMinutes);
       break;
     }
   }

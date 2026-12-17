@@ -119,12 +119,11 @@ class BirdsongClient(val config: ServerConfig) {
 
     /** Snoozes with an enabled type from the desktop and its inputs. Replaces any snooze the session has. */
     suspend fun snoozeSession(
-        sessionId: String, type: String, inputs: Map<String, String>, prompt: String?, rememberUrl: Boolean?,
+        sessionId: String, type: String, inputs: Map<String, String>, rememberUrl: Boolean?,
     ) {
         val body = buildJsonObject {
             put("type", type)
             putJsonObject("inputs") { inputs.forEach { (key, value) -> put(key, value) } }
-            prompt?.let { put("prompt", it) }
             rememberUrl?.let { put("rememberPullRequest", it) }
         }
         http.send(listOf("sessions", sessionId, "snooze"), "POST", body)

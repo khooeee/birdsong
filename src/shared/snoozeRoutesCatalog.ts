@@ -44,7 +44,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze and drops its prompt unsent. When the snooze ends, Birdsong pins the session. Automatic triggers can also send a prompt. Home stays pinned. Pinning cancels the snooze, including on Home.",
+      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze. When the snooze ends, Birdsong pins the session and adds a notice, without prompting the agent. Home stays pinned. Pinning cancels the snooze, including on Home.",
       body: {
         type: "string — enabled type from GET /snooze-types. Omit type and inputs only for legacy requests below",
         inputs: "object — inputs for the type, e.g. { url } for github.approval or { inMinutes } for time",
@@ -57,7 +57,6 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
         afterSessionId: "optional string — another session's id; ends when it finishes its running and queued turns, at once if it is idle",
         group: "optional string — group name; the snooze waits for an explicit group wake",
         rememberPullRequest: "optional boolean — remember a pasted PR URL in the session (default true)",
-        prompt: "optional string — for automatic triggers, queues behind any running turn when the snooze ends (not if a watched session is closed)",
       },
       response: {
         sessionId: "string",
@@ -85,7 +84,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "DELETE",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Cancel the session's snooze without sending its prompt, and pin the session.",
+      summary: "Cancel the session's snooze and pin the session.",
       response: { sessionId: "string", pinned: "boolean", ok: "true" },
       example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze`,
     },

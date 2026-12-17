@@ -9,24 +9,23 @@ type Ended = {
   session: ManagedSession;
   snooze: SessionSnooze;
   end: SnoozeEnd;
-  prompt?: string;
 };
 
 /**
- * Wakes snoozed sessions into Pinned, each with its notice and prompt. Home keeps its place, and replaced or
- * cancelled snoozes are skipped. `workflow` takes the place of the prompt when a workflow was waiting on the snooze.
- * The returned promise tracks persistence of the rail and snooze state. Notices and prompts follow independently.
+ * Wakes snoozed sessions into Pinned, each with its notice. Home keeps its place, and replaced or cancelled snoozes
+ * are skipped. `workflow` returns what carries a workflow on when it was waiting on the snooze.
+ * The returned promise tracks persistence of the rail and snooze state. Notices and workflows follow independently.
  */
 export function endSnoozes(
   deps: SessionDeps, ended: Ended[],
   workflow: (session: ManagedSession, snooze: SessionSnooze, end: SnoozeEnd) => (() => Promise<void>) | undefined,
 ): Promise<void> {
   const { state, persistence } = deps;
-  const notices = ended.flatMap(({ session, snooze, end, prompt }) => {
+  const notices = ended.flatMap(({ session, snooze, end }) => {
     if (session.snooze !== snooze) return [];
     delete session.snooze;
     state.railLists = pinSessionInLists(state.railLists, session.id);
-    return [{ sessionId: session.id, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) ?? prompt }];
+    return [{ sessionId: session.id, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) }];
   });
   if (!notices.length) return Promise.resolve();
   state.emitSessions();

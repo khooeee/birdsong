@@ -4,10 +4,11 @@ import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { snoozeGroupName } from "../../shared/snoozeGroupName";
-import { cleanSnoozePrompt } from "../sessions/cleanSnoozePrompt";
 
-function readTrigger(fields: Record<string, unknown>): SessionSnooze | undefined {
-  const { kind, until, url, condition, sessionId, title } = fields;
+/** A saved snooze, or undefined when it is missing or damaged. */
+export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const { kind, until, url, condition, sessionId, title, group } = raw as Record<string, unknown>;
   if (kind === "time") {
     return typeof until === "number" && Number.isFinite(new Date(until).getTime()) ? { kind, until } : undefined;
   }
@@ -22,23 +23,8 @@ function readTrigger(fields: Record<string, unknown>): SessionSnooze | undefined
     return { kind, sessionId, title: sessionTitleLine(typeof title === "string" ? title : "") };
   }
   if (kind === "manual") {
-    const group = snoozeGroupName(fields.group);
-    if (group) return { kind, group };
+    const name = snoozeGroupName(group);
+    if (name) return { kind, group: name };
   }
   return undefined;
-}
-
-/** A saved snooze, or undefined when it is missing or damaged. A damaged prompt is dropped; the snooze still wakes. */
-export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const fields = raw as Record<string, unknown>;
-  const snooze = readTrigger(fields);
-  if (!snooze || snooze.kind === "manual") return snooze;
-  try {
-    const prompt = cleanSnoozePrompt(fields.prompt);
-    if (prompt) snooze.prompt = prompt;
-  } catch {
-    // Only the prompt is lost.
-  }
-  return snooze;
 }

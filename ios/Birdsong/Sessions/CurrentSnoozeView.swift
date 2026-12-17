@@ -28,23 +28,12 @@ final class CurrentSnoozeView: UIStackView {
         title.font = .preferredFont(forTextStyle: .body)
         title.adjustsFontForContentSizeCategory = true
         title.numberOfLines = 0
-        let text = UIStackView(arrangedSubviews: [title])
-        text.axis = .vertical
-        if let promptText = snooze.prompt {
-            let prompt = UILabel()
-            prompt.text = "Prompt: \(promptText)"
-            prompt.font = .preferredFont(forTextStyle: .footnote)
-            prompt.adjustsFontForContentSizeCategory = true
-            prompt.textColor = .secondaryLabel
-            prompt.numberOfLines = 2
-            text.addArrangedSubview(prompt)
-        }
         cancelButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
         cancelButton.tintColor = .secondaryLabel
         cancelButton.accessibilityLabel = "Cancel snooze: \(snooze.label)"
         cancelButton.addAction(UIAction { [weak self] _ in self?.onCancel?() }, for: .primaryActionTriggered)
         cancelButton.setContentHuggingPriority(.required, for: .horizontal)
-        let row = UIStackView(arrangedSubviews: [text, cancelButton])
+        let row = UIStackView(arrangedSubviews: [title, cancelButton])
         row.alignment = .center
         row.spacing = 8
         return row

@@ -59,18 +59,8 @@
 }
 
 .snooze-current-text {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
-}
-
-.snooze-current-prompt {
-  overflow: hidden;
-  color: var(--text);
-  font-size: var(--font-ui-size);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .snooze-current-cancel {

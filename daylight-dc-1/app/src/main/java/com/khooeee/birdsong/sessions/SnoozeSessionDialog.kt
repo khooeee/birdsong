@@ -2,13 +2,11 @@ package com.khooeee.birdsong.sessions
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,11 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.khooeee.birdsong.model.PullRequestSnooze
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -37,7 +33,7 @@ private const val LAST_GROUP_KEY = "lastSnoozeGroup"
 
 /**
  * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
- * `types` are the desktop's enabled choices in order. `prefill` starts it on a pull request and condition.
+ * `types` are the desktop's enabled choices in order.
  */
 @Composable
 fun SnoozeSessionDialog(
@@ -45,7 +41,6 @@ fun SnoozeSessionDialog(
     session: Session,
     sessions: List<Session>,
     types: List<SnoozeType>?,
-    prefill: PullRequestSnooze?,
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -53,7 +48,7 @@ fun SnoozeSessionDialog(
     val preferences = remember(context) { context.getSharedPreferences("snooze", Context.MODE_PRIVATE) }
     val groups = remember(sessions) { sessions.snoozeGroups() }
     var group by remember(session.id) { mutableStateOf(preferences.getString(LAST_GROUP_KEY, "Review") ?: "Review") }
-    var selection by remember(session.id) { mutableStateOf(prefill?.condition) }
+    var selection by remember(session.id) { mutableStateOf<String?>(null) }
     // A type turned off on the Mac while open falls back to the first one left.
     val choice = types?.firstOrNull { it.key == selection } ?: types?.firstOrNull()
     val kind = choice?.kind
@@ -69,12 +64,9 @@ fun SnoozeSessionDialog(
         .takeIf { kind == "session" }
     var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
     val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse) }
-    // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
-    val unsavedUrl = prefill?.url?.takeIf { url -> saved.none { it.url == url } }
-    var pickedUrl by remember(session.id) { mutableStateOf(if (unsavedUrl != null) "" else prefill?.url) }
-    var pastedUrl by remember(session.id) { mutableStateOf(unsavedUrl.orEmpty()) }
+    var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
+    var pastedUrl by remember(session.id) { mutableStateOf("") }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
-    var prompt by remember(session.id) { mutableStateOf("") }
     var cancelled by remember(session.id) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -111,11 +103,10 @@ fun SnoozeSessionDialog(
         }
         saving = true
         error = null
-        val wakePrompt = prompt.takeIf { kind != "manual" }
         val rememberUrl = selectedUrl.isNullOrEmpty().takeIf { watchesPullRequest }
         scope.launch {
             try {
-                client.snoozeSession(session.id, choice.type, inputs, wakePrompt, rememberUrl)
+                client.snoozeSession(session.id, choice.type, inputs, rememberUrl)
                 inputs["group"]?.let { preferences.edit().putString(LAST_GROUP_KEY, it).apply() }
                 onDismiss()
             } catch (cancelled: CancellationException) {
@@ -201,17 +192,6 @@ fun SnoozeSessionDialog(
                             },
                             onError = { error = it },
                             enabled = !saving,
-                        )
-                    }
-                    if (kind != "manual") {
-                        OutlinedTextField(
-                            value = prompt,
-                            onValueChange = { prompt = it },
-                            label = { Text("Prompt") },
-                            placeholder = { Text("Optional") },
-                            minLines = 3,
-                            enabled = !saving,
-                            modifier = Modifier.fillMaxWidth().submitOnEnter(enabled = canSnooze, onSubmit = ::snooze),
                         )
                     }
                 }

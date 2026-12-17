@@ -24,7 +24,7 @@ export async function promptSession(
   clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
   session.promptSuggestion = undefined;
-  // Pinning would end a snooze and drop its prompt, so snoozed sessions stay snoozed.
+  // Pinning would end a snooze, so snoozed sessions stay snoozed.
   if (fromUser && getAppSettings().pinOnSend && !isSessionSnoozed(session)) {
     state.railLists = pinSessionInLists(state.railLists, session.id);
   }
