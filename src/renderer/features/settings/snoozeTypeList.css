@@ -1,22 +1,8 @@
-.snooze-types {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
 .snooze-types li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--space-2);
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
 }
 
-.snooze-types li + li { border-top: 1px solid var(--border); }
-.snooze-types .drop-above { box-shadow: inset 0 2px var(--accent-2); }
-.snooze-types .drop-below { box-shadow: inset 0 -2px var(--accent-2); }
 .snooze-types li > label { grid-column: 2; }
 .snooze-types li > span { grid-column: 3; font-size: var(--font-ui-size); color: var(--text); text-align: end; }
 
@@ -29,16 +15,3 @@
 }
 
 .snooze-time-defaults label { white-space: nowrap; }
-
-.snooze-grip {
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  border-radius: var(--radius-sm);
-  cursor: grab;
-  font-size: 18px;
-}
-
-.snooze-grip:hover { background: var(--sidebar-item-hover); }
-.snooze-grip:focus-visible { outline: 2px solid var(--accent-2); }

@@ -7,6 +7,7 @@ import { stepCountLabel } from "./stepCountLabel";
 import type { useWorkflowsEditor } from "./useWorkflowsEditor";
 import { WorkflowForm } from "./WorkflowForm";
 import "../crons/crons.css";
+import "../settings/settingsCards.css";
 import "./workflows.css";
 
 /** Settings → Workflows. Keep the list in place behind the editor. */
@@ -28,9 +29,9 @@ export function WorkflowsSettingsFields({ editor, busy, snoozeTypes }: {
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading workflows…</p>}
       {snapshot && !snapshot.errors.length && !workflows.length && <p className="crons-hint">No workflows yet.</p>}
-      <ul className="workflow-list">
+      <ul className="settings-cards">
         {workflows.map((workflow, index) => (
-          <li key={workflow.name} className="workflow-card">
+          <li key={workflow.name} className="settings-card workflow-card">
             <button type="button" className="workflow-card-open" disabled={blocked}
               aria-label={`Edit workflow: ${workflow.name}`} onClick={() => edit(index)}>
               <strong>{workflow.name}</strong>

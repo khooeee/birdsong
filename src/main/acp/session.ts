@@ -12,18 +12,14 @@ import { connectAcpAgent } from "./connectAcpAgent";
 import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
-import type { LegacyAgentMode } from "./LegacyAgentMode";
+import type { AttachOptions } from "./AttachOptions";
+import { restoreSessionConfig } from "./restoreSessionConfig";
 import type { SessionConfigOptions } from "./SessionConfigOptions";
 import { sessionConnectionHandlers } from "./sessionConnectionHandlers";
 import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
 import { withLoginHint } from "./withLoginHint";
-
-type AttachOptions = {
-  quiet?: boolean;
-  legacyMode?: { choice: LegacyAgentMode; forget: () => void };
-};
 
 export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
@@ -159,18 +155,9 @@ export class AcpSession extends SharedAgentConnection {
   private async finishOpening(
     options: acp.SessionConfigOption[] | null | undefined,
     config: SessionModelConfig | null,
-    { legacyMode, preferredConfig }: AttachOptions & { preferredConfig?: SessionModelConfig } = {},
+    extra: AttachOptions & { preferredConfig?: SessionModelConfig } = {},
   ): Promise<void> {
-    this.config.note(options);
-    await this.config.restore(config);
-    if (preferredConfig) await this.config.restore(preferredConfig).catch(() => undefined);
-    if (legacyMode) {
-      try {
-        if (await this.config.restoreLegacyMode(legacyMode.choice)) legacyMode.forget();
-      } catch (error) {
-        console.warn("[acp] Could not restore the mode used before Plan mode:", error);
-      }
-    }
+    await restoreSessionConfig(this.config, options, config, extra);
     this.pipeline.runner.reportReady();
   }
 

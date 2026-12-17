@@ -31,7 +31,7 @@ import { SettingsSearch } from "./SettingsSearch";
 import type { SettingsSearchResult } from "./SettingsSearchResult";
 import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
-import { SnoozeSettingsFields } from "./SnoozeSettingsFields";
+import { SnoozeTypeList } from "./SnoozeTypeList";
 import { TerminalCommandFields } from "./TerminalCommandFields";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
@@ -237,7 +237,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     voice: <VoiceSettingsFields {...fields} />,
     crons: <CronsSettingsFields editor={crons} busy={busy}
       workflowNames={workflows.snapshot?.workflows.map(({ name }) => name) ?? []} />,
-    snoozes: <SnoozeSettingsFields {...fields} />,
+    snoozes: <SnoozeTypeList {...fields} />,
     workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} snoozeTypes={draft.snoozeTypes} />,
   };
 

@@ -1,7 +1,7 @@
 import { getAppSettingsCache } from "../settings/appSettingsCache";
-import { applyRailWidth } from "./railWidth";
+import { railWidth } from "./railWidth";
 
 /** Re-apply the stored rail width against the current window (no persist). */
 export function reclampRailWidth(): number {
-  return applyRailWidth(getAppSettingsCache().railWidth, false);
+  return railWidth.apply(getAppSettingsCache().railWidth);
 }
