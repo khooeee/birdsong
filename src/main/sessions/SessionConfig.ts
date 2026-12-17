@@ -1,30 +1,19 @@
 import type { BrowserWindow } from "electron";
-import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
-import { hasLongChoiceList } from "../../shared/hasLongChoiceList";
-import { configChoices, type SessionConfigSelect } from "../../shared/sessionConfigSelect";
+import { configChoices } from "../../shared/sessionConfigSelect";
 import type { SessionConfigOptions } from "../acp/SessionConfigOptions";
-import { showConfigOptionMenu } from "../contextMenus/showConfigOptionMenu";
+import { showEffortMenu } from "../contextMenus/showEffortMenu";
 import type { SessionDeps } from "./SessionDeps";
 
 /** Desktop and remote model and effort pickers connect the session's agent on demand. */
 export class SessionConfig {
   constructor(private readonly deps: SessionDeps) {}
 
-  /** Native menus can't hold a filter box, so a long model list is returned for the window to show instead. */
-  async showMenu(
-    win: BrowserWindow | null,
-    sessionId: string,
-    category: ConfigMenuCategory,
-  ): Promise<SessionConfigSelect[] | null> {
+  /** Pop up the effort choices as a native menu and apply the pick. */
+  async showEffortMenu(win: BrowserWindow | null, sessionId: string): Promise<void> {
     const config = await this.connect(sessionId);
-    const { options } = config.pickers();
-    if (category === "model" && options.some((option) => option.category === category && hasLongChoiceList(option))) {
-      return options;
-    }
-    const choice = await showConfigOptionMenu(win, options, category);
+    const choice = await showEffortMenu(win, config.pickers().options);
     if (choice) await config.set(choice.configId, choice.value);
-    return null;
   }
 
   async pickers(sessionId: string): Promise<SessionConfigPickers> {

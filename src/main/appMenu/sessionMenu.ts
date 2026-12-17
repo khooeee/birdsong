@@ -25,6 +25,7 @@ export function sessionMenu(win: () => BrowserWindow | null, bindings: Keybindin
       item("Mark as Unread / Read", "toggleUnread", "birdsong:mark-unread"),
       { type: "separator" },
       item("Focus Prompt", "focusPrompt", "birdsong:focus-prompt"),
+      item("Choose Model…", "chooseModel", "birdsong:choose-model"),
       item("Filter Sessions", "filterSessions", "birdsong:focus-filter"),
       item("Bookmarks", "openBookmarks", "birdsong:open-bookmarks"),
       item("Jump to Bottom", "jumpToBottom", "birdsong:jump-to-bottom"),

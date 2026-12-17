@@ -7,7 +7,7 @@ import type { ModelRow } from "./modelRows";
 import "./modelPopup.css";
 
 interface Props {
-  /** The control that opened it: the popup sits beside it and returns focus to it. */
+  /** The control it belongs to: the popup sits beside it. */
   source: RefObject<HTMLElement | null>;
   rows: ModelRow[];
   value: string;
@@ -17,7 +17,10 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A model list with a filter box, open while mounted. Escape or a click outside dismisses it. */
+/**
+ * A model list with a filter box, open while mounted. Escape or a click outside dismisses it.
+ * Closing it from the keyboard or with a pick returns focus to where it was.
+ */
 export function ModelPopup({ source, rows, value, onPick, onDismiss, children }: Props) {
   const listId = useId();
   const popup = useRef<HTMLDivElement>(null);
@@ -29,8 +32,14 @@ export function ModelPopup({ source, rows, value, onPick, onDismiss, children }:
   const active = found[index];
 
   useLayoutEffect(() => {
-    popup.current?.showPopover({ source: source.current ?? undefined });
+    const element = popup.current;
+    if (!element) return;
+    element.showPopover({ source: source.current ?? undefined });
+    // Keep the full list's height, so the filter box stays still while typing shortens the list.
+    element.style.height = `${element.getBoundingClientRect().height}px`;
     input.current?.focus();
+    // Removing an open popup would drop focus. Hiding it first gives focus back.
+    return () => element.hidePopover();
   }, [source]);
 
   useLayoutEffect(() => {

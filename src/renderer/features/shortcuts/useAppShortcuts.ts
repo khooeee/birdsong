@@ -28,6 +28,7 @@ import { useVoiceShortcut } from "./useVoiceShortcut";
 const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
 const openBookmarks = () => window.dispatchEvent(new CustomEvent("birdsong:open-bookmarks"));
 const jumpToBottom = () => window.dispatchEvent(new CustomEvent("birdsong:jump-to-bottom"));
+const chooseModel = () => window.dispatchEvent(new CustomEvent("birdsong:choose-model"));
 const openSnooze = () => window.dispatchEvent(new CustomEvent("birdsong:snooze-session"));
 
 /** Window-level shortcuts for the workspace and active session. */
@@ -96,6 +97,7 @@ export function useAppShortcuts({
   useFocusShortcut("openBookmarks", !blocked, openBookmarks);
   useFocusShortcut("snoozeSession", !blocked && !!activeSession, openSnooze);
   useFocusShortcut("jumpToBottom", !blocked && !!activeSession && mode === "sessions", jumpToBottom);
+  useFocusShortcut("chooseModel", !blocked && !!activeSession && mode === "sessions", chooseModel);
   useVoiceShortcut(blocked ? undefined : activeSession?.id);
   // Files mode keeps pin, fork (which goes back to Sessions), rename and tab history. Tab stepping stays off there: Ctrl+Tab steps files.
   useSessionShortcuts(pinned, unpinned, activeTabId, selectTab, blocked, filesMode, sessionFilter);
