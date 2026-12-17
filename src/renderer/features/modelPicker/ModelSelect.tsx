@@ -18,7 +18,9 @@ interface Props {
 export function ModelSelect({ label, rows, value, valueName, disabled, onChange }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  useModalShortcut("chooseModel", () => setOpen(!open && !disabled));
+  // Settings keeps its hidden sections mounted, and Keybindings there records keys.
+  const visible = () => button.current?.checkVisibility() ?? false;
+  useModalShortcut("chooseModel", () => setOpen(!open && !disabled), visible);
   return (
     <>
       <label>
