@@ -2,14 +2,17 @@ import {
   Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject,
 } from "react";
 import { isBareEscape } from "../shortcuts/isBareEscape";
-import { findModels } from "./findModels";
-import type { ModelRow } from "./modelRows";
-import "./modelPopup.css";
+import { findChoices } from "./findChoices";
+import type { ChoiceKind } from "./choiceKind";
+import { choiceLabels } from "./choiceLabels";
+import type { ChoiceRow } from "./choiceRows";
+import "./choicePopup.css";
 
 interface Props {
+  kind: ChoiceKind;
   /** The control it belongs to: the popup sits beside it. */
   source: RefObject<HTMLElement | null>;
-  rows: ModelRow[];
+  rows: ChoiceRow[];
   value: string;
   onPick: (value: string) => void;
   onDismiss: () => void;
@@ -18,17 +21,18 @@ interface Props {
 }
 
 /**
- * A model list with a filter box, open while mounted. Escape or a click outside dismisses it.
+ * A model or effort list with a filter box, open while mounted. Escape or a click outside dismisses it.
  * Closing it from the keyboard or with a pick returns focus to where it was.
  */
-export function ModelPopup({ source, rows, value, onPick, onDismiss, children }: Props) {
+export function ChoicePopup({ kind, source, rows, value, onPick, onDismiss, children }: Props) {
   const listId = useId();
+  const labels = choiceLabels[kind];
   const popup = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const activeRow = useRef<HTMLLIElement>(null);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(() => Math.max(0, rows.findIndex((row) => row.value === value)));
-  const found = findModels(rows, query);
+  const found = findChoices(rows, query);
   const active = found[index];
 
   useLayoutEffect(() => {
@@ -46,7 +50,7 @@ export function ModelPopup({ source, rows, value, onPick, onDismiss, children }:
     activeRow.current?.scrollIntoView({ block: "nearest" });
   }, [index, query]);
 
-  const pick = (row: ModelRow) => {
+  const pick = (row: ChoiceRow) => {
     popup.current?.hidePopover();
     if (row.value !== value) onPick(row.value);
   };
@@ -71,20 +75,20 @@ export function ModelPopup({ source, rows, value, onPick, onDismiss, children }:
   };
 
   return (
-    <div ref={popup} popover="auto" className="model-popup" role="dialog" aria-label="Choose a model" tabIndex={-1}
+    <div ref={popup} popover="auto" className="choice-popup" role="dialog" aria-label={labels.dialog} tabIndex={-1}
       onKeyDown={onKeyDown}
       onToggle={(event) => {
         if (event.newState === "closed") onDismiss();
       }}>
       <input
         ref={input}
-        className="model-popup-filter"
+        className="choice-popup-filter"
         role="combobox"
-        aria-label="Filter models"
+        aria-label={labels.filter}
         aria-expanded
         aria-controls={listId}
         aria-activedescendant={active ? `${listId}-${index}` : undefined}
-        placeholder="Filter models…"
+        placeholder={`${labels.filter}…`}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -94,28 +98,28 @@ export function ModelPopup({ source, rows, value, onPick, onDismiss, children }:
         }}
       />
       {/* Keep focus in the filter box when the list is clicked. */}
-      <ul id={listId} role="listbox" aria-label="Models" onMouseDown={(event) => event.preventDefault()}>
+      <ul id={listId} role="listbox" aria-label={labels.list} onMouseDown={(event) => event.preventDefault()}>
         {found.map((row, at) => (
           <Fragment key={at}>
             {row.group && row.group !== found[at - 1]?.group && (
-              <li className="model-popup-group" role="presentation">{row.group}</li>
+              <li className="choice-popup-group" role="presentation">{row.group}</li>
             )}
             <li
               id={`${listId}-${at}`}
               ref={at === index ? activeRow : undefined}
-              className={`model-popup-row${at === index ? " active" : ""}`}
+              className={`choice-popup-row${at === index ? " active" : ""}`}
               role="option"
               aria-selected={row.value === value}
               title={row.description ?? row.name}
               onClick={() => pick(row)}
             >
-              <span className="model-popup-check" aria-hidden="true">{row.value === value ? "✓" : ""}</span>
-              <span className="model-popup-name">{row.name}</span>
+              <span className="choice-popup-check" aria-hidden="true">{row.value === value ? "✓" : ""}</span>
+              <span className="choice-popup-name">{row.name}</span>
             </li>
           </Fragment>
         ))}
       </ul>
-      {!found.length && <div className="model-popup-empty" role="status">No matching models</div>}
+      {!found.length && <div className="choice-popup-empty" role="status">{labels.empty}</div>}
       {children}
     </div>
   );

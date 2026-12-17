@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { ChevronIcon } from "../explorer/ChevronIcon";
 import { useModalShortcut } from "../shortcuts/useModalShortcut";
-import { ModelPopup } from "./ModelPopup";
-import type { ModelRow } from "./modelRows";
+import { ChoicePopup } from "./ChoicePopup";
+import type { ChoiceKind } from "./choiceKind";
+import type { ChoiceRow } from "./choiceRows";
 
 interface Props {
+  kind: ChoiceKind;
   label: string;
-  rows: ModelRow[];
+  rows: ChoiceRow[];
   value: string;
   /** The current choice as the closed field shows it. */
   valueName: string;
@@ -14,13 +16,13 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-/** A dialog's model dropdown. It looks like `ModalSelect` and opens a list with a filter box. */
-export function ModelSelect({ label, rows, value, valueName, disabled, onChange }: Props) {
+/** A dialog's model or effort dropdown. It looks like `ModalSelect` and opens a list with a filter box. */
+export function ChoiceSelect({ kind, label, rows, value, valueName, disabled, onChange }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   // Settings keeps its hidden sections mounted, and Keybindings there records keys.
   const visible = () => button.current?.checkVisibility() ?? false;
-  useModalShortcut("chooseModel", () => setOpen(!open && !disabled), visible);
+  useModalShortcut(kind === "model" ? "chooseModel" : "chooseEffort", () => setOpen(!open && !disabled), visible);
   return (
     <>
       <label>
@@ -47,7 +49,7 @@ export function ModelSelect({ label, rows, value, valueName, disabled, onChange 
       </label>
       {/* Outside the label, which would pass clicks in the popup on to the button. */}
       {open && (
-        <ModelPopup source={button} rows={rows} value={value} onPick={onChange} onDismiss={() => setOpen(false)} />
+        <ChoicePopup kind={kind} source={button} rows={rows} value={value} onPick={onChange} onDismiss={() => setOpen(false)} />
       )}
     </>
   );

@@ -485,6 +485,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+Shift+M**: Open or close the model list, with the cursor in its filter box. **Up/Down** moves through models and **Enter** picks one. Also works in the New Session dialog and the workflow editor.
 
+**Cmd/Ctrl+Shift+T**: The same for the effort (thinking) level.
+
 **Cmd/Ctrl+Shift+F**: Find in History (searches all sessions on disk)
 
 **Cmd/Ctrl+N**: New session

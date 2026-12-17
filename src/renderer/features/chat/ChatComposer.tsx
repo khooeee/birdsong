@@ -8,8 +8,7 @@ import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
 import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
-import { ComposerEffortPick } from "./ComposerEffortPick";
-import { ComposerModelPick } from "./ComposerModelPick";
+import { ComposerConfigPick } from "./ComposerConfigPick";
 import { ComposerPrompt } from "./ComposerPrompt";
 import { ComposerResumeNotice } from "./ComposerResumeNotice";
 import { applyPromptImagePaste } from "./applyPromptImagePaste";
@@ -188,11 +187,11 @@ export function ChatComposer({
             <div className="composer-meta">
               {session.agent}
               {model && (
-                <ComposerModelPick key={`model-${session.id}`} sessionId={session.id} label={model}
+                <ComposerConfigPick key={`model-${session.id}`} sessionId={session.id} kind="model" label={model}
                   onError={showConfigError} />
               )}
               {effort && (
-                <ComposerEffortPick key={`effort-${session.id}`} sessionId={session.id}
+                <ComposerConfigPick key={`effort-${session.id}`} sessionId={session.id} kind="effort"
                   label={`${effort.toLowerCase()} effort`} onError={showConfigError} />
               )}
               {" · "}{session.status === "connecting" ? "Creating" : session.status}
