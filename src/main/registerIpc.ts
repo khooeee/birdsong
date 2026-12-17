@@ -141,9 +141,6 @@ export function registerIpc({
     await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
   });
   ipcMain.handle("session:configPickers", (_e, sessionId: string) => sessions.config.pickers(sessionId));
-  ipcMain.handle("session:effortMenu", (event, sessionId: string) =>
-    sessions.config.showEffortMenu(BrowserWindow.fromWebContents(event.sender), sessionId),
-  );
   ipcMain.handle("session:setConfigOption", (_e, sessionId: string, configId: string, value: string) =>
     sessions.config.setOption(sessionId, configId, value),
   );

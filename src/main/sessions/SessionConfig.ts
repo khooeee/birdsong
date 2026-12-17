@@ -1,20 +1,11 @@
-import type { BrowserWindow } from "electron";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import { configChoices } from "../../shared/sessionConfigSelect";
 import type { SessionConfigOptions } from "../acp/SessionConfigOptions";
-import { showEffortMenu } from "../contextMenus/showEffortMenu";
 import type { SessionDeps } from "./SessionDeps";
 
 /** Desktop and remote model and effort pickers connect the session's agent on demand. */
 export class SessionConfig {
   constructor(private readonly deps: SessionDeps) {}
-
-  /** Pop up the effort choices as a native menu and apply the pick. */
-  async showEffortMenu(win: BrowserWindow | null, sessionId: string): Promise<void> {
-    const config = await this.connect(sessionId);
-    const choice = await showEffortMenu(win, config.pickers().options);
-    if (choice) await config.set(choice.configId, choice.value);
-  }
 
   async pickers(sessionId: string): Promise<SessionConfigPickers> {
     return (await this.connect(sessionId)).pickers();

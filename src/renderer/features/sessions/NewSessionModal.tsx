@@ -146,14 +146,15 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       />
       <div className="new-session-config">
         <NewSessionConfigSelect
+          kind="model"
           label="Model"
-          filterable
           config={draft.options.find((option) => option.category === "model")}
           loading={draft.loading}
           disabled={busy || draft.updating}
           onChange={(value) => void draft.select("model", value)}
         />
         <NewSessionConfigSelect
+          kind="effort"
           label="Effort"
           config={draft.options.find((option) => option.category === "thought_level")}
           loading={draft.loading}

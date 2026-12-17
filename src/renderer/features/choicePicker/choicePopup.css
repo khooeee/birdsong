@@ -1,4 +1,4 @@
-.model-popup {
+.choice-popup {
   position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   inset: auto;
@@ -21,11 +21,11 @@
   box-shadow: var(--shadow-lg);
 }
 
-.model-popup:popover-open {
+.choice-popup:popover-open {
   display: flex;
 }
 
-.model-popup > .model-popup-filter {
+.choice-popup > .choice-popup-filter {
   flex: none;
   width: 100%;
   padding: 7px 10px;
@@ -35,16 +35,16 @@
   outline: none;
 }
 
-.model-popup > .model-popup-filter:focus {
+.choice-popup > .choice-popup-filter:focus {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   box-shadow: var(--ring);
 }
 
-.model-popup > .model-popup-filter::placeholder {
+.choice-popup > .choice-popup-filter::placeholder {
   color: var(--placeholder);
 }
 
-.model-popup > ul {
+.choice-popup > ul {
   flex: 1;
   min-height: 0;
   margin: 0;
@@ -54,17 +54,17 @@
   list-style: none;
 }
 
-.model-popup > ul:empty {
+.choice-popup > ul:empty {
   display: none;
 }
 
-.model-popup-group {
+.choice-popup-group {
   padding: 8px 10px 4px;
   color: var(--text);
   font-size: 0.85em;
 }
 
-.model-popup-row {
+.choice-popup-row {
   display: flex;
   gap: 6px;
   padding: 6px 10px;
@@ -74,28 +74,28 @@
   scroll-margin-top: 32px;
 }
 
-.model-popup-row:hover {
+.choice-popup-row:hover {
   background: var(--bg-2);
 }
 
-.model-popup-row.active {
+.choice-popup-row.active {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
 
-.model-popup-check {
+.choice-popup-check {
   flex: none;
   width: 1em;
 }
 
-.model-popup-name {
+.choice-popup-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.model-popup-empty {
+.choice-popup-empty {
   flex: 1;
   align-content: center;
   text-align: center;
@@ -103,7 +103,7 @@
 }
 
 /* Per-model settings, such as a fast mode, under the chat's model list. */
-.model-popup-setting {
+.choice-popup-setting {
   flex: none;
   display: flex;
   align-items: center;
@@ -112,6 +112,6 @@
   padding: 0 10px;
 }
 
-.model-popup-setting > select {
+.choice-popup-setting > select {
   min-width: 0;
 }

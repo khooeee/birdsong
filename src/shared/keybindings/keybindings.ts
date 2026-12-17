@@ -23,6 +23,7 @@ const keybindings = {
   zenMode: { label: "Toggle Zen Mode", keys: ["Primary+Slash"], desktop: "all" },
   focusPrompt: { label: "Focus Prompt", keys: ["Primary+I"], desktop: "all", daylight: "sessions" },
   chooseModel: { label: "Choose Model", keys: ["Primary+Shift+M"], desktop: "sessions" },
+  chooseEffort: { label: "Choose Effort", keys: ["Primary+Shift+T"], desktop: "sessions" },
   toggleVoice: { label: "Toggle Voice", keys: ["Primary+Shift+V"], desktop: "sessions" },
   filterSessions: { label: "Filter Sessions", keys: ["Primary+P"], desktop: "sessions", daylight: "all" },
   newSession: { label: "New Session", keys: ["Primary+N"], desktop: "sessions", daylight: "all" },

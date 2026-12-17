@@ -1,6 +1,6 @@
 import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
 
-export interface ModelRow {
+export interface ChoiceRow {
   value: string;
   name: string;
   description?: string | null;
@@ -9,8 +9,8 @@ export interface ModelRow {
 }
 
 /** A picker's choices as one flat list, in the agent's order. */
-export function modelRows(config: SessionConfigSelect): ModelRow[] {
-  return config.options.flatMap((entry): ModelRow[] =>
+export function choiceRows(config: SessionConfigSelect): ChoiceRow[] {
+  return config.options.flatMap((entry): ChoiceRow[] =>
     "group" in entry ? entry.options.map((option) => ({ ...option, group: entry.name })) : [entry],
   );
 }
