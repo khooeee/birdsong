@@ -2,6 +2,7 @@ package com.khooeee.birdsong.sessions
 
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
+import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.UserAlert
 import kotlinx.coroutines.CancellationException
@@ -37,6 +38,20 @@ class SessionActions(
                 onAlert(UserAlert(if (pin) "Couldn't pin session" else "Couldn't unpin session", e.message.orEmpty()))
             } finally {
                 pendingPins.update { it - sessionId }
+            }
+        }
+    }
+
+    /** From a pull request link. One that isn't saved on the session is kept, as a pasted one is. */
+    fun snoozeForPullRequest(session: Session, url: String, type: SnoozeType) {
+        val saved = session.pullRequestUrls.orEmpty().any { GitHubPullRequest.parse(it)?.url == url }
+        scope.launch {
+            try {
+                client.snoozeSession(session.id, type.type, mapOf("url" to url), rememberUrl = !saved)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                onAlert(UserAlert("Couldn't snooze session", error.message.orEmpty()))
             }
         }
     }

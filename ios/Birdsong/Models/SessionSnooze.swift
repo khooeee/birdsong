@@ -1,6 +1,6 @@
 import Foundation
 
-/// A session's snooze and what the Mac sends the agent when it ends.
+/// What a snoozed session waits for.
 struct SessionSnooze: Decodable, Sendable, Hashable {
     enum Trigger: Hashable, Sendable {
         /// When it ends, in epoch milliseconds.
@@ -11,10 +11,9 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
     }
 
     let trigger: Trigger
-    let prompt: String?
 
     private enum CodingKeys: String, CodingKey {
-        case kind, until, group, prompt
+        case kind, until, group
     }
 
     /// `kind` names the trigger; a PR watch or session's fields sit beside it.
@@ -25,11 +24,6 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
         case "session": trigger = .session(try SessionFinishSnooze(from: decoder))
         case "manual": trigger = .manual(group: try container.decode(String.self, forKey: .group))
         default: trigger = .time(until: try container.decode(Double.self, forKey: .until))
-        }
-        if case .manual = trigger {
-            prompt = nil
-        } else {
-            prompt = try container.decodeIfPresent(String.self, forKey: .prompt)
         }
     }
 

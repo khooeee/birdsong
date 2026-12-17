@@ -3,10 +3,7 @@ package com.khooeee.birdsong.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * A session's snooze and what the Mac sends the agent when it ends.
- * `kind` names the trigger; only its fields are set.
- */
+/** What a snoozed session waits for. `kind` names the trigger; only its fields are set. */
 @Serializable
 data class SessionSnooze(
     val kind: Kind = Kind.Time,
@@ -18,7 +15,6 @@ data class SessionSnooze(
     val sessionId: String? = null,
     val title: String? = null,
     val group: String? = null,
-    val prompt: String? = null,
 ) {
     @Serializable
     enum class Kind {

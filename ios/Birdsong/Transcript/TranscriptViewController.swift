@@ -189,11 +189,11 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         case .sessions(let list):
             let sessions = list.pinned + list.unpinned
             AppBadge.show(sessions)
-            snoozeMenu.update(sessions: sessions)
             let current = sessions.first { $0.id == session.id }
             composer.show(current, sessions: sessions)
             if let current {
                 session = current
+                snoozeMenu.update(current)
                 updateSubtitle()
                 pullRequests.update(current.pullRequestUrls)
                 modelConfigBar.modelConfig = current.modelConfig

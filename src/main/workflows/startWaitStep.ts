@@ -19,5 +19,5 @@ export async function startWaitStep(
   const url = run.pullRequestUrl ?? session.pullRequestUrls?.[0];
   if (!url) throw new Error("Add a GitHub PR to this session, then retry the snooze.");
   run.wait = { kind: "pullRequest", url, condition: step.until };
-  await snoozes.snoozeForPullRequest(session.id, url, step.until, undefined, false);
+  await snoozes.snoozeForPullRequest(session.id, url, step.until, false);
 }

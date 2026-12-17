@@ -3,14 +3,11 @@ import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { snoozeGroupName } from "../../shared/snoozeGroupName";
-import { cleanSnoozePrompt } from "./cleanSnoozePrompt";
 import { endSnoozes } from "./endSnoozes";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
-import { pullRequestWakePrompt } from "./pullRequestWakePrompt";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { SessionFinishWatches } from "./SessionFinishWatches";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
-import { sessionWakePrompt } from "./sessionWakePrompt";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
@@ -27,7 +24,7 @@ const TIME_RECHECK_MS = 60_000;
 
 /**
  * Each session's snooze. Snoozing again replaces it. The session leaves Pinned while it is pending and wakes into
- * Pinned, with its notice and prompt, when it ends.
+ * Pinned, with its notice, when it ends.
  */
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -41,8 +38,7 @@ export class SessionSnoozes {
     (session, snooze) => this.isPending(session, snooze),
     (session, snooze, label, result) => {
       const { condition } = snooze;
-      const prompt = pullRequestWakePrompt(snooze.prompt, label, result, condition);
-      void endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition }, prompt }], this.workflow);
+      void endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition } }], this.workflow);
       this.check();
     },
     () => this.check(),
@@ -85,12 +81,11 @@ export class SessionSnoozes {
   }
 
   /** Snoozes until a time, replacing any snooze the session has. */
-  async snooze(sessionId: string, at: unknown, inMinutes?: number, prompt?: unknown): Promise<SessionSnooze> {
+  async snooze(sessionId: string, at: unknown, inMinutes?: number): Promise<SessionSnooze> {
     const session = this.getSession(sessionId);
     const until = resolveSnoozeUntil(at, inMinutes).getTime();
     if (!Number.isFinite(until)) throw new Error("Choose a valid time to pin the session.");
-    const wakePrompt = cleanSnoozePrompt(prompt);
-    const snooze: SessionSnooze = { kind: "time", until, ...(wakePrompt && { prompt: wakePrompt }) };
+    const snooze: SessionSnooze = { kind: "time", until };
     session.snooze = snooze;
     await this.save(sessionId);
     return snooze;
@@ -101,14 +96,13 @@ export class SessionSnoozes {
    * session has. A PR that has already finished ends the snooze at once.
    */
   async snoozeForPullRequest(
-    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], prompt?: unknown, rememberUrl = true,
+    sessionId: string, url: unknown, condition: PullRequestSnooze["condition"], rememberUrl = true,
   ): Promise<SessionSnooze> {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
-    const wakePrompt = cleanSnoozePrompt(prompt);
     const session = this.getSession(sessionId);
     const changes = this.snoozeChanges.get(session);
-    const snooze = { kind: "pullRequest", url: pr.url, condition, ...(wakePrompt && { prompt: wakePrompt }) } as const;
+    const snooze = { kind: "pullRequest", url: pr.url, condition } as const;
     const previousEdit = session.pullRequestEdits?.[pr.url];
     const ensureUnchanged = () => {
       if (session !== this.getSession(sessionId) || changes !== this.snoozeChanges.get(session)) {
@@ -133,17 +127,14 @@ export class SessionSnoozes {
    * Snoozes until another session finishes its work, replacing any snooze the session has. A session that is already
    * done ends the snooze at once.
    */
-  async snoozeAfterSession(sessionId: string, afterSessionId: unknown, prompt?: unknown): Promise<SessionSnooze> {
+  async snoozeAfterSession(sessionId: string, afterSessionId: unknown): Promise<SessionSnooze> {
     if (typeof afterSessionId !== "string" || !afterSessionId) throw new Error("Choose a session to wait for.");
     if (afterSessionId === sessionId) throw new Error("A session can't wait for itself; choose another one.");
-    const wakePrompt = cleanSnoozePrompt(prompt);
     const session = this.getSession(sessionId);
     const watched = this.deps.state.sessions.get(afterSessionId);
     if (!watched) throw new Error("The session to wait for was not found.");
     const title = sessionTitleLine(watched.title);
-    const snooze: AfterSession = {
-      kind: "session", sessionId: afterSessionId, title, ...(wakePrompt && { prompt: wakePrompt }),
-    };
+    const snooze: AfterSession = { kind: "session", sessionId: afterSessionId, title };
     session.snooze = snooze;
     await this.save(sessionId);
     const finish = this.watchesReady ? this.finishes.read(snooze) : undefined;
@@ -176,7 +167,7 @@ export class SessionSnoozes {
     return ended.map(({ session }) => session.id);
   }
 
-  /** Cancels the snooze without a notice or its prompt and wakes the session into Pinned, as Pin does. */
+  /** Cancels the snooze without a notice and wakes the session into Pinned, as Pin does. */
   cancel(sessionId: string): Promise<void> {
     const session = this.getSession(sessionId);
     if (!session.snooze) throw new Error("The session isn't snoozed.");
@@ -219,7 +210,7 @@ export class SessionSnoozes {
     return session;
   }
 
-  /** Home keeps its place: its snooze only sends its notice and prompt. */
+  /** Home keeps its place: its snooze only sends its notice. */
   private save(sessionId: string): Promise<void> {
     const { state, persistence } = this.deps;
     if (sessionId !== state.homeId) state.railLists = unpinSessionInLists(state.railLists, sessionId);
@@ -236,9 +227,8 @@ export class SessionSnoozes {
   /** Names the watched session by its title now, unless it was closed. */
   private afterSessionEnded(session: ManagedSession, snooze: AfterSession, result: SessionFinish): Ended {
     const watched = this.deps.state.sessions.get(snooze.sessionId);
-    const watch = { sessionId: snooze.sessionId, title: watched ? sessionTitleLine(watched.title) : snooze.title };
-    const prompt = sessionWakePrompt(snooze.prompt, watch, result);
-    return { session, snooze, end: { kind: "session", title: watch.title, result }, prompt };
+    const title = watched ? sessionTitleLine(watched.title) : snooze.title;
+    return { session, snooze, end: { kind: "session", title, result } };
   }
 
   private resume = (): void => this.check(true);
@@ -274,7 +264,7 @@ export class SessionSnoozes {
       } else if (snooze.until > now) {
         next = Math.min(next, snooze.until, now + TIME_RECHECK_MS);
       } else {
-        ended.push({ session, snooze, end: { kind: "time", until: snooze.until }, prompt: snooze.prompt });
+        ended.push({ session, snooze, end: { kind: "time", until: snooze.until } });
       }
     }
     void endSnoozes(this.deps, ended, this.workflow);

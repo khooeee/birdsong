@@ -69,16 +69,15 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "list_snooze_types",
-    "List enabled snooze types in preference order. Use each type and its inputs with snooze_session. Manual groups cannot send a prompt.",
+    "List enabled snooze types in preference order. Use each type and its inputs with snooze_session.",
   ),
   tool(
     "snooze_session",
-    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one and drops its prompt. When it ends Birdsong pins the session. Pinning or cancel_snooze cancels it. Home stays pinned. Returns the snooze and whether it is pending.",
+    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one. When it ends Birdsong pins the session and adds a notice for the user, without prompting the agent. Pinning or cancel_snooze cancels it. Home stays pinned. Returns the snooze and whether it is pending.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       type: { type: "string", description: "An enabled type from list_snooze_types" },
       inputs: { type: "object", description: "Inputs for that type, e.g. { inMinutes: 30 } for time", additionalProperties: true },
-      prompt: { type: "string", description: "For automatic triggers, queues behind any running turn when the snooze ends" },
     },
   ),
   tool(
@@ -89,7 +88,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "cancel_snooze",
-    "Cancel a session's snooze without sending its prompt, and pin the session. list_sessions shows each session's snooze.",
+    "Cancel a session's snooze and pin the session. list_sessions shows each session's snooze.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
     },

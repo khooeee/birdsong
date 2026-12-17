@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
-import type { PullRequestSnooze } from "../../../shared/pullRequestSnooze";
 import { enabledSnoozeTypes } from "../../../shared/enabledSnoozeTypes";
 import type { Session } from "../../../shared/session";
 import { snoozeGroupName } from "../../../shared/snoozeGroupName";
@@ -21,20 +20,15 @@ import "./snoozeSessionDialog.css";
 
 const LAST_GROUP_KEY = "lastSnoozeGroup";
 
-/**
- * Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`.
- * `prefill` starts it on a pull request and condition.
- */
-export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
+/** Snoozes a session, or shows its snooze, cancellable, and replaces it. It can wait for the running `sessions`. */
+export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
   session: Session;
   sessions: Session[];
-  prefill?: PullRequestSnooze;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const promptField = useRef<HTMLTextAreaElement>(null);
   const choices = enabledSnoozeTypes(getAppSettingsCache().snoozeTypes);
-  const [selection, setSelection] = useState<string | undefined>(prefill?.condition);
+  const [selection, setSelection] = useState<string>();
   const choice = choices.find((item) => item.key === selection) ?? choices[0];
   const kind = choice?.kind;
   const [group, setGroup] = useState(() => localStorage.getItem(LAST_GROUP_KEY) ?? "Review");
@@ -44,12 +38,9 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
   });
   const [due, setDue] = useState(initial.input);
   const [pickerOpen, setPickerOpen] = useState(false);
-  // A prefilled PR that isn't saved on the session goes in the URL field, as if pasted.
-  const prefillSaved = !!prefill && !!session.pullRequestUrls?.includes(prefill.url);
-  const [selectedPr, setSelectedPr] = useState(prefillSaved ? prefill.url : prefill && "");
+  const [selectedPr, setSelectedPr] = useState<string>();
   const [afterSessionId, setAfterSessionId] = useState<string>();
-  const [url, setUrl] = useState(prefill && !prefillSaved ? prefill.url : "");
-  const [prompt, setPrompt] = useState("");
+  const [url, setUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -90,14 +81,14 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
       } else if (kind === "time") {
         const date = due === initial.input ? initial.date : new Date(due);
         if (!(date.getTime() > Date.now())) throw new Error("Choose a time in the future.");
-        await window.birdsong.snoozeSession(session.id, { type: "time", inputs: { at: date.toISOString() }, prompt });
+        await window.birdsong.snoozeSession(session.id, { type: "time", inputs: { at: date.toISOString() } });
       } else if (kind === "session") {
         if (typeof waitFor !== "string") throw new Error("Choose a session to wait for.");
-        await window.birdsong.snoozeSession(session.id, { type: "session", inputs: { afterSessionId: waitFor }, prompt });
+        await window.birdsong.snoozeSession(session.id, { type: "session", inputs: { afterSessionId: waitFor } });
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
         await window.birdsong.snoozeSession(session.id, {
-          type: choice.type, inputs: { url: pullRequestUrl }, prompt, rememberPullRequest: pastedUrl !== null,
+          type: choice.type, inputs: { url: pullRequestUrl }, rememberPullRequest: pastedUrl !== null,
         });
       }
       dialog.current?.close();
@@ -109,7 +100,7 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
 
   return (
     <Modal ref={dialog} className="snooze-dialog" aria-labelledby="snooze-title" onClose={onDismiss}
-      dismissDisabled={saving || pickerOpen} initialFocusRef={prefill && promptField}>
+      dismissDisabled={saving || pickerOpen}>
       <form className="modal" onSubmit={(event) => void submit(event)}>
         <h2 id="snooze-title">Snooze</h2>
         {current && (
@@ -147,18 +138,6 @@ export function SnoozeSessionDialog({ session, sessions, prefill, onDismiss }: {
               <SnoozePullRequestFields urls={urls}
                 selectedPr={selectedPr} onSelectPr={setSelectedPr}
                 url={url} onChangeUrl={setUrl} disabled={saving} />
-            )}
-            {kind !== "manual" && (
-              <label>
-                Prompt
-                <textarea ref={promptField} rows={3} placeholder="Optional" value={prompt} disabled={saving}
-                  onChange={(event) => setPrompt(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-                    event.preventDefault();
-                    if (!event.repeat) event.currentTarget.form?.requestSubmit();
-                  }} />
-              </label>
             )}
           </>
         )}

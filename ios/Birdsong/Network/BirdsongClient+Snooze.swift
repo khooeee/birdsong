@@ -13,7 +13,6 @@ extension BirdsongClient {
         let type: String
         let inputs: [String: String]
         var rememberPullRequest: Bool?
-        var prompt: String?
     }
 
     func snoozePullRequests(_ sessionId: String) async throws -> [String] {
@@ -32,10 +31,11 @@ extension BirdsongClient {
         _ = try await sendJSON(request, as: [String: Bool].self)
     }
 
+    /// Replaces any snooze the session has; true when it is pinned, as when the snooze has already ended.
     func snoozeSession(
-        _ sessionId: String, type: String, inputs: [String: String], prompt: String?, rememberUrl: Bool?
+        _ sessionId: String, type: String, inputs: [String: String], rememberUrl: Bool?
     ) async throws -> Bool {
-        let body = SnoozeBody(type: type, inputs: inputs, rememberPullRequest: rememberUrl, prompt: prompt)
+        let body = SnoozeBody(type: type, inputs: inputs, rememberPullRequest: rememberUrl)
         let request = try config.jsonRequest(["sessions", sessionId, "snooze"], body: body)
         return try await sendJSON(request, as: SnoozeReply.self).pinned
     }

@@ -14,6 +14,7 @@ import { SessionTagsDialog } from "./SessionTagsDialog";
 import { SnoozeSessionDialog } from "./SnoozeSessionDialog";
 import { useScrollActiveRailSession } from "./useScrollActiveRailSession";
 import { useSessionRailMenus } from "./useSessionRailMenus";
+import { usePullRequestLinkSnooze } from "./usePullRequestLinkSnooze";
 import { useSnoozeDialog } from "./useSnoozeDialog";
 
 const SESSION_ROW = "[data-rail-session-id]";
@@ -74,6 +75,7 @@ export function SessionList({
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
   const menuSession = menu && (allSessions.find((session) => session.id === menu.session.id) ?? menu.session);
   const { snoozing, openSnooze, dismissSnooze } = useSnoozeDialog(activeTabId, allSessions);
+  usePullRequestLinkSnooze(activeTabId, allSessions);
   // Live too, so the tag dialog's list follows changes made while it is open.
   const taggingSession = tagging && (allSessions.find((session) => session.id === tagging.id) ?? tagging);
   const activeSection = visibleSections.find((section) => section.sessions.some((session) => session.id === activeTabId));
@@ -204,8 +206,7 @@ export function SessionList({
           />,
           document.body,
         )}
-      {snoozing && <SnoozeSessionDialog session={snoozing.session} sessions={allSessions}
-        prefill={snoozing.prefill} onDismiss={dismissSnooze} />}
+      {snoozing && <SnoozeSessionDialog session={snoozing} sessions={allSessions} onDismiss={dismissSnooze} />}
       {taggingSession && <SessionTagsDialog session={taggingSession} sessions={allSessions}
         onDismiss={() => setTagging(null)} />}
     </div>

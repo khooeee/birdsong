@@ -10,9 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.khooeee.birdsong.model.PullRequestSnooze
 
-/** A pull request link's long-press menu. Each item opens the Snooze dialog filled in for that PR. */
+/** A pull request link's long-press menu. Each item snoozes the open session on that PR at once. */
 @Composable
 internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: () -> Unit) {
     val snooze = LocalPullRequestSnooze.current ?: return
@@ -27,10 +26,10 @@ internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: ()
         )
         types.forEach { type ->
             DropdownMenuItem(
-                text = { Text("${type.label}…") },
+                text = { Text(type.label) },
                 onClick = {
                     onDismiss()
-                    snooze(PullRequestSnooze(url, type.key))
+                    snooze(url, type)
                 },
             )
         }
