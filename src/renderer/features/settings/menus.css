@@ -57,7 +57,7 @@
 }
 
 .settings-item:hover,
-.context-item:hover {
+.context-item:hover:not(:disabled) {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -65,10 +65,6 @@
 .context-item:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.context-item:disabled:hover {
-  background: transparent;
 }
 
 .context-separator {
