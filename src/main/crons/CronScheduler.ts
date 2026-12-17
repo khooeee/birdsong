@@ -1,7 +1,7 @@
+import { cronMatches } from "../../shared/cronMatches";
 import { cronsPath } from "../storage/userDataPaths";
 import { watchScheduleFile } from "../storage/watchScheduleFile";
 import type { CronJob } from "./CronJob";
-import { cronMatches } from "./cronMatches";
 import { loadCrons } from "./loadCrons";
 
 const MINUTE_MS = 60_000;
