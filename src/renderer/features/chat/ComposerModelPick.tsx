@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import type { ConfigMenuCategory } from "../../../shared/configMenuCategory";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatAgentError } from "../../../shared/formatAgentError";
 import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
 import { ModelPopup } from "../modelPicker/ModelPopup";
@@ -7,27 +6,41 @@ import { modelRows } from "../modelPicker/modelRows";
 
 interface Props {
   sessionId: string;
-  category: ConfigMenuCategory;
   label: string;
   onError: (message: string) => void;
 }
 
-/** Clickable model or effort label that opens the agent's picker: a native menu, or a filterable long model list. */
-export function ComposerConfigPick({ sessionId, category, label, onError }: Props) {
+/** Clickable model label that opens the agent's models with a filter box, as does the Choose Model shortcut. */
+export function ComposerModelPick({ sessionId, label, onError }: Props) {
   const button = useRef<HTMLButtonElement>(null);
+  const loading = useRef(false);
   const [selects, setSelects] = useState<SessionConfigSelect[] | null>(null);
   const model = selects?.find((option) => option.category === "model");
   const fail = (error: unknown) => onError(`Could not change ${label}: ${formatAgentError(error)}`);
 
   const toggle = () => {
-    if (selects) setSelects(null);
-    else void window.birdsong.showConfigMenu(sessionId, category).then(setSelects, fail);
+    if (selects) {
+      setSelects(null);
+      return;
+    }
+    // Connecting the agent can take a moment; a second press must not reopen the list later.
+    if (loading.current) return;
+    loading.current = true;
+    void window.birdsong.getConfigPickers(sessionId)
+      .then(({ options }) => setSelects(options), fail)
+      .finally(() => { loading.current = false; });
   };
   const choose = (configId: string, value: string) => {
     setSelects(null);
-    button.current?.focus();
     void window.birdsong.setConfigOption(sessionId, configId, value).catch(fail);
   };
+
+  const onChooseModel = useEffectEvent(toggle);
+  useEffect(() => {
+    const listener = () => onChooseModel();
+    window.addEventListener("birdsong:choose-model", listener);
+    return () => window.removeEventListener("birdsong:choose-model", listener);
+  }, []);
 
   return (
     <>

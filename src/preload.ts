@@ -97,7 +97,8 @@ const api: BirdsongApi = {
   showEditContextMenu: (opts) => ipcRenderer.invoke("edit:contextMenu", opts),
   showComposerContextMenu: (opts) => ipcRenderer.invoke("composer:contextMenu", opts),
   showImageContextMenu: (name) => ipcRenderer.invoke("image:contextMenu", name),
-  showConfigMenu: (sessionId, category) => ipcRenderer.invoke("session:configMenu", sessionId, category),
+  getConfigPickers: (sessionId) => ipcRenderer.invoke("session:configPickers", sessionId),
+  showEffortMenu: (sessionId) => ipcRenderer.invoke("session:effortMenu", sessionId),
   setConfigOption: (sessionId, configId, value) =>
     ipcRenderer.invoke("session:setConfigOption", sessionId, configId, value),
   addWorkingFolder: (sessionId, path) => ipcRenderer.invoke("folders:add", sessionId, path),

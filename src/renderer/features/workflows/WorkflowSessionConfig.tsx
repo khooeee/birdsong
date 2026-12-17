@@ -41,7 +41,7 @@ export function WorkflowSessionConfig({ agent, modelValue, effortValue, disabled
   const error = current?.error ?? (unavailableEffort ? "Choose an available effort or Agent default." : undefined);
   return (
     <div className="new-session-config">
-      <NewSessionConfigSelect label="Model" config={model} override={modelValue ?? ""}
+      <NewSessionConfigSelect label="Model" filterable config={model} override={modelValue ?? ""}
         loading={!model && !current} disabled={disabled} onChange={(value) => onChange(value || undefined)} />
       <NewSessionConfigSelect label="Effort" config={current?.effort} override={effortValue ?? ""}
         loading={!current} disabled={disabled} onChange={(value) => onChange(modelValue, value || undefined)} />

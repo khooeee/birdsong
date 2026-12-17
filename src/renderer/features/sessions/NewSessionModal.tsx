@@ -9,12 +9,12 @@ import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
 import { Modal } from "../modals/Modal";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
+import { useModalShortcut } from "../shortcuts/useModalShortcut";
 import { useWorkflowNames } from "../workflows/useWorkflowNames";
 import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import { AgentRadioGrid } from "./AgentRadioGrid";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAvailableAgents } from "./useAvailableAgents";
-import { useModalPromptFocusShortcut } from "./useModalPromptFocusShortcut";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
 import { NewSessionMcpServers } from "./NewSessionMcpServers";
 import { SessionFolderField } from "./SessionFolderField";
@@ -125,7 +125,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     void create();
   };
 
-  useModalPromptFocusShortcut(fieldRef);
+  useModalShortcut("focusPrompt", () => fieldRef.current?.focus());
 
   return (
     <Modal
@@ -147,6 +147,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       <div className="new-session-config">
         <NewSessionConfigSelect
           label="Model"
+          filterable
           config={draft.options.find((option) => option.category === "model")}
           loading={draft.loading}
           disabled={busy || draft.updating}

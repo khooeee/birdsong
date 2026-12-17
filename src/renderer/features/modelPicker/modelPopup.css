@@ -1,11 +1,10 @@
-/* A fixed height keeps the filter box still while typing shortens the list. */
 .model-popup {
   position-area: bottom span-right;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   inset: auto;
   width: max(320px, anchor-size(width));
   max-width: 90vw;
-  height: min(400px, 45vh);
+  max-height: min(400px, 45vh);
   margin: 4px 0;
   padding: 6px;
   flex-direction: column;

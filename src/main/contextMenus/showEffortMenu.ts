@@ -1,6 +1,5 @@
 import { BrowserWindow, Menu, type MenuItemConstructorOptions } from "electron";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
-import type { ConfigMenuCategory } from "../../shared/configMenuCategory";
 import type { SessionConfigSelect } from "../../shared/sessionConfigSelect";
 
 type ConfigChoice = { configId: string; value: string };
@@ -34,26 +33,17 @@ function choiceItems(option: SessionConfigSelect, onSelect: OnSelect): MenuItemC
   });
 }
 
-/**
- * Model or effort picker; resolves with the new value, or null when dismissed or unchanged.
- * The model menu also lists per-model settings (`model_config`) as submenus.
- */
-export function showConfigOptionMenu(
+/** Effort picker; resolves with the new value, or null when dismissed or unchanged. */
+export function showEffortMenu(
   win: BrowserWindow | null,
   selects: SessionConfigSelect[],
-  category: ConfigMenuCategory,
 ): Promise<ConfigChoice | null> {
   if (!win || win.isDestroyed()) return Promise.resolve(null);
   let resolve: (choice: ConfigChoice | null) => void = () => undefined;
   const picked = new Promise<ConfigChoice | null>((done) => { resolve = done; });
   const items = selects
-    .filter((option) => option.category === category)
+    .filter((option) => option.category === "thought_level")
     .flatMap((option) => choiceItems(option, resolve));
-  if (category === "model") {
-    const settings = selects.filter((option) => option.category === "model_config");
-    if (settings.length && items.length) items.push({ type: "separator" });
-    for (const option of settings) items.push({ label: option.name, submenu: choiceItems(option, resolve) });
-  }
   if (!items.length) return Promise.resolve(null);
   // Electron runs a picked item's click before the close callback, so a pick is never resolved as null.
   Menu.buildFromTemplate(items).popup({ window: win, callback: () => resolve(null) });

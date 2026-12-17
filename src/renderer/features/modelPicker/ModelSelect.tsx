@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ChevronIcon } from "../explorer/ChevronIcon";
+import { useModalShortcut } from "../shortcuts/useModalShortcut";
 import { ModelPopup } from "./ModelPopup";
 import type { ModelRow } from "./modelRows";
 
@@ -13,10 +14,11 @@ interface Props {
   onChange: (value: string) => void;
 }
 
-/** A dialog's dropdown for a long model list. It looks like `ModalSelect` and opens a list with a filter box. */
+/** A dialog's model dropdown. It looks like `ModalSelect` and opens a list with a filter box. */
 export function ModelSelect({ label, rows, value, valueName, disabled, onChange }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  useModalShortcut("chooseModel", () => setOpen(!open && !disabled));
   return (
     <>
       <label>
