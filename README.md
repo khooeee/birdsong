@@ -175,7 +175,7 @@ The links point at the Birdsong that installed them. From source, that is your c
 
 ## Crons
 
-Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow. Choose **New session** to start a fresh background session each time, or **Home session** to send a prompt to Home, starting Home in the background if needed. Changes apply when saved.
+Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow. Choose **New session** to start a fresh background session each time, or **Home session** to send a prompt to Home, starting Home in the background if needed. Changes apply when saved. The list shows each enabled cron's next run, soonest first, with disabled crons at the bottom.
 
 To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
 

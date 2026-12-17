@@ -1,10 +1,10 @@
 import * as os from "node:os";
 import * as path from "node:path";
 import { isAgentKind } from "../../shared/agentKind";
+import { parseCronExpression } from "../../shared/parseCronExpression";
 import { parseJsonEntries } from "../storage/parseJsonEntries";
 import type { CronJob } from "./CronJob";
 import { parseCronAction } from "./parseCronAction";
-import { parseCronExpression } from "./parseCronExpression";
 
 /** Validate parsed crons.json. Bad entries are skipped and described in `errors`. */
 export function parseCronsFile(parsed: unknown): { jobs: CronJob[]; errors: string[] } {

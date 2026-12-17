@@ -1,5 +1,5 @@
 import type { AgentKind } from "../../shared/agentKind";
-import type { CronSchedule } from "./CronSchedule";
+import type { CronSchedule } from "../../shared/cronSchedule";
 
 /** One validated entry from crons.json. */
 export type CronJob = {

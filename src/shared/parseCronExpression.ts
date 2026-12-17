@@ -1,4 +1,4 @@
-import type { CronSchedule } from "./CronSchedule";
+import type { CronSchedule } from "./cronSchedule";
 
 type FieldSpec = { name: string; min: number; max: number };
 

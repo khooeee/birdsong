@@ -2,11 +2,14 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import { cronLabel } from "../../../shared/cronLabel";
 import { CronForm } from "./CronForm";
+import { formatNextRun } from "./formatNextRun";
 import { sampleCron } from "./sampleCron";
+import { sortCronsByNextRun } from "./sortCronsByNextRun";
+import { useCurrentMinute } from "./useCurrentMinute";
 import type { useCronsEditor } from "./useCronsEditor";
 import "./crons.css";
 
-/** Settings → Crons: list, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
+/** Settings → Crons: list by next run, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
 export function CronsSettingsFields({ editor, busy, workflowNames }: {
   editor: ReturnType<typeof useCronsEditor>;
   busy: boolean;
@@ -15,6 +18,7 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
   const { snapshot, error, editing, edit, cancelEdit, save, addRef } = editor;
   const blocked = busy || editor.blocked;
   const crons = snapshot?.crons ?? [];
+  const now = useCurrentMinute();
   const saveEntry = (entry: CronInput) =>
     save(editing === -1 ? [...crons, entry] : crons.map((cron, i) => (i === editing ? entry : cron)));
 
@@ -30,7 +34,7 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
         <>
           {snapshot && !snapshot.errors.length && !crons.length && <p className="crons-hint">No crons yet.</p>}
           <ul className="crons-list">
-            {crons.map((cron, index) => (
+            {sortCronsByNextRun(crons, now).map(({ cron, index, nextRun }) => (
               <li key={index} className="cron-row">
                 <div className="cron-details">
                   <h3>{cronLabel(cron)}</h3>
@@ -40,6 +44,9 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
                     {cron.enabled === true ? " · Enabled" : " · Disabled"}
                     {cron.target !== "home" && cron.pin === true && " · Pinned"}
                   </p>
+                  {cron.enabled === true && (
+                    <p className="cron-next-run">{nextRun ? `Next run: ${formatNextRun(nextRun, now)}` : "No upcoming run"}</p>
+                  )}
                   {cron.target !== "home" && <p className="cron-path">{cron.cwd}</p>}
                   {cron.prompt && <p className="cron-prompt">{cron.prompt}</p>}
                 </div>
