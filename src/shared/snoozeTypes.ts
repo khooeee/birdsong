@@ -11,15 +11,15 @@ function github<K extends string>(
 
 export const SNOOZE_TYPES = [
   {
-    key: "manual", type: "manual", kind: "manual", label: "I wake it",
-    description: "Wait for an explicit group wake.",
-    inputs: { group: "Name of the group to wake" }, workflow: null,
-  },
-  {
     key: "time", type: "time", kind: "time", label: "a specific time",
     description: "Give exactly one of at or inMinutes.",
     inputs: { at: "Future ISO 8601 date and time, local if no offset", inMinutes: "Positive number of minutes from now" },
     workflow: { label: "some time passes", outcomes: [] },
+  },
+  {
+    key: "manual", type: "manual", kind: "manual", label: "I wake it",
+    description: "Wait for an explicit group wake.",
+    inputs: { group: "Name of the group to wake" }, workflow: null,
   },
   {
     key: "session", type: "session", kind: "session", label: "another session finishes",
