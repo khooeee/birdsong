@@ -4,12 +4,7 @@ import UIKit
 final class AgentUsageView: UIStackView {
     init(name: String, usage: AgentUsage?, now: Date, resetBusy: Bool, onUseReset: @escaping (UsageResetCredit) -> Void) {
         super.init(frame: .zero)
-        axis = .vertical
-        spacing = 10
-        isLayoutMarginsRelativeArrangement = true
-        directionalLayoutMargins = NSDirectionalEdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
-        backgroundColor = UIColor(resource: .raised)
-        layer.cornerRadius = 10
+        styleAsCard(spacing: 10)
 
         let title = UsageMeterView.label(name, style: .headline, color: .label)
         let header = UIStackView(arrangedSubviews: [title])

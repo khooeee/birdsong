@@ -37,10 +37,10 @@ import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.model.SessionMcpChoices
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.transcript.ShellKeyboard
 import com.khooeee.birdsong.transcript.shellCommand
 import com.khooeee.birdsong.ui.submitOnEnter
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -85,9 +85,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     LaunchedEffect(client) {
         try {
             workflowNames = client.workflows.names()
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            e.rethrowIfCancelled()
             if (e !is ServerError || e.status != 404) workflowError = "Couldn't load workflows. ${e.message}"
         }
     }

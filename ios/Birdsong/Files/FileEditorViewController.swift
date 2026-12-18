@@ -96,11 +96,7 @@ final class FileEditorViewController: UIViewController {
         case .loading:
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
         case .message(let text, let detail):
-            var config = UIContentUnavailableConfiguration.empty()
-            config.image = UIImage(systemName: "doc")
-            config.text = text
-            config.secondaryText = detail
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(text, detail: detail, systemImage: "doc")
         case .text, .image:
             contentUnavailableConfiguration = nil
         }

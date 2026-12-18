@@ -8,6 +8,7 @@ import { nextUntitledPath } from "../editor/nextUntitledPath";
 import { saveFileAs } from "../editor/saveFileAs";
 import { saveFileTab } from "../editor/saveFileTab";
 import { GoToFile } from "../goToFile/GoToFile";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { explorerStore } from "./explorerStore";
 import { useExplorerRestored } from "./useExplorerRestored";
@@ -30,21 +31,17 @@ export function FilePane({ session }: { session: Session }) {
     const onActiveFile = (act: (path: string) => unknown) => () => {
       if (activeFile) void act(activeFile);
     };
-    const commands: Array<[string, () => void]> = [
+    return listenForWindowEvents({
       // Not before the saved tabs are back: restoring never replaces a changed explorer.
-      ["birdsong:new-file", () => {
+      "birdsong:new-file": () => {
         if (restored) explorerStore.openFile(sessionId, nextUntitledPath(explorerStore.get(sessionId).openFiles));
-      }],
-      ["birdsong:close-file", onActiveFile((path) => closeFileTab(sessionId, path))],
-      ["birdsong:save-file", onActiveFile((path) => saveFileTab(sessionId, path))],
-      ["birdsong:save-file-as", onActiveFile((path) => saveFileAs(sessionId, path))],
-      ["birdsong:next-file", () => explorerStore.cycleFile(sessionId, 1)],
-      ["birdsong:prev-file", () => explorerStore.cycleFile(sessionId, -1)],
-    ];
-    for (const [name, handler] of commands) window.addEventListener(name, handler);
-    return () => {
-      for (const [name, handler] of commands) window.removeEventListener(name, handler);
-    };
+      },
+      "birdsong:close-file": onActiveFile((path) => closeFileTab(sessionId, path)),
+      "birdsong:save-file": onActiveFile((path) => saveFileTab(sessionId, path)),
+      "birdsong:save-file-as": onActiveFile((path) => saveFileAs(sessionId, path)),
+      "birdsong:next-file": () => explorerStore.cycleFile(sessionId, 1),
+      "birdsong:prev-file": () => explorerStore.cycleFile(sessionId, -1),
+    });
   }, [sessionId, activeFile, restored]);
 
   if (!restored) return <section className="panel" />;

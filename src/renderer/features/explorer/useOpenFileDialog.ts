@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { explorerPersistence } from "./explorerPersistence";
 import { explorerStore } from "./explorerStore";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 let picking = false;
 
@@ -22,7 +23,6 @@ export function useOpenFileDialog(sessionId: string): void {
         picking = false;
       }
     };
-    window.addEventListener("birdsong:open-file", onOpenFile);
-    return () => window.removeEventListener("birdsong:open-file", onOpenFile);
+    return listenForWindowEvents({ "birdsong:open-file": onOpenFile });
   }, [sessionId]);
 }

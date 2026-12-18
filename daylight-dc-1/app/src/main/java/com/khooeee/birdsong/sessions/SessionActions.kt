@@ -4,8 +4,8 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.UserAlert
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,9 +48,8 @@ class SessionActions(
         scope.launch {
             try {
                 client.snoozeSession(session.id, type.type, mapOf("url" to url), rememberUrl = !saved)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (error: Exception) {
+                error.rethrowIfCancelled()
                 onAlert(UserAlert("Couldn't snooze session", error.message.orEmpty()))
             }
         }
@@ -60,9 +59,8 @@ class SessionActions(
         scope.launch {
             try {
                 client.wakeSnoozeGroup(group)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (error: Exception) {
+                error.rethrowIfCancelled()
                 onAlert(UserAlert("Couldn't wake group", error.message.orEmpty()))
             }
         }

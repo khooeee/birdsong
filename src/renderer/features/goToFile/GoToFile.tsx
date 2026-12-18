@@ -9,6 +9,7 @@ import { rankEntries } from "./rankEntries";
 import type { RankedEntry } from "./RankedEntry";
 import { usePathEntries } from "./usePathEntries";
 import "./goToFile.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 const NO_POSITIONS: readonly number[] = [];
 
@@ -66,8 +67,7 @@ export function GoToFile({ sessionId, folders }: { sessionId: string; folders: W
       dialog.showModal();
       setOpen(true);
     };
-    window.addEventListener("birdsong:go-to-file", onGoToFile);
-    return () => window.removeEventListener("birdsong:go-to-file", onGoToFile);
+    return listenForWindowEvents({ "birdsong:go-to-file": onGoToFile });
   }, [move]);
 
   useEffect(() => {

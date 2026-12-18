@@ -1,4 +1,5 @@
-import { isBareEscape } from "../shortcuts/isBareEscape";
+import { listenForMenuDismiss } from "../shortcuts/listenForMenuDismiss";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 import { useEffect, useRef, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
@@ -12,23 +13,7 @@ export function useSessionRailMenus(activeTabId: ActiveTabId, sessions: Session[
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menu) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (menuRef.current?.contains(event.target as Node)) return;
-      setMenu(null);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (isBareEscape(event)) {
-        event.preventDefault();
-        setMenu(null);
-      }
-    };
-    window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
-    };
+    if (menu) return listenForMenuDismiss([menuRef], () => setMenu(null));
   }, [menu]);
 
   useEffect(() => {
@@ -38,17 +23,11 @@ export function useSessionRailMenus(activeTabId: ActiveTabId, sessions: Session[
       setMenu(null);
       setRename(session);
     };
-    window.addEventListener("birdsong:rename-session", startRename);
-    return () => window.removeEventListener("birdsong:rename-session", startRename);
-  }, [activeTabId, sessions]);
-
-  useEffect(() => {
     const onToggleUnread = () => {
       const session = sessions.find((item) => item.id === activeTabId);
       if (session) toggleSessionUnread(session);
     };
-    window.addEventListener("birdsong:mark-unread", onToggleUnread);
-    return () => window.removeEventListener("birdsong:mark-unread", onToggleUnread);
+    return listenForWindowEvents({ "birdsong:rename-session": startRename, "birdsong:mark-unread": onToggleUnread });
   }, [activeTabId, sessions]);
 
   return { menu, setMenu, rename, setRename, menuRef };

@@ -4,6 +4,8 @@ import { inFilesMode } from "./inFilesMode";
 import { railModeStore } from "./railModeStore";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 
 const selectSessions = () => railModeStore.set("sessions");
 const selectFiles = () => railModeStore.set("files");
@@ -19,11 +21,11 @@ export function useRailModeShortcuts(): void {
       if (dialogOpen()) return;
       railModeStore.set(inFilesMode() ? "sessions" : "files");
     };
-    const backToSessions = (event: Event) => {
+    const backToSessions = () => {
       if (dialogOpen()) return;
       if (railModeStore.getSnapshot() === "sessions") return;
       railModeStore.set("sessions");
-      requestAnimationFrame(() => window.dispatchEvent(new CustomEvent(event.type)));
+      requestAnimationFrame(() => sendWindowEvent("birdsong:focus-prompt"));
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat || dialogOpen()) return;
@@ -35,19 +37,17 @@ export function useRailModeShortcuts(): void {
       event.stopPropagation();
       select();
     };
-    window.addEventListener("birdsong:toggle-explorer", toggle);
-    window.addEventListener("birdsong:focus-prompt", backToSessions);
-    window.addEventListener("birdsong:select-sessions", selectSessions);
-    window.addEventListener("birdsong:select-files", selectFiles);
-    window.addEventListener("birdsong:select-diff", selectDiff);
-    const stopListening = listenForShortcutKey(onKey, true);
+    const stopEvents = listenForWindowEvents({
+      "birdsong:toggle-explorer": toggle,
+      "birdsong:focus-prompt": backToSessions,
+      "birdsong:select-sessions": selectSessions,
+      "birdsong:select-files": selectFiles,
+      "birdsong:select-diff": selectDiff,
+    });
+    const stopKeys = listenForShortcutKey(onKey, true);
     return () => {
-      window.removeEventListener("birdsong:toggle-explorer", toggle);
-      window.removeEventListener("birdsong:focus-prompt", backToSessions);
-      window.removeEventListener("birdsong:select-sessions", selectSessions);
-      window.removeEventListener("birdsong:select-files", selectFiles);
-      window.removeEventListener("birdsong:select-diff", selectDiff);
-      stopListening();
+      stopEvents();
+      stopKeys();
     };
   }, []);
 }

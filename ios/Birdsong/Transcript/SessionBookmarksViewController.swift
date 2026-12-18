@@ -19,9 +19,7 @@ final class SessionBookmarksViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Bookmarks"
-        navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
-            self?.dismiss(animated: true)
-        })
+        navigationItem.rightBarButtonItem = dismissButton()
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "Bookmark")
         update(bookmarks)
     }
@@ -31,9 +29,7 @@ final class SessionBookmarksViewController: UITableViewController {
         guard isViewLoaded else { return }
         tableView.reloadData()
         if bookmarks.isEmpty {
-            var config = UIContentUnavailableConfiguration.empty()
-            config.text = "No bookmarks in this session"
-            contentUnavailableConfiguration = config
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message("No bookmarks in this session")
         } else {
             contentUnavailableConfiguration = nil
         }

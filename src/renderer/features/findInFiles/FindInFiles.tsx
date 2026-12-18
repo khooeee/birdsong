@@ -6,6 +6,7 @@ import { explorerStore } from "../explorer/explorerStore";
 import { dialogOpen } from "../shortcuts/dialogOpen";
 import { useFindInFiles } from "./useFindInFiles";
 import "./findInFiles.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 /** Files mode's working-folder content search. Results stay visible while reading a file. */
 export const FindInFiles = memo(function FindInFiles({ sessionId, folders, onClose }: {
@@ -25,8 +26,7 @@ export const FindInFiles = memo(function FindInFiles({ sessionId, folders, onClo
       inputRef.current?.select();
     };
     focus();
-    window.addEventListener("birdsong:find-in-files", focus);
-    return () => window.removeEventListener("birdsong:find-in-files", focus);
+    return listenForWindowEvents({ "birdsong:find-in-files": focus });
   }, []);
 
   let status = "Search text in working folders.";

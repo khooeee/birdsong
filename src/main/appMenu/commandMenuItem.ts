@@ -1,4 +1,5 @@
 import type { BrowserWindow } from "electron";
+import type { WindowCommand } from "../../shared/windowEvents";
 
 /**
  * A menu item that sends `event` to the renderer as a menu command (see useMenuCommands).
@@ -8,7 +9,7 @@ export function commandMenuItem(
   win: () => BrowserWindow | null,
   label: string,
   accelerator: string | undefined,
-  event: string,
+  event: WindowCommand,
 ): Electron.MenuItemConstructorOptions {
   return {
     label,

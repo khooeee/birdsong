@@ -16,10 +16,7 @@ final class MarkdownTableViewController: UIViewController {
         super.viewDidLoad()
         title = "Table"
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
+        navigationItem.rightBarButtonItem = dismissButton()
 
         let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false

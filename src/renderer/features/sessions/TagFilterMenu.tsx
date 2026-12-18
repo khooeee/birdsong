@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { hasTag } from "../../../shared/hasTag";
-import { isBareEscape } from "../shortcuts/isBareEscape";
+import { listenForMenuDismiss } from "../shortcuts/listenForMenuDismiss";
 import { TagIcon } from "./TagIcon";
 import "../settings/menus.css";
 import "./tagFilterMenu.css";
@@ -20,23 +20,14 @@ export function TagFilterMenu({ tags, selected, onChange }: {
   useEffect(() => {
     if (!open) return;
     const close = () => setPos(null);
-    const onPointerDown = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (!buttonRef.current?.contains(target) && !menuRef.current?.contains(target)) close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (!isBareEscape(event)) return;
-      event.preventDefault();
-      close();
-      buttonRef.current?.focus();
-    };
     window.addEventListener("resize", close);
-    window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKey);
+    const stopListening = listenForMenuDismiss([buttonRef, menuRef], (byEscape) => {
+      close();
+      if (byEscape) buttonRef.current?.focus();
+    });
     return () => {
       window.removeEventListener("resize", close);
-      window.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
+      stopListening();
     };
   }, [open]);
 

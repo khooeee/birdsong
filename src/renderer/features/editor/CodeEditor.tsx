@@ -10,6 +10,7 @@ import { fileScrollMemory } from "./fileScrollMemory";
 import { editorWordWrap } from "./editorWordWrap";
 import { wordWrapPreference } from "./wordWrapPreference";
 import { editorNavigation } from "./editorNavigation";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 interface Props {
   sessionId: string;
@@ -95,23 +96,19 @@ export function CodeEditor({ sessionId, path, live }: Props) {
     const onNext = () => { if (viewRef.current) findNext(viewRef.current); };
     const onPrevious = () => { if (viewRef.current) findPrevious(viewRef.current); };
     // New text for the shown file from its header (see JsonFormatButtons), as one undo step.
-    const onReplace = (event: Event) => {
+    const onReplace = (text: string) => {
       const view = viewRef.current;
       if (!view) return;
-      const changes = docReplacement(view.state, (event as CustomEvent<string>).detail);
+      const changes = docReplacement(view.state, text);
       view.dispatch({ changes, annotations: isolateHistory.of("full") });
       view.focus();
     };
-    window.addEventListener("birdsong:find-in-file", onFind);
-    window.addEventListener("birdsong:find-next-in-file", onNext);
-    window.addEventListener("birdsong:find-previous-in-file", onPrevious);
-    window.addEventListener("birdsong:replace-file-text", onReplace);
-    return () => {
-      window.removeEventListener("birdsong:find-in-file", onFind);
-      window.removeEventListener("birdsong:find-next-in-file", onNext);
-      window.removeEventListener("birdsong:find-previous-in-file", onPrevious);
-      window.removeEventListener("birdsong:replace-file-text", onReplace);
-    };
+    return listenForWindowEvents({
+      "birdsong:find-in-file": onFind,
+      "birdsong:find-next-in-file": onNext,
+      "birdsong:find-previous-in-file": onPrevious,
+      "birdsong:replace-file-text": onReplace,
+    });
   }, []);
 
   useLayoutEffect(() => {

@@ -5,6 +5,8 @@ import { dialogOpen } from "../shortcuts/dialogOpen";
 import { inFilesMode } from "./inFilesMode";
 import { wordWrapPreference } from "../editor/wordWrapPreference";
 import { fileShortcutCommand } from "./fileShortcutCommand";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
+import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
 
 /** Capture Files shortcuts before the editor or session shortcuts see them. */
 export function useFileShortcuts(): void {
@@ -21,13 +23,13 @@ export function useFileShortcuts(): void {
       event.preventDefault();
       event.stopPropagation();
       if (picking && command.id !== "goToFile") return;
-      if (!event.repeat || command.repeats) window.dispatchEvent(new CustomEvent(command.event));
+      if (!event.repeat || command.repeats) sendWindowEvent(command.event);
     };
-    const stopListening = listenForShortcutKey(onKey, true);
-    window.addEventListener("birdsong:toggle-word-wrap", onWordWrap);
+    const stopKeys = listenForShortcutKey(onKey, true);
+    const stopEvents = listenForWindowEvents({ "birdsong:toggle-word-wrap": onWordWrap });
     return () => {
-      stopListening();
-      window.removeEventListener("birdsong:toggle-word-wrap", onWordWrap);
+      stopKeys();
+      stopEvents();
     };
   }, []);
 }

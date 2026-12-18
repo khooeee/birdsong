@@ -1,0 +1,31 @@
+/* Steering known from the agent's last connection: accent name steers, plain queues. */
+.agent-steering-name.steers {
+  color: var(--accent-text);
+}
+
+.agent-steering-legend {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.agent-steering-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Filled square in the agent-name color it keys: accent steers, plain queues. */
+.agent-steering-swatch {
+  width: 8px;
+  height: 8px;
+  background: var(--text);
+}
+
+.agent-steering-swatch.steers {
+  background: var(--accent-text);
+}

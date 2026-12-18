@@ -1,0 +1,16 @@
+/* Saved crons and workflows in Settings: a column of bordered cards. */
+.settings-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.settings-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  transition: border-color 120ms, background 120ms;
+}

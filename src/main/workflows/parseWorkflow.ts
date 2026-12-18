@@ -1,3 +1,4 @@
+import { errorMessage } from "../../shared/errorMessage";
 import { isRecord } from "../../shared/isRecord";
 import { ifOutcomeChoices } from "../../shared/ifOutcomeChoices";
 import type { Workflow, WorkflowStep } from "../../shared/workflow";
@@ -15,7 +16,7 @@ export function parseWorkflow(value: unknown): Workflow {
     steps.forEach((_, index) => within(index, () => checkMatches(steps, [index])));
     return { name, steps };
   } catch (error) {
-    throw new Error(`"${name}" ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`"${name}" ${errorMessage(error)}`);
   }
 }
 
@@ -28,7 +29,7 @@ function within<T>(index: number, run: () => T): T {
   try {
     return run();
   } catch (error) {
-    throw new Error(`step ${index + 1}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`step ${index + 1}: ${errorMessage(error)}`);
   }
 }
 

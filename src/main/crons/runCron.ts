@@ -1,6 +1,6 @@
-import * as fs from "node:fs/promises";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
+import { isFolder } from "../files/isFolder";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { CronJob } from "./CronJob";
 import { formatCronTitle } from "./formatCronTitle";
@@ -29,8 +29,7 @@ export async function runCron(
 }
 
 async function startSession(sessions: Sessions, job: CronJob & { target: "new" }, at: Date): Promise<Session> {
-  const stat = await fs.stat(job.cwd).catch(() => null);
-  if (!stat?.isDirectory()) throw new Error(`Folder not found: ${job.cwd}`);
+  if (!(await isFolder(job.cwd))) throw new Error(`Folder not found: ${job.cwd}`);
   return sessions.createSession(
     {
       agent: job.agent,

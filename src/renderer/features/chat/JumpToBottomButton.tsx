@@ -5,6 +5,7 @@ import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { transcriptEndStore } from "./transcriptEndStore";
 import { useHasNewMessage } from "./useHasNewMessage";
 import "./jumpToBottom.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 /** Floats over the end of the transcript while the reader is far above it; a dot marks messages that arrived since. */
 export function JumpToBottomButton({ sessionId, turns, onJump }: {
@@ -19,10 +20,7 @@ export function JumpToBottomButton({ sessionId, turns, onJump }: {
   const hasNew = useHasNewMessage(sessionId, turns, current && end.following);
   const hint = useKeybindingHints()("jumpToBottom", "Jump to Bottom");
 
-  useEffect(() => {
-    window.addEventListener("birdsong:jump-to-bottom", onJump);
-    return () => window.removeEventListener("birdsong:jump-to-bottom", onJump);
-  }, [onJump]);
+  useEffect(() => listenForWindowEvents({ "birdsong:jump-to-bottom": onJump }), [onJump]);
 
   if (!current || !end.far) return null;
   return (

@@ -92,44 +92,15 @@
   accent-color: var(--accent);
 }
 
-.new-session-agent-name {
+.new-session-agent .agent-steering-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Steering known from the agent's last connection: accent name steers, plain queues. */
-.new-session-agent-name.steers {
-  color: var(--accent-text);
-}
-
-.new-session-agent-legend {
+.new-session-agents > .agent-steering-legend {
   grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-  color: var(--text);
-  font-size: 0.85em;
-}
-
-.new-session-agent-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-/* Filled square in the agent-name color it keys: accent steers, plain queues. */
-.new-session-agent-swatch {
-  width: 8px;
-  height: 8px;
-  background: var(--text);
-}
-
-.new-session-agent-swatch.steers {
-  background: var(--accent-text);
 }
 
 /* MCP servers the new session gets; unchecked ones are left out. */

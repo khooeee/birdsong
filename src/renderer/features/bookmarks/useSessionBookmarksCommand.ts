@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { railModeStore } from "../explorer/railModeStore";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 /** Runs `onOpen` for the Bookmarks shortcut and menu item, after showing the chat whose header holds the popover. */
 export function useSessionBookmarksCommand(onOpen: () => void): void {
@@ -11,7 +12,6 @@ export function useSessionBookmarksCommand(onOpen: () => void): void {
       railModeStore.set("sessions");
       onOpenRef.current();
     };
-    window.addEventListener("birdsong:open-bookmarks", run);
-    return () => window.removeEventListener("birdsong:open-bookmarks", run);
+    return listenForWindowEvents({ "birdsong:open-bookmarks": run });
   }, []);
 }

@@ -1,12 +1,13 @@
 import * as fs from "node:fs/promises";
 import type { ComposerDraft } from "../../shared/composerDraft";
 import { isMissingFile } from "../storage/isMissingFile";
+import { KeyedQueue } from "../storage/KeyedQueue";
 import { writeFileAtomic } from "../storage/writeFileAtomic";
 import { sessionDraftPath } from "../storage/userDataPaths";
 
 /** Save drafts in arrival order. A send only clears the revision it submitted. */
 export class ComposerDrafts {
-  private readonly writes = new Map<string, Promise<void>>();
+  private readonly writes = new KeyedQueue();
 
   constructor(
     private readonly exists: (sessionId: string) => boolean,
@@ -24,7 +25,7 @@ export class ComposerDrafts {
   }
 
   save(sessionId: string, text: string, onlyRevision?: number): Promise<ComposerDraft> {
-    const run = (this.writes.get(sessionId) ?? Promise.resolve()).then(async () => {
+    return this.writes.run(sessionId, async () => {
       const current = await this.read(sessionId);
       if (onlyRevision !== undefined && current.revision !== onlyRevision) return current;
       if (current.text === text) return current;
@@ -33,12 +34,6 @@ export class ComposerDrafts {
       this.changed(sessionId, draft);
       return draft;
     });
-    const settled = run.then(() => {}, () => {});
-    this.writes.set(sessionId, settled);
-    void settled.then(() => {
-      if (this.writes.get(sessionId) === settled) this.writes.delete(sessionId);
-    });
-    return run;
   }
 
   async clearSubmitted(sessionId: string, revision: unknown): Promise<void> {

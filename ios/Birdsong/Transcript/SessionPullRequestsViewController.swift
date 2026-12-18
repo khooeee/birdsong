@@ -22,9 +22,7 @@ final class SessionPullRequestsViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Pull requests"
-        navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in
-            self?.dismiss(animated: true)
-        })
+        navigationItem.rightBarButtonItem = dismissButton(.done)
         tableView.keyboardDismissMode = .interactive
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "PullRequest")
 

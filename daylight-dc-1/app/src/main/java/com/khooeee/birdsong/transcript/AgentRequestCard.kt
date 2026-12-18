@@ -13,9 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** A permission or question above the composer. Stay disabled after success until the next request arrives. */
@@ -34,9 +34,8 @@ internal fun <T> AgentRequestCard(
         scope.launch {
             try {
                 send(value)
-            } catch (error: CancellationException) {
-                throw error
             } catch (error: Exception) {
+                error.rethrowIfCancelled()
                 answering = false
                 onAlert(UserAlert("Couldn't answer", error.message.orEmpty()))
             }

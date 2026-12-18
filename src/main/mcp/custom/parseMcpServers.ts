@@ -1,4 +1,5 @@
 import { errorMessage } from "../../../shared/errorMessage";
+import { isRecord } from "../../../shared/isRecord";
 import type { McpProblem } from "../../../shared/mcpProblem";
 import { BIRDSONG_SERVER_NAME } from "../birdsongServerName";
 import type { McpServerEntry } from "./McpServerEntry";
@@ -20,8 +21,8 @@ export function parseMcpServers(text: string): ParsedMcpServers {
   } catch (error) {
     return { servers: [], errors: [{ server: null, message: `invalid JSON: ${errorMessage(error)}` }] };
   }
-  const entries = (parsed as { mcpServers?: unknown } | null)?.mcpServers;
-  if (!entries || typeof entries !== "object" || Array.isArray(entries)) {
+  const entries = isRecord(parsed) ? parsed.mcpServers : undefined;
+  if (!isRecord(entries)) {
     return { servers: [], errors: [{ server: null, message: 'expected { "mcpServers": { ... } }' }] };
   }
   const servers: McpServerEntry[] = [];

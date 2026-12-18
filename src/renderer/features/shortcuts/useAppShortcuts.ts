@@ -1,36 +1,39 @@
 import { useEffect, useRef } from "react";
-import type { ActiveTabId } from "../../../shared/activeTabId";
-import type { RailMode } from "../../../shared/railMode";
-import type { Session } from "../../../shared/session";
 import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
-import { neighborInOrder } from "../../../shared/tabNav/neighborInOrder";
-import { isSessionSnoozed } from "../../../shared/isSessionSnoozed";
-import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
-import { forkSession } from "../sessions/forkSession";
-import { useSessionShortcuts } from "../sessions/useSessionShortcuts";
-import { useTabHistory } from "../sessions/useTabHistory";
 import { closeSessionSafely } from "../editor/closeSessionSafely";
 import { inFilesMode } from "../explorer/inFilesMode";
 import { railModeStore } from "../explorer/railModeStore";
 import { useRailMode } from "../explorer/useRailMode";
+import { forkSession } from "../sessions/forkSession";
+import { useSessionShortcuts } from "../sessions/useSessionShortcuts";
+import { useTabHistory } from "../sessions/useTabHistory";
 import { toggleDetailsVisible } from "../settings/details";
+import { matchesKeybinding } from "./desktopKeybindings";
 import { dialogOpen } from "./dialogOpen";
 import { isTextEntry } from "./isTextEntry";
-import { matchesKeybinding } from "./desktopKeybindings";
-import { listenForShortcutKey } from "./shortcutKeyListeners";
-import { OPEN_SETTINGS_EVENT } from "../settings/openSettingsEvent";
+import { listenForWindowEvents } from "./listenForWindowEvents";
+import { moveSessionToRecent } from "./moveSessionToRecent";
 import { requestPromptFocus } from "./paneFocus";
+import { runKeyCommand, type KeyCommand } from "./runKeyCommand";
+import { sendWindowEvent } from "./sendWindowEvent";
+import { listenForShortcutKey } from "./shortcutKeyListeners";
 import { useEscapeShortcut } from "./useEscapeShortcut";
 import { useFocusShortcut } from "./useFocusShortcut";
+import { useHomeToggle } from "./useHomeToggle";
 import { useSessionFocusShortcuts } from "./useSessionFocusShortcuts";
 import { useVoiceShortcut } from "./useVoiceShortcut";
+import type { Workspace } from "./Workspace";
 
-const focusFilter = () => window.dispatchEvent(new CustomEvent("birdsong:focus-filter"));
-const openBookmarks = () => window.dispatchEvent(new CustomEvent("birdsong:open-bookmarks"));
-const jumpToBottom = () => window.dispatchEvent(new CustomEvent("birdsong:jump-to-bottom"));
-const chooseModel = () => window.dispatchEvent(new CustomEvent("birdsong:choose-model"));
-const chooseEffort = () => window.dispatchEvent(new CustomEvent("birdsong:choose-effort"));
-const openSnooze = () => window.dispatchEvent(new CustomEvent("birdsong:snooze-session"));
+const focusFilter = () => sendWindowEvent("birdsong:focus-filter");
+const openBookmarks = () => sendWindowEvent("birdsong:open-bookmarks");
+const jumpToBottom = () => sendWindowEvent("birdsong:jump-to-bottom");
+const chooseModel = () => sendWindowEvent("birdsong:choose-model");
+const chooseEffort = () => sendWindowEvent("birdsong:choose-effort");
+const openSnooze = () => sendWindowEvent("birdsong:snooze-session");
+
+const inSessionsMode = () => railModeStore.getSnapshot() === "sessions";
+const inComposer = (target: EventTarget | null) =>
+  target instanceof HTMLTextAreaElement && !!target.closest("[data-session-composer]");
 
 /** Window-level shortcuts for the workspace and active session. */
 export function useAppShortcuts({
@@ -50,12 +53,7 @@ export function useAppShortcuts({
   setShowNewSession,
   setShowFindInSessions,
   onCloseRightRail,
-}: {
-  pinned: Session[];
-  unpinned: Session[];
-  activeTabId: ActiveTabId;
-  activeSession: Session | null;
-  selectTab: (id: string) => void;
+}: Omit<Workspace, "blocked"> & {
   showNewSession: boolean;
   showFindInSessions: boolean;
   findOpen: boolean;
@@ -70,26 +68,13 @@ export function useAppShortcuts({
   onCloseRightRail: () => void;
 }): number {
   const blocked = showNewSession || showFindInSessions;
-  const findInSessionsOpen = useRef(false);
-  findInSessionsOpen.current = showFindInSessions;
-  const activeId = useRef(activeTabId);
-  activeId.current = activeTabId;
-  const blockedRef = useRef(blocked);
-  blockedRef.current = blocked;
-  const forkableId = useRef<string | null>(null);
-  forkableId.current = activeSession?.supportsFork ? activeSession.id : null;
-  const pinnedRef = useRef(pinned);
-  pinnedRef.current = pinned;
-  const unpinnedRef = useRef(unpinned);
-  unpinnedRef.current = unpinned;
-  const selectTabRef = useRef(selectTab);
-  selectTabRef.current = selectTab;
-  // The session ⌘1 and ⌘2 return to. Updated whenever the open session is not Home, including clicks.
-  const otherSession = useRef<string | null>(null);
-  if (activeTabId && !activeSession?.home) otherSession.current = activeTabId;
+  const workspace: Workspace = { pinned, unpinned, activeTabId, activeSession, selectTab, blocked };
+  const latest = useRef({ ...workspace, showFindInSessions });
+  latest.current = { ...workspace, showFindInSessions };
 
   const mode = useRailMode();
   const filesMode = mode === "files";
+  const toggleHome = useHomeToggle(workspace);
   const promptFocus = useSessionFocusShortcuts(activeTabId, blocked);
   // Not gated on an active session: from File Explorer mode Cmd+I also switches back to Sessions.
   useFocusShortcut("focusPrompt", !blocked, requestPromptFocus);
@@ -97,180 +82,74 @@ export function useAppShortcuts({
   useFocusShortcut("filterSessions", !blocked && mode === "sessions", focusFilter);
   useFocusShortcut("openBookmarks", !blocked, openBookmarks);
   useFocusShortcut("snoozeSession", !blocked && !!activeSession, openSnooze);
-  useFocusShortcut("jumpToBottom", !blocked && !!activeSession && mode === "sessions", jumpToBottom);
-  useFocusShortcut("chooseModel", !blocked && !!activeSession && mode === "sessions", chooseModel);
-  useFocusShortcut("chooseEffort", !blocked && !!activeSession && mode === "sessions", chooseEffort);
+  const transcriptShown = !blocked && !!activeSession && mode === "sessions";
+  useFocusShortcut("jumpToBottom", transcriptShown, jumpToBottom);
+  useFocusShortcut("chooseModel", transcriptShown, chooseModel);
+  useFocusShortcut("chooseEffort", transcriptShown, chooseEffort);
   useVoiceShortcut(blocked ? undefined : activeSession?.id);
   // Files mode keeps pin, fork (which goes back to Sessions), rename and tab history. Tab stepping stays off there: Ctrl+Tab steps files.
   useSessionShortcuts(pinned, unpinned, activeTabId, selectTab, blocked, filesMode, sessionFilter);
   useTabHistory(pinned, unpinned, activeTabId, selectTab, blocked, sessionFilter);
 
   useEffect(() => {
-    const sessionIsHome = (id: string | null) =>
-      !!id && [...pinnedRef.current, ...unpinnedRef.current].some((session) => session.id === id && session.home);
     const closeActive = () => {
-      const id = activeId.current;
-      if (!id || blockedRef.current || sessionIsHome(id)) return;
-      void closeSessionSafely(id);
+      const { activeTabId: id, activeSession: session, blocked: stopped } = latest.current;
+      if (id && !stopped && !session?.home) void closeSessionSafely(id);
     };
-    // ⌘1 shows Home in Sessions mode, ⌘2 in Files mode. Pressed again there, it returns to the previous session in that mode.
-    const toggleHomeIn = (target: RailMode) => {
-      if (blockedRef.current) return;
-      const sessions = [...pinnedRef.current, ...unpinnedRef.current];
-      const home = sessions.find((session) => session.home);
-      if (home && activeId.current === home.id && railModeStore.getSnapshot() === target) {
-        const back = otherSession.current;
-        if (back && sessions.some((session) => session.id === back)) selectTabRef.current(back);
-        return;
-      }
-      void window.birdsong.openHome().then((opened) => {
-        if (opened) railModeStore.set(target);
-      });
-    };
-    const toggleHome = () => toggleHomeIn("sessions");
-    const toggleHomeFiles = () => toggleHomeIn("files");
     const forkActive = () => {
-      const id = forkableId.current;
-      if (!id || blockedRef.current) return;
-      forkSession(id);
+      const { activeSession: session, blocked: stopped } = latest.current;
+      if (session?.supportsFork && !stopped) forkSession(session.id);
     };
     const openFind = () => {
-      if (dialogOpen() || findInSessionsOpen.current) return;
-      if (railModeStore.getSnapshot() === "diff") {
-        window.dispatchEvent(new CustomEvent("birdsong:find-diff"));
-        return;
-      }
-      if (inFilesMode()) {
-        window.dispatchEvent(new CustomEvent("birdsong:find-in-file"));
-        return;
-      }
-      setFindOpen(true);
+      if (dialogOpen() || latest.current.showFindInSessions) return;
+      if (railModeStore.getSnapshot() === "diff") sendWindowEvent("birdsong:find-diff");
+      else if (inFilesMode()) sendWindowEvent("birdsong:find-in-file");
+      else setFindOpen(true);
     };
     const openFindSessions = () => {
-      if (dialogOpen() || railModeStore.getSnapshot() !== "sessions") return;
+      if (dialogOpen() || !inSessionsMode()) return;
       setFindOpen(false);
       setFindQuery("");
       setShowFindInSessions(true);
+    };
+
+    const commands: KeyCommand[] = [
+      { id: "openSettings", run: () => sendWindowEvent("birdsong:open-settings") },
+      { id: "openHome", run: () => toggleHome("sessions") },
+      { id: "openHomeFiles", run: () => toggleHome("files") },
+      { id: "zenMode", run: toggleDetailsVisible },
+      {
+        // Ctrl+D moves a pinned or snoozed session to Recent. Other text fields keep forward delete.
+        id: "unpinEmptySession",
+        when: ({ target }) => inSessionsMode() && (inComposer(target) || !isTextEntry(target)) &&
+          !latest.current.blocked && !!latest.current.activeTabId,
+        run: () => moveSessionToRecent(latest.current),
+      },
+      { id: "closeSession", when: () => !inFilesMode() && !!latest.current.activeTabId, run: closeActive },
+      { id: "forkSession", run: forkActive },
+      { id: "renameSession", run: () => sendWindowEvent("birdsong:rename-session") },
+      // Not in File Explorer mode, where the editor keeps Cmd/Ctrl+U (undo selection).
+      { id: "toggleUnread", when: () => !inFilesMode(), run: () => sendWindowEvent("birdsong:mark-unread") },
+      // The rest are Sessions mode commands; File Explorer mode leaves these keys alone.
+      { id: "findHistory", when: inSessionsMode, run: openFindSessions },
+      {
+        id: "find",
+        when: () => inSessionsMode() && !latest.current.showFindInSessions,
+        run: () => sendWindowEvent("birdsong:find"),
+      },
+      { id: "newSession", when: inSessionsMode, run: () => setShowNewSession(true) },
+    ];
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
+      runKeyCommand(event, commands);
     };
     const onUsageShortcut = (event: KeyboardEvent) => {
       if (!matchesKeybinding(event, "openUsage")) return;
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) window.dispatchEvent(new CustomEvent("birdsong:open-usage"));
+      if (!event.repeat) sendWindowEvent("birdsong:open-usage");
     };
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
-
-      if (matchesKeybinding(event, "openSettings")) {
-        event.preventDefault();
-        if (!event.repeat) window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT));
-        return;
-      }
-
-      if (matchesKeybinding(event, "openHome")) {
-        event.preventDefault();
-        if (event.repeat) return;
-        toggleHome();
-        return;
-      }
-
-      if (matchesKeybinding(event, "openHomeFiles")) {
-        event.preventDefault();
-        if (event.repeat) return;
-        toggleHomeFiles();
-        return;
-      }
-
-      if (matchesKeybinding(event, "zenMode")) {
-        if (event.repeat) return;
-        event.preventDefault();
-        toggleDetailsVisible();
-        return;
-      }
-
-      // Ctrl+D moves a pinned or snoozed session to Recent. Other text fields keep forward delete.
-      if (railModeStore.getSnapshot() === "sessions" && matchesKeybinding(event, "unpinEmptySession")) {
-        const target = event.target;
-        const inComposer = target instanceof HTMLTextAreaElement && target.closest("[data-session-composer]");
-        if (!inComposer && isTextEntry(target)) return;
-        const id = activeId.current;
-        if (blockedRef.current || !id) return;
-        event.preventDefault();
-        if (event.repeat || sessionIsHome(id)) return;
-        const pinnedSession = pinnedRef.current.some((session) => session.id === id);
-        const snoozed = unpinnedRef.current.some((session) => session.id === id && isSessionSnoozed(session));
-        if (!pinnedSession && !snoozed) return;
-        const next = neighborInOrder(flatRailSessions(pinnedRef.current, unpinnedRef.current).map((s) => s.id), id);
-        if (next) selectTabRef.current(next);
-        void (pinnedSession ? window.birdsong.unpinSession(id) : window.birdsong.cancelSnoozeToRecent(id));
-        return;
-      }
-
-      if (!inFilesMode() && matchesKeybinding(event, "closeSession")) {
-        if (!activeId.current) return;
-        event.preventDefault();
-        if (event.repeat) return;
-        closeActive();
-        return;
-      }
-
-      if (matchesKeybinding(event, "forkSession")) {
-        event.preventDefault();
-        if (event.repeat) return;
-        forkActive();
-        return;
-      }
-      if (matchesKeybinding(event, "renameSession")) {
-        event.preventDefault();
-        if (event.repeat) return;
-        window.dispatchEvent(new CustomEvent("birdsong:rename-session"));
-        return;
-      }
-      // Not in File Explorer mode, where the editor keeps Cmd/Ctrl+U (undo selection).
-      if (matchesKeybinding(event, "toggleUnread") && !inFilesMode()) {
-        event.preventDefault();
-        if (event.repeat) return;
-        window.dispatchEvent(new CustomEvent("birdsong:mark-unread"));
-        return;
-      }
-
-      // The rest are Sessions mode commands; File Explorer mode leaves these keys alone.
-      if (railModeStore.getSnapshot() !== "sessions") return;
-
-      if (matchesKeybinding(event, "findHistory")) {
-        event.preventDefault();
-        if (!event.repeat) openFindSessions();
-        return;
-      }
-      if (matchesKeybinding(event, "find")) {
-        if (findInSessionsOpen.current) return;
-        event.preventDefault();
-        if (!event.repeat) window.dispatchEvent(new CustomEvent("birdsong:find"));
-        return;
-      }
-      if (matchesKeybinding(event, "newSession")) {
-        event.preventDefault();
-        if (!event.repeat) setShowNewSession(true);
-      }
-    };
-
-    // Application menu clicks arrive as window events dispatched by preload.
-    const menuCommands: Array<[string, () => void]> = [
-      ["birdsong:find", openFind],
-      ["birdsong:find-sessions", openFindSessions],
-      ["birdsong:new-session", () => {
-        if (railModeStore.getSnapshot() === "sessions") setShowNewSession(true);
-      }],
-      ["birdsong:fork-session", forkActive],
-      ["birdsong:close-session", () => {
-        if (!inFilesMode()) closeActive();
-      }],
-      ["birdsong:open-home", toggleHome],
-      ["birdsong:home-files", toggleHomeFiles],
-    ];
-    for (const [name, handler] of menuCommands) window.addEventListener(name, handler);
     // In Files mode, app commands take precedence over CodeMirror's widget keymaps.
     const beforeEditor = (event: KeyboardEvent) => {
       if (!inFilesMode() || event.defaultPrevented) return;
@@ -280,16 +159,28 @@ export function useAppShortcuts({
     const afterTarget = (event: KeyboardEvent) => {
       if (!inFilesMode()) onKey(event);
     };
-    const stopUsage = listenForShortcutKey(onUsageShortcut, true);
-    const stopBeforeEditor = listenForShortcutKey(beforeEditor, true);
-    const stopAfterTarget = listenForShortcutKey(afterTarget);
-    return () => {
-      for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
-      stopUsage();
-      stopBeforeEditor();
-      stopAfterTarget();
-    };
-  }, [setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
+
+    const stops = [
+      // Application menu clicks arrive as window events dispatched by preload.
+      listenForWindowEvents({
+        "birdsong:find": openFind,
+        "birdsong:find-sessions": openFindSessions,
+        "birdsong:new-session": () => {
+          if (inSessionsMode()) setShowNewSession(true);
+        },
+        "birdsong:fork-session": forkActive,
+        "birdsong:close-session": () => {
+          if (!inFilesMode()) closeActive();
+        },
+        "birdsong:open-home": () => toggleHome("sessions"),
+        "birdsong:home-files": () => toggleHome("files"),
+      }),
+      listenForShortcutKey(onUsageShortcut, true),
+      listenForShortcutKey(beforeEditor, true),
+      listenForShortcutKey(afterTarget),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }, [toggleHome, setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
 
   useEscapeShortcut({
     activeSession,

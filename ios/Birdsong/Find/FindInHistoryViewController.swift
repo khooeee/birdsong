@@ -41,10 +41,7 @@ final class FindInHistoryViewController: UIViewController {
         super.viewDidLoad()
         title = "Find in History"
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            systemItem: .close,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
+        navigationItem.rightBarButtonItem = dismissButton()
 
         searchBar.placeholder = "Search entire session history…"
         searchBar.searchBarStyle = .minimal

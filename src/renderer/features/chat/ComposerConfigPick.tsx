@@ -4,6 +4,7 @@ import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
 import type { ChoiceKind } from "../choicePicker/choiceKind";
 import { ChoicePopup } from "../choicePicker/ChoicePopup";
 import { choiceRows } from "../choicePicker/choiceRows";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 interface Props {
   sessionId: string;
@@ -49,16 +50,10 @@ export function ComposerConfigPick({ sessionId, kind, label, onError }: Props) {
 
   // The other list's shortcut closes this one first, so focus returns to where the user was typing.
   const onChoose = useEffectEvent((chosen: ChoiceKind) => (chosen === kind ? toggle() : close()));
-  useEffect(() => {
-    const onModel = () => onChoose("model");
-    const onEffort = () => onChoose("effort");
-    window.addEventListener("birdsong:choose-model", onModel);
-    window.addEventListener("birdsong:choose-effort", onEffort);
-    return () => {
-      window.removeEventListener("birdsong:choose-model", onModel);
-      window.removeEventListener("birdsong:choose-effort", onEffort);
-    };
-  }, []);
+  useEffect(() => listenForWindowEvents({
+    "birdsong:choose-model": () => onChoose("model"),
+    "birdsong:choose-effort": () => onChoose("effort"),
+  }), []);
 
   return (
     <>

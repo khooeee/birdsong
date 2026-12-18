@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.WorkflowProgress
 import com.khooeee.birdsong.network.WorkflowClient
 import com.khooeee.birdsong.network.WorkflowClient.Action
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** The live step above the composer. Keep long histories inside the expanded panel. */
@@ -59,9 +59,8 @@ internal fun WorkflowBar(
         scope.launch {
             try {
                 client.control(sessionId, actionId, action)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 busy = false
                 onAlert(UserAlert("Couldn't update workflow", e.message.orEmpty()))
             }

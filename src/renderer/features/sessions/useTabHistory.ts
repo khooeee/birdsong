@@ -1,3 +1,4 @@
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import { useEffect, useState } from "react";
 import type { ActiveTabId } from "../../../shared/activeTabId";
@@ -44,15 +45,14 @@ export function useTabHistory(
       go(delta);
     };
     // Session menu clicks (see useMenuCommands).
-    const back = () => go(-1);
-    const forward = () => go(1);
-    window.addEventListener("birdsong:session-back", back);
-    window.addEventListener("birdsong:session-forward", forward);
-    const stopListening = listenForShortcutKey(onKey, true);
+    const stopEvents = listenForWindowEvents({
+      "birdsong:session-back": () => go(-1),
+      "birdsong:session-forward": () => go(1),
+    });
+    const stopKeys = listenForShortcutKey(onKey, true);
     return () => {
-      window.removeEventListener("birdsong:session-back", back);
-      window.removeEventListener("birdsong:session-forward", forward);
-      stopListening();
+      stopEvents();
+      stopKeys();
     };
   }, [history, pinned, unpinned, activeTabId, selectTab, disabled, filter]);
 }

@@ -5,15 +5,15 @@ import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides
 import { parseAgentOrder } from "./agentOrder";
 import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
+import { isRecord } from "./isRecord";
 import { parseOtlpEndpoint } from "./parseOtlpEndpoint";
 import { readNameList } from "./readNameList";
 
 /** Keep only known agents with a boolean answer from a saved settings file. */
 function parseAgentSteering(value: unknown): Partial<Record<AgentKind, boolean>> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const saved = value as Record<string, unknown>;
+  if (!isRecord(value)) return {};
   return Object.fromEntries(
-    AGENT_KINDS.filter((kind) => typeof saved[kind] === "boolean").map((kind) => [kind, saved[kind]]),
+    AGENT_KINDS.filter((kind) => typeof value[kind] === "boolean").map((kind) => [kind, value[kind]]),
   );
 }
 

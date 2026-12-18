@@ -7,6 +7,7 @@ import { sampleCron } from "./sampleCron";
 import { sortCronsByNextRun } from "./sortCronsByNextRun";
 import { useCurrentMinute } from "./useCurrentMinute";
 import type { useCronsEditor } from "./useCronsEditor";
+import "../settings/settingsCards.css";
 import "./crons.css";
 
 /** Settings → Crons: list by next run, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
@@ -33,9 +34,9 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
       ) : (
         <>
           {snapshot && !snapshot.errors.length && !crons.length && <p className="crons-hint">No crons yet.</p>}
-          <ul className="crons-list">
+          <ul className="settings-cards">
             {sortCronsByNextRun(crons, now).map(({ cron, index, nextRun }) => (
-              <li key={index} className="cron-row">
+              <li key={index} className="settings-card cron-row">
                 <div className="cron-details">
                   <h3>{cronLabel(cron)}</h3>
                   <p className="cron-summary">

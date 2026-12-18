@@ -4,13 +4,14 @@ import type { MessageBookmark } from "../../shared/messageBookmark";
 import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import { stripCursorStreamNoise } from "../../shared/cursorStreamNoise";
 import { isMissingFile } from "../storage/isMissingFile";
+import { KeyedQueue } from "../storage/KeyedQueue";
 import { sessionBookmarksPath } from "../storage/userDataPaths";
 import { writeFileAtomic } from "../storage/writeFileAtomic";
 import type { SessionManager } from "./SessionManager";
 
 /** Keep bookmark edits ordered independently of transcript saves. */
 export class SessionBookmarks {
-  private readonly writes = new Map<string, Promise<void>>();
+  private readonly writes = new KeyedQueue();
 
   constructor(
     private readonly sessions: Pick<SessionManager, "getSession" | "getTranscript">,
@@ -18,12 +19,12 @@ export class SessionBookmarks {
   ) {}
 
   async read(sessionId: string): Promise<SessionBookmarkSnapshot> {
-    await this.writes.get(sessionId);
+    await this.writes.idle(sessionId);
     return this.load(sessionId);
   }
 
   set(sessionId: string, turnId: string, eventId: string, saved: boolean): Promise<SessionBookmarkSnapshot> {
-    const write = (this.writes.get(sessionId) ?? Promise.resolve()).then(async () => {
+    return this.writes.run(sessionId, async () => {
       const current = await this.load(sessionId);
       const exists = current.bookmarks.some((bookmark) => bookmark.turnId === turnId && bookmark.eventId === eventId);
       if (exists === saved) return current;
@@ -35,12 +36,6 @@ export class SessionBookmarks {
       this.changed(sessionId, next);
       return next;
     });
-    const settled = write.then(() => {}, () => {});
-    this.writes.set(sessionId, settled);
-    void settled.then(() => {
-      if (this.writes.get(sessionId) === settled) this.writes.delete(sessionId);
-    });
-    return write;
   }
 
   private async load(sessionId: string): Promise<SessionBookmarkSnapshot> {

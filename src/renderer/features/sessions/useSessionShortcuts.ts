@@ -1,3 +1,4 @@
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
@@ -57,18 +58,17 @@ export function useSessionShortcuts(
       step(delta);
     };
     // Session menu clicks (see useMenuCommands).
-    const menuCommands: Array<[string, () => void]> = [
-      ["birdsong:toggle-pin", () => {
+    const stopEvents = listenForWindowEvents({
+      "birdsong:toggle-pin": () => {
         if (!disabled) toggleActivePin(pinned, unpinned, activeTabId);
-      }],
-      ["birdsong:next-session", () => step(1)],
-      ["birdsong:prev-session", () => step(-1)],
-    ];
-    for (const [name, handler] of menuCommands) window.addEventListener(name, handler);
-    const stopListening = listenForShortcutKey(onKey, true);
+      },
+      "birdsong:next-session": () => step(1),
+      "birdsong:prev-session": () => step(-1),
+    });
+    const stopKeys = listenForShortcutKey(onKey, true);
     return () => {
-      for (const [name, handler] of menuCommands) window.removeEventListener(name, handler);
-      stopListening();
+      stopEvents();
+      stopKeys();
     };
   }, [pinned, unpinned, activeTabId, selectTab, disabled, stepDisabled, filter]);
 }

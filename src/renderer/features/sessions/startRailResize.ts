@@ -1,9 +1,9 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { startColumnDrag } from "../layout/startColumnDrag";
-import { applyRailWidth, readRailWidth } from "./railWidth";
+import { railWidth } from "./railWidth";
 
 /** Drag the left rail's right edge to resize it; persists the width on release. */
 export function startRailResize(event: ReactPointerEvent): void {
-  const startWidth = readRailWidth();
-  startColumnDrag(event, (dx, done) => applyRailWidth(startWidth + dx, done));
+  const startWidth = railWidth.read();
+  startColumnDrag(event, (dx, done) => railWidth.apply(startWidth + dx, done));
 }

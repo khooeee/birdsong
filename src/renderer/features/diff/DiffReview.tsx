@@ -1,3 +1,4 @@
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 import { listenForShortcutKey } from "../shortcuts/shortcutKeyListeners";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GitDiffScope } from "../../../shared/gitDiff";
@@ -50,13 +51,11 @@ export function DiffReview({ sessionId, folders, scope, onScope }: {
       if (event.defaultPrevented || event.isComposing || dialogOpen()) return;
       if (matchesKeybinding(event, "find") || matchesKeybinding(event, "filterDiff")) { event.preventDefault(); focusFilter(); }
     };
-    const stopListening = listenForShortcutKey(onKey);
-    window.addEventListener("birdsong:find-diff", focusFilter);
-    window.addEventListener("birdsong:find", focusFilter);
+    const stopKeys = listenForShortcutKey(onKey);
+    const stopEvents = listenForWindowEvents({ "birdsong:find-diff": focusFilter, "birdsong:find": focusFilter });
     return () => {
-      stopListening();
-      window.removeEventListener("birdsong:find-diff", focusFilter);
-      window.removeEventListener("birdsong:find", focusFilter);
+      stopKeys();
+      stopEvents();
     };
   }, []);
 

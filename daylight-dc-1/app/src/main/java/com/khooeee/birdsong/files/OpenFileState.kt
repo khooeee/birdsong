@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.khooeee.birdsong.model.FileContent
 import com.khooeee.birdsong.network.FileClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.UserAlert
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -83,9 +83,8 @@ class OpenFileState(
         readJob = scope.launch {
             display = try {
                 show(files.read(path, sessionId))
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 Display.Message("Couldn't open this file", e.message)
             }
         }
@@ -120,9 +119,8 @@ class OpenFileState(
                 hasChanges = currentText() != text
                 if (!hasChanges) draft = null
                 onSaved()
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 onAlert(UserAlert("Couldn't save ${fileName.orEmpty()}", e.message.orEmpty()))
             } finally {
                 saving = false

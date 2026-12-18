@@ -31,9 +31,7 @@ final class WorkflowDetailsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in
-            self?.dismiss(animated: true)
-        })
+        navigationItem.rightBarButtonItem = dismissButton(.done)
         stack.axis = .vertical
         stack.spacing = 12
         embedFormStack(stack)

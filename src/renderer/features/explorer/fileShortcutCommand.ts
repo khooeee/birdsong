@@ -1,4 +1,5 @@
 import type { KeybindingId } from "../../../shared/keybindings/keybindings";
+import type { WindowCommand } from "../../../shared/windowEvents";
 import { matchesKeybinding } from "../shortcuts/desktopKeybindings";
 
 const commands = [
@@ -14,7 +15,7 @@ const commands = [
   { id: "findNext", event: "birdsong:find-next-in-file", repeats: true },
   { id: "findPrevious", event: "birdsong:find-previous-in-file", repeats: true },
   { id: "wordWrap", event: "birdsong:toggle-word-wrap" },
-] satisfies Array<{ id: KeybindingId; event: string; repeats?: boolean }>;
+] satisfies Array<{ id: KeybindingId; event: WindowCommand; repeats?: boolean }>;
 
 /** Resolve file shortcuts before editor and session handlers receive the key. */
 export function fileShortcutCommand(event: KeyboardEvent) {

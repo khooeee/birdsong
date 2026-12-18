@@ -6,7 +6,7 @@ import { applyStoredDetails } from "./renderer/features/settings/details";
 import { getAppSettingsCache, loadAppSettings } from "./renderer/features/settings/appSettingsCache";
 import { railModeStore } from "./renderer/features/explorer/railModeStore";
 import { explorerWidth } from "./renderer/features/explorer/explorerWidth";
-import { applyRailWidth, readRailWidth } from "./renderer/features/sessions/railWidth";
+import { railWidth } from "./renderer/features/sessions/railWidth";
 import { reclampRailWidth } from "./renderer/features/sessions/reclampRailWidth";
 import { reclampRightRailWidth } from "./renderer/features/chat/reclampRightRailWidth";
 import { installInstantTooltips } from "./renderer/features/tooltip/installInstantTooltips";
@@ -21,7 +21,7 @@ import "./renderer/styles.css";
 async function boot(): Promise<void> {
   await Promise.all([loadAppSettings(), themePreferences.load()]);
   applyStoredDetails();
-  applyRailWidth(readRailWidth());
+  railWidth.apply(railWidth.read());
   explorerWidth.apply(explorerWidth.read());
   railModeStore.restore(getAppSettingsCache().railMode);
   installInstantTooltips();

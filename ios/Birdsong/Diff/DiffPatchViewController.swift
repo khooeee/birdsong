@@ -46,13 +46,9 @@ final class DiffPatchViewController: UIViewController {
 
     override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
         if let failure {
-            var configuration = UIContentUnavailableConfiguration.empty()
-            configuration.text = "Couldn't load this diff"
-            configuration.secondaryText = failure
-            configuration.button = .bordered()
-            configuration.button.title = "Retry"
-            configuration.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
-            contentUnavailableConfiguration = configuration
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
+                "Couldn't load this diff", detail: failure, retry: UIAction { [weak self] _ in self?.load() }
+            )
         } else {
             contentUnavailableConfiguration = patch == nil ? UIContentUnavailableConfiguration.loading() : nil
         }

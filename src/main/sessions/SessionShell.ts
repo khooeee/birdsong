@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import * as fs from "node:fs/promises";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
+import { isFolder } from "../files/isFolder";
 import { shellEnv } from "../shellEnv/shellEnv";
 import { ShellOutputBuffer } from "../shell/ShellOutputBuffer";
 import { shellReport } from "../shell/shellReport";
@@ -10,10 +10,6 @@ import type { SessionDeps } from "./SessionDeps";
 
 /** How often streamed output reaches the transcript. */
 const FLUSH_MS = 150;
-
-async function isFolder(path: string): Promise<boolean> {
-  return fs.stat(path).then((stat) => stat.isDirectory(), () => false);
-}
 
 /**
  * `!` commands from the composer. Each runs on the Mac in the session's folder as its own turn, beside whatever

@@ -32,8 +32,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Adds and removes a session's tags, saving each change at once. Suggests the tags other sessions have. */
@@ -54,9 +54,8 @@ fun SessionTagsDialog(client: BirdsongClient, session: Session, tagsInUse: List<
             try {
                 tags = client.tags.replace(session.id, next)
                 onSaved()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (failure: Exception) {
+                failure.rethrowIfCancelled()
                 error = failure.message ?: "Couldn't save tags."
             } finally {
                 saving = false

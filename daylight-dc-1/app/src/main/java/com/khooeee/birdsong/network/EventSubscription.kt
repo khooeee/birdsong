@@ -1,6 +1,5 @@
 package com.khooeee.birdsong.network
 
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -70,9 +69,8 @@ class EventSubscription(
                     set(StreamState.Live)
                     onEvent(event)
                 }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                e.rethrowIfCancelled()
                 // Stopping cancels the request, which can surface as an I/O error rather than a cancellation.
                 currentCoroutineContext().ensureActive()
                 failure = e.message ?: "Disconnected"

@@ -23,8 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.theme.Spacing
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -76,9 +76,8 @@ fun SnoozeSessionDialog(
         if (!watchesPullRequest || suggestions != null) return@LaunchedEffect
         try {
             suggestions = client.snoozePullRequests(session.id).mapNotNull(GitHubPullRequest::parse)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            error.rethrowIfCancelled()
             // Pasting a URL is still available if suggestions could not be loaded.
         }
     }
@@ -109,9 +108,8 @@ fun SnoozeSessionDialog(
                 client.snoozeSession(session.id, choice.type, inputs, rememberUrl)
                 inputs["group"]?.let { preferences.edit().putString(LAST_GROUP_KEY, it).apply() }
                 onDismiss()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (failure: Exception) {
+                failure.rethrowIfCancelled()
                 saving = false
                 error = failure.message ?: "Couldn't snooze session."
             }
@@ -131,9 +129,8 @@ fun SnoozeSessionDialog(
                             try {
                                 client.cancelSnooze(session.id)
                                 cancelled = true
-                            } catch (cancelledJob: CancellationException) {
-                                throw cancelledJob
                             } catch (failure: Exception) {
+                                failure.rethrowIfCancelled()
                                 error = failure.message ?: "Couldn't cancel the snooze."
                             } finally {
                                 saving = false

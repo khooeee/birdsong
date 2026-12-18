@@ -1,5 +1,6 @@
 import { PULL_REQUEST_TYPES } from "../../shared/pullRequestTypes";
 import { githubPullRequest } from "../../shared/githubPullRequest";
+import { isRecord } from "../../shared/isRecord";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
@@ -7,8 +8,8 @@ import { snoozeGroupName } from "../../shared/snoozeGroupName";
 
 /** A saved snooze, or undefined when it is missing or damaged. */
 export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const { kind, until, url, condition, sessionId, title, group } = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return undefined;
+  const { kind, until, url, condition, sessionId, title, group } = raw;
   if (kind === "time") {
     return typeof until === "number" && Number.isFinite(new Date(until).getTime()) ? { kind, until } : undefined;
   }

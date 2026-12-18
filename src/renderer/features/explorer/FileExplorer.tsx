@@ -8,6 +8,7 @@ import { useExplorerRestored } from "./useExplorerRestored";
 import { useWorkingFolderActions } from "./useWorkingFolderActions";
 import { useSessionFileWatch } from "./useSessionFileWatch";
 import "./explorer.css";
+import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 /** The session's ordered working folders and their files. Key it by session id. */
 export function FileExplorer({ session }: { session: Session }) {
@@ -19,10 +20,7 @@ export function FileExplorer({ session }: { session: Session }) {
   const openSearch = useCallback(() => {
     if (!dialogOpen()) setSearching(true);
   }, []);
-  useEffect(() => {
-    window.addEventListener("birdsong:find-in-files", openSearch);
-    return () => window.removeEventListener("birdsong:find-in-files", openSearch);
-  }, [openSearch]);
+  useEffect(() => listenForWindowEvents({ "birdsong:find-in-files": openSearch }), [openSearch]);
   const find = useKeybindingHints()("findInFiles", "Find in Files");
   if (searching) return <FindInFiles sessionId={session.id} folders={session.workingFolders} onClose={closeSearch} />;
   return (

@@ -5,10 +5,7 @@ extension UIViewController {
     func setUpFormSheet(title: String, confirm: UIBarButtonItem) {
         self.title = title
         view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel,
-            primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
-        )
+        navigationItem.leftBarButtonItem = dismissButton(.cancel)
         confirm.style = .prominent
         navigationItem.rightBarButtonItem = confirm
     }
