@@ -100,9 +100,22 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       method: "GET",
       path: "/workflows",
       auth: true,
-      summary: "Saved workflow names for POST /sessions and POST /crons",
+      summary: "Saved workflow names for POST /sessions, POST /sessions/:id/workflow/start and POST /crons",
       response: "string[]",
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/workflows`,
+    },
+    {
+      method: "POST",
+      path: "/sessions/:id/workflow/start",
+      auth: true,
+      summary: "Run a saved workflow in an open session. Its first step waits behind any running turn.",
+      body: {
+        name: "string — saved name from GET /workflows",
+        input: "optional string — fills {{input}}",
+      },
+      response: { ok: "true" },
+      example: `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
+        `-d '{"name":"<workflow>","input":"<input>"}' ${b}/sessions/<id>/workflow/start`,
     },
     {
       method: "POST",

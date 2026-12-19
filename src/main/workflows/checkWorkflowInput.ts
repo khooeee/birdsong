@@ -4,8 +4,10 @@ import { getAppSettings } from "../appSettings";
 import { BIRDSONG_SERVER_NAME } from "../mcp/birdsongServerName";
 import { WorkflowsStore } from "./WorkflowsStore";
 
-/** The workflow a new session asks for, if any; throws when it can't run there. */
-export async function checkWorkflowInput({ workflow, mcpServersOff }: CreateSessionInput): Promise<Workflow | undefined> {
+/** The workflow a session asks for, if any; throws when it can't run there. */
+export async function checkWorkflowInput(
+  { workflow, mcpServersOff }: Pick<CreateSessionInput, "workflow" | "mcpServersOff">,
+): Promise<Workflow | undefined> {
   if (!workflow) return undefined;
   // Agents end steps with Birdsong's finish_step tool.
   if ((mcpServersOff ?? getAppSettings().lastMcpServersOff).includes(BIRDSONG_SERVER_NAME)) {

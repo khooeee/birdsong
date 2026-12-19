@@ -73,6 +73,7 @@ const api: BirdsongApi = {
   saveWorkflows: (workflows, revision) => ipcRenderer.invoke("workflows:save", workflows, revision),
   importWorkflow: () => ipcRenderer.invoke("workflows:import"),
   exportWorkflow: (workflow) => ipcRenderer.invoke("workflows:export", workflow),
+  startWorkflow: (sessionId, name, input) => ipcRenderer.invoke("workflows:start", sessionId, name, input),
   skipWorkflowStep: (sessionId) => ipcRenderer.invoke("workflows:skip", sessionId),
   retryWorkflowStep: (sessionId) => ipcRenderer.invoke("workflows:retry", sessionId),
   stopWorkflow: (sessionId) => ipcRenderer.invoke("workflows:stop", sessionId),

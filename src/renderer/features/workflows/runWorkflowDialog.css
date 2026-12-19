@@ -1,0 +1,25 @@
+.run-workflow-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.run-workflow-dialog h2,
+.run-workflow-dialog p {
+  margin: 0;
+}
+
+.run-workflow-dialog textarea {
+  resize: vertical;
+}
+
+.run-workflow-error {
+  color: var(--danger);
+}
+
+.run-workflow-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

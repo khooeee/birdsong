@@ -17,6 +17,7 @@ export function SessionRailMenu({
   showOpenFolder,
   onRename,
   onTags,
+  onRunWorkflow,
   onFork,
   onPin,
   onUnpin,
@@ -34,6 +35,7 @@ export function SessionRailMenu({
   showOpenFolder: boolean;
   onRename: (session: Session) => void;
   onTags: (session: Session) => void;
+  onRunWorkflow: (session: Session) => void;
   onFork: (id: string) => void;
   onPin: (id: string) => void;
   onUnpin: (id: string) => void;
@@ -99,6 +101,8 @@ export function SessionRailMenu({
         />
       )}
       <SessionRailMenuItem label="Tag..." onSelect={() => onTags(session)} onDismiss={onDismiss} />
+      <SessionRailMenuItem label="Run Workflow…" disabled={!!session.workflow}
+        onSelect={() => onRunWorkflow(session)} onDismiss={onDismiss} />
       <ResumeElsewhereItem session={session} onDismiss={onDismiss} />
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem

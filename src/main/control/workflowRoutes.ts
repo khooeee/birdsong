@@ -4,13 +4,23 @@ import { WorkflowsStore } from "../workflows/WorkflowsStore";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
-/** List saved names for New Session and control the step shown on a paired device. */
+/** List saved names, start one in an open session, and control the step shown on a paired device. */
 export async function handleWorkflowRequest(
   req: IncomingMessage, res: ServerResponse, method: string, pathname: string, sessions: SessionManager,
 ): Promise<boolean> {
   if (method === "GET" && pathname === "/workflows") {
     const workflows = await new WorkflowsStore().available();
     sendJson(res, 200, workflows.map(({ name }) => name));
+    return true;
+  }
+
+  const start = /^\/sessions\/([^/]+)\/workflow\/start$/.exec(pathname);
+  if (method === "POST" && start) {
+    const { name, input } = await readJson(req);
+    if (typeof name !== "string" || !name.trim()) throw new Error("name is required");
+    if (input !== undefined && typeof input !== "string") throw new Error("input must be a string");
+    await sessions.workflows.startSaved(decodeURIComponent(start[1]!), name, input ?? "");
+    sendJson(res, 200, { ok: true });
     return true;
   }
 

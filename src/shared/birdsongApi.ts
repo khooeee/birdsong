@@ -127,6 +127,8 @@ export interface BirdsongApi {
   /** Pick one workflow to review in the editor. Cancelling returns null. */
   importWorkflow: () => Promise<Workflow | null>;
   exportWorkflow: (workflow: Workflow) => Promise<void>;
+  /** Run a saved workflow in an open session; `input` fills `{{input}}`. */
+  startWorkflow: (sessionId: string, name: string, input: string) => Promise<void>;
   /** Move the session's workflow on without its current step. */
   skipWorkflowStep: (sessionId: string) => Promise<void>;
   /** Run the workflow's current step again. */
