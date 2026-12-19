@@ -11,6 +11,7 @@ import { reclampRailWidth } from "./renderer/features/sessions/reclampRailWidth"
 import { reclampRightRailWidth } from "./renderer/features/chat/reclampRightRailWidth";
 import { installInstantTooltips } from "./renderer/features/tooltip/installInstantTooltips";
 import { installTextareaWordLeftWorkaround } from "./renderer/features/shortcuts/installTextareaWordLeftWorkaround";
+import { markStartup } from "./renderer/features/startup/markStartup";
 import "./renderer/features/theme/tokens.css";
 import "./renderer/features/theme/theme.css";
 import "./renderer/features/theme/themeLight.css";
@@ -19,7 +20,9 @@ import "./renderer/features/tooltip/tooltip.css";
 import "./renderer/styles.css";
 
 async function boot(): Promise<void> {
+  markStartup("renderer.boot");
   await Promise.all([loadAppSettings(), themePreferences.load()]);
+  markStartup("renderer.settings");
   applyStoredDetails();
   railWidth.apply(railWidth.read());
   explorerWidth.apply(explorerWidth.read());
@@ -38,6 +41,7 @@ async function boot(): Promise<void> {
         <App />
       </React.StrictMode>,
     );
+    requestAnimationFrame(() => markStartup("renderer.firstPaint"));
   }
 }
 

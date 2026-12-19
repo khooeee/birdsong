@@ -4,6 +4,7 @@ import { composerDraftStore } from "../chat/composerDraftStore";
 import { shareById } from "./shareById";
 import { shareTurn } from "./shareTurn";
 import { upsertTurn } from "./upsertTurn";
+import { markStartup } from "../startup/markStartup";
 
 /** Load the active session's transcript and keep all opened transcripts live over IPC. */
 export function useSessionTranscripts(sessionId: string | undefined) {
@@ -41,6 +42,7 @@ export function useSessionTranscripts(sessionId: string | undefined) {
     void window.birdsong.getTranscript(sessionId).then((turns) => {
       if (cancelled) return;
       replaceTranscript(sessionId, turns);
+      markStartup("renderer.transcript");
     });
     return () => { cancelled = true; };
   }, [sessionId, replaceTranscript]);

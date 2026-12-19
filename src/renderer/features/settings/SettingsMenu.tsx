@@ -14,7 +14,7 @@ import { ZenModeIcon } from "./ZenModeIcon";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
 import { UsageIcon } from "../usage/UsageIcon";
 import { UsageModal } from "../usage/UsageModal";
-import { SettingsModal } from "./SettingsModal";
+import { LazySettingsModal } from "./LazySettingsModal";
 import { WakeSnoozeMenuItem } from "../sessions/WakeSnoozeMenuItem";
 import "./menus.css";
 import "./settingsShortcuts.css";
@@ -161,7 +161,7 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
         )}
       {settingsOpen &&
         createPortal(
-          <SettingsModal
+          <LazySettingsModal
             initialSection={settingsSection}
             onClose={() => {
               setSettingsOpen(false);

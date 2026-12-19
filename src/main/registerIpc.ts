@@ -34,6 +34,8 @@ import { saveMcpServersFile } from "./mcp/custom/saveMcpServersFile";
 import { sessionMcpChoices } from "./mcp/sessionMcpChoices";
 import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
+import { afterFirstPaint } from "./lifecycle/afterFirstPaint";
+import { startupTimings } from "./lifecycle/startupTimings";
 
 type IpcContext = {
   sessions: SessionManager;
@@ -83,6 +85,11 @@ export function registerIpc({
   );
   ipcMain.on("prompt:completionListenerReady", ({ sender }) => {
     if (sender === getMainWindow()?.webContents) sessions.snoozes.startWatches();
+  });
+  ipcMain.on("startup:mark", ({ sender }, mark: unknown, at: unknown) => {
+    if (sender !== getMainWindow()?.webContents) return;
+    if (typeof at === "number") startupTimings.mark(mark, at);
+    if (mark === "renderer.firstPaint") afterFirstPaint.note();
   });
   ipcMain.handle("sessions:list", () => sessions.list());
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));

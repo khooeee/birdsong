@@ -5,6 +5,7 @@ import type { WindowEventName } from "./shared/windowEvents";
 import { applyInitialTheme } from "./preload/applyInitialTheme";
 
 applyInitialTheme();
+ipcRenderer.send("startup:mark", "preload.ready", performance.timeOrigin + performance.now());
 
 function subscribe<K extends keyof BirdsongEvents>(channel: K, cb: (payload: BirdsongEvents[K]) => void): () => void {
   const listener = (_event: Electron.IpcRendererEvent, payload: BirdsongEvents[K]) => cb(payload);
@@ -49,6 +50,7 @@ const api: BirdsongApi = {
   startFreshHome: () => ipcRenderer.invoke("home:startFresh"),
   checkHomeChange: (cwd, agent) => ipcRenderer.invoke("home:checkChange", cwd, agent),
   listSessions: () => ipcRenderer.invoke("sessions:list"),
+  markStartup: (mark) => ipcRenderer.send("startup:mark", mark, performance.timeOrigin + performance.now()),
   readComposerDraft: (id) => ipcRenderer.invoke("composerDraft:read", id),
   saveComposerDraft: (id, text) => ipcRenderer.invoke("composerDraft:save", id, text),
   onComposerDraft: (cb) => subscribe("composerDraft:changed", cb),

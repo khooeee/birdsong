@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { MarkdownPreviewModal } from "./MarkdownPreviewModal";
+import { lazy, Suspense, useState } from "react";
+
+const MarkdownPreviewModal = lazy(() =>
+  import("./MarkdownPreviewModal").then((module) => ({ default: module.MarkdownPreviewModal })));
 
 /** Inline "Preview" control that opens a GitHub-style Markdown modal. */
 export function OpenMarkdownPreview({ path, text }: { path: string; text: string }) {
@@ -15,7 +17,9 @@ export function OpenMarkdownPreview({ path, text }: { path: string; text: string
         Preview
       </button>
       {open ? (
-        <MarkdownPreviewModal path={path} text={text} onClose={() => setOpen(false)} />
+        <Suspense fallback={null}>
+          <MarkdownPreviewModal path={path} text={text} onClose={() => setOpen(false)} />
+        </Suspense>
       ) : null}
     </>
   );

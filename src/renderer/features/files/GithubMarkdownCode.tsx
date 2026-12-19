@@ -1,7 +1,8 @@
 import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
 import type { ExtraProps } from "react-markdown";
-import { highlightMarkdownCode } from "./highlightMarkdownCode";
 import "./markdownCode.css";
+
+type Tokens = { text: string; className: string }[] | null;
 
 /** Color labelled code fences without changing their text or interpreting it as HTML. */
 export function GithubMarkdownCode({ node: _node, children, className, ...props }: ComponentPropsWithoutRef<"code"> & ExtraProps) {
@@ -10,13 +11,14 @@ export function GithubMarkdownCode({ node: _node, children, className, ...props 
   const [highlighted, setHighlighted] = useState<{
     source: string;
     language: string;
-    tokens: Awaited<ReturnType<typeof highlightMarkdownCode>>;
+    tokens: Tokens;
   } | null>(null);
 
   useEffect(() => {
     if (!language || !source) return;
     let stale = false;
-    void highlightMarkdownCode(source, language).then((tokens) => {
+    void import("./highlightMarkdownCode").then(({ highlightMarkdownCode }) =>
+      highlightMarkdownCode(source, language)).then((tokens) => {
       if (!stale) setHighlighted({ source, language, tokens });
     });
     return () => { stale = true; };

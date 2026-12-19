@@ -8,6 +8,7 @@ import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
 import { shareSession } from "./shareSession";
 import { shareById } from "./shareById";
 import { useSessionTranscripts } from "./useSessionTranscripts";
+import { markStartup } from "../startup/markStartup";
 
 /** IPC-backed session list and transcripts. */
 export function useAppSessionState() {
@@ -40,6 +41,7 @@ export function useAppSessionState() {
       setPinnedSessions(data.pinned);
       setUnpinnedSessions(data.unpinned);
       updateActiveTabId(data.activeTabId);
+      markStartup("renderer.sessions");
     });
 
     const unsubs = [
