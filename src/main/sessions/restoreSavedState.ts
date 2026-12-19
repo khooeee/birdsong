@@ -36,5 +36,6 @@ export async function restoreSavedState(
   });
   // Anything else (none saved or a closed session) opens the top of the rail.
   state.setActiveTabId(openIds.includes(saved.activeTabId) ? saved.activeTabId : openIds[0] ?? null);
-  if (state.activeTabId) await hydration.ensure(state.activeTabId);
+  // Load the transcript while the window comes up; the renderer's first fetch joins this load.
+  if (state.activeTabId) void hydration.ensure(state.activeTabId).catch(console.error);
 }
