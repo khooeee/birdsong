@@ -73,7 +73,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one. When it ends Birdsong pins the session and adds a notice for the user, without prompting the agent. Pinning or cancel_snooze cancels it. Home stays pinned. Returns the snooze and whether it is pending.",
+    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one. When it ends Birdsong pins the session and adds a notice for the user, without prompting the agent; only github.checksAndComments prompts the session while it waits. Pinning or cancel_snooze cancels it. Home stays pinned. Returns the snooze and whether it is pending.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       type: { type: "string", description: "An enabled type from list_snooze_types" },

@@ -3,6 +3,7 @@ import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { readPullRequestApproval } from "./readPullRequestApproval";
 import { readPullRequestChecks } from "./readPullRequestChecks";
+import { readPullRequestChecksAndComments } from "./readPullRequestChecksAndComments";
 import { readPullRequestCommitStatus } from "./readPullRequestCommitStatus";
 import { readPullRequestMerge } from "./readPullRequestMerge";
 import type { ManagedSession } from "./ManagedSession";
@@ -19,6 +20,7 @@ const readers = {
   approval: readPullRequestApproval,
   merge: readPullRequestMerge,
   commitStatus: readPullRequestCommitStatus,
+  checksAndComments: readPullRequestChecksAndComments,
 } satisfies Record<PullRequestSnooze["condition"], (url: string) => Promise<unknown>>;
 
 function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
@@ -26,7 +28,7 @@ function readPullRequestStatus({ url, condition }: PullRequestSnooze) {
 }
 
 type PullRequestStatus = Awaited<ReturnType<typeof readPullRequestStatus>>;
-type Finished = Exclude<PullRequestStatus["result"], "pending">;
+type Finished = PullRequestStatus & { result: Exclude<PullRequestStatus["result"], "pending"> };
 
 /** Merges poll as often as checks, since the next step often waits on them. */
 function pollInterval(watch: PullRequestSnooze): number {
@@ -42,7 +44,7 @@ export class PullRequestSnoozePolls {
 
   constructor(
     private readonly isPending: (session: ManagedSession, snooze: SessionSnooze) => boolean,
-    private readonly onFinished: (session: ManagedSession, snooze: Watch, label: string, result: Finished) => void,
+    private readonly onFinished: (session: ManagedSession, snooze: Watch, label: string, status: Finished) => void,
     private readonly recheck: () => void,
   ) {}
 
@@ -102,6 +104,6 @@ export class PullRequestSnoozePolls {
       if (status.result === "pending") return;
     }
     const pr = githubPullRequest(snooze.url);
-    if (pr) this.onFinished(session, snooze, pr.label, status.result);
+    if (pr) this.onFinished(session, snooze, pr.label, status as Finished);
   }
 }

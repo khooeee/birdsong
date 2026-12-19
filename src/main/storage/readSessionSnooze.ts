@@ -9,7 +9,7 @@ import { snoozeGroupName } from "../../shared/snoozeGroupName";
 /** A saved snooze, or undefined when it is missing or damaged. */
 export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
   if (!isRecord(raw)) return undefined;
-  const { kind, until, url, condition, sessionId, title, group } = raw;
+  const { kind, until, url, condition, sessionId, title, group, round, fixing } = raw;
   if (kind === "time") {
     return typeof until === "number" && Number.isFinite(new Date(until).getTime()) ? { kind, until } : undefined;
   }
@@ -18,7 +18,10 @@ export function readSessionSnooze(raw: unknown): SessionSnooze | undefined {
     // A PR saved before conditions existed always watched checks.
     const watched = condition ?? "checks";
     if (typeof watched !== "string" || !Object.hasOwn(PULL_REQUEST_TYPES, watched)) return undefined;
-    return pr && { kind, url: pr.url, condition: watched as PullRequestSnooze["condition"] };
+    if (!pr) return undefined;
+    const snooze = { kind, url: pr.url, condition: watched as PullRequestSnooze["condition"] } as const;
+    const looping = watched === "checksAndComments" && typeof round === "number" && Number.isInteger(round) && round > 0;
+    return looping ? { ...snooze, round, fixing: fixing === true || undefined } : snooze;
   }
   if (kind === "session" && typeof sessionId === "string" && sessionId) {
     return { kind, sessionId, title: sessionTitleLine(typeof title === "string" ? title : "") };
