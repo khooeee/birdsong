@@ -43,7 +43,7 @@ export function useSessionTranscripts(sessionId: string | undefined) {
       if (cancelled) return;
       replaceTranscript(sessionId, turns);
       markStartup("renderer.transcript");
-    });
+    }).catch(console.error);
     return () => { cancelled = true; };
   }, [sessionId, replaceTranscript]);
 

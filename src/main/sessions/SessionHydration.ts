@@ -7,13 +7,22 @@ import type { SessionPersistence } from "./SessionPersistence";
 
 /** Loads sessions from disk on demand and drops ones whose folder is gone. */
 export class SessionHydration {
+  /** One load per session: the restore kick and the renderer's first fetch share it. */
+  private pending = new Map<string, Promise<Session | null>>();
+
   constructor(
     private readonly state: SessionState,
     private readonly persistence: SessionPersistence,
   ) {}
 
   ensure(sessionId: string): Promise<Session | null> {
-    return ensureSessionHydrated(this.state, this.persistence, sessionId);
+    const running = this.pending.get(sessionId);
+    if (running) return running;
+    const load = ensureSessionHydrated(this.state, this.persistence, sessionId);
+    this.pending.set(sessionId, load);
+    const cleanup = () => this.pending.delete(sessionId);
+    void load.then(cleanup, cleanup);
+    return load;
   }
 
   forgetMissing(sessionId: string): void {
