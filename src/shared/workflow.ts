@@ -1,5 +1,5 @@
 import type { AgentKind } from "./agentKind";
-import type { PullRequestSnooze } from "./pullRequestSnooze";
+import type { SnoozeType } from "./snoozeTypes";
 
 /** Sends a prompt; the agent ends the step by calling `finish_step`. */
 export interface WorkflowPromptStep {
@@ -24,7 +24,8 @@ export interface WorkflowPromptStep {
 export interface WorkflowWaitStep {
   id: string;
   kind: "wait";
-  until: "time" | PullRequestSnooze["condition"];
+  /** Only snooze types with workflow outcomes. */
+  until: Exclude<SnoozeType, { workflow: null }>["key"];
   /** How long a `time` wait lasts. */
   minutes?: number;
 }
