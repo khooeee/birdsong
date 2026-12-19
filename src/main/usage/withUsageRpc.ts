@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { createInterface } from "node:readline";
-import { StreamMessageReader, StreamMessageWriter } from "vscode-jsonrpc/node";
 import { isRecord } from "../../shared/isRecord";
 import { cliEnv } from "../shellEnv/cliEnv";
 
@@ -24,6 +23,7 @@ export async function withUsageRpc<T>(
   read: (rpc: UsageRpc) => Promise<T>,
 ): Promise<T> {
   const env = await cliEnv();
+  const { StreamMessageReader, StreamMessageWriter } = await import("vscode-jsonrpc/node");
   const child = spawn(command, args, { cwd: tmpdir(), env, stdio: ["pipe", "pipe", "ignore"] });
   const pending = new Map<number, PendingRequest>();
   let nextId = 0;

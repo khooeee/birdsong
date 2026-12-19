@@ -14,8 +14,6 @@ import { tailscaleDnsName } from "../remote/tailscaleDnsName";
 import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { clearControlFile, writeControlFile, type ControlEndpoint } from "./controlFile";
 import { createRemoteToken } from "./createRemoteToken";
-import { handleServerRequest } from "./handleServerRequest";
-import { handleVoiceUpgrade } from "./voiceUpgradeRoute";
 import { liveControlEndpoint } from "./liveControlEndpoint";
 import { loadRemoteToken } from "./loadRemoteToken";
 import { sendJson } from "./sendJson";
@@ -147,6 +145,8 @@ export class ControlServer {
   }
 
   private async listen(port: number): Promise<Server> {
+    const { handleServerRequest } = await import("./handleServerRequest");
+    const { handleVoiceUpgrade } = await import("./voiceUpgradeRoute");
     const server = createServer((req, res) => {
       const baseUrl = this.endpoint?.spec ?? `http://127.0.0.1:${port}/`;
       // A throw before any route answers (e.g. a malformed %-escape) must not leave the socket hanging.
