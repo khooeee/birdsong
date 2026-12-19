@@ -27,6 +27,7 @@ fun SessionMenu(
     model: MainViewModel,
     onRename: (Session) -> Unit,
     onTags: (Session) -> Unit,
+    onRunWorkflow: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
 ) {
     var showAgents by remember(expanded) { mutableStateOf(false) }
@@ -71,6 +72,12 @@ fun SessionMenu(
             onClick = { pick { model.actions.fork(session) } },
         )
         DropdownMenuItem(text = { Text("Tag…") }, onClick = { pick { onTags(session) } })
+        // One workflow per session; stop the current one first.
+        DropdownMenuItem(
+            text = { Text("Run Workflow…") },
+            enabled = session.workflow == null,
+            onClick = { pick { onRunWorkflow(session) } },
+        )
         DropdownMenuItem(
             text = { Text("Continue with") },
             enabled = session.cwd.isNotBlank(),

@@ -55,6 +55,7 @@ fun SessionRow(
     model: MainViewModel,
     onRename: (Session) -> Unit,
     onTags: (Session) -> Unit,
+    onRunWorkflow: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -120,7 +121,7 @@ fun SessionRow(
                 }
             }
         }
-        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename, onTags, onSnooze)
+        SessionMenu(session, pinned, expanded = menuOpen, onDismiss = { menuOpen = false }, model, onRename, onTags, onRunWorkflow, onSnooze)
     }
 }
 

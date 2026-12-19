@@ -6,6 +6,7 @@ import type { SessionFilter } from "../../../shared/tabNav/SessionFilter";
 import { sessionMatchesFilter } from "../../../shared/tabNav/sessionMatchesFilter";
 import { sessionRailSections } from "../../../shared/tabNav/sessionRailSections";
 import { tagsInUse } from "../../../shared/tabNav/tagsInUse";
+import { RunWorkflowDialog } from "../workflows/RunWorkflowDialog";
 import { railEmptyNotice } from "./railEmptyNotice";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
@@ -57,6 +58,7 @@ export function SessionList({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [keyboardSelection, setKeyboardSelection] = useState<string | null>(null);
   const [tagging, setTagging] = useState<Session | null>(null);
+  const [runningWorkflow, setRunningWorkflow] = useState<Session | null>(null);
   const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
   const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
   const tags = useMemo(() => tagsInUse(allSessions), [allSessions]);
@@ -196,6 +198,7 @@ export function SessionList({
             showOpenFolder={menu.altKey}
             onRename={setRename}
             onTags={setTagging}
+            onRunWorkflow={setRunningWorkflow}
             onFork={onFork}
             onPin={onPin}
             onUnpin={onUnpin}
@@ -209,6 +212,7 @@ export function SessionList({
       {snoozing && <SnoozeSessionDialog session={snoozing} sessions={allSessions} onDismiss={dismissSnooze} />}
       {taggingSession && <SessionTagsDialog session={taggingSession} sessions={allSessions}
         onDismiss={() => setTagging(null)} />}
+      {runningWorkflow && <RunWorkflowDialog session={runningWorkflow} onDismiss={() => setRunningWorkflow(null)} />}
     </div>
   );
 }

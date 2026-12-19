@@ -42,6 +42,7 @@ final class SessionContextMenu {
             unreadAction(session),
             forkAction(session),
             tagsAction(session),
+            runWorkflowAction(session),
             continueWith.submenu(for: session),
         ]
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
@@ -103,6 +104,20 @@ final class SessionContextMenu {
         UIAction(title: "Tag…", image: UIImage(systemName: "tag")) { [weak self] _ in
             guard let self, let presenter = availablePresenter() else { return }
             let form = SessionTagsViewController(client: client, session: session, tagsInUse: sessions().tagsInUse)
+            presenter.present(UINavigationController(rootViewController: form), animated: true)
+        }
+    }
+
+    private func runWorkflowAction(_ session: Session) -> UIAction {
+        let running = session.workflow != nil
+        return UIAction(
+            title: "Run Workflow…",
+            subtitle: running ? "Stop the current workflow first" : nil,
+            image: UIImage(systemName: "flowchart"),
+            attributes: running ? .disabled : []
+        ) { [weak self] _ in
+            guard let self, let presenter = availablePresenter() else { return }
+            let form = RunWorkflowViewController(client: client, session: session)
             presenter.present(UINavigationController(rootViewController: form), animated: true)
         }
     }

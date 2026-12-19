@@ -8,6 +8,15 @@ class WorkflowClient(private val http: BirdsongHttp) {
 
     suspend fun names(): List<String> = http.sendJson(listOf("workflows"))
 
+    /** Runs a saved workflow in an open session; `input` fills `{{input}}`. */
+    suspend fun start(sessionId: String, name: String, input: String) {
+        val body = buildJsonObject {
+            put("name", name)
+            put("input", input)
+        }
+        http.send(listOf("sessions", sessionId, "workflow", "start"), "POST", body)
+    }
+
     suspend fun control(sessionId: String, actionId: String, action: Action) {
         val body = buildJsonObject {
             put("action", action.name.lowercase())

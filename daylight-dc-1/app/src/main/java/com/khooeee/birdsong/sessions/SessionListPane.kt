@@ -46,6 +46,7 @@ fun SessionListPane(
     onShowAgentHealth: () -> Unit,
     onRename: (Session) -> Unit,
     onTags: (Session) -> Unit,
+    onRunWorkflow: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     mode: RailMode,
     onMode: (RailMode) -> Unit,
@@ -114,7 +115,7 @@ fun SessionListPane(
                         filter.unreadOnly -> "No unread sessions"
                         else -> null
                     }
-                    SessionColumn(sections, selectedId, model, onRename, onTags, onSnooze, notice)
+                    SessionColumn(sections, selectedId, model, onRename, onTags, onRunWorkflow, onSnooze, notice)
                 }
             }
         }
@@ -128,6 +129,7 @@ private fun SessionColumn(
     model: MainViewModel,
     onRename: (Session) -> Unit,
     onTags: (Session) -> Unit,
+    onRunWorkflow: (Session) -> Unit,
     onSnooze: (Session) -> Unit,
     notice: String?,
 ) {
@@ -149,7 +151,7 @@ private fun SessionColumn(
                 SectionHeader(section.title, top = if (index == 0) 16.dp else 40.dp)
             }
             items(section.sessions, key = { section.rowKey(it.id) }, contentType = { "session" }) {
-                SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onTags, onSnooze)
+                SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onTags, onRunWorkflow, onSnooze)
             }
         }
         if (notice != null) {

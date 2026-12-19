@@ -11,7 +11,7 @@ import { WorkflowsStore } from "./WorkflowsStore";
 
 const filters = [{ name: "Birdsong workflow", extensions: ["json"] }];
 
-/** The saved workflows, and the buttons on a running one's bar. */
+/** The saved workflows, starting one in an open session, and the buttons on a running one's bar. */
 export function registerWorkflowIpc(sessions: SessionManager): void {
   const store = new WorkflowsStore();
   ipcMain.handle("workflows:get", () => store.read());
@@ -35,6 +35,9 @@ export function registerWorkflowIpc(sessions: SessionManager): void {
     if (filePath === workflowsPath()) throw new Error("That file stores all your workflows. Choose a different file.");
     await writeFileAtomic(filePath, workflowJson.stringify(workflow));
   });
+  ipcMain.handle("workflows:start", (_e, sessionId: string, name: string, input: string) =>
+    sessions.workflows.startSaved(sessionId, name, input),
+  );
   ipcMain.handle("workflows:skip", (_e, sessionId: string) => sessions.workflows.skip(sessionId));
   ipcMain.handle("workflows:retry", (_e, sessionId: string) => sessions.workflows.retry(sessionId));
   ipcMain.handle("workflows:stop", (_e, sessionId: string) => sessions.workflows.stop(sessionId));

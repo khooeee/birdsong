@@ -48,6 +48,7 @@ import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
 import com.khooeee.birdsong.sessions.RailExpandNotch
 import com.khooeee.birdsong.sessions.RenameDialog
+import com.khooeee.birdsong.sessions.RunWorkflowDialog
 import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
 import com.khooeee.birdsong.sessions.SessionTagsDialog
@@ -90,6 +91,7 @@ fun MainScreen(
     var showingAgentHealth by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
+    var runningWorkflow by remember { mutableStateOf<Session?>(null) }
     var snoozing by remember { mutableStateOf<Session?>(null) }
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
@@ -137,7 +139,7 @@ fun MainScreen(
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
         shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth &&
-            renaming == null && tagging == null && snoozing == null && alert == null,
+            renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -173,6 +175,7 @@ fun MainScreen(
                     onShowAgentHealth = { showingAgentHealth = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
+                    onRunWorkflow = { runningWorkflow = it },
                     onSnooze = { snoozing = it },
                     mode = railMode,
                     onMode = model::setRailMode,
@@ -230,6 +233,7 @@ fun MainScreen(
     tagging?.let { session ->
         SessionTagsDialog(model.client, session, list?.all.orEmpty().tagsInUse(), onDismiss = { tagging = null })
     }
+    runningWorkflow?.let { session -> RunWorkflowDialog(model.client, session, onDismiss = { runningWorkflow = null }) }
     snoozing?.let { session ->
         SnoozeSessionDialog(
             model.client,

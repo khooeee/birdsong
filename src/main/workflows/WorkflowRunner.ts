@@ -14,6 +14,7 @@ import { sameSnoozeTrigger } from "../sessions/sameSnoozeTrigger";
 import type { SessionDeps } from "../sessions/SessionDeps";
 import type { SessionSnoozes } from "../sessions/SessionSnoozes";
 import type { SnoozeEnd } from "../sessions/snoozeEndedNotice";
+import { checkWorkflowInput } from "./checkWorkflowInput";
 import { enterStep } from "./enterStep";
 import { nextPosition } from "./nextPosition";
 import { repeatPauseReason } from "./repeatPauseReason";
@@ -47,6 +48,19 @@ export class WorkflowRunner {
     const next = enterStep(workflow.steps, [0], undefined, undefined);
     if (!session || !next) throw new Error("The workflow can't start in this session.");
     await this.go(session, { workflow, input, at: next.at, previous: "", done: [], sessionId }, next);
+  }
+
+  /** Start a saved workflow in a session that is already open. Its first step waits behind any running turn. */
+  async startSaved(sessionId: string, name: string, input: string): Promise<void> {
+    const session = this.deps.state.sessions.get(sessionId);
+    if (!session) throw new Error("Session not found");
+    if (!name.trim()) throw new Error("Choose a workflow to run.");
+    const workflow = await checkWorkflowInput({ workflow: name, mcpServersOff: session.mcpServersOff ?? [] });
+    if (!workflow) throw new Error("Choose a workflow to run.");
+    if (session.workflowRun) throw new Error("This session is already running a workflow. Stop it first.");
+    // finish_step finds a run by the session doing its step, so that session can't own a second run.
+    if (this.ownerOf(sessionId)) throw new Error("This session is doing a step of another workflow.");
+    await this.start(sessionId, workflow, input.trim());
   }
 
   /** `finish_step`: the agent doing a step says it is done. Throws with what it should do instead. */
