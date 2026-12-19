@@ -8,7 +8,6 @@ import { forkAcpSession } from "./forkAcpSession";
 import { resumeAcpSession } from "./resumeAcpSession";
 import type { AirForkPoint } from "./airForkPoint";
 import { sessionRoutes } from "./sessionRoutes";
-import { connectAcpAgent } from "./connectAcpAgent";
 import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
@@ -221,6 +220,7 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   private async connectAgent(mcpServers: acp.McpServer[], options?: { quiet?: boolean }): Promise<void> {
+    const { connectAcpAgent } = await import("./connectAcpAgent");
     const result = await connectAcpAgent({
       agent: this.agent,
       cwd: this.cwd,
