@@ -296,6 +296,8 @@ Birdsong can send a trace of each agent turn to an OpenTelemetry server that acc
 
 Each turn is an `invoke_agent` span with the agent, model and session id, and an `execute_tool` span under it for each tool call. A subagent's turns are nested under the turn that started it. Session errors are sent as logs on the turn they happened in. The names follow OpenTelemetry's [GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai), which are still in development and may change.
 
+The desktop window also reports how fast it feels, as metrics: every click and keystroke (`birdsong.web.interaction.duration`), what blocked the screen (`birdsong.web.longtask.duration`), layout jumps (`birdsong.web.layout_shift.value`), startup paint (`birdsong.web.startup.duration`) and session switches (`birdsong.web.moment.duration`). An interaction of 200 ms or more also gets a `web.interaction` trace span next to the agent turns, with the kind of control involved and what blocked it. Only the kind of control is recorded, such as `button` or `input[type=text]` — never its label, text or value.
+
 Prompts, replies, commands and file contents are never sent. An agent's error message is sent as it is.
 
 ## Agent Health

@@ -14,6 +14,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       external: ["electron", "@anthropic-ai/claude-agent-sdk", ...agentAdapters],
+      // Keep real function names in the shipped bundle so traces name the code that ran, not `a.b`.
+      output: { keepNames: true },
     },
   },
 });

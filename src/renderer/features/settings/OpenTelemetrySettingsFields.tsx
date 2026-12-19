@@ -15,8 +15,9 @@ export function OpenTelemetrySettingsFields({ draft, busy, onChange }: SettingsF
         />
       </label>
       <div className="settings-note">
-        Sends each turn's timing, model, tool names and errors over OTLP. Prompts, replies, commands and file contents
-        stay out. Leave empty to send nothing.
+        Sends each turn's timing, model, tool names and errors over OTLP, plus how fast the window feels: each click
+        and keystroke, what blocked the screen, layout jumps, startup and session switches. Slow interactions also
+        get a trace span. Prompts, replies, commands and file contents stay out. Leave empty to send nothing.
       </div>
     </div>
   );

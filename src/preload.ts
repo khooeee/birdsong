@@ -51,6 +51,7 @@ const api: BirdsongApi = {
   checkHomeChange: (cwd, agent) => ipcRenderer.invoke("home:checkChange", cwd, agent),
   listSessions: () => ipcRenderer.invoke("sessions:list"),
   markStartup: (mark) => ipcRenderer.send("startup:mark", mark, performance.timeOrigin + performance.now()),
+  reportWebVital: (vital) => ipcRenderer.send("telemetry:webVital", vital),
   readComposerDraft: (id) => ipcRenderer.invoke("composerDraft:read", id),
   saveComposerDraft: (id, text) => ipcRenderer.invoke("composerDraft:save", id, text),
   onComposerDraft: (cb) => subscribe("composerDraft:changed", cb),

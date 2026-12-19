@@ -12,6 +12,7 @@ import { reclampRightRailWidth } from "./renderer/features/chat/reclampRightRail
 import { installInstantTooltips } from "./renderer/features/tooltip/installInstantTooltips";
 import { installTextareaWordLeftWorkaround } from "./renderer/features/shortcuts/installTextareaWordLeftWorkaround";
 import { markStartup } from "./renderer/features/startup/markStartup";
+import { installWebVitals } from "./renderer/features/webVitals/installWebVitals";
 import "./renderer/features/theme/tokens.css";
 import "./renderer/features/theme/theme.css";
 import "./renderer/features/theme/themeLight.css";
@@ -29,6 +30,7 @@ async function boot(): Promise<void> {
   railModeStore.restore(getAppSettingsCache().railMode);
   installInstantTooltips();
   installTextareaWordLeftWorkaround();
+  installWebVitals();
   window.addEventListener("resize", () => {
     reclampRailWidth();
     reclampRightRailWidth();

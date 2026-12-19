@@ -31,6 +31,16 @@ class Telemetry {
     this.running = startOtlpExport(endpoint);
   }
 
+  /** The running export, waiting for one that is still starting; null while Settings has no address. */
+  async ready(): Promise<Export | null> {
+    this.current();
+    // `start` is fire-and-forget, so poll briefly for it to land rather than drop early measurements.
+    for (let i = 0; i < 50 && !this.running && this.endpoint; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return this.running;
+  }
+
   /** Send what is left. */
   async stop(): Promise<void> {
     this.starting += 1;

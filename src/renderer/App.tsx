@@ -34,6 +34,7 @@ import { useHomeFiles } from "./features/explorer/useHomeFiles";
 import { useRailModeShortcuts } from "./features/explorer/useRailModeShortcuts";
 import { useQuitGuard } from "./features/editor/useQuitGuard";
 import { LazyDiffView } from "./features/diff/LazyDiffView";
+import { useSessionSwitchMoment } from "./features/webVitals/useSessionSwitchMoment";
 import { ImageViewer } from "./features/images/ImageViewer";
 import { imageViewer } from "./features/images/imageViewerStore";
 
@@ -60,6 +61,7 @@ export function App() {
     sessionNotice,
     setSessionNotice,
   } = useAppSessionState();
+  useSessionSwitchMoment(activeTabId);
   const railActions = useSessionRailActions();
   const { subagentTranscripts, loadingSubagents, loadSubagentTranscript } = useSubagentTranscripts();
   const mode = useRailMode();

@@ -41,6 +41,7 @@ import type { UnsavedChoice } from "./unsavedChoice";
 import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
 import type { VoicePreferences } from "./voicePreferences";
 import type { VoiceStatus } from "./voiceStatus";
+import type { WebVital } from "./webVital";
 
 type Subscription<K extends keyof BirdsongEvents> = (cb: (payload: BirdsongEvents[K]) => void) => () => void;
 
@@ -101,6 +102,8 @@ export interface BirdsongApi {
   listSessions: () => Promise<SessionListPayload>;
   /** Record one renderer launch stage in the startup timing file. */
   markStartup: (mark: string) => void;
+  /** Send one renderer performance measurement to main for OpenTelemetry export. */
+  reportWebVital: (vital: WebVital) => void;
   readComposerDraft: (sessionId: string) => Promise<ComposerDraft>;
   saveComposerDraft: (sessionId: string, text: string) => Promise<ComposerDraft>;
   onComposerDraft: Subscription<"composerDraft:changed">;

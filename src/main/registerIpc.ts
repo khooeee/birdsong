@@ -36,6 +36,7 @@ import { registerPushKeyIpc } from "./push/registerPushKeyIpc";
 import { windowDialog } from "./dialogs/windowDialog";
 import { afterFirstPaint } from "./lifecycle/afterFirstPaint";
 import { startupTimings } from "./lifecycle/startupTimings";
+import { recordWebVital } from "./telemetry/recordWebVital";
 
 type IpcContext = {
   sessions: SessionManager;
@@ -90,6 +91,10 @@ export function registerIpc({
     if (sender !== getMainWindow()?.webContents) return;
     if (typeof at === "number") startupTimings.mark(mark, at);
     if (mark === "renderer.firstPaint") afterFirstPaint.note();
+  });
+  ipcMain.on("telemetry:webVital", ({ sender }, vital: unknown) => {
+    if (sender !== getMainWindow()?.webContents) return;
+    void recordWebVital(vital);
   });
   ipcMain.handle("sessions:list", () => sessions.list());
   ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
