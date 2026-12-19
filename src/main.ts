@@ -37,6 +37,8 @@ import { shellEnv } from "./main/shellEnv/shellEnv";
 import { telemetry } from "./main/telemetry/telemetry";
 import { themeSettingsStore } from "./main/storage/themeSettingsStore";
 import { settingsDir } from "./main/storage/userDataPaths";
+import { afterFirstPaint } from "./main/lifecycle/afterFirstPaint";
+import { startupTimings } from "./main/lifecycle/startupTimings";
 import { errorMessage } from "./shared/errorMessage";
 import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
 import { resolveThemeStyle } from "./shared/resolveThemeStyle";
@@ -54,6 +56,8 @@ app.setName("Birdsong");
 const userData = path.join(app.getPath("appData"), "Birdsong");
 mkdirSync(userData, { recursive: true });
 app.setPath("userData", userData);
+startupTimings.setLaunch(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
+startupTimings.mark("main.loaded");
 installImageProtocol();
 
 const sessions = new SessionManager();
@@ -99,7 +103,9 @@ sessions.subscribe((channel, _payload) => {
 });
 
 const createWindow = async () => {
+  startupTimings.mark("sessions.init.start");
   await sessions.init();
+  startupTimings.mark("sessions.init.end");
   buildAppMenu(menuOptions);
   const theme = themeSettingsStore.get();
   const applied = resolveThemeStyle(theme, nativeTheme.shouldUseDarkColors);
@@ -130,14 +136,16 @@ const createWindow = async () => {
   installNavigationGuard(mainWindow.webContents);
   installPermissionGuard(mainWindow.webContents.session);
   sessions.setWindow(mainWindow);
+  startupTimings.mark("window.created");
+  mainWindow.once("ready-to-show", () => startupTimings.mark("window.readyToShow"));
+  mainWindow.once("show", () => startupTimings.mark("window.shown"));
+  mainWindow.webContents.once("did-finish-load", () => startupTimings.mark("window.didFinishLoad"));
 
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-  } else {
-    mainWindow.loadFile(
-      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
-    );
-  }
+  // `npm start` builds the renderer first, so both launches load the same files.
+  mainWindow.loadFile(
+    path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
+  );
+  startupTimings.mark("window.loadStarted");
 
   mainWindow.on("closed", () => {
     mainWindow = null;
@@ -163,6 +171,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       app.exit(1);
       return;
     }
+    startupTimings.mark("app.ready");
     applyAppIcon();
     installAboutPanel();
     registerIpc({
@@ -177,11 +186,17 @@ if (installSingleInstanceLock(() => mainWindow)) {
     registerWorkflowIpc(sessions);
     registerTerminalCommandIpc();
     fileWatcher = registerFileIpc(sessions);
+    startupTimings.mark("ipc.registered");
     nativeTheme.on("updated", applyWindowTheme);
+    afterFirstPaint.start(() => {
+      void control.apply(sessions.getSettings()).then(() => {
+        sessions.startAfterPaint();
+        void crons.start();
+        telemetry.current();
+      }).catch(console.error);
+    });
     void createWindow().then(() => {
       installDockBadge(sessions);
-      crons.start();
-      void control.apply(sessions.getSettings());
     });
   });
 

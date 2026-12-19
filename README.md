@@ -136,7 +136,7 @@ npm install
 npm start
 ```
 
-`npm start` builds once and doesn't watch the source. To pick up code changes, stop it with Ctrl+C and run it again.
+`npm start` builds the main process and a bundled renderer once, and doesn't watch the source. To pick up code changes, stop it with Ctrl+C and run it again.
 
 On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On Ubuntu, it uses `~/.config/Birdsong/`. The `settings/` subdirectory holds `birdsong.json`, `theme.json`, `keybindings.json`, `mcp.json`, `crons.json`, and `workflows.json`. Session data lives in `sessions/`, and the local control endpoint is published in `~/.birdsong/control.json`. To open one session's data folder, hold Option (Alt on Ubuntu) while you right-click it in the session list and choose **Open Session Data Folder**.
 

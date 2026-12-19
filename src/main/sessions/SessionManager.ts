@@ -25,6 +25,7 @@ import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionObserver } from "./SessionObserver";
 import { restoreSavedState } from "./restoreSavedState";
+import { startupTimings } from "../lifecycle/startupTimings";
 import { createSession } from "./createSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
 import { recentFolders } from "./recentFolders";
@@ -108,15 +109,23 @@ export class SessionManager {
 
   async init(): Promise<void> {
     const saved = await loadState();
+    startupTimings.mark("sessions.loadState");
     hydrateAppSettings(saved?.settings);
     if (saved) await restoreSavedState(this.deps, saved);
+    startupTimings.mark("sessions.restore");
     // After the restore: saving settings also saves the rail, which would be empty before it.
     await migrateMcpEnabled(() => this.persistence.persistStateFile());
+    startupTimings.mark("sessions.migrate");
     this.snoozes.start();
     await this.rail.trim();
+    startupTimings.mark("sessions.trim");
+    this.resumer.start();
+  }
+
+  /** Warm the last agent and match Home after the window is on screen. */
+  startAfterPaint(): void {
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
-    this.resumer.start();
   }
 
   persist(): Promise<void> {

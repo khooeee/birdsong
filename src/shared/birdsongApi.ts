@@ -99,6 +99,8 @@ export interface BirdsongApi {
   /** Validate a Home folder and agent before saving them, asking first if that would stop a running Home turn. */
   checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
+  /** Record one renderer launch stage in the startup timing file. */
+  markStartup: (mark: string) => void;
   readComposerDraft: (sessionId: string) => Promise<ComposerDraft>;
   saveComposerDraft: (sessionId: string, text: string) => Promise<ComposerDraft>;
   onComposerDraft: Subscription<"composerDraft:changed">;

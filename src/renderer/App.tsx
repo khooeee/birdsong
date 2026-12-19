@@ -26,14 +26,14 @@ import { useVoiceConnection } from "./features/voice/useVoiceConnection";
 import { useVoiceOnChime } from "./features/voice/useVoiceOnChime";
 import { SubagentOpenContext } from "./features/subagents/SubagentOpenContext";
 import { useSubagentTranscripts } from "./features/subagents/useSubagentTranscripts";
-import { FilesView } from "./features/explorer/FilesView";
+import { LazyFilesView } from "./features/explorer/LazyFilesView";
 import { useRailMode } from "./features/explorer/useRailMode";
 import { railModeStore } from "./features/explorer/railModeStore";
 import { useFileShortcuts } from "./features/explorer/useFileShortcuts";
 import { useHomeFiles } from "./features/explorer/useHomeFiles";
 import { useRailModeShortcuts } from "./features/explorer/useRailModeShortcuts";
 import { useQuitGuard } from "./features/editor/useQuitGuard";
-import { DiffView } from "./features/diff/DiffView";
+import { LazyDiffView } from "./features/diff/LazyDiffView";
 import { ImageViewer } from "./features/images/ImageViewer";
 import { imageViewer } from "./features/images/imageViewerStore";
 
@@ -218,8 +218,8 @@ export function App() {
               </section>
             )}
           </div>
-          {filesMode ? <FilesView session={activeSession} /> : null}
-          {mode === "diff" ? <DiffView session={activeSession} /> : null}
+          {filesMode ? <LazyFilesView session={activeSession} /> : null}
+          {mode === "diff" ? <LazyDiffView session={activeSession} /> : null}
           {viewedImage && sessionsMode ? (
             <ImageViewer key={viewedImage} name={viewedImage} />
           ) : null}
