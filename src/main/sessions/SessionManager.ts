@@ -76,6 +76,7 @@ export class SessionManager {
     persistence: this.persistence,
     hydration: this.hydration,
     agents: this.agents,
+    clearSnooze: (id) => this.snoozes.clear(id),
   };
   private rail = new SessionRail(this.deps);
   readonly pullRequests = new SessionPullRequests(this.deps);

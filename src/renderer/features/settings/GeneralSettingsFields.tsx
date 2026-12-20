@@ -26,17 +26,8 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           />
           Pin a session when I send it a message
         </label>
-        <div className="settings-note">Snoozed sessions stay snoozed.</div>
+        <div className="settings-note">Sending a message also cancels the session’s snooze.</div>
       </div>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.resumeOnLaunch}
-          disabled={busy}
-          onChange={(e) => onChange({ resumeOnLaunch: e.target.checked })}
-        />
-        Resume interrupted sessions when Birdsong opens
-      </label>
       <label className="modal-check">
         <input
           type="checkbox"
@@ -45,6 +36,15 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           onChange={(e) => onChange({ soundEnabled: e.target.checked })}
         />
         Play a sound when a turn finishes
+      </label>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.resumeOnLaunch}
+          disabled={busy}
+          onChange={(e) => onChange({ resumeOnLaunch: e.target.checked })}
+        />
+        Resume interrupted sessions when Birdsong opens
       </label>
       <label className="modal-check">
         <input

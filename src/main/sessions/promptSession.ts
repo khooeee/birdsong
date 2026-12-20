@@ -1,5 +1,4 @@
 import { formatAgentError } from "../../shared/formatAgentError";
-import { isSessionSnoozed } from "../../shared/isSessionSnoozed";
 import { getAppSettings } from "../appSettings";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
@@ -12,7 +11,7 @@ type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; from
  * running turn instead of steering it. `fromUser` marks a message the user sent, which Pin on send may pin.
  */
 export async function promptSession(
-  { state, persistence, hydration, agents }: SessionDeps,
+  { state, persistence, hydration, agents, clearSnooze }: SessionDeps,
   sessionId: string,
   prompt: string,
   { wait = false, messageId, queue, fromUser }: PromptOptions = {},
@@ -24,8 +23,8 @@ export async function promptSession(
   clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
   session.promptSuggestion = undefined;
-  // Pinning would end a snooze, so snoozed sessions stay snoozed.
-  if (fromUser && getAppSettings().pinOnSend && !isSessionSnoozed(session)) {
+  if (fromUser && getAppSettings().pinOnSend) {
+    clearSnooze(session.id);
     state.railLists = pinSessionInLists(state.railLists, session.id);
   }
   // A message sent instead of an answer skips the agent's questions, so it does not wait behind them.

@@ -9,4 +9,5 @@ export type SessionDeps = {
   persistence: SessionPersistence;
   hydration: SessionHydration;
   agents: SessionAgents;
+  clearSnooze: (sessionId: string) => void;
 };
