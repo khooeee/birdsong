@@ -11,6 +11,7 @@ export type SettingsDraft = {
   askAgentPermissions: boolean;
   agentQuestions: boolean;
   pinOnSend: boolean;
+  resumeOnLaunch: boolean;
   sessionListMax: string;
   snoozeNextDayEnabled: boolean;
   snoozeTypes: SnoozePreference[];

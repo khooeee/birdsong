@@ -9,6 +9,7 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     askAgentPermissions: prefs.askAgentPermissions,
     agentQuestions: prefs.agentQuestions,
     pinOnSend: prefs.pinOnSend,
+    resumeOnLaunch: prefs.resumeOnLaunch,
     sessionListMax: String(prefs.sessionListMax),
     snoozeTypes: prefs.snoozeTypes,
     snoozeNextDayEnabled: prefs.snoozeNextDayEnabled,

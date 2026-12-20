@@ -26,6 +26,7 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     askAgentPermissions: draft.askAgentPermissions,
     agentQuestions: draft.agentQuestions,
     pinOnSend: draft.pinOnSend,
+    resumeOnLaunch: draft.resumeOnLaunch,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
     snoozeTypes: draft.snoozeTypes,
     snoozeNextDayEnabled: draft.snoozeNextDayEnabled,

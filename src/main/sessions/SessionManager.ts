@@ -122,10 +122,11 @@ export class SessionManager {
     this.resumer.start();
   }
 
-  /** Warm the last agent and match Home after the window is on screen. */
+  /** Warm the last agent, match Home and maybe resume interrupted sessions after the window is on screen. */
   startAfterPaint(): void {
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
+    if (getAppSettings().resumeOnLaunch) void this.resumeInterrupted().catch(console.error);
   }
 
   persist(): Promise<void> {

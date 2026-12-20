@@ -42,6 +42,8 @@ export interface AppSettings {
   homeAgent: AgentKind;
   /** A message the user sends pins an unpinned session; snoozed sessions stay snoozed. */
   pinOnSend: boolean;
+  /** When Birdsong opens, send `resume` to sessions that quitting interrupted mid-turn. */
+  resumeOnLaunch: boolean;
   /** Soft-close oldest rail sessions on startup when over this (0 = unlimited). */
   sessionListMax: number;
   /** Prefill new snoozes with tomorrow at the saved local time. */

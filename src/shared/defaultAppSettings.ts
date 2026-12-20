@@ -26,6 +26,7 @@ export function defaultAppSettings(): AppSettings {
     homeCwd: "",
     homeAgent: "claude",
     pinOnSend: false,
+    resumeOnLaunch: false,
     sessionListMax: 200,
     snoozeTypes: snoozePreferences(),
     snoozeNextDayEnabled: false,
