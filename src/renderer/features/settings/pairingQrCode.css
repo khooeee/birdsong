@@ -1,0 +1,7 @@
+.pairing-qr-code {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin-top: var(--space-2);
+  border-radius: 6px;
+}

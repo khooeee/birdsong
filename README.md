@@ -321,7 +321,7 @@ Birdsong desktop app
 4. Keep lid open (unless an external display is connected).
 5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
-7. Click **Copy Pairing Link** & paste the link into the iOS app.
+7. Click **Show QR Code** and scan it with the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy Pairing Link** & paste the link into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
 
 ### Turn details
 

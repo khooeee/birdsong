@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { RemoteStatus } from "../../../shared/remoteStatus";
 import { useCopiedFlash } from "../copy/useCopiedFlash";
 import { CommandBox } from "./CommandBox";
+import { PairingQrCode } from "./PairingQrCode";
 import { patchAppSettings } from "./appSettingsCache";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
@@ -15,6 +16,8 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
   const [rotating, setRotating] = useState(false);
   const [linkCopied, copyLink] = useCopiedFlash();
   const [pasteHint, setPasteHint] = useState(false);
+  /** Hidden until asked for: the code holds the mobile token, like the link. */
+  const [showQr, setShowQr] = useState(false);
 
   const refresh = useCallback(() => {
     void window.birdsong.getRemoteStatus().then(setStatus);
@@ -126,8 +129,18 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
             }}
           >
             {linkCopied ? "Copied" : "Copy Pairing Link"}
+          </button>{" "}
+          <button type="button" className="btn" onClick={() => setShowQr((shown) => !shown)}>
+            {showQr ? "Hide QR Code" : "Show QR Code"}
           </button>
           {pasteHint && " Paste the link into the iOS or Android app."}
+          {showQr && (
+            <>
+              <PairingQrCode link={status.link} />
+              Scan it with your phone's camera, then tap Connect in Birdsong. It holds the token, so hide it before
+              sharing your screen.
+            </>
+          )}
         </div>
       )}
     </>
