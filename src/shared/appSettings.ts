@@ -40,7 +40,7 @@ export interface AppSettings {
   homeCwd: string;
   /** Agent the Home session runs. */
   homeAgent: AgentKind;
-  /** A message the user sends pins an unpinned session; snoozed sessions stay snoozed. */
+  /** A message the user sends pins the session and cancels any snooze. */
   pinOnSend: boolean;
   /** When Birdsong opens, send `resume` to sessions that quitting interrupted mid-turn. */
   resumeOnLaunch: boolean;

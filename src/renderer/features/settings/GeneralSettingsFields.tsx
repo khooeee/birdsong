@@ -26,7 +26,7 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
           />
           Pin a session when I send it a message
         </label>
-        <div className="settings-note">Snoozed sessions stay snoozed.</div>
+        <div className="settings-note">Sending a message also cancels the session’s snooze.</div>
       </div>
       <div className="settings-check-with-note">
         <label className="modal-check">
