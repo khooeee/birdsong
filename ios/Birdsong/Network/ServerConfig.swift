@@ -64,6 +64,13 @@ struct ServerConfig: Sendable, Equatable {
         return request
     }
 
+    /// The server name the desktop suggests in its link (`&name=…`), for the pair form to fill in.
+    static func suggestedName(inLink raw: String) -> String? {
+        URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines))?
+            .queryItems?.first(where: { $0.name == "name" })?.value?
+            .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+    }
+
     /// Your tailnet, or this Mac for the simulator. A link to any other host would send your prompts there.
     private static func allowedHost(_ host: String) -> Bool {
         host == "localhost" || host == "127.0.0.1" || host.hasSuffix(".ts.net")

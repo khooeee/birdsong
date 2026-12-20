@@ -8,6 +8,8 @@ final class PairViewController: UIViewController {
     private let nameField = UITextField()
     private let errorLabel = UILabel()
     private var savedServerButtons: [UIButton] = []
+    /// The name last filled in from a link, so a later paste can replace it but never a name the user typed.
+    private var filledName: String?
     private lazy var connectButton = UIButton(
         configuration: .accentFilled(),
         primaryAction: UIAction(title: "Connect") { [weak self] _ in self?.connect() }
@@ -18,9 +20,7 @@ final class PairViewController: UIViewController {
         self.savedServers = savedServers
         super.init(nibName: nil, bundle: nil)
         linkField.text = prefill
-        if let link = prefill, let config = ServerConfig(link: link) {
-            nameField.text = savedServers.first(where: { $0.baseURL == config.baseURL })?.name
-        }
+        fillSuggestedName()
     }
 
     @available(*, unavailable)
@@ -38,7 +38,7 @@ final class PairViewController: UIViewController {
         steps.text = """
         1. On your Mac, open Birdsong Settings → Mobile and tick Allow the mobile apps over Tailscale.
         2. Run the tailscale serve command it shows, once.
-        3. Click Copy Pairing Link and paste it here.
+        3. Click Show QR Code and scan it with the Camera, or click Copy Pairing Link and paste it here.
         """
 
         linkField.placeholder = "birdsong://…"
@@ -51,6 +51,7 @@ final class PairViewController: UIViewController {
         linkField.clearButtonMode = .whileEditing
         linkField.returnKeyType = .go
         linkField.addAction(UIAction { [weak self] _ in self?.connect() }, for: .editingDidEndOnExit)
+        linkField.addAction(UIAction { [weak self] _ in self?.fillSuggestedName() }, for: .editingChanged)
 
         nameField.placeholder = "Server name (required)"
         nameField.borderStyle = .roundedRect
@@ -105,6 +106,18 @@ final class PairViewController: UIViewController {
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
             stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
         ])
+    }
+
+    /// Names a pasted or scanned link's server: its saved name, else the one the desktop suggests.
+    private func fillSuggestedName() {
+        let current = nameField.text ?? ""
+        guard current.isEmpty || current == filledName,
+              let link = linkField.text, let config = ServerConfig(link: link),
+              let name = savedServers.first(where: { $0.baseURL == config.baseURL })?.name
+                ?? ServerConfig.suggestedName(inLink: link)
+        else { return }
+        nameField.text = name
+        filledName = name
     }
 
     private func connect() {

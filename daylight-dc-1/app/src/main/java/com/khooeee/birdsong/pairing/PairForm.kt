@@ -42,12 +42,15 @@ fun PairForm(
     savedServers: List<ServerConfig> = emptyList(),
 ) {
     var link by remember(prefill) { mutableStateOf(prefill.orEmpty()) }
-    var name by remember(prefill, savedServers) {
-        val existing = prefill?.let(ServerConfig::parse)?.let { config ->
-            savedServers.firstOrNull { it.baseUrl == config.baseUrl }?.name
+    // Names a pasted or opened link's server: its saved name, else the one the desktop suggests.
+    val suggestedName = { raw: String ->
+        ServerConfig.parse(raw)?.let { config ->
+            savedServers.firstOrNull { it.baseUrl == config.baseUrl }?.name ?: ServerConfig.suggestedName(raw)
         }
-        mutableStateOf(existing.orEmpty())
     }
+    var name by remember(prefill, savedServers) { mutableStateOf(prefill?.let(suggestedName).orEmpty()) }
+    // The name last filled in from a link, so a later paste can replace it but never a name the user typed.
+    var filledName by remember(prefill, savedServers) { mutableStateOf(name) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -90,7 +93,15 @@ fun PairForm(
         )
         OutlinedTextField(
             value = link,
-            onValueChange = { link = it },
+            onValueChange = { changed ->
+                link = changed
+                if (name.isEmpty() || name == filledName) {
+                    suggestedName(changed)?.let {
+                        name = it
+                        filledName = it
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
             singleLine = true,

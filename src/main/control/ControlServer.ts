@@ -10,6 +10,8 @@ import { RemoteEventHub } from "../remote/RemoteEventHub";
 import { BadgePush } from "../push/BadgePush";
 import { PushSender } from "../push/PushSender";
 import { TurnPush } from "../push/TurnPush";
+import { computerName } from "../remote/computerName";
+import { pairingLink } from "../remote/pairingLink";
 import { tailscaleDnsName } from "../remote/tailscaleDnsName";
 import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { clearControlFile, writeControlFile, type ControlEndpoint } from "./controlFile";
@@ -95,8 +97,8 @@ export class ControlServer {
     const host = await tailscaleDnsName();
     const serveCommand = `tailscale serve --bg --https=${this.tailscaleServePort} ${this.endpoint.port}`;
     if (!host) return { ...off, serveCommand, error: "Tailscale is not installed or not logged in." };
-    const port = this.tailscaleServePort === 443 ? "" : `:${this.tailscaleServePort}`;
-    return { ...off, link: `birdsong://${host}${port}?token=${this.remoteToken}`, serveCommand, error: null };
+    const link = pairingLink(host, this.tailscaleServePort, this.remoteToken, await computerName());
+    return { ...off, link, serveCommand, error: null };
   }
 
   private async reconcile({ remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort }: ControlSettings): Promise<void> {
