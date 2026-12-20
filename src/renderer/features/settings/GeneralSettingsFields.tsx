@@ -28,6 +28,15 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         </label>
         <div className="settings-note">Sending a message also cancels the session’s snooze.</div>
       </div>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.soundEnabled}
+          disabled={busy}
+          onChange={(e) => onChange({ soundEnabled: e.target.checked })}
+        />
+        Play a sound when a turn finishes
+      </label>
       <div className="settings-check-with-note">
         <label className="modal-check">
           <input
@@ -40,15 +49,6 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         </label>
         <div className="settings-note">Chats still running when you quit carry on by themselves.</div>
       </div>
-      <label className="modal-check">
-        <input
-          type="checkbox"
-          checked={draft.soundEnabled}
-          disabled={busy}
-          onChange={(e) => onChange({ soundEnabled: e.target.checked })}
-        />
-        Play a sound when a turn finishes
-      </label>
       <label className="modal-check">
         <input
           type="checkbox"
