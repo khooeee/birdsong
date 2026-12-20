@@ -1,9 +1,10 @@
 #!/bin/sh
 # Checks the apps this branch touched: a typecheck for desktop, a Simulator
-# build for iOS and a Kotlin compile for Daylight. It never launches an app.
+# build for iOS, a Kotlin compile for Daylight and a PlatformIO build for CoreS3.
+# It never launches an app.
 #
 #   scripts/check.sh                   apps changed since origin/main, plus uncommitted files
-#   scripts/check.sh desktop ios ...   just these (desktop, ios, daylight or all)
+#   scripts/check.sh desktop ios ...   just these (desktop, ios, daylight, cores3 or all)
 #
 # It also prepares a fresh worktree: npm ci, the generated Xcode project and
 # Daylight's gitignored local.properties.
@@ -74,28 +75,36 @@ compileDaylight() {
   findAndroidSdk && (cd daylight-dc-1 && ./gradlew -q :app:compileDebugKotlin)
 }
 
-desktop=no ios=no daylight=no
+buildCores3() {
+  command -v pio >/dev/null 2>&1 || { echo "PlatformIO is not installed: run brew install platformio" >&2; return 1; }
+  (cd cores3 && pio run)
+}
+
+desktop=no ios=no daylight=no cores3=no
 if [ $# -eq 0 ]; then
   touched '^(src/|package(-lock)?\.json|tsconfig\.json|vite\..*|forge\.config\.ts|index\.html)' && desktop=yes
   touched '^ios/' && ios=yes
   touched '^daylight-dc-1/' && daylight=yes
+  touched '^cores3/' && cores3=yes
 fi
 for app in "$@"; do
   case $app in
     desktop) desktop=yes ;;
     ios) ios=yes ;;
     daylight) daylight=yes ;;
-    all) desktop=yes ios=yes daylight=yes ;;
-    *) echo "Unknown app: $app (use desktop, ios, daylight or all)" >&2; exit 2 ;;
+    cores3) cores3=yes ;;
+    all) desktop=yes ios=yes daylight=yes cores3=yes ;;
+    *) echo "Unknown app: $app (use desktop, ios, daylight, cores3 or all)" >&2; exit 2 ;;
   esac
 done
 
-if [ $desktop$ios$daylight = nonono ]; then
+if [ $desktop$ios$daylight$cores3 = nononono ]; then
   echo "No app code changed, so there is nothing to check."
   exit 0
 fi
 [ $desktop = yes ] && step "desktop typecheck" checkDesktop
 [ $ios = yes ] && step "iOS Simulator build" buildIos
 [ $daylight = yes ] && step "Daylight Kotlin compile" compileDaylight
+[ $cores3 = yes ] && step "CoreS3 PlatformIO build" buildCores3
 [ $failed = 0 ] && rm -rf "$logs"
 exit $failed

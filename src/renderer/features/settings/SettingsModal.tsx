@@ -21,6 +21,7 @@ import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { HomeSettingsFields } from "./HomeSettingsFields";
+import { LanSettingsFields } from "./LanSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
@@ -216,6 +217,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     mobile: (
       <>
         <RemoteSettingsFields {...fields} />
+        <LanSettingsFields {...fields} />
         <PushSettingsFields {...fields} />
       </>
     ),

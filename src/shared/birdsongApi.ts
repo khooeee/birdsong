@@ -165,6 +165,8 @@ export interface BirdsongApi {
   removeFcmKey: () => Promise<SecretKeyInfo>;
   /** New token for the mobile apps (control.json scripts keep theirs); returns the status with the new link. */
   rotateControlToken: () => Promise<RemoteStatus>;
+  /** New token for LAN link devices (mobile apps and scripts keep theirs); returns the updated status. */
+  rotateLanToken: () => Promise<RemoteStatus>;
   /**
    * Save a pasted image to a temp file and return its path.
    * `sessionId` is null in the new-session prompt, which has no session yet.

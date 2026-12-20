@@ -34,5 +34,6 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     snoozeTypes: snoozePreferences(partial?.snoozeTypes),
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,
+    lanEnabled: partial?.lanEnabled === true,
   };
 }
