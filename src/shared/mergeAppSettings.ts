@@ -28,6 +28,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     askAgentPermissions: partial?.askAgentPermissions === true,
     agentQuestions: partial?.agentQuestions === true,
     pinOnSend: partial?.pinOnSend === true,
+    resumeOnLaunch: partial?.resumeOnLaunch === true,
     otlpEndpoint: parseOtlpEndpoint(partial?.otlpEndpoint) ?? defaults.otlpEndpoint,
     agentOrder: parseAgentOrder(partial?.agentOrder),
     snoozeTypes: snoozePreferences(partial?.snoozeTypes),

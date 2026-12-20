@@ -28,6 +28,18 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         </label>
         <div className="settings-note">Snoozed sessions stay snoozed.</div>
       </div>
+      <div className="settings-check-with-note">
+        <label className="modal-check">
+          <input
+            type="checkbox"
+            checked={draft.resumeOnLaunch}
+            disabled={busy}
+            onChange={(e) => onChange({ resumeOnLaunch: e.target.checked })}
+          />
+          Resume interrupted sessions when Birdsong opens
+        </label>
+        <div className="settings-note">Chats still running when you quit carry on by themselves.</div>
+      </div>
       <label className="modal-check">
         <input
           type="checkbox"
