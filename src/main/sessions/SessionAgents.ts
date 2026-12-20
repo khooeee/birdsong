@@ -22,6 +22,7 @@ import { NewSessionDraft } from "./NewSessionDraft";
 import { takeHandoffBrief } from "../handoff/takeHandoffBrief";
 import type { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { withTelemetry } from "../telemetry/withTelemetry";
+import { isSnoozeFixing } from "./isSnoozeFixing";
 
 /** Starts, attaches and pre-warms ACP agent connections for sessions. */
 export class SessionAgents {
@@ -153,6 +154,10 @@ export class SessionAgents {
       setStatus: (sessionId, status, error) => setSessionStatus(state, sessionId, status, error),
       noteUnread: (sessionId) => {
         if (sessionId !== state.activeTabId) setSessionUnread({ state, persistence }, sessionId, true);
+      },
+      isQuietTurn: (sessionId) => {
+        const live = state.sessions.get(sessionId);
+        return !!live && isSnoozeFixing(live);
       },
       emitSessions: () => state.emitSessions(),
       noteForkSupport: (agent, supported) => this.noteForkSupport(agent, supported),

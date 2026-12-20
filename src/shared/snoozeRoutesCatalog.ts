@@ -44,7 +44,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze. When the snooze ends, Birdsong pins the session and adds a notice, without prompting the agent. Home stays pinned. Pinning cancels the snooze, including on Home.",
+      summary: "Snooze a pinned or unpinned session until a time, a GitHub condition, another session finishes, or a named group is woken. Give exactly one trigger. Snoozing again replaces the current snooze. When the snooze ends, Birdsong pins the session and adds a notice, without prompting the agent. Only github.checksAndComments prompts the session while it waits, to fix failed checks and unresolved review threads. Home stays pinned. Pinning cancels the snooze, including on Home.",
       body: {
         type: "string — enabled type from GET /snooze-types. Omit type and inputs only for legacy requests below",
         inputs: "object — inputs for the type, e.g. { url } for github.approval or { inMinutes } for time",

@@ -16,6 +16,8 @@ type CallbackDeps = {
   removeTurn: (sessionId: string, turnId: string) => void;
   setStatus: (sessionId: string, status: SessionStatus, error: string | null) => void;
   noteUnread: (sessionId: string) => void;
+  /** A turn that finishes without the unread dot, sound or alert. */
+  isQuietTurn: (sessionId: string) => boolean;
   emitSessions: () => void;
   noteForkSupport: (agent: AgentKind, supported: boolean) => void;
   noteSteeringSupport: (agent: AgentKind, supported: boolean) => void;
@@ -36,6 +38,7 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       if (deps.cancelResume(session.id)) deps.queuePersist();
     },
     onPromptComplete: (turn) => {
+      if (deps.isQuietTurn(session.id)) return;
       deps.noteUnread(session.id);
       const announced = turn ? deps.observer()?.promptComplete(session.id, turn) ?? false : false;
       deps.send("prompt:complete", { sessionId: session.id, announced });

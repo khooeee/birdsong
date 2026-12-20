@@ -3,6 +3,7 @@ import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { snoozeGroupName } from "../../shared/snoozeGroupName";
+import { ChecksAndCommentsLoop } from "./ChecksAndCommentsLoop";
 import { endSnoozes } from "./endSnoozes";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
@@ -15,6 +16,7 @@ import type { ManagedSession } from "./ManagedSession";
 import type { SessionPullRequests } from "./SessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionFinish } from "./SessionFinish";
+import type { SnoozeEnd } from "./snoozeEndedNotice";
 
 type Ended = Parameters<typeof endSnoozes>[1][number];
 type AfterSession = Extract<SessionSnooze, { kind: "session" }>;
@@ -35,15 +37,16 @@ export class SessionSnoozes {
   /** Invalidates PR snoozes still checking GitHub when the session is pinned or moved into or out of a group. */
   private readonly snoozeChanges = new WeakMap<ManagedSession, number>();
   private readonly pullRequests = new PullRequestSnoozePolls(
-    (session, snooze) => this.isPending(session, snooze),
-    (session, snooze, label, result) => {
-      const { condition } = snooze;
-      void endSnoozes(this.deps, [{ session, snooze, end: { kind: "pullRequest", label, result, condition } }], this.workflow);
-      this.check();
+    // A reply that arrives after a fix round started is out of date.
+    (session, snooze) => this.isPending(session, snooze) && !(snooze.kind === "pullRequest" && snooze.fixing),
+    (session, snooze, label, status) => {
+      if (snooze.condition === "checksAndComments") return this.loop.checksFinished(session, snooze, label, status);
+      this.end(session, snooze, { kind: "pullRequest", label, result: status.result, condition: snooze.condition });
     },
     () => this.check(),
   );
   private readonly finishes: SessionFinishWatches;
+  private readonly loop: ChecksAndCommentsLoop;
 
   constructor(
     private readonly deps: SessionDeps,
@@ -52,6 +55,12 @@ export class SessionSnoozes {
     private readonly workflow: Parameters<typeof endSnoozes>[2],
   ) {
     this.finishes = new SessionFinishWatches(deps.state, () => this.queueCheck());
+    this.loop = new ChecksAndCommentsLoop(deps, this.finishes, {
+      isPending: (session, snooze) => this.isPending(session, snooze),
+      end: (session, snooze, end) => this.end(session, snooze, end),
+      watchChecks: (snooze) => this.pullRequests.track(snooze, this.watchesReady),
+      recheck: () => this.queueCheck(),
+    });
   }
 
   start(): void {
@@ -137,7 +146,7 @@ export class SessionSnoozes {
     const snooze: AfterSession = { kind: "session", sessionId: afterSessionId, title };
     session.snooze = snooze;
     await this.save(sessionId);
-    const finish = this.watchesReady ? this.finishes.read(snooze) : undefined;
+    const finish = this.watchesReady ? this.finishes.read(afterSessionId) : undefined;
     if (finish) void endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)], this.workflow);
     return snooze;
   }
@@ -231,6 +240,11 @@ export class SessionSnoozes {
     return { session, snooze, end: { kind: "session", title, result } };
   }
 
+  private end(session: ManagedSession, snooze: SessionSnooze, end: SnoozeEnd): void {
+    void endSnoozes(this.deps, [{ session, snooze, end }], this.workflow);
+    this.check();
+  }
+
   private resume = (): void => this.check(true);
 
   /** Session events arrive while a check is ending snoozes; run the next check after it instead of inside it. */
@@ -254,11 +268,17 @@ export class SessionSnoozes {
       if (!snooze || snooze.kind === "manual") continue;
       if (snooze.kind === "session") {
         if (!this.watchesReady) continue;
-        const look = this.finishes.look(snooze, now);
+        const look = this.finishes.look(snooze, snooze.sessionId, now);
         if ("nextAt" in look) next = Math.min(next, look.nextAt);
         else ended.push(this.afterSessionEnded(session, snooze, look.finish));
       } else if (snooze.kind === "pullRequest") {
         if (!this.watchesReady) continue;
+        if (snooze.fixing) {
+          const look = this.loop.look(session, snooze, now);
+          if ("end" in look) ended.push({ session, snooze, end: look.end });
+          else next = Math.min(next, look.nextAt);
+          continue;
+        }
         const force = resuming && snooze.condition === "approval";
         next = Math.min(next, this.pullRequests.poll(session, snooze, now, requests, force));
       } else if (snooze.until > now) {

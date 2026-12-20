@@ -1,3 +1,5 @@
+import { CHECKS_AND_COMMENTS_ROUNDS } from "./checksAndCommentsRounds";
+
 /** The key is also the existing workflow "until" or saved PR condition. The public type is used by clients and settings. */
 function github<K extends string>(
   key: K, label: string, name: string, description: string, outcomes: readonly string[],
@@ -32,6 +34,14 @@ export const SNOOZE_TYPES = [
   github("merge", "GitHub PR is merged/closed", "merge", "Wait until merged or closed.", ["merged", "closed"]),
   github("commitStatus", "GitHub commit status changes", "commit status",
     "Wait until the combined commit status on the merge commit leaves pending.", ["passed", "failed", "closed"]),
+  {
+    key: "checksAndComments", type: "github.checksAndComments", kind: "pullRequest",
+    label: "GitHub PR checks & comments resolved", name: "checks & comments",
+    description: "Wait for checks on the latest commit. While checks fail or review threads are unresolved, prompt this " +
+      "session to fix them, then wait for checks again. Wakes when checks pass with no open threads, or after " +
+      `${CHECKS_AND_COMMENTS_ROUNDS} rounds.`,
+    inputs: { url: "GitHub pull request URL" }, workflow: null,
+  },
 ] as const;
 
 export type SnoozeType = typeof SNOOZE_TYPES[number];
