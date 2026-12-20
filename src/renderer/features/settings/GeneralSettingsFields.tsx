@@ -37,18 +37,15 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
         Play a sound when a turn finishes
       </label>
-      <div className="settings-check-with-note">
-        <label className="modal-check">
-          <input
-            type="checkbox"
-            checked={draft.resumeOnLaunch}
-            disabled={busy}
-            onChange={(e) => onChange({ resumeOnLaunch: e.target.checked })}
-          />
-          Resume interrupted sessions when Birdsong opens
-        </label>
-        <div className="settings-note">Chats still running when you quit carry on by themselves.</div>
-      </div>
+      <label className="modal-check">
+        <input
+          type="checkbox"
+          checked={draft.resumeOnLaunch}
+          disabled={busy}
+          onChange={(e) => onChange({ resumeOnLaunch: e.target.checked })}
+        />
+        Resume interrupted sessions when Birdsong opens
+      </label>
       <label className="modal-check">
         <input
           type="checkbox"
