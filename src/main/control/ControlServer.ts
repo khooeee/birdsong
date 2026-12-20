@@ -14,21 +14,23 @@ import { tailscaleDnsName } from "../remote/tailscaleDnsName";
 import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { clearControlFile, writeControlFile, type ControlEndpoint } from "./controlFile";
 import { createRemoteToken } from "./createRemoteToken";
+import { LanServer } from "./LanServer";
 import { liveControlEndpoint } from "./liveControlEndpoint";
 import { loadRemoteToken } from "./loadRemoteToken";
 import { sendJson } from "./sendJson";
 
-type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tailscaleServePort">;
+type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tailscaleServePort" | "lanEnabled" | "lanPort">;
 
 /**
  * Localhost control API for scripts (via control.json) and the iOS app (via `tailscale serve`), plus the
  * MCP server every session uses. Always on; `remoteEnabled` only gates requests that come through Tailscale.
- * Scripts and the phone have separate tokens, so rotating one never cuts off the other.
+ * Scripts, phones and LAN devices (CoreS3) have separate tokens, so rotating one never cuts off another.
  */
 export class ControlServer {
   private hub: RemoteEventHub;
   /** Shared push sender; turn and cron alerts both go through it. */
   readonly push: PushSender;
+  private lan: LanServer;
   private keepAwake = new KeepAwake();
   private server: Server | null = null;
   /** Local scripts' token is `endpoint.token`; this one is the iOS app's. */
@@ -47,6 +49,7 @@ export class ControlServer {
   ) {
     this.hub = new RemoteEventHub(sessions);
     this.push = new PushSender(sessions);
+    this.lan = new LanServer({ sessions, hub: this.hub, voice, openFiles, devices: this.push.devices });
     new TurnPush(sessions, this.push);
     new BadgePush(sessions, this.push);
   }
@@ -61,9 +64,15 @@ export class ControlServer {
     return this.enqueue(() => this.swapToken());
   }
 
+  /** Replace the LAN link token; phones and local scripts keep theirs. */
+  rotateLanToken(): Promise<void> {
+    return this.enqueue(() => this.lan.rotateToken());
+  }
+
   stop(): Promise<void> {
     return this.enqueue(async () => {
       this.keepAwake.set(false);
+      await this.lan.stop();
       await this.close();
       liveControlEndpoint.set(null);
     });
@@ -72,12 +81,14 @@ export class ControlServer {
   async status(): Promise<RemoteStatus> {
     // Still reported when unticked, so Settings can show how to stop serving.
     const serve = this.endpoint ? await tailscaleServeFor(this.endpoint.port) : null;
+    const lan = this.lan.status();
     const off = {
       token: this.endpoint ? this.remoteToken : null,
       link: null,
       serveCommand: null,
       servedUrl: serve?.url ?? null,
       unserveCommand: serve?.offCommand ?? null,
+      lan,
     };
     if (!this.remoteEnabled) return { ...off, error: null };
     if (!this.endpoint || this.error) return { ...off, error: this.error ?? "The control server is not running." };
@@ -88,9 +99,10 @@ export class ControlServer {
     return { ...off, link: `birdsong://${host}${port}?token=${this.remoteToken}`, serveCommand, error: null };
   }
 
-  private async reconcile({ remoteEnabled, controlPort, tailscaleServePort }: ControlSettings): Promise<void> {
+  private async reconcile({ remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort }: ControlSettings): Promise<void> {
     this.remoteEnabled = remoteEnabled;
     this.tailscaleServePort = tailscaleServePort;
+    await this.lan.apply(lanEnabled, lanPort);
     if (process.env.BIRDSONG_CONTROL === "0") return liveControlEndpoint.set(null);
     if (this.server && controlPort === this.wantedPort) return this.updateKeepAwake();
     await this.close();
@@ -115,9 +127,9 @@ export class ControlServer {
     liveControlEndpoint.set(this.endpoint);
   }
 
-  /** Only while the phone can connect: `tailscale serve` points at the wanted port, not a random fallback. */
+  /** Only while a remote device can connect on its configured port, not a random fallback. */
   private updateKeepAwake(): void {
-    this.keepAwake.set(this.remoteEnabled && this.endpoint?.port === this.wantedPort);
+    this.keepAwake.set((this.remoteEnabled && this.endpoint?.port === this.wantedPort) || this.lan.activeOnWantedPort);
   }
 
   /** One failed task must not wedge the ones after it. */

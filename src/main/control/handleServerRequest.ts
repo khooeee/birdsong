@@ -6,6 +6,7 @@ import type { PushDevices } from "../push/PushDevices";
 import { handleMcpRequest } from "../mcp/handleMcpRequest";
 import { handleDeviceRequest } from "../push/handleDeviceRequest";
 import { allowedHost } from "./allowedHost";
+import { allowedLanHost } from "./allowedLanHost";
 import { bearerAuthorized } from "./bearerAuthorized";
 import { handleControlRequest } from "./controlRoutes";
 import { handleFindRequest } from "./findRoutes";
@@ -27,6 +28,8 @@ type ServerContext = {
   openFiles: (paths: string[]) => void;
   devices: PushDevices;
   remoteEnabled: () => boolean;
+  /** True when served on the optional LAN listener (CoreS3). */
+  lan?: boolean;
 };
 
 /**
@@ -36,22 +39,22 @@ type ServerContext = {
 export async function handleServerRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, remoteEnabled }: ServerContext,
+  { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, remoteEnabled, lan = false }: ServerContext,
 ): Promise<void> {
-  if (!allowedHost(req.headers.host)) {
+  if (!(lan ? allowedLanHost(req.headers.host) : allowedHost(req.headers.host))) {
     return sendJson(res, 403, { error: "Unexpected Host header" });
   }
   // Serve sets this on Funnel traffic and strips any copy a client sends.
   if (req.headers["tailscale-funnel-request"]) {
     return sendJson(res, 403, { error: "Birdsong refuses Tailscale Funnel. Use tailscale serve, which keeps it on your tailnet." });
   }
-  if (!remoteEnabled() && viaTailscaleServe(req)) {
+  if (!lan && !remoteEnabled() && viaTailscaleServe(req)) {
     return sendJson(res, 403, { error: "Remote access is off. Tick Allow the mobile apps over Tailscale in Birdsong's Settings." });
   }
   const url = new URL(req.url ?? "/", baseUrl);
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   const mcpMatch = /^\/mcp\/([^/]+)$/.exec(pathname);
-  if (mcpMatch) return handleMcpRequest(req, res, decodeURIComponent(mcpMatch[1]!), sessions);
+  if (!lan && mcpMatch) return handleMcpRequest(req, res, decodeURIComponent(mcpMatch[1]!), sessions);
   if (pathname === "/devices") {
     if (!bearerAuthorized(req.headers.authorization, remoteToken)) return sendJson(res, 401, { error: "Unauthorized" });
     return handleDeviceRequest(req, res, devices);
@@ -68,7 +71,7 @@ export async function handleServerRequest(
   }
   if (req.method === "POST" && pathname === "/files/open") {
     // Local only: it acts on this computer's screen.
-    if (!authorized || viaTailscaleServe(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    if (!authorized || viaTailscaleServe(req) || lan) return sendJson(res, 401, { error: "Unauthorized" });
     return handleOpenFiles(req, res, openFiles);
   }
   if (req.method === "GET" && pathname === "/agent-health/events") {

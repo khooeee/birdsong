@@ -65,6 +65,10 @@ export interface AppSettings {
   controlPort: number;
   /** HTTPS port advertised by `tailscale serve`. */
   tailscaleServePort: number;
+  /** Accept full-access control API and voice requests from local network devices (CoreS3). */
+  lanEnabled: boolean;
+  /** Fixed LAN port bound on 0.0.0.0 while `lanEnabled` is on. */
+  lanPort: number;
   /** APNs auth key id. Empty disables iPhone turn alerts. */
   apnsKeyId: string;
   /** Apple Developer team id that owns the APNs key. */

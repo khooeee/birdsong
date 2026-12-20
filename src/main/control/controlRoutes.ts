@@ -61,6 +61,11 @@ export async function handleControlRequest(
       return sendJson(res, 200, sessions.list());
     }
 
+    if (method === "GET" && pathname === "/home") {
+      const home = await sessions.home.ensure();
+      return sendJson(res, 200, sessions.getSessionPayload(home.id) ?? home);
+    }
+
     if (method === "GET" && pathname === "/agents") {
       return sendJson(res, 200, await availableAgents());
     }

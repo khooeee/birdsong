@@ -33,6 +33,8 @@ export type SettingsDraft = {
   remoteEnabled: boolean;
   controlPort: string;
   tailscaleServePort: string;
+  lanEnabled: boolean;
+  lanPort: string;
   apnsKeyId: string;
   apnsTeamId: string;
 };

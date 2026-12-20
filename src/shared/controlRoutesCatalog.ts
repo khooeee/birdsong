@@ -30,6 +30,14 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
     },
     {
       method: "GET",
+      path: "/home",
+      auth: true,
+      summary: "Get the Home session, starting it in the background if needed; fails when Home is off or its folder is missing",
+      response: "SessionPayload",
+      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/home`,
+    },
+    {
+      method: "GET",
       path: "/agents",
       auth: true,
       summary: "Agents installed on this Mac, in the saved Settings → Agent order, which POST /sessions and /sessions/:id/continue can start",
