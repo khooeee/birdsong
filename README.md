@@ -2,12 +2,12 @@
 
 **The early bird gets the merge.**
 
-Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code side by side on your Mac, and keep them moving from your iPhone, Apple Watch, Daylight DC-1 or by voice.
+Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo and Muse Code side by side on your Mac, and keep them moving from your iPhone, Daylight DC-1 or by voice.
 
 - **Snooze until it's ready.** Set a session aside until PR checks pass, a PR is approved or merged, or another session finishes. It wakes up at the top of your list, ready for your next prompt.
 - **Continue with another agent.** When Claude Code hits its usage limit, switch the session to Codex in place, with its title and history.
 - **Let sessions drive each other.** One agent can start, prompt and wait on others, such as working a batch of GitHub issues in parallel.
-- **Answer from anywhere.** Reply, approve and steer from your phone or by voice, or answer from your watch.
+- **Answer from anywhere.** Reply, approve and steer from your phone or by voice.
 
 [Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
 
@@ -17,7 +17,7 @@ I built Birdsong to spark joy in my own coding with a dozen agents at once. It s
 - The user message & final assistant message are the only messages shown in the main content area.  Most of the time, seeing the tool calls & other events are unnecessary.  You can always open them by right clicking on the message and selecting turn details.
 - Each session on the left sidebar shows the title, nothing else.  Details such as coding agent, directory you're in, date/time, etc. add clutter and are not useful most of the time.  Renaming the title is very easy to do and it can be multiline as well.  If you supply URLs, they will be linked as well so you can stuff things into it like issue/PR URLs, etc.
 - Pinning sessions will put them at the top of the list, and once you're done, unpin and they will eventually float down.  You can find them later on through find in history.
-- Turn on **Settings → General → Pin a session when I send it a message** to pin a session when you send a message from the Mac, iPhone, Watch, Daylight or voice. This cancels any snooze without a wake-up alert. Prompts from crons, workflows, resumes and agents don't pin sessions or cancel snoozes.
+- Turn on **Settings → General → Pin a session when I send it a message** to pin a session when you send a message from the Mac, iPhone, Daylight or voice. This cancels any snooze without a wake-up alert. Prompts from crons, workflows, resumes and agents don't pin sessions or cancel snoozes.
 - Quitting while agents are working stops them and marks their sessions **Interrupted**. Click **Resume interrupted sessions** above the session list to send each one `resume`. Turn on **Settings → General → Resume interrupted sessions when Birdsong opens** to do that by itself the next time Birdsong opens; the quit warning then says they will resume. It's off by default.
 - Choose **Snooze…** from a session's right-click menu on desktop or long-press menu on iOS and Daylight. The time picker starts 24 hours ahead. **1 day**, **1 week** and **1 month** set it that far from today, keeping its time. On desktop, click the day or time already selected to accept it. Snoozed sessions stay in **Snoozed**, between **Pinned** and **Recent**, and are protected from automatic archival. When a snooze ends, Birdsong moves the session to **Pinned**, adds a "⏰ Back from snooze" notice, marks it unread, and plays the finished sound and sends the phone alert a finished turn would. The agent isn't prompted; use a [workflow](#workflows) to carry on by itself after a wait. An expired timer wakes the next time the desktop app opens if it was closed. To bring it back early, choose **Pin**. Agents can use `snooze_session`.
 - A session has one snooze. A snoozed row shows what it waits for. **Edit Snooze…** shows it: **×** cancels it and pins the session, and snoozing again replaces it. **Pin** also cancels it. Agents can use `cancel_snooze`, and `list_sessions` shows each session's snooze.
