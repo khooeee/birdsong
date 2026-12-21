@@ -139,7 +139,7 @@ export const controlResponseTypes = {
     meters: "UsageMeter[] — limits, empty for agents that report none",
     notes: "string[] — usage that is not a limit, or where the limits live",
     resetCredits: "optional UsageResetCredit[] — earned resets that can be spent now (Codex only)",
-    page: "optional UsagePage — set instead of meters when the agent shows usage only on its website",
+    page: "optional UsagePage — link to the provider's usage settings",
     error: "optional string — why the read failed",
   } satisfies Record<keyof AgentUsage, string>,
   UsageResetCredit: {
@@ -155,6 +155,7 @@ export const controlResponseTypes = {
   } satisfies Record<keyof UsageMeter, string>,
   UsagePage: {
     url: "string — the agent's usage page",
+    label: "optional string — link text, defaults to the URL without its scheme",
     hint: "optional string — how to reach the numbers on that page",
   } satisfies Record<keyof UsagePage, string>,
   AgentHealth: {

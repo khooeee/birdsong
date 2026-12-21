@@ -13,7 +13,7 @@ data class AgentUsage(
     val notes: List<String> = emptyList(),
     /** Earned resets that can be spent now. Only Codex reports them. */
     val resetCredits: List<UsageResetCredit>? = null,
-    /** Set instead of meters for agents whose usage lives on their website. */
+    /** Link to the provider's usage settings. */
     val page: UsagePage? = null,
     val error: String? = null,
 )

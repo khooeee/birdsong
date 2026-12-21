@@ -18,6 +18,8 @@ export async function readAgentUsage(kind: AgentKind): Promise<AgentUsage | unde
     const usage = await read();
     return { ...base, page, ...usage, notes: usage.notes ?? [] };
   } catch (error) {
-    return page ? { ...base, page } : { ...base, error: errorMessage(error) };
+    // Claude's reset link is a separate action, so still explain why its meters are missing.
+    if (page && kind !== "claude") return { ...base, page };
+    return { ...base, page, error: errorMessage(error) };
   }
 }

@@ -10,7 +10,7 @@ export async function readClaudeUsage(): Promise<UsageReading> {
   const report = await requestClaudeUsage();
   if (report) {
     const usage = parseClaudeAccountUsage(report);
-    if (usage.meters.length || usage.page) return usage;
+    if (usage.meters.length || usage.plan) return usage;
   }
 
   // Older CLI versions still answer /usage in print mode without a model call.

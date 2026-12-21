@@ -10,7 +10,7 @@ struct AgentUsage: Decodable, Sendable, Hashable {
     let notes: [String]
     /// Earned resets that can be spent now. Only Codex reports them.
     let resetCredits: [UsageResetCredit]?
-    /// Set instead of meters for agents whose usage lives on their website.
+    /// Link to the provider's usage settings.
     let page: UsagePage?
     let error: String?
 

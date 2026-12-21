@@ -32,7 +32,7 @@ export function AgentUsageCard({ name, usage, now, resetBusy, onUseReset }: {
             <>
               <p>
                 <a href={usage.page.url} target="_blank" rel="noopener noreferrer">
-                  {usage.page.url.replace(/^https?:\/\//, "")}
+                  {usage.page.label ?? usage.page.url.replace(/^https?:\/\//, "")}
                 </a>
               </p>
               {usage.page.hint && <p className="usage-dim">{usage.page.hint}</p>}
