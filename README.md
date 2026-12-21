@@ -366,7 +366,15 @@ Voice runs as an iOS call named after the session, so it shows in the Dynamic Is
 
 The phone streams microphone audio to the Mac and receives spoken replies over the same connection, even with the screen locked. If the call drops, the phone reconnects with the same mic state and the agent picks up where it left off.
 
-The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox only refuses requests that come through Tailscale; sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
+### Reconnecting after a crash
+
+With **Allow the mobile apps over Tailscale** on, Birdsong Desktop reopens automatically after a crash on macOS and Ubuntu, including when started with `npm start`. The phone reconnects with the same pairing. Check the last message before continuing an interrupted session. Birdsong restores saved sessions without resending the last prompt. Unsaved changes can be lost.
+
+Quitting normally or turning off mobile access stops recovery. Birdsong tries up to three restarts in a row, resetting the count after a minute of stable operation. This requires the computer to stay awake and signed in. It cannot recover from a frozen process or a network outage. If an uncaught JavaScript error triggers a restart, Birdsong saves the latest error in `last-crash.log` in its data folder.
+
+### Mobile connection and tokens
+
+The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox blocks Tailscale requests and stops automatic restarts. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 

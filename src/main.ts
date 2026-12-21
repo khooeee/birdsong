@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyAppIcon } from "./main/lifecycle/applyAppIcon";
 import { installAboutPanel } from "./main/lifecycle/installAboutPanel";
@@ -44,12 +44,20 @@ import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
 import { resolveThemeStyle } from "./shared/resolveThemeStyle";
 
 installStdioGuards((error) => {
-  if (app.isReady()) {
-    dialog.showErrorBox(
-      "A JavaScript error occurred in the main process",
-      error.stack ?? String(error),
-    );
+  if (!app.isReady()) return;
+  const detail = error.stack ?? String(error);
+  if (!control.crashRecovery.armed) {
+    dialog.showErrorBox("A JavaScript error occurred in the main process", detail);
+    return;
   }
+  // A blocking error box would leave the phone offline until someone dismisses it.
+  console.error(detail);
+  try {
+    writeFileSync(path.join(userData, "last-crash.log"), `${new Date().toISOString()}\n${detail}\n`, { mode: 0o600 });
+  } catch {
+    // A full disk must not block recovery.
+  }
+  app.exit(1);
 });
 
 app.setName("Birdsong");
@@ -159,6 +167,11 @@ function applyWindowTheme(): void {
 }
 
 if (installSingleInstanceLock(() => mainWindow)) {
+  // Forge forwards Ctrl+C and sends SIGTERM for an intentional restart.
+  if (process.defaultApp) {
+    process.on("SIGINT", () => app.quit());
+    process.on("SIGTERM", () => app.quit());
+  }
   // Finder sends files before `ready` when they launch Birdsong.
   installFinderOpen(fileOpens);
   // Agents start from the user's shell environment; read it while the window loads.

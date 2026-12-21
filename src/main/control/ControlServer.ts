@@ -5,6 +5,7 @@ import { errorMessage } from "../../shared/errorMessage";
 import type { RemoteStatus } from "../../shared/remoteStatus";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { VoiceAgent } from "../voice/VoiceAgent";
+import { CrashRecovery } from "../lifecycle/CrashRecovery";
 import { KeepAwake } from "../remote/KeepAwake";
 import { RemoteEventHub } from "../remote/RemoteEventHub";
 import { BadgePush } from "../push/BadgePush";
@@ -33,6 +34,7 @@ export class ControlServer {
   /** Shared push sender; turn and cron alerts both go through it. */
   readonly push: PushSender;
   private lan: LanServer;
+  readonly crashRecovery = new CrashRecovery([process.execPath, ...process.argv.slice(1)]);
   private keepAwake = new KeepAwake();
   private server: Server | null = null;
   /** Local scripts' token is `endpoint.token`; this one is the iOS app's. */
@@ -76,6 +78,7 @@ export class ControlServer {
       this.keepAwake.set(false);
       await this.lan.stop();
       await this.close();
+      this.crashRecovery.set(false);
       liveControlEndpoint.set(null);
     });
   }
@@ -102,6 +105,7 @@ export class ControlServer {
   }
 
   private async reconcile({ remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort }: ControlSettings): Promise<void> {
+    this.crashRecovery.set(remoteEnabled && process.env.BIRDSONG_CONTROL !== "0");
     this.remoteEnabled = remoteEnabled;
     this.tailscaleServePort = tailscaleServePort;
     await this.lan.apply(lanEnabled, lanPort);
