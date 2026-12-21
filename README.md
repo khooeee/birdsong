@@ -273,7 +273,7 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 ## Usage
 
-Choose **Usage** in the **…** menu right of **New Session**, below **Find in History**, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent, in the order from **Settings → Agent**. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is in the **…** menu above the session list. Each agent's numbers are read when the window opens or you click **Refresh**; each agent fills in as soon as its own CLI answers. A CLI may serve a cached reading.
+Choose **Usage** in the **…** menu right of **New Session**, below **Find in History**, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent, in the order from **Settings → Agent**. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is in the **…** menu above the session list. Birdsong checks usage when you open **Usage**, every minute while it's visible, and when you choose **Refresh**. If a refresh is due when you return, it runs immediately. Each agent's numbers stay visible until its own CLI answers. A CLI may serve a cached reading.
 
 Birdsong only runs each agent's own commands. It never reads stored credentials or calls an agent's private web endpoints.
 

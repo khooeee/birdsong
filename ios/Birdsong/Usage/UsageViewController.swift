@@ -1,13 +1,15 @@
 import UIKit
 
-/// Usage and limits for every agent installed on the Mac, read fresh each time it opens or refreshes.
+/// Usage and limits for every agent installed on the Mac, refreshed while the sheet is visible.
 final class UsageViewController: StackSheetViewController {
     private let client: BirdsongClient
     private var agents: [UsageAgent]?
-    private var usage: [String: AgentUsage] = [:]
-    private var failure: String?
-    private var notice: String?
+    private var cards: [String: AgentUsageView] = [:]
+    private let notice = UsageMeterView.label("", style: .body, color: .systemRed)
     private var resetting = false
+    private var busy: Bool { readTask != nil || resetting }
+    private var nextRefresh = ContinuousClock.now
+    private var refreshTask: Task<Void, Never>?
 
     init(client: BirdsongClient) {
         self.client = client
@@ -18,20 +20,56 @@ final class UsageViewController: StackSheetViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Asks the Mac for each agent at once, so every agent fills in as soon as its own CLI answers.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(scheduleRefresh), name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(pauseRefresh), name: UIApplication.willResignActiveNotification, object: nil)
+        scheduleRefresh()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.willResignActiveNotification, object: nil)
+        pauseRefresh()
+    }
+
+    @objc private func pauseRefresh() {
+        refreshTask?.cancel()
+        refreshTask = nil
+    }
+
+    /// Sleep only for the remainder of the minute, including time spent in the background.
+    @objc private func scheduleRefresh() {
+        pauseRefresh()
+        guard !busy, view.window != nil, UIApplication.shared.applicationState == .active else { return }
+        refreshTask = Task { [weak self, nextRefresh] in
+            do { try await Task.sleep(until: nextRefresh, clock: .continuous) } catch { return }
+            guard !Task.isCancelled else { return }
+            self?.read()
+        }
+    }
+
+    /// Ask in parallel and replace each card's contents only when its own CLI answers.
     override func read() {
-        readTask?.cancel()
-        agents = nil
-        usage = [:]
-        failure = nil
-        notice = nil
-        render()
+        guard !busy else { return }
+        pauseRefresh()
+        nextRefresh = .now + .seconds(60)
+        if agents == nil {
+            clearStack()
+            addSpinner()
+        }
         readTask = Task { [weak self, client] in
+            defer {
+                self?.readTask = nil
+                self?.updateButtons()
+                self?.scheduleRefresh()
+            }
             do {
                 let list = try await client.usageAgents()
-                guard let self, !Task.isCancelled else { return }
-                agents = list
-                render()
+                guard !Task.isCancelled else { return }
+                self?.showAgents(list)
                 await withTaskGroup(of: AgentUsage.self) { group in
                     for agent in list {
                         group.addTask {
@@ -41,38 +79,75 @@ final class UsageViewController: StackSheetViewController {
                         }
                     }
                     for await result in group where !Task.isCancelled {
-                        usage[result.agent] = result
-                        render()
+                        self?.cards[result.agent]?.show(result)
                     }
                 }
             } catch {
                 guard let self, !Task.isCancelled else { return }
-                failure = error.localizedDescription
-                render()
+                if agents == nil { clearStack() }
+                showNotice(error.localizedDescription)
             }
         }
+        updateButtons()
     }
 
-    /// Asks before spending a reset, since it cannot be undone.
+    private func showAgents(_ list: [UsageAgent]) {
+        notice.removeFromSuperview()
+        guard agents != list else { return }
+        agents = list
+        clearStack()
+        if list.isEmpty {
+            stack.addArrangedSubview(UsageMeterView.label("No agents with usage are installed on the Mac.", style: .body, color: .secondaryLabel))
+        }
+        var updated: [String: AgentUsageView] = [:]
+        for agent in list {
+            let card = cards[agent.agent] ?? AgentUsageView(name: agent.name) { [weak self] credit in
+                self?.confirmReset(agent: agent.agent, credit: credit)
+            }
+            updated[agent.agent] = card
+            stack.addArrangedSubview(card)
+        }
+        cards = updated
+    }
+
+    private func showNotice(_ message: String) {
+        notice.text = message
+        if notice.superview == nil { stack.insertArrangedSubview(notice, at: 0) }
+    }
+
+    private func updateButtons() {
+        refreshButton.isEnabled = !busy
+        for card in cards.values { card.setResetEnabled(!busy) }
+    }
+
+    /// Keep the displayed credit stable until the user cancels or the Mac answers.
     private func confirmReset(agent: String, credit: UsageResetCredit) {
-        guard !resetting else { return }
+        guard !busy else { return }
+        resetting = true
+        pauseRefresh()
+        updateButtons()
         let alert = UIAlertController(
             title: "Use this reset?",
             message: "\(credit.title) restores your usage limits and can't be undone.",
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+            self?.finishReset()
+        })
         alert.addAction(UIAlertAction(title: "Use reset", style: .destructive) { [weak self] _ in
             self?.useReset(agent: agent, creditId: credit.id)
         })
         present(alert, animated: true)
     }
 
-    /// Spends one reset on the Mac. Re-reads usage only when a credit was actually spent.
+    private func finishReset() {
+        resetting = false
+        updateButtons()
+        scheduleRefresh()
+    }
+
     private func useReset(agent: String, creditId: String) {
-        resetting = true
-        notice = nil
-        render()
+        notice.removeFromSuperview()
         Task { [weak self, client] in
             var message: String?
             do {
@@ -81,33 +156,8 @@ final class UsageViewController: StackSheetViewController {
                 message = error.localizedDescription
             }
             guard let self else { return }
-            resetting = false
-            notice = message
-            if message == nil { read() } else { render() }
-        }
-    }
-
-    private func render() {
-        refreshButton.isEnabled = !resetting && (failure != nil || agents.map { $0.count == usage.count } ?? false)
-        clearStack()
-        if let notice {
-            stack.addArrangedSubview(UsageMeterView.label(notice, style: .body, color: .systemRed))
-        }
-        let now = Date.now
-        if let failure {
-            stack.addArrangedSubview(UsageMeterView.label(failure, style: .body, color: .systemRed))
-        } else if let agents {
-            if agents.isEmpty {
-                stack.addArrangedSubview(UsageMeterView.label("No agents with usage are installed on the Mac.", style: .body, color: .secondaryLabel))
-            }
-            for agent in agents {
-                stack.addArrangedSubview(AgentUsageView(
-                    name: agent.name, usage: usage[agent.agent], now: now, resetBusy: resetting,
-                    onUseReset: { [weak self] credit in self?.confirmReset(agent: agent.agent, credit: credit) }
-                ))
-            }
-        } else {
-            addSpinner()
+            if let message { showNotice(message) } else { nextRefresh = .now }
+            finishReset()
         }
     }
 }
