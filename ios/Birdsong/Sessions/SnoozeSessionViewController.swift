@@ -10,6 +10,7 @@ final class SnoozeSessionViewController: UIViewController {
     private let currentSnooze: CurrentSnoozeView
     private let timeFields: SnoozeTimeFields
     private let pullRequestFields = SnoozePullRequestFields()
+    private let issueFields = SnoozeIssueFields()
     private let afterSessionFields: SnoozeAfterSessionFields
     private let groupFields: SnoozeGroupFields
     private let errorLabel = FormErrorLabel()
@@ -50,6 +51,10 @@ final class SnoozeSessionViewController: UIViewController {
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
         }
+        issueFields.onChange = { [weak self] in
+            self?.errorLabel.isHidden = true
+            self?.updateSaveButton()
+        }
         currentSnooze.onCancel = { [weak self] in self?.cancel() }
         addHeading.text = "Replace it"
         addHeading.font = .preferredFont(forTextStyle: .headline)
@@ -62,7 +67,7 @@ final class SnoozeSessionViewController: UIViewController {
         )
         let stack = UIStackView(arrangedSubviews: [
             currentSnooze, noTypes, addHeading, triggerLabel, triggerPicker, groupFields, timeFields, pullRequestFields,
-            afterSessionFields, errorLabel,
+            issueFields, afterSessionFields, errorLabel,
         ])
         stack.axis = .vertical
         stack.spacing = 8
@@ -98,6 +103,7 @@ final class SnoozeSessionViewController: UIViewController {
         if isTimed { view.endEditing(true) }
         timeFields.isHidden = !isTimed
         pullRequestFields.isHidden = !watchesPullRequest
+        issueFields.isHidden = trigger?.kind != "issue"
         afterSessionFields.isHidden = trigger?.kind != "session"
         groupFields.isHidden = trigger?.kind != "manual"
         errorLabel.isHidden = true
@@ -119,6 +125,7 @@ final class SnoozeSessionViewController: UIViewController {
         case "manual": groupFields.group.map { ["group": $0] }
         case "time": ["at": timeFields.date.ISO8601Format()]
         case "pullRequest": pullRequestFields.pullRequest.map { ["url": $0.url.absoluteString] }
+        case "issue": issueFields.issue.map { ["url": $0.url.absoluteString] }
         case "session": afterSessionFields.sessionId.map { ["afterSessionId": $0] }
         default: nil
         }
@@ -182,6 +189,7 @@ final class SnoozeSessionViewController: UIViewController {
         triggerPicker.isEnabled = !saving
         timeFields.setEnabled(!saving)
         pullRequestFields.setEnabled(!saving)
+        issueFields.setEnabled(!saving)
         afterSessionFields.setEnabled(!saving)
         groupFields.setEnabled(!saving)
         updateSaveButton()

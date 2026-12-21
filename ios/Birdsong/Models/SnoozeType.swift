@@ -7,5 +7,5 @@ struct SnoozeType: Decodable, Sendable, Equatable {
     let label: String
     let kind: String
 
-    var supported: Bool { ["manual", "time", "session", "pullRequest"].contains(kind) }
+    var supported: Bool { ["manual", "time", "session", "pullRequest", "issue"].contains(kind) }
 }

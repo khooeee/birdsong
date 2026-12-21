@@ -66,6 +66,7 @@ fun SnoozeSessionDialog(
     val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse) }
     var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
+    var issueUrl by remember(session.id) { mutableStateOf("") }
     var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
     var cancelled by remember(session.id) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -90,6 +91,7 @@ fun SnoozeSessionDialog(
         "manual" -> group.trim().takeIf { it.isNotEmpty() }?.let { mapOf("group" to it) }
         "time" -> mapOf("at" to due.toInstant().toString())
         "pullRequest" -> pullRequest?.let { mapOf("url" to it.url) }
+        "issue" -> GitHubIssue.parse(issueUrl)?.let { mapOf("url" to it.url) }
         "session" -> afterSessionId?.let { mapOf("afterSessionId" to it) }
         else -> null
     }
@@ -172,6 +174,11 @@ fun SnoozeSessionDialog(
                             pickedSessionId = it
                             error = null
                         }, enabled = !saving)
+                    } else if (kind == "issue") {
+                        SnoozeIssueFields(issueUrl, onChange = {
+                            issueUrl = it
+                            error = null
+                        }, onError = { error = it }, enabled = !saving)
                     } else {
                         SnoozePullRequestFields(
                             choices = choices,
