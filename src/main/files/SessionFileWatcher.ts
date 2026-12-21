@@ -3,6 +3,7 @@ import * as path from "node:path";
 import type { WebContents } from "electron";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { errorMessage } from "../../shared/errorMessage";
+import { asarWatchCrashWorkaround } from "./asarWatchCrashWorkaround";
 
 const DEBOUNCE_MS = 150;
 const MAX_PATHS = 500;
@@ -55,7 +56,7 @@ export class SessionFileWatcher {
     if (this.watches.has(key)) return;
     let watcher: FSWatcher;
     try {
-      watcher = watch(folder.path, { recursive: true }, (_event, filename) => {
+      watcher = watch(folder.path, { recursive: true, ignore: asarWatchCrashWorkaround }, (_event, filename) => {
         const entry = this.watches.get(key);
         if (entry?.watcher !== watcher) return;
         if (filename) {
