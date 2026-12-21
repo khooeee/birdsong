@@ -68,8 +68,9 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
           </label>
           {draft.remoteEnabled && (
             <div className="settings-note">
-              Keeps this computer awake while it is plugged in and Birdsong is listening on the Control API port. Closing
-              the lid still puts it to sleep.
+              Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
+              This computer stays awake while plugged in and listening on the Control API port.
+              Closing the lid still puts it to sleep.
             </div>
           )}
         </div>

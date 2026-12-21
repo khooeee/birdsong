@@ -78,6 +78,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Workflows: saved prompts, snoozes, branches, loops and approval gates | `workflows/` (`WorkflowRunner.ts`, import and export in `registerWorkflowIpc.ts` and `workflowJson.ts`, agents end steps with the `finish_step` tool in `mcp/`), `control/workflowRoutes.ts` | `workflows/` (Settings → Workflows list and file actions in `WorkflowsSettingsFields.tsx`, diagram in `WorkflowForm.tsx`, `WorkflowStepList.tsx` and `WorkflowInspector.tsx`, New Session picker, Run Workflow… in the rail menu in `RunWorkflowDialog.tsx`, bar above the composer, approval via the question card) | `Sessions/NewSessionWorkflowPicker.swift`, `Sessions/RunWorkflowViewController.swift` (Run Workflow…), `Transcript/WorkflowBar.swift`, `Transcript/WorkflowDetailsViewController.swift`, `Network/BirdsongClient+Workflows.swift`, approval via the question card | `sessions/NewSessionDialog.kt`, `sessions/RunWorkflowDialog.kt` (Run Workflow…), `transcript/WorkflowBar.kt`, `network/WorkflowClient.kt`, approval via the question card |
 | Settings, including desktop search | `appSettings.ts`, `storage/`, `src/shared/agentOrder.ts` and `orderAgents.ts` (saved agent order; `GET /agent-order`) | `settings/` (search in `SettingsSearch.tsx` and `findSettingsMatches.ts`, Scheduling → Snoozes in `SnoozeTypeList.tsx`, Agent order in `AgentOrderList.tsx`, both drag lists on `ReorderList.tsx`) | `Sessions/SessionListBarItems.swift` (menu) | `sessions/RailMoreMenu.kt` |
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
+| Automatic restart after a crash while mobile access is on | `lifecycle/CrashRecovery.ts`, `control/ControlServer.ts`, `src/main.ts` | `settings/RemoteSettingsFields.tsx` | `Network/EventSubscription.swift` (reconnect) | — |
 | Pairing | `control/createRemoteToken.ts`, `remote/tailscale*.ts`, `control/LanServer.ts` (optional LAN link with `lanToken`) | `settings/RemoteSettingsFields.tsx`, `settings/LanSettingsFields.tsx` | `Pairing/` | `pairing/` |
 | Home session | `home/`, `control/controlRoutes.ts` (`GET /home`) | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt` |
@@ -117,6 +118,8 @@ Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click d
 ## Checks
 
 Run `npm run check` before you open or update a PR. It checks only the apps the branch touched: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. On a fresh worktree it also installs packages, generates the Xcode project and copies Daylight's `local.properties`. Pass `desktop`, `ios`, `daylight` or `all` to choose.
+
+For desktop crash recovery, run `node --experimental-strip-types scripts/check-crash-recovery.mjs`.
 
 For speakerphone echo matching, run `node --experimental-strip-types scripts/check-speaker-echo.mjs`.
 
