@@ -3,10 +3,11 @@ import { SNOOZE_TYPES, type SnoozeType } from "./snoozeTypes";
 
 export type SnoozePreference = { type: SnoozeType["type"]; enabled: boolean };
 
-// This list stays fixed. Later additions are opt-in even on a fresh install.
-const original = new Set([
-  "manual", "time", "session", "github.checks", "github.approval", "github.merge", "github.commitStatus",
-]);
+// Types on by default. One left out starts off, even on a fresh install.
+const onByDefault = new Set<string>([
+  "manual", "time", "session", "github.checks", "github.approval", "github.merge",
+  "github.checksAndComments", "github.commitStatus", "github.issue",
+] satisfies SnoozeType["type"][]);
 
 /** Restore the saved order once per known type, then append any new or missing entries. */
 export function snoozePreferences(raw?: unknown): SnoozePreference[] {
@@ -21,6 +22,6 @@ export function snoozePreferences(raw?: unknown): SnoozePreference[] {
       remaining.delete(entry.type);
     }
   }
-  for (const { type } of remaining.values()) preferences.push({ type, enabled: original.has(type) });
+  for (const { type } of remaining.values()) preferences.push({ type, enabled: onByDefault.has(type) });
   return preferences;
 }
