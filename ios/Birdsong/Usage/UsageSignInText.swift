@@ -1,6 +1,6 @@
 import UIKit
 
-/// "Login expires in 28 days · Jan 19" for an agent's login in Usage, orange within a week of ending and red within a day.
+/// "Login expires in 25 days · Jan 15 – 18" for an agent's login in Usage, orange within a week of ending and red within a day.
 enum UsageSignInText {
     private static let minute = 60.0
     private static let hour = 60 * minute
@@ -13,14 +13,16 @@ enum UsageSignInText {
         default: return nil
         }
         guard let endsAt = signIn?.endsAt else { return ("Signed in · Expiry unknown", .secondaryLabel) }
-        let at = Date(timeIntervalSince1970: endsAt / 1000)
-        let left = at.timeIntervalSince(now)
-        var style = Date.FormatStyle().month(.abbreviated).day()
-        if left < 2 * day { style = style.hour().minute() }
-        let when = at.formatted(style)
-        if left <= 0 { return ("Login expired \(when)", .systemRed) }
+        let end = Date(timeIntervalSince1970: endsAt / 1000)
+        let endText = end.formatted(.dateTime.month(.abbreviated).day())
+        if end <= now { return ("Login expired \(endText)", .systemRed) }
+        // Count down to the first date the login could end, so signing in by then is always in time.
+        let start = min(end, Date(timeIntervalSince1970: (signIn?.endsFrom ?? endsAt) / 1000))
+        let left = start.timeIntervalSince(now)
+        if left <= 0 { return ("Login could expire any day · By \(endText)", .systemRed) }
+        let dates = start < end ? (start..<end).formatted(.interval.month(.abbreviated).day()) : endText
         let color: UIColor = left <= day ? .systemRed : left <= 7 * day ? .systemOrange : .secondaryLabel
-        return ("Login expires in \(timeLeft(left)) · \(when)", color)
+        return ("Login expires in \(timeLeft(left)) · \(dates)", color)
     }
 
     private static func timeLeft(_ seconds: TimeInterval) -> String {

@@ -175,7 +175,8 @@ export const controlResponseTypes = {
   AgentSignIn: {
     state: "signedIn | signedOut | unknown — unknown when the CLI has no status command or the check failed",
     detail: "optional string — e.g. the account, or why the check failed",
-    endsAt: "optional number — epoch ms when the login ends and must be renewed (Claude Code only)",
+    endsAt: "optional number — epoch ms by which the login ends and must be renewed (Claude Code only)",
+    endsFrom: "optional number — epoch ms from which the login could end (Claude Code only)",
   } satisfies Record<keyof AgentSignIn, string>,
   AgentUpdateResult: {
     ok: "boolean — false when the update command failed",

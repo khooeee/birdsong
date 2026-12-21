@@ -1,25 +1,25 @@
 package com.khooeee.birdsong.usage
 
-import android.text.format.DateFormat
+import android.content.Context
+import android.text.format.DateUtils
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import com.khooeee.birdsong.model.AgentSignIn
-import java.util.Date
-import java.util.Locale
 
 private const val MINUTE_MS = 60_000L
 private const val HOUR_MS = 60 * MINUTE_MS
 private const val DAY_MS = 24 * HOUR_MS
 
 /**
- * "Login expires in 28 days · Jan 19" for an agent's login in Usage. Bold within a week of ending,
+ * "Login expires in 25 days · Jan 15 – 18" for an agent's login in Usage. Bold within a week of ending,
  * since the Daylight screen shows no color.
  */
 @Composable
 fun UsageSignInRow(signIn: AgentSignIn?, now: Long) {
-    val (text, bold) = signInText(signIn, now) ?: return
+    val (text, bold) = signInText(signIn, now, LocalContext.current) ?: return
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
@@ -28,16 +28,19 @@ fun UsageSignInRow(signIn: AgentSignIn?, now: Long) {
     )
 }
 
-private fun signInText(signIn: AgentSignIn?, now: Long): Pair<String, Boolean>? {
+private fun signInText(signIn: AgentSignIn?, now: Long, context: Context): Pair<String, Boolean>? {
     if (signIn?.state == "signedOut") return "Signed out" to true
     if (signIn?.state != "signedIn") return null
     val endsAt = signIn.endsAt?.toLong() ?: return "Signed in · Expiry unknown" to false
-    val left = endsAt - now
-    val skeleton = if (left < 2 * DAY_MS) "MMMdjmm" else "MMMd"
-    val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
-    val whenText = DateFormat.format(pattern, Date(endsAt)).toString()
-    if (left <= 0) return "Login expired $whenText" to true
-    return "Login expires in ${timeLeft(left)} · $whenText" to (left <= 7 * DAY_MS)
+    val endsFrom = signIn.endsFrom?.toLong() ?: endsAt
+    val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
+    val endText = DateUtils.formatDateTime(context, endsAt, flags)
+    if (endsAt <= now) return "Login expired $endText" to true
+    // Count down to the first date the login could end, so signing in by then is always in time.
+    val left = endsFrom - now
+    if (left <= 0) return "Login could expire any day · By $endText" to true
+    val dates = DateUtils.formatDateRange(context, endsFrom, endsAt, flags)
+    return "Login expires in ${timeLeft(left)} · $dates" to (left <= 7 * DAY_MS)
 }
 
 private fun timeLeft(ms: Long): String {
