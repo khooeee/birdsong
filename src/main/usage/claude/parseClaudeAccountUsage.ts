@@ -45,6 +45,6 @@ export function parseClaudeAccountUsage(report: SDKControlGetUsageResponse): Usa
   return {
     plan: enterprise ? "Enterprise" : undefined,
     meters,
-    ...(enterprise && !spend ? { page: { url: "https://claude.ai/settings/usage", hint: "View your spend in Claude" } } : {}),
+    notes: enterprise && !spend ? ["View your spend in Claude"] : [],
   };
 }

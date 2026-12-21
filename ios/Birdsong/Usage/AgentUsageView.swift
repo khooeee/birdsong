@@ -51,7 +51,7 @@ final class AgentUsageView: UIStackView {
             addArrangedSubview(UsageMeterView.label(note, style: .footnote, color: .secondaryLabel))
         }
         if let page = usage.page {
-            addArrangedSubview(Self.linkButton(page.url))
+            addArrangedSubview(Self.linkButton(page))
             if let hint = page.hint {
                 addArrangedSubview(UsageMeterView.label(hint, style: .footnote, color: .secondaryLabel))
             }
@@ -61,14 +61,14 @@ final class AgentUsageView: UIStackView {
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    private static func linkButton(_ url: URL) -> UIButton {
+    private static func linkButton(_ page: UsagePage) -> UIButton {
         var config = UIButton.Configuration.plain()
-        config.title = url.absoluteString.replacingOccurrences(of: "https://", with: "")
+        config.title = page.label ?? page.url.absoluteString.replacingOccurrences(of: "https://", with: "")
         config.image = UIImage(systemName: "arrow.up.right.square")
         config.imagePlacement = .trailing
         config.imagePadding = 4
         config.contentInsets = .zero
-        let button = UIButton(configuration: config, primaryAction: UIAction { _ in UIApplication.shared.open(url) })
+        let button = UIButton(configuration: config, primaryAction: UIAction { _ in UIApplication.shared.open(page.url) })
         button.contentHorizontalAlignment = .leading
         return button
     }

@@ -43,7 +43,7 @@ fun AgentUsageBlock(
         usage.page?.let { page ->
             val uriHandler = LocalUriHandler.current
             TextButton(onClick = { uriHandler.openUri(page.url) }, contentPadding = PaddingValues(0.dp)) {
-                Text(page.url.removePrefix("https://"))
+                Text(page.label ?: page.url.removePrefix("https://"))
             }
             page.hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = dim) }
         }
