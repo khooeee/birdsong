@@ -12,14 +12,14 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import com.khooeee.birdsong.sessions.GitHubPullRequest
-import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
+import com.khooeee.birdsong.sessions.GitHubSnoozeLink
+import com.khooeee.birdsong.sessions.LocalLinkSnooze
 
-/** Prose whose pull request links also offer snoozes on long press. */
+/** Prose whose pull request and issue links also offer snoozes on long press. */
 @Composable
 internal fun MarkdownProse(text: AnnotatedString, style: TextStyle) {
-    val links = remember(text) { pullRequestLinks(text) }
-    if (links.isEmpty() || LocalPullRequestSnooze.current == null) {
+    val links = remember(text) { snoozeLinks(text) }
+    if (links.isEmpty() || LocalLinkSnooze.current == null) {
         Text(text, style = style)
         return
     }
@@ -28,17 +28,17 @@ internal fun MarkdownProse(text: AnnotatedString, style: TextStyle) {
         Text(text, style = style, onTextLayout = { layout = it })
         layout?.let { result ->
             links.forEach { link ->
-                result.lineBounds(link.start, link.end).forEach { PullRequestLinkTarget(link.item, it) }
+                result.lineBounds(link.start, link.end).forEach { SnoozeLinkTarget(link.item, it) }
             }
         }
     }
 }
 
-/** Each pull request link's range, with the PR's URL. */
-private fun pullRequestLinks(text: AnnotatedString): List<AnnotatedString.Range<String>> =
+/** Each pull request and issue link's range. */
+private fun snoozeLinks(text: AnnotatedString): List<AnnotatedString.Range<GitHubSnoozeLink>> =
     text.getLinkAnnotations(0, text.length).mapNotNull { link ->
-        val pr = (link.item as? LinkAnnotation.Url)?.let { GitHubPullRequest.parse(it.url) }
-        pr?.let { AnnotatedString.Range(it.url, link.start, link.end) }
+        val target = (link.item as? LinkAnnotation.Url)?.let { GitHubSnoozeLink.parse(it.url) }
+        target?.let { AnnotatedString.Range(it, link.start, link.end) }
     }
 
 /** A range's bounds line by line, so a wrapped link does not cover the text around it. */

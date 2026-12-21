@@ -20,7 +20,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.khooeee.birdsong.sessions.GitHubPullRequest
-import com.khooeee.birdsong.sessions.PullRequestSnoozeMenu
+import com.khooeee.birdsong.sessions.GitHubSnoozeLink
+import com.khooeee.birdsong.sessions.LinkSnoozeMenu
 
 /** A pull request under the title: a text button that opens it, with a long-press menu, which TextButton lacks. */
 @Composable
@@ -48,6 +49,6 @@ internal fun SessionPullRequestLink(pr: GitHubPullRequest, modifier: Modifier = 
             maxLines = 1,
             overflow = TextOverflow.MiddleEllipsis,
         )
-        PullRequestSnoozeMenu(pr.url, expanded = menuOpen, onDismiss = { menuOpen = false })
+        LinkSnoozeMenu(GitHubSnoozeLink(pr), expanded = menuOpen, onDismiss = { menuOpen = false })
     }
 }

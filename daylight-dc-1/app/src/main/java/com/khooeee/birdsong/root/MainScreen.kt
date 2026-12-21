@@ -42,7 +42,8 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
-import com.khooeee.birdsong.sessions.LocalPullRequestSnooze
+import com.khooeee.birdsong.sessions.GitHubSnoozeLink
+import com.khooeee.birdsong.sessions.LocalLinkSnooze
 import com.khooeee.birdsong.sessions.LocalSnoozeTypes
 import com.khooeee.birdsong.sessions.MainViewModel
 import com.khooeee.birdsong.sessions.NewSessionDialog
@@ -186,10 +187,10 @@ fun MainScreen(
                 // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
                 VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             }
-            val snoozePullRequest: (String, SnoozeType) -> Unit = { url, type ->
-                model.activeSession()?.let { model.actions.snoozeForPullRequest(it, url, type) }
+            val snoozeOnLink: (GitHubSnoozeLink, SnoozeType) -> Unit = { link, type ->
+                model.activeSession()?.let { model.actions.snoozeOnLink(it, link, type) }
             }
-            CompositionLocalProvider(LocalPullRequestSnooze provides snoozePullRequest, LocalSnoozeTypes provides snoozeTypes) {
+            CompositionLocalProvider(LocalLinkSnooze provides snoozeOnLink, LocalSnoozeTypes provides snoozeTypes) {
                 DetailPane(
                     model,
                     promptFocus,
