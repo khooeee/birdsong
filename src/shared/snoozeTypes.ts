@@ -32,8 +32,6 @@ export const SNOOZE_TYPES = [
     ["passed", "failed", "merged", "closed"]),
   github("approval", "GitHub PR is approved", "approval", "Wait for approval.", ["approved", "merged", "closed"]),
   github("merge", "GitHub PR is merged/closed", "merge", "Wait until merged or closed.", ["merged", "closed"]),
-  github("commitStatus", "GitHub commit status changes", "commit status",
-    "Wait until the combined commit status on the merge commit leaves pending.", ["passed", "failed", "closed"]),
   {
     key: "checksAndComments", type: "github.checksAndComments", kind: "pullRequest",
     label: "GitHub PR checks & comments resolved", name: "checks & comments",
@@ -42,6 +40,8 @@ export const SNOOZE_TYPES = [
       `${CHECKS_AND_COMMENTS_ROUNDS} rounds.`,
     inputs: { url: "GitHub pull request URL" }, workflow: null,
   },
+  github("commitStatus", "GitHub commit status changes", "commit status",
+    "Wait until the combined commit status on the merge commit leaves pending.", ["passed", "failed", "closed"]),
   {
     key: "issue", type: "github.issue", kind: "issue", label: "GitHub issue changes",
     description: "Wait for any change to the issue: a comment, edit, label, assignee or mention, or closing or reopening.",
