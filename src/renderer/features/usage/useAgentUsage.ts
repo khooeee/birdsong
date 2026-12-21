@@ -6,51 +6,66 @@ import type { UsageAgent } from "../../../shared/usageAgent";
 import { resetOutcomeMessage } from "./resetOutcomeMessage";
 
 type UsageByAgent = Partial<Record<AgentKind, AgentUsage>>;
+const REFRESH_MS = 60_000;
 
-/**
- * Reads every agent's usage when the window opens and on `refresh`, with no cache.
- * Agents read in parallel, so each row fills in as soon as its own CLI answers.
- */
+/** Keep the previous readings on screen until each agent's own CLI answers. */
 export function useAgentUsage() {
-  const [revision, setRevision] = useState(0);
   const [agents, setAgents] = useState<UsageAgent[] | null>(null);
   const [usage, setUsage] = useState<UsageByAgent>({});
-  const [pending, setPending] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [resetBusy, setResetBusy] = useState(false);
+  const [operation, setOperation] = useState<"read" | "reset" | null>("read");
+  const nextRefresh = useRef(0);
   const resetting = useRef(false);
+  const refresh = useCallback(() => setOperation((current) => current ?? "read"), []);
 
   useEffect(() => {
-    let stopped = false;
-    const settle = (kind: AgentKind, result: AgentUsage | undefined) => {
-      if (stopped) return;
-      if (result) setUsage((prev) => ({ ...prev, [kind]: result }));
-      else setAgents((prev) => prev?.filter(({ agent }) => agent !== kind) ?? null);
-      setPending((count) => count - 1);
+    if (operation !== null) return;
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const remaining = nextRefresh.current - Date.now();
+      if (remaining <= 0) refresh();
+      else timer = window.setTimeout(schedule, remaining);
     };
-    setUsage({});
-    setError(null);
-    window.birdsong.usageAgents().then((list) => {
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      document.removeEventListener("visibilitychange", schedule);
+      window.clearTimeout(timer);
+    };
+  }, [operation, refresh]);
+
+  useEffect(() => {
+    if (operation !== "read") return;
+    let stopped = false;
+    nextRefresh.current = Date.now() + REFRESH_MS;
+    const read = async ({ agent, name }: UsageAgent) => {
+      const result = await window.birdsong.readAgentUsage(agent).catch((err) => ({
+        agent, name, meters: [], notes: [], error: ipcErrorMessage(err),
+      }));
       if (stopped) return;
+      if (result) setUsage((prev) => ({ ...prev, [agent]: result }));
+      else setAgents((prev) => prev?.filter((item) => item.agent !== agent) ?? null);
+    };
+    window.birdsong.usageAgents().then(async (list) => {
+      if (stopped) return;
+      setError(null);
       setAgents(list);
-      setPending(list.length);
-      for (const { agent, name } of list) {
-        window.birdsong.readAgentUsage(agent).then(
-          (result) => settle(agent, result),
-          (err) => settle(agent, { agent, name, meters: [], notes: [], error: ipcErrorMessage(err) }),
-        );
-      }
-    }, (err) => {
+      await Promise.all(list.map(read));
+    }).catch((err) => {
       if (!stopped) setError(ipcErrorMessage(err));
+    }).finally(() => {
+      if (!stopped) setOperation(null);
     });
     return () => { stopped = true; };
-  }, [revision]);
+  }, [operation]);
 
-  /** Spends one Codex reset, then re-reads that agent. Ignores a second call until the first settles. */
+  /** Spends one Codex reset, then re-reads that agent before allowing another refresh. */
   const consumeReset = useCallback(async (kind: AgentKind, creditId: string) => {
-    if (resetting.current) return;
+    if (operation !== null || resetting.current) return;
     resetting.current = true;
-    setResetBusy(true);
+    setOperation("reset");
     const fail = (message: string) =>
       setUsage((prev) => (prev[kind] ? { ...prev, [kind]: { ...prev[kind], error: message } } : prev));
     try {
@@ -65,10 +80,9 @@ export function useAgentUsage() {
       fail(ipcErrorMessage(err));
     } finally {
       resetting.current = false;
-      setResetBusy(false);
+      setOperation(null);
     }
-  }, []);
+  }, [operation]);
 
-  const refresh = useCallback(() => setRevision((value) => value + 1), []);
-  return { agents, usage, error, reading: agents === null ? error === null : pending > 0, refresh, consumeReset, resetBusy };
+  return { agents, usage, error, reading: operation === "read", busy: operation !== null, refresh, consumeReset };
 }

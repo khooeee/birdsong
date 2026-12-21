@@ -2,9 +2,24 @@ import UIKit
 
 /// One agent in the Usage sheet: its limits, reset credits, notes and errors, or a link to its usage page.
 final class AgentUsageView: UIStackView {
-    init(name: String, usage: AgentUsage?, now: Date, resetBusy: Bool, onUseReset: @escaping (UsageResetCredit) -> Void) {
+    private let name: String
+    private let onUseReset: (UsageResetCredit) -> Void
+
+    init(name: String, onUseReset: @escaping (UsageResetCredit) -> Void) {
+        self.name = name
+        self.onUseReset = onUseReset
         super.init(frame: .zero)
         styleAsCard(spacing: 10)
+        show(nil)
+    }
+
+    func setResetEnabled(_ enabled: Bool) {
+        for case let row as UsageResetRow in arrangedSubviews { row.button.isEnabled = enabled }
+    }
+
+    func show(_ usage: AgentUsage?) {
+        arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let now = Date.now
 
         let title = UsageMeterView.label(name, style: .headline, color: .label)
         let header = UIStackView(arrangedSubviews: [title])
@@ -29,7 +44,7 @@ final class AgentUsageView: UIStackView {
         if let credits = usage.resetCredits, !credits.isEmpty {
             addArrangedSubview(UsageMeterView.label("Usage limit resets", style: .subheadline, color: .label))
             for credit in credits {
-                addArrangedSubview(UsageResetRow(credit: credit, busy: resetBusy, onUse: onUseReset))
+                addArrangedSubview(UsageResetRow(credit: credit, onUse: onUseReset))
             }
         }
         for note in usage.notes {

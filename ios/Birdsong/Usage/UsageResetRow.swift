@@ -2,7 +2,13 @@ import UIKit
 
 /// One earned reset: its title, when it expires, and a button that asks before it is spent.
 final class UsageResetRow: UIStackView {
-    init(credit: UsageResetCredit, busy: Bool, onUse: @escaping (UsageResetCredit) -> Void) {
+    let button: UIButton
+
+    init(credit: UsageResetCredit, onUse: @escaping (UsageResetCredit) -> Void) {
+        var config = UIButton.Configuration.tinted()
+        config.title = "Use reset"
+        button = UIButton(configuration: config, primaryAction: UIAction { _ in onUse(credit) })
+        button.isEnabled = false
         super.init(frame: .zero)
         axis = .horizontal
         alignment = .center
@@ -16,10 +22,6 @@ final class UsageResetRow: UIStackView {
         text.spacing = 2
         addArrangedSubview(text)
 
-        var config = UIButton.Configuration.tinted()
-        config.title = "Use reset"
-        let button = UIButton(configuration: config, primaryAction: UIAction { _ in onUse(credit) })
-        button.isEnabled = !busy
         button.setContentHuggingPriority(.required, for: .horizontal)
         addArrangedSubview(button)
     }
