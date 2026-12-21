@@ -20,6 +20,7 @@ data class SessionSnooze(
     enum class Kind {
         @SerialName("time") Time,
         @SerialName("pullRequest") PullRequest,
+        @SerialName("issue") Issue,
         @SerialName("session") Session,
         @SerialName("manual") Manual,
     }

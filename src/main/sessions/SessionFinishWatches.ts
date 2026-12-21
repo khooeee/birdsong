@@ -1,8 +1,10 @@
 import type { SessionSnooze } from "../../shared/sessionSnooze";
+import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { onPossibleTurnEnd } from "./onPossibleTurnEnd";
 import { readSessionFinish } from "./readSessionFinish";
 import type { SessionFinish } from "./SessionFinish";
 import type { SessionState } from "./SessionState";
+import type { SnoozeEnd } from "./snoozeEndedNotice";
 
 /**
  * How long a watched session must stay done, so the gap before a queued prompt or a usage-limit resume opens its
@@ -49,5 +51,11 @@ export class SessionFinishWatches {
     const since = this.doneSince.get(snooze) ?? now;
     this.doneSince.set(snooze, since);
     return now - since >= SETTLE_MS ? { finish } : { nextAt: since + SETTLE_MS };
+  }
+
+  /** Why a snooze on another session ended, naming it by its title now, unless it was closed. */
+  end(snooze: Extract<SessionSnooze, { kind: "session" }>, result: SessionFinish): SnoozeEnd {
+    const watched = this.state.sessions.get(snooze.sessionId);
+    return { kind: "session", title: watched ? sessionTitleLine(watched.title) : snooze.title, result };
   }
 }

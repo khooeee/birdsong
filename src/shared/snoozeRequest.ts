@@ -5,4 +5,5 @@ export type SnoozeRequest =
   | { type: "manual"; inputs: { group: string } }
   | { type: "time"; inputs: { at: string } | { inMinutes: number } }
   | { type: "session"; inputs: { afterSessionId: string } }
+  | { type: "github.issue"; inputs: { url: string } }
   | PullRequestSnoozeRequest;

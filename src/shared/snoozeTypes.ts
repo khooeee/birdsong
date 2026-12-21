@@ -42,6 +42,11 @@ export const SNOOZE_TYPES = [
       `${CHECKS_AND_COMMENTS_ROUNDS} rounds.`,
     inputs: { url: "GitHub pull request URL" }, workflow: null,
   },
+  {
+    key: "issue", type: "github.issue", kind: "issue", label: "GitHub issue changes",
+    description: "Wait for any change to the issue: a comment, edit, label, assignee or mention, or closing or reopening.",
+    inputs: { url: "GitHub issue URL" }, workflow: null,
+  },
 ] as const;
 
 export type SnoozeType = typeof SNOOZE_TYPES[number];

@@ -8,10 +8,13 @@ import java.time.format.FormatStyle
 
 /**
  * What a snooze waits for: "Snoozed until …", "Waiting for checks on owner/repo#12", "Waiting for owner/repo#12 to
- * merge or close" or "Waiting for … to finish".
+ * merge or close", "Waiting for changes on owner/repo#3" or "Waiting for … to finish".
  */
 internal fun SessionSnooze.label(): String {
     if (kind == SessionSnooze.Kind.Manual) return "Snoozed in ${group.orEmpty()}"
+    if (kind == SessionSnooze.Kind.Issue) {
+        return label ?: "Waiting for changes on ${GitHubIssue.parse(url.orEmpty())?.label ?: url.orEmpty()}"
+    }
     afterSession?.let { return "Waiting for ${it.title} to finish" }
     pullRequest?.let { watch ->
         watch.label?.let { return it }

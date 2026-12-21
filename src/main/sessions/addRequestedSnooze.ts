@@ -58,6 +58,9 @@ export async function addRequestedSnooze(sessions: SessionManager, sessionId: st
     case "pullRequest":
       snooze = await snoozes.snoozeForPullRequest(sessionId, inputs.url, entry.key, rememberPullRequest);
       break;
+    case "issue":
+      snooze = await snoozes.snoozeForIssue(sessionId, inputs.url);
+      break;
     case "time": {
       const { at, inMinutes } = inputs;
       if (inMinutes !== undefined && typeof inMinutes !== "number") throw new Error("inMinutes must be a number");

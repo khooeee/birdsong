@@ -5,9 +5,11 @@ import type { SessionSnooze } from "../../shared/sessionSnooze";
 import { snoozeGroupName } from "../../shared/snoozeGroupName";
 import { ChecksAndCommentsLoop } from "./ChecksAndCommentsLoop";
 import { endSnoozes } from "./endSnoozes";
+import { IssueSnoozePolls } from "./IssueSnoozePolls";
 import { PullRequestSnoozePolls } from "./PullRequestSnoozePolls";
 import { resolveSnoozeUntil } from "./resolveSnoozeUntil";
 import { SessionFinishWatches } from "./SessionFinishWatches";
+import { SnoozeChanges } from "./SnoozeChanges";
 import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
@@ -15,7 +17,6 @@ import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionPullRequests } from "./SessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
-import type { SessionFinish } from "./SessionFinish";
 import type { SnoozeEnd } from "./snoozeEndedNotice";
 
 type Ended = Parameters<typeof endSnoozes>[1][number];
@@ -34,8 +35,7 @@ export class SessionSnoozes {
   /** Watches that can end at once wait for the desktop to be able to play the sound. */
   private watchesReady = false;
   private checkQueued = false;
-  /** Invalidates PR snoozes still checking GitHub when the session is pinned or moved into or out of a group. */
-  private readonly snoozeChanges = new WeakMap<ManagedSession, number>();
+  private readonly snoozeChanges = new SnoozeChanges();
   private readonly pullRequests = new PullRequestSnoozePolls(
     // A reply that arrives after a fix round started is out of date.
     (session, snooze) => this.isPending(session, snooze) && !(snooze.kind === "pullRequest" && snooze.fixing),
@@ -43,6 +43,11 @@ export class SessionSnoozes {
       if (snooze.condition === "checksAndComments") return this.loop.checksFinished(session, snooze, label, status);
       this.end(session, snooze, { kind: "pullRequest", label, result: status.result, condition: snooze.condition });
     },
+    () => this.check(),
+  );
+  private readonly issues = new IssueSnoozePolls(
+    (session, snooze) => this.isPending(session, snooze),
+    (session, snooze, changes) => this.end(session, snooze, { kind: "issue", url: snooze.url, changes }),
     () => this.check(),
   );
   private readonly finishes: SessionFinishWatches;
@@ -110,14 +115,9 @@ export class SessionSnoozes {
     const pr = githubPullRequest(url);
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const session = this.getSession(sessionId);
-    const changes = this.snoozeChanges.get(session);
+    const ensureUnchanged = this.snoozeChanges.guard(session, () => this.getSession(sessionId));
     const snooze = { kind: "pullRequest", url: pr.url, condition } as const;
     const previousEdit = session.pullRequestEdits?.[pr.url];
-    const ensureUnchanged = () => {
-      if (session !== this.getSession(sessionId) || changes !== this.snoozeChanges.get(session)) {
-        throw new Error("The session's snooze changed while checking GitHub. Snooze it again.");
-      }
-    };
     const status = await this.pullRequests.read(snooze);
     ensureUnchanged();
     if (rememberUrl) {
@@ -129,6 +129,15 @@ export class SessionSnoozes {
     this.pullRequests.track(snooze, ready);
     await this.save(sessionId);
     this.pullRequests.settle(session, snooze, status, ready);
+    return snooze;
+  }
+
+  /** Snoozes until anything changes on the GitHub issue, replacing any snooze the session has. */
+  async snoozeForIssue(sessionId: string, url: unknown): Promise<SessionSnooze> {
+    const session = this.getSession(sessionId);
+    const snooze = await this.issues.start(url, this.snoozeChanges.guard(session, () => this.getSession(sessionId)));
+    session.snooze = snooze;
+    await this.save(sessionId);
     return snooze;
   }
 
@@ -147,7 +156,7 @@ export class SessionSnoozes {
     session.snooze = snooze;
     await this.save(sessionId);
     const finish = this.watchesReady ? this.finishes.read(afterSessionId) : undefined;
-    if (finish) void endSnoozes(this.deps, [this.afterSessionEnded(session, snooze, finish)], this.workflow);
+    if (finish) void endSnoozes(this.deps, [{ session, snooze, end: this.finishes.end(snooze, finish) }], this.workflow);
     return snooze;
   }
 
@@ -156,7 +165,7 @@ export class SessionSnoozes {
     if (!group) throw new Error("Enter a snooze group name.");
     const session = this.getSession(sessionId);
     const snooze: SessionSnooze = { kind: "manual", group };
-    this.noteSnoozeChange(session);
+    this.snoozeChanges.note(session);
     session.snooze = snooze;
     await this.save(sessionId);
     return snooze;
@@ -169,7 +178,7 @@ export class SessionSnoozes {
     for (const session of this.deps.state.sessions.values()) {
       const { snooze } = session;
       if (snooze?.kind !== "manual" || snooze.group !== group) continue;
-      this.noteSnoozeChange(session);
+      this.snoozeChanges.note(session);
       ended.push({ session, snooze, end: { kind: "manual", group } });
     }
     await endSnoozes(this.deps, ended, this.workflow);
@@ -178,23 +187,20 @@ export class SessionSnoozes {
 
   /** Cancels the snooze without a notice and wakes the session into Pinned, as Pin does. */
   cancel(sessionId: string): Promise<void> {
-    const session = this.getSession(sessionId);
-    if (!session.snooze) throw new Error("The session isn't snoozed.");
-    const { state, persistence } = this.deps;
-    this.clear(sessionId);
-    state.railLists = pinSessionInLists(state.railLists, sessionId);
-    state.emitSessions();
-    this.check();
-    return persistence.persist();
+    if (!this.getSession(sessionId).snooze) throw new Error("The session isn't snoozed.");
+    return this.unsnooze(sessionId, pinSessionInLists);
   }
 
   /** Cancels the snooze without a notice and moves the session to the top of Recent, not Pinned. */
   cancelToRecent(sessionId: string): Promise<void> {
-    const session = this.getSession(sessionId);
-    if (!session.snooze || sessionId === this.deps.state.homeId) return Promise.resolve();
-    this.clear(sessionId);
+    if (!this.getSession(sessionId).snooze || sessionId === this.deps.state.homeId) return Promise.resolve();
+    return this.unsnooze(sessionId, prependUnpinnedInLists);
+  }
+
+  private unsnooze(sessionId: string, place: typeof pinSessionInLists): Promise<void> {
     const { state, persistence } = this.deps;
-    state.railLists = prependUnpinnedInLists(state.railLists, sessionId);
+    this.clear(sessionId);
+    state.railLists = place(state.railLists, sessionId);
     state.emitSessions();
     this.check();
     return persistence.persist();
@@ -205,11 +211,7 @@ export class SessionSnoozes {
     const session = this.deps.state.sessions.get(sessionId);
     if (!session) return;
     delete session.snooze;
-    this.noteSnoozeChange(session);
-  }
-
-  private noteSnoozeChange(session: ManagedSession): void {
-    this.snoozeChanges.set(session, (this.snoozeChanges.get(session) ?? 0) + 1);
+    this.snoozeChanges.note(session);
   }
 
   private getSession(sessionId: string): ManagedSession {
@@ -231,13 +233,6 @@ export class SessionSnoozes {
   private isPending(session: ManagedSession, snooze: SessionSnooze): boolean {
     return this.running && this.watchesReady && this.deps.state.sessions.get(session.id) === session &&
       session.snooze === snooze;
-  }
-
-  /** Names the watched session by its title now, unless it was closed. */
-  private afterSessionEnded(session: ManagedSession, snooze: AfterSession, result: SessionFinish): Ended {
-    const watched = this.deps.state.sessions.get(snooze.sessionId);
-    const title = watched ? sessionTitleLine(watched.title) : snooze.title;
-    return { session, snooze, end: { kind: "session", title, result } };
   }
 
   private end(session: ManagedSession, snooze: SessionSnooze, end: SnoozeEnd): void {
@@ -263,6 +258,7 @@ export class SessionSnoozes {
     let next = Infinity;
     const ended: Ended[] = [];
     const requests = new Map();
+    const issueRequests = new Map();
     for (const session of this.deps.state.sessions.values()) {
       const { snooze } = session;
       if (!snooze || snooze.kind === "manual") continue;
@@ -270,7 +266,7 @@ export class SessionSnoozes {
         if (!this.watchesReady) continue;
         const look = this.finishes.look(snooze, snooze.sessionId, now);
         if ("nextAt" in look) next = Math.min(next, look.nextAt);
-        else ended.push(this.afterSessionEnded(session, snooze, look.finish));
+        else ended.push({ session, snooze, end: this.finishes.end(snooze, look.finish) });
       } else if (snooze.kind === "pullRequest") {
         if (!this.watchesReady) continue;
         if (snooze.fixing) {
@@ -281,6 +277,8 @@ export class SessionSnoozes {
         }
         const force = resuming && snooze.condition === "approval";
         next = Math.min(next, this.pullRequests.poll(session, snooze, now, requests, force));
+      } else if (snooze.kind === "issue") {
+        if (this.watchesReady) next = Math.min(next, this.issues.poll(session, snooze, now, issueRequests));
       } else if (snooze.until > now) {
         next = Math.min(next, snooze.until, now + TIME_RECHECK_MS);
       } else {

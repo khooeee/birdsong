@@ -11,6 +11,7 @@ import { CurrentSnooze } from "./CurrentSnooze";
 import { initialSnoozeDate } from "./initialSnoozeDate";
 import { SnoozeAfterSessionField } from "./SnoozeAfterSessionField";
 import { SnoozeGroupField } from "./SnoozeGroupField";
+import { SnoozeIssueField } from "./SnoozeIssueField";
 import { snoozeGroups } from "./snoozeGroups";
 import { SnoozePresets } from "./SnoozePresets";
 import { snoozeTargetSessions } from "./snoozeTargetSessions";
@@ -41,6 +42,7 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
   const [selectedPr, setSelectedPr] = useState<string>();
   const [afterSessionId, setAfterSessionId] = useState<string>();
   const [url, setUrl] = useState("");
+  const [issueUrl, setIssueUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -85,6 +87,8 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
       } else if (kind === "session") {
         if (typeof waitFor !== "string") throw new Error("Choose a session to wait for.");
         await window.birdsong.snoozeSession(session.id, { type: "session", inputs: { afterSessionId: waitFor } });
+      } else if (kind === "issue") {
+        await window.birdsong.snoozeSession(session.id, { type: "github.issue", inputs: { url: issueUrl } });
       } else {
         if (typeof pullRequestUrl !== "string") throw new Error("Choose a pull request or enter its URL.");
         await window.birdsong.snoozeSession(session.id, {
@@ -134,6 +138,11 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
             ) : kind === "session" ? (
               <SnoozeAfterSessionField targets={targets} value={afterSessionId} onChange={setAfterSessionId}
                 disabled={saving} />
+            ) : kind === "issue" ? (
+              <SnoozeIssueField url={issueUrl} disabled={saving} onChange={(value) => {
+                setIssueUrl(value);
+                setError("");
+              }} />
             ) : (
               <SnoozePullRequestFields urls={urls}
                 selectedPr={selectedPr} onSelectPr={setSelectedPr}
