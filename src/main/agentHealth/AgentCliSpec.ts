@@ -13,6 +13,8 @@ export interface AgentCliSpec {
     /** Undefined when there is nothing to check yet. */
     args: string[] | (() => Promise<string[] | undefined>);
     parse: (run: CliRun) => AgentSignIn;
+    /** A second status command for the earliest date the login could end, when the first gives only the last. */
+    endsFrom?: { args: string[]; parse: (run: CliRun) => number | undefined };
   };
   /** Arguments that make the CLI update itself without a prompt, for installs no package manager owns. */
   selfUpdate?: string[];

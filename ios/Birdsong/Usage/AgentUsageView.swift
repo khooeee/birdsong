@@ -1,6 +1,6 @@
 import UIKit
 
-/// One agent in the Usage sheet: its limits, reset credits, notes and errors, or a link to its usage page.
+/// One agent in the Usage sheet: its login, limits, reset credits, notes and errors, or a link to its usage page.
 final class AgentUsageView: UIStackView {
     private let name: String
     private let onUseReset: (UsageResetCredit) -> Void
@@ -34,6 +34,9 @@ final class AgentUsageView: UIStackView {
         guard let usage else {
             addArrangedSubview(UsageMeterView.label("Reading…", style: .subheadline, color: .secondaryLabel))
             return
+        }
+        if let login = UsageSignInText.text(usage.signIn, now: now) {
+            addArrangedSubview(UsageMeterView.label(login.text, style: .subheadline, color: login.color))
         }
         if let error = usage.error {
             addArrangedSubview(UsageMeterView.label(error, style: .subheadline, color: .systemRed))

@@ -5,6 +5,8 @@ struct AgentUsage: Decodable, Sendable, Hashable {
     let agent: String
     let name: String
     let plan: String?
+    /// The CLI's login, as its own status command reports it; nil when it has none or the check failed.
+    let signIn: AgentSignIn?
     let meters: [UsageMeter]
     /// Usage that is not a limit, or where the limits live instead.
     let notes: [String]
@@ -18,6 +20,7 @@ struct AgentUsage: Decodable, Sendable, Hashable {
         self.agent = agent
         self.name = name
         plan = nil
+        signIn = nil
         meters = []
         notes = []
         resetCredits = nil

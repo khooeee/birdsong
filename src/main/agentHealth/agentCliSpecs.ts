@@ -1,6 +1,7 @@
 import type { AgentKind } from "../../shared/agentKind";
 import type { AgentCliSpec } from "./AgentCliSpec";
 import { parseClaudeAuthStatus } from "./signIn/parseClaudeAuthStatus";
+import { parseClaudeLoginWindow } from "./signIn/parseClaudeLoginWindow";
 import { parseCredentialCount } from "./signIn/parseCredentialCount";
 import { parsePiAuthCheck } from "./signIn/parsePiAuthCheck";
 import { parseSignInText } from "./signIn/parseSignInText";
@@ -15,7 +16,11 @@ export const AGENT_CLI_SPECS: Record<AgentKind, AgentCliSpec> = {
   antigravity: { login: "agy acp --login", selfUpdate: ["update"] },
   claude: {
     login: "claude auth login",
-    signIn: { args: ["auth", "status"], parse: parseClaudeAuthStatus },
+    signIn: {
+      args: ["auth", "status"],
+      parse: parseClaudeAuthStatus,
+      endsFrom: { args: ["auth", "status", "--text"], parse: parseClaudeLoginWindow },
+    },
     selfUpdate: ["update"],
   },
   codex: {
