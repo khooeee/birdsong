@@ -1,7 +1,7 @@
 import UIKit
 
 /// One session's prompts, steering messages and replies, streaming, with a composer to send, steer or stop.
-final class TranscriptViewController: UIViewController, PullRequestSnoozing {
+final class TranscriptViewController: UIViewController, LinkSnoozing {
     typealias Row = TranscriptScrollAnchor.Row
 
     let client: BirdsongClient
@@ -27,7 +27,7 @@ final class TranscriptViewController: UIViewController, PullRequestSnoozing {
         scrollPosition.jumpToEnd(of: collectionView)
         updateJumpToBottom()
     }
-    private(set) lazy var snoozeMenu = PullRequestSnoozeMenu(client: client, session: session)
+    private(set) lazy var snoozeMenu = LinkSnoozeMenu(client: client, session: session)
     private lazy var continueWith = ContinueWithMenu(
         client: client,
         // The "Continued with …" line arrives while the new agent is still starting.

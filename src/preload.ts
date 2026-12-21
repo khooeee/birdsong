@@ -183,7 +183,7 @@ const MENU_EVENTS: Record<string, WindowEventName> = {
   "find:open": "birdsong:find",
   "find:open-scoped": "birdsong:find-scoped",
   "turn:details": "birdsong:turn-details",
-  "snooze:pull-request": "birdsong:snooze-pull-request",
+  "snooze:link": "birdsong:snooze-link",
   "find-sessions:open": "birdsong:find-sessions",
   "settings:open": "birdsong:open-settings",
   "explorer:toggle": "birdsong:toggle-explorer",

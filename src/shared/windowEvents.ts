@@ -1,4 +1,4 @@
-import type { PullRequestSnoozeRequest } from "./pullRequestSnoozeRequest";
+import type { LinkSnoozeRequest } from "./linkSnoozeRequest";
 
 /**
  * DOM events on the app's window that ask a feature to act, and what each carries. Menus, shortcuts and buttons
@@ -51,7 +51,7 @@ export interface WindowEvents {
   "birdsong:select-sessions": undefined;
   "birdsong:session-back": undefined;
   "birdsong:session-forward": undefined;
-  "birdsong:snooze-pull-request": PullRequestSnoozeRequest;
+  "birdsong:snooze-link": LinkSnoozeRequest;
   "birdsong:snooze-session": undefined;
   "birdsong:toggle-explorer": undefined;
   "birdsong:toggle-pin": undefined;

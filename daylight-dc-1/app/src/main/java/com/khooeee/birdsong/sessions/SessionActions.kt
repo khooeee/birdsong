@@ -42,12 +42,13 @@ class SessionActions(
         }
     }
 
-    /** From a pull request link. One that isn't saved on the session is kept, as a pasted one is. */
-    fun snoozeForPullRequest(session: Session, url: String, type: SnoozeType) {
-        val saved = session.pullRequestUrls.orEmpty().any { GitHubPullRequest.parse(it)?.url == url }
+    /** From a link's menu. A PR that isn't saved on the session is kept, as a pasted one is. */
+    internal fun snoozeOnLink(session: Session, link: GitHubSnoozeLink, type: SnoozeType) {
+        val saved = session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse)
+        val rememberUrl = GitHubPullRequest.parse(link.url)?.let { it !in saved }
         scope.launch {
             try {
-                client.snoozeSession(session.id, type.type, mapOf("url" to url), rememberUrl = !saved)
+                client.snoozeSession(session.id, type.type, mapOf("url" to link.url), rememberUrl)
             } catch (error: Exception) {
                 error.rethrowIfCancelled()
                 onAlert(UserAlert("Couldn't snooze session", error.message.orEmpty()))

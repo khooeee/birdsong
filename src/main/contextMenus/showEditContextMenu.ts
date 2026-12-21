@@ -1,6 +1,6 @@
 import { BrowserWindow, clipboard, Menu } from "electron";
 import type { EditContextMenuOptions } from "../../shared/editContextMenuOptions";
-import { pullRequestSnoozeItems } from "./pullRequestSnoozeItems";
+import { linkSnoozeItems } from "./linkSnoozeItems";
 
 /** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Find / Turn Details / Snooze until). */
 export function showEditContextMenu(
@@ -43,7 +43,7 @@ export function showEditContextMenu(
       click: () => win.webContents.send("turn:details", opts.turnDetails),
     });
   }
-  const snoozes = pullRequestSnoozeItems(win, opts.link);
+  const snoozes = linkSnoozeItems(win, opts.link);
   if (snoozes.length) items.push({ type: "separator" }, ...snoozes);
   Menu.buildFromTemplate(items).popup({ window: win });
 }

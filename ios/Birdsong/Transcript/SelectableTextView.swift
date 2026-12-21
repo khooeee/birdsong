@@ -1,7 +1,7 @@
 import UIKit
 
-/// Read-only text that sizes to fit, with selection and tappable links. On a `PullRequestSnoozing` screen, a pull
-/// request link's long-press menu also offers snoozes.
+/// Read-only text that sizes to fit, with selection and tappable links. On a `LinkSnoozing` screen, a pull
+/// request or issue link's long-press menu also offers snoozes.
 final class SelectableTextView: UITextView {
     init() {
         super.init(frame: .zero, textContainer: nil)
@@ -21,8 +21,8 @@ final class SelectableTextView: UITextView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    private var snoozingScreen: (any PullRequestSnoozing)? {
-        sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? any PullRequestSnoozing }.first
+    private var snoozingScreen: (any LinkSnoozing)? {
+        sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? any LinkSnoozing }.first
     }
 }
 
@@ -33,9 +33,9 @@ extension SelectableTextView: UITextViewDelegate {
         defaultMenu: UIMenu
     ) -> UITextItem.MenuConfiguration? {
         guard case .link(let url) = textItem.content,
-              let pr = GitHubPullRequest(url.absoluteString),
+              let link = GitHubSnoozeLink(url.absoluteString),
               let screen = snoozingScreen,
-              let snoozes = screen.snoozeMenu.menu(for: pr, from: screen)
+              let snoozes = screen.snoozeMenu.menu(for: link, from: screen)
         else { return UITextItem.MenuConfiguration(menu: defaultMenu) }
         return UITextItem.MenuConfiguration(menu: defaultMenu.replacingChildren(defaultMenu.children + [snoozes]))
     }

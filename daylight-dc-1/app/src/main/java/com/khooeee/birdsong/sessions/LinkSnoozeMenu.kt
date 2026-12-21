@@ -11,11 +11,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** A pull request link's long-press menu. Each item snoozes the open session on that PR at once. */
+/** A pull request or issue link's long-press menu. Each item snoozes the open session on it at once. */
 @Composable
-internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: () -> Unit) {
-    val snooze = LocalPullRequestSnooze.current ?: return
-    val types = LocalSnoozeTypes.current.orEmpty().filter { it.kind == "pullRequest" }
+internal fun LinkSnoozeMenu(link: GitHubSnoozeLink, expanded: Boolean, onDismiss: () -> Unit) {
+    val snooze = LocalLinkSnooze.current ?: return
+    val types = LocalSnoozeTypes.current.orEmpty().filter { it.kind == link.kind }
     if (types.isEmpty()) return
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Text(
@@ -29,7 +29,7 @@ internal fun PullRequestSnoozeMenu(url: String, expanded: Boolean, onDismiss: ()
                 text = { Text(type.label) },
                 onClick = {
                     onDismiss()
-                    snooze(url, type)
+                    snooze(link, type)
                 },
             )
         }

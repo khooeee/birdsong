@@ -1,8 +1,8 @@
 import UIKit
 
-/// A pull request link's snoozes. Each snoozes the session on that PR at once.
+/// A pull request or issue link's snoozes. Each snoozes the session on it at once.
 @MainActor
-final class PullRequestSnoozeMenu {
+final class LinkSnoozeMenu {
     private let client: BirdsongClient
     private var session: Session
 
@@ -15,24 +15,25 @@ final class PullRequestSnoozeMenu {
         self.session = session
     }
 
-    func menu(for pr: GitHubPullRequest, from presenter: UIViewController) -> UIMenu? {
-        let types = (client.snoozeTypes ?? []).filter { $0.kind == "pullRequest" }
+    func menu(for link: GitHubSnoozeLink, from presenter: UIViewController) -> UIMenu? {
+        let types = (client.snoozeTypes ?? []).filter { $0.kind == link.kind }
         guard !types.isEmpty else { return nil }
         let actions = types.map { choice in
             UIAction(title: choice.label) { [weak self, weak presenter] _ in
-                self?.snooze(until: choice, on: pr, from: presenter)
+                self?.snooze(until: choice, on: link, from: presenter)
             }
         }
         return UIMenu(title: "Snooze until", image: UIImage(systemName: "clock"), children: actions)
     }
 
-    private func snooze(until choice: SnoozeType, on pr: GitHubPullRequest, from presenter: UIViewController?) {
-        // A link from the chat that isn't saved on the session is kept, as a pasted one is.
-        let saved = (session.pullRequestUrls ?? []).compactMap(GitHubPullRequest.init).contains(pr)
+    private func snooze(until choice: SnoozeType, on link: GitHubSnoozeLink, from presenter: UIViewController?) {
+        // A PR link from the chat that isn't saved on the session is kept, as a pasted one is.
+        let pr = GitHubPullRequest(link.url.absoluteString)
+        let rememberUrl = pr.map { !(session.pullRequestUrls ?? []).compactMap(GitHubPullRequest.init).contains($0) }
         Task { [client, session, weak presenter] in
             do {
                 _ = try await client.snoozeSession(
-                    session.id, type: choice.type, inputs: ["url": pr.url.absoluteString], rememberUrl: !saved
+                    session.id, type: choice.type, inputs: ["url": link.url.absoluteString], rememberUrl: rememberUrl
                 )
             } catch {
                 presenter?.showAlert(title: "Couldn't snooze session", message: error.localizedDescription)
