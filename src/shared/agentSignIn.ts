@@ -4,4 +4,6 @@ export interface AgentSignIn {
   state: "signedIn" | "signedOut" | "unknown";
   /** E.g. the account, or why the check failed. */
   detail?: string;
+  /** Epoch ms when the login ends and must be renewed; using the agent doesn't extend it. Only Claude Code reports it. */
+  endsAt?: number;
 }

@@ -9,4 +9,6 @@ data class AgentSignIn(
     val state: String,
     /** E.g. the account, or why the check failed. */
     val detail: String? = null,
+    /** Epoch ms when the login ends and must be renewed; using the agent doesn't extend it. Only Claude Code reports it. */
+    val endsAt: Double? = null,
 )

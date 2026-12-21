@@ -136,6 +136,7 @@ export const controlResponseTypes = {
     agent: AGENT_KINDS.join(" | "),
     name: "string — display name",
     plan: "optional string — e.g. Max, Plus",
+    signIn: "optional AgentSignIn — the CLI's login; absent when it has no status command or the check failed",
     meters: "UsageMeter[] — limits, empty for agents that report none",
     notes: "string[] — usage that is not a limit, or where the limits live",
     resetCredits: "optional UsageResetCredit[] — earned resets that can be spent now (Codex only)",
@@ -174,6 +175,7 @@ export const controlResponseTypes = {
   AgentSignIn: {
     state: "signedIn | signedOut | unknown — unknown when the CLI has no status command or the check failed",
     detail: "optional string — e.g. the account, or why the check failed",
+    endsAt: "optional number — epoch ms when the login ends and must be renewed (Claude Code only)",
   } satisfies Record<keyof AgentSignIn, string>,
   AgentUpdateResult: {
     ok: "boolean — false when the update command failed",

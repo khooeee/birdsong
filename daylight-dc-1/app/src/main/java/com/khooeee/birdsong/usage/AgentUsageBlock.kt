@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.AgentUsage
 import com.khooeee.birdsong.model.UsageResetCredit
 
-/** One agent in the Usage dialog: its limits, reset credits, notes and errors, or a link to its usage page. */
+/** One agent in the Usage dialog: its login, limits, reset credits, notes and errors, or a link to its usage page. */
 @Composable
 fun AgentUsageBlock(
     name: String,
@@ -33,6 +33,7 @@ fun AgentUsageBlock(
             Text("Reading…", style = MaterialTheme.typography.bodyMedium, color = dim)
             return@Column
         }
+        UsageSignInRow(usage.signIn, now)
         usage.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         usage.meters.forEach { UsageMeterRow(it, now) }
         usage.resetCredits?.takeIf { it.isNotEmpty() }?.let { credits ->

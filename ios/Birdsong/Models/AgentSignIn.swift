@@ -6,4 +6,6 @@ struct AgentSignIn: Decodable, Sendable, Hashable {
     let state: String
     /// E.g. the account, or why the check failed.
     let detail: String?
+    /// Epoch ms when the login ends and must be renewed; using the agent doesn't extend it. Only Claude Code reports it.
+    let endsAt: Double?
 }

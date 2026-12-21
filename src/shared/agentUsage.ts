@@ -1,4 +1,5 @@
 import type { AgentKind } from "./agentKind";
+import type { AgentSignIn } from "./agentSignIn";
 import type { UsageMeter } from "./usageMeter";
 import type { UsagePage } from "./usagePage";
 import type { UsageResetCredit } from "./usageResetCredit";
@@ -9,6 +10,8 @@ export interface AgentUsage {
   /** Display name, so clients need not know every agent. */
   name: string;
   plan?: string;
+  /** The CLI's login, as its own status command reports it; absent when it has none or the check failed. */
+  signIn?: AgentSignIn;
   meters: UsageMeter[];
   /** Usage that is not a limit, or where the limits live instead. */
   notes: string[];

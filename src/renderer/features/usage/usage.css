@@ -60,6 +60,18 @@
   overflow-wrap: anywhere;
 }
 
+.usage-login {
+  color: var(--text);
+}
+
+.usage-login.soon {
+  color: var(--accent-2);
+}
+
+.usage-login.urgent {
+  color: var(--danger);
+}
+
 /* One grid per agent, so bars and percents line up across its meters. */
 .usage-meters {
   display: grid;
