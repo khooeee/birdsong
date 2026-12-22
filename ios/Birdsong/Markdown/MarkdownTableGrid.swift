@@ -1,6 +1,6 @@
 import UIKit
 
-/// A Markdown table as a grid of labels: a bold header on a recessed band and hairlines between cells.
+/// A Markdown table as a grid of cells with tappable links: a bold header on a recessed band and hairlines between cells.
 /// Each column is as wide as its widest cell, up to a cap past which cells wrap.
 final class MarkdownTableGrid: UIStackView {
     private static let maxColumnWidth: CGFloat = 240
@@ -40,27 +40,41 @@ final class MarkdownTableGrid: UIStackView {
     }
 
     private static func cell(_ text: NSAttributedString, width: CGFloat, alignment: MarkdownTable.Alignment) -> UIView {
-        let label = UILabel()
-        label.attributedText = text
-        label.numberOfLines = 0
-        label.textAlignment = switch alignment {
+        let content = content(text, alignment: alignment)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        let cell = UIView()
+        cell.directionalLayoutMargins = padding
+        cell.addSubview(content)
+        let margins = cell.layoutMarginsGuide
+        NSLayoutConstraint.activate([
+            cell.widthAnchor.constraint(equalToConstant: width + padding.leading + padding.trailing),
+            content.topAnchor.constraint(equalTo: margins.topAnchor),
+            content.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
+            content.bottomAnchor.constraint(lessThanOrEqualTo: margins.bottomAnchor),
+        ])
+        return cell
+    }
+
+    /// A label cannot open links, so a cell with one is a text view. The rest stay labels, which are cheaper to
+    /// rebuild as a streamed table grows.
+    private static func content(_ text: NSAttributedString, alignment: MarkdownTable.Alignment) -> UIView {
+        let textAlignment: NSTextAlignment = switch alignment {
         case .leading: .natural
         case .center: .center
         case .trailing: .right
         }
-        label.translatesAutoresizingMaskIntoConstraints = false
-        let cell = UIView()
-        cell.directionalLayoutMargins = padding
-        cell.addSubview(label)
-        let margins = cell.layoutMarginsGuide
-        NSLayoutConstraint.activate([
-            cell.widthAnchor.constraint(equalToConstant: width + padding.leading + padding.trailing),
-            label.topAnchor.constraint(equalTo: margins.topAnchor),
-            label.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
-            label.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
-            label.bottomAnchor.constraint(lessThanOrEqualTo: margins.bottomAnchor),
-        ])
-        return cell
+        if text.containsLink {
+            let textView = SelectableTextView()
+            textView.attributedText = text
+            textView.textAlignment = textAlignment
+            return textView
+        }
+        let label = UILabel()
+        label.attributedText = text
+        label.numberOfLines = 0
+        label.textAlignment = textAlignment
+        return label
     }
 
     private static func columnWidths(_ rows: [[NSAttributedString]]) -> [CGFloat] {
@@ -78,5 +92,17 @@ final class MarkdownTableGrid: UIStackView {
         let anchor = axis == .horizontal ? line.heightAnchor : line.widthAnchor
         anchor.constraint(equalToConstant: thickness).isActive = true
         return line
+    }
+}
+
+private extension NSAttributedString {
+    var containsLink: Bool {
+        var found = false
+        enumerateAttribute(.link, in: NSRange(location: 0, length: length)) { value, _, stop in
+            guard value != nil else { return }
+            found = true
+            stop.pointee = true
+        }
+        return found
     }
 }
