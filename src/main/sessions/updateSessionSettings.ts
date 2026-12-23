@@ -1,4 +1,5 @@
 import { parseAgentOrder } from "../../shared/agentOrder";
+import { parseAutoContinueAgents } from "../../shared/parseAutoContinueAgents";
 import { snoozePreferences } from "../../shared/snoozePreferences";
 import type { AppSettings } from "../../shared/appSettings";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
@@ -27,6 +28,9 @@ export async function updateSessionSettings(
     await keybindingSettingsStore.save(bindings);
   }
   if (patch.agentOrder !== undefined) patch = { ...patch, agentOrder: parseAgentOrder(patch.agentOrder) };
+  if (patch.autoContinueAgents !== undefined) {
+    patch = { ...patch, autoContinueAgents: parseAutoContinueAgents(patch.autoContinueAgents) };
+  }
   if (patch.snoozeTypes !== undefined) patch = { ...patch, snoozeTypes: snoozePreferences(patch.snoozeTypes) };
   const next = patchAppSettings(patch);
   void persistence.persistStateFile();

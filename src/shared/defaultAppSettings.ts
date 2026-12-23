@@ -1,4 +1,5 @@
 import { AGENT_KINDS } from "./agentKind";
+import { parseAutoContinueAgents } from "./parseAutoContinueAgents";
 import { snoozePreferences } from "./snoozePreferences";
 import type { AppSettings } from "./appSettings";
 
@@ -17,6 +18,8 @@ export function defaultAppSettings(): AppSettings {
     rightRailWidth: 320,
     lastAgent: "claude",
     agentOrder: [...AGENT_KINDS],
+    autoContinue: false,
+    autoContinueAgents: parseAutoContinueAgents(),
     lastCwd: "",
     recentCwds: [],
     lastPin: false,

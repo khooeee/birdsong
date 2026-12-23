@@ -3,6 +3,7 @@ import type { AppSettings } from "./appSettings";
 import { AGENT_KINDS, type AgentKind } from "./agentKind";
 import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides";
 import { parseAgentOrder } from "./agentOrder";
+import { parseAutoContinueAgents } from "./parseAutoContinueAgents";
 import { defaultAppSettings } from "./defaultAppSettings";
 import { isLocalTime } from "./isLocalTime";
 import { isRecord } from "./isRecord";
@@ -31,6 +32,8 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
     resumeOnLaunch: partial?.resumeOnLaunch === true,
     otlpEndpoint: parseOtlpEndpoint(partial?.otlpEndpoint) ?? defaults.otlpEndpoint,
     agentOrder: parseAgentOrder(partial?.agentOrder),
+    autoContinue: partial?.autoContinue === true,
+    autoContinueAgents: parseAutoContinueAgents(partial?.autoContinueAgents),
     snoozeTypes: snoozePreferences(partial?.snoozeTypes),
     snoozeNextDayEnabled: partial?.snoozeNextDayEnabled === true,
     snoozeNextDayTime: isLocalTime(partial?.snoozeNextDayTime) ? partial.snoozeNextDayTime : defaults.snoozeNextDayTime,

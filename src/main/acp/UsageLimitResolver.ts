@@ -1,6 +1,6 @@
 type UsageLimitResume = {
-  /** The agent's quota reset in epoch milliseconds. */
-  resetAt: number;
+  /** The agent's quota reset in epoch milliseconds; null when it doesn't say. */
+  resetAt: number | null;
   /** The agent refused the whole prompt, so send it again when the limit resets. */
   retryPrompt: boolean;
 };

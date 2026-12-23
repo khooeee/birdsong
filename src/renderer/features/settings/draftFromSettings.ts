@@ -17,6 +17,8 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     homeCwd: prefs.homeCwd,
     homeAgent: prefs.homeAgent,
     agentOrder: prefs.agentOrder,
+    autoContinue: prefs.autoContinue,
+    autoContinueAgents: prefs.autoContinueAgents,
     mcpServers: null,
     voiceKey: null,
     voicePreferences: null,

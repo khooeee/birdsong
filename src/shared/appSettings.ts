@@ -26,6 +26,10 @@ export interface AppSettings {
   lastAgent: AgentKind;
   /** Agent order for Usage, Agent Health, New Session, Home and Continue with, on every device. */
   agentOrder: AgentKind[];
+  /** When an agent hits its usage limit, move the session to the next of `autoContinueAgents` that has quota. */
+  autoContinue: boolean;
+  /** Agents Auto continue may switch to; they are tried in `agentOrder`. */
+  autoContinueAgents: AgentKind[];
   lastCwd: string;
   /** Session Folders picked in the new session modal, most recent first. */
   recentCwds: string[];

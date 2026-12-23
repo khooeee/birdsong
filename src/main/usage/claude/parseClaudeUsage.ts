@@ -16,6 +16,8 @@ export function parseClaudeUsage(text: string, now = Date.now()): UsageMeter[] {
       usedPercent: Number(used),
       resetsAt,
       ...(reset && resetsAt === null ? { detail: `resets ${reset}` } : {}),
+      // "Current week (Sonnet only)", unlike "(all models)".
+      ...(/\((?!all models\))/i.test(label) ? { partial: true as const } : {}),
     });
   }
   return meters;

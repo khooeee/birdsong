@@ -36,6 +36,8 @@ export function parseCopilotQuota(result: unknown): UsageReading {
       usedPercent: Math.max(0, Math.min(100, usedPercent)),
       resetsAt: copilotQuotaResetWorkaround(quota.resetDate),
       detail,
+      // Editor completions; agents don't use them.
+      ...(kind === "completions" && { partial: true as const }),
     });
   }
   return { meters };

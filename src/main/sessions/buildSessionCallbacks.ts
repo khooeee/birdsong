@@ -22,7 +22,8 @@ type CallbackDeps = {
   noteForkSupport: (agent: AgentKind, supported: boolean) => void;
   noteSteeringSupport: (agent: AgentKind, supported: boolean) => void;
   queuePersist: () => void;
-  scheduleResume: (session: Session, resetAt: number, retryPrompt?: string) => void;
+  usageLimitReached: (session: Session, resetAt: number | null, retryPrompt?: string) => void;
+  agentWorked: (agent: AgentKind) => void;
   cancelResume: (sessionId: string) => boolean;
   observer: () => SessionObserver | null;
   takePromptContext: (sessionId: string) => ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>>;
@@ -38,13 +39,14 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       if (deps.cancelResume(session.id)) deps.queuePersist();
     },
     onPromptComplete: (turn) => {
+      deps.agentWorked(session.agent);
       if (deps.isQuietTurn(session.id)) return;
       deps.noteUnread(session.id);
       const announced = turn ? deps.observer()?.promptComplete(session.id, turn) ?? false : false;
       deps.send("prompt:complete", { sessionId: session.id, announced });
     },
     onUsageLimit: (resetAt, retryPrompt) => {
-      deps.scheduleResume(session, resetAt, retryPrompt);
+      deps.usageLimitReached(session, resetAt, retryPrompt);
       deps.queuePersist();
     },
     onTurn: (turn) => {

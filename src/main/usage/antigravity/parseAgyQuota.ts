@@ -16,6 +16,7 @@ export function parseAgyQuota(text: string): UsageMeter[] {
       label: `${group.replace(/\s+models$/i, "")} · ${limit.replace(/\s+(limit\s+)?remaining$/i, "")}`,
       usedPercent: Math.round((100 - Number(percent[1])) * 10) / 10,
       resetsAt: Number.isFinite(resetsAt) && resetsAt > 0 ? resetsAt : null,
+      partial: true,
     });
   }
   return meters;

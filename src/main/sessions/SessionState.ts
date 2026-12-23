@@ -93,7 +93,7 @@ export class SessionState {
   sessionPayload(session: ManagedSession): Session {
     const {
       resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits,
-      workflowRun, legacyAgentMode: _legacyAgentMode, ...summary
+      workflowRun, legacyAgentMode: _legacyAgentMode, autoContinue: _autoContinue, ...summary
     } = session;
     const snooze = withLiveSnoozeTitle(session.snooze, this.sessions);
     return {

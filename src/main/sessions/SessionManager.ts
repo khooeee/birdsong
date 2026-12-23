@@ -16,7 +16,7 @@ import { SessionState } from "./SessionState";
 import { SessionPersistence } from "./SessionPersistence";
 import { SessionHydration } from "./SessionHydration";
 import { SessionAgents } from "./SessionAgents";
-import { UsageLimitResumer } from "./UsageLimitResumer";
+import { UsageLimits } from "./UsageLimits";
 import { SessionFind } from "./SessionFind";
 import { SessionRail } from "./SessionRail";
 import { SessionPullRequests } from "./SessionPullRequests";
@@ -61,14 +61,14 @@ export class SessionManager {
   );
   private persistence = new SessionPersistence(this.state);
   private hydration = new SessionHydration(this.state, this.persistence);
-  private resumer = new UsageLimitResumer(this.state, (sessionId, text) => this.enqueuePrompt(sessionId, text));
+  private usageLimits = new UsageLimits(this.state, () => this.deps);
   readonly workingFolders = new SessionWorkingFolders({
     getSession: (id) => this.state.sessions.get(id),
     save: saveSessionMeta,
     emit: () => this.state.emitSessions(),
   });
   private worktrees = new AgentWorktrees(this.workingFolders);
-  private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.resumer, this.worktrees);
+  private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees);
   /** Find in History across every session on disk. */
   readonly find = new SessionFind(this.state);
   private deps: SessionDeps = {
@@ -120,7 +120,7 @@ export class SessionManager {
     this.snoozes.start();
     await this.rail.trim();
     startupTimings.mark("sessions.trim");
-    this.resumer.start();
+    this.usageLimits.start();
   }
 
   /** Warm the last agent, match Home and maybe resume interrupted sessions after the window is on screen. */
@@ -206,7 +206,7 @@ export class SessionManager {
 
   /** Continue with: switch the session to `agent` in place; `focus: false` keeps the current view (control API). */
   continueWith(sessionId: string, agent: AgentKind, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
-    return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, focus);
+    return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, { focus });
   }
 
   closeSession(sessionId: string): Promise<void> {
@@ -265,9 +265,9 @@ export class SessionManager {
     return promptSession(this.deps, sessionId, text, options);
   }
 
-  /** Stops the running turn, and calls off a pending usage-limit resume. */
+  /** Stops the running turn, and calls off a pending usage-limit resume or Auto continue. */
   async cancelPrompt(sessionId: string): Promise<void> {
-    this.resumer.cancel(sessionId);
+    this.usageLimits.cancel(sessionId);
     await this.state.agents.get(sessionId)?.cancel();
     await this.persist();
   }
@@ -287,7 +287,7 @@ export class SessionManager {
   }
 
   async disposeAll(interruptedIds: string[] = []): Promise<void> {
-    this.resumer.stop();
+    this.usageLimits.stop();
     this.snoozes.stop();
     this.state.shells.stopAll();
     await interruptSessionsForQuit(this.deps, interruptedIds);

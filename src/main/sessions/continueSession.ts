@@ -9,6 +9,13 @@ import type { SessionDeps } from "./SessionDeps";
 import { setActiveTab } from "./setActiveTab";
 import { setSessionStatus } from "./setSessionStatus";
 
+type ContinueOptions = {
+  /** Show the session. */
+  focus: boolean;
+  /** Why it switched by itself, added to the "Continued with …" line. */
+  reason?: string;
+};
+
 /**
  * Continue with: the same session carries on with another agent. The old agent stops, and its agent session is
  * remembered in a "Continued with …" turn so forks from before the switch still branch from it. That turn holds a
@@ -20,13 +27,13 @@ export async function continueSession(
   stop: (sessionId: string) => Promise<void>,
   sessionId: string,
   agent: AgentKind,
-  focus: boolean,
+  options: ContinueOptions,
 ): Promise<Session> {
   const { state } = deps;
   if (state.switchingAgents.has(sessionId)) throw new Error("The session is already switching agents");
   state.switchingAgents.add(sessionId);
   try {
-    return await switchAgent(deps, stop, sessionId, agent, focus);
+    return await switchAgent(deps, stop, sessionId, agent, options);
   } finally {
     state.switchingAgents.delete(sessionId);
   }
@@ -37,7 +44,7 @@ async function switchAgent(
   stop: (sessionId: string) => Promise<void>,
   sessionId: string,
   agent: AgentKind,
-  focus: boolean,
+  { focus, reason }: ContinueOptions,
 ): Promise<Session> {
   const { state, persistence, hydration, agents } = deps;
   const session = (await hydration.ensure(sessionId)) ? state.sessions.get(sessionId) : undefined;
@@ -61,7 +68,7 @@ async function switchAgent(
     agentSessionId: priorAgentSessionId,
     supportsForkAtMessage: state.forkSupport.flags(session.agent).supportsForkAtMessage,
   };
-  recordTurn(state, sessionId, handoffTurn(agent, from, handoffBrief(session, session.agent, turns)));
+  recordTurn(state, sessionId, handoffTurn(agent, from, handoffBrief(session, session.agent, turns), reason));
 
   // Model, effort, commands and usage belong to the old agent; the new one reports its own.
   Object.assign(session, {
