@@ -2,10 +2,13 @@ package com.khooeee.birdsong.sessions
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -30,7 +33,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
@@ -40,19 +42,21 @@ import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.transcript.ShellKeyboard
 import com.khooeee.birdsong.transcript.shellCommand
+import com.khooeee.birdsong.ui.FullScreenPage
 import com.khooeee.birdsong.ui.submitOnEnter
 import kotlinx.coroutines.launch
 
 /**
- * Starts a session in a folder on the paired Mac, with the last agent and Pin choices. A `!` first in the
- * prompt switches it to the shell, as in the composer: Create runs the command on the Mac.
+ * Starts a session in a folder on the paired Mac, with the last agent and Pin choices, on a page that takes over the
+ * screen so the on-screen keyboard never covers Create. A `!` first in the prompt switches it to the shell, as in the
+ * composer: Create runs the command on the Mac.
  */
 @Composable
-fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (Session) -> Unit, onDismiss: () -> Unit) {
+fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Session) -> Unit, onDismiss: () -> Unit) {
     val prefs = LocalContext.current.getSharedPreferences("newSession", Context.MODE_PRIVATE)
     val railFolders = remember { recent.map { it.cwd }.filter { it.startsWith("/") }.distinct().take(8) }
     var folders by remember { mutableStateOf(railFolders) }
-    // Last agent picked in this dialog wins; fall back to the newest session's agent, then Claude.
+    // Last agent picked on this page wins; fall back to the newest session's agent, then Claude.
     var agentChoices by remember { mutableStateOf<List<SessionAgent>>(SessionAgent.entries) }
     var agent by remember {
         mutableStateOf(
@@ -65,10 +69,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var workflowNames by remember(client) { mutableStateOf(emptyList<String>()) }
     var workflowError by remember(client) { mutableStateOf<String?>(null) }
     var workflow by remember(client) { mutableStateOf<String?>(null) }
-    // The workflow input, first prompt or title, kept when the dialog closes until a session is created.
+    // The workflow input, first prompt or title, kept when the page closes until a session is created.
     var name by remember { mutableStateOf(prefs.getString(UNSENT_TEXT, null).orEmpty()) }
     var pin by remember { mutableStateOf(prefs.getBoolean(LAST_PIN, false)) }
-    // Null until the Mac lists its servers; older Macs never do, and the dialog leaves the choice to them.
+    // Null until the Mac lists its servers; older Macs never do, and the page leaves the choice to them.
     var mcpChoices by remember(client) { mutableStateOf<SessionMcpChoices?>(null) }
     var pickedMcpOff by remember { mutableStateOf<List<String>?>(null) }
     val mcpOff = pickedMcpOff ?: mcpChoices?.off.orEmpty()
@@ -150,13 +154,19 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
         }
     }
 
-    AlertDialog(
-        onDismissRequest = { if (!creating) onDismiss() },
-        properties = DialogProperties(dismissOnClickOutside = !creating),
-        title = { Text("New Session") },
-        text = {
-            // The MCP servers can make it taller than the screen.
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    FullScreenPage(
+        "New Session",
+        onDismiss = onDismiss,
+        dismissEnabled = !creating,
+        actions = {
+            TextButton(enabled = canCreate, onClick = { create(cwd, false) }) {
+                Text(if (creating) "Starting…" else "Create")
+            }
+        },
+    ) {
+        // Scrolls when the MCP servers or the keyboard leave too little room; the capped width keeps lines readable.
+        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Agent", style = MaterialTheme.typography.titleSmall)
                 ChoiceButton(agent.label, agentChoices.map { it.label }, enabled = !creating) { index ->
                     agent = agentChoices[index]
@@ -201,7 +211,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 96.dp)
+                        .heightIn(min = 160.dp)
                         .submitOnEnter(enabled = canCreate) { create(cwd, false) },
                     enabled = !creating,
                     placeholder = {
@@ -230,14 +240,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                 }
                 error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
-        },
-        confirmButton = {
-            TextButton(enabled = canCreate, onClick = { create(cwd, false) }) {
-                Text(if (creating) "Starting…" else "Create")
-            }
-        },
-        dismissButton = { TextButton(enabled = !creating, onClick = onDismiss) { Text("Cancel") } },
-    )
+        }
+    }
     missingFolder?.let { path ->
         AlertDialog(
             onDismissRequest = { missingFolder = null },

@@ -46,7 +46,7 @@ import com.khooeee.birdsong.sessions.GitHubSnoozeLink
 import com.khooeee.birdsong.sessions.LocalLinkSnooze
 import com.khooeee.birdsong.sessions.LocalSnoozeTypes
 import com.khooeee.birdsong.sessions.MainViewModel
-import com.khooeee.birdsong.sessions.NewSessionDialog
+import com.khooeee.birdsong.sessions.NewSessionPage
 import com.khooeee.birdsong.sessions.RailExpandNotch
 import com.khooeee.birdsong.sessions.RenameDialog
 import com.khooeee.birdsong.sessions.RunWorkflowDialog
@@ -205,7 +205,7 @@ fun MainScreen(
     }
 
     if (creating) {
-        NewSessionDialog(
+        NewSessionPage(
             client = model.client,
             recent = list?.let { it.unpinned + it.pinned }.orEmpty(),
             onCreated = {
