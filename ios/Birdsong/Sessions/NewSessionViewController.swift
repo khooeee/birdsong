@@ -6,6 +6,8 @@ final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
     private static let lastAgentKey = "newSession.lastAgent"
+    /// The prompt or title of a session not created yet, kept when the form closes.
+    private static let unsentTextKey = "newSession.unsentText"
     private let client: BirdsongClient
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
@@ -83,6 +85,7 @@ final class NewSessionViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(nameChanged), name: UITextView.textDidChangeNotification, object: nameField
         )
+        nameField.text = UserDefaults.standard.string(forKey: Self.unsentTextKey) ?? ""
         updateNameField()
 
         pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
@@ -149,6 +152,7 @@ final class NewSessionViewController: UIViewController {
     }
 
     @objc private func nameChanged() {
+        UserDefaults.standard.set(nameField.text, forKey: Self.unsentTextKey)
         if (shellCommand != nil) != isShellMode { updateNameField() }
         createButton.isEnabled = canCreate
     }
@@ -218,6 +222,7 @@ final class NewSessionViewController: UIViewController {
                     errorLabel.show(session.error ?? "The session failed to start.")
                     return
                 }
+                UserDefaults.standard.removeObject(forKey: Self.unsentTextKey)
                 dismiss(animated: true) { [onCreated] in onCreated(session) }
             } catch let error as ServerError where error.status == 409 && !createFolder {
                 setCreating(false)

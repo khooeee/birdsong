@@ -19,6 +19,7 @@ import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
 import { NewSessionMcpServers } from "./NewSessionMcpServers";
 import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
+import { useNewSessionPrompt } from "./useNewSessionPrompt";
 import { useRecentFolders } from "./useRecentFolders";
 import { useSessionMcpChoices } from "./useSessionMcpChoices";
 import "./newSessionModal.css";
@@ -33,7 +34,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [agent, setAgent] = useState<AgentKind>(prefs.lastAgent);
   const [cwd, setCwd] = useState(prefs.lastCwd);
   const recentFolders = useRecentFolders();
-  const [prompt, setPrompt] = useState("");
+  const { prompt, setPrompt, clearSavedPrompt } = useNewSessionPrompt();
   const [title, setTitle] = useState(randomSessionTitle);
   const [pin, setPin] = useState(prefs.lastPin);
   const workflowNames = useWorkflowNames();
@@ -81,8 +82,10 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   useEffect(() => {
     const input = fieldRef.current;
     if (!input) return;
+    // Typing replaces the random title but adds to a prompt kept from last time.
+    if (asksPrompt) input.setSelectionRange(input.value.length, input.value.length);
+    else input.select();
     input.focus();
-    input.select();
   }, [asksPrompt]);
 
   const create = async () => {
@@ -113,6 +116,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         draftId: draft.id,
         ...named,
       });
+      clearSavedPrompt();
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
