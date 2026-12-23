@@ -2,9 +2,11 @@ import type { AgentKind } from "../../shared/agentKind";
 import type { AgentCliSpec } from "./AgentCliSpec";
 import { parseClaudeAuthStatus } from "./signIn/parseClaudeAuthStatus";
 import { parseClaudeLoginWindow } from "./signIn/parseClaudeLoginWindow";
+import { parseCodexLoginStatus } from "./signIn/parseCodexLoginStatus";
 import { parseCredentialCount } from "./signIn/parseCredentialCount";
+import { parseDevinAuthStatus } from "./signIn/parseDevinAuthStatus";
+import { parseGrokWhoami } from "./signIn/parseGrokWhoami";
 import { parsePiAuthCheck } from "./signIn/parsePiAuthCheck";
-import { parseSignInText } from "./signIn/parseSignInText";
 import { piAuthCheckArgs } from "./signIn/piAuthCheckArgs";
 
 /**
@@ -25,7 +27,7 @@ export const AGENT_CLI_SPECS: Record<AgentKind, AgentCliSpec> = {
   },
   codex: {
     login: "codex login",
-    signIn: { args: ["login", "status"], parse: parseSignInText },
+    signIn: { args: ["login", "status"], parse: parseCodexLoginStatus },
     selfUpdate: ["update"],
     latest: { github: "openai/codex" },
   },
@@ -37,11 +39,11 @@ export const AGENT_CLI_SPECS: Record<AgentKind, AgentCliSpec> = {
   },
   grok: {
     login: "grok login",
-    signIn: { args: ["whoami"], parse: parseSignInText },
+    signIn: { args: ["whoami", "--format", "json"], parse: parseGrokWhoami },
     selfUpdate: ["update"],
     latest: { page: "https://x.ai/cli/unified/latest", pattern: /^\s*(\d+\.\d+\.\d+(?:-[\w.-]+)?)\s*$/ },
   },
-  devin: { login: "devin auth login", signIn: { args: ["auth", "status"], parse: parseSignInText } },
+  devin: { login: "devin auth login", signIn: { args: ["auth", "status"], parse: parseDevinAuthStatus } },
   kilo: {
     login: "kilo auth login",
     signIn: { args: ["auth", "list"], parse: parseCredentialCount },

@@ -16,12 +16,16 @@ function timeLeft(ms: number): string {
   return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
+const NO_END_DATE = { renews: "Renews automatically", never: "Doesn't expire", unknown: "Expiry unknown" };
+
 /** "Login expires in 25 days · Jan 15 – 18" for an agent's login in Usage, or undefined when there's nothing to say. */
 export function formatSignIn(signIn: AgentSignIn | undefined, now = Date.now()): { text: string; tone: SignInTone } | undefined {
   if (signIn?.state === "signedOut") return { text: "Signed out", tone: "urgent" };
   if (signIn?.state !== "signedIn") return undefined;
   const { endsAt, endsFrom = endsAt } = signIn;
-  if (endsAt === undefined || endsFrom === undefined) return { text: "Signed in · Expiry unknown", tone: "dim" };
+  if (endsAt === undefined || endsFrom === undefined) {
+    return { text: `Signed in · ${NO_END_DATE[signIn.expiry ?? "unknown"]}`, tone: "dim" };
+  }
   const dates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
   if (endsAt <= now) return { text: `Login expired ${dates.format(endsAt)}`, tone: "urgent" };
   // Count down to the first date the login could end, so signing in by then is always in time.

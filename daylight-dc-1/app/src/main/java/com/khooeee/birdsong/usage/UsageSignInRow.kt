@@ -31,7 +31,7 @@ fun UsageSignInRow(signIn: AgentSignIn?, now: Long) {
 private fun signInText(signIn: AgentSignIn?, now: Long, context: Context): Pair<String, Boolean>? {
     if (signIn?.state == "signedOut") return "Signed out" to true
     if (signIn?.state != "signedIn") return null
-    val endsAt = signIn.endsAt?.toLong() ?: return "Signed in · Expiry unknown" to false
+    val endsAt = signIn.endsAt?.toLong() ?: return "Signed in · ${noEndDate(signIn.expiry)}" to false
     val endsFrom = signIn.endsFrom?.toLong() ?: endsAt
     val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
     val endText = DateUtils.formatDateTime(context, endsAt, flags)
@@ -41,6 +41,12 @@ private fun signInText(signIn: AgentSignIn?, now: Long, context: Context): Pair<
     if (left <= 0) return "Login could expire any day · By $endText" to true
     val dates = DateUtils.formatDateRange(context, endsFrom, endsAt, flags)
     return "Login expires in ${timeLeft(left)} · $dates" to (left <= 7 * DAY_MS)
+}
+
+private fun noEndDate(expiry: String?): String = when (expiry) {
+    "renews" -> "Renews automatically"
+    "never" -> "Doesn't expire"
+    else -> "Expiry unknown"
 }
 
 private fun timeLeft(ms: Long): String {

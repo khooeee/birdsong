@@ -12,7 +12,7 @@ enum UsageSignInText {
         case "signedIn": break
         default: return nil
         }
-        guard let endsAt = signIn?.endsAt else { return ("Signed in · Expiry unknown", .secondaryLabel) }
+        guard let endsAt = signIn?.endsAt else { return ("Signed in · \(noEndDate(signIn?.expiry))", .secondaryLabel) }
         let end = Date(timeIntervalSince1970: endsAt / 1000)
         let endText = end.formatted(.dateTime.month(.abbreviated).day())
         if end <= now { return ("Login expired \(endText)", .systemRed) }
@@ -23,6 +23,14 @@ enum UsageSignInText {
         let dates = start < end ? (start..<end).formatted(.interval.month(.abbreviated).day()) : endText
         let color: UIColor = left <= day ? .systemRed : left <= 7 * day ? .systemOrange : .secondaryLabel
         return ("Login expires in \(timeLeft(left)) · \(dates)", color)
+    }
+
+    private static func noEndDate(_ expiry: String?) -> String {
+        switch expiry {
+        case "renews": "Renews automatically"
+        case "never": "Doesn't expire"
+        default: "Expiry unknown"
+        }
     }
 
     private static func timeLeft(_ seconds: TimeInterval) -> String {
