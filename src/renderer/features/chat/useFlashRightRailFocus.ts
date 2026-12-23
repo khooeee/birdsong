@@ -23,7 +23,7 @@ export function useFlashRightRailFocus(
     if (!el) return;
     // Mark on the next frame: StrictMode cancels this run and mounts again, which must still flash.
     const mark = requestAnimationFrame(() => flashed.set(tabId, focusKey));
-    const stop = flashEventElement(el, "start");
+    const stop = flashEventElement(root, el, "start");
     return () => {
       cancelAnimationFrame(mark);
       stop();
