@@ -13,4 +13,6 @@ data class AgentSignIn(
     val endsAt: Double? = null,
     /** Epoch ms from which the login could end, when the CLI gives a range. */
     val endsFrom: Double? = null,
+    /** "renews" when the agent renews the login itself, "never" when it doesn't expire, or null when unknown. */
+    val expiry: String? = null,
 )

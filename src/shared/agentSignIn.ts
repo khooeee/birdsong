@@ -8,4 +8,6 @@ export interface AgentSignIn {
   endsAt?: number;
   /** Epoch ms from which the login could end, when the CLI gives a range; the time of the check once that has passed. */
   endsFrom?: number;
+  /** Why the login has no end date: the agent `renews` it itself, or it `never` expires. Absent when unknown. */
+  expiry?: "renews" | "never";
 }

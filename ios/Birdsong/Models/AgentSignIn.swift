@@ -10,4 +10,6 @@ struct AgentSignIn: Decodable, Sendable, Hashable {
     let endsAt: Double?
     /// Epoch ms from which the login could end, when the CLI gives a range.
     let endsFrom: Double?
+    /// "renews" when the agent renews the login itself, "never" when it doesn't expire, or nil when unknown.
+    let expiry: String?
 }
