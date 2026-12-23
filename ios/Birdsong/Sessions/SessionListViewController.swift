@@ -29,6 +29,7 @@ final class SessionListViewController: UIViewController {
     private var pendingSessionId: String?
     private var connection: EventSubscription.State = .connecting(again: false)
     private var voiced: VoicedSessionTracker?
+    private let liveActivities = SessionLiveActivities()
     private let contentView = SessionListContentView()
     private var collectionView: UICollectionView { contentView.collectionView }
     private lazy var dataSource = SessionListDataSource.make(collectionView: collectionView) { [weak self] id in
@@ -237,6 +238,7 @@ final class SessionListViewController: UIViewController {
         let tagsInUse = railSessions.tagsInUse
         filter.tags.removeAll { !tagsInUse.containsTag($0) }
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        Task { await liveActivities.apply(sessions: railSessions, client: client) }
         // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
         applySnapshot(changed: sessionsById.compactMap { id, session in
             let voice = id == voiced?.sessionId

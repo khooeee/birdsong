@@ -9,6 +9,8 @@ import { CrashRecovery } from "../lifecycle/CrashRecovery";
 import { KeepAwake } from "../remote/KeepAwake";
 import { RemoteEventHub } from "../remote/RemoteEventHub";
 import { BadgePush } from "../push/BadgePush";
+import { LiveActivityPush } from "../push/LiveActivityPush";
+import { LiveActivityTokens } from "../push/LiveActivityTokens";
 import { PushSender } from "../push/PushSender";
 import { TurnPush } from "../push/TurnPush";
 import { computerName } from "../remote/computerName";
@@ -33,6 +35,9 @@ export class ControlServer {
   private hub: RemoteEventHub;
   /** Shared push sender; turn and cron alerts both go through it. */
   readonly push: PushSender;
+  /** Live Activity push tokens handed over by the iOS app, one per running activity. */
+  readonly liveActivityTokens = new LiveActivityTokens();
+  private liveActivityPush: LiveActivityPush;
   private lan: LanServer;
   readonly crashRecovery = new CrashRecovery([process.execPath, ...process.argv.slice(1)]);
   private keepAwake = new KeepAwake();
@@ -53,7 +58,16 @@ export class ControlServer {
   ) {
     this.hub = new RemoteEventHub(sessions);
     this.push = new PushSender(sessions);
-    this.lan = new LanServer({ sessions, hub: this.hub, voice, openFiles, devices: this.push.devices });
+    this.liveActivityPush = new LiveActivityPush(sessions, this.liveActivityTokens);
+    this.lan = new LanServer({
+      sessions,
+      hub: this.hub,
+      voice,
+      openFiles,
+      devices: this.push.devices,
+      liveActivityTokens: this.liveActivityTokens,
+      refreshLiveActivity: (sessionId) => this.liveActivityPush.refresh(sessionId),
+    });
     new TurnPush(sessions, this.push);
     new BadgePush(sessions, this.push);
   }
@@ -177,6 +191,8 @@ export class ControlServer {
         voice: this.voice,
         openFiles: this.openFiles,
         devices: this.push.devices,
+        liveActivityTokens: this.liveActivityTokens,
+        refreshLiveActivity: (sessionId) => this.liveActivityPush.refresh(sessionId),
         remoteEnabled: () => this.remoteEnabled,
       }).catch((error) => {
         if (res.headersSent) res.end();
