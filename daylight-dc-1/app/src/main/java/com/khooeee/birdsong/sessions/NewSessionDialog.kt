@@ -65,8 +65,8 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
     var workflowNames by remember(client) { mutableStateOf(emptyList<String>()) }
     var workflowError by remember(client) { mutableStateOf<String?>(null) }
     var workflow by remember(client) { mutableStateOf<String?>(null) }
-    // The workflow input, first prompt or title.
-    var name by remember { mutableStateOf("") }
+    // The workflow input, first prompt or title, kept when the dialog closes until a session is created.
+    var name by remember { mutableStateOf(prefs.getString(UNSENT_TEXT, null).orEmpty()) }
     var pin by remember { mutableStateOf(prefs.getBoolean(LAST_PIN, false)) }
     // Null until the Mac lists its servers; older Macs never do, and the dialog leaves the choice to them.
     var mcpChoices by remember(client) { mutableStateOf<SessionMcpChoices?>(null) }
@@ -135,6 +135,7 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
                     } else {
+                        prefs.edit { remove(UNSENT_TEXT) }
                         onDismiss()
                         onCreated(session)
                     }
@@ -194,7 +195,10 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
                 )
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = {
+                        name = it
+                        prefs.edit { putString(UNSENT_TEXT, it) }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 96.dp)
@@ -252,3 +256,4 @@ fun NewSessionDialog(client: BirdsongClient, recent: List<Session>, onCreated: (
 
 private const val LAST_PIN = "lastPin"
 private const val LAST_AGENT = "lastAgent"
+private const val UNSENT_TEXT = "unsentText"
