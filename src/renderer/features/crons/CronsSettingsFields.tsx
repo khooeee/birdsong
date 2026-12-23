@@ -1,25 +1,26 @@
-import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
-import { cronLabel } from "../../../shared/cronLabel";
+import { CronCard } from "./CronCard";
 import { CronForm } from "./CronForm";
-import { formatNextRun } from "./formatNextRun";
 import { sampleCron } from "./sampleCron";
 import { sortCronsByNextRun } from "./sortCronsByNextRun";
+import { useCronRuns } from "./useCronRuns";
 import { useCurrentMinute } from "./useCurrentMinute";
 import type { useCronsEditor } from "./useCronsEditor";
 import "../settings/settingsCards.css";
 import "./crons.css";
 
-/** Settings → Crons: list by next run, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
-export function CronsSettingsFields({ editor, busy, workflowNames }: {
+/** Settings → Crons: list by next run, run now, add, edit, enable, disable and delete crons. The Settings footer shows its errors. */
+export function CronsSettingsFields({ editor, busy, workflowNames, onOpenSession }: {
   editor: ReturnType<typeof useCronsEditor>;
   busy: boolean;
   workflowNames: string[];
+  onOpenSession: (sessionId: string) => void;
 }) {
   const { snapshot, error, editing, edit, cancelEdit, save, addRef } = editor;
   const blocked = busy || editor.blocked;
   const crons = snapshot?.crons ?? [];
   const now = useCurrentMinute();
+  const runs = useCronRuns();
   const saveEntry = (entry: CronInput) =>
     save(editing === -1 ? [...crons, entry] : crons.map((cron, i) => (i === editing ? entry : cron)));
 
@@ -36,31 +37,12 @@ export function CronsSettingsFields({ editor, busy, workflowNames }: {
           {snapshot && !snapshot.errors.length && !crons.length && <p className="crons-hint">No crons yet.</p>}
           <ul className="settings-cards">
             {sortCronsByNextRun(crons, now).map(({ cron, index, nextRun }) => (
-              <li key={index} className="settings-card cron-row">
-                <div className="cron-details">
-                  <h3>{cronLabel(cron)}</h3>
-                  <p className="cron-summary">
-                    <code>{cron.cron}</code> · {cron.target === "home" ? "→ Home" : cron.agent && AGENT_LABELS[cron.agent]}
-                    {cron.workflow && (cron.title?.trim() ? ` · Workflow “${cron.workflow}”` : " · Workflow")}
-                    {cron.enabled === true ? " · Enabled" : " · Disabled"}
-                    {cron.target !== "home" && cron.pin === true && " · Pinned"}
-                  </p>
-                  {cron.enabled === true && (
-                    <p className="cron-next-run">{nextRun ? `Next run: ${formatNextRun(nextRun, now)}` : "No upcoming run"}</p>
-                  )}
-                  {cron.target !== "home" && <p className="cron-path">{cron.cwd}</p>}
-                  {cron.prompt && <p className="cron-prompt">{cron.prompt}</p>}
-                </div>
-                <div className="cron-actions">
-                  <button type="button" className="btn" disabled={blocked} onClick={() => edit(index)}>Edit</button>
-                  <button type="button" className="btn" disabled={blocked} onClick={() => void save(
-                    crons.map((entry, i) => i === index ? { ...entry, enabled: entry.enabled !== true } : entry),
-                  )}>{cron.enabled === true ? "Disable" : "Enable"}</button>
-                  <button type="button" className="btn" disabled={blocked}
-                    aria-label={`Delete cron: ${cronLabel(cron)}`}
-                    onClick={() => void save(crons.filter((_, i) => i !== index))}>Delete</button>
-                </div>
-              </li>
+              <CronCard key={index} cron={cron} nextRun={nextRun} now={now} run={runs.runOf(cron)} blocked={blocked}
+                onRun={() => void runs.start(cron)} onOpenSession={onOpenSession} onEdit={() => edit(index)}
+                onToggle={() => void save(
+                  crons.map((entry, i) => i === index ? { ...entry, enabled: entry.enabled !== true } : entry),
+                )}
+                onDelete={() => void save(crons.filter((_, i) => i !== index))} />
             ))}
           </ul>
           <div className="crons-add">

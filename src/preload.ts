@@ -70,6 +70,7 @@ const api: BirdsongApi = {
   confirmCreateFolder: (path) => ipcRenderer.invoke("fs:confirmCreateFolder", path),
   getCrons: () => ipcRenderer.invoke("crons:get"),
   saveCrons: (crons, revision) => ipcRenderer.invoke("crons:save", crons, revision),
+  runCron: (cron) => ipcRenderer.invoke("crons:run", cron),
   getWorkflows: () => ipcRenderer.invoke("workflows:get"),
   workflowAgentConfig: (agent, modelValue) => ipcRenderer.invoke("workflows:agentConfig", agent, modelValue),
   saveWorkflows: (workflows, revision) => ipcRenderer.invoke("workflows:save", workflows, revision),

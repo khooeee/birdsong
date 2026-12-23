@@ -7,6 +7,7 @@
 }
 
 .cron-actions { justify-content: flex-end; flex-wrap: wrap; }
+.cron-run { display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--text); }
 .cron-form h3,
 .cron-details h3 { margin: 0; }
 .crons-hint { color: var(--text); margin: 0; line-height: 1.5; }

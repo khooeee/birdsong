@@ -1,3 +1,4 @@
+import type { CronRunResult } from "../../shared/cronRunResult";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import { isFolder } from "../files/isFolder";
@@ -15,7 +16,7 @@ export async function runCron(
   sessions: Sessions,
   job: CronJob,
   at: Date,
-): Promise<{ sessionId?: string; error?: string }> {
+): Promise<CronRunResult> {
   let session: Session | undefined;
   try {
     session = job.target === "home" ? await sessions.home.ensure() : await startSession(sessions, job, at);
