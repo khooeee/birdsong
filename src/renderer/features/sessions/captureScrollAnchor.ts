@@ -1,8 +1,10 @@
-/** A message near the top of a transcript viewport, so re-wrapped text can be scrolled back to it. */
+import { scrollAnchorAt } from "./scrollAnchorAt";
+
+/** A message in a transcript viewport, so re-wrapped text can be scrolled back to it. */
 export type ScrollAnchor = {
   /** `data-event-id` of the message. */
   id: string;
-  /** Pixels from the message's top edge to the viewport's top edge when captured. */
+  /** Pixels from the message's top edge to the viewport's top edge when captured; negative when the message starts below it. */
   offset: number;
   /** The same as a fraction of the message's height (0 = its top edge, 1 = its bottom edge). */
   ratio: number;
@@ -25,14 +27,5 @@ export function captureScrollAnchor(element: HTMLElement): ScrollAnchor | undefi
     if (items[mid]!.getBoundingClientRect().bottom <= viewTop) lo = mid + 1;
     else hi = mid;
   }
-  const item = items[lo]!;
-  const id = item.dataset.eventId;
-  if (!id) return undefined;
-  const rect = item.getBoundingClientRect();
-  return {
-    id,
-    offset: viewTop - rect.top,
-    ratio: rect.height > 0 ? (viewTop - rect.top) / rect.height : 0,
-    width: element.clientWidth,
-  };
+  return scrollAnchorAt(element, items[lo]!);
 }

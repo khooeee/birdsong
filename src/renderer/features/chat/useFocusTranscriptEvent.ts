@@ -14,11 +14,12 @@ export function useFocusTranscriptEvent(
 
   useEffect(() => {
     if (!focusTurnId || !focusEventId || flashedKey.current === focusEventKey) return;
-    const el = scrollRef.current?.querySelector<HTMLElement>(
+    const scroller = scrollRef.current;
+    const el = scroller?.querySelector<HTMLElement>(
       `[data-turn-id="${CSS.escape(focusTurnId)}"] [data-event-id="${CSS.escape(focusEventId)}"]`,
     );
     // Transcript may not be painted yet; retry when turns arrive.
-    if (!el) return;
+    if (!scroller || !el) return;
 
     // Mark on the next frame: StrictMode cancels this run and mounts again, which must still flash.
     let marked = false;
@@ -26,7 +27,7 @@ export function useFocusTranscriptEvent(
       marked = true;
       flashedKey.current = focusEventKey;
     });
-    const stop = flashEventElement(el);
+    const stop = flashEventElement(scroller, el);
     // Once marked, later turn updates leave the running flash alone.
     return () => {
       cancelAnimationFrame(mark);

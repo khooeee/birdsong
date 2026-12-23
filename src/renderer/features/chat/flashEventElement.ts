@@ -1,5 +1,8 @@
-/** Select-and-flash an event element (find / navigate-to-event). */
+import { jumpToMessage } from "../sessions/jumpToMessage";
+
+/** Jump to and flash an event element in `scroller` (find / navigate-to-event). */
 export function flashEventElement(
+  scroller: HTMLElement,
   el: HTMLElement,
   block: ScrollLogicalPosition = "center",
 ): () => void {
@@ -8,7 +11,7 @@ export function flashEventElement(
   let t = 0;
   raf1 = requestAnimationFrame(() => {
     raf2 = requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: "smooth", block });
+      jumpToMessage(scroller, el, block);
       el.classList.remove("highlight");
       void el.offsetWidth;
       el.classList.add("highlight");

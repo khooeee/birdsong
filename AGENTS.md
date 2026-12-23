@@ -59,7 +59,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Interrupted sessions | `sessions/interruptSessionsForQuit.ts`, `sessions/resumeInterruptedSessions.ts`, `storage/sessionMeta.ts` | `sessions/ResumeInterruptedButton.tsx`, `sessions/SessionRailRow.tsx` | `Sessions/SessionRow.swift`, `Sessions/SessionCell.swift` | `sessions/SessionRow.kt` |
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` | `Transcript/` | `transcript/` |
 | Jump to Bottom: the button that shows when scrolled far up, its new-message dot, and the shortcut | — | `chat/JumpToBottomButton.tsx`, `chat/transcriptEndStore.ts`, `sessions/trackScrollPosition.ts` | `Transcript/JumpToBottomButton.swift`, `Transcript/TranscriptScrollPosition.swift` | `transcript/JumpToBottomButton.kt`, `transcript/rememberFarFromEnd.kt` |
-| Message bookmarks | `sessions/SessionBookmarks.ts`, `control/bookmarkRoutes.ts` | `bookmarks/`, `chat/` | `Transcript/`, `Network/BirdsongClient+Bookmarks.swift` | `transcript/`, `network/BookmarkClient.kt` |
+| Message bookmarks | `sessions/SessionBookmarks.ts`, `control/bookmarkRoutes.ts` | `bookmarks/`, `chat/` (the jump: `chat/flashEventElement.ts`, `sessions/jumpToMessage.ts`) | `Transcript/`, `Network/BirdsongClient+Bookmarks.swift` | `transcript/`, `network/BookmarkClient.kt` |
 | Composer drafts | `sessions/ComposerDrafts.ts`, `control/draftRoutes.ts` | `chat/composerDraftStore.ts` | `Transcript/ComposerDraftSync.swift` | `transcript/Drafts.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
