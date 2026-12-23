@@ -14,7 +14,9 @@ export function linkSnoozeItems(win: BrowserWindow, link: string | undefined): M
   const submenu = enabledSnoozeTypes(getAppSettings().snoozeTypes).flatMap((entry) => {
     if (entry.kind !== kind) return [];
     const request: LinkSnoozeRequest = { type: entry.type, inputs: { url: target.url } };
-    return [{ label: entry.label, click: () => win.webContents.send("snooze:link", request) }];
+    // A native menu drops a single "&" as a shortcut marker and shows "&&" as "&".
+    const label = entry.label.replaceAll("&", "&&");
+    return [{ label, click: () => win.webContents.send("snooze:link", request) }];
   });
   return submenu.length ? [{ label: "Snooze until", submenu }] : [];
 }
