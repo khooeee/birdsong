@@ -1,5 +1,5 @@
 import { githubIssue } from "../../shared/githubIssue";
-import { runCli } from "../shellEnv/runCli";
+import { queryGithub } from "../github/queryGithub";
 import { describeIssueChanges } from "./describeIssueChanges";
 import { ISSUE_TIMELINE_QUERY } from "./issueTimelineQuery";
 import type { IssueTimelineItem } from "./IssueTimelineItem";
@@ -29,11 +29,7 @@ export async function readIssueActivity(url: string, seenAt?: string): Promise<{
   if (!issue) throw new Error("Enter a GitHub issue URL.");
   // Times are in whole seconds and `since` includes its own, so start after the change already seen.
   const since = seenAt && new Date(Date.parse(seenAt) + 1000).toISOString();
-  const { stdout, stderr } = await runCli("gh", [
-    "api", "graphql", "--hostname", "github.com", "-f", `query=${ISSUE_TIMELINE_QUERY}`,
-    "-f", `owner=${issue.owner}`, "-f", `repo=${issue.repo}`, "-F", `number=${issue.number}`,
-    ...(since ? ["-f", `since=${since}`] : []),
-  ], 15_000, { GH_PROMPT_DISABLED: "1" });
+  const { stdout, stderr } = await queryGithub(issue, ISSUE_TIMELINE_QUERY, since ? ["-f", `since=${since}`] : []);
   const found = issueIn(stdout);
   if (!found) throw new Error(stderr.trim() || "GitHub could not load this issue.");
   const { updatedAt, timelineItems: { updatedAt: timelineAt, filteredCount, nodes } } = found;

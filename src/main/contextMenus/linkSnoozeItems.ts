@@ -4,12 +4,13 @@ import { githubIssue } from "../../shared/githubIssue";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { LinkSnoozeRequest } from "../../shared/linkSnoozeRequest";
 import { getAppSettings } from "../appSettings";
+import { githubHosts } from "../github/githubHosts";
 
-/** For a GitHub pull request or issue link, a submenu whose items snooze the open session on it at once. */
+/** For a pull request or issue link on a server `gh` is signed in to, a submenu whose items snooze the open session on it at once. */
 export function linkSnoozeItems(win: BrowserWindow, link: string | undefined): MenuItemConstructorOptions[] {
   const pr = githubPullRequest(link);
   const target = pr ?? githubIssue(link);
-  if (!target) return [];
+  if (!target || !githubHosts.includes(target)) return [];
   const kind = pr ? "pullRequest" : "issue";
   const submenu = enabledSnoozeTypes(getAppSettings().snoozeTypes).flatMap((entry) => {
     if (entry.kind !== kind) return [];

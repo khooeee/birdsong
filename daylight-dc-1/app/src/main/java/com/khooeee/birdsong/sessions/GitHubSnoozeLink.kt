@@ -4,6 +4,8 @@ package com.khooeee.birdsong.sessions
 internal data class GitHubSnoozeLink(val url: String, val kind: String) {
     constructor(pr: GitHubPullRequest) : this(pr.url, "pullRequest")
 
+    val host: String get() = url.removePrefix("https://").substringBefore('/')
+
     companion object {
         fun parse(input: String): GitHubSnoozeLink? =
             GitHubPullRequest.parse(input)?.let(::GitHubSnoozeLink)

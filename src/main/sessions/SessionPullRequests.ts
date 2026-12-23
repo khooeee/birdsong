@@ -1,4 +1,6 @@
 import { githubPullRequest } from "../../shared/githubPullRequest";
+import { githubHosts } from "../github/githubHosts";
+import { watchGithubHosts } from "../github/watchGithubHosts";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionDeps } from "./SessionDeps";
@@ -8,13 +10,18 @@ type PullRequestEdit = NonNullable<ManagedSession["pullRequestEdits"]>[string] |
 export class SessionPullRequests {
   constructor(private readonly deps: SessionDeps) {}
 
+  start(): void {
+    watchGithubHosts(this.deps.state);
+  }
+
   async list(sessionId: string): Promise<string[]> {
     return (await this.deps.hydration.ensure(sessionId))?.pullRequestUrls ?? [];
   }
 
   async add(sessionId: string, url: unknown): Promise<void> {
-    const { session, canonicalUrl } = this.editTarget(sessionId, url);
-    return this.addUrl(session, canonicalUrl);
+    const { session, pr } = this.editTarget(sessionId, url);
+    await githubHosts.require(pr);
+    return this.addUrl(session, pr.url);
   }
 
   /** Keep a pasted URL independently of the transcript unless the user removed it in the meantime. */
@@ -23,9 +30,9 @@ export class SessionPullRequests {
   }
 
   async remove(sessionId: string, url: unknown): Promise<void> {
-    const { session, canonicalUrl } = this.editTarget(sessionId, url);
+    const { session, pr } = this.editTarget(sessionId, url);
     await saveSessionMeta(session, (current) =>
-      current?.[canonicalUrl] === "removed" ? current : { ...current, [canonicalUrl]: "removed" });
+      current?.[pr.url] === "removed" ? current : { ...current, [pr.url]: "removed" });
     this.publish(sessionId);
   }
 
@@ -45,7 +52,7 @@ export class SessionPullRequests {
     if (!pr) throw new Error("Enter a GitHub pull request URL.");
     const session = this.deps.state.sessions.get(sessionId);
     if (!session) throw new Error("Session not found");
-    return { session, canonicalUrl: pr.url };
+    return { session, pr };
   }
 
   private publish(sessionId: string): void {

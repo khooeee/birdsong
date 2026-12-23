@@ -15,7 +15,9 @@ final class LinkSnoozeMenu {
         self.session = session
     }
 
+    /// nil when the Mac isn't signed in to the link's server.
     func menu(for link: GitHubSnoozeLink, from presenter: UIViewController) -> UIMenu? {
+        guard let host = link.url.host(), client.githubHosts.contains(host) else { return nil }
         let types = (client.snoozeTypes ?? []).filter { $0.kind == link.kind }
         guard !types.isEmpty else { return nil }
         let actions = types.map { choice in

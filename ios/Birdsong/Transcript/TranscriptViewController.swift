@@ -199,7 +199,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
                 updateComposer()
             }
             if current?.unread == true { markRead() }
-        case .snoozeTypes:
+        case .snoozeTypes, .githubHosts:
             pullRequests.update(session.pullRequestUrls, refreshMenu: true)
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()

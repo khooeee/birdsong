@@ -13,12 +13,14 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import com.khooeee.birdsong.sessions.GitHubSnoozeLink
+import com.khooeee.birdsong.sessions.LocalGitHubHosts
 import com.khooeee.birdsong.sessions.LocalLinkSnooze
 
 /** Prose whose pull request and issue links also offer snoozes on long press. */
 @Composable
 internal fun MarkdownProse(text: AnnotatedString, style: TextStyle) {
-    val links = remember(text) { snoozeLinks(text) }
+    val hosts = LocalGitHubHosts.current
+    val links = remember(text, hosts) { snoozeLinks(text).filter { it.item.host in hosts } }
     if (links.isEmpty() || LocalLinkSnooze.current == null) {
         Text(text, style = style)
         return

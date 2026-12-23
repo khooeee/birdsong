@@ -1,6 +1,7 @@
 import { enabledSnoozeTypes } from "../../shared/enabledSnoozeTypes";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TranscriptTurn } from "../../shared/transcript";
+import { githubHosts } from "../github/githubHosts";
 import type { SessionEventListener } from "../sessions/SessionEventListener";
 import type { SessionManager } from "../sessions/SessionManager";
 import { AgentUpdateStreams } from "./AgentUpdateStreams";
@@ -37,6 +38,7 @@ export class RemoteEventHub {
     const stream = new SseStream(req, res, () => this.listStreams.delete(stream));
     this.listStreams.add(stream);
     this.sendSnoozeTypes([stream]);
+    this.sendGithubHosts([stream]);
     stream.send("sessions", remoteSessionList(this.sessions.list()));
     this.sendKeybindings([stream]);
   }
@@ -86,6 +88,7 @@ export class RemoteEventHub {
 
   private readonly onEvent: SessionEventListener = (channel, payload) => {
     if (channel === "snoozeTypes:changed") this.sendSnoozeTypes(this.listStreams);
+    if (channel === "githubHosts:changed") this.sendGithubHosts(this.listStreams);
     if (channel === "sessions:changed") this.queueList();
     if (channel === "keybindings:changed" && this.listStreams.size) {
       this.sendKeybindings(this.listStreams);
@@ -112,6 +115,11 @@ export class RemoteEventHub {
   private sendSnoozeTypes(streams: Iterable<SseStream>): void {
     const types = enabledSnoozeTypes(this.sessions.getSettings().snoozeTypes);
     for (const stream of streams) stream.send("snoozeTypes", types);
+  }
+
+  /** Phones offer snoozes only on links to these servers. */
+  private sendGithubHosts(streams: Iterable<SseStream>): void {
+    for (const stream of streams) stream.send("githubHosts", githubHosts.list());
   }
 
   private sendKeybindings(streams: Iterable<SseStream>): void {
