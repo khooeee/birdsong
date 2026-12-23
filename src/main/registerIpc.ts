@@ -1,9 +1,6 @@
 import { BrowserWindow, ipcMain } from "electron";
-import { CronsStore } from "./crons/CronsStore";
-import { cronsPath } from "./storage/userDataPaths";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
-import type { CronInput } from "../shared/cronInput";
 import { addRequestedSnooze } from "./sessions/addRequestedSnooze";
 import { readClipboardPng } from "./images/readClipboardPng";
 import { savePastedImage } from "./images/savePastedImage";
@@ -53,7 +50,6 @@ export function registerIpc({
   refreshMenus,
   applyWindowTheme,
 }: IpcContext): void {
-  const crons = new CronsStore(cronsPath());
   ipcMain.handle("agents:available", () => availableAgents());
   ipcMain.handle("usage:agents", () => usageAgents());
   ipcMain.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
@@ -170,8 +166,6 @@ export function registerIpc({
   ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
     confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
   );
-  ipcMain.handle("crons:get", () => crons.read());
-  ipcMain.handle("crons:save", (_e, entries: CronInput[], revision: string) => crons.save(entries, revision));
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });

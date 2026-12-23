@@ -182,9 +182,11 @@ The links point at the Birdsong that installed them. From source, that is your c
 
 Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow. Choose **New session** to start a fresh background session each time, or **Home session** to send a prompt to Home, starting Home in the background if needed. Changes apply when saved. The list shows each enabled cron's next run, soonest first, with disabled crons at the bottom.
 
+Click **Run now** on a cron to run it right away, even if it's disabled. The run works like a scheduled one and doesn't change the schedule. Settings stays open, and **Open session** takes you to the run. If it can't start, the reason shows on the cron instead of as a notification.
+
 To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
 
-If a run can't start (for example, the workflow was renamed, the folder is missing or Home is off), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
+If a scheduled run can't start (for example, the workflow was renamed, the folder is missing or Home is off), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
 
 ```json
 {

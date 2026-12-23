@@ -17,6 +17,7 @@ import { ControlServer } from "./main/control/ControlServer";
 import { CronScheduler } from "./main/crons/CronScheduler";
 import { notifyCronFailed } from "./main/crons/notifyCronFailed";
 import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
+import { registerCronIpc } from "./main/crons/registerCronIpc";
 import { runCron } from "./main/crons/runCron";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
@@ -196,6 +197,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     });
     registerVoiceIpc(voice);
     registerHomeIpc(sessions);
+    registerCronIpc(sessions);
     registerWorkflowIpc(sessions);
     registerTerminalCommandIpc();
     fileWatcher = registerFileIpc(sessions);

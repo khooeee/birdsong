@@ -20,6 +20,7 @@ import { KeybindingFields } from "./KeybindingFields";
 import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
+import { hasUnsavedSettings } from "./hasUnsavedSettings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { LanSettingsFields } from "./LanSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
@@ -34,6 +35,7 @@ import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
 import { SnoozeTypeList } from "./SnoozeTypeList";
 import { TerminalCommandFields } from "./TerminalCommandFields";
+import { useSearchResultHighlight } from "./useSearchResultHighlight";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
 import { sendWindowEvent } from "../shortcuts/sendWindowEvent";
@@ -91,24 +93,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
 
   useLayoutEffect(() => () => themePreferences.restore(), []);
 
-  useLayoutEffect(() => {
-    if (!searchResult) return;
-    const { target, panel } = searchResult;
-    panel.focus({ preventScroll: true });
-    if (target === panel) {
-      panel.scrollTop = 0;
-      return;
-    }
-    if (!panel.contains(target)) return;
-    target.scrollIntoView({ block: "center", inline: "nearest" });
-    const outline = "inset 0 0 0 2px var(--accent-2)";
-    const highlight = target.animate([
-      { boxShadow: outline },
-      { boxShadow: outline, offset: 0.7 },
-      { boxShadow: "inset 0 0 0 2px transparent" },
-    ], 1800);
-    return () => highlight.cancel();
-  }, [searchResult]);
+  useSearchResultHighlight(searchResult);
 
   useLayoutEffect(() => {
     themePreferences.preview(theme, section === "theme" ? previewAppearance : undefined);
@@ -117,6 +102,15 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const close = () => {
     themePreferences.restore();
     dialogRef.current?.close();
+  };
+
+  const openSession = (sessionId: string) => {
+    if (hasUnsavedSettings(draft, theme)) {
+      setError("Save or cancel your other settings changes first.");
+      return;
+    }
+    void window.birdsong.setActiveTab(sessionId);
+    close();
   };
 
   const selectPreset = async (preset: ThemeSettings["preset"]) => {
@@ -237,7 +231,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       />
     ),
     voice: <VoiceSettingsFields {...fields} />,
-    crons: <CronsSettingsFields editor={crons} busy={busy}
+    crons: <CronsSettingsFields editor={crons} busy={busy} onOpenSession={openSession}
       workflowNames={workflows.snapshot?.workflows.map(({ name }) => name) ?? []} />,
     snoozes: <SnoozeTypeList {...fields} />,
     workflows: <WorkflowsSettingsFields editor={workflows} busy={busy} snoozeTypes={draft.snoozeTypes} />,

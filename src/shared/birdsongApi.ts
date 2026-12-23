@@ -16,6 +16,7 @@ import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
 import type { SnoozeRequest } from "./snoozeRequest";
+import type { CronRunResult } from "./cronRunResult";
 import type { CronsSnapshot } from "./cronsSnapshot";
 import type { Workflow } from "./workflow";
 import type { WorkflowsSnapshot } from "./workflowsSnapshot";
@@ -123,6 +124,8 @@ export interface BirdsongApi {
   confirmCreateFolder: (path: string) => Promise<boolean>;
   getCrons: () => Promise<CronsSnapshot>;
   saveCrons: (crons: CronInput[], revision: string) => Promise<CronsSnapshot>;
+  /** Run a cron now, enabled or not. Resolves once it starts, or with why it couldn't. */
+  runCron: (cron: CronInput) => Promise<CronRunResult>;
   getWorkflows: () => Promise<WorkflowsSnapshot>;
   workflowAgentConfig: (agent: AgentKind, modelValue?: string) => Promise<SessionConfigPickers>;
   saveWorkflows: (workflows: Workflow[], revision: string) => Promise<WorkflowsSnapshot>;
