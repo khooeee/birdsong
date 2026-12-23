@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
+import { githubPullRequest } from "../../shared/githubPullRequest";
 import { orList } from "../../shared/orList";
 import { pullRequestUrlsIn } from "../../shared/pullRequestUrlsIn";
 import type { Session } from "../../shared/session";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
 import type { Workflow } from "../../shared/workflow";
 import { parseQuestionReply } from "../acp/parseQuestionReply";
+import { githubHosts } from "../github/githubHosts";
 import { workflowStepLabel } from "../../shared/workflowStepLabel";
 import { addSessionNotice } from "../sessions/addSessionNotice";
 import type { ManagedSession } from "../sessions/ManagedSession";
@@ -161,7 +163,8 @@ export class WorkflowRunner {
       done,
       outcome: outcome ?? run.outcome,
       previous: result ?? run.previous,
-      pullRequestUrl: pullRequestUrlsIn(result ?? "").at(-1) ?? run.pullRequestUrl,
+      pullRequestUrl: pullRequestUrlsIn(result ?? "").findLast((url) => githubHosts.includes(githubPullRequest(url)))
+        ?? run.pullRequestUrl,
     };
     if (next) return this.go(session, { ...ended, at: next.at }, next);
     session.workflowRun = undefined;

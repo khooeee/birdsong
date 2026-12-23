@@ -46,6 +46,9 @@ final class BirdsongClient: Sendable {
         }
     }
 
+    /// Servers the Mac's GitHub CLI is signed in to, whose links can be snoozed on.
+    @MainActor var githubHosts = ["github.com"]
+
     @MainActor private var composerDrafts: [String: ComposerDraftSync] = [:]
 
     @MainActor

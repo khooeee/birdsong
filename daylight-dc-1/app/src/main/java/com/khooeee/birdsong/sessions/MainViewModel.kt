@@ -72,11 +72,15 @@ class MainViewModel(
     private val mutableSnoozeTypes = MutableStateFlow<List<SnoozeType>?>(null)
     val snoozeTypes = mutableSnoozeTypes.asStateFlow()
 
+    private val mutableGitHubHosts = MutableStateFlow(listOf("github.com"))
+    val gitHubHosts = mutableGitHubHosts.asStateFlow()
+
     private val subscription = EventSubscription(client, listOf("events"), viewModelScope) { event ->
         when (event) {
             is RemoteEvent.Sessions -> apply(event.list)
             is RemoteEvent.Keybindings -> mutableKeybindings.value = MainShortcutBindings(event.chords)
             is RemoteEvent.SnoozeTypes -> mutableSnoozeTypes.value = event.types
+            is RemoteEvent.GitHubHosts -> mutableGitHubHosts.value = event.hosts
             else -> Unit
         }
     }

@@ -1,4 +1,5 @@
 import { CHECKS_AND_COMMENTS_ROUNDS } from "../../shared/checksAndCommentsRounds";
+import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { ReviewThread } from "./readUnresolvedReviewThreads";
 
 /** Long comments are cut; the agent can open the thread for the rest. */
@@ -21,7 +22,8 @@ export function checksAndCommentsPrompt(url: string, round: number, failed: bool
     parts.push(`Unresolved review threads (${threads.length}):\n${threads.map(threadLine).join("\n")}`);
     parts.push(
       "For each thread, make the change, or reply on the thread saying why not. Then resolve it, for example with " +
-        "`gh api graphql -f query='mutation { resolveReviewThread(input: {threadId: \"<thread>\"}) { thread { isResolved } } }'`.",
+        `\`gh api graphql --hostname ${githubPullRequest(url)?.host ?? "github.com"} ` +
+        "-f query='mutation { resolveReviewThread(input: {threadId: \"<thread>\"}) { thread { isResolved } } }'`.",
     );
   }
   parts.push("Commit and push your fixes to the PR's branch. Birdsong checks the PR again when you finish this turn.");

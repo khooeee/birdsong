@@ -43,6 +43,7 @@ import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.notify.TurnNotifications
 import com.khooeee.birdsong.sessions.GitHubSnoozeLink
+import com.khooeee.birdsong.sessions.LocalGitHubHosts
 import com.khooeee.birdsong.sessions.LocalLinkSnooze
 import com.khooeee.birdsong.sessions.LocalSnoozeTypes
 import com.khooeee.birdsong.sessions.MainViewModel
@@ -82,6 +83,7 @@ fun MainScreen(
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val snoozeTypes by model.snoozeTypes.collectAsStateWithLifecycle()
+    val gitHubHosts by model.gitHubHosts.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
     var railCollapsed by rememberSaveable { mutableStateOf(false) }
@@ -190,7 +192,11 @@ fun MainScreen(
             val snoozeOnLink: (GitHubSnoozeLink, SnoozeType) -> Unit = { link, type ->
                 model.activeSession()?.let { model.actions.snoozeOnLink(it, link, type) }
             }
-            CompositionLocalProvider(LocalLinkSnooze provides snoozeOnLink, LocalSnoozeTypes provides snoozeTypes) {
+            CompositionLocalProvider(
+                LocalLinkSnooze provides snoozeOnLink,
+                LocalSnoozeTypes provides snoozeTypes,
+                LocalGitHubHosts provides gitHubHosts,
+            ) {
                 DetailPane(
                     model,
                     promptFocus,

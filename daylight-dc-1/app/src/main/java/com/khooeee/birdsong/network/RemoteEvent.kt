@@ -18,6 +18,7 @@ sealed interface RemoteEvent {
     data class Sessions(val list: SessionList) : RemoteEvent
     data class Keybindings(val chords: Map<String, List<String>>) : RemoteEvent
     data class SnoozeTypes(val types: List<SnoozeType>) : RemoteEvent
+    data class GitHubHosts(val hosts: List<String>) : RemoteEvent
     data class Reset(val turns: List<RemoteTurn>) : RemoteEvent
     data class Turn(val turn: RemoteTurn) : RemoteEvent
     data class Draft(val draft: ComposerDraft) : RemoteEvent
@@ -52,6 +53,7 @@ sealed interface RemoteEvent {
             "sessions" -> Sessions(BirdsongJson.decodeFromString<SessionList>(data))
             "keybindings" -> Keybindings(BirdsongJson.decodeFromString<Map<String, List<String>>>(data))
             "snoozeTypes" -> SnoozeTypes(BirdsongJson.decodeFromString<List<SnoozeType>>(data).filter { it.supported })
+            "githubHosts" -> GitHubHosts(BirdsongJson.decodeFromString<List<String>>(data))
             "reset" -> Reset(BirdsongJson.decodeFromString<ResetBody>(data).turns)
             "turn" -> Turn(BirdsongJson.decodeFromString<TurnBody>(data).turn)
             "draft" -> Draft(BirdsongJson.decodeFromString<ComposerDraft>(data))

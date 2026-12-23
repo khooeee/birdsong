@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun LinkSnoozeMenu(link: GitHubSnoozeLink, expanded: Boolean, onDismiss: () -> Unit) {
     val snooze = LocalLinkSnooze.current ?: return
+    if (link.host !in LocalGitHubHosts.current) return
     val types = LocalSnoozeTypes.current.orEmpty().filter { it.kind == link.kind }
     if (types.isEmpty()) return
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {

@@ -117,6 +117,7 @@ export class SessionManager {
     // After the restore: saving settings also saves the rail, which would be empty before it.
     await migrateMcpEnabled(() => this.persistence.persistStateFile());
     startupTimings.mark("sessions.migrate");
+    this.pullRequests.start();
     this.snoozes.start();
     await this.rail.trim();
     startupTimings.mark("sessions.trim");

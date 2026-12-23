@@ -33,6 +33,7 @@ export interface SessionEvents extends FindEvents {
   "bookmarks:changed": { sessionId: string; snapshot: SessionBookmarkSnapshot };
   "keybindings:changed": KeybindingOverrides;
   "snoozeTypes:changed": void;
+  "githubHosts:changed": void;
   "permission:requested": { sessionId: string; request: AgentPermissionRequest };
   "question:asked": { sessionId: string; question: AgentQuestion };
   "transcript": { sessionId: string; turn: TranscriptTurn };
