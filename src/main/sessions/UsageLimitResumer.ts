@@ -42,10 +42,10 @@ export class UsageLimitResumer {
     this.check();
   }
 
-  /** Drop a pending resume; returns whether there was one. */
+  /** Drop a pending resume or Auto continue; returns whether there was one. */
   cancel(sessionId: string): boolean {
     const session = this.state.sessions.get(sessionId);
-    if (!session || session.resumeAt === undefined) return false;
+    if (!session || (session.resumeAt === undefined && !session.autoContinue)) return false;
     clearUsageLimitResume(session);
     this.state.emitSessions();
     return true;

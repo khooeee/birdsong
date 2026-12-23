@@ -11,7 +11,7 @@ import { newSessionId } from "./newSessionId";
 import type { SessionState } from "./SessionState";
 import type { SessionPersistence } from "./SessionPersistence";
 import type { SessionHydration } from "./SessionHydration";
-import type { UsageLimitResumer } from "./UsageLimitResumer";
+import type { UsageLimits } from "./UsageLimits";
 import { recordTurn } from "./recordTurn";
 import { recordSubagentTurn } from "./recordSubagentTurn";
 import { removeTurn } from "./removeTurn";
@@ -34,7 +34,7 @@ export class SessionAgents {
     private readonly state: SessionState,
     private readonly persistence: SessionPersistence,
     private readonly hydration: SessionHydration,
-    private readonly resumer: UsageLimitResumer,
+    private readonly usageLimits: UsageLimits,
     private readonly worktrees: AgentWorktrees,
   ) {
     this.draft = new NewSessionDraft(
@@ -163,8 +163,9 @@ export class SessionAgents {
       noteForkSupport: (agent, supported) => this.noteForkSupport(agent, supported),
       noteSteeringSupport: (agent, supported) => this.noteSteeringSupport(agent, supported),
       queuePersist: () => persistence.queuePersist(),
-      scheduleResume: (session, resetAt, retryPrompt) => this.resumer.schedule(session, resetAt, retryPrompt),
-      cancelResume: (sessionId) => this.resumer.cancel(sessionId),
+      usageLimitReached: (session, resetAt, retryPrompt) => this.usageLimits.reached(session, resetAt, retryPrompt),
+      agentWorked: (agent) => this.usageLimits.worked(agent),
+      cancelResume: (sessionId) => this.usageLimits.cancel(sessionId),
       observer: () => state.observer,
       takePromptContext: (sessionId) => this.takePromptContext(sessionId),
       noteToolCall: (session, tool) => this.worktrees.note(session, tool),

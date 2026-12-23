@@ -4,6 +4,7 @@ import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const questionsNoteId = useId();
+  const autoContinueNoteId = useId();
 
   return (
     <>
@@ -34,6 +35,22 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         <div className="settings-note" id={questionsNoteId}>
           A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
           when its agent restarts.
+        </div>
+      </div>
+      <div className="settings-check-with-note">
+        <label className="modal-check">
+          <input
+            type="checkbox"
+            aria-describedby={autoContinueNoteId}
+            checked={draft.autoContinue}
+            disabled={busy}
+            onChange={(e) => onChange({ autoContinue: e.target.checked })}
+          />
+          Auto continue
+        </label>
+        <div className="settings-note" id={autoContinueNoteId}>
+          When an agent hits its usage limit, the session moves to the first agent checked below that has quota and
+          keeps working. If none has, or the limit resets within 10 minutes, it waits for the reset. Home always waits.
         </div>
       </div>
       <AgentOrderList draft={draft} busy={busy} onChange={onChange} />

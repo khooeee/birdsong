@@ -12,6 +12,8 @@ function limitMeters(limit: Record<string, unknown>): UsageMeter[] {
     label: prefix + (typeof window.windowDurationMins === "number" ? windowLabel(window.windowDurationMins) : "Limit"),
     usedPercent: typeof window.usedPercent === "number" ? window.usedPercent : null,
     resetsAt: typeof window.resetsAt === "number" ? window.resetsAt * 1000 : null,
+    // Only a single model's limit has a name.
+    ...(prefix && { partial: true as const }),
   }));
 }
 

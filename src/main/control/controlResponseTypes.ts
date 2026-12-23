@@ -153,6 +153,7 @@ export const controlResponseTypes = {
     usedPercent: "number | null — 0–100, null when the agent reports no percentage",
     resetsAt: "number | null — epoch ms of the next reset",
     detail: "optional string — e.g. $4.20 left",
+    partial: "optional true — limits only some models or extras, so the agent may still work once it is used up",
   } satisfies Record<keyof UsageMeter, string>,
   UsagePage: {
     url: "string — the agent's usage page",

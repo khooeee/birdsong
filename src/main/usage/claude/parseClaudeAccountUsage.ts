@@ -4,10 +4,10 @@ import type { UsageMeter } from "../../../shared/usageMeter";
 import type { UsageReading } from "../UsageReading";
 import { parseClaudeSpend } from "./parseClaudeSpend";
 
-function windowMeter(label: string, percent: unknown, reset: unknown): UsageMeter[] {
+function windowMeter(label: string, percent: unknown, reset: unknown, partial: boolean): UsageMeter[] {
   if (typeof percent !== "number" || !Number.isFinite(percent)) return [];
   const timestamp = typeof reset === "string" ? Date.parse(reset) : NaN;
-  return [{ label, usedPercent: percent, resetsAt: Number.isFinite(timestamp) ? timestamp : null }];
+  return [{ label, usedPercent: percent, resetsAt: Number.isFinite(timestamp) ? timestamp : null, ...(partial && { partial }) }];
 }
 
 function windowMeters(limits: SDKControlGetUsageResponse["rate_limits"]): UsageMeter[] {
@@ -23,25 +23,26 @@ function windowMeters(limits: SDKControlGetUsageResponse["rate_limits"]): UsageM
       else if (row.kind === "weekly_all") label = "Weekly (all models)";
       else if (row.group === "weekly" && scopedTo.length) label = "Weekly";
       else return [];
-      return windowMeter(scopedTo.length ? `${label} (${scopedTo.join(", ")})` : label, row.percent, row.resets_at);
+      const scoped = scopedTo.length > 0;
+      return windowMeter(scoped ? `${label} (${scopedTo.join(", ")})` : label, row.percent, row.resets_at, scoped);
     });
   }
-  const windows = {
-    Session: limits.five_hour,
-    "Weekly (all models)": limits.seven_day,
+  const general = { Session: limits.five_hour, "Weekly (all models)": limits.seven_day };
+  const scoped = {
     "Weekly (Opus)": limits.seven_day_opus,
     "Weekly (Sonnet)": limits.seven_day_sonnet,
     "Weekly (OAuth apps)": limits.seven_day_oauth_apps,
   };
-  return Object.entries(windows).flatMap(([label, row]) =>
-    windowMeter(label, row?.utilization_precise ?? row?.utilization, row?.resets_at));
+  return [general, scoped].flatMap((windows) => Object.entries(windows).flatMap(([label, row]) =>
+    windowMeter(label, row?.utilization_precise ?? row?.utilization, row?.resets_at, windows === scoped)));
 }
 
 export function parseClaudeAccountUsage(report: SDKControlGetUsageResponse): UsageReading {
   const enterprise = report.subscription_type === "enterprise";
   const meters = windowMeters(report.rate_limits);
   const spend = parseClaudeSpend(report.rate_limits, enterprise ? "Monthly spend" : "Usage credits");
-  if (spend) meters.push(spend);
+  // Usage credits only add to the plan; an enterprise's spend is its limit.
+  if (spend) meters.push(enterprise ? spend : { ...spend, partial: true });
   return {
     plan: enterprise ? "Enterprise" : undefined,
     meters,

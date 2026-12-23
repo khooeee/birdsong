@@ -7,8 +7,8 @@ import type { TranscriptTurn } from "../../shared/transcript";
 export interface SessionCallbacks {
   onPromptStart?: () => void;
   onPromptComplete: (turn: TranscriptTurn | undefined) => void;
-  /** Continue after a usage reset (epoch ms), optionally resending the refused prompt. */
-  onUsageLimit?: (resetAt: number, retryPrompt?: string) => void;
+  /** A usage limit stopped the turn until `resetAt` (epoch ms, null when unknown). `retryPrompt` was refused whole. */
+  onUsageLimit?: (resetAt: number | null, retryPrompt?: string) => void;
   onSteeringSupport: (supported: boolean) => void;
   /** Agent advertised `sessionCapabilities.fork` in ACP initialize. */
   onForkSupport: (supported: boolean) => void;

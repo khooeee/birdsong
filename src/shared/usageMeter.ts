@@ -7,4 +7,6 @@ export interface UsageMeter {
   resetsAt: number | null;
   /** Extra context, e.g. "$4.20 left". */
   detail?: string;
+  /** Limits only some models or extras, so the agent may still work once it is used up. */
+  partial?: true;
 }

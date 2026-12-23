@@ -20,6 +20,8 @@ export type SettingsDraft = {
   homeAgent: AgentKind;
   /** Installed agents first, in the user's order, then every other agent. */
   agentOrder: AgentKind[];
+  autoContinue: boolean;
+  autoContinueAgents: AgentKind[];
   /** mcp.json text; null until edited, so an untouched box keeps the file. */
   mcpServers: string | null;
   /** null until edited, so an untouched field keeps the saved key. */
