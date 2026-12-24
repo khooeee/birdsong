@@ -49,6 +49,7 @@ class BirdsongClient(val config: ServerConfig) {
      * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
      * The [prompt] is the [workflow] input or first message. A [shell] command runs on the Mac.
      * Without a [title], agents that title sessions replace the placeholder one.
+     * Without a [modelValue] and [effortValue], the agent starts with its last ones on the Mac.
      */
     suspend fun createSession(
         agent: SessionAgent,
@@ -60,6 +61,8 @@ class BirdsongClient(val config: ServerConfig) {
         shell: String? = null,
         mcpServersOff: List<String>? = null,
         workflow: String? = null,
+        modelValue: String? = null,
+        effortValue: String? = null,
     ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
@@ -72,8 +75,23 @@ class BirdsongClient(val config: ServerConfig) {
             title?.let { put("title", it) }
             put("autoTitle", (workflow != null || agent.generatesTitles) && title == null)
             mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
+            modelValue?.let { put("modelValue", it) }
+            effortValue?.let { put("effortValue", it) }
         }
         return http.sendJson(listOf("sessions"), "POST", body)
+    }
+
+    /** A new session's model and effort choices. Previews [modelValue]'s efforts without adding a session to the rail. */
+    suspend fun newSessionConfig(
+        agent: SessionAgent, cwd: String, mcpServersOff: List<String>?, modelValue: String?,
+    ): ConfigPickers {
+        val body = buildJsonObject {
+            put("agent", agent.raw)
+            put("cwd", cwd)
+            mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
+            modelValue?.let { put("modelValue", it) }
+        }
+        return http.sendJson<ConfigPickers.Wire>(listOf("session-config"), "POST", body).toPickers()
     }
 
     /** MCP servers a new session can turn on or off, and the last choices. Macs without GET /mcp-servers throw. */
