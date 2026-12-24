@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { CodeEditor } from "./CodeEditor";
 import { ConflictBar } from "./ConflictBar";
 import { fileBufferStore } from "./fileBufferStore";
-import { formatBytes } from "./formatBytes";
+import { formatBytes } from "../../../shared/formatBytes";
 import { useFileBuffer } from "./useFileBuffer";
 
 /** The active tab's body: the code editor for text, the picture for images, else why it cannot open. */

@@ -18,6 +18,7 @@ import { SessionHydration } from "./SessionHydration";
 import { SessionAgents } from "./SessionAgents";
 import { UsageLimits } from "./UsageLimits";
 import { SessionFind } from "./SessionFind";
+import { HistoryCleanup } from "../history/HistoryCleanup";
 import { SessionRail } from "./SessionRail";
 import { SessionPullRequests } from "./SessionPullRequests";
 import { SessionSnoozes } from "./SessionSnoozes";
@@ -78,6 +79,8 @@ export class SessionManager {
     agents: this.agents,
     clearSnooze: (id) => this.snoozes.clear(id),
   };
+  /** Moves old sessions to the Trash past the limits in Settings. */
+  readonly historyCleanup = new HistoryCleanup(this.deps, this.find);
   private rail = new SessionRail(this.deps);
   readonly pullRequests = new SessionPullRequests(this.deps);
   /** Each session's snooze; a snoozed session leaves Pinned until its snooze ends. */
@@ -140,7 +143,7 @@ export class SessionManager {
   }
 
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-    return updateSessionSettings(this.deps, this.home, patch);
+    return updateSessionSettings(this.deps, this.home, this.historyCleanup, patch);
   }
 
   /** New sessions pick up saved MCP servers or an updated agent CLI; open ones keep theirs until they reconnect. */
@@ -172,10 +175,7 @@ export class SessionManager {
   }
 
   /** `focus: false` adds the session to the rail without switching to it (control API, crons). */
-  async createSession(
-    input: CreateSessionInput,
-    { focus = true }: { focus?: boolean } = {},
-  ): Promise<Session> {
+  async createSession(input: CreateSessionInput, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
     const workflow = await checkWorkflowInput(input);
     // Remember the phone's MCP choices only after validating the selected workflow.
     if (input.rememberConfig && input.mcpServersOff) {

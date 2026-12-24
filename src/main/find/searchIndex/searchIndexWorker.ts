@@ -63,7 +63,11 @@ async function search(id: number, query: string): Promise<void> {
 }
 
 parentPort?.on("message", (request: SearchIndexRequest) => {
-  if (request.type === "catchUp") void catchUp();
+  if (request.type === "catchUp") {
+    void catchUp().then(() => {
+      if (request.compact) store.index.compact();
+    }).catch((error) => console.warn("[find] Could not shrink the search index:", error));
+  }
   else if (request.type === "stop") waiting.get(request.id)?.();
   else {
     void search(request.id, request.query).catch((error) => {

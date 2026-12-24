@@ -142,6 +142,7 @@ const api: BirdsongApi = {
   getTranscript: (sessionId) => ipcRenderer.invoke("transcript:get", sessionId),
   getSubagentTranscript: (sessionId, subagentId) =>
     ipcRenderer.invoke("subagent:transcript", sessionId, subagentId),
+  checkHistory: (limits) => ipcRenderer.invoke("history:check", limits),
   prepareFindInSessions: () => ipcRenderer.invoke("sessions:prepareFindInSessions"),
   findInSessions: (query, searchId) =>
     ipcRenderer.invoke("sessions:findInSessions", query, searchId),

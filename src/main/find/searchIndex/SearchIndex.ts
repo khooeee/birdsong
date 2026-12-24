@@ -82,6 +82,13 @@ export class SearchIndex {
     });
   }
 
+  /** Give the space of removed sessions back to the disk; SQLite otherwise keeps it for later. */
+  compact(): void {
+    this.db.exec("INSERT INTO message_trigrams (message_trigrams) VALUES ('optimize')");
+    this.db.exec("VACUUM");
+    this.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  }
+
   /** Every message containing `query`, ignoring case, newest first. */
   find(query: string): FindInSessionsHit[] {
     const needle = query.toLowerCase();

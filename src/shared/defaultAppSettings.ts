@@ -1,4 +1,5 @@
 import { AGENT_KINDS } from "./agentKind";
+import { historyLimits } from "./historyLimits";
 import { parseAutoContinueAgents } from "./parseAutoContinueAgents";
 import { snoozePreferences } from "./snoozePreferences";
 import type { AppSettings } from "./appSettings";
@@ -31,6 +32,7 @@ export function defaultAppSettings(): AppSettings {
     pinOnSend: false,
     resumeOnLaunch: false,
     sessionListMax: 200,
+    ...historyLimits.parse(),
     snoozeTypes: snoozePreferences(),
     snoozeNextDayEnabled: false,
     snoozeNextDayTime: "09:00",

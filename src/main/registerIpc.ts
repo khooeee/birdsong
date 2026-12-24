@@ -23,6 +23,7 @@ import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
 import type { AppSettings } from "../shared/appSettings";
 import type { AgentKind } from "../shared/agentKind";
 import type { ConfigMenuCategory } from "../shared/configMenuCategory";
+import type { HistoryLimits } from "../shared/historyLimits";
 import type { CreateSessionInput } from "../shared/createSessionInput";
 import type { EditContextMenuOptions } from "../shared/editContextMenuOptions";
 import { checkMcpServers } from "./mcp/custom/checkMcpServers";
@@ -135,6 +136,7 @@ export function registerIpc({
   ipcMain.handle("sessions:stopFindInSessions", () => {
     sessions.find.stop();
   });
+  ipcMain.handle("history:check", (_e, limits: HistoryLimits) => sessions.historyCleanup.check(limits));
   ipcMain.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
   ipcMain.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
     sessions.composerDrafts.save(sessionId, text),

@@ -5,6 +5,7 @@ import { parseKeybindingOverrides } from "./keybindings/parseKeybindingOverrides
 import { parseAgentOrder } from "./agentOrder";
 import { parseAutoContinueAgents } from "./parseAutoContinueAgents";
 import { defaultAppSettings } from "./defaultAppSettings";
+import { historyLimits } from "./historyLimits";
 import { isLocalTime } from "./isLocalTime";
 import { isRecord } from "./isRecord";
 import { parseOtlpEndpoint } from "./parseOtlpEndpoint";
@@ -23,6 +24,7 @@ export function mergeAppSettings(partial?: Partial<AppSettings> | null): AppSett
   return {
     ...defaults,
     ...partial,
+    ...historyLimits.parse(partial),
     keybindings: parseKeybindingOverrides(partial?.keybindings) ?? {},
     agentSteering: parseAgentSteering(partial?.agentSteering),
     lastMcpServersOff: readNameList(partial?.lastMcpServersOff) ?? [],

@@ -11,6 +11,8 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     pinOnSend: prefs.pinOnSend,
     resumeOnLaunch: prefs.resumeOnLaunch,
     sessionListMax: String(prefs.sessionListMax),
+    historyMaxGb: prefs.historyMaxGb,
+    historyMaxMonths: prefs.historyMaxMonths,
     snoozeTypes: prefs.snoozeTypes,
     snoozeNextDayEnabled: prefs.snoozeNextDayEnabled,
     snoozeNextDayTime: prefs.snoozeNextDayTime,

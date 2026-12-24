@@ -28,6 +28,8 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     pinOnSend: draft.pinOnSend,
     resumeOnLaunch: draft.resumeOnLaunch,
     sessionListMax: wholeNumber(draft.sessionListMax, prefs.sessionListMax),
+    historyMaxGb: draft.historyMaxGb,
+    historyMaxMonths: draft.historyMaxMonths,
     snoozeTypes: draft.snoozeTypes,
     snoozeNextDayEnabled: draft.snoozeNextDayEnabled,
     snoozeNextDayTime: isLocalTime(draft.snoozeNextDayTime) ? draft.snoozeNextDayTime : prefs.snoozeNextDayTime,
