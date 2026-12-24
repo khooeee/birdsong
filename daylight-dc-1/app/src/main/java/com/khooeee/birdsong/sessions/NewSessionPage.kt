@@ -76,6 +76,8 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
     var mcpChoices by remember(client) { mutableStateOf<SessionMcpChoices?>(null) }
     var pickedMcpOff by remember { mutableStateOf<List<String>?>(null) }
     val mcpOff = pickedMcpOff ?: mcpChoices?.off.orEmpty()
+    val mcpServersOff = mcpOff.takeIf { mcpChoices != null }
+    val config = remember(client, agent) { NewSessionConfig(client, agent) }
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var missingFolder by remember { mutableStateOf<String?>(null) }
@@ -84,7 +86,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
     val needsMcp = workflow != null && "birdsong" in mcpOff
     // A leading exclamation mark in workflow input is literal.
     val command = if (workflow == null && asksPrompt) shellCommand(name) else null
-    val canCreate = !creating && !needsMcp && cwd.isNotBlank() && command != ""
+    val canCreate = !creating && config.pendingModel == null && !needsMcp && cwd.isNotBlank() && command != ""
 
     LaunchedEffect(client) {
         try {
@@ -97,6 +99,10 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
 
     LaunchedEffect(client) {
         mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
+    }
+
+    LaunchedEffect(config, cwd.trim(), mcpServersOff) {
+        config.follow(cwd.trim(), mcpServersOff)
     }
 
     LaunchedEffect(client) {
@@ -133,8 +139,8 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                 try {
                     val session = client.createSession(
                         agent, path, pin, createFolder, prompt, title, shell = command,
-                        mcpServersOff = mcpOff.takeIf { mcpChoices != null },
-                        workflow = workflow,
+                        mcpServersOff = mcpServersOff, workflow = workflow,
+                        modelValue = config.model?.currentValue, effortValue = config.effort?.currentValue,
                     )
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
@@ -173,6 +179,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                     prefs.edit { putString(LAST_AGENT, agent.raw) }
                     error = null
                 }
+                NewSessionConfigFields(config, enabled = !creating)
                 Text("Session Folder on Mac", style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

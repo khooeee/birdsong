@@ -2,7 +2,7 @@ package com.khooeee.birdsong.model
 
 import kotlinx.serialization.Serializable
 
-/** What the model and effort pickers offer, from `GET /sessions/:id/config`. */
+/** What the model and effort pickers offer, from `GET /sessions/:id/config` or, for a new session, `POST /session-config`. */
 data class ConfigPickers(val options: List<ConfigOption>, val modelConfig: SessionModelConfig?) {
     /** The desktop's JSON: each option lists plain choices or `{ name, options }` groups. */
     @Serializable
