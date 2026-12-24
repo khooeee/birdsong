@@ -1,5 +1,4 @@
 import { createServer, type Server } from "node:http";
-import type { LiveActivityTokens } from "../push/LiveActivityTokens";
 import type { PushDevices } from "../push/PushDevices";
 import type { RemoteEventHub } from "../remote/RemoteEventHub";
 import type { SessionManager } from "../sessions/SessionManager";
@@ -19,8 +18,6 @@ type LanDeps = {
   voice: VoiceAgent;
   openFiles: (paths: string[]) => void;
   devices: PushDevices;
-  liveActivityTokens: LiveActivityTokens;
-  refreshLiveActivity: (sessionId: string) => void;
 };
 
 /**
@@ -111,8 +108,6 @@ export class LanServer {
         voice: this.deps.voice,
         openFiles: this.deps.openFiles,
         devices: this.deps.devices,
-        liveActivityTokens: this.deps.liveActivityTokens,
-        refreshLiveActivity: this.deps.refreshLiveActivity,
         remoteEnabled: () => false,
         lan: true,
       }).catch((error) => {

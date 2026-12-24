@@ -42,15 +42,6 @@ final class AppCoordinator {
         return navigation?.viewControllers.first as? SessionListViewController
     }
 
-    /// A tapped Live Activity is `birdsong://session/<id>`; every other link is a pairing link.
-    func openLink(_ url: URL) {
-        if url.host == "session" {
-            let id = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            if !id.isEmpty { return openSession(id) }
-        }
-        openPairingLink(url)
-    }
-
     /// A tapped `birdsong://` link fills in the pairing form; the user still confirms it.
     func openPairingLink(_ url: URL) {
         window.rootViewController?.dismiss(animated: false)

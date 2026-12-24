@@ -3,10 +3,8 @@ import type { SessionManager } from "../sessions/SessionManager";
 import type { RemoteEventHub } from "../remote/RemoteEventHub";
 import type { VoiceAgent } from "../voice/VoiceAgent";
 import type { PushDevices } from "../push/PushDevices";
-import type { LiveActivityTokens } from "../push/LiveActivityTokens";
 import { handleMcpRequest } from "../mcp/handleMcpRequest";
 import { handleDeviceRequest } from "../push/handleDeviceRequest";
-import { handleLiveActivityRequest } from "../push/handleLiveActivityRequest";
 import { allowedHost } from "./allowedHost";
 import { allowedLanHost } from "./allowedLanHost";
 import { bearerAuthorized } from "./bearerAuthorized";
@@ -29,9 +27,6 @@ type ServerContext = {
   voice: VoiceAgent;
   openFiles: (paths: string[]) => void;
   devices: PushDevices;
-  /** Live Activity push tokens registered by the iOS app, and a nudge to push a session's state to a new one. */
-  liveActivityTokens: LiveActivityTokens;
-  refreshLiveActivity: (sessionId: string) => void;
   remoteEnabled: () => boolean;
   /** True when served on the optional LAN listener (CoreS3). */
   lan?: boolean;
@@ -44,7 +39,7 @@ type ServerContext = {
 export async function handleServerRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, liveActivityTokens, refreshLiveActivity, remoteEnabled, lan = false }: ServerContext,
+  { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, remoteEnabled, lan = false }: ServerContext,
 ): Promise<void> {
   if (!(lan ? allowedLanHost(req.headers.host) : allowedHost(req.headers.host))) {
     return sendJson(res, 403, { error: "Unexpected Host header" });
@@ -63,10 +58,6 @@ export async function handleServerRequest(
   if (pathname === "/devices") {
     if (!bearerAuthorized(req.headers.authorization, remoteToken)) return sendJson(res, 401, { error: "Unauthorized" });
     return handleDeviceRequest(req, res, devices);
-  }
-  if (pathname === "/live-activity") {
-    if (!bearerAuthorized(req.headers.authorization, remoteToken)) return sendJson(res, 401, { error: "Unauthorized" });
-    return handleLiveActivityRequest(req, res, liveActivityTokens, refreshLiveActivity);
   }
   if (pathname === "/voice" || pathname.startsWith("/voice/")) {
     // The mobile token only: scripts and agents (with the local token) can't take the mic.
