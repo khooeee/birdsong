@@ -37,6 +37,7 @@ Read this before searching. When you add, move or rename a feature area, update 
 - **iOS** (UIKit, Swift) in `ios/Birdsong/`. The Xcode project is generated from `ios/project.yml` and gitignored.
 - **Daylight** (Android, Jetpack Compose, Kotlin) in `daylight-dc-1/app/src/main/java/com/khooeee/birdsong/`, written `<daylight>/` below.
 - **CoreS3** (M5Stack CoreS3, ESP32-S3, C++ / PlatformIO) in `cores3/`. Desk speakerphone that talks live to Home over Bluetooth (`cores3/flash.sh` installs it). The desktop side is `src/main/cores3/` and `src/renderer/features/cores3/`.
+- **Mira** (Mira glasses, Rust/WASM plus a phone companion page) in `mira/`. Wearable thin client: the companion in `mira/phone.html` polls the control server over Tailscale and sends the glasses app in `mira/src/lib.rs` small tab-separated messages; `mira/preview.html` is a sample-data browser preview. Build with `cargo mira build` in `mira/`.
 
 Reuse these before writing another copy: desktop `src/shared/isRecord.ts` and `errorMessage.ts`, `src/main/storage/KeyedQueue.ts` (one write at a time per key), `files/isFolder.ts`, renderer `settings/ReorderList.tsx` (drag lists) and `layout/paneWidth.ts` (side pane widths); iOS `Shared/` (`dismissButton`, `UIContentUnavailableConfiguration.message`, `styleAsCard`); Daylight `ui/LargeDialog.kt`, `ui/FullScreenPage.kt` (forms that must stay clear of the on-screen keyboard) and `network/RethrowIfCancelled.kt`.
 
