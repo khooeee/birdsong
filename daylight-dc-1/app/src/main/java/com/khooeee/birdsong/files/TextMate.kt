@@ -64,6 +64,8 @@ object TextMate {
         "xml", "plist", "svg" -> "text.xml"
         "go" -> "source.go"
         "rs" -> "source.rust"
+        "rt" -> "source.rattle"
+        "antt" -> "source.antt"
         else -> null
     }
 }

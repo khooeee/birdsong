@@ -14,6 +14,8 @@ packages:
   TreeSitterLanguages:
     url: https://github.com/simonbs/TreeSitterLanguages
     exactVersion: 0.1.10
+  TreeSitterRattle:
+    path: Packages/TreeSitterRattle
 configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig
@@ -75,6 +77,8 @@ targets:
         product: TreeSitterMarkdownRunestone
       - package: TreeSitterLanguages
         product: TreeSitterPythonRunestone
+      - package: TreeSitterRattle
+        product: TreeSitterRattleRunestone
       - package: TreeSitterLanguages
         product: TreeSitterRustRunestone
       - package: TreeSitterLanguages

@@ -1,6 +1,11 @@
 {
   "languages": [
     {
+      "name": "antt",
+      "scopeName": "source.antt",
+      "grammar": "textmate/antt.tmLanguage.json"
+    },
+    {
       "name": "css",
       "scopeName": "source.css",
       "grammar": "textmate/css.tmLanguage.json"
@@ -59,6 +64,11 @@
       "name": "python",
       "scopeName": "source.python",
       "grammar": "textmate/python.tmLanguage.json"
+    },
+    {
+      "name": "rattle",
+      "scopeName": "source.rattle",
+      "grammar": "textmate/rattle.tmLanguage.json"
     },
     {
       "name": "regexp-python",
