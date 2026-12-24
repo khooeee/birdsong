@@ -38,6 +38,4 @@ Defaults are 5000 sessions × 200 messages. Files are written to:
 ~/Library/Application Support/Birdsong/sessions/
 ```
 
-Each seeded transcript includes the marker `seed-find-token` on some messages. Open Find in History and search for that string. Use **Show results now** while searching to stop early and view partial matches.
-
-Restart or reopen Birdsong after seeding if it was already running, so new session folders are picked up on disk.
+Each seeded transcript includes the marker `seed-find-token` on some messages. Open Find in History and search for that string. The first search after seeding indexes the new sessions. Use **Show results now** meanwhile to search the ones indexed so far.

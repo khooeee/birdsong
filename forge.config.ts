@@ -123,6 +123,11 @@ const config: ForgeConfig = {
           target: 'main',
         },
         {
+          entry: 'src/main/find/searchIndex/searchIndexWorker.ts',
+          config: 'vite.worker.config.ts',
+          target: 'main',
+        },
+        {
           entry: 'src/preload.ts',
           config: 'vite.preload.config.ts',
           target: 'preload',

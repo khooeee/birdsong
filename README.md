@@ -352,7 +352,7 @@ Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or 
 
 ### Find in History on the iPhone
 
-Open **Find in History** from the **…** menu at the top right of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; **Show results now** stops an in-progress scan and shows matches found so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
+Open **Find in History** from the **…** menu at the top right of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
 
 ### Alerts when a turn finishes
 
@@ -411,7 +411,7 @@ Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 im
 
 ### Find in History on the Daylight
 
-Open **Find in History** from the **…** menu in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; **Show results now** stops an in-progress scan early to inspect partial hits. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
+Open **Find in History** from the **…** menu in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
 
 ### Voice on the Daylight
 
@@ -435,12 +435,13 @@ It's likely you don't have to read this section ever, but it's here in case your
 - If the session is slow due to a long transcript, you should just start a new session.
 - By default, the session list is capped at 200 on app startup and whenever a session is created. You can change the cap via `settings.sessionListMax`. The oldest sessions are removed from the list but are still on disk. You can still find these sessions through "Find in History".
 - If you're running out of disk space, open `~/Library/Application Support/Birdsong/sessions` and archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
+- Find in History keeps its index in `search-index.db`, next to the `sessions` folder. It holds a copy of your messages' text, usually less than the sessions themselves take. Birdsong builds it the first time it opens, updates it at launch and when you search, and removes sessions whose folders you delete. It's safe to delete while Birdsong is closed; the next launch builds it again.
 
 ## Features
 
 Speed optimizations:
 - Pre-warmed session pool so time to first prompt is very fast
-- Find in history is a streaming search that is performant even with a large history.
+- Find in History looks matches up in an index of your sessions, on its own thread, so it stays fast with a large history and while agents run.
 
 Niceties:
 - Copy message, session, or individual code blocks as Markdown

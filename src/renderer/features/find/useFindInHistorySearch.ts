@@ -65,6 +65,10 @@ export function useFindInHistorySearch(open: boolean) {
   }, []);
 
   useEffect(() => {
+    if (open) void window.birdsong.prepareFindInSessions();
+  }, [open]);
+
+  useEffect(() => {
     if (!open && searching) void window.birdsong.stopFindInSessions();
   }, [open, searching]);
 

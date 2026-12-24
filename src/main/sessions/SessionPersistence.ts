@@ -3,6 +3,7 @@ import { saveState } from "../storage/persist";
 import { getAppSettings } from "../appSettings";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
+import { interruptedSessionIds } from "./interruptedSessionIds";
 import type { SessionState } from "./SessionState";
 
 /**
@@ -36,6 +37,18 @@ export class SessionPersistence {
         if (!state.hydrated.has(session.id)) return;
         await saveTranscript(session.id, state.transcripts.get(session.id) ?? []);
       }),
+    );
+  }
+
+  /** Save what is only in memory: a change waiting for its debounce, and turns still running, which save when they end. */
+  async persistUnsaved(): Promise<void> {
+    if (this.timer) return this.persist();
+    await this.writing;
+    const { hydrated, transcripts } = this.state;
+    await Promise.all(
+      interruptedSessionIds(this.state)
+        .filter((id) => hydrated.has(id))
+        .map((id) => saveTranscript(id, transcripts.get(id) ?? [])),
     );
   }
 

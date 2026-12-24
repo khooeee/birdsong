@@ -70,7 +70,7 @@ export class SessionManager {
   private worktrees = new AgentWorktrees(this.workingFolders);
   private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees);
   /** Find in History across every session on disk. */
-  readonly find = new SessionFind(this.state);
+  readonly find = new SessionFind(this.state, this.persistence);
   private deps: SessionDeps = {
     state: this.state,
     persistence: this.persistence,
