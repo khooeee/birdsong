@@ -1,35 +1,30 @@
 #include <M5Unified.h>
-#include <WiFi.h>
-#include "BirdsongClient.h"
-#include "Config.h"
 #include "ProximityDim.h"
-#include "SerialSetup.h"
 #include "TalkScreen.h"
 #include "VoiceAudio.h"
-#include "VoiceSocket.h"
+#include "VoiceLink.h"
+#include "clearOldWifiSettings.h"
 
 namespace {
-BirdsongConfig gConfig;
-SerialSetup gSerialSetup;
+// Often enough to keep speech coming: the Mac sends a second ahead of this.
+constexpr uint32_t kConsumedReportSamples = 2400;
+
 ProximityDim gProximity;
 TalkScreen gScreen;
 VoiceAudio gAudio;
-VoiceSocket gSocket;
+VoiceLink gLink;
 
-UiState gState = UiState::NeedsSetup;
+UiState gState = UiState::Unpaired;
 String gSubtitle;
 String gActivity = "idle";
 bool gCallOpen = false;
 bool gMicMuted = false;
 bool gSpeaking = false;
-bool gSpeakerReportedActive = false;
-int gCurrentPlayId = -1;
-unsigned long gLastWifiAttemptMs = 0;
+uint32_t gCountedFrom = 0;
+uint32_t gReported = 0;
 
-void setSpeakerActive(bool active) {
-  if (gSpeakerReportedActive == active) return;
-  gSpeakerReportedActive = active;
-  gSocket.sendSpeakerActive(active);
+bool inCall() {
+  return gCallOpen || gState == UiState::Connecting;
 }
 
 void syncCallUi() {
@@ -45,42 +40,58 @@ void syncCallUi() {
   }
 }
 
+/** Shows pairing and connection progress between calls. */
+void syncLinkUi() {
+  if (inCall()) return;
+  if (gLink.isReady()) {
+    if (gState == UiState::Idle || gState == UiState::Error) return;
+    gState = UiState::Idle;
+    gSubtitle = "Home";
+    return;
+  }
+  const int32_t code = gLink.pairingCode();
+  if (code >= 0) {
+    char text[8];
+    snprintf(text, sizeof(text), "%03ld %03ld", static_cast<long>(code / 1000), static_cast<long>(code % 1000));
+    gState = UiState::PairingCode;
+    gSubtitle = text;
+  } else {
+    gState = gLink.isPaired() ? UiState::Searching : UiState::Unpaired;
+    gSubtitle = "";
+  }
+}
+
 void resumeMicIfAllowed() {
   if (!gCallOpen || gSpeaking || gMicMuted) return;
   gAudio.startMic();
 }
 
-void finishSpeakerPlayback() {
+void finishSpeaking() {
   gAudio.stopSpeaker();
   gSpeaking = false;
-  setSpeakerActive(false);
-  gCurrentPlayId = -1;
   syncCallUi();
   resumeMicIfAllowed();
 }
 
 void endCall(UiState nextState, const String& message) {
-  gSocket.stop();
   gAudio.stopAll();
   gCallOpen = false;
   gSpeaking = false;
-  gSpeakerReportedActive = false;
   gMicMuted = false;
   gActivity = "idle";
-  gCurrentPlayId = -1;
   gState = nextState;
   gSubtitle = message;
 }
 
 void hangUp() {
-  if (gSocket.isConnected()) gSocket.sendStop();
+  gLink.sendHangUp();
   endCall(UiState::Idle, "Home");
 }
 
-void toggleMute() {
-  gMicMuted = !gMicMuted;
-  gSocket.sendMicPaused(gMicMuted);
-  if (gMicMuted) {
+void setMuted(bool muted) {
+  gMicMuted = muted;
+  gLink.sendMicPaused(muted);
+  if (muted) {
     if (gAudio.isMicActive()) gAudio.stopAll();
   } else {
     resumeMicIfAllowed();
@@ -89,95 +100,59 @@ void toggleMute() {
 }
 
 void interruptSpeech() {
-  finishSpeakerPlayback();
-  if (gMicMuted) {
-    gMicMuted = false;
-    gSocket.sendMicPaused(false);
-  }
-  resumeMicIfAllowed();
-}
-
-void connectWifi() {
-  if (!gConfig.hasWifi()) return;
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(gConfig.ssid.c_str(), gConfig.password.c_str());
-  gLastWifiAttemptMs = millis();
-  gState = UiState::WifiConnecting;
-  gSubtitle = gConfig.ssid;
+  gLink.sendInterrupt();
+  finishSpeaking();
+  if (gMicMuted) setMuted(false);
 }
 
 void startCall() {
-  if (!gConfig.isComplete()) {
-    gState = UiState::NeedsSetup;
-    return;
-  }
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWifi();
-    return;
-  }
-
+  if (!gLink.isReady()) return;
+  gActivity = "idle";
   gState = UiState::Connecting;
   gSubtitle = "Home";
-  gScreen.render(gState, gSubtitle, true);
+  gLink.sendCall();
+}
 
-  const HomeSessionInfo home = fetchHomeSession(gConfig);
-  if (!home.ok()) {
-    endCall(UiState::Error, home.error);
-    return;
+void handlePlayEvent(const String& event) {
+  // Speech for a call that already ended here.
+  if (!gCallOpen) return;
+  if (event == "start") {
+    gSpeaking = true;
+    gAudio.startSpeaker();
+    syncCallUi();
+  } else if (event == "end") {
+    gAudio.finishSpeech();
+  } else if (event == "stop" && gSpeaking) {
+    finishSpeaking();
   }
+}
 
-  gMicMuted = false;
-  gSpeaking = false;
-  gSpeakerReportedActive = false;
-  gActivity = "idle";
-  gCallOpen = false;
-
-  VoiceSocketCallbacks cb;
-  cb.onOpen = []() {
+VoiceLinkCallbacks linkCallbacks() {
+  VoiceLinkCallbacks callbacks;
+  callbacks.onOpen = []() {
+    // Hung up before the call opened.
+    if (gState != UiState::Connecting) return;
     gCallOpen = true;
-    gSubtitle = "Home";
     syncCallUi();
     resumeMicIfAllowed();
   };
-  cb.onActivity = [](const String& activity) {
+  callbacks.onActivity = [](const String& activity) {
     gActivity = activity;
     syncCallUi();
   };
-  cb.onPauseMic = []() {
-    gMicMuted = true;
-    if (gAudio.isMicActive()) gAudio.stopAll();
-    gSocket.sendMicPaused(true);
-    syncCallUi();
+  callbacks.onPauseMic = []() {
+    if (gCallOpen) setMuted(true);
   };
-  cb.onPlayEvent = [](const String& event, int id) {
-    if (event == "start") {
-      gCurrentPlayId = id;
-      gSpeaking = true;
-      gAudio.startSpeaker();
-      setSpeakerActive(true);
-      syncCallUi();
-    } else if (event == "end") {
-      gAudio.finishSpeakerStream();
-    } else if (event == "stop") {
-      finishSpeakerPlayback();
-    }
+  callbacks.onPlayEvent = handlePlayEvent;
+  callbacks.onAudio = [](const int16_t* samples, size_t count) { gAudio.playSpeech(samples, count); };
+  callbacks.onEnded = [](const String& reason) {
+    if (inCall()) endCall(UiState::Idle, reason.length() > 0 ? reason : String("Home"));
   };
-  cb.onAudio = [](const uint8_t* data, size_t len) {
-    if (!gSpeaking) return;
-    gAudio.enqueueSpeakerPcm(data, len);
+  callbacks.onError = [](const String& message) {
+    if (inCall()) endCall(UiState::Error, message);
   };
-  cb.onEnded = [](const String& reason) {
-    if (reason.length() > 0 && reason != "Disconnected") {
-      endCall(UiState::Idle, reason);
-    } else {
-      endCall(UiState::Idle, "Home");
-    }
-  };
-  cb.onError = [](const String& message) {
-    endCall(UiState::Error, message);
-  };
-
-  gSocket.begin(gConfig, home.id, std::move(cb));
+  callbacks.onLost = []() { endCall(UiState::Searching, ""); };
+  return callbacks;
 }
 
 void handleTap(TapAction action) {
@@ -185,97 +160,78 @@ void handleTap(TapAction action) {
   switch (gState) {
     case UiState::Idle:
     case UiState::Error:
-      if (action == TapAction::Primary) startCall();
+      startCall();
       break;
     case UiState::Connecting:
-      if (action == TapAction::HangUp) hangUp();
+      hangUp();
       break;
     case UiState::Listening:
     case UiState::Muted:
     case UiState::Thinking:
-      if (action == TapAction::Primary) toggleMute();
-      else if (action == TapAction::HangUp) hangUp();
+      if (action == TapAction::HangUp) hangUp();
+      else setMuted(!gMicMuted);
       break;
     case UiState::Speaking:
-      if (action == TapAction::Primary) interruptSpeech();
-      else if (action == TapAction::HangUp) hangUp();
+      if (action == TapAction::HangUp) hangUp();
+      else interruptSpeech();
       break;
     default:
       break;
   }
 }
+
+void pollTouch() {
+  if (M5.Touch.getCount() == 0) return;
+  const auto detail = M5.Touch.getDetail(0);
+  if (!detail.wasPressed()) return;
+  const bool wasDimmed = gProximity.isDimmed();
+  gProximity.markTouch();
+  if (!wasDimmed) handleTap(gScreen.hitTest(detail.x, detail.y, gState));
+}
+
+void pollAudio() {
+  if (gSpeaking) {
+    gAudio.pollSpeaker();
+    if (!gAudio.isSpeakerBusy()) finishSpeaking();
+  } else if (gCallOpen && !gMicMuted) {
+    gAudio.pollMic([](const int16_t* samples, size_t count) { gLink.sendAudio(samples, count); });
+  }
+}
+
+/** Tells the Mac how much speech is done with, counted from when it connected, so it sends more. */
+void reportConsumed() {
+  const uint32_t consumed = gAudio.consumedSamples();
+  if (!gLink.isReady()) {
+    gCountedFrom = gReported = consumed;
+    return;
+  }
+  const uint32_t unreported = consumed - gReported;
+  if (unreported == 0 || (gSpeaking && unreported < kConsumedReportSamples)) return;
+  gReported = consumed;
+  gLink.sendConsumed(consumed - gCountedFrom);
+}
 }
 
 void setup() {
   Serial.begin(115200);
-  auto cfg = M5.config();
-  M5.begin(cfg);
+  M5.begin(M5.config());
+  clearOldWifiSettings();
 
   gScreen.begin();
   gProximity.begin();
   gAudio.begin();
-  gConfig = loadConfig();
-
-  if (!gConfig.isComplete()) {
-    gState = UiState::NeedsSetup;
-    gSubtitle = "";
-  } else {
-    connectWifi();
-  }
+  gLink.begin(linkCallbacks());
 }
 
 void loop() {
   M5.update();
+  gLink.loop();
+  syncLinkUi();
+  pollTouch();
+  pollAudio();
+  reportConsumed();
 
-  if (gSerialSetup.poll(gConfig)) {
-    endCall(UiState::Idle, "");
-    WiFi.disconnect(true);
-    if (!gConfig.isComplete()) {
-      gState = UiState::NeedsSetup;
-      gSubtitle = "";
-    } else {
-      connectWifi();
-    }
-  }
-
-  const bool wifiOk = WiFi.status() == WL_CONNECTED;
-  if (gConfig.isComplete()) {
-    if (!wifiOk && gState != UiState::WifiConnecting) {
-      if (gCallOpen || gState == UiState::Connecting) endCall(UiState::WifiConnecting, gConfig.ssid);
-      if (millis() - gLastWifiAttemptMs > 8000) connectWifi();
-    } else if (wifiOk && gState == UiState::WifiConnecting) {
-      gState = UiState::Idle;
-      gSubtitle = "Home";
-    }
-  }
-
-  if (M5.Touch.getCount() > 0) {
-    const auto detail = M5.Touch.getDetail(0);
-    if (detail.wasPressed()) {
-      const bool wasDimmed = gProximity.isDimmed();
-      gProximity.markTouch();
-      if (!wasDimmed) {
-        handleTap(gScreen.hitTest(detail.x, detail.y, gState));
-      }
-    }
-  }
-
-  gSocket.loop();
-
-  if (gCallOpen && gSpeaking) {
-    gAudio.pollSpeaker([](uint32_t totalFrames) {
-      gSocket.sendPlayed(gCurrentPlayId, totalFrames);
-    });
-    if (!gAudio.isSpeakerBusy()) {
-      finishSpeakerPlayback();
-    }
-  } else if (gCallOpen && !gMicMuted) {
-    gAudio.pollMic([](const uint8_t* data, size_t len) {
-      gSocket.sendAudio(data, len);
-    });
-  }
-
-  gProximity.update(gCallOpen || gState == UiState::Connecting);
-  gScreen.render(gState, gSubtitle, wifiOk);
+  gProximity.update(inCall() || gState == UiState::PairingCode);
+  gScreen.render(gState, gSubtitle, gLink.isReady());
   delay(2);
 }

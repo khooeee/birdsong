@@ -4,45 +4,51 @@
 #include <functional>
 
 /**
- * Half-duplex audio wrapper for M5Stack CoreS3 (Mic and Speaker share I2S0 in M5Unified).
- * Captures 16 kHz mono PCM16 for STT and plays 24 kHz mono PCM16 from TTS via a PSRAM ring buffer.
+ * Half-duplex audio for the CoreS3, whose mic and speaker share I2S0 in M5Unified.
+ * Records 16 kHz mono for speech recognition and plays 24 kHz mono speech through a PSRAM ring buffer.
  */
 class VoiceAudio {
  public:
-  using MicCallback = std::function<void(const uint8_t* data, size_t len)>;
-  using PlayedCallback = std::function<void(uint32_t totalFrames)>;
+  using MicCallback = std::function<void(const int16_t* samples, size_t count)>;
 
   void begin();
   void startMic();
+  /** Speech is coming. It plays after any that is still playing. */
   void startSpeaker();
+  /** Skips what is left to play. */
   void stopSpeaker();
   void stopAll();
 
-  void enqueueSpeakerPcm(const uint8_t* data, size_t len);
-  void finishSpeakerStream();
+  /** Speech that arrives while the speaker is off is skipped. */
+  void playSpeech(const int16_t* samples, size_t count);
+  /** No more speech until the next `startSpeaker()`. */
+  void finishSpeech() { speechEnded_ = true; }
   bool isSpeakerBusy() const;
+  /** Total speech samples played or skipped. */
+  uint32_t consumedSamples() const { return consumed_; }
   bool isMicActive() const { return mode_ == Mode::Mic; }
-  bool isSpeakerActive() const { return mode_ == Mode::Speaker; }
 
   void pollMic(const MicCallback& onAudio);
-  void pollSpeaker(const PlayedCallback& onPlayed);
+  void pollSpeaker();
 
  private:
   enum class Mode { Idle, Mic, Speaker };
 
   static constexpr uint32_t kMicSampleRate = 16000;
   static constexpr size_t kMicSamples = 1600;       // 100 ms chunks
+  static constexpr size_t kMicBuffers = 3;
   static constexpr uint32_t kSpeakerSampleRate = 24000;
   static constexpr size_t kSpeakerSliceSamples = 2400; // 100 ms slices
   static constexpr size_t kRingSamples = kSpeakerSampleRate * 5; // 5s buffer
   static constexpr int kSpeakerChannel = 0;
 
-  void resetRing();
+  bool queueMic();
+  void skipSpeech();
 
   Mode mode_ = Mode::Idle;
-  int16_t* micBuf_[2] = {nullptr, nullptr};
-  int micSlot_ = 0;
-  bool micRecording_ = false;
+  int16_t* micBuf_[kMicBuffers] = {};
+  size_t micOldest_ = 0;
+  size_t micQueued_ = 0;
 
   int16_t* ring_ = nullptr;
   size_t ringRead_ = 0;
@@ -51,7 +57,7 @@ class VoiceAudio {
 
   int16_t* playBuf_[2] = {nullptr, nullptr};
   int playSlot_ = 0;
-  bool streamEnded_ = false;
-  uint32_t queuedFrames_ = 0;
-  uint32_t lastReportedFrames_ = 0;
+  bool speechEnded_ = false;
+  uint32_t consumed_ = 0;
+  unsigned long lastPlayingMs_ = 0;
 };

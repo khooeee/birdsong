@@ -1,9 +1,9 @@
-import type { WebSocket } from "ws";
 import { errorMessage } from "../../shared/errorMessage";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 import type { DirectVoicePeer } from "./direct/DirectVoicePeer";
 import type { PhoneVoiceClientMessage } from "./phoneVoiceMessages";
 import { PhoneVoiceSocket } from "./PhoneVoiceSocket";
+import type { VoiceChannel } from "./VoiceChannel";
 
 export type PhoneVoiceParams = { sessionId?: string; resume?: boolean; micPaused?: boolean; ackGain?: number };
 
@@ -31,9 +31,9 @@ export class PhoneVoiceLink {
 
   constructor(private readonly deps: Deps) {}
 
-  /** The upgraded socket: start or resume the call, then attach it as the play sink. */
-  async attach(ws: WebSocket, params: PhoneVoiceParams): Promise<void> {
-    const socket = new PhoneVoiceSocket(ws, {
+  /** A connected device: start or resume the call, then attach it as the play sink. */
+  async attach(channel: VoiceChannel, params: PhoneVoiceParams): Promise<void> {
+    const socket = new PhoneVoiceSocket(channel, {
       // Only the current socket's frames count: a replaced socket can't steer the new call.
       audio: (pcm) => {
         if (this.socket === socket) this.audio(pcm);
@@ -108,6 +108,7 @@ export class PhoneVoiceLink {
       if (this.deps.status().peer === "phone") this.deps.stop();
       return;
     }
+    if (message.type === "interrupt") return this.deps.directPeer.interrupt();
     if (message.type === "mic") this.deps.setStatus({ micPaused: message.paused });
   }
 

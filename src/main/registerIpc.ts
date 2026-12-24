@@ -201,10 +201,6 @@ export function registerIpc({
     await control.rotateToken();
     return control.status();
   });
-  ipcMain.handle("control:rotateLanToken", async () => {
-    await control.rotateLanToken();
-    return control.status();
-  });
   ipcMain.handle("images:savePaste", async (_e, sessionId: string | null, mimeType: string, bytes: Uint8Array) => {
     if (sessionId) requireSession(sessionId);
     return savePastedImage(bytes, mimeType);

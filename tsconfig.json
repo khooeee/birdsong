@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "jsx": "react-jsx",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"]
+    "types": ["vite/client", "web-bluetooth"]
   },
   "include": ["src/**/*", "forge.config.ts", "vite.*.config.ts"]
 }

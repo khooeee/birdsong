@@ -1,5 +1,4 @@
 import type { BrowserWindow } from "electron";
-import type { WebSocket } from "ws";
 import { errorMessage } from "../../shared/errorMessage";
 import type { VoiceConnectionEvent } from "../../shared/voiceConnectionEvent";
 import { voiceOff } from "../../shared/voiceOff";
@@ -12,6 +11,7 @@ import { DirectVoicePeer } from "./direct/DirectVoicePeer";
 import { VoicePreferencesStore } from "./memory/VoicePreferencesStore";
 import { VoiceRendererLink } from "./VoiceRendererLink";
 import { VoiceSessionBinding } from "./VoiceSessionBinding";
+import type { VoiceChannel } from "./VoiceChannel";
 import { VoiceIdleTimer } from "./VoiceIdleTimer";
 import { PhoneVoiceLink, type PhoneVoiceParams } from "./PhoneVoiceLink";
 import { VoiceReconnect } from "./VoiceReconnect";
@@ -162,8 +162,8 @@ export class VoiceAgent {
     return this.status.state === "off" ? null : this.status.sessionId;
   }
 
-  /** The phone's upgraded `/voice/phone` socket; it starts or resumes the direct call itself. */
-  phoneSocket(ws: WebSocket, params: PhoneVoiceParams): void { void this.phoneVoice.attach(ws, params); }
+  /** A phone's `/voice/phone` socket or the CoreS3's Bluetooth link; it starts or resumes the direct call itself. */
+  phoneSocket(channel: VoiceChannel, params: PhoneVoiceParams): void { void this.phoneVoice.attach(channel, params); }
 
   private fail(error: string): void {
     this.stop();

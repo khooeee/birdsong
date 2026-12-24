@@ -21,6 +21,7 @@ import { useFindUiState } from "./features/find/useFindUiState";
 import { NewSessionModal } from "./features/sessions/NewSessionModal";
 import { useSessionFilter } from "./features/sessions/useSessionFilter";
 import { useSessionRailActions } from "./features/sessions/useSessionRailActions";
+import { useCores3Bluetooth } from "./features/cores3/useCores3Bluetooth";
 import { useCompletionSound } from "./features/sound/useCompletionSound";
 import { useVoiceConnection } from "./features/voice/useVoiceConnection";
 import { useVoiceOnChime } from "./features/voice/useVoiceOnChime";
@@ -43,6 +44,7 @@ const NO_TURNS: TranscriptTurn[] = [];
 export function App() {
   useCompletionSound();
   useVoiceConnection();
+  useCores3Bluetooth();
   useVoiceOnChime();
   useFileShortcuts();
   useHomeFiles();

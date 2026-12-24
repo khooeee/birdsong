@@ -28,36 +28,34 @@ void TalkScreen::begin() {
   M5.Display.setTextDatum(middle_center);
 }
 
-void TalkScreen::render(UiState state, const String& subtitle, bool wifiOk) {
-  if (drawn_ && state == lastState_ && subtitle == lastSubtitle_ && wifiOk == lastWifi_) return;
+void TalkScreen::render(UiState state, const String& subtitle, bool linked) {
+  if (drawn_ && state == lastState_ && subtitle == lastSubtitle_ && linked == lastLinked_) return;
   drawn_ = true;
   lastState_ = state;
   lastSubtitle_ = subtitle;
-  lastWifi_ = wifiOk;
+  lastLinked_ = linked;
 
   M5.Display.startWrite();
   M5.Display.fillScreen(kBg);
-  drawHeader(subtitle, wifiOk);
+  drawHeader(subtitle, linked);
 
   M5.Display.setTextDatum(middle_center);
   switch (state) {
-    case UiState::NeedsSetup:
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Setup needed", 160, 96);
-      M5.Display.setFont(&fonts::FreeSans9pt7b);
-      M5.Display.setTextColor(kMutedText, kBg);
-      M5.Display.drawString("Run cores3/setup.sh", 160, 134);
-      M5.Display.drawString("over USB-C from your Mac", 160, 160);
+    case UiState::Unpaired:
+      drawMessage("Not paired", "In Birdsong on your Mac, open", "Settings > Mobile > Pair CoreS3");
       break;
 
-    case UiState::WifiConnecting:
+    case UiState::PairingCode:
       M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Connecting Wi-Fi", 160, 110);
+      M5.Display.setFont(&fonts::FreeSansBold24pt7b);
+      M5.Display.drawString(subtitle.c_str(), 160, 100);
       M5.Display.setFont(&fonts::FreeSans9pt7b);
       M5.Display.setTextColor(kMutedText, kBg);
-      M5.Display.drawString(subtitle.c_str(), 160, 145);
+      M5.Display.drawString("Type this code on your Mac", 160, 150);
+      break;
+
+    case UiState::Searching:
+      drawMessage("Looking for your Mac", "Birdsong must be open on it", "and within Bluetooth range");
       break;
 
     case UiState::Idle:
@@ -141,16 +139,26 @@ TapAction TalkScreen::hitTest(int16_t x, int16_t y, UiState state) const {
   }
 }
 
-void TalkScreen::drawHeader(const String& subtitle, bool wifiOk) {
+void TalkScreen::drawHeader(const String& subtitle, bool linked) {
   M5.Display.setTextDatum(middle_left);
   M5.Display.setFont(&fonts::FreeSans9pt7b);
   M5.Display.setTextColor(kMutedText, kBg);
   M5.Display.drawString("Birdsong", 18, 22);
-  M5.Display.fillCircle(296, 22, 6, wifiOk ? kGreen : kRed);
-  if (subtitle.length() > 0 && lastState_ != UiState::Error && lastState_ != UiState::WifiConnecting) {
+  M5.Display.fillCircle(296, 22, 6, linked ? kGreen : kRed);
+  if (subtitle.length() > 0 && lastState_ != UiState::Error && lastState_ != UiState::PairingCode) {
     M5.Display.setTextDatum(middle_right);
     M5.Display.drawString(subtitle.substring(0, 18).c_str(), 280, 22);
   }
+}
+
+void TalkScreen::drawMessage(const char* title, const char* line1, const char* line2) {
+  M5.Display.setTextColor(kText, kBg);
+  M5.Display.setFont(&fonts::FreeSansBold12pt7b);
+  M5.Display.drawString(title, 160, 96);
+  M5.Display.setFont(&fonts::FreeSans9pt7b);
+  M5.Display.setTextColor(kMutedText, kBg);
+  M5.Display.drawString(line1, 160, 134);
+  M5.Display.drawString(line2, 160, 160);
 }
 
 void TalkScreen::drawSingleButton(const char* label, uint16_t color, uint16_t textColor) {

@@ -31,8 +31,6 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     remoteEnabled: prefs.remoteEnabled,
     controlPort: String(prefs.controlPort),
     tailscaleServePort: String(prefs.tailscaleServePort),
-    lanEnabled: prefs.lanEnabled,
-    lanPort: String(prefs.lanPort),
     apnsKeyId: prefs.apnsKeyId,
     apnsTeamId: prefs.apnsTeamId,
   };

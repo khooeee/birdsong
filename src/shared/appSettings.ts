@@ -70,10 +70,8 @@ export interface AppSettings extends HistoryLimits {
   controlPort: number;
   /** HTTPS port advertised by `tailscale serve`. */
   tailscaleServePort: number;
-  /** Accept full-access control API and voice requests from local network devices (CoreS3). */
-  lanEnabled: boolean;
-  /** Fixed LAN port bound on 0.0.0.0 while `lanEnabled` is on. */
-  lanPort: number;
+  /** Bluetooth id this Mac gave the paired CoreS3; empty when none is paired. */
+  cores3DeviceId: string;
   /** APNs auth key id. Empty disables iPhone turn alerts. */
   apnsKeyId: string;
   /** Apple Developer team id that owns the APNs key. */

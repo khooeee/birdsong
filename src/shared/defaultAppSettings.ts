@@ -43,8 +43,7 @@ export function defaultAppSettings(): AppSettings {
     remoteEnabled: false,
     controlPort: 7443,
     tailscaleServePort: 8443,
-    lanEnabled: false,
-    lanPort: 7444,
+    cores3DeviceId: "",
     apnsKeyId: "",
     apnsTeamId: "",
   };

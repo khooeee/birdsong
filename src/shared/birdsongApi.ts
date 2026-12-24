@@ -15,6 +15,8 @@ import type { UsageAgent } from "./usageAgent";
 import type { AppSettings } from "./appSettings";
 import type { ThemeSettings } from "./themeSettings";
 import type { ConfigMenuCategory } from "./configMenuCategory";
+import type { Cores3Event } from "./cores3Event";
+import type { Cores3Status } from "./cores3Status";
 import type { CreateSessionInput } from "./createSessionInput";
 import type { CronInput } from "./cronInput";
 import type { SnoozeRequest } from "./snoozeRequest";
@@ -170,8 +172,15 @@ export interface BirdsongApi {
   removeFcmKey: () => Promise<SecretKeyInfo>;
   /** New token for the mobile apps (control.json scripts keep theirs); returns the status with the new link. */
   rotateControlToken: () => Promise<RemoteStatus>;
-  /** New token for LAN link devices (mobile apps and scripts keep theirs); returns the updated status. */
-  rotateLanToken: () => Promise<RemoteStatus>;
+  /** The window's Bluetooth link to a CoreS3 reporting to main, which decides when to connect and what to send. */
+  cores3Event: (event: Cores3Event) => void;
+  onCores3Command: Subscription<"cores3:command">;
+  getCores3Status: () => Promise<Cores3Status>;
+  onCores3Status: Subscription<"cores3:status">;
+  /** Look for a CoreS3 and pair with it; progress arrives as status. */
+  pairCores3: () => Promise<void>;
+  /** Stop connecting to the paired CoreS3. */
+  forgetCores3: () => Promise<void>;
   /**
    * Save a pasted image to a temp file and return its path.
    * `sessionId` is null in the new-session prompt, which has no session yet.

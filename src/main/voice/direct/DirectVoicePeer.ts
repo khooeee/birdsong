@@ -92,6 +92,11 @@ export class DirectVoicePeer {
     this.call?.audio(pcm);
   }
 
+  /** Skip the rest of what is being spoken; the call goes on. */
+  interrupt(): void {
+    this.call?.interrupt();
+  }
+
   stop(): void {
     this.call?.stop();
     this.call = null;
