@@ -1,6 +1,8 @@
+import { HistorySettingsFields } from "./HistorySettingsFields";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
-export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
+export function GeneralSettingsFields(fields: SettingsFieldsProps) {
+  const { draft, busy, onChange } = fields;
   return (
     <>
       <div className="settings-field">
@@ -55,6 +57,7 @@ export function GeneralSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         />
         Suggest the next prompt after a turn (Claude and Codex)
       </label>
+      <HistorySettingsFields {...fields} />
     </>
   );
 }

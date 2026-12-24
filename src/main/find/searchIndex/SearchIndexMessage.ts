@@ -3,9 +3,9 @@ import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
 /** Paths the worker needs; it cannot ask Electron for them. */
 export type SearchIndexWorkerData = { sessionsDir: string; indexPath: string };
 
-/** Main to worker. `stop` ends a search early with the matches indexed so far. */
+/** Main to worker. `compact` also shrinks the index file after catching up. `stop` ends a search early with the matches indexed so far. */
 export type SearchIndexRequest =
-  | { type: "catchUp" }
+  | { type: "catchUp"; compact?: boolean }
   | { type: "search"; id: number; query: string }
   | { type: "stop"; id: number };
 

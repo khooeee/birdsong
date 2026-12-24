@@ -12,8 +12,8 @@ export class SearchIndexClient {
   private readonly searches = new Map<number, Search>();
   private lastId = 0;
 
-  catchUp(): void {
-    this.post({ type: "catchUp" });
+  catchUp({ compact }: { compact?: boolean } = {}): void {
+    this.post({ type: "catchUp", compact });
   }
 
   /** Resolves once every match was passed to `onReply`. Aborting `signal` skips waiting for the index to catch up. */

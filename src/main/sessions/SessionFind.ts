@@ -21,6 +21,11 @@ export class SessionFind {
     this.index.catchUp();
   }
 
+  /** Drop removed sessions from the index and shrink its file. */
+  compact(): void {
+    this.index.catchUp({ compact: true });
+  }
+
   /** Start a desktop search; results arrive via find:progress / find:chunk / find:done. */
   start(query: string, searchId: number): { searchId: number } {
     this.stop();

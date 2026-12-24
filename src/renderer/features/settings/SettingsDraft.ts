@@ -1,10 +1,11 @@
 import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
+import type { HistoryLimits } from "../../../shared/historyLimits";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
 
 /** Settings modal form state; number fields stay text while typing. */
-export type SettingsDraft = {
+export type SettingsDraft = HistoryLimits & {
   keybindings: KeybindingOverrides | null;
   soundEnabled: boolean;
   promptSuggestions: boolean;

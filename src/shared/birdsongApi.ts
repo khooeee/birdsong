@@ -1,3 +1,5 @@
+import type { HistoryLimits } from "./historyLimits";
+import type { HistoryStatus } from "./historyStatus";
 import type { BirdsongEvents, SessionListPayload } from "./birdsongEvents";
 import type { ComposerDraft } from "./composerDraft";
 import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
@@ -248,6 +250,8 @@ export interface BirdsongApi {
   quitReady: (requestId: number, ok: boolean) => void;
   getTranscript: (sessionId: string) => Promise<TranscriptTurn[]>;
   getSubagentTranscript: (sessionId: string, subagentId: string) => Promise<TranscriptTurn[]>;
+  /** Space the session history takes, and what these limits would move to the Trash. */
+  checkHistory: (limits: HistoryLimits) => Promise<HistoryStatus>;
   /** Bring the search index up to date before a query is typed. */
   prepareFindInSessions: () => Promise<void>;
   findInSessions: (query: string, searchId: number) => Promise<{ searchId: number }>;

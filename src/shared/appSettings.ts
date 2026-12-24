@@ -1,3 +1,4 @@
+import type { HistoryLimits } from "./historyLimits";
 import type { SnoozePreference } from "./snoozePreferences";
 import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { AgentKind } from "./agentKind";
@@ -5,7 +6,7 @@ import type { RailMode } from "./railMode";
 import type { SessionModelConfig } from "./session";
 
 /** UI preferences persisted across portable settings and machine-local state. */
-export interface AppSettings {
+export interface AppSettings extends HistoryLimits {
   keybindings: KeybindingOverrides;
   zenMode: boolean;
   soundEnabled: boolean;
