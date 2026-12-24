@@ -14,5 +14,5 @@
   // Built from their .ts files by forge.config.ts, so they only exist beside the bundled main process.
   "ignoreUnresolved": ["./searchIndexWorker.cjs", "./historyWorker.cjs"],
   // System tools, not npm packages.
-  "ignoreBinaries": ["xcodegen", "xattr"]
+  "ignoreBinaries": ["xcodegen", "xattr", "c++"]
 }

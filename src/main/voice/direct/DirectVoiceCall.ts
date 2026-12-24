@@ -101,6 +101,12 @@ export class DirectVoiceCall {
     this.stt?.sendAudio(pcm);
   }
 
+  /** The user tapped Interrupt: drop the rest of the reply and keep listening. */
+  interrupt(): void {
+    this.speaker.stop();
+    this.refresh();
+  }
+
   stop(): void {
     this.ended = true;
     this.stt?.end();

@@ -97,7 +97,12 @@ const api: BirdsongApi = {
   pickFcmKey: () => ipcRenderer.invoke("fcm:pickKey"),
   removeFcmKey: () => ipcRenderer.invoke("fcm:removeKey"),
   rotateControlToken: () => ipcRenderer.invoke("control:rotateToken"),
-  rotateLanToken: () => ipcRenderer.invoke("control:rotateLanToken"),
+  cores3Event: (event) => ipcRenderer.send("cores3:event", event),
+  onCores3Command: (cb) => subscribe("cores3:command", cb),
+  getCores3Status: () => ipcRenderer.invoke("cores3:status"),
+  onCores3Status: (cb) => subscribe("cores3:status", cb),
+  pairCores3: () => ipcRenderer.invoke("cores3:pair"),
+  forgetCores3: () => ipcRenderer.invoke("cores3:forget"),
   savePastedImage: (sessionId, image) =>
     ipcRenderer.invoke("images:savePaste", sessionId, image.mimeType, image.bytes),
   saveClipboardImage: (sessionId) => ipcRenderer.invoke("images:saveClipboard", sessionId),

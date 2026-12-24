@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Reac
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
+import { Cores3SettingsFields } from "../cores3/Cores3SettingsFields";
 import { CronsSettingsFields } from "../crons/CronsSettingsFields";
 import { useCronsEditor } from "../crons/useCronsEditor";
 import { ThemeSettingsFields } from "../theme/ThemeSettingsFields";
@@ -22,7 +23,6 @@ import { keybindingError } from "../../../shared/keybindings/validateKeybindings
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { hasUnsavedSettings } from "./hasUnsavedSettings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
-import { LanSettingsFields } from "./LanSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
@@ -211,8 +211,8 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     mobile: (
       <>
         <RemoteSettingsFields {...fields} />
-        <LanSettingsFields {...fields} />
         <PushSettingsFields {...fields} />
+        <Cores3SettingsFields busy={busy} />
       </>
     ),
     opentelemetry: <OpenTelemetrySettingsFields {...fields} />,

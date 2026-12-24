@@ -14,6 +14,9 @@ import { confirmQuit } from "./main/lifecycle/confirmQuit";
 import { installSingleInstanceLock } from "./main/lifecycle/installSingleInstanceLock";
 import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
 import { ControlServer } from "./main/control/ControlServer";
+import { Cores3Link } from "./main/cores3/Cores3Link";
+import { registerCores3Ipc } from "./main/cores3/registerCores3Ipc";
+import { startCores3Call } from "./main/cores3/startCores3Call";
 import { CronScheduler } from "./main/crons/CronScheduler";
 import { notifyCronFailed } from "./main/crons/notifyCronFailed";
 import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
@@ -82,6 +85,12 @@ let fileWatcher: SessionFileWatcher | null = null;
 const voice = new VoiceAgent({
   sessions,
   getWindow: () => mainWindow,
+});
+const cores3 = new Cores3Link({
+  deviceId: () => sessions.getSettings().cores3DeviceId,
+  saveDeviceId: (cores3DeviceId) => sessions.updateSettings({ cores3DeviceId }),
+  startCall: (channel) => void startCores3Call(sessions, voice, channel),
+  onStatus: (status) => mainWindow?.webContents.send("cores3:status", status),
 });
 const fileOpens = new FileOpenQueue(sessions, () => mainWindow);
 const control = new ControlServer(sessions, voice, (paths) => fileOpens.add(paths));
@@ -196,6 +205,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       applyWindowTheme,
     });
     registerVoiceIpc(voice);
+    registerCores3Ipc(cores3);
     registerHomeIpc(sessions);
     registerCronIpc(sessions);
     registerWorkflowIpc(sessions);
@@ -232,6 +242,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     },
     async () => {
       voice.stop();
+      cores3.stop();
       fileWatcher?.dispose();
       crons.stop();
       await sessions.historyCleanup.stop();

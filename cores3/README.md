@@ -1,37 +1,36 @@
 # Birdsong CoreS3 (Talk live)
 
-Dedicated desk speakerphone for your Birdsong **Home** session on the M5Stack CoreS3. Connects directly to Birdsong desktop over home Wi-Fi using **LAN link**.
+A desk speakerphone for your Birdsong **Home** session on the M5Stack CoreS3. It connects to Birdsong on your Mac over Bluetooth, so it needs no Wi-Fi.
 
 ## Setup
 
-1. In Birdsong desktop, open **Settings → Mobile** and turn on **Allow LAN link (CoreS3)**.
-2. Click **Copy LAN Pairing Link**.
-3. Plug the CoreS3 into your Mac over USB-C and install the firmware:
+1. Plug the CoreS3 into your Mac over USB-C and install its software:
 
 ```sh
 cores3/flash.sh
 ```
 
-4. Send your home Wi-Fi credentials and the pairing link over USB-C (re-run anytime without reflashing):
+2. In Birdsong, open **Settings → Mobile** and click **Pair CoreS3**.
+3. When your Mac asks for a code, type the six digits on the CoreS3's screen.
 
-```sh
-cores3/setup.sh
-```
-
-Check saved settings (token is hidden):
-
-```sh
-cores3/setup.sh --status
-```
+Birdsong connects on its own from then on, whenever it is open and the CoreS3 is on and within Bluetooth range (about 10 m). After pairing, USB-C is only for power.
 
 ## Using it
 
-- Tap **Talk** to join your Home session's live voice call (Birdsong starts Home in the background if needed).
-- Screen shows **Listening**, **Thinking**, **Speaking**, or **Muted**.
-- Tap **Mute** / **Unmute**, **Interrupt** (while speaking), or **Hang up**.
-- The CoreS3 speaker and microphones share one audio bus, so the mic pauses automatically while Home speaks to prevent echo loops.
-- Designed to sit plugged into USB-C. The LTR-553 proximity sensor (or a 45-second idle timer on CoreS3 SE) dims the screen when you step away; tapping once wakes it without triggering a button.
+- Tap **Talk** to start a live voice call with Home. Birdsong starts Home in the background if needed.
+- The screen shows **Listening**, **Thinking**, **Speaking** or **Muted**.
+- Tap **Mute** / **Unmute**, **Interrupt** (while it speaks) or **Hang up**.
+- The speaker and mics share one audio bus, so the mic pauses while Home speaks. Tap **Interrupt** to cut in.
+- The screen dims when you step away. The first tap wakes it.
 
-## Security note
+## If it won't pair or connect
 
-LAN link traffic over home Wi-Fi is unencrypted and grants full access, using a separate token from your phones and local scripts. Leave **Allow LAN link (CoreS3)** off when not needed, or click **Rotate LAN Token** and re-run `cores3/setup.sh` to revoke a link.
+- Turn on Bluetooth, and allow Birdsong in **System Settings → Privacy & Security → Bluetooth**.
+- If this CoreS3 was paired before, remove **Birdsong CoreS3** in **System Settings → Bluetooth**, then pair again.
+- If Birdsong says the CoreS3's software doesn't match, run `cores3/flash.sh` again. It keeps the pairing.
+
+## How it works
+
+- The link is encrypted, and only a Mac paired with the code on the screen can use it. The CoreS3 can call Home, and nothing else in Birdsong.
+- Audio is compressed to a quarter of its size (IMA ADPCM) to fit over Bluetooth: 16 kHz from the mic, 24 kHz to the speaker.
+- Speech is made faster than it plays, so the Mac sends it about a second ahead of what the CoreS3 has played.

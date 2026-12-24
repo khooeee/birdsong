@@ -62,9 +62,6 @@ export const voicePreferencesPath = dataPath("voice-preferences.json");
 /** The iOS app's control API bearer token; the name predates the separate local token and keeps pairings working. */
 export const remoteTokenPath = dataPath("control-token.json");
 
-/** Bearer token for unencrypted LAN link devices (CoreS3); separate from remote and local tokens. */
-export const lanTokenPath = dataPath("lan-token.json");
-
 /** APNs auth key (.p8), imported into app data and encrypted with safeStorage. */
 export const apnsKeyEncPath = dataPath("apns-key.enc");
 

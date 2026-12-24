@@ -2,6 +2,8 @@ import type { ActiveTabId } from "./activeTabId";
 import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { AgentQuestion } from "./agentQuestion";
 import type { ComposerDraft } from "./composerDraft";
+import type { Cores3Command } from "./cores3Command";
+import type { Cores3Status } from "./cores3Status";
 import type { FindInSessionsHit } from "./findInSessionsHit";
 import type { HomeFiles } from "./homeFiles";
 import type { KeybindingOverrides } from "./keybindings/keybindings";
@@ -51,4 +53,6 @@ export interface BirdsongEvents extends SessionEvents {
   "voice:command": VoiceCommand;
   "voice:status": VoiceStatus;
   "voice:direct:play": VoiceDirectPlay;
+  "cores3:command": Cores3Command;
+  "cores3:status": Cores3Status;
 }

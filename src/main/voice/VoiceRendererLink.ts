@@ -1,4 +1,5 @@
 import type { BrowserWindow } from "electron";
+import { keepWindowAwake } from "../lifecycle/keepWindowAwake";
 import type { VoiceCommand } from "../../shared/voiceCommand";
 import type { VoiceDirectPlay } from "../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../shared/voiceStatus";
@@ -15,7 +16,8 @@ export class VoiceRendererLink {
     this.post("voice:status", status);
     // Desktop voice keeps talking and hearing while the window is hidden. Otherwise a hidden page may sleep.
     const desktopCall = status.peer === "desktop" && status.state !== "off";
-    this.getWindow()?.webContents.setBackgroundThrottling(!desktopCall);
+    const window = this.getWindow();
+    if (window) keepWindowAwake(window.webContents, "desktopVoice", desktopCall);
   }
 
   play(event: VoiceDirectPlay): void {
