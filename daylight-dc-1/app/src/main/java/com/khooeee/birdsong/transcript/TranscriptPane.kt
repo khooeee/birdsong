@@ -25,7 +25,6 @@ import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.turndetails.TurnDetailsDialog
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.PaneHeader
-import com.khooeee.birdsong.ui.ProvideTextScale
 import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.ZoomControls
 import com.khooeee.birdsong.ui.rememberTextScale
@@ -129,87 +128,85 @@ fun TranscriptPane(
         }
     }
 
-    ProvideTextScale(textScale) {
-        Column(modifier) {
-            RailAlignedHeader(
-                headerHeight,
-                header = {
-                    PaneHeader(
-                        session.firstLine,
-                        subtitle = connection.notice ?: sessionSubtitle(session),
-                        titleStart = TranscriptTextStart,
-                        divider = false,
-                    ) {
-                        ZoomControls(textScale)
-                        BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
-                        VoiceButton(voice, client.voice, session.id)
-                    }
-                },
-                links = { SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty()) },
-            )
-            HorizontalDivider()
-            Box(Modifier.weight(1f)) {
-                val current = turns
-                when {
-                    current == null -> EmptyState(loading = true)
-                    current.isEmpty() -> EmptyState("No messages yet")
-                    else -> TranscriptList(
-                        client,
-                        current,
-                        session.id,
-                        scrollPositions,
-                        onDetails = { turnId, atEnd -> details = turnId to atEnd },
-                        scrollToBottomRequest = scrollToBottomRequest,
-                        targetRowKey = targetRowKey,
-                        onTargetScrolled = {
-                            if (bookmarkJump != null) {
-                                bookmarkJump = null
-                            } else {
-                                val hit = targetHit
-                                if (hit != null && hit.role != "user" && hit.role != "assistant") {
-                                    details = hit.turnId to false
-                                }
-                                onTargetHitConsumed()
-                            }
-                        },
-                        bookmarks = bookmarkSnapshot?.bookmarks,
-                        onSetBookmark = ::setBookmark,
-                        highlightTarget = bookmarkJump != null,
-                    )
+    Column(modifier) {
+        RailAlignedHeader(
+            headerHeight,
+            header = {
+                PaneHeader(
+                    session.firstLine,
+                    subtitle = connection.notice ?: sessionSubtitle(session),
+                    titleStart = TranscriptTextStart,
+                    divider = false,
+                ) {
+                    ZoomControls(textScale)
+                    BookmarkButton(!bookmarkSnapshot?.bookmarks.isNullOrEmpty(), "Bookmarks", ::openBookmarks)
+                    VoiceButton(voice, client.voice, session.id)
                 }
+            },
+            links = { SessionPullRequestLinks(client, session.id, session.pullRequestUrls.orEmpty()) },
+        )
+        HorizontalDivider()
+        Box(Modifier.weight(1f)) {
+            val current = turns
+            when {
+                current == null -> EmptyState(loading = true)
+                current.isEmpty() -> EmptyState("No messages yet")
+                else -> TranscriptList(
+                    client,
+                    current,
+                    session.id,
+                    scrollPositions,
+                    onDetails = { turnId, atEnd -> details = turnId to atEnd },
+                    scrollToBottomRequest = scrollToBottomRequest,
+                    targetRowKey = targetRowKey,
+                    onTargetScrolled = {
+                        if (bookmarkJump != null) {
+                            bookmarkJump = null
+                        } else {
+                            val hit = targetHit
+                            if (hit != null && hit.role != "user" && hit.role != "assistant") {
+                                details = hit.turnId to false
+                            }
+                            onTargetHitConsumed()
+                        }
+                    },
+                    bookmarks = bookmarkSnapshot?.bookmarks,
+                    onSetBookmark = ::setBookmark,
+                    highlightTarget = bookmarkJump != null,
+                )
             }
-            session.workflow?.let { WorkflowBar(client.workflows, session.id, it, onOpenSession, onAlert) }
-            session.permissionRequest?.let { PermissionBar(client.permissions, session.id, it, onAlert) }
-            session.question?.let { QuestionCard(client.questions, session.id, it, onAlert) }
-            Composer(
-                client = client,
-                session = session,
-                drafts = drafts,
-                promptFocus = promptFocus,
-                isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
-                canSteer = session.supportsSteering == true &&
-                    turns.orEmpty().lastOrNull {
-                        it.status == RemoteTurn.Status.Running && it.queued != true && it.nonAgent != true
-                    }?.agentStarted != true,
-                onSend = { text ->
-                    scrollToBottomRequest++
-                    state.submit(text)
-                },
-                onStop = { state.cancel(showError) },
-                onAlert = onAlert,
-            )
         }
-        details?.let { (turnId, atEnd) ->
-            TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
-        }
-        if (showingBookmarks) {
-            SessionBookmarksDialog(
-                bookmarks = bookmarkSnapshot?.bookmarks.orEmpty(),
-                unavailable = unavailableBookmark,
-                onJump = ::jumpToBookmark,
-                onRemove = { setBookmark(it.turnId, it.eventId, false) },
-                onDismiss = { showingBookmarks = false },
-            )
-        }
+        session.workflow?.let { WorkflowBar(client.workflows, session.id, it, onOpenSession, onAlert) }
+        session.permissionRequest?.let { PermissionBar(client.permissions, session.id, it, onAlert) }
+        session.question?.let { QuestionCard(client.questions, session.id, it, onAlert) }
+        Composer(
+            client = client,
+            session = session,
+            drafts = drafts,
+            promptFocus = promptFocus,
+            isRunning = turns.orEmpty().any { it.status == RemoteTurn.Status.Running && it.queued != true },
+            canSteer = session.supportsSteering == true &&
+                turns.orEmpty().lastOrNull {
+                    it.status == RemoteTurn.Status.Running && it.queued != true && it.nonAgent != true
+                }?.agentStarted != true,
+            onSend = { text ->
+                scrollToBottomRequest++
+                state.submit(text)
+            },
+            onStop = { state.cancel(showError) },
+            onAlert = onAlert,
+        )
+    }
+    details?.let { (turnId, atEnd) ->
+        TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
+    }
+    if (showingBookmarks) {
+        SessionBookmarksDialog(
+            bookmarks = bookmarkSnapshot?.bookmarks.orEmpty(),
+            unavailable = unavailableBookmark,
+            onJump = ::jumpToBookmark,
+            onRemove = { setBookmark(it.turnId, it.eventId, false) },
+            onDismiss = { showingBookmarks = false },
+        )
     }
 }

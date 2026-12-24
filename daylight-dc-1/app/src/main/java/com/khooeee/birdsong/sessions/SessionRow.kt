@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.ui.BirdsongIcons
+import com.khooeee.birdsong.ui.rememberTextScale
+import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
@@ -62,6 +64,9 @@ fun SessionRow(
     val colors = MaterialTheme.colorScheme
     val ink = if (selected) colors.surface else colors.onSurface
     val muted = if (selected) colors.surface.copy(alpha = 0.78f) else colors.onSurfaceVariant
+    val scale = rememberTextScale().scale
+    val titleStyle = MaterialTheme.typography.bodyLarge.scaledBy(scale)
+    val detailStyle = MaterialTheme.typography.bodyMedium.scaledBy(scale)
     Box {
         Row(
             Modifier
@@ -87,7 +92,7 @@ fun SessionRow(
                 Column(Modifier.weight(1f)) {
                     Text(
                         session.title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = titleStyle,
                         fontWeight = if (session.isUnread) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
@@ -96,7 +101,7 @@ fun SessionRow(
                     val folderAndAgent = if (folder.isEmpty()) session.agent else "$folder (${session.agent})"
                     Text(
                         folderAndAgent,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = detailStyle,
                         color = muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -107,7 +112,7 @@ fun SessionRow(
                     detail?.let {
                         Text(
                             it,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = detailStyle,
                             color = muted,
                             maxLines = if (notice != null) Int.MAX_VALUE else 2,
                             overflow = TextOverflow.Ellipsis,

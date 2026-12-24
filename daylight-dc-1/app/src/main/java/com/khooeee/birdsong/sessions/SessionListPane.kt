@@ -28,6 +28,8 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.root.RailMode
 import com.khooeee.birdsong.ui.PullableEmptyState
+import com.khooeee.birdsong.ui.rememberTextScale
+import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -138,6 +140,7 @@ private fun SessionColumn(
     val voicedId by remember(model) { model.voice.status.map { it.voicedId }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(null)
     val selectedRow = SessionNavigation.selectedRow(sections, selectedId)
+    val scale = rememberTextScale().scale
     val historySelectionKey by model.historySelectionKey.collectAsStateWithLifecycle()
     // Reveal the selected session when its row arrives or moves to another section.
     LaunchedEffect(selectedRow?.key, historySelectionKey) {
@@ -148,7 +151,7 @@ private fun SessionColumn(
     LazyColumn(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(bottom = Spacing.l)) {
         sections.forEachIndexed { index, section ->
             item(key = "${section.title}-header", contentType = "header") {
-                SectionHeader(section.title, top = if (index == 0) 16.dp else 40.dp)
+                SectionHeader(section.title, top = if (index == 0) 16.dp else 40.dp, scale)
             }
             items(section.sessions, key = { section.rowKey(it.id) }, contentType = { "session" }) {
                 SessionRow(it, pinned = section.pinned, selected = it.id == selectedId, voice = it.id == voicedId, model, onRename, onTags, onRunWorkflow, onSnooze)
@@ -159,7 +162,7 @@ private fun SessionColumn(
                 Text(
                     notice,
                     modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.m),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.scaledBy(scale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -169,13 +172,12 @@ private fun SessionColumn(
 
 /** A small-caps label, lined up with the row titles beneath it. */
 @Composable
-private fun SectionHeader(text: String, top: Dp) {
+private fun SectionHeader(text: String, top: Dp, scale: Float) {
     Text(
         text.uppercase(),
         modifier = Modifier.padding(start = Spacing.xl, top = top, bottom = Spacing.s),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp).scaledBy(scale),
         fontWeight = FontWeight.Bold,
-        letterSpacing = 1.4.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
