@@ -206,6 +206,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
     afterFirstPaint.start(() => {
       void control.apply(sessions.getSettings()).then(() => {
         sessions.startAfterPaint();
+        sessions.find.prepare();
         void crons.start();
         telemetry.current();
       }).catch(console.error);
@@ -233,6 +234,7 @@ if (installSingleInstanceLock(() => mainWindow)) {
       fileWatcher?.dispose();
       crons.stop();
       await sessions.disposeAll(interrupted);
+      await sessions.find.dispose();
       await telemetry.stop();
       await control.stop();
     },

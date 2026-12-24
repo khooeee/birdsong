@@ -39,16 +39,17 @@ export async function handleFindRequest(
   if (id) activeSearches.get(id)?.();
 
   let closed = false;
-  let stopped = false;
+  const search = new AbortController();
   const stream = new SseStream(req, res, () => {
     closed = true;
+    search.abort();
     if (id) activeSearches.delete(id);
   });
-  if (id) activeSearches.set(id, () => { stopped = true; });
+  if (id) activeSearches.set(id, () => search.abort());
   stream.send(remoteEvent["find:progress"], { scanned: 0, total: 0, matchCount: 0 });
 
   try {
-    await sessions.find.stream(query, () => !closed && !stopped, (channel, payload) => {
+    await sessions.find.stream(query, search.signal, (channel, payload) => {
       if (closed) return;
       // The stream identifies the search on mobile. Only the desktop uses a numeric search id.
       const { searchId: _searchId, ...result } = payload;

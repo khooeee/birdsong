@@ -11,6 +11,8 @@
   ],
   // ACP adapters are spawned as `node <bin>` at runtime, never imported.
   "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp"],
+  // Built from searchIndexWorker.ts by forge.config.ts, so it only exists beside the bundled main process.
+  "ignoreUnresolved": ["./searchIndexWorker.cjs"],
   // System tools, not npm packages.
   "ignoreBinaries": ["xcodegen", "xattr"]
 }

@@ -1,50 +1,61 @@
-import { runFindInSessions, type FindHost } from "../find/runFindInSessions";
+import type { FindEvents } from "../../shared/birdsongEvents";
+import { SearchIndexClient } from "../find/searchIndex/SearchIndexClient";
+import type { SessionEventListener } from "./SessionEventListener";
+import type { SessionPersistence } from "./SessionPersistence";
 import type { SessionState } from "./SessionState";
 
-/** Runs history searches; starting or stopping a search cancels the previous one. */
+type SendFindEvent = SessionEventListener<keyof FindEvents>;
+
+/** Runs uncapped history searches on the search index; starting or stopping a desktop search cancels the previous one. */
 export class SessionFind {
-  private generation = 0;
+  private readonly index = new SearchIndexClient();
+  private desktopSearch: AbortController | null = null;
 
-  constructor(private readonly state: SessionState) {}
+  constructor(
+    private readonly state: SessionState,
+    private readonly persistence: SessionPersistence,
+  ) {}
 
-  /** Start uncapped history search; progress arrives via find:progress / find:done. */
+  /** Index sessions saved since the last search in the background, so the next one has less to catch up on. */
+  prepare(): void {
+    this.index.catchUp();
+  }
+
+  /** Start a desktop search; results arrive via find:progress / find:chunk / find:done. */
   start(query: string, searchId: number): { searchId: number } {
-    const token = ++this.generation;
-    void runFindInSessions(
-      this.host((t) => t === this.generation, this.state.send),
-      searchId,
-      token,
-      query.trim(),
-    );
+    this.stop();
+    this.desktopSearch = new AbortController();
+    void this.run(query, searchId, this.desktopSearch.signal, this.state.send);
     return { searchId };
   }
 
   /** Run an independent streaming search without cancelling desktop searches. */
-  stream(query: string, isCurrent: () => boolean, send: FindHost["send"]): Promise<void> {
-    return runFindInSessions(this.host(isCurrent, send), 0, 0, query.trim());
+  stream(query: string, signal: AbortSignal, send: SendFindEvent): Promise<void> {
+    return this.run(query, 0, signal, send);
   }
 
+  /** End the desktop search early with the matches indexed so far. */
   stop(): void {
-    this.generation += 1;
+    this.desktopSearch?.abort();
   }
 
-  private host(isCurrent: (token: number) => boolean, send: FindHost["send"]): FindHost {
-    const { state } = this;
-    return {
-      isCurrent,
-      sessionIds: () => state.sessions.keys(),
-      hydratedSource: (sessionId) => {
-        if (!state.hydrated.has(sessionId)) return null;
-        const session = state.sessions.get(sessionId);
-        if (!session) return null;
-        return {
-          sessionId,
-          title: session.title,
-          agent: session.agent,
-          turns: state.transcripts.get(sessionId) ?? [],
-        };
-      },
-      send,
-    };
+  dispose(): Promise<void> {
+    return this.index.dispose();
+  }
+
+  private async run(query: string, searchId: number, signal: AbortSignal, send: SendFindEvent): Promise<void> {
+    const needle = query.trim();
+    if (needle) {
+      // The index reads sessions from disk. If saving fails, still search what was saved before.
+      await this.persistence.persistUnsaved().catch(console.error);
+      await this.index.search(needle, signal, (reply) => {
+        if (reply.type === "hits") send("find:chunk", { searchId, added: reply.added });
+        else {
+          const { scanned, total, matchCount } = reply;
+          send("find:progress", { searchId, scanned, total, matchCount });
+        }
+      });
+    }
+    send("find:done", { searchId, stopped: signal.aborted });
   }
 }

@@ -248,6 +248,8 @@ export interface BirdsongApi {
   quitReady: (requestId: number, ok: boolean) => void;
   getTranscript: (sessionId: string) => Promise<TranscriptTurn[]>;
   getSubagentTranscript: (sessionId: string, subagentId: string) => Promise<TranscriptTurn[]>;
+  /** Bring the search index up to date before a query is typed. */
+  prepareFindInSessions: () => Promise<void>;
   findInSessions: (query: string, searchId: number) => Promise<{ searchId: number }>;
   stopFindInSessions: () => Promise<void>;
   onFindProgress: Subscription<"find:progress">;

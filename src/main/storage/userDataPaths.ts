@@ -9,6 +9,9 @@ function dataPath(name: string) {
 export const settingsDir = dataPath("settings");
 export const sessionsDir = dataPath("sessions");
 
+/** Find in History's index of every session's text; safe to delete while Birdsong is closed. */
+export const searchIndexPath = dataPath("search-index.db");
+
 function settingsPath(name: string) {
   return () => path.join(settingsDir(), name);
 }
