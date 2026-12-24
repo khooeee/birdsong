@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Birdsong for Mira — preview</title>
+<style>body{font-family:system-ui;background:#111;color:#eee;margin:24px}canvas{background:#000;border:2px solid #444;border-radius:8px;max-width:100%}button{font-size:15px;padding:8px 14px;margin:4px}.note{color:#aaa;max-width:660px}</style></head>
+<body>
+<h2>Birdsong for Mira — browser preview</h2>
+<p class="note">Sample sessions only — approvals here change nothing. Keys: ↑/↓ or W/S = swipe, Enter = tap, H = hold. This mirrors the glasses screens so you can try the flow before the glasses arrive.</p>
+<canvas id="c" width="640" height="480"></canvas><br>
+<button onclick="key('up')">Swipe ↑</button><button onclick="key('down')">Swipe ↓</button>
+<button onclick="key('tap')">Tap</button><button onclick="key('hold')">Hold</button>
+<script>
+const sessions=[
+ {status:"r",waiting:false,title:"Fix login bug"},
+ {status:"w",waiting:true,title:"Add Mira glasses app"},
+ {status:"i",waiting:false,title:"Write release notes"},
+ {status:"e",waiting:false,title:"Flaky test hunt"},
+];
+let screen="list",sel=0,scroll=0,optSel=0;
+const detail={title:"Add Mira glasses app",status:"w",body:"The Mira app builds and the preview is ready. Next I need your approval to run the installer, then I can open the pull request. The phone companion polls every 15 seconds and keeps the pairing token only in memory."};
+const decide={kind:"P",prompt:"Run: brew install platformio (installs a build tool)",options:["Allow once","Allow always","Reject"]};
+const ctx=document.getElementById("c").getContext("2d");
+function wrap(text,w){const words=text.split(/\s+/);const lines=[];let line="";for(const word of words){const t=line?line+" "+word:word;if(ctx.measureText(t).width>w&&line){lines.push(line);line=word;}else line=t;}if(line)lines.push(line);return lines;}
+function draw(){
+ ctx.fillStyle="#000";ctx.fillRect(0,0,640,480);ctx.fillStyle="#fff";ctx.textBaseline="top";
+ if(screen==="list"){
+  ctx.font="32px system-ui";ctx.fillText("Birdsong",20,14);ctx.font="18px system-ui";ctx.fillStyle="#999";ctx.fillText("Sessions",500,22);ctx.fillStyle="#fff";
+  sessions.forEach((s,i)=>{const y=64+i*50;if(i===sel){ctx.fillStyle="#333";ctx.beginPath();ctx.roundRect(12,y-4,616,44,8);ctx.fill();ctx.fillStyle="#fff";}ctx.font="24px system-ui";ctx.fillText((s.waiting?"! ":s.status==="r"?"> ":"  ")+s.title,24,y+4);});
+  ctx.font="18px system-ui";ctx.fillStyle="#777";ctx.fillText("Swipe: choose   Tap: open   Hold: refresh",20,448);
+ } else if(screen==="detail"){
+  ctx.font="24px system-ui";ctx.fillText(detail.title,20,14);ctx.font="18px system-ui";ctx.fillStyle="#999";ctx.fillText(detail.status==="w"?"Waiting for you":"Idle",20,46);ctx.fillStyle="#fff";
+  ctx.font="18px system-ui";wrap(detail.body,600).slice(scroll,scroll+13).forEach((l,i)=>ctx.fillText(l,20,78+i*24));
+  ctx.fillStyle="#777";ctx.fillText("Swipe: read   Tap: answer   Hold: dictate",20,448);
+ } else if(screen==="decide"){
+  ctx.font="32px system-ui";ctx.fillText(decide.kind==="P"?"Approve this?":"Answer this?",20,14);ctx.font="18px system-ui";ctx.fillStyle="#bbb";wrap(decide.prompt,600).forEach((l,i)=>ctx.fillText(l,20,60+i*22));ctx.fillStyle="#fff";
+  decide.options.forEach((o,i)=>{const y=180+i*52;if(i===optSel){ctx.fillStyle="#333";ctx.beginPath();ctx.roundRect(12,y-4,616,44,8);ctx.fill();ctx.fillStyle="#fff";}ctx.font="24px system-ui";ctx.fillText(o,24,y+4);});
+  ctx.font="18px system-ui";ctx.fillStyle="#777";ctx.fillText("Swipe: choose   Tap: confirm   Hold: back",20,448);
+ } else {
+  ctx.font="24px system-ui";wrap("Sent in preview — nothing was approved for real.",560).forEach((l,i)=>ctx.fillText(l,40,180+i*28));
+  ctx.font="18px system-ui";ctx.fillStyle="#777";ctx.fillText("Tap to continue",240,448);
+ }
+}
+function key(k){
+ if(screen==="list"){ if(k==="up")sel=Math.max(0,sel-1); if(k==="down")sel=Math.min(sessions.length-1,sel+1); if(k==="tap"&&sessions[sel]){detail.title=sessions[sel].title;detail.status=sessions[sel].waiting?"w":"i";screen="detail";} if(k==="hold"){} }
+ else if(screen==="detail"){ if(k==="up")scroll=Math.max(0,scroll-6); if(k==="down")scroll+=6; if(k==="tap")screen=detail.status==="w"?"decide":"list"; if(k==="hold")alert("Preview: dictation would start here."); }
+ else if(screen==="decide"){ if(k==="up")optSel=Math.max(0,optSel-1); if(k==="down")optSel=Math.min(decide.options.length-1,optSel+1); if(k==="tap")screen="notice"; if(k==="hold")screen="detail"; }
+ else if(k==="tap")screen="list";
+ draw();
+}
+addEventListener("keydown",e=>{ if(e.key==="ArrowUp"||e.key==="w")key("up"); else if(e.key==="ArrowDown"||e.key==="s")key("down"); else if(e.key==="Enter")key("tap"); else if(e.key==="h")key("hold"); });
+draw();
+</script></body></html>

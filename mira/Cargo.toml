@@ -1,0 +1,24 @@
+[package]
+name = "birdsong-mira"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+miralib = "0.1"
+
+# What the MIRA app shows and installs. `icon` may name a PNG; `page` an HTML file for the phone.
+[package.metadata.mira]
+name = "Birdsong"
+page = "phone.html"
+
+[package.metadata.mira.permissions]
+sound = true
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
