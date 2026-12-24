@@ -74,8 +74,5 @@ export const fcmKeyEncPath = dataPath("fcm-key.enc");
 /** Phones and tablets registered for a push when a turn finishes. */
 export const pushDevicesPath = dataPath("push-devices.json");
 
-/** Live Activity push tokens, one per running session activity on each iPhone. */
-export const liveActivityTokensPath = dataPath("live-activity-tokens.json");
-
 /** Content-addressed images from tool results, shared by every session. */
 export const imagesDir = dataPath("images");

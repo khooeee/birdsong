@@ -28,21 +28,6 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
 targets:
-  BirdsongWidgets:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: BirdsongWidgets
-      - path: Birdsong/LiveActivity/SessionActivityAttributes.swift
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.khooeee.birdsong.widgets
-        CODE_SIGN_ENTITLEMENTS: ""
-    info:
-      path: BirdsongWidgets/Info.plist
-      properties:
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   Birdsong:
     type: application
     platform: iOS
@@ -55,7 +40,6 @@ targets:
         excludes:
           - "**/*.entitlements"
     dependencies:
-      - target: BirdsongWidgets
       - package: Runestone
       - package: TreeSitterLanguages
         product: TreeSitterBashRunestone
@@ -108,9 +92,6 @@ targets:
         # Voice keeps hearing and talking with the screen locked or another app open. CallKit refuses to start voice's
         # call (error "unentitled") without voip.
         UIBackgroundModes: [audio, voip]
-        # Running sessions show on the Lock Screen and in the Dynamic Island.
-        NSSupportsLiveActivities: true
-        NSSupportsLiveActivitiesFrequentUpdates: true
         UIApplicationSupportsIndirectInputEvents: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

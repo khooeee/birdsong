@@ -17,7 +17,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         coordinator.start()
         window.tintColor = UIColor(resource: .accent)
         window.makeKeyAndVisible()
-        if let url = connectionOptions.urlContexts.first?.url { coordinator.openLink(url) }
+        if let url = connectionOptions.urlContexts.first?.url { coordinator.openPairingLink(url) }
         if let notification = connectionOptions.notificationResponse?.notification {
             coordinator.openNotification(notification)
         }
@@ -28,6 +28,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        if let url = URLContexts.first?.url { coordinator?.openLink(url) }
+        if let url = URLContexts.first?.url { coordinator?.openPairingLink(url) }
     }
 }
