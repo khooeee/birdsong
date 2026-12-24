@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
 
 private const val INDICATOR_MILLIS = 1500L
 
-/** Header zoom out / zoom in buttons for transcript text; each press briefly shows the new size beneath them. */
+/** Header zoom out / zoom in buttons for transcript and session list text; each press briefly shows the new size beneath them. */
 @Composable
 fun ZoomControls(textScale: TextScaleState) {
     var shown by remember { mutableStateOf(false) }
