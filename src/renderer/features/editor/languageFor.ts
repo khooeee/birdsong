@@ -1,6 +1,6 @@
 import { LanguageDescription } from "@codemirror/language";
-import { languages } from "@codemirror/language-data";
 import type { Extension } from "@codemirror/state";
+import { codeLanguages } from "../syntax/codeLanguages";
 
 const extensionAliases: Record<string, string> = {
   pyi: "py",
@@ -16,8 +16,8 @@ export async function languageFor(path: string, source = ""): Promise<Extension>
   const name = path.slice(path.lastIndexOf("/") + 1);
   const extension = /\.([^.]+)$/.exec(name)?.[1].toLowerCase();
   const normalized = extension ? `file.${extensionAliases[extension] ?? extension}` : name;
-  const description = LanguageDescription.matchFilename(languages, name)
-    ?? LanguageDescription.matchFilename(languages, normalized)
+  const description = LanguageDescription.matchFilename(codeLanguages, name)
+    ?? LanguageDescription.matchFilename(codeLanguages, normalized)
     ?? scriptLanguage(source);
   if (!description) return [];
   try {
@@ -42,5 +42,5 @@ function scriptLanguage(source: string): LanguageDescription | null {
     : interpreter === "ruby" ? "Ruby"
     : interpreter === "perl" ? "Perl"
     : null;
-  return language ? LanguageDescription.matchLanguageName(languages, language, false) : null;
+  return language ? LanguageDescription.matchLanguageName(codeLanguages, language, false) : null;
 }

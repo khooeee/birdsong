@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { LanguageDescription } from "@codemirror/language";
-import { languages } from "@codemirror/language-data";
 import { classHighlighter, highlightCode } from "@lezer/highlight";
 import type { GitDiffHunk, GitDiffLine } from "../../../shared/gitDiff";
+import { codeLanguages } from "../syntax/codeLanguages";
 
 interface Token { from: number; to: number; className: string }
 const EMPTY = new Map<GitDiffLine, Token[]>();
@@ -13,7 +13,7 @@ export function useDiffSyntax(path: string, hunks: GitDiffHunk[]) {
   useEffect(() => {
     let cancelled = false;
     setSyntax(EMPTY);
-    const description = LanguageDescription.matchFilename(languages, path.split("/").at(-1) ?? path);
+    const description = LanguageDescription.matchFilename(codeLanguages, path.split("/").at(-1) ?? path);
     if (!description) return;
     void description.load().then(({ language }) => {
       if (cancelled) return;

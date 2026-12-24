@@ -10,6 +10,7 @@ import TreeSitterJSONRunestone
 import TreeSitterMarkdownInlineRunestone
 import TreeSitterMarkdownRunestone
 import TreeSitterPythonRunestone
+import TreeSitterRattleRunestone
 import TreeSitterRustRunestone
 import TreeSitterSwiftRunestone
 import TreeSitterTOMLRunestone
@@ -55,6 +56,8 @@ final class EditorLanguages: TreeSitterLanguageProvider, Sendable {
         case "html", "htm": .html
         case "go": .go
         case "rs", "rust": .rust
+        case "rt", "rattle": .rattle
+        case "antt": .antt
         case "toml": .toml
         case "java": .java
         default: nil

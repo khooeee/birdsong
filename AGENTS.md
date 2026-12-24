@@ -66,6 +66,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |
 | Files: tree and editor, and opening files from Finder or the `birdsong` command into Home | `files/` (Finder: `installFinderOpen.ts`; both: `FileOpenQueue.ts`), `control/openFilesRoute.ts`, `workingFolders/`; Finder registration in `forge.config.ts`; the command in `assets/cli/`, installed by `terminalCommand/` | `explorer/` (opening into Home: `useHomeFiles.ts`), `editor/`, `files/`, `settings/TerminalCommandFields.tsx` (Settings → Terminal) | `Files/` | `files/` |
+| Code colors by language, including Rattle (`.rt`) and AnTT (`.antt`) | — | `syntax/` (`codeLanguages.ts` is the one list for the editor, diffs and Markdown previews) | `Files/EditorLanguages.swift`, `ios/Packages/TreeSitterRattle/` (vendored grammars, see its `NOTICE.md`) | `files/TextMate.kt`, `assets/textmate/` (vendored grammars, see its `NOTICE.md`) |
 | Diff | `git/` | `diff/` | `Diff/` | `diff/` |
 | Find in History | `find/` | `find/` | `Find/` | `find/` |
 | Continue with: switch a session's agent in place | `sessions/continueSession.ts`, `handoff/` (brief, forks from before a switch) | `sessions/ResumeElsewhereItem.tsx`, `chat/HandoffTurn.tsx` | `Sessions/ContinueWithMenu.swift`, `Transcript/TranscriptMoreMenu.swift`, `Transcript/TranscriptHandoffCell.swift` | `sessions/SessionMenu.kt`, `transcript/HandoffDivider.kt` |

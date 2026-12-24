@@ -1,12 +1,12 @@
 import { LanguageDescription } from "@codemirror/language";
-import { languages } from "@codemirror/language-data";
 import { classHighlighter, highlightCode } from "@lezer/highlight";
+import { codeLanguages } from "../syntax/codeLanguages";
 
 /** Load a fence's grammar on demand; keep unknown or very large blocks as plain text. */
 export async function highlightMarkdownCode(source: string, name: string) {
   if (!name || !source || source.length > 200_000) return null;
-  const description = LanguageDescription.matchLanguageName(languages, name, false)
-    ?? languages.find((language) => language.extensions.includes(name.toLowerCase()));
+  const description = LanguageDescription.matchLanguageName(codeLanguages, name, false)
+    ?? codeLanguages.find((language) => language.extensions.includes(name.toLowerCase()));
   if (!description) return null;
   try {
     const { language } = await description.load();
