@@ -25,6 +25,40 @@
   box-shadow: none;
 }
 
+.find-sessions-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.find-sessions-type {
+  display: flex;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--font-ui-size);
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.find-sessions-type span {
+  font-variant-numeric: tabular-nums;
+}
+
+.find-sessions-type:hover {
+  background: color-mix(in srgb, var(--codex) 12%, transparent);
+}
+
+.find-sessions-type[aria-pressed="true"] {
+  border-color: var(--codex);
+  background: color-mix(in srgb, var(--codex) 22%, transparent);
+  color: var(--emphasized-text);
+}
+
 .find-sessions-results {
   display: flex;
   flex-direction: column;
@@ -47,6 +81,14 @@
   text-align: center;
   color: var(--text);
   min-height: 48px;
+}
+
+.find-sessions-reveal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .find-sessions-toolbar {

@@ -1,15 +1,10 @@
 package com.khooeee.birdsong.find
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -35,15 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.network.rethrowIfCancelled
-import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.EmptyState
 import com.khooeee.birdsong.ui.LargeDialog
 import com.khooeee.birdsong.ui.submitOnEnter
@@ -52,6 +42,9 @@ import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
+
+/** With more sessions than this, their matches start collapsed. */
+private const val MAX_OPEN_SESSIONS = 5
 
 /** Searches all past and active sessions on the Mac and opens the chosen match. */
 @Composable
@@ -67,20 +60,20 @@ fun FindInHistoryDialog(
     var scanned by remember { mutableIntStateOf(0) }
     var totalSessions by remember { mutableIntStateOf(0) }
     var hits by remember { mutableStateOf<List<FindInSessionsHit>>(emptyList()) }
-    var groups by remember { mutableStateOf<List<FindHitGroup>>(emptyList()) }
-    var collapsed by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val types = rememberShownFindTypes()
+    val shownTypes = types.all
+    val counts = remember(hits) { hits.groupingBy { FindHitType.of(it.role) }.eachCount() }
+    val shownHits = remember(hits, shownTypes) { hits.filter { FindHitType.of(it.role) in shownTypes } }
+    val groups = remember(shownHits) { FindHitGroup.group(shownHits) }
+    /** Sessions opened or collapsed by hand; the rest follow how many sessions show. */
+    var openChoices by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var activeSearchId by remember { mutableStateOf<String?>(null) }
     var searchJob by remember { mutableStateOf<Job?>(null) }
     val focusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
-    fun publishHits(next: List<FindInSessionsHit>) {
-        val grouped = FindHitGroup.group(next)
-        hits = next
-        groups = grouped
-        collapsed = if (grouped.size <= 5) emptySet() else grouped.mapTo(mutableSetOf()) { it.sessionId }
-    }
+    fun isOpen(sessionId: String) = openChoices[sessionId] ?: (groups.size <= MAX_OPEN_SESSIONS)
 
     fun runSearch() {
         val needle = query.trim()
@@ -94,8 +87,8 @@ fun FindInHistoryDialog(
         totalSessions = 0
         errorMessage = null
         hits = emptyList()
-        groups = emptyList()
-        collapsed = emptySet()
+        openChoices = emptyMap()
+        types.hideRevealed()
 
         val pending = mutableListOf<FindInSessionsHit>()
         searchJob = scope.launch {
@@ -114,7 +107,7 @@ fun FindInHistoryDialog(
                         }
                     }
                 searching = false
-                publishHits(pending.toList())
+                hits = pending.toList()
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
                 searching = false
@@ -130,8 +123,8 @@ fun FindInHistoryDialog(
 
     val trimmed = query.trim()
     val queryMatches = searchedQuery != null && searchedQuery == trimmed
-    val showToggleAll = !searching && groups.isNotEmpty() && hits.size < 1000
-    val allCollapsed = groups.isNotEmpty() && groups.all { it.sessionId in collapsed }
+    val showToggleAll = !searching && groups.isNotEmpty() && shownHits.size < 1000
+    val allCollapsed = groups.isNotEmpty() && groups.none { isOpen(it.sessionId) }
 
     LargeDialog("Find in History", onDismiss) {
         Row(
@@ -163,6 +156,12 @@ fun FindInHistoryDialog(
                 Text("Search")
             }
         }
+        FindTypeButtons(
+            shown = shownTypes,
+            counts = counts.takeIf { !searching && queryMatches && hits.isNotEmpty() },
+            onToggle = types::toggle,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l),
+        )
         if (searching || showToggleAll) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
@@ -175,7 +174,7 @@ fun FindInHistoryDialog(
                     }) { Text("Show results now") }
                 } else {
                     TextButton(onClick = {
-                        collapsed = if (allCollapsed) emptySet() else groups.mapTo(mutableSetOf()) { it.sessionId }
+                        openChoices = openChoices + groups.associate { it.sessionId to allCollapsed }
                     }) { Text(if (allCollapsed) "Expand all" else "Collapse all") }
                 }
             }
@@ -193,76 +192,15 @@ fun FindInHistoryDialog(
                 }
                 errorMessage != null -> EmptyState("Search failed", errorMessage)
                 !queryMatches -> EmptyState("Type a query and press Enter.")
-                groups.isEmpty() -> EmptyState("No matches")
+                hits.isEmpty() -> EmptyState("No matches")
+                groups.isEmpty() -> HiddenFindMatches(shownTypes, counts, onReveal = types::reveal)
                 else -> FindResultsList(
                     groups = groups,
-                    collapsed = collapsed,
+                    isOpen = ::isOpen,
                     query = searchedQuery.orEmpty(),
-                    onToggleGroup = { id ->
-                        collapsed = if (id in collapsed) collapsed - id else collapsed + id
-                    },
+                    onToggleGroup = { id -> openChoices = openChoices + (id to !isOpen(id)) },
                     onSelect = onSelect,
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FindResultsList(
-    groups: List<FindHitGroup>,
-    collapsed: Set<String>,
-    query: String,
-    onToggleGroup: (String) -> Unit,
-    onSelect: (FindInSessionsHit) -> Unit,
-) {
-    val context = LocalContext.current
-    LazyColumn(Modifier.fillMaxSize()) {
-        for (group in groups) {
-            val isOpen = group.sessionId !in collapsed
-            item(key = "group:${group.sessionId}", contentType = "group") {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onToggleGroup(group.sessionId) }
-                        .padding(horizontal = Spacing.l, vertical = Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    Icon(
-                        if (isOpen) BirdsongIcons.ChevronDown else BirdsongIcons.ChevronRight,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        group.title,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!isOpen) {
-                        group.hits.firstOrNull()?.let { first ->
-                            Text(
-                                formatTimestamp(context, first.at),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                HorizontalDivider()
-            }
-            if (isOpen) {
-                itemsIndexed(
-                    group.hits,
-                    key = { index, hit -> "${hit.sessionId}:${hit.eventId}:$index" },
-                    contentType = { _, _ -> "hit" },
-                ) { _, hit ->
-                    FindHitRow(hit, query) { onSelect(hit) }
-                    HorizontalDivider()
-                }
             }
         }
     }
