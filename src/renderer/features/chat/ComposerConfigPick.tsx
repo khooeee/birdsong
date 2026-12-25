@@ -4,6 +4,7 @@ import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
 import type { ChoiceKind } from "../choicePicker/choiceKind";
 import { ChoicePopup } from "../choicePicker/ChoicePopup";
 import { choiceRows } from "../choicePicker/choiceRows";
+import { ModalSelect } from "../modals/ModalSelect";
 import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 interface Props {
@@ -65,9 +66,9 @@ export function ComposerConfigPick({ sessionId, kind, label, onError }: Props) {
           {kind === "model" && selects.filter((option) => option.category === "model_config").map((setting) => (
             <label key={setting.id} className="choice-popup-setting">
               {setting.name}
-              <select value={setting.currentValue} onChange={(event) => choose(setting.id, event.target.value)}>
+              <ModalSelect value={setting.currentValue} onChange={(event) => choose(setting.id, event.target.value)}>
                 {choiceRows(setting).map(({ value, name }) => <option key={value} value={value}>{name}</option>)}
-              </select>
+              </ModalSelect>
             </label>
           ))}
         </ChoicePopup>

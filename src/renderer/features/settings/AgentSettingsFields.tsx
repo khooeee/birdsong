@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { ModalSelect } from "../modals/ModalSelect";
 import { AgentOrderList } from "./AgentOrderList";
 import { SettingsCard } from "./SettingsCard";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
@@ -13,14 +14,14 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         <div className="settings-field">
           <label data-settings-search="Agent permissions">
             When an agent asks to run a tool or edit a file
-            <select
+            <ModalSelect
               value={draft.askAgentPermissions ? "ask" : "auto"}
               disabled={busy}
               onChange={(e) => onChange({ askAgentPermissions: e.target.value === "ask" })}
             >
               <option value="auto">Auto-approve</option>
               <option value="ask">Ask me</option>
-            </select>
+            </ModalSelect>
           </label>
         </div>
         <div className="settings-check-with-note">
