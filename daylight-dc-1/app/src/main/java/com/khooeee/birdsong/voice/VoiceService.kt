@@ -39,15 +39,16 @@ class VoiceService : Service() {
             return START_NOT_STICKY
         }
         // Always in the foreground before stopping: a service started that way and stopped first crashes the app.
-        val sessionId = intent?.getStringExtra(MainActivity.EXTRA_SESSION_ID)
-        val initial = notification(sessionId, voice.status.value.micPaused)
+        val initial = voice.status.value.let { notification(it.sessionId, it.micPaused) }
         ServiceCompat.startForeground(this, ID, initial, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         watch?.cancel()
         watch = scope.launch {
             voice.status.takeWhile { it.state != VoiceState.Off }
-                .map { it.micPaused }
+                .map { it.sessionId to it.micPaused }
                 .distinctUntilChanged()
-                .collect { paused -> getSystemService(NotificationManager::class.java).notify(ID, notification(sessionId, paused)) }
+                .collect { (sessionId, paused) ->
+                    getSystemService(NotificationManager::class.java).notify(ID, notification(sessionId, paused))
+                }
             stopSelf()
         }
         return START_NOT_STICKY
@@ -86,9 +87,8 @@ class VoiceService : Service() {
         private const val OPEN_ACTION = "com.khooeee.birdsong.OPEN_VOICE_SESSION"
 
         /** Call while the app is in front: Android only lets a foreground app start using the mic. */
-        fun start(context: Context, sessionId: String) {
-            val intent = Intent(context, VoiceService::class.java).putExtra(MainActivity.EXTRA_SESSION_ID, sessionId)
-            context.startForegroundService(intent)
+        fun start(context: Context) {
+            context.startForegroundService(Intent(context, VoiceService::class.java))
         }
     }
 }

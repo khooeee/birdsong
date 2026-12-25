@@ -29,6 +29,12 @@ export class DesktopVoiceLink {
     await this.deps.connect();
   }
 
+  /** Voice stays on and goes to another session, with the mic paused or not as it was. */
+  async move(sessionId: string): Promise<void> {
+    this.deps.begin(sessionId);
+    await this.deps.connect();
+  }
+
   /** Only the current peer's button can resume, even if a stale click arrives after a handoff. */
   setMicPaused(sessionId: string, paused: boolean): void {
     const status = this.deps.status();

@@ -9,7 +9,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,7 +20,7 @@ import com.khooeee.birdsong.ui.BirdsongIcons
 
 /**
  * The header waveform toggles voice, shows the agent’s activity and explains failures.
- * The button is filled while live, gray while connecting and outlined when a tap moves voice here.
+ * The button is filled while live and gray while connecting. Voice that is on follows the open session.
  */
 @Composable
 fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) {
@@ -41,8 +40,7 @@ fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) 
     }
 
     val state = if (status.sessionId == sessionId) status.state else VoiceState.Off
-    val elsewhere = status.voicedId.let { it != null && it != sessionId }
-    val label = if (state != VoiceState.Off) "Stop voice" else if (elsewhere) "Move voice here" else "Start voice"
+    val label = if (state != VoiceState.Off) "Stop voice" else "Start voice"
     if (state is VoiceState.Live) {
         val paused = status.micPaused
         val listen = { voice.toggleListening(sessionId) }
@@ -53,11 +51,7 @@ fun VoiceButton(voice: VoiceController, client: VoiceClient, sessionId: String) 
         }
     }
     when (state) {
-        VoiceState.Off -> if (elsewhere) {
-            OutlinedIconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
-        } else {
-            IconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
-        }
+        VoiceState.Off -> IconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
         VoiceState.Connecting -> FilledTonalIconButton(onClick = toggle) { Icon(BirdsongIcons.Voice, label) }
         is VoiceState.Live -> FilledIconButton(onClick = toggle) { Icon(icon(state.activity), label) }
     }

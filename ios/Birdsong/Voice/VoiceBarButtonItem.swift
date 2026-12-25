@@ -1,7 +1,7 @@
 import UIKit
 
 /// The navigation bar waveform toggles voice, shows the agent’s activity and explains failures.
-/// A plain indigo waveform moves voice here from another session.
+/// Voice that is on follows the open session, so its screen calls `follow()` when it appears.
 final class VoiceBarButtonItem: UIBarButtonItem {
     let listening = UIBarButtonItem()
     private let voice: VoiceController
@@ -26,6 +26,10 @@ final class VoiceBarButtonItem: UIBarButtonItem {
 
     @objc private func tapped() {
         voice.toggle(sessionId: sessionId, title: callTitle)
+    }
+
+    func follow() {
+        voice.follow(sessionId: sessionId, title: callTitle)
     }
 
     /// The call's name on the lock screen: the session's title, as its screen shows it.
@@ -53,7 +57,6 @@ final class VoiceBarButtonItem: UIBarButtonItem {
 
     private func update() {
         let isVoiceOn = voice.isOn(sessionId: sessionId)
-        let isElsewhere = !isVoiceOn && voice.state != .off
         if isVoiceOn, case .live = voice.state {
             listening.isHidden = false
             listening.image = UIImage(systemName: voice.micPaused ? "mic.slash.fill" : "mic.fill")
@@ -63,7 +66,7 @@ final class VoiceBarButtonItem: UIBarButtonItem {
             listening.isHidden = true
         }
         style = isVoiceOn ? .prominent : .plain
-        tintColor = isVoiceOn || isElsewhere ? .systemIndigo : nil
+        tintColor = isVoiceOn ? .systemIndigo : nil
         removeAllSymbolEffects()
         switch isVoiceOn ? voice.state : .off {
         case .off, .live(.idle):
@@ -78,7 +81,7 @@ final class VoiceBarButtonItem: UIBarButtonItem {
             setSymbol("waveform")
             addSymbolEffect(.variableColor.iterative)
         }
-        accessibilityLabel = isVoiceOn ? "Stop Voice" : isElsewhere ? "Move Voice Here" : "Start Voice"
+        accessibilityLabel = isVoiceOn ? "Stop Voice" : "Start Voice"
     }
 
     private func setSymbol(_ name: String) {

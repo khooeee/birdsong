@@ -128,10 +128,11 @@ class MainViewModel(
         return mutableList.value?.all?.firstOrNull { it.id == id }
     }
 
-    /** Opens a session, from the rail, an alert, or one just started; it shows once the rail lists it. */
+    /** Opens a session, from the rail, an alert, or one just started, and voice follows; it shows once the rail lists it. */
     fun select(id: String) {
         if (mutableList.value?.all?.firstOrNull { it.id == id }?.isHome != true) lastNonHomeId = id
         mutableSelected.value = id
+        voice.follow(id)
         keepUnread = null
         notifications.cancel(id)
         mutableList.value?.let { mutableList.value = keptRead(it) }
