@@ -8,15 +8,18 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
   return (
     <SettingsCard title="Tailscale">
       <div className="settings-field">
-        <label className="modal-check">
-          <input
-            type="checkbox"
-            checked={draft.remoteEnabled}
-            disabled={busy}
-            onChange={(e) => onToggle(e.target.checked)}
-          />
-          Allow the mobile apps over Tailscale
-        </label>
+        <div className="settings-check-with-note">
+          <label className="modal-check">
+            <input
+              type="checkbox"
+              checked={draft.remoteEnabled}
+              disabled={busy}
+              onChange={(e) => onToggle(e.target.checked)}
+            />
+            Allow the mobile apps over Tailscale
+          </label>
+          <div className="settings-note">Applies right away. No need to save.</div>
+        </div>
         <label>
           Tailscale HTTPS port
           <input
