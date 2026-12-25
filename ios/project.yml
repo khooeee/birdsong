@@ -40,6 +40,7 @@ targets:
         excludes:
           - "**/*.entitlements"
     dependencies:
+      - target: BirdsongShare
       - package: Runestone
       - package: TreeSitterLanguages
         product: TreeSitterBashRunestone
@@ -114,3 +115,79 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 
+  # Birdsong in other apps' share menus: sends a link, text or screenshots to a session on the Mac.
+  BirdsongShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BirdsongShare
+        type: syncedFolder
+        excludes:
+          - "**/*.entitlements"
+          - Info.plist
+      # The app's pairing, requests, images and form pieces, compiled into the extension too.
+      - path: Birdsong/Assets.xcassets
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Models/SessionAgent.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Network/HTTPConnection.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Network/PinnedCertificate.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Network/ServerConfig.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Network/ServerError.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Network/WrongMacError.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Pairing/PairingStore.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/AgentMenuButton.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/FormErrorLabel.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/PlaceholderTextView.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/RecentFoldersButton.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UIContentUnavailableConfiguration+Message.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UILabel+FormLabel.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UIStackView+Card.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UITextField+FormField.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UIView+EdgeConstraints.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UIViewController+DismissButton.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Shared/UIViewController+FormSheet.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Transcript/PromptImage.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Transcript/PromptPaths.swift
+        group: BirdsongShare/FromApp
+    settings:
+      base:
+        # Always the app's bundle id plus .share, as iOS requires.
+        PRODUCT_BUNDLE_IDENTIFIER: $(inherited).share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: BirdsongShare/BirdsongShare.entitlements
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: BirdsongShare/Info.plist
+      properties:
+        CFBundleDisplayName: Birdsong
+        NSLocalNetworkUsageDescription: Connect to Birdsong on your Mac when both are on the same network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareNavigationController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 5

@@ -18,7 +18,8 @@ enum PromptPaths {
         return (next, range.location + (inserted as NSString).length)
     }
 
-    private static func quoted(_ path: String) -> String {
+    /// One path as the prompt takes it: quoted when it holds spaces, quotes or backslashes.
+    static func quoted(_ path: String) -> String {
         guard path.contains(where: { $0.isWhitespace || $0 == "'" || $0 == "\"" || $0 == "\\" }) else { return path }
         return "\"" + path.replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }

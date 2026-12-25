@@ -7,6 +7,7 @@ import com.khooeee.birdsong.model.ResetCreditReply
 import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
+import com.khooeee.birdsong.model.SessionList
 import com.khooeee.birdsong.model.SessionMcpChoices
 import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
@@ -45,10 +46,14 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions"))
     }
 
+    /** The rail as it is now; the app follows it live over `events`, and the share window reads it once. */
+    suspend fun sessions(): SessionList = http.sendJson(listOf("sessions"))
+
     /**
      * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
      * The [prompt] is the first message. A [shell] command runs on the Mac.
-     * Without a [title], agents that title sessions replace the placeholder one.
+     * Without a [title], agents that title sessions replace the placeholder one; [autoTitle] lets them replace a
+     * given one too.
      * Without a [modelValue] and [effortValue], the agent starts with its last ones on the Mac.
      */
     suspend fun createSession(
@@ -62,6 +67,7 @@ class BirdsongClient(val config: ServerConfig) {
         mcpServersOff: List<String>? = null,
         modelValue: String? = null,
         effortValue: String? = null,
+        autoTitle: Boolean = agent.generatesTitles && title == null,
     ): Session {
         val body = buildJsonObject {
             put("agent", agent.raw)
@@ -71,7 +77,7 @@ class BirdsongClient(val config: ServerConfig) {
             prompt?.let { put("prompt", it) }
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
-            put("autoTitle", agent.generatesTitles && title == null)
+            put("autoTitle", autoTitle)
             mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
             modelValue?.let { put("modelValue", it) }
             effortValue?.let { put("effortValue", it) }
