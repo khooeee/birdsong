@@ -139,7 +139,8 @@
   border-radius: 6px;
   background: transparent;
   color: var(--emphasized-text);
-  padding: 6px 8px;
+  /* The right side matches a hit's padding and border, so their times line up. */
+  padding: 6px 11px 6px 8px;
   text-align: left;
   cursor: pointer;
 }
@@ -167,17 +168,27 @@
   word-break: break-word;
 }
 
-.find-sessions-group-time {
+.find-sessions-group-toggle .find-sessions-time {
   margin-left: auto;
+}
+
+/* Wide enough for the longest date ("12/28/2026", "2026. 12. 28.") and time ("12:48 AM"). */
+.find-sessions-time {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  width: 84px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  line-height: 1.6;
   color: var(--text);
 }
 
+/* Columns: the text, the chip (fits the widest, "Assistant") and the time. */
 .find-sessions-hit {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  align-items: start;
   gap: 8px;
   width: 100%;
   text-align: left;
@@ -195,19 +206,10 @@
 }
 
 .find-sessions-hit .kind-pill {
-  flex-shrink: 0;
-}
-
-.find-sessions-hit-time {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  line-height: 1.6;
+  justify-self: start;
 }
 
 .find-sessions-hit-snippet {
-  flex: 1;
-  min-width: 0;
   font-family: var(--font-prose);
   font-size: 13px;
   line-height: 1.45;

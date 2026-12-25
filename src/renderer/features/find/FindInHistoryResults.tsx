@@ -1,6 +1,6 @@
 import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
-import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
 import { boldQueryMatches } from "./boldQueryMatches";
+import { FindHitTime } from "./FindHitTime";
 import { HiddenFindMatches } from "./HiddenFindMatches";
 import type { useFindInHistorySearch } from "./useFindInHistorySearch";
 
@@ -69,11 +69,7 @@ export function FindInHistoryResults({
                   />
                 </svg>
                 <span className="find-sessions-group-title">{group.title}</span>
-                {!groupOpen && (
-                  <span className="find-sessions-group-time">
-                    {formatDetailTimestamp(group.hits[0]?.at ?? 0)}
-                  </span>
-                )}
+                {!groupOpen && <FindHitTime at={group.hits[0]?.at ?? 0} />}
               </button>
               {groupOpen && group.hits.map((hit) => {
                 const index = search.visibleHits.indexOf(hit);
@@ -92,7 +88,7 @@ export function FindInHistoryResults({
                       {boldQueryMatches(hit.snippet, search.searchedQuery ?? "")}
                     </div>
                     <span className="kind-pill">{hit.role}</span>
-                    <span className="find-sessions-hit-time">{formatDetailTimestamp(hit.at)}</span>
+                    <FindHitTime at={hit.at} />
                   </button>
                 );
               })}
