@@ -87,6 +87,7 @@ final class PairViewController: UIViewController {
                 row.axis = .horizontal
                 row.spacing = 8
                 row.alignment = .center
+                row.distribution = .fill
                 let button = UIButton(
                     configuration: .tinted(),
                     primaryAction: UIAction(title: "Switch to \(config.displayName)") { [weak self] _ in
@@ -94,7 +95,8 @@ final class PairViewController: UIViewController {
                     }
                 )
                 button.contentHorizontalAlignment = .leading
-                button.setContentHuggingPriority(.defaultLow, for: .horizontal)
+                button.setContentHuggingPriority(UILayoutPriority(rawValue: 1), for: .horizontal)
+                button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
                 row.addArrangedSubview(button)
                 var deleteConfig = UIButton.Configuration.plain()
                 deleteConfig.image = UIImage(systemName: "trash")
@@ -104,6 +106,9 @@ final class PairViewController: UIViewController {
                     primaryAction: UIAction { [weak self] _ in self?.delete(config, row: row) }
                 )
                 delete.accessibilityLabel = "Delete \(config.displayName)"
+                delete.setContentHuggingPriority(.required, for: .horizontal)
+                delete.setContentCompressionResistancePriority(.required, for: .horizontal)
+                delete.widthAnchor.constraint(equalToConstant: 44).isActive = true
                 row.addArrangedSubview(delete)
                 connectionActions.append(button)
                 connectionActions.append(delete)
