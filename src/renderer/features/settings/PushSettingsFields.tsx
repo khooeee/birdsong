@@ -31,31 +31,27 @@ export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
             onChange={(e) => onChange({ apnsTeamId: e.target.value })}
           />
         </label>
-        <div className="settings-field">
-          <SecretKeyPicker
-            name="APNs Key"
-            busy={busy}
-            load={window.birdsong.getApnsKeyInfo}
-            pick={window.birdsong.pickApnsKey}
-            remove={window.birdsong.removeApnsKey}
-          />
-          <div className="settings-note">Use the .p8 from the Apple developer portal.</div>
-        </div>
+        <SecretKeyPicker
+          name="APNs Key"
+          hint="Use the .p8 from the Apple developer portal."
+          removeWarning="iPhone alerts stop until you choose a key again. Apple lets you download a .p8 only once, so check you still have the file."
+          busy={busy}
+          load={window.birdsong.getApnsKeyInfo}
+          pick={window.birdsong.pickApnsKey}
+          remove={window.birdsong.removeApnsKey}
+        />
       </div>
       <div className="settings-card-part" role="group" aria-label="Android">
         <h4>Android</h4>
-        <div className="settings-field">
-          <SecretKeyPicker
-            name="FCM Service Account"
-            busy={busy}
-            load={window.birdsong.getFcmKeyInfo}
-            pick={window.birdsong.pickFcmKey}
-            remove={window.birdsong.removeFcmKey}
-          />
-          <div className="settings-note">
-            In the Firebase console, open Project settings → Service accounts → Generate new private key.
-          </div>
-        </div>
+        <SecretKeyPicker
+          name="FCM Service Account"
+          hint="In the Firebase console, open Project settings → Service accounts → Generate new private key."
+          removeWarning="Android alerts stop until you choose a key again."
+          busy={busy}
+          load={window.birdsong.getFcmKeyInfo}
+          pick={window.birdsong.pickFcmKey}
+          remove={window.birdsong.removeFcmKey}
+        />
       </div>
     </SettingsCard>
   );
