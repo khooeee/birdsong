@@ -24,15 +24,27 @@ enum class TapAction {
   Down,      // Next session
 };
 
+struct BatteryStatus {
+  /** 0-100, or -1 when no battery reading is available. */
+  int level = -1;
+  bool charging = false;
+
+  bool operator==(const BatteryStatus& other) const {
+    return level == other.level && charging == other.charging;
+  }
+};
+
 struct TalkView {
   UiState state;
   ShownSession session;
   /** The code while pairing, or why the call failed. */
   String message;
   bool linked;
+  BatteryStatus battery;
 
   bool operator==(const TalkView& other) const {
-    return state == other.state && session == other.session && message == other.message && linked == other.linked;
+    return state == other.state && session == other.session && message == other.message && linked == other.linked &&
+           battery == other.battery;
   }
 };
 
@@ -44,6 +56,7 @@ class TalkScreen {
 
  private:
   void drawHeader(const TalkView& view);
+  int16_t drawBattery(int16_t right, const BatteryStatus& battery);
   void drawMessage(const char* title, const char* line1, const char* line2);
   void drawPairingCode(const String& code);
   void drawSession(const TalkView& view);
