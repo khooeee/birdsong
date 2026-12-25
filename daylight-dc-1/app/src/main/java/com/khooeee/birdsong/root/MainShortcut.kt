@@ -29,6 +29,9 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     SaveFile("saveFile"),
     /** Esc while a file fills Files mode: back to the folders instead of stopping the agent. */
     ShowFolders(null),
+    ZoomIn(null, allowsRepeat = true),
+    ZoomOut(null, allowsRepeat = true),
+    ResetZoom(null),
     ;
 
     companion object {
@@ -51,8 +54,10 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
                 }
             }) return false
             val chord = androidKeyChord(event)
+            val zoom = matchZoomShortcut(chord)
             val shortcut = when {
                 escapeShowsFolders && chord == "Escape" -> ShowFolders
+                zoom != null -> zoom
                 bindings != null -> bindings.match(chord, mode)
                 else -> match(
                     event.keyCode, event.isCtrlPressed, event.isAltPressed,

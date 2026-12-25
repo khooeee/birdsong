@@ -104,7 +104,7 @@ fun MainScreen(
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    // The transcript's zoom buttons also size the rail's text.
+    // The transcript's zoom buttons and the zoom shortcuts also size the rail's text.
     val textScale = rememberTextScale()
 
     LaunchedEffect(tappedSession) {
@@ -139,6 +139,9 @@ fun MainScreen(
             MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
             MainShortcut.SaveFile -> model.saveActiveFile()
             MainShortcut.ShowFolders -> model.showActiveFolders()
+            MainShortcut.ZoomIn -> textScale.onIncrement()
+            MainShortcut.ZoomOut -> textScale.onDecrement()
+            MainShortcut.ResetZoom -> textScale.onReset()
         }
     }
     val currentShortcutAction by rememberUpdatedState(shortcutAction)

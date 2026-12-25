@@ -21,7 +21,7 @@ private const val DEFAULT_SCALE = 1.0f
 private val LocalTextScale = compositionLocalOf<TextScaleState?> { null }
 
 /**
- * The session list, transcript, composer and zoom buttons share one saved scale.
+ * The session list, transcript, composer, zoom buttons and zoom shortcuts share one saved scale.
  * The state only changes with the scale, so readers skip recomposing on unrelated updates.
  */
 @Composable
@@ -32,11 +32,16 @@ fun rememberTextScale(): TextScaleState {
     fun savedScale() = prefs.getFloat(KEY_SCALE, DEFAULT_SCALE)
     var scale by remember { mutableFloatStateOf(savedScale()) }
     return remember(scale) {
-        fun adjust(delta: Float) {
-            scale = (savedScale() + delta).coerceIn(MIN_SCALE, MAX_SCALE)
+        fun save(value: Float) {
+            scale = value.coerceIn(MIN_SCALE, MAX_SCALE)
             prefs.edit().putFloat(KEY_SCALE, scale).apply()
         }
-        TextScaleState(scale, onIncrement = { adjust(SCALE_STEP) }, onDecrement = { adjust(-SCALE_STEP) })
+        TextScaleState(
+            scale,
+            onIncrement = { save(savedScale() + SCALE_STEP) },
+            onDecrement = { save(savedScale() - SCALE_STEP) },
+            onReset = { save(DEFAULT_SCALE) },
+        )
     }
 }
 
@@ -49,6 +54,7 @@ data class TextScaleState(
     val scale: Float,
     val onIncrement: () -> Unit,
     val onDecrement: () -> Unit,
+    val onReset: () -> Unit,
 ) {
     val canIncrement get() = scale < MAX_SCALE
     val canDecrement get() = scale > MIN_SCALE

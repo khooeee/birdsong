@@ -496,6 +496,8 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+2**: Switch between Home's file explorer and the previous session's files
 
+**Ctrl+=** / **Ctrl+-** / **Ctrl+0** on Daylight: Enlarge, shrink or reset the text of the session list, transcript and composer, like the zoom buttons above the transcript. These can't be changed in Settings.
+
 ### Sessions mode
 
 **Cmd/Ctrl+Shift+V**: Toggle voice in the current session, including while the composer is focused. On Windows/Linux, use **Ctrl+V** to paste while this shortcut is active.
