@@ -3,6 +3,7 @@ import UIKit
 /// The rail's right-side actions: New Session and the meatball menu.
 @MainActor
 enum SessionListBarItems {
+    /// Also returns the New Session item, so its enabled state can follow the connection.
     static func rightItems(
         demo: Bool,
         newSession: @escaping () -> Void,
@@ -13,7 +14,7 @@ enum SessionListBarItems {
         snoozeGroups: @escaping () -> [String],
         wakeGroup: @escaping (String) async throws -> Void,
         wakeError: @escaping (Error) -> Void
-    ) -> [UIBarButtonItem] {
+    ) -> (items: [UIBarButtonItem], newSession: UIBarButtonItem) {
         let more = UIBarButtonItem(
             image: UIImage(systemName: "ellipsis"),
             menu: UIMenu(children: [
@@ -58,8 +59,8 @@ enum SessionListBarItems {
         // Right bar items run right to left.
         if demo {
             let exit = UIBarButtonItem(title: "Exit Demo", primaryAction: UIAction { _ in connection() })
-            return [exit, newSessionItem]
+            return ([exit, newSessionItem], newSessionItem)
         }
-        return [more, newSessionItem]
+        return ([more, newSessionItem], newSessionItem)
     }
 }

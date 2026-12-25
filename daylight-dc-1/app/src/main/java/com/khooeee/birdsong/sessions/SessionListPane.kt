@@ -69,6 +69,7 @@ fun SessionListPane(
             RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
             RailTopBar(
                 connectionName = model.client.config.displayName,
+                newSessionEnabled = !connection.unreachable,
                 onNewSession = onNewSession,
                 onFindHistory = onFindHistory,
                 onShowUsage = onShowUsage,

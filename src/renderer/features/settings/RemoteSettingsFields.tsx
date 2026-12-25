@@ -55,9 +55,9 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
     <>
       <TailscaleSettingsFields {...access} onToggle={(remoteEnabled) => void toggle({ remoteEnabled })} />
       <LanSettingsFields {...access} onToggle={(lanEnabled) => void toggle({ lanEnabled })} />
-      <SettingsCard title="Connection">
+      <SettingsCard title="Internal API">
         <label>
-          Local API port
+          Internal API port
           <input
             type="number"
             min={1}

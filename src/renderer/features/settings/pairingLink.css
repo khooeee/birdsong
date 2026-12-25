@@ -1,0 +1,20 @@
+/* The pairing link field reuses the terminal CommandBox's box, so it looks the same;
+   only the textbox inside it is stripped down to plain text. */
+.command-box.pairing-link-box {
+  margin-top: 0;
+}
+
+.modal .pairing-link-box input[type="text"][readonly] {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 1;
+  color: var(--emphasized-text);
+  font-family: monospace;
+}
+
+.modal .pairing-link-box input:not([type="checkbox"]):focus {
+  box-shadow: none;
+}
