@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,17 +27,21 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerConfig
 import kotlinx.coroutines.launch
 
+/** Tap a saved connection to switch to it, or rename or delete it with the buttons beside it. */
 @Composable
 fun SavedServers(
     servers: List<ServerConfig>,
     current: ServerConfig?,
     onSelect: (ServerConfig) -> Unit,
+    /** Gets the connection with its new name. */
+    onRename: (ServerConfig) -> Unit,
     onDelete: (ServerConfig) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (servers.isEmpty()) return
     var error by remember { mutableStateOf<String?>(null) }
     var connecting by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<ServerConfig?>(null) }
     val scope = rememberCoroutineScope()
 
     Column(modifier) {
@@ -70,6 +75,9 @@ fun SavedServers(
                                 }
                             }
                         }
+                        IconButton(onClick = { renaming = server }, enabled = !connecting) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Rename ${server.displayName}")
+                        }
                         IconButton(onClick = { onDelete(server) }, enabled = !connecting) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete ${server.displayName}")
                         }
@@ -79,4 +87,5 @@ fun SavedServers(
             }
         }
     }
+    renaming?.let { server -> RenameConnectionDialog(server, onRename, onDismiss = { renaming = null }) }
 }

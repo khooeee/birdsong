@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,9 +50,19 @@ fun PairForm(
             savedServers.firstOrNull { it.baseUrl == config.baseUrl }?.name ?: ServerConfig.suggestedName(raw)
         }
     }
-    var name by remember(prefill, savedServers) { mutableStateOf(prefill?.let(suggestedName).orEmpty()) }
+    var name by remember(prefill) { mutableStateOf(prefill?.let(suggestedName).orEmpty()) }
     // The name last filled in from a link, so a later paste can replace it but never a name the user typed.
-    var filledName by remember(prefill, savedServers) { mutableStateOf(name) }
+    var filledName by remember(prefill) { mutableStateOf(name) }
+    val fillSuggestedName = {
+        if (name.isEmpty() || name == filledName) {
+            suggestedName(link)?.let {
+                name = it
+                filledName = it
+            }
+        }
+    }
+    // Renaming a saved connection renames it here too, or Connect would bring the old name back.
+    LaunchedEffect(savedServers) { fillSuggestedName() }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -98,12 +109,7 @@ fun PairForm(
             value = link,
             onValueChange = { changed ->
                 link = changed
-                if (name.isEmpty() || name == filledName) {
-                    suggestedName(changed)?.let {
-                        name = it
-                        filledName = it
-                    }
-                }
+                fillSuggestedName()
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,

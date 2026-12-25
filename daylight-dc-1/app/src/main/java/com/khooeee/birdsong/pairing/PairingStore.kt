@@ -35,6 +35,13 @@ class PairingStore(context: Context) {
         write(StoredPairings(links.map { it.link }, current.link, links.map { it.name }))
     }
 
+    /** Saves [config]'s new name. The order and the current connection stay as they are. */
+    fun rename(config: ServerConfig) {
+        val saved = read() ?: return
+        val all = loadAll().map { if (it.baseUrl == config.baseUrl) config else it }
+        write(StoredPairings(all.map { it.link }, saved.currentLink, all.map { it.name }))
+    }
+
     fun delete(config: ServerConfig) {
         val saved = read() ?: return
         val all = loadAll()

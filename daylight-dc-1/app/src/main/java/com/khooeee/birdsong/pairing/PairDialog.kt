@@ -28,6 +28,7 @@ fun PairDialog(
     savedServers: List<ServerConfig>,
     current: ServerConfig?,
     onPaired: (ServerConfig) -> Unit,
+    onRename: (ServerConfig) -> Unit,
     onDelete: (ServerConfig) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -43,6 +44,10 @@ fun PairDialog(
                     servers = servers,
                     current = current,
                     onSelect = onPaired,
+                    onRename = { renamed ->
+                        servers = servers.map { if (it.baseUrl == renamed.baseUrl) renamed else it }
+                        onRename(renamed)
+                    },
                     onDelete = { server ->
                         servers = servers.filter { it.baseUrl != server.baseUrl }
                         onDelete(server)

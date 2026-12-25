@@ -117,6 +117,7 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onRename = { [weak self] config in self?.didRename(config) }
         pair.onDelete = { [weak self] config in self?.store.delete(config) }
         pair.onDemo = { [weak self] in self?.showDemo() }
         pair.onWithdraw = { [weak self] in self?.withdraw() }
@@ -127,10 +128,17 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill ?? store.load()?.link, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onRename = { [weak self] config in self?.didRename(config) }
         pair.onDelete = { [weak self] config in self?.store.delete(config) }
         pair.onWithdraw = { [weak self] in self?.withdraw() }
         pair.navigationItem.leftBarButtonItem = pair.dismissButton(.cancel)
         window.rootViewController?.present(UINavigationController(rootViewController: pair), animated: true)
+    }
+
+    private func didRename(_ config: ServerConfig) {
+        store.rename(config)
+        guard client?.config.baseURL == config.baseURL else { return }
+        sessionList()?.navigationItem.title = config.displayName
     }
 
     private func didPair(_ config: ServerConfig) {

@@ -39,6 +39,13 @@ struct PairingStore {
         ))
     }
 
+    /// Saves `config`'s new name. The order and the current connection stay as they are.
+    func rename(_ config: ServerConfig) {
+        guard let saved = read() else { return }
+        let all = configs(from: saved).map { $0.baseURL == config.baseURL ? config : $0 }
+        write(StoredPairings(links: all.map(\.link), currentLink: saved.currentLink, names: all.map(\.name)))
+    }
+
     func delete(_ config: ServerConfig) {
         guard let saved = read() else { return }
         let all = loadAll()
