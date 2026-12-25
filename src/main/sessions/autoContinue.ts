@@ -20,6 +20,8 @@ export async function autoContinue(
   deps: SessionDeps,
   session: ManagedSession,
   unavailable: UnavailableAgents,
+  /** The message the limit refused, when the agent said so. */
+  retryPrompt: string | undefined,
   waitForReset: (prompt: string) => void,
 ): Promise<void> {
   const { state } = deps;
@@ -35,7 +37,7 @@ export async function autoContinue(
 
   const limited = session.agent;
   const reason = `${AGENT_LABELS[limited]} hit its usage limit`;
-  const prompt = unansweredPrompt(state.transcripts.get(session.id) ?? [])
+  const prompt = retryPrompt ?? unansweredPrompt(state.transcripts.get(session.id) ?? [])
     ?? `${reason}. Continue where it left off.`;
   const move = async (agent: AgentKind, why: string) => {
     await continueSession(deps, stop, session.id, agent, { focus: false, reason: why });

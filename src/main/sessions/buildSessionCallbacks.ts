@@ -4,6 +4,7 @@ import type { TranscriptTurn } from "../../shared/transcript";
 import { getAppSettings } from "../appSettings";
 import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
+import { USAGE_LIMIT_REPLY_RESOLVERS } from "../acp/usageLimitReplyResolvers";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionEventListener } from "./SessionEventListener";
@@ -39,7 +40,14 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       if (deps.cancelResume(session.id)) deps.queuePersist();
     },
     onPromptComplete: (turn) => {
-      deps.agentWorked(session.agent);
+      // Before the completion goes out, so nothing waiting on the session takes it for finished.
+      const limit = turn ? USAGE_LIMIT_REPLY_RESOLVERS[session.agent]?.(turn) : null;
+      if (limit) {
+        deps.usageLimitReached(session, limit.resetAt, limit.retryPrompt ? turn?.user?.text : undefined);
+        deps.queuePersist();
+      } else {
+        deps.agentWorked(session.agent);
+      }
       if (deps.isQuietTurn(session.id)) return;
       deps.noteUnread(session.id);
       const announced = turn ? deps.observer()?.promptComplete(session.id, turn) ?? false : false;
