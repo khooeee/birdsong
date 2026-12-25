@@ -1,6 +1,6 @@
 import UIKit
 
-/// Paste the desktop's `birdsong://` link; Connect checks it before saving.
+/// Scan or paste the desktop's `birdsong://` link; Connect checks it before saving.
 final class PairViewController: UIViewController {
     var onDemo: (() -> Void)?
     var onWithdraw: (() -> Void)?
@@ -21,6 +21,15 @@ final class PairViewController: UIViewController {
         configuration: .accentFilled(),
         primaryAction: UIAction(title: "Connect") { [weak self] _ in self?.connect() }
     )
+    private lazy var scanButton: UIButton = {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.image = UIImage(systemName: "qrcode.viewfinder")
+        configuration.imagePadding = 8
+        return UIButton(
+            configuration: configuration,
+            primaryAction: UIAction(title: "Scan QR Code") { [weak self] _ in self?.scanQRCode() }
+        )
+    }()
 
     init(prefill: String?, savedServers: [ServerConfig], onPaired: @escaping (ServerConfig) -> Void) {
         self.onPaired = onPaired
@@ -47,7 +56,8 @@ final class PairViewController: UIViewController {
         2. To connect on the same local network, tick "Allow the mobile apps" on the local network.
         3. To connect from anywhere, tick "Allow the mobile apps" over Tailscale, and run the tailscale server \
         command it shows.
-        4. Under the one you ticked, click "Show QR Code" and scan it with the Camera, or click Copy next to the pairing link and paste it here.
+        4. Under the one you ticked, click "Show QR Code" and scan it with the button below, or click Copy next to the \
+        pairing link and paste it here.
         """
 
         linkField.placeholder = "birdsong://…"
@@ -116,6 +126,8 @@ final class PairViewController: UIViewController {
                 stack.addArrangedSubview(row)
             }
         }
+        connectionActions.append(scanButton)
+        stack.addArrangedSubview(scanButton)
         stack.addArrangedSubview(nameField)
         stack.addArrangedSubview(linkField)
         stack.addArrangedSubview(connectButton)
@@ -168,6 +180,26 @@ final class PairViewController: UIViewController {
         if savedServers.isEmpty {
             stack.removeArrangedSubview(savedHeader)
             savedHeader.removeFromSuperview()
+        }
+    }
+
+    /// Fills the form from the desktop's QR code, like opening its link from the Camera; the user still taps Connect.
+    private func scanQRCode() {
+        errorLabel.text = nil
+        view.endEditing(true)
+        scanButton.isEnabled = false
+        Task {
+            defer { scanButton.isEnabled = true }
+            if let reason = await PairingScannerViewController.unavailableReason() {
+                errorLabel.text = reason
+                return
+            }
+            guard viewIfLoaded?.window != nil, presentedViewController == nil else { return }
+            let scanner = PairingScannerViewController { [weak self] link in
+                self?.linkField.text = link
+                self?.fillSuggestedName()
+            }
+            present(UINavigationController(rootViewController: scanner), animated: true)
         }
     }
 

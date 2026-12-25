@@ -23,7 +23,7 @@ These services have their own privacy policies and retention periods. Birdsong c
 
 ## Your choices
 
-Choose **… → Connection → Privacy & AI → Withdraw Permission** to disconnect and block new sharing from the app and share sheet until you allow it again. Saved pairings and drafts remain. Work already sent can continue on the computer. In iOS Settings you can also turn off notifications, microphone, camera or local network access.
+Choose **… → Pair with Desktop → Privacy & AI → Withdraw Permission** to disconnect and block new sharing from the app and share sheet until you allow it again. Saved pairings and drafts remain. Work already sent can continue on the computer. In iOS Settings you can also turn off notifications, microphone, camera or local network access.
 
 On the computer, use **Settings → Mobile → Rotate Token** to invalidate previous pairing links. Turn off mobile access there to stop incoming connections. Keychain entries can outlast an app installation, so rotate the token if you lose a device. Use **Settings → General → History** to limit stored sessions or [manage local history](https://github.com/khooeee/birdsong#readme) on the computer. Project files are separate from session history.
 

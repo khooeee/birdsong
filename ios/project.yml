@@ -94,7 +94,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: Speak to the agent in your Birdsong session.
-        NSCameraUsageDescription: Take a photo to attach to a prompt.
+        NSCameraUsageDescription: Take a photo to attach to a prompt, or scan the QR code that pairs with your desktop.
         # Voice keeps hearing and talking with the screen locked or another app open. CallKit refuses to start voice's
         # call (error "unentitled") without voip.
         UIBackgroundModes: [audio, voip]

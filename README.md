@@ -321,7 +321,7 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 
 ## iOS app
 
-On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Connection → Privacy & AI**.
+On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Pair with Desktop → Privacy & AI**.
 
 `ios/` is an iOS client that lets you interact with your sessions. It reaches the Mac in one of two ways, and you can turn on both:
 
@@ -337,15 +337,15 @@ Birdsong desktop app
 4. Keep lid open (unless an external display is connected).
 5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
-7. Click **Show QR Code** and scan it with the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy** beside the pairing link and paste it into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
+7. Click **Show QR Code** and scan it with **Scan QR Code** in the iOS app or the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy** beside the pairing link and paste it into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
 
 ### Local network
 
 1. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps on the local network**. If macOS asks, allow Birdsong to accept incoming connections.
-2. Under that checkbox, click **Show QR Code** and scan it with the iPhone's Camera, or copy the pairing link into the app. Tap **Connect**.
+2. Under that checkbox, click **Show QR Code** and scan it with **Scan QR Code** in the iOS app or the iPhone's Camera, or copy the pairing link into the app. Tap **Connect**.
 3. The iPhone asks once to find devices on your local network. Tap **Allow**, then **Connect** again if the first try failed.
 
-This link is separate from the Tailscale one, so a Mac paired both ways appears twice under **Saved servers**, with "(local)" after its name here. Switch between them when you leave home. Alerts keep arriving either way.
+This link is separate from the Tailscale one, so a Mac paired both ways appears twice under **Saved connections**, with "(local)" after its name here. Switch between them when you leave home. Alerts keep arriving either way.
 
 The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7443 and can be changed in **Settings** → **Mobile**, which also needs a new link. The Mira glasses app works only over Tailscale.
 
