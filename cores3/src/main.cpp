@@ -8,6 +8,7 @@
 namespace {
 // Often enough to keep speech coming: the Mac sends a second ahead of this.
 constexpr uint32_t kConsumedReportSamples = 2400;
+constexpr unsigned long kBatteryPollMs = 5000;
 
 ProximityDim gProximity;
 TalkScreen gScreen;
@@ -16,6 +17,8 @@ VoiceLink gLink;
 
 UiState gState = UiState::Unpaired;
 ShownSession gSession;
+BatteryStatus gBattery;
+unsigned long gBatteryCheckedMs = 0;
 /** The pairing code, or why the call failed. */
 String gMessage;
 String gActivity = "idle";
@@ -225,6 +228,24 @@ void reportConsumed() {
   gReported = consumed;
   gLink.sendConsumed(consumed - gCountedFrom);
 }
+void pollBattery(bool force = false) {
+  const unsigned long now = millis();
+  if (!force && now - gBatteryCheckedMs < kBatteryPollMs) return;
+  gBatteryCheckedMs = now;
+  if (M5.Power.getType() != m5::Power_Class::pmic_t::pmic_axp2101 || !M5.Power.Axp2101.getBatState()) {
+    gBattery.level = -1;
+    gBattery.charging = false;
+    return;
+  }
+  const int32_t level = M5.Power.getBatteryLevel();
+  if (level < 0 || level > 100) {
+    gBattery.level = -1;
+    gBattery.charging = false;
+    return;
+  }
+  gBattery.level = static_cast<int>(level);
+  gBattery.charging = M5.Power.isCharging() == m5::Power_Class::is_charging_t::is_charging;
+}
 }
 
 void setup() {
@@ -236,6 +257,7 @@ void setup() {
   gProximity.begin();
   gAudio.begin();
   gLink.begin(linkCallbacks());
+  pollBattery(true);
 }
 
 void loop() {
@@ -245,8 +267,9 @@ void loop() {
   pollTouch();
   pollAudio();
   reportConsumed();
+  pollBattery();
 
   gProximity.update(inCall() || gState == UiState::PairingCode);
-  gScreen.render({gState, gSession, gMessage, gLink.isReady()});
+  gScreen.render({gState, gSession, gMessage, gLink.isReady(), gBattery});
   delay(2);
 }

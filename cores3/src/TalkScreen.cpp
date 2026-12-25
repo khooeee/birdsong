@@ -109,11 +109,30 @@ void TalkScreen::drawHeader(const TalkView& view) {
   M5.Display.setTextColor(kMutedText, kBg);
   M5.Display.drawString("Birdsong", kTextX, 22);
   M5.Display.fillCircle(296, 22, 6, view.linked ? kGreen : kRed);
+  int16_t right = 280;
+  if (view.battery.level >= 0) right = drawBattery(right, view.battery) - 12;
   if (!isSessionState(view.state)) return;
   char place[24];
   snprintf(place, sizeof(place), "%d of %d", view.session.position, view.session.count);
+  M5.Display.setTextColor(kMutedText, kBg);
   M5.Display.setTextDatum(middle_right);
-  M5.Display.drawString(place, 280, 22);
+  M5.Display.drawString(place, right, 22);
+}
+
+int16_t TalkScreen::drawBattery(int16_t right, const BatteryStatus& battery) {
+  const uint16_t color = battery.charging ? kGreen : (battery.level <= 20 ? kRed : kMutedText);
+  char label[8];
+  snprintf(label, sizeof(label), "%d%%", battery.level);
+  M5.Display.setTextColor(color, kBg);
+  M5.Display.setTextDatum(middle_right);
+  M5.Display.drawString(label, right, 22);
+  const int16_t iconRight = right - M5.Display.textWidth(label) - 5;
+  const int16_t bodyX = iconRight - 18;
+  M5.Display.drawRoundRect(bodyX, 17, 16, 10, 2, color);
+  M5.Display.fillRect(bodyX + 16, 20, 2, 4, color);
+  const int16_t fill = (12 * battery.level + 50) / 100;
+  if (fill > 0) M5.Display.fillRect(bodyX + 2, 19, fill, 6, color);
+  return bodyX;
 }
 
 void TalkScreen::drawMessage(const char* title, const char* line1, const char* line2) {
