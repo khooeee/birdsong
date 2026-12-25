@@ -328,7 +328,7 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 
 Initial setup
 1. For Tailscale, in the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
-2. Build the app on iOS: `brew install xcodegen`, then `npm run ios` and open `ios/Birdsong.xcodeproj`. The project syncs its source folder, so new Swift files need no regeneration; `npm install` sets up git hooks that regenerate it whenever a pull, merge or checkout changes `ios/project.yml`. To run on a device, create `ios/Config/Local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM = <your team id>`. The default bundle id is `com.khooeee.birdsong`, which only that Apple team can sign. To use your own team, also set `PRODUCT_BUNDLE_IDENTIFIER = <your bundle id>` in that file.
+2. Build the app on iOS: `brew install xcodegen`, then `npm run ios` and open `ios/Birdsong.xcodeproj`. The project syncs its source folder, so new Swift files need no regeneration; `npm install` sets up git hooks that regenerate it whenever a pull, merge or checkout changes `ios/project.yml`. To run on a device, create `ios/Config/Local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM = <your team id>`. The default bundle id is `com.khooeee.birdsong`, which only that Apple team can sign. To use your own team, also set `PRODUCT_BUNDLE_IDENTIFIER = <your bundle id>` in that file. The share menu extension's id follows it, with `.share` added.
 
 Birdsong desktop app
 3. If using a MacBook, plug it in.
@@ -362,6 +362,12 @@ Tap the plus/minus icon in a session or press **Cmd+Shift+D** to review Git chan
 ### Images on the iPhone
 
 Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or **Take Photo**. Each image is saved on the Mac like a desktop paste, and its path there goes into the prompt at the cursor, for the agent to read. Images are shrunk to 2048 pixels on the long edge; screenshots stay PNG and photos (including HEIC) become JPEG.
+
+### Share from other apps on the iPhone
+
+In any app's share menu, tap **Birdsong**. The first time, it may be at the end of the row of apps; tap **More** to move it forward. Send a link, selected text or up to 5 images to a session on the paired Mac, or pick **New Session** to start one with the agent and folder you used last. Add a note if you like. The session gets your note, then the link under its page title, the text as a quote, and the images' paths on the Mac, as the paperclip attaches them. The last session you shared to starts ticked. After **Send**, the sheet shows **Sent** and you're back in the app you shared from. If the Mac can't be reached, the sheet says so and offers **Try Again**; nothing is kept once it closes.
+
+The share menu item is an app extension that installs with the app. Xcode's automatic signing registers its id, the app's plus `.share`, on the first build to a device. It reads the app's pairing through Keychain Sharing, which needs nothing in the developer portal.
 
 ### Find in History on the iPhone
 
@@ -432,6 +438,10 @@ In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to revie
 ### Images on the Daylight
 
 Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 images, or **Sketch…** to draw with the stylus or a finger. Once the stylus touches the page, fingers stop drawing, so a resting palm leaves no marks. **Attach** sends the drawing, cropped to what you drew, as a PNG. Each image is saved on the Mac like a desktop paste, and its path there is added to the end of the prompt, for the agent to read.
+
+### Share from other apps on the Daylight
+
+In any app's share menu, tap **Birdsong**. A window opens over that app with the same choices as on the iPhone: a link, selected text or up to 5 images, a note, and an existing session or **New Session**. Enter in the note sends. Once it's sent, "Sent to" and the session's name show briefly and you're back in the app. If the Mac can't be reached, the window says so and offers **Try Again**.
 
 ### Find in History on the Daylight
 

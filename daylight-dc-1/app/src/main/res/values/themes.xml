@@ -5,4 +5,11 @@
         <!-- Splash uses the bird alone; the launcher icon's dark tile clashes with a white window. -->
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_bird</item>
     </style>
+
+    <!-- The share window: the app you shared from stays visible, dimmed, behind it. -->
+    <style name="Theme.Birdsong.Share" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
 </resources>
