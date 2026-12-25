@@ -117,6 +117,7 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onDelete = { [weak self] config in self?.store.delete(config) }
         pair.onDemo = { [weak self] in self?.showDemo() }
         pair.onWithdraw = { [weak self] in self?.withdraw() }
         window.rootViewController = UINavigationController(rootViewController: pair)
@@ -126,6 +127,7 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill ?? store.load()?.link, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onDelete = { [weak self] config in self?.store.delete(config) }
         pair.onWithdraw = { [weak self] in self?.withdraw() }
         pair.navigationItem.leftBarButtonItem = pair.dismissButton(.cancel)
         window.rootViewController?.present(UINavigationController(rootViewController: pair), animated: true)

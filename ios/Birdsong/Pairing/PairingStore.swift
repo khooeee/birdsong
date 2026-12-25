@@ -32,12 +32,31 @@ struct PairingStore {
         let name = config.name ?? existing.first(where: { $0.baseURL == config.baseURL })?.name
         guard let current = ServerConfig(link: config.link, name: name) else { return }
         let links = [current] + existing.filter { $0.baseURL != current.baseURL }
-        guard let data = try? JSONEncoder().encode(StoredPairings(
+        write(StoredPairings(
             links: links.map(\.link),
             currentLink: current.link,
             names: links.map(\.name)
-        )) else { return }
+        ))
+    }
 
+    func delete(_ config: ServerConfig) {
+        guard let saved = read() else { return }
+        let all = loadAll()
+        let remaining = all.filter { $0.baseURL != config.baseURL }
+        guard remaining.count != all.count else { return }
+        if remaining.isEmpty {
+            SecItemDelete(query as CFDictionary)
+            return
+        }
+        write(StoredPairings(
+            links: remaining.map(\.link),
+            currentLink: remaining.contains(where: { $0.link == saved.currentLink }) ? saved.currentLink : nil,
+            names: remaining.map(\.name)
+        ))
+    }
+
+    private func write(_ stored: StoredPairings) {
+        guard let data = try? JSONEncoder().encode(stored) else { return }
         let update = [kSecValueData as String: data] as CFDictionary
         if SecItemUpdate(query as CFDictionary, update) == errSecItemNotFound {
             var item = query

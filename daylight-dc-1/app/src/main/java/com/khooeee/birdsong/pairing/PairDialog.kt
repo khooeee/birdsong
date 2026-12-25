@@ -10,6 +10,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,8 +28,10 @@ fun PairDialog(
     savedServers: List<ServerConfig>,
     current: ServerConfig?,
     onPaired: (ServerConfig) -> Unit,
+    onDelete: (ServerConfig) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var servers by remember { mutableStateOf(savedServers) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 640.dp).padding(24.dp), shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(24.dp)) {
@@ -34,16 +40,20 @@ fun PairDialog(
                     TextButton(onClick = onDismiss) { Text("Cancel") }
                 }
                 SavedServers(
-                    servers = savedServers,
+                    servers = servers,
                     current = current,
                     onSelect = onPaired,
+                    onDelete = { server ->
+                        servers = servers.filter { it.baseUrl != server.baseUrl }
+                        onDelete(server)
+                    },
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
                 PairForm(
                     prefill,
                     onPaired,
                     Modifier.fillMaxWidth().padding(top = 16.dp),
-                    savedServers,
+                    servers,
                 )
             }
         }

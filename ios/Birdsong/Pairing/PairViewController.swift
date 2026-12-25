@@ -4,9 +4,13 @@ import UIKit
 final class PairViewController: UIViewController {
     var onDemo: (() -> Void)?
     var onWithdraw: (() -> Void)?
+    var onDelete: ((ServerConfig) -> Void)?
     private lazy var demoButton = AIConsentViewController.demoButton { [weak self] in self?.onDemo?() }
     private let onPaired: (ServerConfig) -> Void
-    private let savedServers: [ServerConfig]
+    private var savedServers: [ServerConfig]
+    private let stack = UIStackView()
+    private let savedHeader = UILabel()
+    private var savedRows: [(config: ServerConfig, row: UIStackView)] = []
     private let linkField = UITextField()
     private let nameField = UITextField()
     private let errorLabel = UILabel()
@@ -70,16 +74,19 @@ final class PairViewController: UIViewController {
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
         errorLabel.textColor = .systemRed
 
-        let stack = UIStackView(arrangedSubviews: [steps])
+        stack.addArrangedSubview(steps)
         stack.axis = .vertical
         stack.spacing = 16
         stack.translatesAutoresizingMaskIntoConstraints = false
         if !savedServers.isEmpty {
-            let savedHeader = UILabel()
-            savedHeader.text = "Saved servers"
+            savedHeader.text = "Saved connections"
             savedHeader.font = .preferredFont(forTextStyle: .headline)
             stack.addArrangedSubview(savedHeader)
             for config in savedServers {
+                let row = UIStackView()
+                row.axis = .horizontal
+                row.spacing = 8
+                row.alignment = .center
                 let button = UIButton(
                     configuration: .tinted(),
                     primaryAction: UIAction(title: "Switch to \(config.displayName)") { [weak self] _ in
@@ -87,8 +94,21 @@ final class PairViewController: UIViewController {
                     }
                 )
                 button.contentHorizontalAlignment = .leading
+                button.setContentHuggingPriority(.defaultLow, for: .horizontal)
+                row.addArrangedSubview(button)
+                var deleteConfig = UIButton.Configuration.plain()
+                deleteConfig.image = UIImage(systemName: "trash")
+                deleteConfig.baseForegroundColor = .systemRed
+                let delete = UIButton(
+                    configuration: deleteConfig,
+                    primaryAction: UIAction { [weak self] _ in self?.delete(config, row: row) }
+                )
+                delete.accessibilityLabel = "Delete \(config.displayName)"
+                row.addArrangedSubview(delete)
                 connectionActions.append(button)
-                stack.addArrangedSubview(button)
+                connectionActions.append(delete)
+                savedRows.append((config, row))
+                stack.addArrangedSubview(row)
             }
         }
         stack.addArrangedSubview(nameField)
@@ -132,6 +152,18 @@ final class PairViewController: UIViewController {
         else { return }
         nameField.text = name
         filledName = name
+    }
+
+    private func delete(_ config: ServerConfig, row: UIStackView) {
+        onDelete?(config)
+        savedServers.removeAll { $0.baseURL == config.baseURL }
+        savedRows.removeAll { $0.row === row }
+        stack.removeArrangedSubview(row)
+        row.removeFromSuperview()
+        if savedServers.isEmpty {
+            stack.removeArrangedSubview(savedHeader)
+            savedHeader.removeFromSuperview()
+        }
     }
 
     private func connect() {

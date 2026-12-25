@@ -71,6 +71,7 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
             savedServers = app.pairing.loadAll(),
             current = config,
             onPaired = paired,
+            onDelete = { app.pairing.delete(it) },
             onDismiss = { repairPrefill = null },
         )
     }
