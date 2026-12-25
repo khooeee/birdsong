@@ -184,7 +184,7 @@ class MarkdownRenderer(private val muted: Color, private val codeBackground: Col
             is Code -> out.withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 0.9.em, background = codeBackground)) {
                 out.append(node.literal)
             }
-            is Link -> if (isOpenable(node.destination)) {
+            is Link -> if (isOpenableLink(node.destination)) {
                 out.withLink(LinkAnnotation.Url(node.destination, links)) { inlines(node) }
             } else {
                 inlines(node)
@@ -223,10 +223,5 @@ class MarkdownRenderer(private val muted: Color, private val codeBackground: Col
 
         inline fun <reified T : Node> Node.children(): List<T> =
             generateSequence(firstChild) { it.next }.filterIsInstance<T>().toList()
-
-        fun isOpenable(destination: String): Boolean {
-            val scheme = destination.substringBefore(':', "").lowercase()
-            return scheme == "http" || scheme == "https" || scheme == "mailto"
-        }
     }
 }
