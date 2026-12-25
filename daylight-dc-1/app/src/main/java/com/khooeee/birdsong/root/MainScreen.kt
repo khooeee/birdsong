@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun MainScreen(
     client: BirdsongClient,
+    connectionName: String,
     app: BirdsongApplication,
     requests: LaunchRequests,
     keyDispatcher: WindowKeyDispatcher,
@@ -178,6 +179,7 @@ fun MainScreen(
                 if (!railCollapsed) {
                     SessionListPane(
                         model = model,
+                        connectionName = connectionName,
                         onPair = onPair,
                         filter = filter,
                         onFilterChange = { filter = it },

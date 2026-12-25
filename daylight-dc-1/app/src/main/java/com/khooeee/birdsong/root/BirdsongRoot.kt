@@ -26,7 +26,8 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
     var config by remember { mutableStateOf(app.pairing.load()) }
     var repairPrefill by remember { mutableStateOf<String?>(null) }
     val tappedLink by requests.pairingLink.collectAsState()
-    val client = remember(config) { config?.let(::BirdsongClient) }
+    // Keyed by link, so renaming the connection doesn't reconnect.
+    val client = remember(config?.link) { config?.let(::BirdsongClient) }
 
     LaunchedEffect(tappedLink, client) {
         val link = tappedLink ?: return@LaunchedEffect
@@ -56,6 +57,7 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
             } else {
                 MainScreen(
                     client = client,
+                    connectionName = (config ?: client.config).displayName,
                     app = app,
                     requests = requests,
                     keyDispatcher = keyDispatcher,
@@ -71,6 +73,10 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
             savedServers = app.pairing.loadAll(),
             current = config,
             onPaired = paired,
+            onRename = { renamed ->
+                app.pairing.rename(renamed)
+                if (renamed.baseUrl == config?.baseUrl) config = config?.copy(name = renamed.name)
+            },
             onDelete = { app.pairing.delete(it) },
             onDismiss = { repairPrefill = null },
         )

@@ -4,14 +4,14 @@ import UIKit
 final class PairViewController: UIViewController {
     var onDemo: (() -> Void)?
     var onWithdraw: (() -> Void)?
+    /// Gets the connection with its new name.
+    var onRename: ((ServerConfig) -> Void)?
     var onDelete: ((ServerConfig) -> Void)?
     private lazy var demoButton = AIConsentViewController.demoButton { [weak self] in self?.onDemo?() }
     private let onPaired: (ServerConfig) -> Void
-    private var savedServers: [ServerConfig]
+    private let saved: SavedConnectionsView
     private let scroll = UIScrollView()
     private let stack = UIStackView()
-    private let savedHeader = UILabel()
-    private var savedRows: [(config: ServerConfig, row: UIStackView)] = []
     private let linkField = UITextField()
     private let nameField = UITextField()
     private let errorLabel = UILabel()
@@ -34,10 +34,13 @@ final class PairViewController: UIViewController {
 
     init(prefill: String?, savedServers: [ServerConfig], onPaired: @escaping (ServerConfig) -> Void) {
         self.onPaired = onPaired
-        self.savedServers = savedServers
+        saved = SavedConnectionsView(connections: savedServers)
         super.init(nibName: nil, bundle: nil)
         linkField.text = prefill
         fillSuggestedName()
+        saved.onSelect = { [weak self] in self?.connect($0) }
+        saved.onRename = { [weak self] in self?.rename($0) }
+        saved.onDelete = { [weak self] in self?.delete($0) }
     }
 
     @available(*, unavailable)
@@ -89,44 +92,7 @@ final class PairViewController: UIViewController {
         stack.axis = .vertical
         stack.spacing = 16
         stack.translatesAutoresizingMaskIntoConstraints = false
-        if !savedServers.isEmpty {
-            savedHeader.text = "Saved connections"
-            savedHeader.font = .preferredFont(forTextStyle: .headline)
-            stack.addArrangedSubview(savedHeader)
-            for config in savedServers {
-                let row = UIStackView()
-                row.axis = .horizontal
-                row.spacing = 8
-                row.alignment = .center
-                row.distribution = .fill
-                let button = UIButton(
-                    configuration: .tinted(),
-                    primaryAction: UIAction(title: "Switch to \(config.displayName)") { [weak self] _ in
-                        self?.connect(config)
-                    }
-                )
-                button.contentHorizontalAlignment = .leading
-                button.setContentHuggingPriority(UILayoutPriority(rawValue: 1), for: .horizontal)
-                button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-                row.addArrangedSubview(button)
-                var deleteConfig = UIButton.Configuration.plain()
-                deleteConfig.image = UIImage(systemName: "trash")
-                deleteConfig.baseForegroundColor = .systemRed
-                let delete = UIButton(
-                    configuration: deleteConfig,
-                    primaryAction: UIAction { [weak self] _ in self?.delete(config, row: row) }
-                )
-                delete.accessibilityLabel = "Delete \(config.displayName)"
-                delete.setContentHuggingPriority(.required, for: .horizontal)
-                delete.setContentCompressionResistancePriority(.required, for: .horizontal)
-                delete.widthAnchor.constraint(equalToConstant: 44).isActive = true
-                row.addArrangedSubview(delete)
-                connectionActions.append(button)
-                connectionActions.append(delete)
-                savedRows.append((config, row))
-                stack.addArrangedSubview(row)
-            }
-        }
+        stack.addArrangedSubview(saved)
         connectionActions.append(scanButton)
         stack.addArrangedSubview(scanButton)
         stack.addArrangedSubview(nameField)
@@ -177,23 +143,27 @@ final class PairViewController: UIViewController {
         let current = nameField.text ?? ""
         guard current.isEmpty || current == filledName,
               let link = linkField.text, let config = ServerConfig(link: link),
-              let name = savedServers.first(where: { $0.baseURL == config.baseURL })?.name
+              let name = saved.connections.first(where: { $0.baseURL == config.baseURL })?.name
                 ?? ServerConfig.suggestedName(inLink: link)
         else { return }
         nameField.text = name
         filledName = name
     }
 
-    private func delete(_ config: ServerConfig, row: UIStackView) {
-        onDelete?(config)
-        savedServers.removeAll { $0.baseURL == config.baseURL }
-        savedRows.removeAll { $0.row === row }
-        stack.removeArrangedSubview(row)
-        row.removeFromSuperview()
-        if savedServers.isEmpty {
-            stack.removeArrangedSubview(savedHeader)
-            savedHeader.removeFromSuperview()
+    private func rename(_ config: ServerConfig) {
+        view.endEditing(true)
+        let prompt = UIAlertController.renameConnection(config) { [weak self] renamed in
+            guard let self else { return }
+            onRename?(renamed)
+            saved.connections = saved.connections.map { $0.baseURL == renamed.baseURL ? renamed : $0 }
+            fillSuggestedName()
         }
+        present(prompt, animated: true)
+    }
+
+    private func delete(_ config: ServerConfig) {
+        onDelete?(config)
+        saved.connections.removeAll { $0.baseURL == config.baseURL }
     }
 
     /// Fills the form from the desktop's QR code, like opening its link from the Camera; the user still taps Connect.
@@ -254,6 +224,7 @@ final class PairViewController: UIViewController {
         demoButton.isEnabled = !busy
         linkField.isEnabled = !busy
         nameField.isEnabled = !busy
+        saved.isEnabled = !busy
         connectionActions.forEach { $0.isEnabled = !busy }
     }
 }

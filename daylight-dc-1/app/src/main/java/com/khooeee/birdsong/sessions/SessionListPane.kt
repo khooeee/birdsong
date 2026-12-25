@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.map
 @Composable
 fun SessionListPane(
     model: MainViewModel,
+    connectionName: String,
     onPair: () -> Unit,
     filter: SessionFilter,
     onFilterChange: (SessionFilter) -> Unit,
@@ -68,7 +69,7 @@ fun SessionListPane(
         Column(Modifier.onSizeChanged { onHeaderHeight(with(density) { it.height.toDp() }) }) {
             RailModeBar(mode, enabled = hasOpenSession, onMode = onMode)
             RailTopBar(
-                connectionName = model.client.config.displayName,
+                connectionName = connectionName,
                 newSessionEnabled = !connection.unreachable,
                 onNewSession = onNewSession,
                 onFindHistory = onFindHistory,
