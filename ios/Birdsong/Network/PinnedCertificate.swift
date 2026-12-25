@@ -3,7 +3,10 @@ import Foundation
 
 /// Trusts only the certificate whose fingerprint came in the pairing link, since no public authority can vouch for a
 /// Mac on the local network. Any other one is refused before the token is sent.
-final class PinnedCertificate: NSObject, URLSessionDelegate {
+///
+/// It answers for each task, not for the session: `URLSession.bytes(for:)`, which the event streams use, never asks the
+/// session's version of this method and would refuse the Mac. Data requests and web sockets ask this one too.
+final class PinnedCertificate: NSObject, URLSessionTaskDelegate {
     /// Unpadded base64url of the certificate's SHA-256.
     private let sha256: String
 
@@ -13,6 +16,7 @@ final class PinnedCertificate: NSObject, URLSessionDelegate {
 
     func urlSession(
         _ session: URLSession,
+        task: URLSessionTask,
         didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
@@ -22,17 +26,7 @@ final class PinnedCertificate: NSObject, URLSessionDelegate {
         guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first,
               Self.fingerprint(of: certificate) == sha256
         else { return completionHandler(.cancelAuthenticationChallenge, nil) }
-        Self.accept(certificate, in: trust)
         completionHandler(.useCredential, URLCredential(trust: trust))
-    }
-
-    /// Makes `trust` itself pass, now that the fingerprint matched. By the rules for public websites it fails: nobody
-    /// signed the certificate, it lasts ten years and it doesn't name the Mac's address.
-    private static func accept(_ certificate: SecCertificate, in trust: SecTrust) {
-        SecTrustSetPolicies(trust, SecPolicyCreateBasicX509())
-        SecTrustSetAnchorCertificates(trust, [certificate] as CFArray)
-        SecTrustSetAnchorCertificatesOnly(trust, true)
-        _ = SecTrustEvaluateWithError(trust, nil)
     }
 
     private static func fingerprint(of certificate: SecCertificate) -> String {
