@@ -58,25 +58,10 @@ enum MarkdownText {
             if intent.contains(.code) { string.addAttribute(.backgroundColor, value: recessed, range: range) }
         }
         string.enumerateAttribute(.link, in: whole) { value, range, _ in
-            guard let value, !isOpenableLink(value as? URL) else { return }
+            guard let value, (value as? URL)?.isOpenableLink != true else { return }
             string.removeAttribute(.link, range: range)
         }
         return string
-    }
-
-    private static func isOpenableLink(_ url: URL?) -> Bool {
-        guard let url, let scheme = url.scheme?.lowercased() else { return false }
-        switch scheme {
-        case "http", "https", "mailto": return true
-        case "itms-services":
-            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
-            guard items?.first(where: { $0.name == "action" })?.value == "download-manifest",
-                  let manifest = items?.first(where: { $0.name == "url" })?.value,
-                  let manifestURL = URL(string: manifest)
-            else { return false }
-            return manifestURL.scheme?.lowercased() == "https" && manifestURL.host != nil
-        default: return false
-        }
     }
 
     private static func font(for intent: InlinePresentationIntent, base: UIFont) -> UIFont {

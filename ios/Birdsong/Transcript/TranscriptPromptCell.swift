@@ -21,16 +21,15 @@ final class TranscriptPromptCell: UICollectionViewListCell {
     private let rail = UIView()
     private lazy var railTop = rail.topAnchor.constraint(equalTo: contentView.topAnchor)
     private lazy var railBottom = rail.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
-    private let promptLabel = UILabel()
+    private let promptView = SelectableTextView()
     private let queuedLabel = UILabel()
     private lazy var detailsButton = TurnDetailsButton { [weak self] in self?.onDetails?() }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        promptLabel.numberOfLines = 0
-        promptLabel.font = .preferredFont(forTextStyle: .body)
-        promptLabel.adjustsFontForContentSizeCategory = true
+        promptView.adjustsFontForContentSizeCategory = true
+        promptView.takesOnlyLinkTouches = true
 
         queuedLabel.font = .preferredFont(forTextStyle: .subheadline)
         queuedLabel.textColor = .secondaryLabel
@@ -41,7 +40,7 @@ final class TranscriptPromptCell: UICollectionViewListCell {
         // Into the margin, so this chevron lines up with the one under the reply.
         actions.isLayoutMarginsRelativeArrangement = true
         actions.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: -8)
-        let stack = UIStackView(arrangedSubviews: [promptLabel, queuedLabel, actions])
+        let stack = UIStackView(arrangedSubviews: [promptView, queuedLabel, actions])
         installMessageStack(
             stack, spacing: 3,
             margins: NSDirectionalEdgeInsets(top: 16, leading: Self.textInset, bottom: 8, trailing: Self.textInset)
@@ -73,7 +72,8 @@ final class TranscriptPromptCell: UICollectionViewListCell {
 
     /// Pass a rail for a steer; a prompt has none.
     func configure(text: String, queued: Bool, rail line: Rail? = nil) {
-        promptLabel.text = text
+        // A streaming turn configures its prompt again and again; leave a link being pressed alone.
+        if promptView.text != text { promptView.attributedText = Self.linked(text) }
         queuedLabel.isHidden = !queued
 
         rail.isHidden = line == nil
@@ -83,5 +83,15 @@ final class TranscriptPromptCell: UICollectionViewListCell {
         let indent = line == nil ? 0 : Self.steerIndent
         contentView.directionalLayoutMargins.leading = Self.textInset + indent
         backgroundConfiguration?.backgroundInsets.leading = Self.bubbleInset + indent
+    }
+
+    /// The message as typed, not as markdown, with its links tappable.
+    private static func linked(_ text: String) -> NSAttributedString {
+        let string = NSMutableAttributedString(string: text, attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .body),
+            .foregroundColor: UIColor.label,
+        ])
+        for link in BareLinks.find(in: text) { string.addAttribute(.link, value: link.url, range: link.range) }
+        return string
     }
 }
