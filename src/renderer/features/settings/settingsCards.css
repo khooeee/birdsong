@@ -37,6 +37,11 @@
   background-color: var(--surface-raised);
 }
 
+/* White under every light preset. The longer selector outranks modal.css's own light-mode color for text boxes. */
+html[data-theme="light"] .settings-modal .settings-card-fields input:not([type="checkbox"]) {
+  background-color: #ffffff;
+}
+
 .settings-card-part {
   display: flex;
   flex-direction: column;
