@@ -32,7 +32,28 @@ class PairingStore(context: Context) {
         val existing = loadAll()
         val current = config.copy(name = config.name ?: existing.firstOrNull { it.baseUrl == config.baseUrl }?.name)
         val links = listOf(current) + existing.filter { it.baseUrl != current.baseUrl }
-        val saved = StoredPairings(links.map { it.link }, current.link, links.map { it.name })
+        write(StoredPairings(links.map { it.link }, current.link, links.map { it.name }))
+    }
+
+    fun delete(config: ServerConfig) {
+        val saved = read() ?: return
+        val all = loadAll()
+        val remaining = all.filter { it.baseUrl != config.baseUrl }
+        if (remaining.size == all.size) return
+        if (remaining.isEmpty()) {
+            prefs.edit { remove(KEY) }
+            return
+        }
+        write(
+            StoredPairings(
+                remaining.map { it.link },
+                remaining.firstOrNull { it.link == saved.currentLink }?.link,
+                remaining.map { it.name },
+            ),
+        )
+    }
+
+    private fun write(saved: StoredPairings) {
         prefs.edit {
             putString(KEY, cipher.encrypt(json.encodeToString(saved)))
         }
