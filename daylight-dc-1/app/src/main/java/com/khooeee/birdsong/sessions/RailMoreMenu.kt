@@ -65,7 +65,7 @@ fun RailMoreMenu(
             MenuItem("Usage", BirdsongIcons.Usage, close, onShowUsage)
             HorizontalDivider()
             MenuItem("Agent Health", BirdsongIcons.AgentHealth, close, onShowAgentHealth)
-            MenuItem("Connection", BirdsongIcons.Connection, close, onConnection)
+            MenuItem("Pair with Desktop", BirdsongIcons.Connection, close, onConnection)
         }
     }
 }

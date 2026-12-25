@@ -44,7 +44,7 @@ enum SessionListBarItems {
                 UIAction(title: "Usage", image: UIImage(resource: .usage)) { _ in usage() },
                 UIMenu(options: .displayInline, children: [
                     UIAction(title: "Agent Health", image: UIImage(systemName: "stethoscope")) { _ in agentHealth() },
-                    UIAction(title: "Connection", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { _ in
+                    UIAction(title: "Pair with Desktop", image: UIImage(systemName: "antenna.radiowaves.left.and.right")) { _ in
                         connection()
                     },
                 ]),
