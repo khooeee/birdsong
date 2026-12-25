@@ -21,7 +21,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.FindInSessionsHit
 import com.khooeee.birdsong.ui.theme.Spacing
@@ -54,12 +53,7 @@ internal fun FindHitRow(hit: FindInSessionsHit, query: String, onClick: () -> Un
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            highlighted,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Text(highlighted, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
