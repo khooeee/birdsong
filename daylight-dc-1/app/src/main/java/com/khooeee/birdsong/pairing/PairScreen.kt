@@ -20,7 +20,7 @@ import com.khooeee.birdsong.network.ServerConfig
 fun PairScreen(prefill: String?, onPaired: (ServerConfig) -> Unit) {
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 640.dp).padding(32.dp)) {
-            Text("Pair with Birdsong", style = MaterialTheme.typography.headlineMedium)
+            Text("Pair with Desktop", style = MaterialTheme.typography.headlineMedium)
             PairForm(prefill, onPaired, Modifier.padding(top = 24.dp))
         }
     }

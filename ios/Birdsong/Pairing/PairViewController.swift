@@ -31,7 +31,7 @@ final class PairViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Pair with Birdsong"
+        title = "Pair with Desktop"
         view.backgroundColor = UIColor(resource: .canvas)
 
         let steps = UILabel()
@@ -39,7 +39,7 @@ final class PairViewController: UIViewController {
         steps.font = .preferredFont(forTextStyle: .body)
         steps.textColor = .secondaryLabel
         steps.text = """
-        1. On your Mac, open Birdsong Settings → Mobile. To connect on the same network, tick Allow the mobile apps \
+        1. On your desktop app, open Birdsong Settings → Mobile. To connect on the same network, tick Allow the mobile apps \
         on the local network.
         2. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, and run the tailscale serve \
         command it shows, once.
