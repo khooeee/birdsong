@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "ShownSession.h"
 
 enum class UiState {
   Unpaired,
@@ -19,23 +20,37 @@ enum class TapAction {
   None,
   Primary,   // Talk / Mute / Unmute / Interrupt
   HangUp,    // Hang up / Cancel
+  Up,        // Previous session
+  Down,      // Next session
+};
+
+struct TalkView {
+  UiState state;
+  ShownSession session;
+  /** The code while pairing, or why the call failed. */
+  String message;
+  bool linked;
+
+  bool operator==(const TalkView& other) const {
+    return state == other.state && session == other.session && message == other.message && linked == other.linked;
+  }
 };
 
 class TalkScreen {
  public:
   void begin();
-  /** `subtitle` is the code itself while pairing. */
-  void render(UiState state, const String& subtitle, bool linked);
+  void render(const TalkView& view);
   TapAction hitTest(int16_t x, int16_t y, UiState state) const;
 
  private:
-  void drawHeader(const String& subtitle, bool linked);
+  void drawHeader(const TalkView& view);
   void drawMessage(const char* title, const char* line1, const char* line2);
-  void drawSingleButton(const char* label, uint16_t color, uint16_t textColor);
-  void drawCallButtons(const char* leftLabel, uint16_t leftColor, const char* rightLabel, uint16_t rightColor);
+  void drawPairingCode(const String& code);
+  void drawSession(const TalkView& view);
+  void drawArrow(int16_t y, bool up);
+  void drawButtons(UiState state);
+  void drawButton(int16_t x, int16_t width, const char* label, uint16_t color);
 
-  UiState lastState_ = UiState::Unpaired;
-  String lastSubtitle_;
-  bool lastLinked_ = false;
+  TalkView last_;
   bool drawn_ = false;
 };

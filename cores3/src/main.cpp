@@ -15,7 +15,9 @@ VoiceAudio gAudio;
 VoiceLink gLink;
 
 UiState gState = UiState::Unpaired;
-String gSubtitle;
+ShownSession gSession;
+/** The pairing code, or why the call failed. */
+String gMessage;
 String gActivity = "idle";
 bool gCallOpen = false;
 bool gMicMuted = false;
@@ -46,7 +48,7 @@ void syncLinkUi() {
   if (gLink.isReady()) {
     if (gState == UiState::Idle || gState == UiState::Error) return;
     gState = UiState::Idle;
-    gSubtitle = "Home";
+    gMessage = "";
     return;
   }
   const int32_t code = gLink.pairingCode();
@@ -54,10 +56,10 @@ void syncLinkUi() {
     char text[8];
     snprintf(text, sizeof(text), "%03ld %03ld", static_cast<long>(code / 1000), static_cast<long>(code % 1000));
     gState = UiState::PairingCode;
-    gSubtitle = text;
+    gMessage = text;
   } else {
     gState = gLink.isPaired() ? UiState::Searching : UiState::Unpaired;
-    gSubtitle = "";
+    gMessage = "";
   }
 }
 
@@ -80,12 +82,12 @@ void endCall(UiState nextState, const String& message) {
   gMicMuted = false;
   gActivity = "idle";
   gState = nextState;
-  gSubtitle = message;
+  gMessage = message;
 }
 
 void hangUp() {
   gLink.sendHangUp();
-  endCall(UiState::Idle, "Home");
+  endCall(UiState::Idle, "");
 }
 
 void setMuted(bool muted) {
@@ -109,8 +111,18 @@ void startCall() {
   if (!gLink.isReady()) return;
   gActivity = "idle";
   gState = UiState::Connecting;
-  gSubtitle = "Home";
+  gMessage = "";
   gLink.sendCall();
+}
+
+/** Up or Down. A call goes along: it closes here, and the Mac opens it again on the new session, still muted if it was. */
+void stepSession(int by) {
+  if (!gLink.isReady()) return;
+  const bool calling = inCall();
+  const bool muted = gMicMuted;
+  endCall(calling ? UiState::Connecting : UiState::Idle, "");
+  gMicMuted = muted;
+  gLink.sendStep(by, calling);
 }
 
 void handlePlayEvent(const String& event) {
@@ -129,10 +141,12 @@ void handlePlayEvent(const String& event) {
 
 VoiceLinkCallbacks linkCallbacks() {
   VoiceLinkCallbacks callbacks;
+  callbacks.onSession = [](const ShownSession& session) { gSession = session; };
   callbacks.onOpen = []() {
     // Hung up before the call opened.
     if (gState != UiState::Connecting) return;
     gCallOpen = true;
+    if (gMicMuted) gLink.sendMicPaused(true);
     syncCallUi();
     resumeMicIfAllowed();
   };
@@ -145,8 +159,8 @@ VoiceLinkCallbacks linkCallbacks() {
   };
   callbacks.onPlayEvent = handlePlayEvent;
   callbacks.onAudio = [](const int16_t* samples, size_t count) { gAudio.playSpeech(samples, count); };
-  callbacks.onEnded = [](const String& reason) {
-    if (inCall()) endCall(UiState::Idle, reason.length() > 0 ? reason : String("Home"));
+  callbacks.onEnded = []() {
+    if (inCall()) endCall(UiState::Idle, "");
   };
   callbacks.onError = [](const String& message) {
     if (inCall()) endCall(UiState::Error, message);
@@ -157,6 +171,7 @@ VoiceLinkCallbacks linkCallbacks() {
 
 void handleTap(TapAction action) {
   if (action == TapAction::None) return;
+  if (action == TapAction::Up || action == TapAction::Down) return stepSession(action == TapAction::Up ? -1 : 1);
   switch (gState) {
     case UiState::Idle:
     case UiState::Error:
@@ -232,6 +247,6 @@ void loop() {
   reportConsumed();
 
   gProximity.update(inCall() || gState == UiState::PairingCode);
-  gScreen.render(gState, gSubtitle, gLink.isReady());
+  gScreen.render({gState, gSession, gMessage, gLink.isReady()});
   delay(2);
 }

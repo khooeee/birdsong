@@ -72,7 +72,7 @@ const config: ForgeConfig = {
     extraResource: ["./assets/icon.png", "./assets/pi-mcp", "./assets/cli"],
     extendInfo: {
       NSMicrophoneUsageDescription: "Speak to the agent in your Birdsong session.",
-      NSBluetoothAlwaysUsageDescription: "Talk to Home through your CoreS3.",
+      NSBluetoothAlwaysUsageDescription: "Talk to your sessions through your CoreS3.",
       // Lists Birdsong under Finder's Open With for any file, and accepts drops on the Dock icon.
       // `Alternate` never makes Birdsong a file's default app.
       CFBundleDocumentTypes: [{

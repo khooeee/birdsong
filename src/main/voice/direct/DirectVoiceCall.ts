@@ -141,6 +141,14 @@ export class DirectVoiceCall {
     this.refresh();
   }
 
+  /** Ask what the session was already waiting for when the call started. */
+  askPending(): void {
+    const sessionId = this.deps.voicedId();
+    const session = sessionId ? this.deps.sessions.getSession(sessionId) : undefined;
+    if (session?.permissionRequest) this.permissionRequested(session.permissionRequest);
+    else if (session?.question) this.questionAsked(session.question);
+  }
+
   sessionError(error: string): void {
     this.agentBusy = false;
     void this.speak(`The agent hit an error. ${error.slice(0, 300)}`);

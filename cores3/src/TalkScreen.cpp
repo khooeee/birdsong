@@ -1,5 +1,7 @@
 #include "TalkScreen.h"
 #include <M5Unified.h>
+#include <algorithm>
+#include "drawWrapped.h"
 
 namespace {
 constexpr uint16_t kBg = 0x0841;       // deep charcoal
@@ -8,7 +10,7 @@ constexpr uint16_t kText = 0xFFFF;
 constexpr uint16_t kMutedText = 0xAD55;
 constexpr uint16_t kGreen = 0x1D8B;    // Talk / ready
 constexpr uint16_t kBlue = 0x243E;     // Listening
-constexpr uint16_t kAmber = 0xFBE0;    // Muted
+constexpr uint16_t kAmber = 0xFBE0;    // Muted / needs attention
 constexpr uint16_t kPurple = 0x79FE;   // Thinking
 constexpr uint16_t kTeal = 0x0E73;     // Speaking
 constexpr uint16_t kRed = 0xD1A7;      // Hang up / error
@@ -20,138 +22,101 @@ constexpr int16_t kSingleW = 220;
 constexpr int16_t kLeftX = 20;
 constexpr int16_t kRightX = 168;
 constexpr int16_t kHalfW = 132;
+
+constexpr int16_t kArrowX = 256;
+constexpr int16_t kArrowW = 52;
+constexpr int16_t kArrowH = 50;
+constexpr int16_t kUpY = 42;
+constexpr int16_t kDownY = 98;
+
+constexpr int16_t kTextX = 18;
+constexpr int16_t kTextW = kArrowX - kTextX - 12;
+constexpr int16_t kTitleY = 76;
+constexpr int16_t kStatusY = 126;
+constexpr int16_t kStatusTextX = 46;
+
+bool isSessionState(UiState state) {
+  return state != UiState::Unpaired && state != UiState::PairingCode && state != UiState::Searching;
+}
+
+struct Status {
+  const char* label;
+  uint16_t color;
+};
+
+Status callStatus(UiState state) {
+  switch (state) {
+    case UiState::Connecting: return {"Connecting...", kMutedText};
+    case UiState::Listening: return {"Listening", kBlue};
+    case UiState::Muted: return {"Muted", kAmber};
+    case UiState::Thinking: return {"Thinking", kPurple};
+    case UiState::Speaking: return {"Speaking", kTeal};
+    default: return {"", kMutedText};
+  }
+}
 }
 
 void TalkScreen::begin() {
   M5.Display.setRotation(1);
   M5.Display.fillScreen(kBg);
-  M5.Display.setTextDatum(middle_center);
 }
 
-void TalkScreen::render(UiState state, const String& subtitle, bool linked) {
-  if (drawn_ && state == lastState_ && subtitle == lastSubtitle_ && linked == lastLinked_) return;
+void TalkScreen::render(const TalkView& view) {
+  if (drawn_ && view == last_) return;
   drawn_ = true;
-  lastState_ = state;
-  lastSubtitle_ = subtitle;
-  lastLinked_ = linked;
+  last_ = view;
 
   M5.Display.startWrite();
   M5.Display.fillScreen(kBg);
-  drawHeader(subtitle, linked);
-
-  M5.Display.setTextDatum(middle_center);
-  switch (state) {
+  drawHeader(view);
+  switch (view.state) {
     case UiState::Unpaired:
       drawMessage("Not paired", "In Birdsong on your Mac, open", "Settings > Mobile > Pair CoreS3");
       break;
-
     case UiState::PairingCode:
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold24pt7b);
-      M5.Display.drawString(subtitle.c_str(), 160, 100);
-      M5.Display.setFont(&fonts::FreeSans9pt7b);
-      M5.Display.setTextColor(kMutedText, kBg);
-      M5.Display.drawString("Type this code on your Mac", 160, 150);
+      drawPairingCode(view.message);
       break;
-
     case UiState::Searching:
       drawMessage("Looking for your Mac", "Birdsong must be open on it", "and within Bluetooth range");
       break;
-
-    case UiState::Idle:
-      M5.Display.fillCircle(160, 96, 36, kSurface);
-      M5.Display.drawCircle(160, 96, 36, kGreen);
-      M5.Display.setTextColor(kText, kSurface);
-      M5.Display.setFont(&fonts::FreeSansBold9pt7b);
-      M5.Display.drawString("HOME", 160, 96);
-      drawSingleButton("Talk", kGreen, kText);
-      break;
-
-    case UiState::Connecting:
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Connecting...", 160, 102);
-      drawSingleButton("Cancel", kSurface, kText);
-      break;
-
-    case UiState::Listening:
-      M5.Display.fillCircle(160, 94, 34, kBlue);
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Listening", 160, 140);
-      drawCallButtons("Mute", kSurface, "Hang up", kRed);
-      break;
-
-    case UiState::Muted:
-      M5.Display.fillCircle(160, 94, 34, kAmber);
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Muted", 160, 140);
-      drawCallButtons("Unmute", kGreen, "Hang up", kRed);
-      break;
-
-    case UiState::Thinking:
-      M5.Display.fillCircle(160, 94, 34, kPurple);
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Thinking", 160, 140);
-      drawCallButtons("Mute", kSurface, "Hang up", kRed);
-      break;
-
-    case UiState::Speaking:
-      M5.Display.fillCircle(160, 94, 34, kTeal);
-      M5.Display.setTextColor(kText, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Speaking", 160, 140);
-      drawCallButtons("Interrupt", kSurface, "Hang up", kRed);
-      break;
-
-    case UiState::Error:
-      M5.Display.setTextColor(kRed, kBg);
-      M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-      M5.Display.drawString("Call failed", 160, 86);
-      M5.Display.setFont(&fonts::FreeSans9pt7b);
-      M5.Display.setTextColor(kMutedText, kBg);
-      M5.Display.drawString(subtitle.substring(0, 34).c_str(), 160, 122);
-      drawSingleButton("Try again", kGreen, kText);
+    default:
+      drawSession(view);
+      drawArrow(kUpY, true);
+      drawArrow(kDownY, false);
+      drawButtons(view.state);
       break;
   }
   M5.Display.endWrite();
 }
 
 TapAction TalkScreen::hitTest(int16_t x, int16_t y, UiState state) const {
+  if (!isSessionState(state)) return TapAction::None;
+  if (x >= kArrowX - 10 && y >= kUpY - 10 && y < kBtnY - 10) return y < kDownY - 3 ? TapAction::Up : TapAction::Down;
   if (y < kBtnY - 10 || y > kBtnY + kBtnH + 10) return TapAction::None;
-  switch (state) {
-    case UiState::Idle:
-    case UiState::Error:
-      return (x >= kSingleX && x <= kSingleX + kSingleW) ? TapAction::Primary : TapAction::None;
-    case UiState::Connecting:
-      return (x >= kSingleX && x <= kSingleX + kSingleW) ? TapAction::HangUp : TapAction::None;
-    case UiState::Listening:
-    case UiState::Muted:
-    case UiState::Thinking:
-    case UiState::Speaking:
-      if (x >= kLeftX && x <= kLeftX + kHalfW) return TapAction::Primary;
-      if (x >= kRightX && x <= kRightX + kHalfW) return TapAction::HangUp;
-      return TapAction::None;
-    default:
-      return TapAction::None;
+  if (state == UiState::Idle || state == UiState::Error || state == UiState::Connecting) {
+    if (x < kSingleX || x > kSingleX + kSingleW) return TapAction::None;
+    return state == UiState::Connecting ? TapAction::HangUp : TapAction::Primary;
   }
+  if (x >= kLeftX && x <= kLeftX + kHalfW) return TapAction::Primary;
+  if (x >= kRightX && x <= kRightX + kHalfW) return TapAction::HangUp;
+  return TapAction::None;
 }
 
-void TalkScreen::drawHeader(const String& subtitle, bool linked) {
+void TalkScreen::drawHeader(const TalkView& view) {
   M5.Display.setTextDatum(middle_left);
   M5.Display.setFont(&fonts::FreeSans9pt7b);
   M5.Display.setTextColor(kMutedText, kBg);
-  M5.Display.drawString("Birdsong", 18, 22);
-  M5.Display.fillCircle(296, 22, 6, linked ? kGreen : kRed);
-  if (subtitle.length() > 0 && lastState_ != UiState::Error && lastState_ != UiState::PairingCode) {
-    M5.Display.setTextDatum(middle_right);
-    M5.Display.drawString(subtitle.substring(0, 18).c_str(), 280, 22);
-  }
+  M5.Display.drawString("Birdsong", kTextX, 22);
+  M5.Display.fillCircle(296, 22, 6, view.linked ? kGreen : kRed);
+  if (!isSessionState(view.state)) return;
+  char place[24];
+  snprintf(place, sizeof(place), "%d of %d", view.session.position, view.session.count);
+  M5.Display.setTextDatum(middle_right);
+  M5.Display.drawString(place, 280, 22);
 }
 
 void TalkScreen::drawMessage(const char* title, const char* line1, const char* line2) {
+  M5.Display.setTextDatum(middle_center);
   M5.Display.setTextColor(kText, kBg);
   M5.Display.setFont(&fonts::FreeSansBold12pt7b);
   M5.Display.drawString(title, 160, 96);
@@ -161,22 +126,64 @@ void TalkScreen::drawMessage(const char* title, const char* line1, const char* l
   M5.Display.drawString(line2, 160, 160);
 }
 
-void TalkScreen::drawSingleButton(const char* label, uint16_t color, uint16_t textColor) {
-  M5.Display.fillRoundRect(kSingleX, kBtnY, kSingleW, kBtnH, 14, color);
+void TalkScreen::drawPairingCode(const String& code) {
   M5.Display.setTextDatum(middle_center);
-  M5.Display.setFont(&fonts::FreeSansBold12pt7b);
-  M5.Display.setTextColor(textColor, color);
-  M5.Display.drawString(label, kSingleX + kSingleW / 2, kBtnY + kBtnH / 2);
+  M5.Display.setTextColor(kText, kBg);
+  M5.Display.setFont(&fonts::FreeSansBold24pt7b);
+  M5.Display.drawString(code.c_str(), 160, 100);
+  M5.Display.setFont(&fonts::FreeSans9pt7b);
+  M5.Display.setTextColor(kMutedText, kBg);
+  M5.Display.drawString("Type this code on your Mac", 160, 150);
 }
 
-void TalkScreen::drawCallButtons(const char* leftLabel, uint16_t leftColor, const char* rightLabel, uint16_t rightColor) {
-  M5.Display.fillRoundRect(kLeftX, kBtnY, kHalfW, kBtnH, 14, leftColor);
-  M5.Display.setTextDatum(middle_center);
-  M5.Display.setFont(&fonts::FreeSansBold9pt7b);
-  M5.Display.setTextColor(kText, leftColor);
-  M5.Display.drawString(leftLabel, kLeftX + kHalfW / 2, kBtnY + kBtnH / 2);
+/** The title, and under it what the session or the call is doing. */
+void TalkScreen::drawSession(const TalkView& view) {
+  const String& title = view.session.title;
+  // The bold font only has English letters.
+  const bool plain = std::all_of(title.begin(), title.end(), [](char c) { return static_cast<uint8_t>(c) < 0x80; });
+  if (plain) M5.Display.setFont(&fonts::FreeSansBold12pt7b);
+  else M5.Display.setFont(&fonts::efontCN_24);
+  M5.Display.setTextColor(kText, kBg);
+  drawWrapped(title, kTextX, kTitleY, kTextW, 28);
+  if (view.state == UiState::Error) {
+    M5.Display.setFont(&fonts::FreeSans9pt7b);
+    M5.Display.setTextColor(kRed, kBg);
+    return drawWrapped(view.message, kTextX, kStatusY + 2, kTextW, 22);
+  }
+  const bool idle = view.state == UiState::Idle;
+  const Status status = idle ? Status{view.session.note.c_str(), view.session.attention ? kAmber : kMutedText}
+                             : callStatus(view.state);
+  M5.Display.fillCircle(kTextX + 9, kStatusY, idle ? 5 : 9, status.color);
+  if (idle) M5.Display.setFont(&fonts::FreeSans9pt7b);
+  else M5.Display.setFont(&fonts::FreeSansBold12pt7b);
+  M5.Display.setTextColor(idle ? status.color : kText, kBg);
+  M5.Display.setTextDatum(middle_left);
+  M5.Display.drawString(status.label, kStatusTextX, kStatusY);
+}
 
-  M5.Display.fillRoundRect(kRightX, kBtnY, kHalfW, kBtnH, 14, rightColor);
-  M5.Display.setTextColor(kText, rightColor);
-  M5.Display.drawString(rightLabel, kRightX + kHalfW / 2, kBtnY + kBtnH / 2);
+void TalkScreen::drawArrow(int16_t y, bool up) {
+  M5.Display.fillRoundRect(kArrowX, y, kArrowW, kArrowH, 12, kSurface);
+  const int16_t x = kArrowX + kArrowW / 2;
+  const int16_t middle = y + kArrowH / 2;
+  const int16_t tip = up ? -8 : 8;
+  M5.Display.fillTriangle(x, middle + tip, x - 12, middle - tip, x + 12, middle - tip, kText);
+}
+
+void TalkScreen::drawButtons(UiState state) {
+  if (state == UiState::Idle) return drawButton(kSingleX, kSingleW, "Talk", kGreen);
+  if (state == UiState::Error) return drawButton(kSingleX, kSingleW, "Try again", kGreen);
+  if (state == UiState::Connecting) return drawButton(kSingleX, kSingleW, "Cancel", kSurface);
+  if (state == UiState::Speaking) drawButton(kLeftX, kHalfW, "Interrupt", kSurface);
+  else if (state == UiState::Muted) drawButton(kLeftX, kHalfW, "Unmute", kGreen);
+  else drawButton(kLeftX, kHalfW, "Mute", kSurface);
+  drawButton(kRightX, kHalfW, "Hang up", kRed);
+}
+
+void TalkScreen::drawButton(int16_t x, int16_t width, const char* label, uint16_t color) {
+  M5.Display.fillRoundRect(x, kBtnY, width, kBtnH, 14, color);
+  M5.Display.setTextDatum(middle_center);
+  if (width == kSingleW) M5.Display.setFont(&fonts::FreeSansBold12pt7b);
+  else M5.Display.setFont(&fonts::FreeSansBold9pt7b);
+  M5.Display.setTextColor(kText, color);
+  M5.Display.drawString(label, x + width / 2, kBtnY + kBtnH / 2);
 }

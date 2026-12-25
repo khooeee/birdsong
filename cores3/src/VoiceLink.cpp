@@ -3,7 +3,7 @@
 
 namespace {
 // Matches `PROTOCOL_VERSION` in `src/main/cores3/Cores3Link.ts`; raise both when the messages change.
-constexpr int kProtocolVersion = 1;
+constexpr int kProtocolVersion = 2;
 
 // First byte of every packet; `src/main/cores3/cores3Packets.ts` has the same ones.
 constexpr uint8_t kMoreJson = 0;
@@ -37,12 +37,20 @@ void VoiceLink::reset(uint32_t connection) {
   connection_ = connection;
   connectedAtMs_ = millis();
   ready_ = false;
+  stepping_ = false;
   json_.clear();
   outbox_.clear();
   micState_ = adpcm::State{};
   // Skip what the last connection left behind. A new one needs several round trips before its first packet.
   while (bluetooth_.receive(packet_)) {}
   if (wasReady && callbacks_.onLost) callbacks_.onLost();
+}
+
+void VoiceLink::sendStep(int by, bool inCall) {
+  stepping_ = true;
+  char json[48];
+  snprintf(json, sizeof(json), "{\"type\":\"step\",\"by\":%d,\"call\":%s}", by, inCall ? "true" : "false");
+  sendJson(json);
 }
 
 void VoiceLink::sendMicPaused(bool paused) {
@@ -111,6 +119,17 @@ void VoiceLink::handleJson() {
              static_cast<unsigned>(bluetooth_.packetSize()));
     sendJson(json);
     ready_ = (doc["version"] | 0) == kProtocolVersion;
+  } else if (type == "session") {
+    stepping_ = false;
+    ShownSession session;
+    session.title = doc["title"] | "";
+    session.note = doc["note"] | "";
+    session.attention = doc["attention"] | false;
+    session.position = doc["position"] | 1;
+    session.count = doc["count"] | 1;
+    if (callbacks_.onSession) callbacks_.onSession(session);
+  } else if (stepping_) {
+    return;
   } else if (type == "open") {
     if (callbacks_.onOpen) callbacks_.onOpen();
   } else if (type == "activity") {
@@ -120,7 +139,7 @@ void VoiceLink::handleJson() {
   } else if (type == "play") {
     if (callbacks_.onPlayEvent) callbacks_.onPlayEvent(doc["event"] | "");
   } else if (type == "ended") {
-    if (callbacks_.onEnded) callbacks_.onEnded(doc["reason"] | "");
+    if (callbacks_.onEnded) callbacks_.onEnded();
   } else if (type == "error") {
     if (callbacks_.onError) callbacks_.onError(doc["message"] | "Voice error");
   }
