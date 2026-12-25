@@ -30,8 +30,8 @@ import com.khooeee.birdsong.network.ServerError
 import kotlinx.coroutines.launch
 
 private const val STEPS = """1. On your desktop app, open Birdsong Settings → Mobile.
-2. To connect on the same local network, tick Allow the mobile apps on the local network.
-3. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, run the tailscale serve command it shows, once, and sign in to Tailscale on this tablet on the same tailnet.
+2. To connect on the same local network, tick "Allow the mobile apps" on the local network.
+3. To connect from anywhere, tick "Allow the mobile apps" over Tailscale, and run the tailscale server command it shows.
 4. Under the one you ticked, click Copy Pairing Link and paste it here."""
 
 /** Paste the desktop's `birdsong://` link; Connect checks it before saving. */
