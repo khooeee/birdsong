@@ -61,8 +61,8 @@ export function WorkflowsSettingsFields({ editor, busy, snoozeTypes }: {
         )}
       </div>
       {editing !== null && (
-        <WorkflowForm waits={waits} workflow={workflows[editing] ?? newWorkflow} title={editing < 0 ? "New workflow" : "Edit workflow"}
-          busy={blocked} error={error} onSave={saveEntry} onCancel={cancelEdit} />
+        <WorkflowForm waits={waits} workflow={workflows[editing] ?? newWorkflow} isNew={editing < 0}
+          busy={blocked} error={error} onDirtyChange={editor.setDirty} onSave={saveEntry} onCancel={cancelEdit} />
       )}
     </>
   );

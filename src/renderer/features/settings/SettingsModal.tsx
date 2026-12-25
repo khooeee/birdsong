@@ -1,6 +1,5 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import { normalizeThemeSettings } from "../../../shared/normalizeThemeSettings";
 import type { AppliedTheme } from "../../../shared/appliedTheme";
 import type { ThemeSettings } from "../../../shared/themeSettings";
 import { Cores3SettingsFields } from "../cores3/Cores3SettingsFields";
@@ -22,7 +21,6 @@ import { KeybindingFields } from "./KeybindingFields";
 import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
-import { hasUnsavedSettings } from "./hasUnsavedSettings";
 import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
@@ -36,6 +34,7 @@ import type { SettingsSection } from "./SettingsSection";
 import { SettingsSidebar } from "./SettingsSidebar";
 import { SnoozeTypeList } from "./SnoozeTypeList";
 import { TerminalCommandFields } from "./TerminalCommandFields";
+import { unsavedSettingsSections } from "./unsavedSettingsSections";
 import { useSearchResultHighlight } from "./useSearchResultHighlight";
 import { Modal } from "../modals/Modal";
 import "./settingsModal.css";
@@ -52,14 +51,17 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const [draft, setDraft] = useState(() => draftFromSettings(getAppSettingsCache()));
   const [theme, setTheme] = useState(() => themePreferences.get());
   const [previewAppearance, setPreviewAppearance] = useState<AppliedTheme>();
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<"preset" | "settings" | null>(null);
   const crons = useCronsEditor();
   const workflows = useWorkflowsEditor();
-  const busy = saving || crons.busy || workflows.busy;
-  const themeChanged = JSON.stringify(normalizeThemeSettings(theme)) !== JSON.stringify(themePreferences.get());
-  const hasChanges = themeChanged || hasUnsavedSettings(draft, getAppSettingsCache());
+  const busy = saving !== null || crons.busy || workflows.busy;
+  const savedTheme = themePreferences.get();
+  const changed = unsavedSettingsSections(draft, getAppSettingsCache(), theme,
+    saving === "preset" ? { ...savedTheme, preset: theme.preset } : savedTheme);
   // Lists that save on their own: an entry being edited must be saved or cancelled first.
   const lists = [{ id: "crons", name: "cron", editor: crons }, { id: "workflows", name: "workflow", editor: workflows }] as const;
+  const marked = new Set(changed);
+  for (const { id, editor } of lists) if (editor.dirty) marked.add(id);
   const list = lists.find(({ id }) => id === section);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -108,7 +110,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   };
 
   const openSession = (sessionId: string) => {
-    if (hasChanges) {
+    if (changed.size > 0) {
       setError("Save or cancel your other settings changes first.");
       return;
     }
@@ -122,7 +124,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     setPreviewAppearance(undefined);
     setTheme({ ...theme, preset });
     if (preset === "custom" && !themePreferences.get().custom) return;
-    setSaving(true);
+    setSaving("preset");
     try {
       await themePreferences.save({ preset });
     } catch (err) {
@@ -130,7 +132,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       setPreviewAppearance(previousAppearance);
       setError(ipcErrorMessage(err));
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   };
 
@@ -152,7 +154,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       setError(idleError);
       return;
     }
-    setSaving(true);
+    setSaving("settings");
     setError(null);
     let savingSection: SettingsSection = "mcp";
     try {
@@ -182,14 +184,14 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
             setSection("home");
             setError(check.error);
           }
-          setSaving(false);
+          setSaving(null);
           return;
         }
         patch.homeCwd = check.cwd;
       }
       savingSection = patch.keybindings !== undefined ? "keybindings" : "general";
       await patchAppSettings(patch);
-      if (themeChanged) {
+      if (changed.has("theme")) {
         savingSection = "theme";
         await themePreferences.save(theme);
       }
@@ -197,7 +199,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
     } catch (err) {
       setSection(savingSection);
       setError(ipcErrorMessage(err));
-      setSaving(false);
+      setSaving(null);
     }
   };
 
@@ -275,7 +277,8 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         />
       </header>
       <div ref={bodyRef} className="settings-body">
-        <SettingsSidebar titleId={titleId} section={section} busy={busy} firstSectionRef={firstSectionRef} onSelect={setSection} />
+        <SettingsSidebar titleId={titleId} section={section} unsaved={marked} busy={busy}
+          firstSectionRef={firstSectionRef} onSelect={setSection} />
         {sectionOrder.map((id) => (
           <SettingsPanel key={id} titleId={titleId} section={id} active={section}>
             {panels[id]}
@@ -287,7 +290,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         <button type="button" className="btn" disabled={busy} onClick={close}>
           Cancel
         </button>
-        <button type="button" className="btn primary" disabled={busy || !hasChanges} onClick={() => void save()}>
+        <button type="button" className="btn primary" disabled={busy || changed.size === 0} onClick={() => void save()}>
           Save
         </button>
       </footer>

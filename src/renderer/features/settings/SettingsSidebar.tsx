@@ -5,13 +5,14 @@ import { settingsGroups } from "./settingsGroups";
 type Props = {
   titleId: string;
   section: SettingsSection;
+  unsaved: ReadonlySet<SettingsSection>;
   busy: boolean;
   firstSectionRef: RefObject<HTMLButtonElement | null>;
   onSelect: (section: SettingsSection) => void;
 };
 
 /** The Settings sections, grouped. Each button's id is `<titleId>-<section>`, and labels that section's panel. */
-export function SettingsSidebar({ titleId, section, busy, firstSectionRef, onSelect }: Props) {
+export function SettingsSidebar({ titleId, section, unsaved, busy, firstSectionRef, onSelect }: Props) {
   return (
     <nav className="settings-sidebar" aria-label="Settings sections">
       {settingsGroups.map((group) => (
@@ -29,12 +30,14 @@ export function SettingsSidebar({ titleId, section, busy, firstSectionRef, onSel
               ref={id === settingsGroups[0].sections[0].id ? firstSectionRef : undefined}
               type="button"
               aria-current={section === id ? "true" : undefined}
+              aria-description={unsaved.has(id) ? "Unsaved changes" : undefined}
               aria-controls={`${titleId}-${id}-panel`}
               disabled={busy}
               onClick={() => onSelect(id)}
             >
               <Icon />
               {label}
+              {unsaved.has(id) && <span className="settings-unsaved-dot" title="Unsaved changes" aria-hidden="true" />}
             </button>
           ))}
         </div>

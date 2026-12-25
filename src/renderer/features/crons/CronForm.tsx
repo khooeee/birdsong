@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
@@ -10,17 +10,21 @@ import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import type { CronDraft } from "./CronDraft";
 import { cronFromDraft } from "./cronFromDraft";
 
-export function CronForm({ cron, workflowNames, busy, onSave, onCancel }: {
+export function CronForm({ cron, workflowNames, busy, onDirtyChange, onSave, onCancel }: {
   cron: CronInput | null;
   workflowNames: string[];
   busy: boolean;
+  onDirtyChange: (dirty: boolean) => void;
   onSave: (input: CronInput) => Promise<void>;
   onCancel: () => void;
 }) {
-  const [draft, setDraft] = useState<CronDraft>(() => ({
+  const [initial] = useState<CronDraft>(() => ({
     title: "", agent: getAppSettingsCache().lastAgent, cwd: getAppSettingsCache().lastCwd,
     cron: "0 9 * * 1-5", enabled: false, pin: false, ...cron, target: cron?.target ?? "new", prompt: cron?.prompt ?? "",
   }));
+  const [draft, setDraft] = useState(initial);
+  const dirty = JSON.stringify(cronFromDraft(draft)) !== JSON.stringify(cronFromDraft(initial));
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   const home = draft.target === "home";
   const runsWorkflow = !home && !!draft.workflow;
   const [picking, setPicking] = useState(false);

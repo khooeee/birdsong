@@ -14,6 +14,7 @@ export function useListEditor<Entry, Snapshot extends { revision: string; errors
   const [error, setError] = useState<string | null>(null);
   // -1 creates an entry; null shows the list.
   const [editing, setEditing] = useState<number | null>(null);
+  const [dirty, setDirty] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
   const blocked = busy || !snapshot || snapshot.errors.length > 0;
 
@@ -34,6 +35,7 @@ export function useListEditor<Entry, Snapshot extends { revision: string; errors
 
   const cancelEdit = () => {
     setEditing(null);
+    setDirty(false);
     setError(null);
     requestAnimationFrame(() => addRef.current?.focus());
   };
@@ -56,5 +58,5 @@ export function useListEditor<Entry, Snapshot extends { revision: string; errors
     cancelEdit();
   });
 
-  return { snapshot, busy, blocked, error, setError, editing, edit, cancelEdit, save, run, addRef };
+  return { snapshot, busy, blocked, error, setError, editing, dirty, setDirty, edit, cancelEdit, save, run, addRef };
 }
