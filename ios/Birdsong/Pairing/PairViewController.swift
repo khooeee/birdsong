@@ -40,10 +40,10 @@ final class PairViewController: UIViewController {
         steps.textColor = .secondaryLabel
         steps.text = """
         1. On your desktop app, open Birdsong Settings → Mobile.
-        2. To connect on the same local network, tick Allow the mobile apps on the local network.
-        3. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, and run the tailscale serve \
-        command it shows, once.
-        4. Under the one you ticked, click Show QR Code and scan it with the Camera, or click Copy next to the pairing link and paste it here.
+        2. To connect on the same local network, tick "Allow the mobile apps" on the local network.
+        3. To connect from anywhere, tick "Allow the mobile apps" over Tailscale, and run the tailscale server \
+        command it shows.
+        4. Under the one you ticked, click "Show QR Code" and scan it with the Camera, or click Copy next to the pairing link and paste it here.
         """
 
         linkField.placeholder = "birdsong://…"
