@@ -32,13 +32,13 @@
 .settings-card-fields h3 { font-size: var(--font-ui-heading-size); }
 .settings-card-fields h4 { font-size: var(--font-ui-size); }
 
-/* Fields share the card's color by default; raise them so they stand out on it. */
-.settings-card.settings-card-fields :is(input, select) {
+/* Fields and drag-list rows share the card's color by default; raise them so they stand out on it. */
+.settings-card.settings-card-fields :is(input, select, .reorder-list li) {
   background-color: var(--surface-raised);
 }
 
 /* White under every light preset. The longer selector outranks modal.css's own light-mode color for text boxes. */
-html[data-theme="light"] .settings-modal .settings-card-fields :is(input:not([type="checkbox"]), select) {
+html[data-theme="light"] .settings-modal .settings-card-fields :is(input:not([type="checkbox"]), select, .reorder-list li) {
   background-color: #ffffff;
 }
 
