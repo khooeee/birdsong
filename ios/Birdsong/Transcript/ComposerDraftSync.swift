@@ -13,7 +13,7 @@ final class ComposerDraftSync {
 
     private weak var client: BirdsongClient?
     private let sessionId: String
-    private let cacheKey: String
+    private let cacheKey: String?
     private var saved: ComposerDraft?
     private var pending: Pending?
     private var timer: Task<Void, Never>?
@@ -26,8 +26,8 @@ final class ComposerDraftSync {
     init(client: BirdsongClient, sessionId: String) {
         self.client = client
         self.sessionId = sessionId
-        cacheKey = Self.cachePrefix(client.config) + sessionId
-        pending = UserDefaults.standard.string(forKey: cacheKey).map { Pending(text: $0) }
+        cacheKey = client.demo == nil ? Self.cachePrefix(client.config) + sessionId : nil
+        if let cacheKey { pending = UserDefaults.standard.string(forKey: cacheKey).map { Pending(text: $0) } }
     }
 
     func edit(_ text: String) {
@@ -93,6 +93,6 @@ final class ComposerDraftSync {
 
     private func setPending(_ next: Pending?) {
         pending = next
-        UserDefaults.standard.set(next?.text, forKey: cacheKey)
+        if let cacheKey { UserDefaults.standard.set(next?.text, forKey: cacheKey) }
     }
 }

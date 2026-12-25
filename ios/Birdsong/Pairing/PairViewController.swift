@@ -2,12 +2,15 @@ import UIKit
 
 /// Paste the desktop's `birdsong://` link; Connect checks it before saving.
 final class PairViewController: UIViewController {
+    var onDemo: (() -> Void)?
+    var onWithdraw: (() -> Void)?
+    private lazy var demoButton = AIConsentViewController.demoButton { [weak self] in self?.onDemo?() }
     private let onPaired: (ServerConfig) -> Void
     private let savedServers: [ServerConfig]
     private let linkField = UITextField()
     private let nameField = UITextField()
     private let errorLabel = UILabel()
-    private var savedServerButtons: [UIButton] = []
+    private var connectionActions: [UIButton] = []
     /// The name last filled in from a link, so a later paste can replace it but never a name the user typed.
     private var filledName: String?
     private lazy var connectButton = UIButton(
@@ -40,7 +43,7 @@ final class PairViewController: UIViewController {
         on the local network.
         2. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, and run the tailscale serve \
         command it shows, once.
-        3. Under the one you ticked, click Show QR Code and scan it with the Camera, or click Copy Pairing Link and paste it here.
+        3. Under the one you ticked, click Show QR Code and scan it with the Camera, or click Copy next to the pairing link and paste it here.
         """
 
         linkField.placeholder = "birdsong://…"
@@ -84,7 +87,7 @@ final class PairViewController: UIViewController {
                     }
                 )
                 button.contentHorizontalAlignment = .leading
-                savedServerButtons.append(button)
+                connectionActions.append(button)
                 stack.addArrangedSubview(button)
             }
         }
@@ -92,6 +95,15 @@ final class PairViewController: UIViewController {
         stack.addArrangedSubview(linkField)
         stack.addArrangedSubview(connectButton)
         stack.addArrangedSubview(errorLabel)
+        if onDemo != nil { stack.addArrangedSubview(demoButton) }
+        let privacy = UIButton(configuration: .plain(), primaryAction: UIAction(title: "Privacy & AI") { [weak self] _ in
+            guard let self else { return }
+            let notice = AIConsentViewController()
+            notice.onWithdraw = onWithdraw
+            navigationController?.pushViewController(notice, animated: true)
+        })
+        connectionActions.append(privacy)
+        stack.addArrangedSubview(privacy)
 
         let scroll = UIScrollView()
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -141,6 +153,7 @@ final class PairViewController: UIViewController {
             defer { setBusy(false) }
             do {
                 try await BirdsongClient(config: config).checkConnection()
+                guard viewIfLoaded?.window != nil, AIConsent.granted else { return }
                 onPaired(config)
             } catch {
                 // An answer means the Mac was reached, so there is nothing to check.
@@ -153,8 +166,9 @@ final class PairViewController: UIViewController {
     private func setBusy(_ busy: Bool) {
         connectButton.configuration?.showsActivityIndicator = busy
         connectButton.isEnabled = !busy
+        demoButton.isEnabled = !busy
         linkField.isEnabled = !busy
         nameField.isEnabled = !busy
-        savedServerButtons.forEach { $0.isEnabled = !busy }
+        connectionActions.forEach { $0.isEnabled = !busy }
     }
 }

@@ -321,6 +321,8 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 
 ## iOS app
 
+On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Connection → Privacy & AI**.
+
 `ios/` is an iOS client that lets you interact with your sessions. It reaches the Mac in one of two ways, and you can turn on both:
 
 - **Tailscale** works from anywhere. Birdsong listens on localhost, and `tailscale serve` publishes it to your [tailnet](https://tailscale.com) over HTTPS.
@@ -335,7 +337,7 @@ Birdsong desktop app
 4. Keep lid open (unless an external display is connected).
 5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
-7. Click **Show QR Code** and scan it with the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy Pairing Link** & paste the link into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
+7. Click **Show QR Code** and scan it with the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy** beside the pairing link and paste it into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
 
 ### Local network
 
@@ -384,7 +386,11 @@ The home screen icon's badge counts the unread sessions. It uses the same APNs k
 3. In Birdsong, open **Settings** → **Mobile**, fill in **APNs key ID** and **APNs team ID**, click **Choose APNs Key** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
 4. Run the app on a device from Xcode and allow notifications. The phone tells the Mac its bundle id, so the alert is sent to that app.
 
-Xcode installs use Apple's sandbox gateway; shareable IPAs use the production one. The phone tells the Mac which it needs. If Apple asks for the key's environment, choose **Sandbox & Production** so one key covers both.
+Xcode installs use Apple's sandbox gateway; shareable IPAs and TestFlight use the production one. The phone tells the Mac which it needs. If Apple asks for the key's environment, choose **Sandbox & Production** so one key covers both.
+
+### External TestFlight
+
+For phones outside your developer team, follow the [TestFlight upload and review guide](docs/ios-testflight.md). Run `npm run ios:ipa -- --testflight 2 --upload` with a fresh build number for each upload. Omit `--upload` to export locally.
 
 ### Install on another iPhone
 

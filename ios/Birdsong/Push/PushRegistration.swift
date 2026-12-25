@@ -28,6 +28,14 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    func stop() {
+        if let client { unregister(old: client) }
+        client = nil
+        deviceToken = nil
+        postedToken = nil
+        UIApplication.shared.unregisterForRemoteNotifications()
+    }
+
     /// Stops alerts from a Mac this phone no longer pairs with. Best effort.
     func unregister(old: BirdsongClient) {
         guard let token = deviceToken, let topic = Bundle.main.bundleIdentifier else { return }
@@ -89,7 +97,7 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
     private func request() async {
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
-        guard granted else { return }
+        guard granted, client != nil else { return }
         UIApplication.shared.registerForRemoteNotifications()
     }
 }

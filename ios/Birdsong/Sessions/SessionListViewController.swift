@@ -11,7 +11,9 @@ final class SessionListViewController: UIViewController {
     private let subscription: EventSubscription
     private var list: SessionList?
     private var sessionsById: [String: Session] = [:] {
-        didSet { AppBadge.show(sessionsById.values) }
+        didSet {
+            if client.demo == nil { AppBadge.show(sessionsById.values) }
+        }
     }
     private lazy var contextMenu = SessionContextMenu(
         client: client,
@@ -56,6 +58,7 @@ final class SessionListViewController: UIViewController {
         // Leading-aligned title: the connection name sits on the left, the actions on the right.
         navigationItem.style = .editor
         navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
+            demo: client.demo != nil,
             newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },

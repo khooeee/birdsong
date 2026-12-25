@@ -12,6 +12,8 @@ final class AppCoordinator {
     /// One per pairing: voice is on one session at a time, so every session's mic shares it.
     private var voice: VoiceController?
     private var client: BirdsongClient?
+    private var pendingLink: URL?
+    private var pendingSession: String?
 
     init(window: UIWindow) {
         self.window = window
@@ -19,7 +21,45 @@ final class AppCoordinator {
 
     func start() {
         push.onSession = { [weak self] id in self?.openSession(id) }
-        if let config = store.load() { showSessions(config) } else { showPairing(prefill: nil) }
+        if AIConsent.granted { resume() } else { showConsent() }
+    }
+
+    private func showConsent() {
+        let notice = AIConsentViewController()
+        notice.onAllow = { [weak self] in self?.resume() }
+        notice.onDemo = { [weak self] in self?.showDemo() }
+        window.rootViewController = UINavigationController(rootViewController: notice)
+    }
+
+    private func resume() {
+        if let config = store.load() {
+            showSessions(config)
+            if let pendingLink { presentPairing(prefill: pendingLink.absoluteString) }
+            else if let pendingSession { openSession(pendingSession) }
+        } else {
+            showPairing(prefill: pendingLink?.absoluteString)
+        }
+        pendingLink = nil
+        pendingSession = nil
+    }
+
+    private func withdraw() {
+        voice?.stop()
+        voice = nil
+        push.stop()
+        client = nil
+        window.rootViewController?.dismiss(animated: false)
+        showConsent()
+    }
+
+    private func showDemo() {
+        let demo = BirdsongClient(config: .demo)
+        let list = SessionListViewController(client: demo, voice: VoiceController(client: demo, call: call)) { [weak self] in
+            self?.window.rootViewController?.dismiss(animated: true)
+        }
+        let navigation = SessionNavigationController(client: demo, root: list)
+        navigation.modalPresentationStyle = .fullScreen
+        window.rootViewController?.present(navigation, animated: true)
     }
 
     func flushComposerDrafts() {
@@ -32,7 +72,10 @@ final class AppCoordinator {
     }
 
     private func openSession(_ id: String) {
-        guard store.load() != nil, let list = sessionList() else { return }
+        guard let list = sessionList() else {
+            if !AIConsent.granted { pendingSession = id }
+            return
+        }
         list.dismiss(animated: false)
         list.reveal(sessionId: id)
     }
@@ -45,6 +88,10 @@ final class AppCoordinator {
     /// A tapped `birdsong://` link fills in the pairing form; the user still confirms it.
     func openPairingLink(_ url: URL) {
         window.rootViewController?.dismiss(animated: false)
+        guard AIConsent.granted else {
+            pendingLink = url
+            return
+        }
         guard store.load() != nil else { return showPairing(prefill: url.absoluteString) }
         presentPairing(prefill: url.absoluteString)
     }
@@ -70,6 +117,8 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onDemo = { [weak self] in self?.showDemo() }
+        pair.onWithdraw = { [weak self] in self?.withdraw() }
         window.rootViewController = UINavigationController(rootViewController: pair)
     }
 
@@ -77,6 +126,7 @@ final class AppCoordinator {
         let pair = PairViewController(prefill: prefill ?? store.load()?.link, savedServers: store.loadAll()) { [weak self] config in
             self?.didPair(config)
         }
+        pair.onWithdraw = { [weak self] in self?.withdraw() }
         pair.navigationItem.leftBarButtonItem = pair.dismissButton(.cancel)
         window.rootViewController?.present(UINavigationController(rootViewController: pair), animated: true)
     }

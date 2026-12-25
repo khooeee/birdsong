@@ -9,6 +9,7 @@ final class NewSessionViewController: UIViewController {
     /// The prompt or title of a session not created yet, kept when the form closes.
     private static let unsentTextKey = "newSession.unsentText"
     private let client: BirdsongClient
+    private let defaults: UserDefaults?
     private let onCreated: (Session) -> Void
     private let agentButton: AgentMenuButton
     private let configView: NewSessionConfigView
@@ -29,11 +30,12 @@ final class NewSessionViewController: UIViewController {
 
     init(client: BirdsongClient, recent: [Session], onCreated: @escaping (Session) -> Void) {
         self.client = client
+        defaults = client.demo == nil ? .standard : nil
         configView = NewSessionConfigView(client: client)
         self.onCreated = onCreated
         // Last agent picked on this device wins; fall back to the newest session's agent, then Claude.
         agentButton = AgentMenuButton(
-            agent: UserDefaults.standard.string(forKey: Self.lastAgentKey).flatMap(SessionAgent.init(rawValue:))
+            agent: defaults?.string(forKey: Self.lastAgentKey).flatMap(SessionAgent.init(rawValue:))
                 ?? recent.first.flatMap { SessionAgent(rawValue: $0.agent) }
                 ?? .claude
         )
@@ -49,7 +51,7 @@ final class NewSessionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setUpFormSheet(title: "New Session", confirm: createButton)
+        setUpFormSheet(title: client.demo == nil ? "New Session" : "New Demo Session", confirm: createButton)
         // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
         createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
 
@@ -59,7 +61,7 @@ final class NewSessionViewController: UIViewController {
         }
         mcpChecks.onChange = { [weak self] in self?.refreshConfig() }
         agentButton.onPick = { [weak self] agent in
-            UserDefaults.standard.set(agent.rawValue, forKey: Self.lastAgentKey)
+            self?.defaults?.set(agent.rawValue, forKey: Self.lastAgentKey)
             self?.updateNameField()
             self?.refreshConfig()
         }
@@ -79,16 +81,16 @@ final class NewSessionViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(nameChanged), name: UITextView.textDidChangeNotification, object: nameField
         )
-        nameField.text = UserDefaults.standard.string(forKey: Self.unsentTextKey) ?? ""
+        nameField.text = defaults?.string(forKey: Self.unsentTextKey) ?? ""
         updateNameField()
 
-        pinCheckbox.isSelected = UserDefaults.standard.bool(forKey: Self.lastPinKey)
+        pinCheckbox.isSelected = defaults?.bool(forKey: Self.lastPinKey) ?? false
         let checkSpacer = UIView()
         checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
         let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer])
 
         let agentLabel = UILabel.formLabel("Agent")
-        let folderLabel = UILabel.formLabel("Session Folder on Mac")
+        let folderLabel = UILabel.formLabel(client.demo == nil ? "Session Folder on Mac" : "Sample Folder")
         let stack = UIStackView(arrangedSubviews: [
             agentLabel, agentButton, configView, folderLabel, folderRow,
             nameLabel, nameField, checks, mcpChecks, errorLabel,
@@ -142,7 +144,7 @@ final class NewSessionViewController: UIViewController {
     }
 
     @objc private func nameChanged() {
-        UserDefaults.standard.set(nameField.text, forKey: Self.unsentTextKey)
+        defaults?.set(nameField.text, forKey: Self.unsentTextKey)
         if (shellCommand != nil) != isShellMode { updateNameField() }
         createButton.isEnabled = canCreate
     }
@@ -195,8 +197,8 @@ final class NewSessionViewController: UIViewController {
         let modelValue = configView.modelValue
         let effortValue = configView.effortValue
         view.endEditing(true)
-        UserDefaults.standard.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
-        UserDefaults.standard.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
+        defaults?.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
+        defaults?.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
         clearError()
         setCreating(true)
         Task {
@@ -211,7 +213,7 @@ final class NewSessionViewController: UIViewController {
                     errorLabel.show(session.error ?? "The session failed to start.")
                     return
                 }
-                UserDefaults.standard.removeObject(forKey: Self.unsentTextKey)
+                defaults?.removeObject(forKey: Self.unsentTextKey)
                 dismiss(animated: true) { [onCreated] in onCreated(session) }
             } catch let error as ServerError where error.status == 409 && !createFolder {
                 setCreating(false)

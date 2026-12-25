@@ -88,6 +88,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Push alerts and badge | `push/` (APNs, FCM), `lifecycle/installDockBadge.ts` (Dock) | `settings/PushSettingsFields.tsx` | `Push/` | `notify/` |
 | Automatic restart after a crash while mobile access is on | `lifecycle/CrashRecovery.ts`, `control/ControlServer.ts`, `src/main.ts` | `settings/RemoteSettingsFields.tsx` | `Network/EventSubscription.swift` (reconnect) | — |
 | macOS permissions: Birdsong's own, or those of the terminal that started it | `lifecycle/hasOwnPermissions.ts`; `npm start` gets its own through `scripts/start-as-own-app.mjs` | — | — | — |
+| iOS Privacy & AI, Try a Demo and external TestFlight | — | — | `App/AppCoordinator.swift`, `Pairing/AIConsent*` (permission shared with the share extension), `Demo/` (in-memory sessions and files), `scripts/build-ios-ipa.sh`, `docs/ios-testflight.md` and `docs/ios-privacy.md` | — |
 | Pairing, over Tailscale or the local network (https with Birdsong's own certificate, whose fingerprint is in the pairing link) | `control/createRemoteToken.ts`, `remote/tailscale*.ts`, `control/LanServer.ts`, `remote/lan*.ts` | `settings/RemoteSettingsFields.tsx` with `TailscaleSettingsFields.tsx` and `LanSettingsFields.tsx` | `Pairing/`, `Network/ServerConfig.swift`, `Network/PinnedCertificate.swift` | `pairing/`, `network/ServerConfig.kt`, `network/PinnedCertificate.kt`, `network/LocalNetworkDns.kt` |
 | Home session | `home/`, `control/controlRoutes.ts` (`GET /home`) | Home tab in `settings/` (`HomeSettingsFields.tsx`) | — | `root/MainShortcut.kt`, `sessions/SessionListPane.kt` |
 | Keyboard shortcuts | `appMenu/`, `remote/remoteKeybindings.ts` | `shortcuts/` | `Network/IOSShortcut.swift` | `root/MainShortcut*.kt`, `root/matchZoomShortcut.kt` (fixed text size keys) |
@@ -133,6 +134,8 @@ For desktop crash recovery, run `node --experimental-strip-types scripts/check-c
 For speakerphone echo matching, run `node --experimental-strip-types scripts/check-speaker-echo.mjs`.
 
 For the CoreS3's compressed audio, whose two halves must match, run `node --experimental-strip-types scripts/check-cores3-audio.mjs`.
+
+For the offline iOS demo, run `bash scripts/check-ios-demo.sh` on macOS to check the client, event streams, drafts, bookmarks and file edits.
 
 For iOS voice playback, check speaker gain, peak limiting and route changes offline on macOS with `mkdir -p ios/build && xcrun swiftc ios/Birdsong/Voice/VoicePlayback.swift scripts/check-voice-playback.swift -o ios/build/check-voice-playback && ios/build/check-voice-playback`.
 

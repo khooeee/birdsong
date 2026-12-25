@@ -33,6 +33,7 @@ final class BirdsongClient: Sendable {
     }
 
     let config: ServerConfig
+    let demo: DemoWorkspace?
     private let current: Mutex<HTTPConnection>
     private let shortcuts = Mutex<[String: [String]]>([:])
 
@@ -66,6 +67,7 @@ final class BirdsongClient: Sendable {
 
     init(config: ServerConfig) {
         self.config = config
+        demo = config == .demo ? DemoWorkspace() : nil
         current = Mutex(HTTPConnection(config: config))
     }
 
@@ -94,6 +96,9 @@ final class BirdsongClient: Sendable {
         prompt: String? = nil, shell: String? = nil, title: String? = nil,
         mcpServersOff: [String]? = nil, modelValue: String? = nil, effortValue: String? = nil
     ) async throws -> Session {
+        if let demo {
+            return await demo.create(agent: agent, folder: cwd, pinned: pin, title: title, prompt: shell.map { "!" + $0 } ?? prompt)
+        }
         let body = CreateSessionBody(
             agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
             prompt: prompt, shell: shell, title: title,
@@ -110,6 +115,7 @@ final class BirdsongClient: Sendable {
 
     /// Agents installed on the Mac, in the saved order; ones this build doesn't know are dropped.
     func availableAgents() async throws -> [SessionAgent] {
+        if demo != nil { return [.codex, .claude] }
         let kinds = try await sendJSON(config.request(["agents"]), as: [String].self)
         return kinds.compactMap(SessionAgent.init(rawValue:))
     }
@@ -132,31 +138,37 @@ final class BirdsongClient: Sendable {
 
     /// Continue with: the same session carries on with `agent`, which gets a brief of the work so far.
     func continueSession(_ sessionId: String, with agent: SessionAgent) async throws -> Session {
+        if let demo { return try await demo.edit(sessionId) { $0.agent = agent }.snapshot }
         let body = ContinueBody(agent: agent.rawValue)
         return try await sendJSON(config.jsonRequest(["sessions", sessionId, "continue"], body: body), as: Session.self)
     }
 
     func setPinned(_ pinned: Bool, sessionId: String) async throws {
+        if let demo { try await demo.edit(sessionId) { $0.pinned = pinned }; return }
         _ = try await send(config.request(["sessions", sessionId, pinned ? "pin" : "unpin"], method: "POST"))
     }
 
     /// Shows or clears the unread dot, here and on the Mac.
     func setUnread(_ unread: Bool, sessionId: String) async throws {
+        if let demo { try await demo.edit(sessionId) { $0.unread = unread }; return }
         _ = try await send(config.request(["sessions", sessionId, unread ? "unread" : "read"], method: "POST"))
     }
 
     /// A copy of the session with the same agent, folders and history, pinned if the source is.
     func forkSession(_ sessionId: String) async throws -> Session {
-        try await sendJSON(config.request(["sessions", sessionId, "fork"], method: "POST"), as: Session.self)
+        if let demo { return try await demo.fork(sessionId) }
+        return try await sendJSON(config.request(["sessions", sessionId, "fork"], method: "POST"), as: Session.self)
     }
 
     /// Replaces the title; the agent stops naming the session.
     func rename(sessionId: String, title: String) async throws {
+        if let demo { try await demo.edit(sessionId) { $0.title = title }; return }
         _ = try await send(config.jsonRequest(["sessions", sessionId, "rename"], body: ["title": title]))
     }
 
     /// Replaces the session's tags and returns them as the Mac saved them.
     func setTags(_ tags: [String], sessionId: String) async throws -> [String] {
+        if let demo { return try await demo.edit(sessionId) { $0.tags = tags }.tags }
         struct Reply: Decodable { let tags: [String] }
         let request = try config.jsonRequest(["sessions", sessionId, "tags"], body: ["tags": tags])
         return try await sendJSON(request, as: Reply.self).tags
@@ -164,6 +176,7 @@ final class BirdsongClient: Sendable {
 
     /// Sends, or steers into the running turn where the agent supports it.
     func sendPrompt(_ text: String, sessionId: String, draftRevision: Int?) async throws {
+        if let demo { return try await demo.respond(text, in: sessionId) }
         struct Body: Encodable { let text: String; let draftRevision: Int? }
         let body = Body(text: text, draftRevision: draftRevision)
         _ = try await send(config.jsonRequest(["sessions", sessionId, "prompt"], body: body))
@@ -171,6 +184,7 @@ final class BirdsongClient: Sendable {
 
     /// Runs a `!` command on the Mac in the session's folder, as its own turn; the agent sees it with its next prompt.
     func runShell(_ command: String, sessionId: String, draftRevision: Int?) async throws {
+        if let demo { return try await demo.respond("!" + command, in: sessionId) }
         struct Body: Encodable { let command: String; let draftRevision: Int? }
         let body = Body(command: command, draftRevision: draftRevision)
         _ = try await send(config.jsonRequest(["sessions", sessionId, "shell"], body: body))
@@ -212,6 +226,7 @@ final class BirdsongClient: Sendable {
         over connection: HTTPConnection,
         firstWithin timeout: Duration
     ) -> AsyncThrowingStream<RemoteEvent, any Error> {
+        if let demo { return demo.events(path) }
         let request = config.request(path, query: query)
         return AsyncThrowingStream { continuation in
             let deadline = Task {
@@ -246,6 +261,7 @@ final class BirdsongClient: Sendable {
 
     /// The reply body, or a `ServerError` for a non-2xx status.
     func send(_ request: URLRequest) async throws -> Data {
+        guard demo == nil else { throw CocoaError(.featureUnsupported) }
         let (data, response) = try await connection.data(for: request)
         try ServerError.requireSuccess(response, body: data)
         return data

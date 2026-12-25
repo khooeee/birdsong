@@ -33,6 +33,14 @@ final class ShareFormViewController: UIViewController {
         // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
         sendButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         sendButton.isEnabled = false
+        guard AIConsent.granted else {
+            contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
+                "Review Privacy & AI first",
+                detail: "Open Birdsong on this device to allow sharing, then try again.",
+                systemImage: "hand.raised"
+            )
+            return
+        }
         guard let config = PairingStore().load() else {
             contentUnavailableConfiguration = UIContentUnavailableConfiguration.message(
                 "Pair Birdsong first",

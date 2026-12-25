@@ -21,7 +21,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     let workflow: WorkflowProgress?
     let pullRequestUrls: [String]?
     /// Quitting interrupted this session mid-turn.
-    private let interrupted: Bool?
+    let interrupted: Bool?
     let modelConfig: SessionModelConfig?
     /// Context window tokens; absent until the agent reports them, or from an older Mac app.
     let usage: SessionUsage?

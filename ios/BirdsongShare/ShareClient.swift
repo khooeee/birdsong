@@ -10,6 +10,10 @@ struct ShareClient: Sendable {
         let autoTitle: Bool
     }
 
+    private struct SharingDisabled: LocalizedError {
+        let errorDescription: String? = "Open Birdsong and allow sharing before sending."
+    }
+
     private struct UploadReply: Decodable {
         let path: String
     }
@@ -57,8 +61,7 @@ struct ShareClient: Sendable {
     /// Sends, or steers into the running turn where the agent supports it, as the composer does.
     func sendPrompt(_ text: String, sessionId: String) async throws {
         let request = try config.jsonRequest(["sessions", sessionId, "prompt"], body: ["text": text])
-        let (data, response) = try await connection.data(for: request)
-        try ServerError.requireSuccess(response, body: data)
+        _ = try await send(request)
     }
 
     private func loading(_ request: URLRequest) -> URLRequest {
@@ -67,9 +70,17 @@ struct ShareClient: Sendable {
         return request
     }
 
-    private func sendJSON<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
+    /// The app can withdraw permission while the share sheet is still open, even between uploads.
+    private func send(_ request: URLRequest) async throws -> Data {
+        guard AIConsent.granted else {
+            throw SharingDisabled()
+        }
         let (data, response) = try await connection.data(for: request)
         try ServerError.requireSuccess(response, body: data)
-        return try JSONDecoder().decode(type, from: data)
+        return data
+    }
+
+    private func sendJSON<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
+        try JSONDecoder().decode(type, from: await send(request))
     }
 }

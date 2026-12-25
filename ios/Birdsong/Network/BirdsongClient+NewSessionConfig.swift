@@ -5,6 +5,7 @@ extension BirdsongClient {
     func newSessionConfig(
         agent: SessionAgent, cwd: String, mcpServersOff: [String]?, modelValue: String?
     ) async throws -> ConfigPickers {
+        if demo != nil { return ConfigPickers(options: [], modelConfig: nil) }
         struct Body: Encodable {
             let agent: String
             let cwd: String

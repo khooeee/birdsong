@@ -34,7 +34,7 @@ final class SessionContextMenu {
         var actions: [UIMenuElement] = []
         if !pendingPinUpdates.contains(session.id) {
             if session.home != true { actions.append(pinAction(session.id, pin: !pinned)) }
-            actions.append(snoozeAction(session))
+            if client.demo == nil { actions.append(snoozeAction(session)) }
             if session.home == true, session.isSnoozed { actions.append(cancelHomeSnoozeAction(session)) }
         }
         actions += [
@@ -42,9 +42,9 @@ final class SessionContextMenu {
             unreadAction(session),
             forkAction(session),
             tagsAction(session),
-            runWorkflowAction(session),
-            continueWith.submenu(for: session),
         ]
+        if client.demo == nil { actions.append(runWorkflowAction(session)) }
+        actions.append(continueWith.submenu(for: session))
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })
         configuration.preferredMenuElementOrder = .fixed
         return configuration

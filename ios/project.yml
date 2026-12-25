@@ -22,7 +22,7 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.0.1"
+    MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     # Xcode's recommended settings, kept here so regenerating doesn't undo them.
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -39,6 +39,8 @@ targets:
         type: syncedFolder
         excludes:
           - "**/*.entitlements"
+      - path: Packages/TreeSitterRattle/antt-LICENSE.txt
+        buildPhase: resources
     dependencies:
       - target: BirdsongShare
       - package: Runestone
@@ -87,6 +89,9 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: Birdsong
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: Speak to the agent in your Birdsong session.
         NSCameraUsageDescription: Take a photo to attach to a prompt.
@@ -126,6 +131,8 @@ targets:
           - "**/*.entitlements"
           - Info.plist
       # The app's pairing, requests, images and form pieces, compiled into the extension too.
+      - path: Birdsong/PrivacyInfo.xcprivacy
+        group: BirdsongShare/FromApp
       - path: Birdsong/Assets.xcassets
         group: BirdsongShare/FromApp
       - path: Birdsong/Models/SessionAgent.swift
@@ -139,6 +146,8 @@ targets:
       - path: Birdsong/Network/ServerError.swift
         group: BirdsongShare/FromApp
       - path: Birdsong/Network/WrongMacError.swift
+        group: BirdsongShare/FromApp
+      - path: Birdsong/Pairing/AIConsent.swift
         group: BirdsongShare/FromApp
       - path: Birdsong/Pairing/PairingStore.swift
         group: BirdsongShare/FromApp
@@ -180,6 +189,9 @@ targets:
       path: BirdsongShare/Info.plist
       properties:
         CFBundleDisplayName: Birdsong
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: Connect to Birdsong on your Mac when both are on the same network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
