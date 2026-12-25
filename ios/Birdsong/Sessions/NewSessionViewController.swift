@@ -14,8 +14,7 @@ final class NewSessionViewController: UIViewController {
     private let configView: NewSessionConfigView
     private let folderField = UITextField.formField(label: "Session folder on Mac", placeholder: "/path/to/project")
     private let recentButton = RecentFoldersButton()
-    private let workflowPicker = NewSessionWorkflowPicker()
-    /// The workflow input, first prompt or title.
+    /// The first prompt or title.
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
@@ -75,11 +74,6 @@ final class NewSessionViewController: UIViewController {
             self?.refreshConfig()
         }
         loadRecentFolders()
-        workflowPicker.onChange = { [weak self] in
-            self?.updateNameField()
-            self?.clearError()
-        }
-        Task { await workflowPicker.load(from: client) }
         let folderRow = UIStackView(arrangedSubviews: [folderField, recentButton])
         folderRow.spacing = 8
         NotificationCenter.default.addObserver(
@@ -96,7 +90,7 @@ final class NewSessionViewController: UIViewController {
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel("Session Folder on Mac")
         let stack = UIStackView(arrangedSubviews: [
-            agentLabel, agentButton, configView, folderLabel, folderRow, workflowPicker,
+            agentLabel, agentButton, configView, folderLabel, folderRow,
             nameLabel, nameField, checks, mcpChecks, errorLabel,
         ])
         stack.axis = .vertical
@@ -104,7 +98,6 @@ final class NewSessionViewController: UIViewController {
         stack.setCustomSpacing(20, after: agentButton)
         stack.setCustomSpacing(20, after: configView)
         stack.setCustomSpacing(20, after: folderRow)
-        stack.setCustomSpacing(20, after: workflowPicker)
         stack.setCustomSpacing(20, after: checks)
         embedFormStack(stack)
         NSLayoutConstraint.activate([
@@ -138,17 +131,14 @@ final class NewSessionViewController: UIViewController {
         configView.refresh(agent: agentButton.agent, cwd: cwd, off: mcpServersOff)
     }
 
-    private var asksPrompt: Bool { workflowPicker.selection != nil || agentButton.agent.generatesTitles }
+    private var asksPrompt: Bool { agentButton.agent.generatesTitles }
 
-    private var needsMcp: Bool { workflowPicker.selection != nil && mcpChecks.off.contains("birdsong") }
-
-    /// A leading exclamation mark in workflow input is literal.
     private var shellCommand: String? {
-        workflowPicker.selection == nil && asksPrompt ? ShellCommand.from(nameField.text) : nil
+        asksPrompt ? ShellCommand.from(nameField.text) : nil
     }
 
     private var canCreate: Bool {
-        !isCreating && !configView.isUpdating && !needsMcp && !cwd.isEmpty && shellCommand != ""
+        !isCreating && !configView.isUpdating && !cwd.isEmpty && shellCommand != ""
     }
 
     @objc private func nameChanged() {
@@ -163,7 +153,7 @@ final class NewSessionViewController: UIViewController {
         nameLabel.text = isShellMode ? "Shell" : asksPrompt ? "Prompt" : "Title"
         nameLabel.textColor = isShellMode ? .tintColor : .label
         nameField.accessibilityLabel = nameLabel.text
-        nameField.placeholder = workflowPicker.selection != nil ? "Optional workflow input" : asksPrompt ? "Message" : "Optional"
+        nameField.placeholder = asksPrompt ? "Message" : "Optional"
         if !isShellMode {
             nameField.autocapitalizationType = asksPrompt ? .sentences : .none
             nameField.autocorrectionType = asksPrompt ? .default : .no
@@ -188,7 +178,6 @@ final class NewSessionViewController: UIViewController {
 
     private func clearError() {
         errorLabel.isHidden = true
-        workflowPicker.showMcpRequirement(needsMcp)
         createButton.isEnabled = canCreate
     }
 
@@ -214,7 +203,7 @@ final class NewSessionViewController: UIViewController {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, workflow: workflowPicker.selection, shell: shell, title: title,
+                    prompt: prompt, shell: shell, title: title,
                     mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue
                 )
                 if session.status == .error {
@@ -254,7 +243,6 @@ final class NewSessionViewController: UIViewController {
         setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
         createButton.isEnabled = canCreate
         agentButton.isEnabled = !creating
-        workflowPicker.isUserInteractionEnabled = !creating
         configView.isUserInteractionEnabled = !creating
         folderField.isEnabled = !creating
         recentButton.isEnabled = !creating

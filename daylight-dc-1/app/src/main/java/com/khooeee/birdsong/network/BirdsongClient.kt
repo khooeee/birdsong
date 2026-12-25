@@ -47,7 +47,7 @@ class BirdsongClient(val config: ServerConfig) {
 
     /**
      * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-     * The [prompt] is the [workflow] input or first message. A [shell] command runs on the Mac.
+     * The [prompt] is the first message. A [shell] command runs on the Mac.
      * Without a [title], agents that title sessions replace the placeholder one.
      * Without a [modelValue] and [effortValue], the agent starts with its last ones on the Mac.
      */
@@ -60,7 +60,6 @@ class BirdsongClient(val config: ServerConfig) {
         title: String? = null,
         shell: String? = null,
         mcpServersOff: List<String>? = null,
-        workflow: String? = null,
         modelValue: String? = null,
         effortValue: String? = null,
     ): Session {
@@ -70,10 +69,9 @@ class BirdsongClient(val config: ServerConfig) {
             put("pin", pin)
             put("createFolder", createFolder)
             prompt?.let { put("prompt", it) }
-            workflow?.let { put("workflow", it) }
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
-            put("autoTitle", (workflow != null || agent.generatesTitles) && title == null)
+            put("autoTitle", agent.generatesTitles && title == null)
             mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
             modelValue?.let { put("modelValue", it) }
             effortValue?.let { put("effortValue", it) }
