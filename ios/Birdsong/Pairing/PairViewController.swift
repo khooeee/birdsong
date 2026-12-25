@@ -8,6 +8,7 @@ final class PairViewController: UIViewController {
     private lazy var demoButton = AIConsentViewController.demoButton { [weak self] in self?.onDemo?() }
     private let onPaired: (ServerConfig) -> Void
     private var savedServers: [ServerConfig]
+    private let scroll = UIScrollView()
     private let stack = UIStackView()
     private let savedHeader = UILabel()
     private var savedRows: [(config: ServerConfig, row: UIStackView)] = []
@@ -142,7 +143,7 @@ final class PairViewController: UIViewController {
         connectionActions.append(privacy)
         stack.addArrangedSubview(privacy)
 
-        let scroll = UIScrollView()
+        scroll.keyboardDismissMode = .interactive
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(stack)
         view.addSubview(scroll)
@@ -150,13 +151,25 @@ final class PairViewController: UIViewController {
             scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scroll.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor),
-            scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 24),
             stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
             stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
         ])
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(revealFocusedField), name: UIResponder.keyboardDidShowNotification, object: nil
+        )
+    }
+
+    /// Scrolls the field being typed in above the keyboard, with everything down to Connect when it fits.
+    @objc private func revealFocusedField() {
+        guard let field = [nameField, linkField].first(where: \.isFirstResponder) else { return }
+        view.layoutIfNeeded()
+        let form = field.frame.union(connectButton.frame).insetBy(dx: 0, dy: -stack.spacing)
+        let target = form.height <= scroll.bounds.height ? form : field.frame
+        scroll.scrollRectToVisible(stack.convert(target, to: scroll), animated: true)
     }
 
     /// Names a pasted or scanned link's server: its saved name, else the one the desktop suggests.
@@ -204,6 +217,8 @@ final class PairViewController: UIViewController {
     }
 
     private func connect() {
+        // Errors show below Connect, where the keyboard would cover them.
+        view.endEditing(true)
         guard let name = nameField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
             errorLabel.text = "Enter a server name."
             return
@@ -216,6 +231,7 @@ final class PairViewController: UIViewController {
     }
 
     private func connect(_ config: ServerConfig) {
+        view.endEditing(true)
         errorLabel.text = nil
         setBusy(true)
         Task {
