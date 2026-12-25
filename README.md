@@ -347,7 +347,7 @@ Birdsong desktop app
 
 This link is separate from the Tailscale one, so a Mac paired both ways appears twice under **Saved servers**, with "(local)" after its name here. Switch between them when you leave home. Alerts keep arriving either way.
 
-The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7444 and can be changed in **Settings** → **Mobile**, which also needs a new link. The Mira glasses app works only over Tailscale.
+The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7443 and can be changed in **Settings** → **Mobile**, which also needs a new link. The Mira glasses app works only over Tailscale.
 
 ### Turn details
 
@@ -421,7 +421,7 @@ Quitting normally or turning off mobile access stops recovery. Birdsong tries up
 
 ### Mobile connection and tokens
 
-The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (8443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 
@@ -457,7 +457,7 @@ Open **Find in History** from the **…** menu in the rail's top bar to search e
 
 Tap the waveform at the top right of a session to talk to its agent. The tablet streams audio through your Mac and supports the same handover between devices and sessions as the iPhone. The first tap asks for the microphone. The button fills gray while connecting, then black when live. Dots appear while the agent thinks and a speaker appears while it speaks. A waveform marks the active voice session in the session list. Open another session and voice moves there. Audio plays on the speaker, or on a headset when one is connected. While voice is on, an ongoing notification keeps the call going with the screen off or another app in front, opens the session voice is on, and has **Stop**.
 
-To try it in the emulator, run `adb reverse tcp:7443 tcp:7443` and pair with `birdsong://localhost:7443?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
+To try it in the emulator, run `adb reverse tcp:8443 tcp:8443` and pair with `birdsong://localhost:8443?token=<token>`. Take `<token>` from the link **Copy Pairing Link** gives you, not from `~/.birdsong/control.json`: `/devices` only accepts the mobile token, so the control token can't register the emulator for alerts.
 
 ### Alerts on Android
 
