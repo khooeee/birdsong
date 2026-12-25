@@ -58,16 +58,28 @@
 }
 
 .settings-sidebar button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
+  padding-inline-end: var(--space-5);
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   text-align: start;
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.settings-unsaved-dot {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .settings-sidebar button > svg {

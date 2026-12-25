@@ -31,7 +31,7 @@ export function CronsSettingsFields({ editor, busy, workflowNames, onOpenSession
       {!snapshot && !error && <p>Loading crons…</p>}
       {editing !== null ? (
         <CronForm key={editing} cron={crons[editing] ?? null} workflowNames={workflowNames}
-          busy={blocked} onSave={saveEntry} onCancel={cancelEdit} />
+          busy={blocked} onDirtyChange={editor.setDirty} onSave={saveEntry} onCancel={cancelEdit} />
       ) : (
         <>
           {snapshot && !snapshot.errors.length && !crons.length && <p className="crons-hint">No crons yet.</p>}

@@ -122,7 +122,7 @@ Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click d
 
 **Add a snooze type:** add an entry to `src/shared/snoozeTypes.ts`. Leave it out of `onByDefault` in `snoozePreferences.ts`, so it starts off, unless the user asks for it on. Reusing a `kind` the phones know (`manual`, `time`, `session`, `pullRequest`, `issue`) needs no phone change; phones hide kinds they don't know. A GitHub condition also needs its reader in `sessions/PullRequestSnoozePolls.ts` and its wording in `snoozeEndedNotice.ts`; give it `workflow` outcomes to offer it in workflows. A new `kind` needs a case in `addRequestedSnooze.ts` and a form in each app's Snooze dialog.
 
-**Add a desktop setting:** the field in `src/shared/appSettings.ts` and its default in `defaultAppSettings.ts`, then `settings/SettingsDraft.ts`, `draftFromSettings.ts`, `patchFromDraft.ts` and a `*SettingsFields.tsx` form.
+**Add a desktop setting.** Add the field in `src/shared/appSettings.ts` and its default in `defaultAppSettings.ts`, then update `settings/SettingsDraft.ts`, `draftFromSettings.ts`, `patchFromDraft.ts` and a `*SettingsFields.tsx` form. Map the field to its tab in `unsavedSettingsSections.ts` for the sidebar dot and Save button.
 
 ## Checks
 
