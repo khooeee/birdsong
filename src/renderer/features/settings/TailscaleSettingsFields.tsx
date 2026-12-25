@@ -17,6 +17,17 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
           />
           Allow the mobile apps over Tailscale
         </label>
+        <label>
+          Tailscale HTTPS port
+          <input
+            type="number"
+            min={1}
+            max={65535}
+            value={draft.tailscaleServePort}
+            disabled={busy}
+            onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
+          />
+        </label>
         {status?.serveCommand && !status.servedUrl && (
           <div className="settings-note">
             Run once in a terminal:
@@ -32,17 +43,6 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
         {status?.error && <div className="settings-warning">{status.error}</div>}
       </div>
       {status?.link && <PairingLinkButtons link={status.link} />}
-      <label>
-        Tailscale HTTPS port
-        <input
-          type="number"
-          min={1}
-          max={65535}
-          value={draft.tailscaleServePort}
-          disabled={busy}
-          onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
-        />
-      </label>
     </SettingsCard>
   );
 }
