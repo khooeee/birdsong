@@ -18,12 +18,6 @@ export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: M
             Allow the mobile apps on the local network
           </label>
           <div className="settings-note">Applies right away. No need to save.</div>
-          {draft.lanEnabled && (
-            <div className="settings-note">
-              Works without Tailscale while your phone is on the same network as this computer. If macOS asks, allow
-              Birdsong to accept incoming connections.
-            </div>
-          )}
         </div>
         {status?.lanError && <div className="settings-warning">{status.lanError}</div>}
       </div>
