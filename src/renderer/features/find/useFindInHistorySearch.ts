@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
+import type { FindHitType } from "./findHitTypes";
 import { groupFindHits } from "./groupFindHits";
+import { useFindHitTypes } from "./useFindHitTypes";
+
+/** With more sessions than this, their matches start collapsed. */
+const MAX_OPEN_SESSIONS = 5;
 
 /** Search state for Find in History; survives modal close while the hook stays mounted. */
 export function useFindInHistorySearch(open: boolean) {
@@ -9,7 +14,8 @@ export function useFindInHistorySearch(open: boolean) {
   const [hits, setHits] = useState<FindInSessionsHit[]>([]);
   const [scanned, setScanned] = useState(0);
   const [totalSessions, setTotalSessions] = useState(0);
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  /** Sessions opened or collapsed by hand; the rest follow how many sessions show. */
+  const [openChoices, setOpenChoices] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   const [selected, setSelected] = useState(0);
   const [searching, setSearching] = useState(false);
   const searchIdRef = useRef(0);
@@ -18,21 +24,25 @@ export function useFindInHistorySearch(open: boolean) {
 
   const trimmed = query.trim();
   const queryMatchesSearch = searchedQuery !== null && searchedQuery === trimmed;
-  const groups = useMemo(() => groupFindHits(hits), [hits]);
+  const { shownTypes, shownHits, typeCounts, toggleType, setRevealed } = useFindHitTypes(hits);
+  const groups = useMemo(() => groupFindHits(shownHits), [shownHits]);
+  const openSessions = useMemo(() => {
+    const openByDefault = groups.length <= MAX_OPEN_SESSIONS;
+    const ids = groups.map((group) => group.sessionId);
+    return new Set(ids.filter((id) => openChoices.get(id) ?? openByDefault));
+  }, [groups, openChoices]);
   const visibleHits = useMemo(
-    () => groups.flatMap((group) => (collapsed.has(group.sessionId) ? [] : group.hits)),
-    [groups, collapsed],
+    () => groups.flatMap((group) => (openSessions.has(group.sessionId) ? group.hits : [])),
+    [groups, openSessions],
   );
-  const allCollapsed = groups.length > 0 && groups.every((group) => collapsed.has(group.sessionId));
+  const allCollapsed = groups.length > 0 && openSessions.size === 0;
+  const hasResults = !searching && queryMatchesSearch && hits.length > 0;
+  /** Hidden types with matches, when nothing else matched. */
+  const hiddenTypes = hasResults && !shownHits.length
+    ? (Object.keys(typeCounts) as FindHitType[]).filter((type) => typeCounts[type] > 0)
+    : [];
   const scanComplete = searching && totalSessions > 0 && scanned >= totalSessions;
-  const showToggleAll = !searching && groups.length > 0 && hits.length < 1000;
-
-  const publishHits = (next: FindInSessionsHit[]) => {
-    const sessionIds = [...new Set(next.map((hit) => hit.sessionId))];
-    setHits(next);
-    setCollapsed(sessionIds.length <= 5 ? new Set() : new Set(sessionIds));
-    setSelected(0);
-  };
+  const showToggleAll = !searching && groups.length > 0 && shownHits.length < 1000;
 
   useEffect(() => {
     const unsubProgress = window.birdsong.onFindProgress(({
@@ -54,7 +64,8 @@ export function useFindInHistorySearch(open: boolean) {
       setScanned(progressRef.current.scanned);
       setTotalSessions(progressRef.current.total);
       setSearching(false);
-      publishHits(pendingHitsRef.current.slice());
+      setHits(pendingHitsRef.current.slice());
+      setSelected(0);
     });
     return () => {
       unsubProgress();
@@ -78,7 +89,8 @@ export function useFindInHistorySearch(open: boolean) {
     setHits([]);
     setScanned(0);
     setTotalSessions(0);
-    setCollapsed(new Set());
+    setOpenChoices(new Map());
+    setRevealed([]);
     setSelected(0);
     setSearchedQuery(trimmed);
     setSearching(true);
@@ -92,18 +104,23 @@ export function useFindInHistorySearch(open: boolean) {
   };
 
   const toggleGroup = (sessionId: string) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(sessionId)) next.delete(sessionId);
-      else next.add(sessionId);
-      return next;
-    });
+    setOpenChoices(new Map(openChoices).set(sessionId, !openSessions.has(sessionId)));
     setSelected(0);
   };
 
   const toggleAllGroups = () => {
-    if (allCollapsed) setCollapsed(new Set());
-    else setCollapsed(new Set(groups.map((group) => group.sessionId)));
+    setOpenChoices(new Map([...openChoices, ...groups.map((group) => [group.sessionId, allCollapsed] as const)]));
+    setSelected(0);
+  };
+
+  const showOrHideType = (type: FindHitType) => {
+    toggleType(type);
+    setSelected(0);
+  };
+
+  /** Show hidden types until the next search, leaving the saved choice alone. */
+  const revealTypes = (types: FindHitType[]) => {
+    setRevealed(types);
     setSelected(0);
   };
 
@@ -124,12 +141,18 @@ export function useFindInHistorySearch(open: boolean) {
     scanComplete,
     groups,
     visibleHits,
-    collapsed,
+    openSessions,
     selected,
     setSelected,
     allCollapsed,
     showToggleAll,
     queryMatchesSearch,
+    hasResults,
+    shownTypes,
+    typeCounts,
+    hiddenTypes,
+    toggleType: showOrHideType,
+    revealTypes,
     emptyLabel,
     runSearch,
     stopSearch,

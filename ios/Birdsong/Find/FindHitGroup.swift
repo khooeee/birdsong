@@ -1,7 +1,7 @@
 import Foundation
 
 /// Hits grouped by session in newest-match-first order, matching desktop Find in History.
-struct FindHitGroup: Sendable {
+struct FindHitGroup: Equatable, Sendable {
     let sessionId: String
     let title: String
     let hits: [FindInSessionsHit]

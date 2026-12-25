@@ -1,6 +1,7 @@
 import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
 import { formatDetailTimestamp } from "../settings/formatDetailTimestamp";
 import { boldQueryMatches } from "./boldQueryMatches";
+import { HiddenFindMatches } from "./HiddenFindMatches";
 import type { useFindInHistorySearch } from "./useFindInHistorySearch";
 
 type Search = ReturnType<typeof useFindInHistorySearch>;
@@ -38,9 +39,11 @@ export function FindInHistoryResults({
         </div>
       ) : search.emptyLabel ? (
         <div className="find-sessions-empty">{search.emptyLabel}</div>
+      ) : search.groups.length === 0 ? (
+        <HiddenFindMatches search={search} />
       ) : (
         search.groups.map((group) => {
-          const groupOpen = !search.collapsed.has(group.sessionId);
+          const groupOpen = search.openSessions.has(group.sessionId);
           return (
             <div key={group.sessionId} className="find-sessions-group">
               <button

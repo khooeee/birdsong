@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import type { FindInSessionsHit } from "../../../shared/findInSessionsHit";
 import { Modal } from "../modals/Modal";
 import { FindInHistoryResults } from "./FindInHistoryResults";
+import { FindTypeButtons } from "./FindTypeButtons";
 import { useFindInHistorySearch } from "./useFindInHistorySearch";
 import "./findInHistory.css";
 
@@ -46,9 +47,15 @@ export function FindInHistoryModal({ open, onCancel, onSelect }: Props) {
       return;
     }
     if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+      // A type button reached with Tab presses itself.
+      if ((event.target as HTMLElement).closest("[data-own-enter]")) return;
       event.preventDefault();
       if (!search.searching && search.queryMatchesSearch && search.visibleHits[search.selected]) {
         onSelect(search.visibleHits[search.selected]);
+        return;
+      }
+      if (search.hiddenTypes.length) {
+        search.revealTypes(search.hiddenTypes);
         return;
       }
       search.runSearch();
@@ -67,6 +74,7 @@ export function FindInHistoryModal({ open, onCancel, onSelect }: Props) {
         aria-label="Find in history"
         onChange={(event) => search.setQuery(event.target.value)}
       />
+      <FindTypeButtons search={search} />
       <div ref={listRef} className="find-sessions-results" role="listbox" aria-label="Search results">
         <FindInHistoryResults search={search} onSelect={onSelect} />
       </div>

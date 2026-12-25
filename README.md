@@ -352,7 +352,7 @@ Tap the paperclip left of the prompt field, then **Photo Library** (up to 5) or 
 
 ### Find in History on the iPhone
 
-Open **Find in History** from the **…** menu at the top right of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps; If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
+Open **Find in History** from the **…** menu at the top right of the session list to search every past and active session stored on the Mac. Results stream by session with snippets and timestamps. It shows matches in messages; tap **Thoughts** or **Tools** under the search box to add the agent's thinking or its tool steps. If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions on the rail without changing the Mac's active tab and scrolls to that turn.
 
 ### Alerts when a turn finishes
 
@@ -411,7 +411,7 @@ Tap the paperclip left of the prompt field, then **Photo…** to pick up to 5 im
 
 ### Find in History on the Daylight
 
-Open **Find in History** from the **…** menu in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets; If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
+Open **Find in History** from the **…** menu in the rail's top bar to search every past and active session stored on the Mac. Results group by session with bolded match snippets. It shows matches in messages; tap **Thoughts** or **Tools** under the search box to add the agent's thinking or its tool steps. If Birdsong is still indexing your history, **Show results now** searches the sessions indexed so far. Tapping a match reopens archived sessions without shifting the Mac's focus and jumps to that turn.
 
 ### Voice on the Daylight
 
@@ -512,7 +512,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+Shift+T**: The same for the effort (thinking) level.
 
-**Cmd/Ctrl+Shift+F**: Find in History (searches all sessions on disk)
+**Cmd/Ctrl+Shift+F**: Find in History (searches all sessions on disk). It shows matches in messages; **Thoughts** and **Tools** under the search box add the agent's thinking and its tool steps. Birdsong remembers your choice. If only hidden types match, **Enter** shows them for that search.
 
 **Cmd/Ctrl+N**: New session
 
