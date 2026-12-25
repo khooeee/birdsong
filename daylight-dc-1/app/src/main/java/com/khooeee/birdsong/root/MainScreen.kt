@@ -81,6 +81,7 @@ fun MainScreen(
         onStopOrDispose { model.stop() }
     }
     val list by model.list.collectAsStateWithLifecycle()
+    val connection by model.connection.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
@@ -119,7 +120,8 @@ fun MainScreen(
         when (shortcut) {
             MainShortcut.FocusPrompt -> if (railMode == RailMode.Sessions && model.activeSession() != null) promptFocus.requestFocus()
             MainShortcut.FocusSearch -> searchFocus.requestFocus()
-            MainShortcut.NewSession -> creating = true
+            // Starting a session needs the Mac; ignore the shortcut while it can't be reached.
+            MainShortcut.NewSession -> if (!connection.unreachable) creating = true
             MainShortcut.ForkSession -> model.forkActive()
             MainShortcut.ToggleHome -> model.toggleHome()
             MainShortcut.RenameSession -> {

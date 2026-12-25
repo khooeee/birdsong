@@ -18,6 +18,12 @@ final class EventSubscription {
             case .offline(let message): "Reconnecting: \(message)"
             }
         }
+
+        /// True when the Mac can't be reached at all, so requests like starting a session would just fail.
+        var unreachable: Bool {
+            if case .offline = self { return true }
+            return false
+        }
     }
 
     /// Generous next to the usual fraction of a second, and doubled per failure up to the longest for slow links.

@@ -16,4 +16,8 @@ sealed interface StreamState {
             Live -> null
             is Offline -> "Reconnecting: $message"
         }
+
+    /** True when the Mac can't be reached at all, so requests like starting a session would just fail. */
+    val unreachable: Boolean
+        get() = this is Offline
 }

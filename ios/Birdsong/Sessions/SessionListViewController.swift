@@ -28,6 +28,7 @@ final class SessionListViewController: UIViewController {
     /// A notification tap that arrived before the rail did.
     private var pendingSessionId: String?
     private var connection: EventSubscription.State = .connecting(again: false)
+    private var newSessionItem: UIBarButtonItem?
     private var voiced: VoicedSessionTracker?
     private let contentView = SessionListContentView()
     private var collectionView: UICollectionView { contentView.collectionView }
@@ -55,7 +56,7 @@ final class SessionListViewController: UIViewController {
         navigationItem.title = client.config.displayName
         // Leading-aligned title: the connection name sits on the left, the actions on the right.
         navigationItem.style = .editor
-        navigationItem.rightBarButtonItems = SessionListBarItems.rightItems(
+        let barItems = SessionListBarItems.rightItems(
             newSession: { [weak self] in self?.showNewSession() },
             usage: { [weak self] in self?.showSheet(UsageViewController.init(client:)) },
             findHistory: { [weak self] in self?.showFindInHistory() },
@@ -65,6 +66,8 @@ final class SessionListViewController: UIViewController {
             wakeGroup: { [client] group in try await client.wakeSnoozeGroup(group) },
             wakeError: { [weak self] error in self?.showAlert(title: "Couldn't wake group", message: error.localizedDescription) }
         )
+        navigationItem.rightBarButtonItems = barItems.items
+        newSessionItem = barItems.newSession
         contentView.searchBar.delegate = self
         contentView.unreadOnlyButton.addAction(UIAction { [weak self] action in
             guard let self, let button = action.sender as? UIButton else { return }
@@ -91,6 +94,8 @@ final class SessionListViewController: UIViewController {
         }
         subscription.onState = { [weak self] state in
             self?.connection = state
+            // Starting a session needs the Mac; keep the button off while it can't be reached.
+            self?.newSessionItem?.isEnabled = !state.unreachable
             if case .offline = state { self?.collectionView.refreshControl?.endRefreshing() }
             self?.updateEmptyState()
         }

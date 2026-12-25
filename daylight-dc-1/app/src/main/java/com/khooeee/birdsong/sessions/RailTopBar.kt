@@ -20,6 +20,8 @@ import com.khooeee.birdsong.ui.theme.Spacing
 @Composable
 fun RailTopBar(
     connectionName: String,
+    /** Off while the Mac can't be reached, so New Session can't start a session that would just fail. */
+    newSessionEnabled: Boolean,
     onNewSession: () -> Unit,
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
@@ -37,7 +39,7 @@ fun RailTopBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        IconButton(onClick = onNewSession) { Icon(Icons.Filled.Add, contentDescription = "New Session") }
+        IconButton(onClick = onNewSession, enabled = newSessionEnabled) { Icon(Icons.Filled.Add, contentDescription = "New Session") }
         RailMoreMenu(onFindHistory, onShowUsage, onShowAgentHealth, onConnection, snoozeGroups, onWakeSnoozeGroup)
         IconButton(onClick = onCollapse) { Icon(BirdsongIcons.ChevronLeft, contentDescription = "Collapse session list") }
     }
