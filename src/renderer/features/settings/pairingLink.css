@@ -1,4 +1,5 @@
-/* The pairing link field: a full-width box with its Copy button inside on the right. */
+/* The pairing link field: a full-width box with its Copy button inside on the right,
+   matching the tailscale serve CommandBox. */
 .pairing-link-box {
   position: relative;
   display: flex;
@@ -8,6 +9,12 @@
   flex: 1;
   min-width: 0;
   padding-right: 84px;
+}
+
+/* Readonly inputs normally dim; this one matches the CommandBox's full-color monospace text. */
+.modal .pairing-link-box input[readonly] {
+  opacity: 1;
+  font-family: monospace;
 }
 
 .pairing-link-copy {
