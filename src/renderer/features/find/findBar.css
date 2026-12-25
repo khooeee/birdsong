@@ -54,9 +54,7 @@
 }
 
 .find-count {
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   white-space: nowrap;
   padding-right: 8px;
