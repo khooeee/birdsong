@@ -378,7 +378,18 @@ The home screen icon's badge counts the unread sessions. It uses the same APNs k
 3. In Birdsong, open **Settings** → **Mobile**, fill in **APNs key ID** and **APNs team ID**, click **Choose APNs Key** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
 4. Run the app on a device from Xcode and allow notifications. The phone tells the Mac its bundle id, so the alert is sent to that app.
 
-Xcode installs use Apple's sandbox gateway, and this key works for that.
+Xcode installs use Apple's sandbox gateway; shareable IPAs use the production one. The phone tells the Mac which it needs. If Apple asks for the key's environment, choose **Sandbox & Production** so one key covers both.
+
+### Install on another iPhone
+
+A shareable IPA installs on any iPhone registered with your Apple developer team, without Xcode or Developer Mode on the phone.
+
+1. Find the phone's UDID: connect it to a Mac, select it in Finder and click the line under its name until the UDID shows.
+2. Add it under [Devices](https://developer.apple.com/account/resources/devices/list). Each team can register 100 iPhones a year. Do this before building; an IPA only installs on phones registered when it was made.
+3. Run `npm run ios:ipa -- --method release-testing`. The IPA is written to `ios/build/ipa`.
+4. Connect the phone to a Mac and drag the IPA onto it in Finder.
+
+Without `--method`, the command makes a development IPA, which needs Developer Mode on the phone.
 
 ### Voice on the iPhone
 

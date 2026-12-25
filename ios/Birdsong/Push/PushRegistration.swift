@@ -32,7 +32,7 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
     func unregister(old: BirdsongClient) {
         guard let token = deviceToken, let topic = Bundle.main.bundleIdentifier else { return }
         Task {
-            try? await old.unregisterDevice(token: token, sandbox: true, topic: topic)
+            try? await old.unregisterDevice(token: token, sandbox: PushEnvironment.isSandbox, topic: topic)
         }
     }
 
@@ -46,12 +46,11 @@ final class PushRegistration: NSObject, UNUserNotificationCenterDelegate {
         postedToken = token
         Task {
             do {
-                // The entitlement is aps-environment development, so the token is only valid on the sandbox gateway.
                 guard let topic = Bundle.main.bundleIdentifier else {
                     postedToken = nil
                     return
                 }
-                try await client.registerDevice(token: token, sandbox: true, topic: topic)
+                try await client.registerDevice(token: token, sandbox: PushEnvironment.isSandbox, topic: topic)
             } catch {
                 postedToken = nil
             }
