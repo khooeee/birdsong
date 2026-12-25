@@ -5,7 +5,14 @@ import type { PhoneVoiceClientMessage } from "./phoneVoiceMessages";
 import { PhoneVoiceSocket } from "./PhoneVoiceSocket";
 import type { VoiceChannel } from "./VoiceChannel";
 
-export type PhoneVoiceParams = { sessionId?: string; resume?: boolean; micPaused?: boolean; ackGain?: number };
+export type PhoneVoiceParams = {
+  sessionId?: string;
+  resume?: boolean;
+  micPaused?: boolean;
+  ackGain?: number;
+  /** Read out a question or approval that was waiting before the call, for a device that can't show it. */
+  askPending?: boolean;
+};
 
 type Deps = {
   requireSession: (sessionId: string) => void;
@@ -64,8 +71,11 @@ export class PhoneVoiceLink {
     if (this.socket !== socket) return;
     this.deps.directPeer.setPlaySink((event) => socket.play(event), params.ackGain, socket.echo);
     this.deps.markListening();
-    if (this.deps.status().state === "listening") socket.sendOpen();
-    else socket.fail(this.deps.status().error ?? "Voice is not listening.");
+    if (this.deps.status().state !== "listening") {
+      return socket.fail(this.deps.status().error ?? "Voice is not listening.");
+    }
+    socket.sendOpen();
+    if (params.askPending) this.deps.directPeer.askPending();
   }
 
   /** Voice ended on the Mac: tell the phone to hang up. */

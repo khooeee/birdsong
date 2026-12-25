@@ -6,13 +6,13 @@ import { isRecord } from "../../shared/isRecord";
 import { keepWindowAwake } from "../lifecycle/keepWindowAwake";
 import { KeepAwake } from "../remote/KeepAwake";
 import { adpcm } from "./adpcm";
-import { Cores3Channel } from "./Cores3Channel";
 import { cores3Packets } from "./cores3Packets";
+import { Cores3Remote, type Cores3RemoteDeps } from "./Cores3Remote";
 import { Cores3Scan } from "./Cores3Scan";
 import { Cores3Speaker } from "./Cores3Speaker";
 
 /** Matches `kProtocolVersion` in `cores3/src/VoiceLink.cpp`; raise both when the messages change. */
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 2;
 /**
  * Used until the CoreS3 reports how large its packets can be. The greeting must fit in one: macOS starts
  * pairing only for a write that gets a reply, and the CoreS3 ignores the others until then.
@@ -32,10 +32,9 @@ const NO_BLUETOOTH = "Couldn’t use Bluetooth. Turn it on, and allow Birdsong i
 const NOT_PAIRED = "Pairing didn’t finish. If this CoreS3 was paired before, remove Birdsong CoreS3 in System Settings → Bluetooth, then try again.";
 const OUTDATED = "The CoreS3’s software doesn’t match this version of Birdsong. Run cores3/flash.sh to update it.";
 
-type Deps = {
+type Deps = Cores3RemoteDeps & {
   deviceId: () => string;
   saveDeviceId: (id: string) => Promise<unknown>;
-  startCall: (channel: Cores3Channel) => void;
   onStatus: (status: Cores3Status) => void;
 };
 
@@ -52,8 +51,7 @@ export class Cores3Link {
   private error: string | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private packetSize = FIRST_PACKET_SIZE;
-  private speaker: Cores3Speaker | null = null;
-  private call: Cores3Channel | null = null;
+  private remote: Cores3Remote | null = null;
   private read: (packet: Uint8Array) => void = () => {};
 
   constructor(private readonly deps: Deps) {}
@@ -124,7 +122,7 @@ export class Cores3Link {
       json: (message) => this.receive(message),
       audio: (block) => {
         const samples = adpcm.decode(block);
-        this.call?.receiveAudio(new Uint8Array(samples.buffer));
+        this.remote?.receiveAudio(new Uint8Array(samples.buffer));
       },
     });
     this.sendJson({ type: "hello", version: PROTOCOL_VERSION });
@@ -132,44 +130,27 @@ export class Cores3Link {
 
   private receive(message: unknown): void {
     if (!isRecord(message)) return;
-    if (message.type === "ready") return this.greeted(message);
-    if (!this.speaker) return;
-    if (message.type === "consumed" && typeof message.frames === "number") this.speaker.consumed(message.frames);
-    else if (message.type === "call") this.startCall(this.speaker);
-    else if (message.type === "stop") this.call?.hangUp();
-    else this.call?.receive(message);
+    if (message.type === "ready") this.greeted(message);
+    else this.remote?.receive(message);
   }
 
   private greeted({ version, packet }: Record<string, unknown>): void {
-    if (this.speaker) return;
+    if (this.remote) return;
     if (version !== PROTOCOL_VERSION || typeof packet !== "number" || packet < FIRST_PACKET_SIZE) {
       this.error = OUTDATED;
       return this.closed();
     }
     clearTimeout(this.timer);
     this.packetSize = packet;
-    this.speaker = new Cores3Speaker(packet, {
-      packet: (bytes) => this.write(bytes),
-      json: (value) => this.sendJson(value),
-    });
+    const send = (message: object) => this.sendJson(message);
+    const speaker = new Cores3Speaker(packet, { packet: (bytes) => this.write(bytes), json: send });
+    this.remote = new Cores3Remote(this.deps, { speaker, send, onCall: (active) => this.holdWindow(active) });
     this.error = null;
     this.keepAwake.set(true);
     if (this.state === "pairing") {
       void this.deps.saveDeviceId(this.scan.foundId).then(() => this.setState(this.state)).catch(console.error);
     }
     this.setState("connected");
-  }
-
-  private startCall(speaker: Cores3Speaker): void {
-    this.call?.hangUp();
-    const call: Cores3Channel = new Cores3Channel(speaker, (message) => this.sendJson(message), () => {
-      if (this.call !== call) return;
-      this.call = null;
-      this.holdWindow(false);
-    });
-    this.call = call;
-    this.holdWindow(true);
-    this.deps.startCall(call);
   }
 
   /** The connection ended or never opened: explain a failed pairing, otherwise keep looking. */
@@ -192,8 +173,8 @@ export class Cores3Link {
     clearTimeout(this.timer);
     this.scan.cancel();
     this.command({ type: "disconnect" });
-    this.call?.hangUp();
-    this.speaker = null;
+    this.remote?.end();
+    this.remote = null;
     this.read = () => {};
     this.keepAwake.set(false);
   }

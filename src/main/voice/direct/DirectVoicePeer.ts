@@ -92,6 +92,11 @@ export class DirectVoicePeer {
     this.call?.audio(pcm);
   }
 
+  /** Read out what the session was already waiting for when the call started. */
+  askPending(): void {
+    this.call?.askPending();
+  }
+
   /** Skip the rest of what is being spoken; the call goes on. */
   interrupt(): void {
     this.call?.interrupt();

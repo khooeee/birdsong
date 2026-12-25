@@ -1,6 +1,6 @@
 # Birdsong CoreS3 (Talk live)
 
-A desk speakerphone for your Birdsong **Home** session on the M5Stack CoreS3. It connects to Birdsong on your Mac over Bluetooth, so it needs no Wi-Fi.
+A desk speakerphone for your Birdsong sessions on the M5Stack CoreS3. It shows one session at a time, starting with **Home**, and connects to Birdsong on your Mac over Bluetooth, so it needs no Wi-Fi.
 
 ## Setup
 
@@ -17,10 +17,13 @@ Birdsong connects on its own from then on, whenever it is open and the CoreS3 is
 
 ## Using it
 
-- Tap **Talk** to start a live voice call with Home. Birdsong starts Home in the background if needed.
-- The screen shows **Listening**, **Thinking**, **Speaking** or **Muted**.
+- Tap the **up** and **down** arrows to go through your sessions, in the same order as Birdsong's sidebar. After the last one comes Home again. Your Mac keeps showing the session you have open there.
+- Under the title is what the session is doing: **Working**, **Needs your answer**, **New reply** and so on.
+- Tap **Talk** to start a live voice call with the session on screen. If it was waiting for an answer, it asks you again out loud.
+- The arrows also work during a call: the call moves to the session you stop on, and stays muted if it was.
+- During a call the screen shows **Listening**, **Thinking**, **Speaking** or **Muted**.
 - Tap **Mute** / **Unmute**, **Interrupt** (while it speaks) or **Hang up**.
-- The speaker and mics share one audio bus, so the mic pauses while Home speaks. Tap **Interrupt** to cut in.
+- The speaker and mics share one audio bus, so the mic pauses while the session speaks. Tap **Interrupt** to cut in.
 - The screen dims when you step away. The first tap wakes it.
 
 ## If it won't pair or connect
@@ -31,6 +34,6 @@ Birdsong connects on its own from then on, whenever it is open and the CoreS3 is
 
 ## How it works
 
-- The link is encrypted, and only a Mac paired with the code on the screen can use it. The CoreS3 can call Home, and nothing else in Birdsong.
+- The link is encrypted, and only a Mac paired with the code on the screen can use it. The CoreS3 can see session titles and talk to your sessions, and nothing else in Birdsong.
 - Audio is compressed to a quarter of its size (IMA ADPCM) to fit over Bluetooth: 16 kHz from the mic, 24 kHz to the speaker.
 - Speech is made faster than it plays, so the Mac sends it about a second ahead of what the CoreS3 has played.
