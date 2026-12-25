@@ -214,10 +214,7 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--emphasized-text);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 .find-sessions-hit-snippet strong {

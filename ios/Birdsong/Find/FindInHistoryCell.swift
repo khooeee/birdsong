@@ -27,7 +27,7 @@ final class FindInHistoryCell: UICollectionViewListCell {
         timeLabel.textColor = .secondaryLabel
         timeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        snippetLabel.numberOfLines = 3
+        snippetLabel.numberOfLines = 0
         snippetLabel.adjustsFontForContentSizeCategory = true
 
         let header = UIStackView(arrangedSubviews: [roleLabel, UIView(), timeLabel])
