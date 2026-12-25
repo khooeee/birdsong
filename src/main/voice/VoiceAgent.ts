@@ -94,6 +94,10 @@ export class VoiceAgent {
     this.binding = new VoiceSessionBinding(deps.sessions, {
       onClosed: () => this.stop(),
       onRenamed: (session) => this.setStatus({ sessionTitle: session.title }),
+      // A phone's call follows the session open on the phone instead.
+      onOtherOpened: (sessionId) => {
+        if (this.status.peer === "desktop") void this.desktopVoice.move(sessionId);
+      },
     });
   }
 

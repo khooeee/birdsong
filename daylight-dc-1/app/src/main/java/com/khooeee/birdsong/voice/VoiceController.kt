@@ -32,6 +32,9 @@ class VoiceController(private val context: Context) {
 
     /** Opened at least once since start, so drops resume instead of failing. */
     private var opened = false
+
+    /** The voice-on sound played since voice turned on, so moves and reconnects stay quiet. */
+    private var chimed = false
     private var failures = 0
 
     private val state get() = status.value.state
@@ -41,21 +44,31 @@ class VoiceController(private val context: Context) {
         if (status.value.isOn(sessionId)) stop() else start(client, sessionId)
     }
 
-    /** Start on a session; voice on another one ends here first, and the Mac starts this one fresh. */
+    /** The user opened a session: voice that is on another one moves there. */
+    fun follow(sessionId: String) {
+        val client = client ?: return
+        if (state != VoiceState.Off) start(client, sessionId)
+    }
+
+    /** Start on a session. Voice on another one moves here with its mic state, and the Mac starts this one fresh. */
     fun start(client: VoiceClient, sessionId: String) {
         if (status.value.isOn(sessionId)) return
-        // No stop request: it could land after the new start and stop the new session's voice.
-        if (state != VoiceState.Off) finish(error = null)
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        val moving = state != VoiceState.Off
+        if (!moving && context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             mutableStatus.value = VoiceStatus(sessionId, VoiceState.Off, MIC_OFF)
             return
         }
+        // No stop request: it could land after the new start and stop the new session's voice.
+        closePeer()
         this.client = client
         opened = false
         failures = 0
-        mutableStatus.value = VoiceStatus(sessionId, VoiceState.Connecting)
-        route.begin()
-        VoiceService.start(context, sessionId)
+        mutableStatus.update { VoiceStatus(sessionId, VoiceState.Connecting, micPaused = it.micPaused) }
+        if (!moving) {
+            chimed = false
+            route.begin()
+            VoiceService.start(context)
+        }
         connect(resume = false)
     }
 
@@ -123,8 +136,8 @@ class VoiceController(private val context: Context) {
     }
 
     private fun peerOpened() {
-        // Once per start, like the desktop: reconnects stay quiet.
-        if (!opened) VoiceOnChime.play()
+        if (!chimed) VoiceOnChime.play()
+        chimed = true
         opened = true
         failures = 0
         mutableStatus.update { it.copy(state = VoiceState.Live(VoiceActivity.Idle)) }
@@ -138,11 +151,16 @@ class VoiceController(private val context: Context) {
         connect(resume = true, after = delay)
     }
 
-    private fun finish(error: String?) {
+    /** Ends this session's voice but not the audio route and service, which voice keeps when it moves. */
+    private fun closePeer() {
         attempt?.cancel()
         attempt = null
         peer?.close()
         peer = null
+    }
+
+    private fun finish(error: String?) {
+        closePeer()
         route.end()
         mutableStatus.update { it.copy(state = VoiceState.Off, error = error, micPaused = false) }
     }

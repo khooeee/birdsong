@@ -35,6 +35,8 @@ final class VoiceController {
     private var task: Task<Void, Never>?
     /// Opened at least once since start, so drops resume instead of failing.
     private var opened = false
+    /// The voice-on sound played since voice turned on, so moves and reconnects stay quiet.
+    private var chimed = false
     private var failures = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
@@ -74,18 +76,26 @@ final class VoiceController {
         state != .off && self.sessionId == sessionId
     }
 
-    /// Start on a session. Voice on another one moves here: the call stays up under the new title, and the Mac starts
-    /// this session fresh.
+    /// The user opened a session: voice that is on another one moves here.
+    func follow(sessionId: String, title: String) {
+        if state != .off { start(sessionId: sessionId, title: title) }
+    }
+
+    /// Start on a session. Voice on another one moves here with its mic state: the call stays up under the new title,
+    /// and the Mac starts this session fresh.
     func start(sessionId: String, title: String) {
         guard !isOn(sessionId: sessionId) else { return }
+        let wasConnecting = state == .connecting
         // No stop request: it could land after the new start and stop the new session's voice.
-        if state != .off { closePeer() }
+        if state == .off { chimed = false } else { closePeer() }
         self.sessionId = sessionId
         self.title = title
         error = nil
         opened = false
         failures = 0
         connect(resume: false)
+        // A move while still connecting leaves `state` as it was, so it announces nothing itself.
+        if wasConnecting { NotificationCenter.default.post(name: Self.didChange, object: self) }
     }
 
     func stop() {
@@ -155,8 +165,8 @@ final class VoiceController {
 
     private func peerOpened(_ peer: DirectVoicePeer) {
         guard peer === self.peer, state != .off else { return }
-        // Once per start, like the desktop: reconnects stay quiet.
-        if !opened { peer.play(VoiceOnChime.pcm) }
+        if !chimed { peer.play(VoiceOnChime.pcm) }
+        chimed = true
         opened = true
         call.didConnect()
         failures = 0
@@ -177,6 +187,7 @@ final class VoiceController {
     private func finish(error: String?, ended reason: CXCallEndedReason? = nil) {
         call.end(reason: reason)
         closePeer()
+        micPaused = false
         self.error = error
         state = .off
     }
@@ -185,7 +196,6 @@ final class VoiceController {
     private func closePeer() {
         task?.cancel()
         task = nil
-        micPaused = false
         peer?.close()
         peer = nil
         endBackgroundTask()

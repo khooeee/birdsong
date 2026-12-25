@@ -35,6 +35,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         onFailed: { [weak self] title, message in self?.showError(message, title: title) }
     )
     private let modelConfigBar: ModelConfigBar
+    private lazy var waveform = VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)
     private(set) lazy var collectionView = TranscriptCollectionView(frame: .zero, collectionViewLayout: UICollectionView.plainFeedLayout())
     private(set) lazy var dataSource = makeDataSource()
 
@@ -75,7 +76,6 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         // UIKit lays these out from the right edge inward.
         bookmarks.presenter = self
         bookmarks.onJump = { [weak self] bookmark in self?.jump(to: bookmark) }
-        let waveform = VoiceBarButtonItem(voice: voice, sessionId: session.id, presenter: self)
         navigationItem.rightBarButtonItems = [more, waveform, waveform.listening, bookmarks.header]
         view.backgroundColor = UIColor(resource: .canvas)
 
@@ -132,6 +132,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         isVisible = true
+        waveform.follow()
         updateScrollPosition()
     }
 
