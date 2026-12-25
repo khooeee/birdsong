@@ -1,0 +1,18 @@
+/* The pairing link field: a full-width box with its Copy button inside on the right. */
+.pairing-link-box {
+  position: relative;
+  display: flex;
+}
+
+.modal .pairing-link-box input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 84px;
+}
+
+.pairing-link-copy {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+}
