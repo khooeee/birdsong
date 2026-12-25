@@ -88,10 +88,10 @@ export function FindInHistoryResults({
                     onMouseEnter={() => search.setSelected(index)}
                     onClick={() => onSelect(hit)}
                   >
-                    <span className="kind-pill">{hit.role}</span>
                     <div className="find-sessions-hit-snippet">
                       {boldQueryMatches(hit.snippet, search.searchedQuery ?? "")}
                     </div>
+                    <span className="kind-pill">{hit.role}</span>
                     <span className="find-sessions-hit-time">{formatDetailTimestamp(hit.at)}</span>
                   </button>
                 );

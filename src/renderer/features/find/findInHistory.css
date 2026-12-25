@@ -170,9 +170,7 @@
 .find-sessions-group-time {
   margin-left: auto;
   flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 
@@ -196,21 +194,22 @@
   border-color: transparent;
 }
 
+.find-sessions-hit .kind-pill {
+  flex-shrink: 0;
+}
+
 .find-sessions-hit-time {
   flex-shrink: 0;
-  font-size: var(--font-mono-size);
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
-  line-height: 1.45;
+  line-height: 1.6;
 }
 
 .find-sessions-hit-snippet {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono);
-  font-weight: var(--font-mono-weight);
-  font-size: var(--font-mono-size);
+  font-family: var(--font-prose);
+  font-size: 13px;
   line-height: 1.45;
   color: var(--emphasized-text);
   overflow: hidden;
