@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { errorMessage } from "../../../shared/errorMessage";
 import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
+import "./secretKeyPicker.css";
 
 type SecretKeyPickerProps = {
   /** e.g. "APNs Key"; the button reads "Choose APNs Key" or "Change APNs Key". */
   name: string;
+  /** Where to get the key file. */
+  hint: string;
+  /** What removing the key does, shown when asking to confirm it. */
+  removeWarning: string;
   busy: boolean;
   load: () => Promise<SecretKeyInfo>;
   pick: () => Promise<SecretKeyInfo>;
@@ -12,7 +17,7 @@ type SecretKeyPickerProps = {
 };
 
 /** Choose, change or remove a key file that main imports and encrypts; the key itself never reaches here. */
-export function SecretKeyPicker({ name, busy, load, pick, remove }: SecretKeyPickerProps) {
+export function SecretKeyPicker({ name, hint, removeWarning, busy, load, pick, remove }: SecretKeyPickerProps) {
   const [hasKey, setHasKey] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,20 +35,24 @@ export function SecretKeyPicker({ name, busy, load, pick, remove }: SecretKeyPic
       .finally(() => setWorking(false));
   };
 
+  const confirmRemove = () => {
+    if (window.confirm(`Remove the ${name}? ${removeWarning}`)) run(remove);
+  };
+
   return (
-    <>
-      <div className="settings-note">
+    <div className="settings-field">
+      <div className="secret-key-buttons">
         <button type="button" className="btn" disabled={busy || working} onClick={() => run(pick)}>
           {working ? "Saving…" : hasKey ? `Change ${name}` : `Choose ${name}`}
         </button>
-        {hasKey ? " Saved in this app (encrypted)." : ""}
         {hasKey && (
-          <button type="button" className="btn" disabled={busy || working} onClick={() => run(remove)}>
+          <button type="button" className="btn secret-key-remove" disabled={busy || working} onClick={confirmRemove}>
             Remove
           </button>
         )}
       </div>
+      <div className="settings-note">{hasKey ? `Saved in this app (encrypted). ${hint}` : hint}</div>
       {error && <div className="settings-warning">{error}</div>}
-    </>
+    </div>
   );
 }
