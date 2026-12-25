@@ -42,7 +42,7 @@ export class UsageLimits {
     // Switching Home's agent would make Birdsong replace its chat, which follows the agent in Settings.
     if (session.id === this.state.homeId) return;
     if (resetAt !== null && resetAt - Date.now() <= SHORT_WAIT_MS) return;
-    void autoContinue(this.deps(), session, this.unavailable, (prompt) => {
+    void autoContinue(this.deps(), session, this.unavailable, retryPrompt, (prompt) => {
       if (resetAt !== null) this.resumer.schedule(session, resetAt, prompt);
     }).catch((error) => console.warn(`[usage limit] continuing ${session.id} failed:`, errorMessage(error)));
   }
