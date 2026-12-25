@@ -483,8 +483,8 @@ Niceties:
 - Copy message, session, or individual code blocks as Markdown
 - Preview Markdown files like how they would appear in GitHub
 - The Dock icon's badge counts unread sessions, the same count as the iPhone's icon
-- The dot button beside **Filter sessions** shows only unread sessions, on desktop, iOS and Daylight. The open session stays listed after opening marks it read, until you move to another; Ctrl+Tab steps through what the rail shows. It resets when the app restarts.
-- Tag sessions with **Tag…** in a session's right-click menu on desktop or long-press menu on iOS and Daylight, then filter by them with the tag button beside **Filter sessions**, which appears once a session has a tag. Checking several tags shows only the sessions with all of them, and the open session. Tags ignore case; a session can have up to 12, and forks keep them. Agents can set them with `create_session` and `update_session`.
+- Use the dot beside **Filter sessions** (**Filter** on Daylight) to show only unread sessions. The open session stays listed until you switch to another session. Ctrl+Tab steps through the visible sessions. The unread filter resets when the app restarts.
+- To tag a session, right-click it on desktop or long-press it on iOS and Daylight, then choose **Tag…**. Once a session has a tag, a tag button appears beside the session filter. Selecting several tags shows sessions with all of them, plus the open session. Tags ignore case. A session can have up to 12 tags, and forks keep them. Agents can set them with `create_session` and `update_session`.
 
 ## Shortcuts
 
@@ -530,7 +530,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+2**: Switch between Home's file explorer and the previous session's files
 
-**Ctrl+=** / **Ctrl+-** / **Ctrl+0** on Daylight: Enlarge, shrink or reset the text of the session list, transcript and composer, like the zoom buttons above the transcript. These can't be changed in Settings.
+On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** resets it. The shortcuts and zoom buttons above the transcript resize text in the session list, its filter, the transcript and the composer. You can't change these shortcuts in Settings.
 
 ### Sessions mode
 
