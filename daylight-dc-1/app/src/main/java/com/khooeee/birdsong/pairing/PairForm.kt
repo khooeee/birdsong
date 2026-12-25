@@ -26,12 +26,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerConfig
+import com.khooeee.birdsong.network.ServerError
 import kotlinx.coroutines.launch
 
-private const val STEPS = """1. On your Mac, open Birdsong Settings → Mobile and tick Allow the mobile apps over Tailscale.
-2. Run the tailscale serve command it shows, once.
-3. On this tablet, sign in to Tailscale on the same tailnet.
-4. Click Copy Pairing Link on the Mac and paste it here."""
+private const val STEPS = """1. On your Mac, open Birdsong Settings → Mobile. To connect on the same network, tick Allow the mobile apps on the local network.
+2. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, run the tailscale serve command it shows, once, and sign in to Tailscale on this tablet on the same tailnet.
+3. Under the one you ticked, click Copy Pairing Link and paste it here."""
 
 /** Paste the desktop's `birdsong://` link; Connect checks it before saving. */
 @Composable
@@ -62,7 +62,7 @@ fun PairForm(
         }
         val config = ServerConfig.parse(link, name)
         if (config == null) {
-            error = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
+            error = "That isn't a Birdsong link. Copy it from Birdsong's Settings → Mobile."
             return@connect
         }
         error = null
@@ -72,7 +72,9 @@ fun PairForm(
                 BirdsongClient(config).checkConnection()
                 onPaired(config)
             } catch (e: Exception) {
-                error = "Couldn't reach Birdsong: ${e.message}"
+                // An answer means the Mac was reached, so there is nothing to check.
+                val hint = if (e is ServerError) "" else "\n${config.reachHint}"
+                error = "Couldn't reach Birdsong: ${e.message}$hint"
             } finally {
                 busy = false
             }

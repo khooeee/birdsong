@@ -22,12 +22,12 @@ function refuse(socket: Duplex, status: number): void {
 }
 
 /**
- * The phone's direct-voice socket. Same gates as the HTTP routes: tailnet only with remote
+ * The phone's direct-voice socket. Same gates as the HTTP routes: the tailnet only with remote
  * access on, and the mobile token — in the Authorization header or, for clients that can't set
  * headers on a WebSocket (iOS), the `token` query parameter the pairing link already carries.
  */
 export function handleVoiceUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, context: Context): void {
-  if (!allowedHost(req.headers.host)) return refuse(socket, 403);
+  if (!allowedHost(req)) return refuse(socket, 403);
   if (req.headers["tailscale-funnel-request"]) return refuse(socket, 403);
   if (!context.remoteEnabled() && viaTailscaleServe(req)) return refuse(socket, 403);
   const url = new URL(req.url ?? "/", "http://localhost");

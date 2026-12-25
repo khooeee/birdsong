@@ -31,7 +31,7 @@ class BirdsongHttp(private val config: ServerConfig) {
     class NotAnswering : IOException("Your Mac isn't answering.")
 
     @Volatile
-    private var client = OkHttpClient.Builder()
+    private var client = config.httpClient()
         // Event streams ping every 20s, so a minute of silence means the Mac is gone.
         .readTimeout(60, TimeUnit.SECONDS)
         // `tailscale serve` speaks HTTP/2; pings find a connection that died silently (Wi-Fi to cellular).

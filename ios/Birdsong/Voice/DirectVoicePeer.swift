@@ -30,10 +30,10 @@ final class DirectVoicePeer {
     private var micPaused: Bool
     private var finished = false
 
-    init(url: URL, call: VoiceCall, micPaused: Bool) {
+    init(socket: URLSessionWebSocketTask, call: VoiceCall, micPaused: Bool) {
         self.call = call
         self.micPaused = micPaused
-        socket = URLSession.shared.webSocketTask(with: url)
+        self.socket = socket
     }
 
     func connect() {

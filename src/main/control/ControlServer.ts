@@ -16,16 +16,18 @@ import { pairingLink } from "../remote/pairingLink";
 import { tailscaleDnsName } from "../remote/tailscaleDnsName";
 import { tailscaleServeFor } from "../remote/tailscaleServeFor";
 import { clearControlFile, writeControlFile, type ControlEndpoint } from "./controlFile";
+import { controlHandlers } from "./controlHandlers";
 import { createRemoteToken } from "./createRemoteToken";
+import { LanServer } from "./LanServer";
 import { liveControlEndpoint } from "./liveControlEndpoint";
 import { loadRemoteToken } from "./loadRemoteToken";
-import { sendJson } from "./sendJson";
 
-type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tailscaleServePort">;
+type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tailscaleServePort" | "lanEnabled" | "lanPort">;
 
 /**
  * Localhost control API for scripts (via control.json) and the iOS app (via `tailscale serve`), plus the
  * MCP server every session uses. Always on; `remoteEnabled` only gates requests that come through Tailscale.
+ * `lanEnabled` adds a second server for phones on the local network, with the same routes.
  * Scripts and phones have separate tokens, so rotating one never cuts off the other.
  */
 export class ControlServer {
@@ -35,12 +37,14 @@ export class ControlServer {
   readonly crashRecovery = new CrashRecovery([process.execPath, ...process.argv.slice(1)]);
   private keepAwake = new KeepAwake();
   private server: Server | null = null;
+  private lan = new LanServer();
   /** Local scripts' token is `endpoint.token`; this one is the iOS app's. */
   private remoteToken = "";
   private endpoint: ControlEndpoint | null = null;
   private wantedPort = 0;
   private remoteEnabled = false;
   private tailscaleServePort = 8443;
+  private lanEnabled = false;
   private error: string | null = null;
   private applying = Promise.resolve();
 
@@ -68,6 +72,7 @@ export class ControlServer {
   stop(): Promise<void> {
     return this.enqueue(async () => {
       this.keepAwake.set(false);
+      await this.lan.close();
       await this.close();
       this.crashRecovery.set(false);
       liveControlEndpoint.set(null);
@@ -83,6 +88,8 @@ export class ControlServer {
       serveCommand: null,
       servedUrl: serve?.url ?? null,
       unserveCommand: serve?.offCommand ?? null,
+      lanLink: await this.lan.link(this.remoteToken),
+      lanError: this.lanEnabled && !this.endpoint ? "The control server is not running." : this.lan.error,
     };
     if (!this.remoteEnabled) return { ...off, error: null };
     if (!this.endpoint || this.error) return { ...off, error: this.error ?? "The control server is not running." };
@@ -93,12 +100,19 @@ export class ControlServer {
     return { ...off, link, serveCommand, error: null };
   }
 
-  private async reconcile({ remoteEnabled, controlPort, tailscaleServePort }: ControlSettings): Promise<void> {
-    this.crashRecovery.set(remoteEnabled && process.env.BIRDSONG_CONTROL !== "0");
+  private async reconcile(settings: ControlSettings): Promise<void> {
+    const { remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort } = settings;
+    this.crashRecovery.set((remoteEnabled || lanEnabled) && process.env.BIRDSONG_CONTROL !== "0");
     this.remoteEnabled = remoteEnabled;
     this.tailscaleServePort = tailscaleServePort;
+    this.lanEnabled = lanEnabled;
     if (process.env.BIRDSONG_CONTROL === "0") return liveControlEndpoint.set(null);
-    if (this.server && controlPort === this.wantedPort) return this.updateKeepAwake();
+    if (!this.server || controlPort !== this.wantedPort) await this.restart(controlPort);
+    await this.lan.apply(lanEnabled && this.endpoint ? lanPort : null, await this.handlers());
+    this.updateKeepAwake();
+  }
+
+  private async restart(controlPort: number): Promise<void> {
     await this.close();
     this.wantedPort = controlPort;
     this.error = null;
@@ -116,14 +130,14 @@ export class ControlServer {
       this.error = `Could not start the control server: ${errorMessage(error)}`;
       console.warn(`[control] ${this.error}`);
     }
-    this.updateKeepAwake();
     // Sessions starting meanwhile wait for this to build their MCP server URL.
     liveControlEndpoint.set(this.endpoint);
   }
 
   /** Only while a remote device can connect on its configured port, not a random fallback. */
   private updateKeepAwake(): void {
-    this.keepAwake.set(this.remoteEnabled && this.endpoint?.port === this.wantedPort);
+    const tailscale = this.remoteEnabled && this.endpoint?.port === this.wantedPort;
+    this.keepAwake.set(tailscale || this.lan.listening);
   }
 
   /** One failed task must not wedge the ones after it. */
@@ -150,34 +164,24 @@ export class ControlServer {
     }
   }
 
+  private handlers() {
+    return controlHandlers(() => ({
+      localToken: this.endpoint?.token ?? "",
+      remoteToken: this.remoteToken,
+      baseUrl: this.endpoint?.spec ?? "http://127.0.0.1/",
+      sessions: this.sessions,
+      hub: this.hub,
+      voice: this.voice,
+      openFiles: this.openFiles,
+      devices: this.push.devices,
+      remoteEnabled: () => this.remoteEnabled,
+    }));
+  }
+
   private async listen(port: number): Promise<Server> {
-    const { handleServerRequest } = await import("./handleServerRequest");
-    const { handleVoiceUpgrade } = await import("./voiceUpgradeRoute");
-    const server = createServer((req, res) => {
-      const baseUrl = this.endpoint?.spec ?? `http://127.0.0.1:${port}/`;
-      // A throw before any route answers (e.g. a malformed %-escape) must not leave the socket hanging.
-      void handleServerRequest(req, res, {
-        localToken: this.endpoint?.token ?? "",
-        remoteToken: this.remoteToken,
-        baseUrl,
-        sessions: this.sessions,
-        hub: this.hub,
-        voice: this.voice,
-        openFiles: this.openFiles,
-        devices: this.push.devices,
-        remoteEnabled: () => this.remoteEnabled,
-      }).catch((error) => {
-        if (res.headersSent) res.end();
-        else sendJson(res, 400, { error: errorMessage(error) });
-      });
-    });
-    server.on("upgrade", (req, socket, head) => {
-      handleVoiceUpgrade(req, socket, head, {
-        remoteToken: this.remoteToken,
-        remoteEnabled: () => this.remoteEnabled,
-        voice: this.voice,
-      });
-    });
+    const handlers = await this.handlers();
+    const server = createServer(handlers.request);
+    server.on("upgrade", handlers.upgrade);
     await new Promise<void>((resolve, reject) => {
       server.once("error", reject);
       server.listen(port, "127.0.0.1", () => {

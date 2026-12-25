@@ -36,9 +36,11 @@ final class PairViewController: UIViewController {
         steps.font = .preferredFont(forTextStyle: .body)
         steps.textColor = .secondaryLabel
         steps.text = """
-        1. On your Mac, open Birdsong Settings → Mobile and tick Allow the mobile apps over Tailscale.
-        2. Run the tailscale serve command it shows, once.
-        3. Click Show QR Code and scan it with the Camera, or click Copy Pairing Link and paste it here.
+        1. On your Mac, open Birdsong Settings → Mobile. To connect on the same network, tick Allow the mobile apps \
+        on the local network.
+        2. To connect from anywhere, tick Allow the mobile apps over Tailscale instead, and run the tailscale serve \
+        command it shows, once.
+        3. Under the one you ticked, click Show QR Code and scan it with the Camera, or click Copy Pairing Link and paste it here.
         """
 
         linkField.placeholder = "birdsong://…"
@@ -126,7 +128,7 @@ final class PairViewController: UIViewController {
             return
         }
         guard let config = ServerConfig(link: linkField.text ?? "", name: nameField.text) else {
-            errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings: birdsong://<mac>.ts.net[:port]?token=…"
+            errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings → Mobile."
             return
         }
         connect(config)
@@ -141,7 +143,9 @@ final class PairViewController: UIViewController {
                 try await BirdsongClient(config: config).checkConnection()
                 onPaired(config)
             } catch {
-                errorLabel.text = "Couldn't reach Birdsong: \(error.localizedDescription)"
+                // An answer means the Mac was reached, so there is nothing to check.
+                let hint = error is ServerError || error is WrongMacError ? "" : "\n\(config.reachHint) Then try again."
+                errorLabel.text = "Couldn't reach Birdsong: \(error.localizedDescription)\(hint)"
             }
         }
     }

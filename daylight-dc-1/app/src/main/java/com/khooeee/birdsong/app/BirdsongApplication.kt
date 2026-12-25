@@ -2,6 +2,7 @@ package com.khooeee.birdsong.app
 
 import android.app.Application
 import android.app.NotificationManager
+import com.khooeee.birdsong.network.LocalNetworkDns
 import com.khooeee.birdsong.notify.CronNotifications
 import com.khooeee.birdsong.notify.PushRegistration
 import com.khooeee.birdsong.notify.TurnNotifications
@@ -23,6 +24,7 @@ class BirdsongApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        LocalNetworkDns.start(this)
         pairing = PairingStore(this)
         push = PushRegistration(this, scope, pairing)
         voice = VoiceController(this)

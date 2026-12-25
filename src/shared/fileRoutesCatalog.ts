@@ -41,7 +41,7 @@ export function fileRoutesCatalog(b: string): CatalogRoute[] {
       method: "POST",
       path: "/files/open",
       auth: true,
-      summary: "Show files on this computer's screen as tabs in Home's file explorer; refused over Tailscale",
+      summary: "Show files on this computer's screen as tabs in Home's file explorer; refused from other devices",
       body: { paths: "string[] — absolute file paths; anything that isn't a file is skipped" },
       response: "{ ok: true }",
       example:

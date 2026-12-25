@@ -70,6 +70,10 @@ export interface AppSettings extends HistoryLimits {
   controlPort: number;
   /** HTTPS port advertised by `tailscale serve`. */
   tailscaleServePort: number;
+  /** Also serve the mobile apps on the local network, over https with Birdsong's own certificate. */
+  lanEnabled: boolean;
+  /** HTTPS port on the local network. */
+  lanPort: number;
   /** Bluetooth id this Mac gave the paired CoreS3; empty when none is paired. */
   cores3DeviceId: string;
   /** APNs auth key id. Empty disables iPhone turn alerts. */

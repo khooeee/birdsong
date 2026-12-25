@@ -10,13 +10,14 @@ import { bearerAuthorized } from "./bearerAuthorized";
 import { handleControlRequest } from "./controlRoutes";
 import { handleFindRequest } from "./findRoutes";
 import { handleOpenFiles } from "./openFilesRoute";
+import { isRemoteRequest } from "./isRemoteRequest";
 import { requestAuthorized } from "./requestAuthorized";
 import { sendJson } from "./sendJson";
 import { viaTailscaleServe } from "./viaTailscaleServe";
 import { handleVoiceRequest } from "./voiceRoutes";
 
-type ServerContext = {
-  /** control.json scripts' token; refused over Tailscale. */
+export type ServerContext = {
+  /** control.json scripts' token; refused from other devices. */
   localToken: string;
   /** The iOS app's token. */
   remoteToken: string;
@@ -38,7 +39,7 @@ export async function handleServerRequest(
   res: ServerResponse,
   { localToken, remoteToken, baseUrl, sessions, hub, voice, openFiles, devices, remoteEnabled }: ServerContext,
 ): Promise<void> {
-  if (!allowedHost(req.headers.host)) {
+  if (!allowedHost(req)) {
     return sendJson(res, 403, { error: "Unexpected Host header" });
   }
   // Serve sets this on Funnel traffic and strips any copy a client sends.
@@ -68,7 +69,7 @@ export async function handleServerRequest(
   }
   if (req.method === "POST" && pathname === "/files/open") {
     // Local only: it acts on this computer's screen.
-    if (!authorized || viaTailscaleServe(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    if (!authorized || isRemoteRequest(req)) return sendJson(res, 401, { error: "Unauthorized" });
     return handleOpenFiles(req, res, openFiles);
   }
   if (req.method === "GET" && pathname === "/agent-health/events") {

@@ -30,7 +30,7 @@ import okio.ByteString.Companion.toByteString
  * Binary frames are headerless PCM16 (mic up at 16 kHz, speech down at 24 kHz); JSON frames
  * carry open, activity, mic pause, playback control and end.
  */
-class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListener() {
+class DirectVoicePeer(sockets: OkHttpClient, url: HttpUrl, initiallyPaused: Boolean) : WebSocketListener() {
     var onOpen: ((DirectVoicePeer) -> Unit)? = null
     var onEnded: ((DirectVoicePeer, String) -> Unit)? = null
     var onEvent: ((DirectVoicePeer, String) -> Unit)? = null
@@ -41,8 +41,7 @@ class DirectVoicePeer(url: HttpUrl, initiallyPaused: Boolean) : WebSocketListene
 
     private val scope = MainScope()
     private val playback = DirectVoicePlayback(scope)
-    private val client = OkHttpClient.Builder().pingInterval(15, java.util.concurrent.TimeUnit.SECONDS).build()
-    private val socket: WebSocket = client.newWebSocket(Request.Builder().url(url).build(), this)
+    private val socket: WebSocket = sockets.newWebSocket(Request.Builder().url(url).build(), this)
 
     private var recorder: AudioRecord? = null
 

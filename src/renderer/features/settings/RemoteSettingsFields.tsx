@@ -1,23 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RemoteStatus } from "../../../shared/remoteStatus";
-import { useCopiedFlash } from "../copy/useCopiedFlash";
-import { CommandBox } from "./CommandBox";
-import { PairingQrCode } from "./PairingQrCode";
+import { LanSettingsFields } from "./LanSettingsFields";
+import { TailscaleSettingsFields } from "./TailscaleSettingsFields";
 import { patchAppSettings } from "./appSettingsCache";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 /**
- * Mobile app access: the checkbox applies at once (unlike the rest of the modal) so pairing needs no reopen;
+ * Mobile app access: the checkboxes apply at once (unlike the rest of the modal) so pairing needs no reopen;
  * the ports apply on Save. Status refreshes on window focus, e.g. after running `tailscale serve`.
  */
 export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [status, setStatus] = useState<RemoteStatus | null>(null);
   const [applying, setApplying] = useState(false);
   const [rotating, setRotating] = useState(false);
-  const [linkCopied, copyLink] = useCopiedFlash();
-  const [pasteHint, setPasteHint] = useState(false);
-  /** Hidden until asked for: the code holds the mobile token, like the link. */
-  const [showQr, setShowQr] = useState(false);
 
   const refresh = useCallback(() => {
     void window.birdsong.getRemoteStatus().then(setStatus);
@@ -29,11 +24,11 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
 
-  const toggle = async (remoteEnabled: boolean) => {
-    onChange({ remoteEnabled });
+  const toggle = async (patch: { remoteEnabled: boolean } | { lanEnabled: boolean }) => {
+    onChange(patch);
     setApplying(true);
     try {
-      await patchAppSettings({ remoteEnabled });
+      await patchAppSettings(patch);
     } finally {
       setApplying(false);
       refresh();
@@ -53,41 +48,19 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
     }
   };
 
+  const access = { draft, status, busy: busy || applying, onChange };
+
   return (
     <>
-      <div className="settings-field">
-        <div className="settings-check-with-note">
-          <label className="modal-check">
-            <input
-              type="checkbox"
-              checked={draft.remoteEnabled}
-              disabled={busy || applying}
-              onChange={(e) => void toggle(e.target.checked)}
-            />
-            Allow the mobile apps over Tailscale
-          </label>
-          {draft.remoteEnabled && (
-            <div className="settings-note">
-              Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
-              This computer stays awake while plugged in and listening on the Control API port.
-              Closing the lid still puts it to sleep.
-            </div>
-          )}
+      <TailscaleSettingsFields {...access} onToggle={(remoteEnabled) => void toggle({ remoteEnabled })} />
+      <LanSettingsFields {...access} onToggle={(lanEnabled) => void toggle({ lanEnabled })} />
+      {(draft.remoteEnabled || draft.lanEnabled) && (
+        <div className="settings-note">
+          Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
+          This computer stays awake while plugged in and listening for the mobile apps.
+          Closing the lid still puts it to sleep.
         </div>
-        {status?.serveCommand && !status.servedUrl && (
-          <div className="settings-note">
-            Run once in a terminal:
-            <CommandBox command={status.serveCommand} />
-          </div>
-        )}
-        {status?.servedUrl && status.unserveCommand && (
-          <div className="settings-note">
-            Served at {status.servedUrl}. To stop:
-            <CommandBox command={status.unserveCommand} />
-          </div>
-        )}
-        {status?.error && <div className="settings-warning">{status.error}</div>}
-      </div>
+      )}
       <label>
         Local API port
         <input
@@ -99,17 +72,6 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
           onChange={(e) => onChange({ controlPort: e.target.value })}
         />
       </label>
-      <label>
-        Tailscale HTTPS port
-        <input
-          type="number"
-          min={1}
-          max={65535}
-          value={draft.tailscaleServePort}
-          disabled={busy}
-          onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
-        />
-      </label>
       <div className="settings-field">
         <label>
           Token
@@ -119,31 +81,6 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
           {rotating ? "Rotating…" : "Rotate Token"}
         </button>
       </div>
-      {status?.link && (
-        <div className="settings-note">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              copyLink(status.link!);
-              setPasteHint(true);
-            }}
-          >
-            {linkCopied ? "Copied" : "Copy Pairing Link"}
-          </button>{" "}
-          <button type="button" className="btn" onClick={() => setShowQr((shown) => !shown)}>
-            {showQr ? "Hide QR Code" : "Show QR Code"}
-          </button>
-          {pasteHint && " Paste the link into the iOS or Android app."}
-          {showQr && (
-            <>
-              <PairingQrCode link={status.link} />
-              Scan it with your phone's camera, then tap Connect in Birdsong. It holds the token, so hide it before
-              sharing your screen.
-            </>
-          )}
-        </div>
-      )}
     </>
   );
 }

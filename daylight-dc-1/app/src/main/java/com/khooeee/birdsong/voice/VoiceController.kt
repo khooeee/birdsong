@@ -105,7 +105,7 @@ class VoiceController(private val context: Context) {
             val paused = status.value.micPaused
             try {
                 val url = client.directVoiceUrl(sessionId, resume, paused)
-                adopt(DirectVoicePeer(url, paused), resume)
+                adopt(DirectVoicePeer(client.sockets, url, paused), resume)
             } catch (e: Exception) {
                 failed(e.message ?: "Voice failed.")
             }

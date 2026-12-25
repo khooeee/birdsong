@@ -36,6 +36,8 @@ export type SettingsDraft = HistoryLimits & {
   remoteEnabled: boolean;
   controlPort: string;
   tailscaleServePort: string;
+  lanEnabled: boolean;
+  lanPort: string;
   apnsKeyId: string;
   apnsTeamId: string;
 };

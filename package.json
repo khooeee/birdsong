@@ -79,6 +79,7 @@
     "react-markdown": "^10.1.0",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
+    "selfsigned": "^5.5.0",
     "vscode-jsonrpc": "^9.0.3",
     "ws": "^8.20.0"
   },

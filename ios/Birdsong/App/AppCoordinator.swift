@@ -54,8 +54,8 @@ final class AppCoordinator {
         let next = BirdsongClient(config: config)
         let voice = VoiceController(client: next, call: call)
         self.voice = voice
-        // Compare servers, not link text: two links to one Mac can differ in spelling but not in server.
-        if let previous = client, previous.config.baseURL != next.config.baseURL {
+        // Moving between one Mac's Tailscale and local network links must keep its alerts.
+        if let previous = client, !previous.config.isSameMac(as: next.config) {
             push.unregister(old: previous)
         }
         client = next
