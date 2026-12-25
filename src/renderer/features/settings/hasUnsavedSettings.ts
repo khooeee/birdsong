@@ -1,11 +1,17 @@
-import type { ThemeSettings } from "../../../shared/themeSettings";
-import { themePreferences } from "../theme/themePreferences";
-import { getAppSettingsCache } from "./appSettingsCache";
-import { draftFromSettings } from "./draftFromSettings";
+import type { AppSettings } from "../../../shared/appSettings";
+import { keybindingIds, keybindingPlatforms } from "../../../shared/keybindings/keybindings";
+import { sameNameSet } from "../../../shared/sameNameSet";
+import { patchFromDraft } from "./patchFromDraft";
 import type { SettingsDraft } from "./SettingsDraft";
 
-/** Whether closing Settings now would lose edits that only its Save button keeps. */
-export function hasUnsavedSettings(draft: SettingsDraft, theme: ThemeSettings): boolean {
-  return JSON.stringify(draft) !== JSON.stringify(draftFromSettings(getAppSettingsCache()))
-    || JSON.stringify(theme) !== JSON.stringify(themePreferences.get());
+/** Compare the values Save would write. Rechecking an agent or reassigning a shortcut can change key order. */
+export function hasUnsavedSettings(draft: SettingsDraft, saved: AppSettings): boolean {
+  if (draft.mcpServers !== null || draft.voicePreferences !== null || draft.voiceKey !== null) return true;
+  const { keybindings, autoContinueAgents, ...fields } = patchFromDraft(draft, saved);
+  if (autoContinueAgents && !sameNameSet(autoContinueAgents, saved.autoContinueAgents)) return true;
+  if (keybindings && keybindingPlatforms.some((platform) =>
+    keybindingIds.some((id) => keybindings[platform]?.[id] !== saved.keybindings[platform]?.[id]))) return true;
+
+  return (Object.keys(fields) as (keyof typeof fields)[]).some((key) =>
+    JSON.stringify(fields[key]) !== JSON.stringify(saved[key]));
 }

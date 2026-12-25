@@ -2,6 +2,7 @@ import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { HistoryLimits } from "../../../shared/historyLimits";
+import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
 
 /** Settings modal form state; number fields stay text while typing. */
@@ -23,11 +24,13 @@ export type SettingsDraft = HistoryLimits & {
   agentOrder: AgentKind[];
   autoContinue: boolean;
   autoContinueAgents: AgentKind[];
-  /** mcp.json text; null until edited, so an untouched box keeps the file. */
+  /** These load and save separately. Keep the last successful values if a later step fails. */
+  savedMcpServers?: string;
+  voiceKeyInfo?: SecretKeyInfo;
+  savedVoicePreferences?: VoicePreferences;
+  /** Null means no pending change, including when the user undoes an edit. */
   mcpServers: string | null;
-  /** null until edited, so an untouched field keeps the saved key. */
   voiceKey: string | null;
-  /** Null until edited. A call can save a memory while Settings is open. */
   voicePreferences: VoicePreferences | null;
   voiceName: string;
   voiceLanguage: string;
