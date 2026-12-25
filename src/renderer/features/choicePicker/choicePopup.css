@@ -112,6 +112,6 @@
   padding: 0 10px;
 }
 
-.choice-popup-setting > select {
+.choice-popup-setting > .modal-select {
   min-width: 0;
 }

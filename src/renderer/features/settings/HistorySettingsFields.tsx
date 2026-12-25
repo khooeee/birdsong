@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { formatBytes } from "../../../shared/formatBytes";
 import { historyLimits } from "../../../shared/historyLimits";
 import type { HistoryStatus } from "../../../shared/historyStatus";
+import { ModalSelect } from "../modals/ModalSelect";
 import { SettingsCard } from "./SettingsCard";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
@@ -44,15 +45,17 @@ export function HistorySettingsFields({ draft, busy, onChange }: SettingsFieldsP
       </div>
       <label>
         Maximum size
-        <select value={historyMaxGb} disabled={busy} onChange={(e) => onChange({ historyMaxGb: Number(e.target.value) })}>
+        <ModalSelect value={historyMaxGb} disabled={busy}
+          onChange={(e) => onChange({ historyMaxGb: Number(e.target.value) })}>
           {historyLimits.sizesGb.map((gb) => <option key={gb} value={gb}>{gb ? `${gb} GB` : "No limit"}</option>)}
-        </select>
+        </ModalSelect>
       </label>
       <label>
         Remove sessions unused for
-        <select value={historyMaxMonths} disabled={busy} onChange={(e) => onChange({ historyMaxMonths: Number(e.target.value) })}>
+        <ModalSelect value={historyMaxMonths} disabled={busy}
+          onChange={(e) => onChange({ historyMaxMonths: Number(e.target.value) })}>
           {historyLimits.months.map((months) => <option key={months} value={months}>{ageLabels[months]}</option>)}
-        </select>
+        </ModalSelect>
       </label>
       <div className="settings-note">
         Past either limit, the sessions you used longest ago move to the Trash. Sessions used in the last 30 days always

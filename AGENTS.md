@@ -98,7 +98,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 
 Permissions and questions share reply handling in `chat/useAgentReply.ts` on desktop, `Transcript/AgentRequestView.swift` on iOS and `transcript/AgentRequestCard.kt` on Daylight.
 
-Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation. Date and time fields use `src/renderer/features/dateTimePicker/DateTimeField.tsx`.
+Desktop dialogs use `src/renderer/features/modals/Modal.tsx` for outside-click dismissal. Pass `dismissDisabled` when a dialog needs to stay open during an operation. Date and time fields use `src/renderer/features/dateTimePicker/DateTimeField.tsx`. Dropdowns use `src/renderer/features/modals/ModalSelect.tsx`, never a bare `<select>`; model and effort use `choicePicker/ChoiceSelect.tsx`, which looks the same and adds a filter box.
 
 ## Recipes
 
