@@ -33,7 +33,7 @@ final class BirdsongClient: Sendable {
     }
 
     let config: ServerConfig
-    private let current = Mutex(HTTPConnection())
+    private let current: Mutex<HTTPConnection>
     private let shortcuts = Mutex<[String: [String]]>([:])
 
     static let snoozeTypesChanged = Notification.Name("BirdsongSnoozeTypesChanged")
@@ -66,6 +66,7 @@ final class BirdsongClient: Sendable {
 
     init(config: ServerConfig) {
         self.config = config
+        current = Mutex(HTTPConnection(config: config))
     }
 
     /// What new requests go over; hand it to `retire` if it seems dead.
@@ -77,7 +78,7 @@ final class BirdsongClient: Sendable {
     /// one that died silently until it times out. Does nothing if `connection` was already replaced, so every
     /// stream on it can report it.
     func retire(_ connection: HTTPConnection) {
-        current.withLock { if $0 === connection { $0 = HTTPConnection() } }
+        current.withLock { if $0 === connection { $0 = HTTPConnection(config: config) } }
     }
 
     /// Fails unless the server answers and accepts the token.

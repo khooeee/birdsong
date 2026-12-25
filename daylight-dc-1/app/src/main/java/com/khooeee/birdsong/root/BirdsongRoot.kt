@@ -40,8 +40,8 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
     val paired = { next: ServerConfig ->
         val previous = client
         app.pairing.save(next)
-        // Compare servers, not link text: two links to one Mac can differ in spelling but not in server.
-        if (previous != null && previous.config.baseUrl != next.baseUrl) app.push.unregister(previous)
+        // Moving between one Mac's Tailscale and local network links must keep its alerts.
+        if (previous != null && !previous.config.isSameMac(next)) app.push.unregister(previous)
         // Voice belongs to the old pairing's sessions.
         app.voice.stop()
         repairPrefill = null

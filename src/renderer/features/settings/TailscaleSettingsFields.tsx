@@ -1,0 +1,47 @@
+import { CommandBox } from "./CommandBox";
+import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
+import { PairingLinkButtons } from "./PairingLinkButtons";
+
+/** Mobile access from anywhere on the user's tailnet, through `tailscale serve`. */
+export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggle }: MobileAccessFieldsProps) {
+  return (
+    <>
+      <div className="settings-field">
+        <label className="modal-check">
+          <input
+            type="checkbox"
+            checked={draft.remoteEnabled}
+            disabled={busy}
+            onChange={(e) => onToggle(e.target.checked)}
+          />
+          Allow the mobile apps over Tailscale
+        </label>
+        {status?.serveCommand && !status.servedUrl && (
+          <div className="settings-note">
+            Run once in a terminal:
+            <CommandBox command={status.serveCommand} />
+          </div>
+        )}
+        {status?.servedUrl && status.unserveCommand && (
+          <div className="settings-note">
+            Served at {status.servedUrl}. To stop:
+            <CommandBox command={status.unserveCommand} />
+          </div>
+        )}
+        {status?.error && <div className="settings-warning">{status.error}</div>}
+      </div>
+      {status?.link && <PairingLinkButtons link={status.link} />}
+      <label>
+        Tailscale HTTPS port
+        <input
+          type="number"
+          min={1}
+          max={65535}
+          value={draft.tailscaleServePort}
+          disabled={busy}
+          onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
+        />
+      </label>
+    </>
+  );
+}

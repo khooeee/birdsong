@@ -1,11 +1,14 @@
 import Foundation
 
-/// Where the desktop app is and the token it pairs with, from `birdsong://<mac>.ts.net[:port]?token=…`.
+/// Where the desktop app is and the token it pairs with, from `birdsong://<mac>.ts.net[:port]?token=…` for Tailscale
+/// or `birdsong://<mac>.local:<port>?token=…&cert=…` for the local network.
 struct ServerConfig: Sendable, Equatable {
     let link: String
     let baseURL: URL
     let token: String
     let name: String?
+    /// Fingerprint of the only certificate to accept, on the local network; nil over Tailscale.
+    let certificate: String?
 
     var displayName: String {
         if let name { return name }
@@ -17,11 +20,14 @@ struct ServerConfig: Sendable, Equatable {
         let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: link),
               components.scheme?.lowercased() == "birdsong",
-              let host = components.host?.lowercased(), Self.allowedHost(host),
+              let host = components.host?.lowercased(),
               let token = components.queryItems?.first(where: { $0.name == "token" })?.value, !token.isEmpty
         else { return nil }
+        let local = host.hasSuffix(".local")
+        let certificate = local ? components.queryItems?.first(where: { $0.name == "cert" })?.value : nil
+        guard local ? certificate?.isEmpty == false : Self.allowedHost(host) else { return nil }
         var base = URLComponents()
-        // The tailnet is https via `tailscale serve`; plain http is only for the simulator on this Mac.
+        // Tailscale and the local network are https; plain http is only for the simulator on this Mac.
         base.scheme = ["localhost", "127.0.0.1"].contains(host) ? "http" : "https"
         base.host = host
         base.port = components.port
@@ -29,7 +35,26 @@ struct ServerConfig: Sendable, Equatable {
         self.link = link
         self.baseURL = baseURL
         self.token = token
+        self.certificate = certificate
         self.name = rawName?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+    }
+
+    /// Links to one Mac over Tailscale and the local network differ in address but share its token.
+    func isSameMac(as other: ServerConfig) -> Bool {
+        baseURL == other.baseURL || token == other.token
+    }
+
+    /// What to check when the Mac can't be reached.
+    var reachHint: String {
+        certificate == nil
+            ? "Check Tailscale is on and Birdsong is open."
+            : "Check this device is on your Mac's network, Local Network is on for Birdsong in Settings, and Birdsong is open."
+    }
+
+    /// A session that accepts this Mac's certificate. Invalidate it when done, as it holds on to its delegate.
+    func urlSession(_ configuration: URLSessionConfiguration) -> URLSession {
+        let delegate = certificate.map(PinnedCertificate.init(sha256:))
+        return URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
     }
 
     /// A WebSocket URL for a path under the Mac (http→ws, https→wss); auth rides in the query.
@@ -71,7 +96,7 @@ struct ServerConfig: Sendable, Equatable {
             .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
-    /// Your tailnet, or this Mac for the simulator. A link to any other host would send your prompts there.
+    /// Your tailnet, or this Mac for the simulator; a `.local` name needs a certificate instead. A link to any other host would send your prompts there.
     private static func allowedHost(_ host: String) -> Bool {
         host == "localhost" || host == "127.0.0.1" || host.hasSuffix(".ts.net")
     }

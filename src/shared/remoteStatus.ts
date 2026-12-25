@@ -12,4 +12,8 @@ export interface RemoteStatus {
   unserveCommand: string | null;
   /** Why remote access is not usable, when it is enabled. */
   error: string | null;
+  /** `birdsong://<machine>.local:<port>?token=…&name=…&cert=…&ip=…` for the local network; null when it is off. */
+  lanLink: string | null;
+  /** Why the local network can't be used, when it is enabled. */
+  lanError: string | null;
 }

@@ -321,10 +321,13 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 
 ## iOS app
 
-`ios/` is an iOS client that lets you interact with your sessions over [Tailscale](https://tailscale.com). Birdsong only listens on localhost; `tailscale serve` publishes it to your tailnet over HTTPS.
+`ios/` is an iOS client that lets you interact with your sessions. It reaches the Mac in one of two ways, and you can turn on both:
+
+- **Tailscale** works from anywhere. Birdsong listens on localhost, and `tailscale serve` publishes it to your [tailnet](https://tailscale.com) over HTTPS.
+- **Local network** works without Tailscale while both devices are on the same network. See [Local network](#local-network).
 
 Initial setup
-1. In the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
+1. For Tailscale, in the [Tailscale admin console](https://login.tailscale.com/admin/dns), turn on MagicDNS and HTTPS certificates.
 2. Build the app on iOS: `brew install xcodegen`, then `npm run ios` and open `ios/Birdsong.xcodeproj`. The project syncs its source folder, so new Swift files need no regeneration; `npm install` sets up git hooks that regenerate it whenever a pull, merge or checkout changes `ios/project.yml`. To run on a device, create `ios/Config/Local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM = <your team id>`. The default bundle id is `com.khooeee.birdsong`, which only that Apple team can sign. To use your own team, also set `PRODUCT_BUNDLE_IDENTIFIER = <your bundle id>` in that file.
 
 Birdsong desktop app
@@ -333,6 +336,16 @@ Birdsong desktop app
 5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
 7. Click **Show QR Code** and scan it with the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy Pairing Link** & paste the link into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
+
+### Local network
+
+1. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps on the local network**. If macOS asks, allow Birdsong to accept incoming connections.
+2. Under that checkbox, click **Show QR Code** and scan it with the iPhone's Camera, or copy the pairing link into the app. Tap **Connect**.
+3. The iPhone asks once to find devices on your local network. Tap **Allow**, then **Connect** again if the first try failed.
+
+This link is separate from the Tailscale one, so a Mac paired both ways appears twice under **Saved servers**, with "(local)" after its name here. Switch between them when you leave home. Alerts keep arriving either way.
+
+The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7444 and can be changed in **Settings** → **Mobile**, which also needs a new link. The Mira glasses app works only over Tailscale.
 
 ### Turn details
 
@@ -379,25 +392,25 @@ The phone streams microphone audio to the Mac and receives spoken replies over t
 
 ### Reconnecting after a crash
 
-With **Allow the mobile apps over Tailscale** on, Birdsong Desktop reopens automatically after a crash on macOS and Ubuntu, including when started with `npm start`. The phone reconnects with the same pairing. Check the last message before continuing an interrupted session. Birdsong restores saved sessions without resending the last prompt. Unsaved changes can be lost.
+With mobile access on, over Tailscale or the local network, Birdsong Desktop reopens automatically after a crash on macOS and Ubuntu, including when started with `npm start`. The phone reconnects with the same pairing. Check the last message before continuing an interrupted session. Birdsong restores saved sessions without resending the last prompt. Unsaved changes can be lost.
 
 Quitting normally or turning off mobile access stops recovery. Birdsong tries up to three restarts in a row, resetting the count after a minute of stable operation. This requires the computer to stay awake and signed in. It cannot recover from a frozen process or a network outage. If an uncaught JavaScript error triggers a restart, Birdsong saves the latest error in `last-crash.log` in its data folder.
 
 ### Mobile connection and tokens
 
-The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking the checkbox blocks Tailscale requests and stops automatic restarts. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused over Tailscale; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (7443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 
-`daylight-dc-1/` is an Android client built for the [Daylight DC-1](https://daylightcomputer.com) tablet (Android 13, grayscale display). It does what the iOS app does, voice included, with the session list and the transcript side by side in both orientations. It pairs with the same link and reaches the Mac over Tailscale the same way.
+`daylight-dc-1/` is an Android client built for the [Daylight DC-1](https://daylightcomputer.com) tablet (Android 13, grayscale display). It does what the iOS app does, voice included, with the session list and the transcript side by side in both orientations. It pairs with the same links and reaches the Mac the same ways.
 
 Build and install
 1. Install [Android Studio](https://developer.android.com/studio) (or the Android SDK with platform 37) and JDK 17 or later.
 2. For alerts, add `google-services.json` first (see below). Without it the app still builds and works, without alerts.
 3. `cd daylight-dc-1 && ./gradlew assembleDebug`
 4. On the tablet, turn on USB debugging in Developer options and connect it by USB. Then run `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-5. Install Tailscale on the tablet and sign in to the same tailnet as the Mac.
-6. Follow steps 3–7 of the iOS setup on the Mac, then paste the link into the app. Opening a `birdsong://` link on the tablet also opens the app with the link filled in.
+5. To connect over Tailscale, install it on the tablet and sign in to the same tailnet as the Mac. To connect on the same network instead, follow [Local network](#local-network) and paste the link into the app.
+6. For Tailscale, follow steps 3–7 of the iOS setup on the Mac, then paste the link into the app. Opening a `birdsong://` link on the tablet also opens the app with the link filled in.
 
 ### Files on the Daylight
 

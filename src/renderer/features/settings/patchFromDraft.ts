@@ -45,6 +45,8 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     remoteEnabled: draft.remoteEnabled,
     controlPort: port(draft.controlPort, prefs.controlPort),
     tailscaleServePort: port(draft.tailscaleServePort, prefs.tailscaleServePort),
+    lanEnabled: draft.lanEnabled,
+    lanPort: port(draft.lanPort, prefs.lanPort),
     apnsKeyId: draft.apnsKeyId.trim(),
     apnsTeamId: draft.apnsTeamId.trim(),
   };

@@ -209,7 +209,8 @@ final class SessionListViewController: UIViewController {
 
     private func updateEmptyState() {
         let config = RailEmptyState.configuration(
-            sessions: sessionsById.values, filter: filter, connection: connection, loaded: list != nil
+            sessions: sessionsById.values, filter: filter, connection: connection,
+            reachHint: client.config.reachHint, loaded: list != nil
         )
         contentView.emptyState.isHidden = config == nil
         if let config { contentView.emptyState.configuration = config }

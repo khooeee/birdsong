@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- HTTPS everywhere: the tailnet is served by `tailscale serve`. Plain http only to this device's loopback,
-     for an emulator paired over `adb reverse`. -->
+<!-- HTTPS everywhere: the tailnet is served by `tailscale serve`, and PinnedCertificate checks a Mac on the local
+     network. Plain http only to this device's loopback, for an emulator paired over `adb reverse`. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">

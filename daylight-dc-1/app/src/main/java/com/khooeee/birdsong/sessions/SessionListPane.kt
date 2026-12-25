@@ -102,7 +102,7 @@ fun SessionListPane(
             when {
                 current == null && state is StreamState.Offline -> PullableEmptyState(
                     "Can't reach Birdsong",
-                    "${state.message}\nCheck Tailscale is on and Birdsong is open.",
+                    "${state.message}\n${model.client.config.reachHint}",
                 )
                 current == null -> PullableEmptyState(loading = true)
                 current.all.isEmpty() -> PullableEmptyState("No sessions")

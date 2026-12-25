@@ -127,10 +127,10 @@ final class VoiceController {
                 try await call.start(name: title)
                 try Task.checkCancellation()
             }
-            guard let url = client.directVoiceURL(sessionId: sessionId, resume: resume, micPaused: micPaused) else {
+            guard let socket = client.directVoiceSocket(sessionId: sessionId, resume: resume, micPaused: micPaused) else {
                 return finish(error: "Couldn’t create the voice connection URL.", ended: .failed)
             }
-            let peer = DirectVoicePeer(url: url, call: call, micPaused: micPaused)
+            let peer = DirectVoicePeer(socket: socket, call: call, micPaused: micPaused)
             adopt(peer, resume: resume)
             peer.connect()
         } catch is CancellationError {

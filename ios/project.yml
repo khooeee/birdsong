@@ -108,7 +108,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.khooeee.birdsong.pair
             CFBundleURLSchemes: [birdsong]
-        # Plain http only to localhost, for the simulator; the tailnet is https via tailscale serve.
+        NSLocalNetworkUsageDescription: Connect to Birdsong on your Mac when both are on the same network.
+        # Lets a .local Mac use its own certificate, which PinnedCertificate checks, and the simulator use plain http
+        # to localhost. The tailnet is https via tailscale serve.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 
