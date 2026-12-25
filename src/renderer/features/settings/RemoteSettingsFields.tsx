@@ -76,13 +76,6 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
             {rotating ? "Rotating…" : "Rotate Token"}
           </button>
         </div>
-        {(draft.remoteEnabled || draft.lanEnabled) && (
-          <div className="settings-note">
-            Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
-            This computer stays awake while plugged in and listening for the mobile apps.
-            Closing the lid still puts it to sleep.
-          </div>
-        )}
       </SettingsCard>
     </>
   );
