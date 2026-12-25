@@ -383,7 +383,7 @@ The home screen icon's badge counts the unread sessions. It uses the same APNs k
 
 1. In the [Apple developer portal](https://developer.apple.com/account/resources/identifiers/list), register the bundle id you sign (the default, or the one in `Local.xcconfig`) and enable **Push Notifications**. The key below has to belong to that same Apple team.
 2. Under [Keys](https://developer.apple.com/account/resources/authkeys/list), create a key with **Apple Push Notifications service (APNs)**. Download the `.p8` (Apple allows this once) and note the **Key ID**. The **Team ID** is the same value as `DEVELOPMENT_TEAM`.
-3. In Birdsong, open **Settings** → **Mobile**, fill in **APNs key ID** and **APNs team ID**, click **Choose APNs Key** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
+3. In Birdsong, open **Settings** → **Mobile**, fill in **APNs key ID** and **APNs team ID**, click **Choose Key File…** under **iPhone** to import the `.p8` (stored encrypted in app data; the original can be deleted), and click **Save**.
 4. Run the app on a device from Xcode and allow notifications. The phone tells the Mac its bundle id, so the alert is sent to that app.
 
 Xcode installs use Apple's sandbox gateway; shareable IPAs and TestFlight use the production one. The phone tells the Mac which it needs. If Apple asks for the key's environment, choose **Sandbox & Production** so one key covers both.
@@ -465,7 +465,7 @@ A finished turn alerts the tablet when the app is in the background or the scree
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project. Analytics is not needed.
 2. Add an Android app with the package name `com.khooeee.birdsong`. Download its `google-services.json` into `daylight-dc-1/app/` (gitignored) and rebuild.
-3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** → **Mobile** and, under **Push notifications**, click **Choose FCM Service Account** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
+3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** → **Mobile** and, under **Push notifications** → **Android**, click **Choose Key File…** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
 4. Open the app and allow notifications. The tablet registers with the Mac it is paired to.
 
 ## History Management

@@ -32,8 +32,8 @@ export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
           />
         </label>
         <SecretKeyPicker
-          name="APNs Key"
-          hint="Use the .p8 from the Apple developer portal."
+          name="APNs key"
+          hint="Use the APNs key (.p8) from the Apple developer portal."
           removeWarning="iPhone alerts stop until you choose a key again. Apple lets you download a .p8 only once, so check you still have the file."
           busy={busy}
           load={window.birdsong.getApnsKeyInfo}
@@ -44,8 +44,8 @@ export function PushSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
       <div className="settings-card-part" role="group" aria-label="Android">
         <h4>Android</h4>
         <SecretKeyPicker
-          name="FCM Service Account"
-          hint="In the Firebase console, open Project settings → Service accounts → Generate new private key."
+          name="FCM service account key"
+          hint="Use the FCM service account key (.json): in the Firebase console, open Project settings → Service accounts → Generate new private key."
           removeWarning="Android alerts stop until you choose a key again."
           busy={busy}
           load={window.birdsong.getFcmKeyInfo}

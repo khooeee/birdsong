@@ -4,9 +4,9 @@ import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import "./secretKeyPicker.css";
 
 type SecretKeyPickerProps = {
-  /** e.g. "APNs Key"; the button reads "Choose APNs Key" or "Change APNs Key". */
+  /** e.g. "APNs key", for the question asked before removing it. */
   name: string;
-  /** Where to get the key file. */
+  /** Which key file to choose and where to get it. The buttons read the same for every key, so name it here. */
   hint: string;
   /** What removing the key does, shown when asking to confirm it. */
   removeWarning: string;
@@ -43,7 +43,7 @@ export function SecretKeyPicker({ name, hint, removeWarning, busy, load, pick, r
     <div className="settings-field">
       <div className="secret-key-buttons">
         <button type="button" className="btn" disabled={busy || working} onClick={() => run(pick)}>
-          {working ? "Saving…" : hasKey ? `Change ${name}` : `Choose ${name}`}
+          {working ? "Saving…" : hasKey ? "Replace Key File…" : "Choose Key File…"}
         </button>
         {hasKey && (
           <button type="button" className="btn secret-key-remove" disabled={busy || working} onClick={confirmRemove}>
