@@ -30,7 +30,7 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
         </label>
         {status?.serveCommand && !status.servedUrl && (
           <div className="settings-note">
-            Run once in a terminal:
+            Run once in a terminal to start serving over Tailscale:
             <CommandBox command={status.serveCommand} />
           </div>
         )}
