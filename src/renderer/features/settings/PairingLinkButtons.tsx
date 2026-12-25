@@ -14,11 +14,11 @@ export function PairingLinkButtons({ link }: { link: string }) {
   return (
     <div className="settings-field">
       <label htmlFor={inputId}>Pairing link</label>
-      <div className="pairing-link-box">
+      <div className="command-box pairing-link-box">
         <input id={inputId} type="text" readOnly value={link} onFocus={(e) => e.target.select()} />
         <button
           type="button"
-          className="btn pairing-link-copy"
+          className="btn"
           onClick={() => {
             copyLink(link);
             setPasteHint(true);

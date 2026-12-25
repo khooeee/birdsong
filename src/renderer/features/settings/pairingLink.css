@@ -1,25 +1,20 @@
-/* The pairing link field: a full-width box with its Copy button inside on the right,
-   matching the tailscale serve CommandBox. */
-.pairing-link-box {
-  position: relative;
-  display: flex;
+/* The pairing link field reuses the terminal CommandBox's box, so it looks the same;
+   only the textbox inside it is stripped down to plain text. */
+.command-box.pairing-link-box {
+  margin-top: 0;
 }
 
-.modal .pairing-link-box input {
+.modal .pairing-link-box input[type="text"][readonly] {
   flex: 1;
   min-width: 0;
-  padding-right: 84px;
-}
-
-/* Readonly inputs normally dim; this one matches the CommandBox's full-color monospace text. */
-.modal .pairing-link-box input[readonly] {
+  padding: 0;
+  border: 0;
+  background: transparent;
   opacity: 1;
+  color: var(--emphasized-text);
   font-family: monospace;
 }
 
-.pairing-link-copy {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  transform: translateY(-50%);
+.modal .pairing-link-box input:not([type="checkbox"]):focus {
+  box-shadow: none;
 }
