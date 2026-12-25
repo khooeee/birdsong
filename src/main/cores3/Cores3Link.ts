@@ -3,6 +3,7 @@ import type { Cores3Command } from "../../shared/cores3Command";
 import type { Cores3Event } from "../../shared/cores3Event";
 import type { Cores3Status } from "../../shared/cores3Status";
 import { isRecord } from "../../shared/isRecord";
+import { hasOwnPermissions } from "../lifecycle/hasOwnPermissions";
 import { keepWindowAwake } from "../lifecycle/keepWindowAwake";
 import { KeepAwake } from "../remote/KeepAwake";
 import { adpcm } from "./adpcm";
@@ -29,6 +30,7 @@ const PAIR_CODE_MS = 60_000;
 
 const NOT_FOUND = "No CoreS3 found. Check that it is on, nearby and running the Bluetooth software (cores3/flash.sh).";
 const NO_BLUETOOTH = "Couldn’t use Bluetooth. Turn it on, and allow Birdsong in System Settings → Privacy & Security → Bluetooth.";
+const NOT_OWN_APP = "macOS won’t let Birdsong use Bluetooth when a terminal or another app starts it. Quit Birdsong and open it from Finder or the Dock.";
 const NOT_PAIRED = "Pairing didn’t finish. If this CoreS3 was paired before, remove Birdsong CoreS3 in System Settings → Bluetooth, then try again.";
 const OUTDATED = "The CoreS3’s software doesn’t match this version of Birdsong. Run cores3/flash.sh to update it.";
 
@@ -104,6 +106,10 @@ export class Cores3Link {
   private connect(state: "pairing" | "searching"): void {
     const { contents } = this;
     if (!contents || contents.isDestroyed()) return;
+    if (!hasOwnPermissions()) {
+      this.error = NOT_OWN_APP;
+      return this.setState("off");
+    }
     const attempt = ++this.attempt;
     this.setState(state);
     this.scan.begin(state === "pairing" ? "" : this.deps.deviceId());

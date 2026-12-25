@@ -9,10 +9,10 @@
     // The `birdsong` command, run from a terminal.
     "assets/cli/*.mjs"
   ],
-  // ACP adapters are spawned as `node <bin>` at runtime, never imported.
-  "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp"],
+  // ACP adapters are spawned as `node <bin>` at runtime, never imported. The last is our own Forge plugin in scripts/.
+  "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp", "start-as-own-app"],
   // Built from their .ts files by forge.config.ts, so they only exist beside the bundled main process.
   "ignoreUnresolved": ["./searchIndexWorker.cjs", "./historyWorker.cjs"],
   // System tools, not npm packages.
-  "ignoreBinaries": ["xcodegen", "xattr", "c++"]
+  "ignoreBinaries": ["xcodegen", "xattr", "cc", "c++"]
 }

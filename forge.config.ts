@@ -6,6 +6,7 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { join } from 'node:path';
 import { adHocSignApp } from './scripts/ad-hoc-sign-app.mjs';
+import { startAsOwnApp } from './scripts/start-as-own-app.mjs';
 
 /**
  * Runtime packages Vite leaves external (ACP adapters spawned via `node <bin>`).
@@ -146,6 +147,7 @@ const config: ForgeConfig = {
         },
       ],
     }),
+    startAsOwnApp,
     // Fuses are used to enable/disable various Electron functionality
     // at package time, before code signing the application
     new FusesPlugin({
