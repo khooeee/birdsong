@@ -30,7 +30,7 @@ fun PairDialog(
         Surface(Modifier.widthIn(max = 640.dp).padding(24.dp), shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(24.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Pair with Birdsong", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text("Pair with Desktop", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     TextButton(onClick = onDismiss) { Text("Cancel") }
                 }
                 SavedServers(
