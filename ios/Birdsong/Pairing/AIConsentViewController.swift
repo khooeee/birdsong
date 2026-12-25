@@ -14,27 +14,45 @@ final class AIConsentViewController: UIViewController {
         stack.axis = .vertical
         stack.spacing = 16
 
-        func paragraph(_ text: String, style: UIFont.TextStyle = .body) {
+        let heading = UILabel()
+        heading.font = .preferredFont(forTextStyle: .title2)
+        heading.adjustsFontForContentSizeCategory = true
+        heading.numberOfLines = 0
+        heading.text = "How Birdsong shares your data"
+        stack.addArrangedSubview(heading)
+
+        func section(_ lead: String, _ text: String, style: UIFont.TextStyle = .body) {
+            func update(_ label: UILabel) {
+                let font = UIFont.preferredFont(forTextStyle: style, compatibleWith: label.traitCollection)
+                let content = NSMutableAttributedString(string: lead, attributes: [
+                    .font: UIFont.boldSystemFont(ofSize: font.pointSize)
+                ])
+                content.append(NSAttributedString(string: " " + text, attributes: [.font: font]))
+                label.attributedText = content
+            }
+
             let label = UILabel()
-            label.font = .preferredFont(forTextStyle: style)
-            label.adjustsFontForContentSizeCategory = true
             label.numberOfLines = 0
-            label.text = text
             stack.addArrangedSubview(label)
+            update(label)
+            label.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (label: UILabel, _) in
+                update(label)
+            }
         }
 
-        paragraph("How Birdsong shares your data", style: .title2)
-        paragraph("""
-        Drafts sync to your paired Mac as you type. When you send a message, the Mac can share prompts, images, \
-        shared items, chat history and files with the agent’s AI provider, such as OpenAI or Anthropic. Agents can \
-        run commands and change files on the Mac.
+        section("Your paired Mac", """
+        receives drafts as you type. Agents can run commands and change files on your Mac.
         """)
-        paragraph("""
-        If you start voice, your Mac sends microphone audio to Inworld for transcription and reply text for speech. \
+        section("AI providers", """
+        such as OpenAI or Anthropic may receive your prompts, images, shared items, chat history and files \
+        from your Mac when you send a message.
+        """)
+        section("When you use voice,", """
+        your Mac sends microphone audio to Inworld for transcription and reply text for speech. \
         The agent receives your transcribed prompts. Voice can stay on while your screen is locked.
         """)
-        paragraph("""
-        Check which providers and tools the Mac uses before pairing. Their own data policies apply. Only share \
+        section("Before you pair,", """
+        check which providers and tools the Mac uses. Their own data policies apply. Only share \
         information you have permission to send.
         """)
         let policy = UIButton(configuration: .plain(), primaryAction: UIAction(title: "Privacy Policy") { _ in
@@ -43,7 +61,9 @@ final class AIConsentViewController: UIViewController {
         stack.addArrangedSubview(policy)
 
         if onWithdraw != nil {
-            paragraph("You can pause access here. This keeps saved Macs and drafts. Work already sent can continue on the Mac.")
+            section("Withdrawing permission", """
+            pauses sharing and keeps your saved Macs and drafts. Work already sent can continue on the Mac.
+            """)
             let stop = UIButton(configuration: .tinted(), primaryAction: UIAction(title: "Withdraw Permission") { [weak self] _ in
                 self?.setConsent(false)
             })
@@ -54,7 +74,7 @@ final class AIConsentViewController: UIViewController {
             })
             stack.addArrangedSubview(allow)
             stack.addArrangedSubview(Self.demoButton { [weak self] in self?.onDemo?() })
-            paragraph("The demo uses sample sessions on this device. No sharing, Mac or account required.", style: .footnote)
+            section("The demo", "uses sample sessions on this device. No sharing, Mac or account required.", style: .footnote)
         }
         let licenses = UIButton(configuration: .plain(), primaryAction: UIAction(title: "Open Source Licenses") { [weak self] _ in
             self?.navigationController?.pushViewController(OpenSourceViewController(), animated: true)
