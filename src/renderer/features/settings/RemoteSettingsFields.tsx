@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RemoteStatus } from "../../../shared/remoteStatus";
 import { LanSettingsFields } from "./LanSettingsFields";
+import { SettingsCard } from "./SettingsCard";
 import { TailscaleSettingsFields } from "./TailscaleSettingsFields";
 import { patchAppSettings } from "./appSettingsCache";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
@@ -54,33 +55,35 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
     <>
       <TailscaleSettingsFields {...access} onToggle={(remoteEnabled) => void toggle({ remoteEnabled })} />
       <LanSettingsFields {...access} onToggle={(lanEnabled) => void toggle({ lanEnabled })} />
-      {(draft.remoteEnabled || draft.lanEnabled) && (
-        <div className="settings-note">
-          Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
-          This computer stays awake while plugged in and listening for the mobile apps.
-          Closing the lid still puts it to sleep.
-        </div>
-      )}
-      <label>
-        Local API port
-        <input
-          type="number"
-          min={1}
-          max={65535}
-          value={draft.controlPort}
-          disabled={busy}
-          onChange={(e) => onChange({ controlPort: e.target.value })}
-        />
-      </label>
-      <div className="settings-field">
+      <SettingsCard title="Connection">
         <label>
-          Token
-          <input type="text" readOnly value={status?.token ?? ""} onFocus={(e) => e.target.select()} />
+          Local API port
+          <input
+            type="number"
+            min={1}
+            max={65535}
+            value={draft.controlPort}
+            disabled={busy}
+            onChange={(e) => onChange({ controlPort: e.target.value })}
+          />
         </label>
-        <button type="button" className="btn" disabled={busy || rotating} onClick={() => void rotateToken()}>
-          {rotating ? "Rotating…" : "Rotate Token"}
-        </button>
-      </div>
+        <div className="settings-field">
+          <label>
+            Token
+            <input type="text" readOnly value={status?.token ?? ""} onFocus={(e) => e.target.select()} />
+          </label>
+          <button type="button" className="btn" disabled={busy || rotating} onClick={() => void rotateToken()}>
+            {rotating ? "Rotating…" : "Rotate Token"}
+          </button>
+        </div>
+        {(draft.remoteEnabled || draft.lanEnabled) && (
+          <div className="settings-note">
+            Birdsong reopens after a crash so your phone can reconnect. Quitting leaves it closed.
+            This computer stays awake while plugged in and listening for the mobile apps.
+            Closing the lid still puts it to sleep.
+          </div>
+        )}
+      </SettingsCard>
     </>
   );
 }

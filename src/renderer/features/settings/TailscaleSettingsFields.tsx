@@ -1,11 +1,12 @@
 import { CommandBox } from "./CommandBox";
 import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
 import { PairingLinkButtons } from "./PairingLinkButtons";
+import { SettingsCard } from "./SettingsCard";
 
 /** Mobile access from anywhere on the user's tailnet, through `tailscale serve`. */
 export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggle }: MobileAccessFieldsProps) {
   return (
-    <>
+    <SettingsCard title="Tailscale">
       <div className="settings-field">
         <label className="modal-check">
           <input
@@ -42,6 +43,6 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
           onChange={(e) => onChange({ tailscaleServePort: e.target.value })}
         />
       </label>
-    </>
+    </SettingsCard>
   );
 }

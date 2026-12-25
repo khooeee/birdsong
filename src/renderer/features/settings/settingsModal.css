@@ -139,12 +139,6 @@
   flex: 1;
 }
 
-.settings-section {
-  margin: 0;
-  font-size: var(--font-ui-size);
-  font-weight: 600;
-}
-
 .settings-note {
   color: var(--text);
   font-size: var(--font-ui-size);

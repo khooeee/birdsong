@@ -1,10 +1,11 @@
 import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
 import { PairingLinkButtons } from "./PairingLinkButtons";
+import { SettingsCard } from "./SettingsCard";
 
 /** Mobile access from the same network, without Tailscale. */
 export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: MobileAccessFieldsProps) {
   return (
-    <>
+    <SettingsCard title="Local network">
       <div className="settings-field">
         <div className="settings-check-with-note">
           <label className="modal-check">
@@ -37,6 +38,6 @@ export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: M
           onChange={(e) => onChange({ lanPort: e.target.value })}
         />
       </label>
-    </>
+    </SettingsCard>
   );
 }

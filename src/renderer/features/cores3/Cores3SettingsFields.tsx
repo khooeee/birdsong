@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Cores3Status } from "../../../shared/cores3Status";
+import { SettingsCard } from "../settings/SettingsCard";
 
 const STATE_NOTES: Record<Cores3Status["state"], string> = {
   off: "Turn on the CoreS3, keep it near this Mac, then click Pair CoreS3.",
@@ -24,26 +25,27 @@ export function Cores3SettingsFields({ busy }: { busy: boolean }) {
   };
 
   return (
-    <div className="settings-field">
-      <h3 className="settings-section">CoreS3 speakerphone</h3>
-      <div className="settings-note">
-        Talk to Home and your other sessions over Bluetooth from an M5Stack CoreS3. {STATE_NOTES[status.state]}
+    <SettingsCard title="CoreS3 speakerphone">
+      <div className="settings-field">
+        <div className="settings-note">
+          Talk to Home and your other sessions over Bluetooth from an M5Stack CoreS3. {STATE_NOTES[status.state]}
+        </div>
+        {status.error && <div className="settings-warning">{status.error}</div>}
+        {status.paired ? (
+          <button type="button" className="btn" disabled={busy} onClick={forget}>
+            Forget CoreS3
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || status.state === "pairing"}
+            onClick={() => void window.birdsong.pairCores3()}
+          >
+            {status.state === "pairing" ? "Pairing…" : "Pair CoreS3"}
+          </button>
+        )}
       </div>
-      {status.error && <div className="settings-warning">{status.error}</div>}
-      {status.paired ? (
-        <button type="button" className="btn" disabled={busy} onClick={forget}>
-          Forget CoreS3
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn"
-          disabled={busy || status.state === "pairing"}
-          onClick={() => void window.birdsong.pairCores3()}
-        >
-          {status.state === "pairing" ? "Pairing…" : "Pair CoreS3"}
-        </button>
-      )}
-    </div>
+    </SettingsCard>
   );
 }

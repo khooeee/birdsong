@@ -449,7 +449,7 @@ A finished turn alerts the tablet when the app is in the background or the scree
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project. Analytics is not needed.
 2. Add an Android app with the package name `com.khooeee.birdsong`. Download its `google-services.json` into `daylight-dc-1/app/` (gitignored) and rebuild.
-3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** → **Mobile** and, under **Alerts**, click **Choose FCM Service Account** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
+3. In the project's settings, under **Service accounts**, click **Generate new private key**. In Birdsong, open **Settings** → **Mobile** and, under **Push notifications**, click **Choose FCM Service Account** to import the JSON. It is stored encrypted in app data, so the original can be deleted.
 4. Open the app and allow notifications. The tablet registers with the Mac it is paired to.
 
 ## History Management
