@@ -57,7 +57,8 @@ Status callStatus(UiState state) {
 }
 
 void TalkScreen::begin() {
-  M5.Display.setRotation(1);
+  // Landscape. Which rotation that is depends on the version of M5GFX.
+  if (M5.Display.width() < M5.Display.height()) M5.Display.setRotation(M5.Display.getRotation() ^ 1);
   M5.Display.fillScreen(kBg);
 }
 
