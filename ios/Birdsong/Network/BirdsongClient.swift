@@ -187,7 +187,7 @@ final class BirdsongClient: Sendable {
         return try await sendJSON(config.jsonRequest(["sessions", sessionId, "config"], body: body), as: ConfigPickers.self)
     }
 
-    /// Registers this phone for an alert when a turn finishes. `sandbox` is true for an Xcode install.
+    /// Registers this phone for an alert when a turn finishes. `sandbox` comes from `PushEnvironment`.
     func registerDevice(token: String, sandbox: Bool, topic: String) async throws {
         let body = DeviceBody(token: token, sandbox: sandbox, topic: topic)
         _ = try await send(config.jsonRequest(["devices"], body: body))

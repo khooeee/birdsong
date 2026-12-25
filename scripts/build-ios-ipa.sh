@@ -1,8 +1,10 @@
 #!/bin/bash
-# Build a signed Birdsong IPA for a registered device.
+# Build a signed Birdsong IPA for registered devices.
 # Prereqs (once in Xcode): Xcode-managed provisioning profile for
 # com.khooeee.birdsong, and ios/Config/Local.xcconfig with DEVELOPMENT_TEAM.
-# Usage: scripts/build-ios-ipa.sh [--method development] [--archive-path PATH] [--export-dir DIR]
+# Usage: scripts/build-ios-ipa.sh [--method METHOD] [--archive-path PATH] [--export-dir DIR]
+#   --method development      (default) the phone needs Developer Mode
+#   --method release-testing  shareable: installs on any registered phone without Developer Mode
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
