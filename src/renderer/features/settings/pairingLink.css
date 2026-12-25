@@ -11,7 +11,7 @@
   border: 0;
   background: transparent;
   opacity: 1;
-  color: var(--emphasized-text);
+  color: var(--text);
   font-family: monospace;
 }
 
