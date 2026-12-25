@@ -67,10 +67,9 @@
   max-height: 70vh;
   overflow: auto;
   border: none;
-  border-top: 1px solid color-mix(in srgb, var(--codex) 55%, transparent);
   border-radius: 0 0 8px 8px;
   background: transparent;
-  padding: 10px 12px;
+  padding: 0 12px 10px;
 }
 
 .find-sessions-empty {
