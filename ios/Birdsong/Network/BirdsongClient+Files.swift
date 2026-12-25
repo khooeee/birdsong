@@ -27,19 +27,26 @@ extension BirdsongClient {
 
     /// One session as the Mac has it now, with its current working folders.
     func session(id: String) async throws -> Session {
-        try await sendJSON(config.request(["sessions", id]), as: Session.self)
+        if let demo { return try await demo.session(id).snapshot }
+        return try await sendJSON(config.request(["sessions", id]), as: Session.self)
     }
 
     func listFolder(_ path: String, sessionId: String) async throws -> DirListing {
-        try await sendJSON(fileRequest(["sessions", sessionId, "files"], path: path), as: DirListing.self)
+        if demo != nil { return .entries([DirEntry(name: DemoDocument.name, kind: .file)]) }
+        return try await sendJSON(fileRequest(["sessions", sessionId, "files"], path: path), as: DirListing.self)
     }
 
     func readFile(_ path: String, sessionId: String) async throws -> FileContent {
-        try await sendJSON(fileRequest(["sessions", sessionId, "file"], path: path), as: FileContent.self)
+        if let demo {
+            let file = try await demo.document(sessionId)
+            return .text(file.text, mtimeMs: file.revision)
+        }
+        return try await sendJSON(fileRequest(["sessions", sessionId, "file"], path: path), as: FileContent.self)
     }
 
     /// Saves `text`; refused with `conflict` if the file changed since `baseMtimeMs`. Nil overwrites.
     func writeFile(_ path: String, text: String, baseMtimeMs: Double?, sessionId: String) async throws -> FileWriteResult {
+        if let demo { return try await demo.save(text, in: sessionId, base: baseMtimeMs) }
         let body = WriteFileBody(path: path, text: text, baseMtimeMs: baseMtimeMs)
         let request = try config.jsonRequest(["sessions", sessionId, "file"], method: "PUT", body: body)
         return try await sendJSON(request, as: FileWriteResult.self)

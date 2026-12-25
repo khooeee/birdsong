@@ -5,6 +5,7 @@ import UIKit
 enum SessionListBarItems {
     /// Also returns the New Session item, so its enabled state can follow the connection.
     static func rightItems(
+        demo: Bool,
         newSession: @escaping () -> Void,
         usage: @escaping () -> Void,
         findHistory: @escaping () -> Void,
@@ -56,6 +57,10 @@ enum SessionListBarItems {
         )
         newSessionItem.accessibilityLabel = "New Session"
         // Right bar items run right to left.
+        if demo {
+            let exit = UIBarButtonItem(title: "Exit Demo", primaryAction: UIAction { _ in connection() })
+            return ([exit, newSessionItem], newSessionItem)
+        }
         return ([more, newSessionItem], newSessionItem)
     }
 }

@@ -6,6 +6,10 @@ extension BirdsongClient {
     }
 
     func gitDiff(sessionId: String, scope: GitDiffScope) async throws -> GitDiffSnapshot {
+        if let demo {
+            let root = try await demo.session(sessionId).folder
+            return try await demo.document(sessionId).diff(root: root, scope: scope)
+        }
         let request = diffRequest(["sessions", sessionId, "diff"], query: [URLQueryItem(name: "scope", value: scope.rawValue)])
         do {
             return try await sendJSON(request, as: GitDiffSnapshot.self)
@@ -17,6 +21,7 @@ extension BirdsongClient {
     func gitPatch(
         sessionId: String, root: String, file: GitDiffFile, scope: GitDiffScope, fullContext: Bool
     ) async throws -> GitFilePatch {
+        if let demo { return try await demo.document(sessionId).patch() }
         var query = [
             URLQueryItem(name: "root", value: root),
             URLQueryItem(name: "path", value: file.path),

@@ -16,6 +16,17 @@ struct ServerConfig: Sendable, Equatable {
         return baseURL.port.map { "\(host):\($0)" } ?? host
     }
 
+    /// No pairing link can construct this configuration or turn it into an HTTP endpoint.
+    static let demo = ServerConfig()
+
+    private init() {
+        link = ""
+        baseURL = URL(string: "birdsong-demo://offline")!
+        token = ""
+        name = "Offline Demo"
+        certificate = nil
+    }
+
     init?(link raw: String, name rawName: String? = nil) {
         let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let components = URLComponents(string: link),
@@ -59,7 +70,7 @@ struct ServerConfig: Sendable, Equatable {
 
     /// A WebSocket URL for a path under the Mac (http→ws, https→wss); auth rides in the query.
     func webSocketURL(path: [String], query: [URLQueryItem] = []) -> URL? {
-        guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
+        guard self != .demo, var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
         components.scheme = baseURL.scheme == "https" ? "wss" : "ws"
         components.path = "/" + path.joined(separator: "/")
         components.queryItems = query.isEmpty ? nil : query

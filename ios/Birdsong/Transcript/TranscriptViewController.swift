@@ -76,7 +76,8 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         // UIKit lays these out from the right edge inward.
         bookmarks.presenter = self
         bookmarks.onJump = { [weak self] bookmark in self?.jump(to: bookmark) }
-        navigationItem.rightBarButtonItems = [more, waveform, waveform.listening, bookmarks.header]
+        navigationItem.rightBarButtonItems = client.demo == nil
+            ? [more, waveform, waveform.listening, bookmarks.header] : [more, bookmarks.header]
         view.backgroundColor = UIColor(resource: .canvas)
 
         collectionView.delegate = self
@@ -97,7 +98,9 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         modelConfigBar.usage = session.usage
         modelConfigBar.onError = { [weak self] message in self?.showError(message, title: "Couldn't change the setting") }
         composer.addAccessory(modelConfigBar)
-        PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
+        if client.demo == nil {
+            PromptImagePicker.install(client: client, sessionId: session.id, composer: composer, presenter: self)
+        }
         pullRequests.presenter = self
         pullRequests.update(session.pullRequestUrls)
         for subview in [collectionView, composer] {
@@ -132,7 +135,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         isVisible = true
-        waveform.follow()
+        if client.demo == nil { waveform.follow() }
         updateScrollPosition()
     }
 
@@ -187,7 +190,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
             apply(changed: [turn.id])
         case .sessions(let list):
             let sessions = list.pinned + list.unpinned
-            AppBadge.show(sessions)
+            if client.demo == nil { AppBadge.show(sessions) }
             let current = sessions.first { $0.id == session.id }
             composer.show(current, sessions: sessions)
             if let current {
@@ -250,7 +253,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
     /// "folder · agent" so sessions with similar titles are tellable apart; the agent alone when `folder` has no name.
     private func updateSubtitle() {
         let folder = session.cwd.split(separator: "/").last.map { "\($0) · " } ?? ""
-        navigationItem.subtitle = connectionNotice ?? folder + session.agent
+        navigationItem.subtitle = connectionNotice ?? (client.demo == nil ? folder : "Offline demo · ") + session.agent
     }
 
     private func showError(_ error: any Error) {
