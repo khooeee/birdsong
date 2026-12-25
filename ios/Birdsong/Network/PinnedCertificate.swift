@@ -22,7 +22,17 @@ final class PinnedCertificate: NSObject, URLSessionDelegate {
         guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first,
               Self.fingerprint(of: certificate) == sha256
         else { return completionHandler(.cancelAuthenticationChallenge, nil) }
+        Self.accept(certificate, in: trust)
         completionHandler(.useCredential, URLCredential(trust: trust))
+    }
+
+    /// Makes `trust` itself pass, now that the fingerprint matched. By the rules for public websites it fails: nobody
+    /// signed the certificate, it lasts ten years and it doesn't name the Mac's address.
+    private static func accept(_ certificate: SecCertificate, in trust: SecTrust) {
+        SecTrustSetPolicies(trust, SecPolicyCreateBasicX509())
+        SecTrustSetAnchorCertificates(trust, [certificate] as CFArray)
+        SecTrustSetAnchorCertificatesOnly(trust, true)
+        _ = SecTrustEvaluateWithError(trust, nil)
     }
 
     private static func fingerprint(of certificate: SecCertificate) -> String {
