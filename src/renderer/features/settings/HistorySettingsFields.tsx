@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { formatBytes } from "../../../shared/formatBytes";
 import { historyLimits } from "../../../shared/historyLimits";
 import type { HistoryStatus } from "../../../shared/historyStatus";
+import { SettingsCard } from "./SettingsCard";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 const ageLabels: Record<number, string> = { 0: "Never", 6: "6 months", 12: "1 year", 24: "2 years" };
@@ -37,8 +38,7 @@ export function HistorySettingsFields({ draft, busy, onChange }: SettingsFieldsP
   }, [historyMaxGb, historyMaxMonths]);
 
   return (
-    <div className="settings-field">
-      <h3>History</h3>
+    <SettingsCard title="History">
       <div className="settings-note">
         {failed ? "Could not measure your history." : status ? usageText(status) : "Measuring your history…"}
       </div>
@@ -68,6 +68,6 @@ export function HistorySettingsFields({ draft, busy, onChange }: SettingsFieldsP
           History stays over the maximum size, because the sessions that always stay take more than that.
         </div>
       )}
-    </div>
+    </SettingsCard>
   );
 }
