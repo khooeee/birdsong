@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { SecretKeyInfo } from "../../../shared/secretKeyInfo";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
@@ -12,14 +11,15 @@ const KEY_MASK = "•".repeat(16);
 
 /** Inworld key (write-only; stored encrypted in main; clear the field to remove it), voice, language, idle timeout. */
 export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
-  const [keyInfo, setKeyInfo] = useState<SecretKeyInfo | null>(null);
+  const keyInfo = draft.voiceKeyInfo;
   // Keep a previously typed language available if the user changes their mind before saving.
   const [savedLanguage] = useState(draft.voiceLanguage);
   const key = draft.voiceKey;
+  const savedKey = keyInfo?.hasKey ? KEY_MASK : "";
 
   useEffect(() => {
-    void window.birdsong.getVoiceKeyInfo().then(setKeyInfo);
-  }, []);
+    void window.birdsong.getVoiceKeyInfo().then((voiceKeyInfo) => onChange({ voiceKeyInfo }));
+  }, [onChange]);
 
   return (
     <>
@@ -28,10 +28,13 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           Inworld API key
           <input
             type="password"
-            value={key ?? (keyInfo?.hasKey ? KEY_MASK : "")}
-            disabled={busy}
+            value={key ?? savedKey}
+            disabled={busy || !keyInfo}
             onFocus={(e) => key === null && e.target.select()}
-            onChange={(e) => onChange({ voiceKey: key === null ? e.target.value.replace(/•/g, "") : e.target.value })}
+            onChange={(e) => {
+              const value = e.target.value;
+              onChange({ voiceKey: value === savedKey ? null : value.replace(/•/g, "") });
+            }}
             placeholder="Paste the key from the Inworld Portal"
             spellCheck={false}
             autoComplete="off"

@@ -1,28 +1,21 @@
 import { useEffect, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
-import type { VoicePreferences } from "../../../shared/voicePreferences";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 
 /** Draw from the local file until the first edit. Save and Cancel belong to the Settings dialog. */
 export function VoiceVocabularyField({ draft, busy, onChange }: SettingsFieldsProps) {
-  const [saved, setSaved] = useState<VoicePreferences | null>(null);
+  const saved = draft.savedVoicePreferences;
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const current = draft.voicePreferences ?? saved;
 
   useEffect(() => {
-    if (!loading) return;
     let active = true;
     window.birdsong.getVoicePreferences().then(
-      (value) => {
-        if (!active) return;
-        setSaved(value);
-        setError(null);
-      },
+      (savedVoicePreferences) => { if (active) onChange({ savedVoicePreferences }); },
       (err) => { if (active) setError(ipcErrorMessage(err)); },
-    ).finally(() => { if (active) setLoading(false); });
+    );
     return () => { active = false; };
-  }, [loading]);
+  }, [onChange]);
 
   return (
     <div className="settings-field">
@@ -33,8 +26,13 @@ export function VoiceVocabularyField({ draft, busy, onChange }: SettingsFieldsPr
           value={current?.vocabulary.join("\n") ?? ""}
           placeholder={"Kubernetes\nPostgreSQL"}
           spellCheck={false}
-          disabled={busy || loading || !current}
-          onChange={(e) => current && onChange({ voicePreferences: { ...current, vocabulary: e.target.value.split("\n") } })}
+          disabled={busy || !current}
+          onChange={(e) => {
+            if (!current) return;
+            const text = e.target.value;
+            onChange({ voicePreferences: text === saved?.vocabulary.join("\n")
+              ? null : { ...current, vocabulary: text.split("\n") } });
+          }}
         />
       </label>
       <div className="settings-note">
