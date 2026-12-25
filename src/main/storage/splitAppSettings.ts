@@ -13,10 +13,10 @@ const localKeys = [
   "cores3DeviceId",
 ] as const satisfies readonly (keyof AppSettings)[];
 
-const retiredKeys = ["voiceModel", "voiceReasoning", "lanEnabled", "lanPort"] as const;
+const retiredKeys = ["voiceModel", "voiceReasoning"] as const;
 
 export function splitAppSettings(settings?: Partial<AppSettings>) {
-  // Discard settings left by the retired Inworld conversation model and Wi-Fi link to the CoreS3.
+  // Discard settings left by the retired Inworld conversation model.
   const portable: Partial<AppSettings> & Partial<Record<typeof retiredKeys[number], unknown>> = { ...settings };
   for (const key of retiredKeys) delete portable[key];
   const local = [];
