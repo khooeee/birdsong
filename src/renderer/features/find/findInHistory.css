@@ -206,7 +206,7 @@
 }
 
 .find-sessions-hit .kind-pill {
-  justify-self: start;
+  justify-self: center;
 }
 
 .find-sessions-hit-snippet {
