@@ -176,6 +176,7 @@
 .find-sessions-time {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   flex-shrink: 0;
   width: 84px;
   white-space: nowrap;
