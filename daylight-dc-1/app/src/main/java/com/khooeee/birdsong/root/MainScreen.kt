@@ -55,6 +55,7 @@ import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
 import com.khooeee.birdsong.sessions.SessionTagsDialog
 import com.khooeee.birdsong.sessions.SnoozeSessionDialog
+import com.khooeee.birdsong.sessions.moveActiveToRecent
 import com.khooeee.birdsong.sessions.tagsInUse
 import com.khooeee.birdsong.ui.ProvideTextScale
 import com.khooeee.birdsong.ui.rememberTextScale
@@ -129,6 +130,7 @@ fun MainScreen(
                 renaming = model.activeSession()?.takeUnless { it.isHome }
             }
             MainShortcut.TogglePin -> model.togglePinActive()
+            MainShortcut.MoveToRecent -> if (railMode == RailMode.Sessions) model.moveActiveToRecent(filter)
             MainShortcut.NextSession -> model.stepSession(1, filter)
             MainShortcut.PreviousSession -> model.stepSession(-1, filter)
             MainShortcut.PageUp -> scope.launch { model.transcriptScrollPositions.page(towardOlder = true) }

@@ -84,7 +84,7 @@ export function snoozeRoutesCatalog(b: string): CatalogRoute[] {
       method: "DELETE",
       path: "/sessions/:id/snooze",
       auth: true,
-      summary: "Cancel the session's snooze and pin the session.",
+      summary: "Cancel the session's snooze and pin the session, or move it to the top of Recent with `?to=recent`.",
       response: { sessionId: "string", pinned: "boolean", ok: "true" },
       example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/snooze`,
     },
