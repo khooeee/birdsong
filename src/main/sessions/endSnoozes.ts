@@ -25,14 +25,14 @@ export function endSnoozes(
     if (session.snooze !== snooze) return [];
     delete session.snooze;
     state.railLists = pinSessionInLists(state.railLists, session.id);
-    return [{ sessionId: session.id, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) }];
+    return [{ sessionId: session.id, snooze, notice: snoozeEndedNotice(end), next: workflow(session, snooze, end) }];
   });
   if (!notices.length) return Promise.resolve();
   state.emitSessions();
   const saved = persistence.persist();
   void saved.catch((error) => console.warn("[snooze] Could not save ended snoozes:", error));
-  for (const { sessionId, notice, next } of notices) {
-    void announceSnoozeWake(deps, sessionId, notice, next)
+  for (const { sessionId, snooze, notice, next } of notices) {
+    void announceSnoozeWake(deps, sessionId, snooze, notice, next)
       .catch((error) => console.warn("[snooze] Could not add the snooze notice:", error));
   }
   return saved;
