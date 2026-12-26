@@ -4,6 +4,7 @@ import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import { turnImages } from "../../shared/turnImages";
 import type { TranscriptTurn } from "../../shared/transcript";
+import { noticeMarkdown } from "./noticeMarkdown";
 import type { RemoteTurn } from "./RemoteTurn";
 import { shellReplyMarkdown } from "./shellReplyMarkdown";
 
@@ -31,7 +32,7 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
   if (isNoticeTurn(turn)) {
     return {
       id: turn.id, at: turn.at, status: turn.status, user: "", agentStarted: true,
-      assistant: turn.assistant?.text ?? null, nonAgent: true,
+      assistant: turn.assistant && noticeMarkdown(turn.assistant), nonAgent: true,
     };
   }
   const reply = turn.assistant;

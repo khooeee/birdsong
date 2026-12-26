@@ -167,6 +167,13 @@ html[data-details="hidden"] .message:is(.user, .assistant, .voice) > .row:not(:h
   color: color-mix(in srgb, var(--text) 50%, var(--bg-0));
 }
 
+.message.notice a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
 .message.highlight {
   box-shadow: inset 0 0 0 2px transparent;
   animation: message-flash 1.2s ease forwards;

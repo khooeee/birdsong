@@ -94,6 +94,7 @@ export const controlResponseTypes = {
     images: "optional string[] — saved image file names (tool rows)",
     subagentId: "optional string — subagent rows",
     exitCode: "optional number — a shell command's exit status (its output row)",
+    link: "optional { label, url } — a Birdsong notice's pull request or issue; label is the part of text it links",
     handoffFrom: "optional { agent, agentSessionId } — a Continue with row: the agent session before the switch",
   } satisfies Record<keyof TranscriptItem, string>,
   ComposerDraft: {

@@ -38,6 +38,8 @@ export interface TranscriptItem {
   subagentId?: string;
   /** `shell` output: the command's exit status once it exits on its own. */
   exitCode?: number;
+  /** `notice` rows: the pull request or issue the notice is about. `label` is the part of `text` that links to it. */
+  link?: { label: string; url: string };
   /** `handoff` rows: the agent and agent session that worked on the turns before it, which forks from them use. */
   handoffFrom?: { agent: AgentKind; agentSessionId: string | null; supportsForkAtMessage: boolean };
 }

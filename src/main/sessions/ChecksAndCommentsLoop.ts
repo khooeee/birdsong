@@ -11,6 +11,7 @@ import type { ReviewThread } from "./readUnresolvedReviewThreads";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionFinishWatches } from "./SessionFinishWatches";
 import type { SnoozeEnd } from "./snoozeEndedNotice";
+import { snoozeLink } from "./snoozeLink";
 
 type Watch = Extract<SessionSnooze, { kind: "pullRequest" }>;
 /** A finished read from `readPullRequestChecksAndComments`. */
@@ -89,7 +90,7 @@ export class ChecksAndCommentsLoop {
     try {
       const problems = checksAndCommentsProblems(threads.length, failed);
       const notice = `🔁 Round ${round} of ${CHECKS_AND_COMMENTS_ROUNDS}: asking the agent to fix ${problems} on ${label}`;
-      await addSessionNotice(this.deps, session.id, notice, { report: "none" });
+      await addSessionNotice(this.deps, session.id, notice, { report: "none", link: snoozeLink(snooze) });
       if (!this.host.isPending(session, snooze)) return;
       const prompt = checksAndCommentsPrompt(snooze.url, round, failed, threads);
       await promptSession(this.deps, session.id, prompt, { queue: true });
