@@ -31,6 +31,14 @@ object SessionNavigation {
         return order[(index + delta).mod(order.size)].id
     }
 
+    /** The visible session after [id], else the one before; null when it's hidden or alone. */
+    fun neighbor(list: SessionList, id: String, filter: SessionFilter): String? {
+        val order = visibleSections(list, filter, id).flatMap { it.sessions }
+        val index = order.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        return (order.getOrNull(index + 1) ?: order.getOrNull(index - 1))?.id
+    }
+
     /** Position of the selected row in the rendered list, including section headers. */
     fun selectedRow(sections: List<Section>, selectedId: String?): RowPosition? {
         if (selectedId == null) return null

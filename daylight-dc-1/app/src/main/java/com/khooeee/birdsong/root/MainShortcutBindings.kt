@@ -6,7 +6,7 @@ class MainShortcutBindings(private val chords: Map<String, List<String>>) {
         if (chord == null) return null
         return MainShortcut.entries.firstOrNull { shortcut ->
             val enabled = when (shortcut) {
-                MainShortcut.FocusPrompt, MainShortcut.JumpToBottom -> mode == RailMode.Sessions
+                MainShortcut.FocusPrompt, MainShortcut.JumpToBottom, MainShortcut.MoveToRecent -> mode == RailMode.Sessions
                 MainShortcut.SaveFile -> mode == RailMode.Files
                 else -> true
             }

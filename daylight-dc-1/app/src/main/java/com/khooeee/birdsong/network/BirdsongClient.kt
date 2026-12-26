@@ -156,6 +156,11 @@ class BirdsongClient(val config: ServerConfig) {
         http.send(listOf("sessions", sessionId, "snooze"), "DELETE")
     }
 
+    /** Cancels the snooze and moves the session to the top of Recent. */
+    suspend fun cancelSnoozeToRecent(sessionId: String) {
+        http.send(listOf("sessions", sessionId, "snooze"), "DELETE", query = mapOf("to" to "recent"))
+    }
+
     suspend fun snoozePullRequests(sessionId: String): List<String> =
         http.sendJson(listOf("sessions", sessionId, "snooze"))
 

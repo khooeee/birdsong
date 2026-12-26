@@ -51,7 +51,9 @@ const keybindings = {
   },
   closeSession: { label: "Close Session", keys: ["Primary+W"], desktop: "session-or-diff" },
   // Keep the ID used by saved shortcut overrides.
-  unpinEmptySession: { label: "Unpin or Unsnooze Session", keys: ["Control+D"], desktop: "sessions" },
+  unpinEmptySession: {
+    label: "Unpin or Unsnooze Session", keys: ["Control+D"], desktop: "sessions", daylight: "sessions",
+  },
   stopAgent: { label: "Stop Agent", keys: ["Escape"], desktop: "sessions", daylight: "all" },
   pageUp: { label: "Page Up in Transcript", keys: ["Control+ArrowUp"], daylight: "all" },
   pageDown: { label: "Page Down in Transcript", keys: ["Control+ArrowDown"], daylight: "all" },

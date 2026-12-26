@@ -542,7 +542,7 @@ On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** rese
 
 **Cmd/Ctrl+Shift+V**: Toggle voice in the current session, including while the composer is focused. On Windows/Linux, use **Ctrl+V** to paste while this shortcut is active.
 
-**Ctrl+D**: Move a pinned or snoozed session to Recent, even with a draft in the composer. The session keeps its draft. Focus moves to the next session, or the previous one if there is no next session.
+**Ctrl+D**: Move a pinned or snoozed session to Recent, even with a draft in the composer. The session keeps its draft. Focus moves to the next session, or the previous one if there is no next session. Also works on Daylight, where it moves through the visible sessions.
 
 **Cmd/Ctrl+F**: Find in current session
 

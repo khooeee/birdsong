@@ -14,6 +14,7 @@ export async function handleSnoozeRequest(
   res: ServerResponse,
   method: string,
   pathname: string,
+  query: URLSearchParams,
   sessions: SessionManager,
 ): Promise<boolean> {
   if (method === "GET" && pathname === "/snooze-types") {
@@ -35,7 +36,9 @@ export async function handleSnoozeRequest(
   } else if (method === "POST") {
     sendJson(res, 200, { sessionId, ...(await addRequestedSnooze(sessions, sessionId, await readJson(req))), ok: true });
   } else if (method === "DELETE") {
-    await sessions.snoozes.cancel(sessionId);
+    // Cancelling pins the session unless the client asks for Recent.
+    if (query.get("to") === "recent") await sessions.snoozes.cancelToRecent(sessionId);
+    else await sessions.snoozes.cancel(sessionId);
     const pinned = sessions.list().pinned.some((session) => session.id === sessionId);
     sendJson(res, 200, { sessionId, pinned, ok: true });
   } else {

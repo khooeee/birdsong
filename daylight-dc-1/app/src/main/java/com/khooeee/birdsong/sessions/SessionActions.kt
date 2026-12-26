@@ -56,6 +56,17 @@ class SessionActions(
         }
     }
 
+    fun cancelSnoozeToRecent(sessionId: String) {
+        scope.launch {
+            try {
+                client.cancelSnoozeToRecent(sessionId)
+            } catch (error: Exception) {
+                error.rethrowIfCancelled()
+                onAlert(UserAlert("Couldn't unsnooze session", error.message.orEmpty()))
+            }
+        }
+    }
+
     fun wakeSnoozeGroup(group: String) {
         scope.launch {
             try {

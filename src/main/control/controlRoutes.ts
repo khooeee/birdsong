@@ -53,7 +53,7 @@ export async function handleControlRequest(
     if (await handleBookmarkRequest(req, res, method, pathname, sessions.bookmarks)) return;
     if (await handleAnswerRequest(req, res, method, pathname, sessions)) return;
     if (await handlePullRequestRequest(req, res, method, pathname, sessions)) return;
-    if (await handleSnoozeRequest(req, res, method, pathname, sessions)) return;
+    if (await handleSnoozeRequest(req, res, method, pathname, url.searchParams, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;
     if (await handleWorkflowRequest(req, res, method, pathname, sessions)) return;
 
