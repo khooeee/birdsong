@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.khooeee.birdsong.model.Session
@@ -28,13 +30,14 @@ import kotlinx.coroutines.launch
 /** Edits a session's title, which may span several lines. */
 @Composable
 fun RenameDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit) {
-    var text by remember { mutableStateOf(session.title) }
+    // The whole title starts selected, so typing replaces it.
+    var field by remember { mutableStateOf(TextFieldValue(session.title, TextRange(0, session.title.length))) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     // The server trims too; an unchanged title would needlessly stop the agent naming the session.
-    val title = text.trim()
+    val title = field.text.trim()
     val canSave = !saving && title.isNotEmpty() && title != session.title
     val save: () -> Unit = {
         saving = true
@@ -56,10 +59,11 @@ fun RenameDialog(client: BirdsongClient, session: Session, onDismiss: () -> Unit
         text = {
             Column {
                 OutlinedTextField(
-                    value = text,
+                    value = field,
                     onValueChange = {
-                        text = it
-                        error = null
+                        // Moving the cursor calls this too.
+                        if (it.text != field.text) error = null
+                        field = it
                     },
                     modifier = Modifier
                         .fillMaxWidth()
