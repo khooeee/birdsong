@@ -8,12 +8,9 @@ import { linkValue } from "../../shared/desktopLink/linkValue";
 import { SessionListReader } from "../../shared/desktopLink/SessionListReader";
 import { TurnDeltaReader } from "../../shared/desktopLink/TurnDeltaReader";
 import type { HostAddress } from "./HostAddress";
-import { hostSocket } from "./hostSocket";
-import { linkFailure, type LinkRefusal } from "./linkFailure";
+import { linkFailure } from "./linkFailure";
+import { openHostSocket } from "./openHostSocket";
 
-const CONNECT_TIMEOUT_MS = 10_000;
-/** Answers to these keep the link up; one missed round means it is gone, such as after sleep. */
-const PING_MS = 15_000;
 const RETRY_MS = [1_000, 2_000, 5_000, 10_000, 15_000];
 
 type Deps = {
@@ -58,38 +55,16 @@ export class HostLink {
     if (this.closed || this.ws) return;
     clearTimeout(this.timer);
     const { address, version } = this.deps;
-    const url = new URL(`${address.secure ? "wss" : "ws"}://${address.host}:${address.port}/desktop`);
-    const sessionId = this.deps.sessionId();
-    if (sessionId) url.searchParams.set("sessionId", sessionId);
-    const ws = new WebSocket(url, {
-      headers: { Authorization: `Bearer ${address.token}` },
-      createConnection: hostSocket(address) as never,
-      handshakeTimeout: CONNECT_TIMEOUT_MS,
-      maxPayload: 0,
+    let outdated: string | null = null;
+    const ws = openHostSocket(address, {
+      path: "/desktop",
+      query: { sessionId: this.deps.sessionId() },
+      onClosed: (reason) => this.lost(ws, outdated ?? linkFailure(this.deps.name(), address, reason)),
     });
     this.ws = ws;
-    let refusal: LinkRefusal = null;
-    let outdated: string | null = null;
     const lists = new SessionListReader();
     const turns = new TurnDeltaReader();
-    let answered = true;
-    const ping = setInterval(() => {
-      if (!answered) return ws.terminate();
-      answered = false;
-      if (ws.readyState === ws.OPEN) ws.ping();
-    }, PING_MS);
-    ws.on("pong", () => { answered = true; });
-    ws.on("unexpected-response", (_request, response) => {
-      refusal = { status: response.statusCode ?? 0 };
-      ws.terminate();
-    });
-    ws.on("error", (error) => { refusal ??= { error }; });
-    ws.on("close", () => {
-      clearInterval(ping);
-      this.lost(ws, outdated ?? linkFailure(this.deps.name(), address, refusal));
-    });
     ws.on("message", (data) => {
-      answered = true;
       const message = JSON.parse(String(data)) as HostMessage;
       if (message.type === "hello") {
         if (message.version === version) return this.setStatus({ state: "connected", message: null });

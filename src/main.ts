@@ -36,6 +36,7 @@ import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
 import { buildAppMenu } from "./main/appMenu/buildAppMenu";
 import { refreshSessionMenuItems } from "./main/appMenu/refreshSessionMenuItems";
 import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
+import { MicHolder } from "./main/voice/MicHolder";
 import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
@@ -63,9 +64,11 @@ const computers = new Computers(
   encryptedSecretFile(computersPath, "computers", "the connections to other computers"),
   () => control.mobileToken,
 );
+const mic = new MicHolder();
 const windows = new AppWindows({
   sessions,
   computers,
+  mic,
   onOwnClosed: () => {
     voice.stopDesktop();
     cores3.stop();
@@ -81,7 +84,7 @@ const crons = new CronScheduler((job, at) => {
   });
 });
 let fileWatcher: SessionFileWatcher | null = null;
-const voice = new VoiceAgent({ sessions, getWindow: getOwnWindow });
+const voice = new VoiceAgent({ sessions, getWindow: getOwnWindow, mic });
 const cores3Sessions = new Cores3Sessions(sessions);
 const cores3 = new Cores3Link({
   sessions: cores3Sessions,
@@ -147,7 +150,7 @@ if (installSingleInstanceLock(() => windows.front)) {
     applyAppIcon();
     installAboutPanel();
     registerIpc({ ipc, sessions, control, windows, refreshMenus });
-    registerVoiceIpc(voice, getOwnWindow);
+    registerVoiceIpc(ipc, voice, getOwnWindow);
     registerCores3Ipc(cores3, getOwnWindow);
     registerHomeIpc(ipc, sessions);
     registerCronIpc(ipc, sessions);

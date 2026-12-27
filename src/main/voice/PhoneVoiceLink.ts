@@ -55,8 +55,9 @@ export class PhoneVoiceLink {
     } catch (error) {
       return socket.fail(errorMessage(error), true);
     }
+    // Another device took over this session's call. Told only that it ended, the first one would resume it and take it back.
+    this.socket?.fail("Voice moved to another device.", true);
     // A stop, disconnect or handoff during speech setup must invalidate this socket.
-    this.socket?.end();
     this.socket = socket;
     this.deps.setStatus({ peer: "phone", micPaused: params.micPaused === true, state: "connecting", activity: "idle" });
     try {

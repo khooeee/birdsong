@@ -36,6 +36,7 @@ const channels = {
     "subagent:transcript",
     "transcript:get",
     "usage:agents", "usage:consumeCodexReset", "usage:read",
+    "voice:keyInfo", "voice:preferences", "voice:preview", "voice:savePreferences", "voice:voices",
     "workflows:agentConfig", "workflows:get", "workflows:retry", "workflows:save", "workflows:skip",
     "workflows:start", "workflows:stop",
   ],
@@ -53,8 +54,7 @@ const channels = {
     "files:homeFilesReady", "files:pick", "files:pickSave", "fs:pickFolder", "sessions:openFolder",
     "hostLink:retry", "hostLink:status",
     "terminalCommand:install", "terminalCommand:read",
-    "voice:keyInfo", "voice:mic", "voice:preferences", "voice:preview", "voice:savePreferences", "voice:setKey",
-    "voice:status", "voice:toggle", "voice:voices",
+    "voice:mic", "voice:setKey", "voice:status", "voice:toggle",
   ],
 } as const;
 

@@ -12,8 +12,8 @@ import { voiceTooltip } from "./voiceTooltip";
 import "./voice.css";
 
 /**
- * The header button starts or stops voice and shows its current state. Voice on this Mac follows the open
- * session, so an outline means a phone has it on another one and clicking moves it here. Right-click opens
+ * The header button starts or stops voice and shows its current state. Voice in this window follows its
+ * open session, so an outline means another device has it on another one and clicking moves it here. Right-click opens
  * Voice settings.
  */
 export function VoiceButton({ sessionId }: { sessionId: string }) {
