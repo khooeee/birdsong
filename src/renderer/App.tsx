@@ -56,7 +56,9 @@ export function App() {
     unpinnedSessions,
     activeTabId,
     activeSession,
+    selectSession,
     transcripts,
+    loadError,
     focusEvent,
     setFocusEvent,
     sessionNotice,
@@ -89,7 +91,7 @@ export function App() {
   } = useFindUiState(activeTabId);
   const chatRef = useRef<HTMLDivElement>(null);
   const rightRailScrollRef = useRef<HTMLDivElement>(null);
-  const pinTranscriptToBottom = useSessionScrollPosition(activeTabId, chatRef, transcriptEndStore.set);
+  const { jumpToEnd: pinTranscriptToBottom, heldMessageId } = useSessionScrollPosition(activeTabId, chatRef, transcriptEndStore.set);
 
   const {
     rightRailView,
@@ -123,9 +125,9 @@ export function App() {
   const selectTab = useCallback((id: string, focus?: "prompt") => {
     setPromptFocusSessionId(focus === "prompt" ? id : null);
     if (focus === "prompt") railModeStore.set("sessions");
-    void window.birdsong.setActiveTab(id);
+    selectSession(id);
     setFocusEvent(null);
-  }, [setFocusEvent]);
+  }, [selectSession, setFocusEvent]);
 
   const promptFocus = useAppShortcuts({
     pinned: pinnedSessions,
@@ -201,6 +203,9 @@ export function App() {
               <ChatPanel
                 session={activeSession}
                 turns={transcripts[activeSession.id] ?? NO_TURNS}
+                loading={!transcripts[activeSession.id]}
+                loadError={loadError}
+                heldMessageId={heldMessageId}
                 focusEventId={focusEvent?.id ?? null}
                 focusTurnId={focusEvent?.turnId ?? null}
                 focusEventKey={focusEvent?.key ?? 0}

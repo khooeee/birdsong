@@ -22,6 +22,12 @@ import "./transcript.css";
 interface Props {
   session: Session;
   turns: TranscriptTurn[];
+  /** The transcript has not arrived yet. */
+  loading: boolean;
+  /** Why it could not be loaded. */
+  loadError: string | null;
+  /** The message to keep in place in a session that was left scrolled up. Must be stable. */
+  heldMessageId: (sessionId: string) => string | undefined;
   focusEventId: string | null;
   focusTurnId: string | null;
   focusEventKey: number;
@@ -40,6 +46,9 @@ interface Props {
 export function ChatPanel({
   session,
   turns,
+  loading,
+  loadError,
+  heldMessageId,
   focusEventId,
   focusTurnId,
   focusEventKey,
@@ -88,6 +97,9 @@ export function ChatPanel({
           <SessionTranscript
             session={session}
             turns={turns}
+            loading={loading}
+            loadError={loadError}
+            heldMessageId={heldMessageId}
             focusEventId={focusEventId}
             focusTurnId={focusTurnId}
             focusEventKey={focusEventKey}

@@ -4,6 +4,7 @@ import { getAppSettings } from "../appSettings";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import { interruptedSessionIds } from "./interruptedSessionIds";
+import type { ManagedSession } from "./ManagedSession";
 import type { SessionState } from "./SessionState";
 
 /**
@@ -23,6 +24,16 @@ export class SessionPersistence {
       this.timer = null;
     }
     const run = this.writing.then(() => this.write());
+    this.writing = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  /** Save the selected session and its cleared unread dot, but no transcripts: writing every opened one stalls the app. */
+  persistSelection(session: ManagedSession): Promise<void> {
+    const run = this.writing.then(async () => {
+      await this.persistStateFile();
+      await saveSessionMeta(session);
+    });
     this.writing = run.then(() => undefined, () => undefined);
     return run;
   }

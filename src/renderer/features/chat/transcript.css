@@ -30,6 +30,17 @@
   gap: var(--space-3);
 }
 
+/* Most sessions load before anyone could read this, so it holds back. */
+.transcript-loading {
+  animation: transcript-loading 0s 200ms backwards;
+}
+
+@keyframes transcript-loading {
+  from {
+    visibility: hidden;
+  }
+}
+
 .message {
   border: none;
   background: var(--card-bg);
