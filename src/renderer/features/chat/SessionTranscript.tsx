@@ -5,13 +5,17 @@ import { onEditContextMenu } from "../copy/onEditContextMenu";
 import { forkSupportByTurn } from "./forkSupportByTurn";
 import { isFeedEvent } from "./isFeedEvent";
 import { ThinkingIndicator } from "./ThinkingIndicator";
-import { SessionTurn } from "./SessionTurn";
+import { TranscriptPlaceholder } from "./TranscriptPlaceholder";
+import { TranscriptTurns } from "./TranscriptTurns";
 import { useFocusTranscriptEvent } from "./useFocusTranscriptEvent";
 import { useMessageSession } from "./useMessageSession";
 
 export const SessionTranscript = memo(function SessionTranscript({
   session,
   turns,
+  loading,
+  loadError,
+  heldMessageId,
   focusEventId,
   focusTurnId,
   focusEventKey,
@@ -21,6 +25,9 @@ export const SessionTranscript = memo(function SessionTranscript({
 }: {
   session: Session;
   turns: TranscriptTurn[];
+  loading: boolean;
+  loadError: string | null;
+  heldMessageId: (sessionId: string) => string | undefined;
   focusEventId: string | null;
   focusTurnId: string | null;
   focusEventKey: number;
@@ -34,10 +41,12 @@ export const SessionTranscript = memo(function SessionTranscript({
   // User messages and final replies flash in the transcript; mid-turn events open Turn Details.
   const focusTurn = focusTurnId ? turns.find((turn) => turn.id === focusTurnId) : undefined;
   const focusInFeed = !!focusTurn && !!focusEventId && isFeedEvent(focusTurn, focusEventId);
+  // Until the transcript arrives, there is no telling which of the two it is.
+  const focusInDetails = !!focusTurn && !focusInFeed;
 
   useEffect(() => {
-    if (focusTurnId && !focusInFeed) onForceOpenRightRail(focusTurnId, focusEventId ?? undefined);
-  }, [focusTurnId, focusEventId, focusEventKey, focusInFeed, onForceOpenRightRail]);
+    if (focusTurnId && focusInDetails) onForceOpenRightRail(focusTurnId, focusEventId ?? undefined);
+  }, [focusTurnId, focusEventId, focusEventKey, focusInDetails, onForceOpenRightRail]);
 
   useFocusTranscriptEvent(focusTurnId, focusInFeed ? focusEventId : null, focusEventKey, chatRef, turns);
 
@@ -45,18 +54,19 @@ export const SessionTranscript = memo(function SessionTranscript({
     <>
       <div className="scroll" ref={chatRef} onContextMenu={onEditContextMenu}>
         <div className="transcript">
-          {turns.length === 0 && session.status !== "running" && session.status !== "connecting" && (
-            <div className="empty">Send a prompt to start this session.</div>
+          {turns.length === 0 && session.status !== "connecting" && (
+            <TranscriptPlaceholder loading={loading} loadError={loadError} running={session.status === "running"} />
           )}
-          {turns.map((turn) => (
-            <SessionTurn
-              key={turn.id}
-              session={messageSession}
-              turn={turn}
-              forkable={historicalForkSupport.get(turn.id) ?? !!session.supportsForkAtMessage}
-              onOpenRightRail={onOpenRightRail}
-            />
-          ))}
+          <TranscriptTurns
+            key={session.id}
+            session={messageSession}
+            turns={turns}
+            forkSupport={historicalForkSupport}
+            forkable={!!session.supportsForkAtMessage}
+            focusTurnId={focusTurnId}
+            heldMessageId={heldMessageId}
+            onOpenRightRail={onOpenRightRail}
+          />
           {session.status === "connecting" && <ThinkingIndicator label="Creating session" />}
         </div>
       </div>

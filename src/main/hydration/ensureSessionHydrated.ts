@@ -33,7 +33,7 @@ export async function ensureSessionHydrated(
   const items = finalizeStalledTurns(loaded);
   state.transcripts.set(sessionId, items);
   state.hydrated.add(sessionId);
-  state.pushTranscript(sessionId);
+  state.refreshPullRequests(sessionId);
   state.emitSessions();
   if (items !== loaded) persistence.queuePersist();
   return session;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { FindOptions } from "./findOptions";
 import { findTextRanges } from "./findTextRanges";
+import { keptMatchIndex } from "./keptMatchIndex";
 import { nearestMatchIndex } from "./nearestMatchIndex";
 import { rangeScroller } from "./rangeScroller";
 
@@ -34,7 +35,8 @@ export function useFindMatches(
         setIndex(nearestMatchIndex(next, activeRef.current));
         return;
       }
-      setIndex((previous) => Math.min(previous, Math.max(0, next.length - 1)));
+      const kept = keptMatchIndex(next, activeRef.current);
+      setIndex((previous) => kept ?? Math.min(previous, Math.max(0, next.length - 1)));
     };
     update();
     const observer = new MutationObserver(() => {

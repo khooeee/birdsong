@@ -22,7 +22,7 @@ export async function reopenSession(
   state.prependSession(session);
   state.transcripts.set(sessionId, items);
   state.hydrated.add(sessionId);
-  state.pushTranscript(sessionId);
+  state.refreshPullRequests(sessionId);
   if (items !== loaded) persistence.queuePersist();
   return session;
 }

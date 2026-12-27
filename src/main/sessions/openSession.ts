@@ -1,6 +1,6 @@
 import type { SessionDeps } from "./SessionDeps";
 
-/** Open or reopen a session and hydrate its transcript before navigation. */
+/** Open or reopen a session and load its transcript before navigation. The renderer fetches the transcript it shows. */
 export async function openSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
@@ -13,9 +13,9 @@ export async function openSession(
   } else if (!(await hydration.ensure(sessionId))) {
     return false;
   }
+  state.refreshPullRequests(sessionId);
   state.setActiveTabId(sessionId);
   state.emitSessions();
-  state.pushTranscript(sessionId);
   void persistence.persist();
   agents.refreshCommandsIfNeeded(sessionId);
   return true;

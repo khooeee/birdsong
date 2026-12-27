@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ActiveTabId } from "../../../shared/activeTabId";
 import type { Session } from "../../../shared/session";
 import { railModeStore } from "../explorer/railModeStore";
 import { composerDraftStore } from "../chat/composerDraftStore";
@@ -7,6 +6,7 @@ import { seedPromptSuggestions } from "../chat/seedPromptSuggestions";
 import { flatRailSessions } from "../../../shared/tabNav/flatRailSessions";
 import { shareSession } from "./shareSession";
 import { shareById } from "./shareById";
+import { useActiveTab } from "./useActiveTab";
 import { useSessionTranscripts } from "./useSessionTranscripts";
 import { markStartup } from "../startup/markStartup";
 
@@ -14,7 +14,7 @@ import { markStartup } from "../startup/markStartup";
 export function useAppSessionState() {
   const [pinnedSessions, setPinnedSessions] = useState<Session[]>([]);
   const [unpinnedSessions, setUnpinnedSessions] = useState<Session[]>([]);
-  const [activeTabId, setActiveTabId] = useState<ActiveTabId>(null);
+  const { activeTabId, followMain, selectSession } = useActiveTab();
   const [focusEvent, setFocusEvent] = useState<{
     id: string;
     turnId: string;
@@ -25,22 +25,13 @@ export function useAppSessionState() {
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    let previousActiveTabId: ActiveTabId | undefined;
-    const updateActiveTabId = (id: ActiveTabId) => {
-      if (previousActiveTabId !== undefined && previousActiveTabId !== id) {
-        railModeStore.set("sessions");
-      }
-      previousActiveTabId = id;
-      setActiveTabId(id);
-    };
-
     void window.birdsong.listSessions().then((data) => {
       railModeStore.setHasSessions(data.pinned.length + data.unpinned.length > 0);
       seedPromptSuggestions([...data.pinned, ...data.unpinned]);
       void composerDraftStore.flushAll();
       setPinnedSessions(data.pinned);
       setUnpinnedSessions(data.unpinned);
-      updateActiveTabId(data.activeTabId);
+      followMain(data.activeTabId);
       markStartup("renderer.sessions");
     });
 
@@ -50,7 +41,7 @@ export function useAppSessionState() {
         seedPromptSuggestions([...p, ...u]);
         setPinnedSessions((prev) => shareById(prev, p, shareSession));
         setUnpinnedSessions((prev) => shareById(prev, u, shareSession));
-        updateActiveTabId(a);
+        followMain(a);
         // A focus belongs to one session. Clear it on leaving so a later visit does not force
         // that session's right rail (which each tab keeps) back onto the old event.
         setFocusEvent((prev) => (prev && prev.sessionId !== a ? null : prev));
@@ -69,7 +60,7 @@ export function useAppSessionState() {
     return () => {
       unsubs.forEach((u) => u());
     };
-  }, []);
+  }, [followMain]);
 
   const openSessions = useMemo(
     () => flatRailSessions(pinnedSessions, unpinnedSessions),
@@ -81,14 +72,16 @@ export function useAppSessionState() {
     [openSessions, activeTabId],
   );
 
-  const transcripts = useSessionTranscripts(activeSession?.id);
+  const { transcripts, loadError } = useSessionTranscripts(activeSession?.id);
 
   return {
     pinnedSessions,
     unpinnedSessions,
     activeTabId,
     activeSession,
+    selectSession,
     transcripts,
+    loadError,
     focusEvent,
     setFocusEvent,
     sessionNotice,
