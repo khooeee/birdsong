@@ -6,7 +6,7 @@ export function historyKeepIds(state: SessionState): Set<string> {
   // Hydrated sessions were opened since launch, which covers every running one.
   const keep = new Set([...state.railLists.pinnedIds, ...state.hydrated]);
   if (state.homeId) keep.add(state.homeId);
-  if (state.activeTabId) keep.add(state.activeTabId);
+  for (const { activeTabId } of state.views()) if (activeTabId) keep.add(activeTabId);
   for (const session of state.sessions.values()) {
     const { id, unread, interrupted, resumeAt, workflowRun } = session;
     if (unread || interrupted || resumeAt || workflowRun || isSessionSnoozed(session)) keep.add(id);

@@ -16,6 +16,10 @@ export const themePreferences = {
   async load(): Promise<void> {
     saved = await window.birdsong.getThemeSettings();
     darkMedia.addEventListener("change", apply);
+    window.birdsong.onThemeChanged((theme) => {
+      saved = theme;
+      apply();
+    });
     apply();
   },
 

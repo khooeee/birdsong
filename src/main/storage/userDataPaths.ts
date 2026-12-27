@@ -62,6 +62,12 @@ export const voicePreferencesPath = dataPath("voice-preferences.json");
 /** The iOS app's control API bearer token; the name predates the separate local token and keeps pairings working. */
 export const remoteTokenPath = dataPath("control-token.json");
 
+/** Pairing links to other computers, which hold their tokens, encrypted with safeStorage. */
+export const computersPath = dataPath("computers.enc");
+
+/** The windows open when Birdsong last ran. */
+export const openWindowsPath = dataPath("open-windows.json");
+
 /** The certificate and private key phones on the local network connect with. */
 export const lanCertificatePath = dataPath("lan-certificate.json");
 

@@ -1,12 +1,11 @@
-import type { BrowserWindow } from "electron";
 import * as fs from "node:fs/promises";
 import { isMissingFolder } from "./isMissingFolder";
-import { windowDialog } from "../dialogs/windowDialog";
+import type { IpcCaller } from "../ipc/IpcCaller";
 
 /** Offer to create `cwd` when it does not exist; false when the user declines. */
-export async function confirmCreateFolder(win: BrowserWindow | null, cwd: string): Promise<boolean> {
+export async function confirmCreateFolder(caller: Pick<IpcCaller, "confirm">, cwd: string): Promise<boolean> {
   if (!(await isMissingFolder(cwd))) return true;
-  const confirmed = await windowDialog.confirm(win, {
+  const confirmed = await caller.confirm({
     type: "question",
     action: "Create Folder",
     message: "This folder doesn't exist. Do you want to create it?",

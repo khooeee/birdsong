@@ -1,19 +1,23 @@
-import { app, dialog } from "electron";
+import { app, dialog, type BrowserWindow } from "electron";
 
-/** Holds every quit until the user confirms (when work is running) and state is saved. */
+/**
+ * Holds every quit until the user confirms (when work is running) and state is saved. `closeOne` closes a window
+ * while others stay open, or is false for the last one.
+ */
 export function installQuitHandler(
+  closeOne: (win: BrowserWindow) => boolean,
   confirm: () => Promise<boolean>,
   saveAndDispose: () => Promise<void>,
 ): void {
   let quitting = false;
   let saved = false;
 
-  // Closing the window quits the app. Hold it open so the prompt shows over it and Cancel keeps it.
+  // Closing the last window quits the app. Hold it open so the prompt shows over it and Cancel keeps it.
   app.on("browser-window-created", (_event, win) => {
     win.on("close", (event) => {
       if (saved) return;
       event.preventDefault();
-      app.quit();
+      if (!closeOne(win)) app.quit();
     });
   });
 

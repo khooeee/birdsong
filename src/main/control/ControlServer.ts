@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AppSettings } from "../../shared/appSettings";
 import { errorMessage } from "../../shared/errorMessage";
 import type { RemoteStatus } from "../../shared/remoteStatus";
+import type { DesktopConnections } from "../desktopHost/DesktopConnections";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { VoiceAgent } from "../voice/VoiceAgent";
 import { CrashRecovery } from "../lifecycle/CrashRecovery";
@@ -27,8 +28,8 @@ type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tail
 /**
  * Localhost control API for scripts (via control.json) and the iOS app (via `tailscale serve`), plus the
  * MCP server every session uses. Always on; `remoteEnabled` only gates requests that come through Tailscale.
- * `lanEnabled` adds a second server for phones on the local network, with the same routes.
- * Scripts and phones have separate tokens, so rotating one never cuts off the other.
+ * `lanEnabled` adds a second server for the local network, with the same routes. Windows on other computers connect
+ * like phones do. Scripts and those devices have separate tokens, so rotating one never cuts off the other.
  */
 export class ControlServer {
   private hub: RemoteEventHub;
@@ -51,6 +52,7 @@ export class ControlServer {
   constructor(
     private sessions: SessionManager,
     private voice: VoiceAgent,
+    private desktops: DesktopConnections,
     private openFiles: (paths: string[]) => void,
   ) {
     this.hub = new RemoteEventHub(sessions);
@@ -79,6 +81,11 @@ export class ControlServer {
     });
   }
 
+  /** The token in this computer's own pairing links; empty until the server has started once. */
+  get mobileToken(): string {
+    return this.remoteToken;
+  }
+
   async status(): Promise<RemoteStatus> {
     // Still reported when unticked, so Settings can show how to stop serving.
     const serve = this.endpoint ? await tailscaleServeFor(this.endpoint.port) : null;
@@ -103,6 +110,7 @@ export class ControlServer {
   private async reconcile(settings: ControlSettings): Promise<void> {
     const { remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort } = settings;
     this.crashRecovery.set((remoteEnabled || lanEnabled) && process.env.BIRDSONG_CONTROL !== "0");
+    if (!remoteEnabled) this.desktops.closeAll({ onlyTailscale: true });
     this.remoteEnabled = remoteEnabled;
     this.tailscaleServePort = tailscaleServePort;
     this.lanEnabled = lanEnabled;
@@ -151,6 +159,7 @@ export class ControlServer {
     this.remoteToken = await createRemoteToken();
     // The phone's open event streams were authorized with the old token; local ones just reconnect.
     this.hub.closeAll();
+    this.desktops.closeAll();
   }
 
   /** A busy fixed port (e.g. another Birdsong build) still leaves agents a random one. */
@@ -172,6 +181,7 @@ export class ControlServer {
       sessions: this.sessions,
       hub: this.hub,
       voice: this.voice,
+      desktops: this.desktops,
       openFiles: this.openFiles,
       devices: this.push.devices,
       remoteEnabled: () => this.remoteEnabled,
@@ -200,6 +210,7 @@ export class ControlServer {
     if (endpoint) await clearControlFile(endpoint);
     if (!server) return;
     this.hub.closeAll();
+    this.desktops.closeAll();
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

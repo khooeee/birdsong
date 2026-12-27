@@ -13,6 +13,7 @@ import type { SessionRailLists } from "../railLists/SessionRailLists";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
 import { IdleAgentReaper } from "./IdleAgentReaper";
 import type { SessionObserver } from "./SessionObserver";
+import type { SessionView } from "./SessionView";
 import type { SessionEvent } from "./SessionEventListener";
 import { listenerSet } from "../../shared/listenerSet";
 import { ShellRuns } from "../shell/ShellRuns";
@@ -36,7 +37,10 @@ export class SessionState {
   /** Running `!` commands, and finished ones the agent has not heard about. */
   shells = new ShellRuns();
   hydrated = new Set<string>();
-  activeTabId: ActiveTabId = null;
+  /** This computer's own window. */
+  readonly mainView: SessionView = { activeTabId: null };
+  /** Windows on other computers that are connected now. */
+  readonly remoteViews = new Set<SessionView>();
   window: BrowserWindow | null = null;
   warm = new WarmSessionPool<AcpSession>();
   forkSupport = new AgentForkSupport();
@@ -64,16 +68,27 @@ export class SessionState {
     this.lists = keepHomeFirst(this.lists, id);
   }
 
-  /** Put a session in the main panel, which reads it. */
-  setActiveTabId(id: ActiveTabId): void {
-    this.activeTabId = id;
-    const session = this.activeSession();
-    if (session?.unread) session.unread = false;
+  /** The session this computer's own window shows, or last showed. */
+  get activeTabId(): ActiveTabId {
+    return this.mainView.activeTabId;
   }
 
-  /** The session in the main panel, if any. */
-  activeSession(): Session | null {
-    return this.activeTabId ? this.sessions.get(this.activeTabId) ?? null : null;
+  /** Every window's view, this computer's first. */
+  views(): SessionView[] {
+    return [this.mainView, ...this.remoteViews];
+  }
+
+  /** Whether an open window shows the session, which counts as reading it. */
+  isShown(sessionId: string): boolean {
+    if (this.window && this.mainView.activeTabId === sessionId) return true;
+    return [...this.remoteViews].some((view) => view.activeTabId === sessionId);
+  }
+
+  /** Put a session in a window's main panel, which reads it. */
+  setActiveTabId(id: ActiveTabId, view: SessionView = this.mainView): void {
+    view.activeTabId = id;
+    const session = id ? this.sessions.get(id) : undefined;
+    if (session?.unread) session.unread = false;
   }
 
   prependSession(session: Session, pin = false): void {
@@ -106,7 +121,7 @@ export class SessionState {
     };
   }
 
-  sessionListPayload() {
+  sessionListPayload(view: SessionView = this.mainView) {
     const map = (ids: string[]) =>
       ids
         .map((id) => this.sessions.get(id))
@@ -115,7 +130,7 @@ export class SessionState {
     return {
       pinned: map(this.railLists.pinnedIds),
       unpinned: map(this.railLists.unpinnedIds),
-      activeTabId: this.activeTabId,
+      activeTabId: view.activeTabId,
     };
   }
 

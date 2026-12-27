@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+import { pickPath } from "../pathPrompt/pickPath";
 
 /** Edit the Files list through the main process. */
 export function useWorkingFolderActions(sessionId: string, cwd: string) {
@@ -9,7 +10,7 @@ export function useWorkingFolderActions(sessionId: string, cwd: string) {
     setPicking(true);
     setError(null);
     try {
-      const path = await window.birdsong.pickFolder(cwd);
+      const path = await pickPath.folder(cwd);
       if (path) await window.birdsong.addWorkingFolder(sessionId, path);
     } catch (err) {
       setError(ipcErrorMessage(err));

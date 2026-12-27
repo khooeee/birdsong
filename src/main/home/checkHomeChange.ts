@@ -1,10 +1,10 @@
-import type { BrowserWindow } from "electron";
 import * as os from "node:os";
 import * as path from "node:path";
 import type { AgentKind } from "../../shared/agentKind";
 import type { HomeChangeCheck } from "../../shared/homeChangeCheck";
 import type { Session } from "../../shared/session";
 import { isFolder } from "../files/isFolder";
+import type { IpcCaller } from "../ipc/IpcCaller";
 import { confirmStopHome } from "./confirmStopHome";
 
 /**
@@ -12,7 +12,7 @@ import { confirmStopHome } from "./confirmStopHome";
  * creates it); `~` expands. Replacing a Home chat mid-turn asks first.
  */
 export async function checkHomeChange(
-  win: BrowserWindow | null,
+  caller: Pick<IpcCaller, "confirm">,
   home: Session | undefined,
   cwd: string,
   agent: AgentKind,
@@ -21,6 +21,6 @@ export async function checkHomeChange(
   if (folder && !path.isAbsolute(folder)) return { ok: false, error: "Use a full path for the Home folder." };
   if (folder && !(await isFolder(folder))) return { ok: false, error: `Home folder not found: ${folder}` };
   const replaces = !!home && (home.cwd !== folder || home.agent !== agent);
-  if (replaces && home.status === "running" && !(await confirmStopHome(win, "Switch"))) return { ok: false };
+  if (replaces && home.status === "running" && !(await confirmStopHome(caller, "Switch"))) return { ok: false };
   return { ok: true, cwd: folder };
 }

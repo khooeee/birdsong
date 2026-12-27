@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronIcon } from "../explorer/ChevronIcon";
+import { remoteComputer } from "../computers/remoteComputer";
 import { RecentFolderMenu } from "./RecentFolderMenu";
 import "./sessionFolderField.css";
 
@@ -12,7 +13,7 @@ interface Props {
   onSubmit: () => void;
 }
 
-/** Session Folder input with a dropdown of recent folders and a Browse button. */
+/** Session Folder input with a dropdown of recent folders and, for this computer's folders, a Browse button. */
 export function SessionFolderField({ value, recent, disabled, onChange, onSubmit }: Props) {
   const menuId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -85,17 +86,19 @@ export function SessionFolderField({ value, recent, disabled, onChange, onSubmit
         )}
         {open && <RecentFolderMenu id={menuId} folders={recent} activeIndex={activeIndex} onPick={pick} />}
       </div>
-      <button
-        type="button"
-        className="btn"
-        disabled={disabled}
-        onClick={async () => {
-          const picked = await window.birdsong.pickFolder(value);
-          if (picked) onChange(picked);
-        }}
-      >
-        Browse
-      </button>
+      {remoteComputer === null && (
+        <button
+          type="button"
+          className="btn"
+          disabled={disabled}
+          onClick={async () => {
+            const picked = await window.birdsong.pickFolder(value);
+            if (picked) onChange(picked);
+          }}
+        >
+          Browse
+        </button>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
 import { PairingLinkButtons } from "./PairingLinkButtons";
 import { SettingsCard } from "./SettingsCard";
 
-/** Mobile access from the same network, without Tailscale. */
+/** Access for the mobile apps and Birdsong on other computers from the same network, without Tailscale. */
 export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: MobileAccessFieldsProps) {
   return (
     <SettingsCard title="Local network">
@@ -15,7 +15,7 @@ export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: M
               disabled={busy}
               onChange={(e) => onToggle(e.target.checked)}
             />
-            Allow the mobile apps on the local network
+            Allow the mobile apps and other computers on the local network
           </label>
           <div className="settings-note">Applies right away. No need to save.</div>
         </div>

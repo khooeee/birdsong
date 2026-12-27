@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { remoteComputer } from "../computers/remoteComputer";
 import type { SettingsSection } from "./SettingsSection";
 import { settingsGroups } from "./settingsGroups";
 
@@ -42,6 +43,12 @@ export function SettingsSidebar({ titleId, section, unsaved, busy, firstSectionR
           ))}
         </div>
       ))}
+      {remoteComputer !== null && (
+        <p className="settings-sidebar-note">
+          Theme, keybindings and sound are this computer’s. The rest belongs to {remoteComputer}, where you can also
+          change its mobile access and voice.
+        </p>
+      )}
     </nav>
   );
 }

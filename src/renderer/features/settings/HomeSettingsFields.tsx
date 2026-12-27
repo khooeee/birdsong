@@ -1,6 +1,7 @@
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import { orderAgents } from "../../../shared/orderAgents";
+import { remoteComputer } from "../computers/remoteComputer";
 import { ModalSelect } from "../modals/ModalSelect";
 import { useAvailableAgents } from "../sessions/useAvailableAgents";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
@@ -47,17 +48,19 @@ export function HomeSettingsFields({ draft, busy, onChange }: SettingsFieldsProp
               style={{ flex: 1 }}
               onChange={(e) => onChange({ homeCwd: e.target.value })}
             />
-            <button
-              type="button"
-              className="btn"
-              disabled={busy}
-              onClick={async () => {
-                const picked = await window.birdsong.pickFolder(draft.homeCwd);
-                if (picked) onChange({ homeCwd: picked });
-              }}
-            >
-              Browse
-            </button>
+            {remoteComputer === null && (
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={async () => {
+                  const picked = await window.birdsong.pickFolder(draft.homeCwd);
+                  if (picked) onChange({ homeCwd: picked });
+                }}
+              >
+                Browse
+              </button>
+            )}
           </div>
         </label>
         <div className="settings-note">

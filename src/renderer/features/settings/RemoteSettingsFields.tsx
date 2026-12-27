@@ -7,7 +7,7 @@ import { patchAppSettings } from "./appSettingsCache";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 /**
- * Mobile app access: the checkboxes apply at once (unlike the rest of the modal) so pairing needs no reopen;
+ * Access for the mobile apps and other computers: the checkboxes apply at once (unlike the rest of the modal) so pairing needs no reopen;
  * the ports apply on Save. Status refreshes on window focus, e.g. after running `tailscale serve`.
  */
 export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
@@ -38,7 +38,7 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
 
   const rotateToken = async () => {
     const ok = window.confirm(
-      "Rotate the token? The mobile apps will need the new link.",
+      "Rotate the token? The mobile apps and other computers will need the new link.",
     );
     if (!ok) return;
     setRotating(true);

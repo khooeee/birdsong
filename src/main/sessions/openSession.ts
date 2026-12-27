@@ -1,9 +1,11 @@
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionView } from "./SessionView";
 
 /** Open or reopen a session and load its transcript before navigation. The renderer fetches the transcript it shows. */
 export async function openSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
+  view: SessionView = state.mainView,
 ): Promise<boolean> {
   if (!state.sessions.has(sessionId)) {
     if (!(await hydration.reopen(sessionId))) {
@@ -14,7 +16,7 @@ export async function openSession(
     return false;
   }
   state.refreshPullRequests(sessionId);
-  state.setActiveTabId(sessionId);
+  state.setActiveTabId(sessionId, view);
   state.emitSessions();
   void persistence.persist();
   agents.refreshCommandsIfNeeded(sessionId);

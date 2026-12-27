@@ -1,11 +1,7 @@
 import { dialog, type BrowserWindow } from "electron";
+import type { Confirmation } from "../../shared/confirmation";
 
 type Parent = BrowserWindow | null | undefined;
-
-type Confirmation = Pick<Electron.MessageBoxOptions, "type" | "message" | "detail"> & {
-  action: string;
-  defaultCancel?: boolean;
-};
 
 function live(win: Parent): BrowserWindow | null {
   return win && !win.isDestroyed() ? win : null;

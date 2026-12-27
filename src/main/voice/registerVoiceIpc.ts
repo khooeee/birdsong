@@ -1,4 +1,4 @@
-import { ipcMain } from "electron";
+import { ipcMain, type BrowserWindow, type IpcMainEvent } from "electron";
 import { isRecord } from "../../shared/isRecord";
 import type { VoiceConnectionEvent } from "../../shared/voiceConnectionEvent";
 import { inworldCatalog } from "./inworldCatalog";
@@ -7,8 +7,12 @@ import type { VoiceAgent } from "./VoiceAgent";
 import { voiceKeyStore } from "./voiceKeyStore";
 import { voicePreviews } from "./voicePreviews";
 
-/** Renderer ↔ main voice channels for controls, key, voice catalog, samples and connection state. */
-export function registerVoiceIpc(voice: VoiceAgent): void {
+/**
+ * Renderer ↔ main voice channels for controls, key, voice catalog, samples and connection state. Connection events and
+ * audio count only from `getWindow`, since messages from windows on other computers' sessions arrive here too.
+ */
+export function registerVoiceIpc(voice: VoiceAgent, getWindow: () => BrowserWindow | null): void {
+  const fromOwnWindow = ({ sender }: IpcMainEvent) => sender === getWindow()?.webContents;
   const voices = inworldCatalog(listInworldVoices);
   ipcMain.handle("voice:toggle", (_e, sessionId: unknown) => voice.toggle(typeof sessionId === "string" ? sessionId : ""));
   ipcMain.handle("voice:mic", (_e, sessionId: unknown, paused: unknown) => {
@@ -28,10 +32,10 @@ export function registerVoiceIpc(voice: VoiceAgent): void {
   });
   ipcMain.handle("voice:voices", (_e, refresh: unknown) => voices.list(refresh === true));
   ipcMain.handle("voice:preview", (_e, voiceId: unknown) => voicePreviews.get(typeof voiceId === "string" ? voiceId : ""));
-  ipcMain.on("voice:connection", (_e, event: unknown) => {
-    if (isRecord(event) && typeof event.type === "string") voice.handleConnection(event as VoiceConnectionEvent);
+  ipcMain.on("voice:connection", (e, event: unknown) => {
+    if (fromOwnWindow(e) && isRecord(event) && typeof event.type === "string") voice.handleConnection(event as VoiceConnectionEvent);
   });
-  ipcMain.on("voice:direct:audio", (_e, pcm: unknown) => {
-    if (pcm instanceof Uint8Array || pcm instanceof ArrayBuffer) voice.directAudio(pcm);
+  ipcMain.on("voice:direct:audio", (e, pcm: unknown) => {
+    if (fromOwnWindow(e) && (pcm instanceof Uint8Array || pcm instanceof ArrayBuffer)) voice.directAudio(pcm);
   });
 }

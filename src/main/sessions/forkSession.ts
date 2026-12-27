@@ -2,13 +2,14 @@ import type { Session } from "../../shared/session";
 import { attachPriorAgent } from "../handoff/attachPriorAgent";
 import { forkSessionAtEvent } from "./forkSessionAtEvent";
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionView } from "./SessionView";
 
-/** Fork a session (optionally at an event) into a new rail entry that keeps the source's pin. */
+/** Fork a session (optionally at an event) into a new rail entry that keeps the source's pin; `view` switches to it. */
 export async function forkSession(
   { state, persistence, hydration, agents }: SessionDeps,
   sessionId: string,
-  eventId?: string,
-  focus = true,
+  eventId: string | undefined,
+  view: SessionView | null,
 ): Promise<Session> {
   if (!(await hydration.ensure(sessionId))) throw new Error("Session not found");
   // A fork of a pinned session is pinned too; an unpinned source forks unpinned.
@@ -29,7 +30,7 @@ export async function forkSession(
       state.hydrated.add(session.id);
       void state.subagentTranscripts.copySession(sessionId, session.id).catch(() => undefined);
     },
-    setActiveSession: (id) => { if (focus) state.activeTabId = id; },
+    setActiveSession: (id) => { if (view) view.activeTabId = id; },
     emitSessions: () => state.emitSessions(),
     send: state.send,
     persist: () => persistence.persist(),

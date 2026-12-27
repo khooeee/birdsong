@@ -14,6 +14,7 @@ import type { ResetCreditOutcome } from "./resetCreditOutcome";
 import type { UsageAgent } from "./usageAgent";
 import type { AppSettings } from "./appSettings";
 import type { ThemeSettings } from "./themeSettings";
+import type { ComputersApi } from "./computersApi";
 import type { ConfigMenuCategory } from "./configMenuCategory";
 import type { Cores3Event } from "./cores3Event";
 import type { Cores3Status } from "./cores3Status";
@@ -49,7 +50,7 @@ import type { VoiceStatus } from "./voiceStatus";
 
 type Subscription<K extends keyof BirdsongEvents> = (cb: (payload: BirdsongEvents[K]) => void) => () => void;
 
-export interface BirdsongApi {
+export interface BirdsongApi extends ComputersApi {
   /** Agents whose CLI and ACP adapter are installed. */
   availableAgents: () => Promise<AgentKind[]>;
   /** Installed agents the Usage window shows, in display order. */
@@ -146,8 +147,12 @@ export interface BirdsongApi {
   getSettings: () => Promise<AppSettings>;
   setKeybindingRecording: (recording: boolean) => void;
   updateSettings: (patch: Partial<AppSettings>) => Promise<AppSettings>;
+  /** Settings changed in any window, including this one, or on a phone. */
+  onSettingsChanged: Subscription<"settings:changed">;
   getThemeSettings: () => Promise<ThemeSettings>;
   updateThemeSettings: (patch: Partial<ThemeSettings>) => Promise<ThemeSettings>;
+  /** Another window saved a new theme. */
+  onThemeChanged: Subscription<"theme:changed">;
   /** Custom MCP servers as mcp.json text; empty when there are none. */
   getMcpServers: () => Promise<string>;
   /** MCP servers a new session can turn on or off, and the ones the last new session left out. */

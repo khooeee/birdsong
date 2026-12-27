@@ -8,16 +8,18 @@ import type { Session } from "../../shared/session";
 import { getAppSettings } from "../appSettings";
 import { newSessionId } from "./newSessionId";
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionView } from "./SessionView";
 import { setSessionStatus } from "./setSessionStatus";
 
 /**
  * Add a new session to the rail and connect it, preferring a warm agent. A `home` session becomes Home
- * before the rail first shows it, and leaves the warm agents in the folder new sessions use.
+ * before the rail first shows it, and leaves the warm agents in the folder new sessions use. `views` are the windows
+ * that switch to it.
  */
 export async function createSession(
   { state, persistence, agents }: SessionDeps,
   input: CreateSessionInput,
-  focus: boolean,
+  views: readonly SessionView[],
   home = false,
 ): Promise<Session> {
   const cwd = input.cwd;
@@ -49,7 +51,7 @@ export async function createSession(
   state.prependSession(session, input.pin === true);
   state.transcripts.set(id, []);
   state.hydrated.add(id);
-  if (focus) state.activeTabId = id;
+  for (const view of views) view.activeTabId = id;
   state.emitSessions();
 
   try {

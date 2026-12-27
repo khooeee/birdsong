@@ -13,10 +13,14 @@ import { getAppSettings } from "../appSettings";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { rememberAgentConfig } from "./rememberAgentConfig";
 import type { SessionEventListener } from "./SessionEventListener";
+import type { SessionView } from "./SessionView";
 
 type Draft = {
   id: string;
+  /** The window whose New Session dialog it belongs to. */
+  view: SessionView;
   acp: AcpSession;
+  unwatchCommands: () => void;
   ready: boolean;
   updating: boolean;
 };
@@ -36,10 +40,9 @@ function draftChoices(acp: AcpSession): NewSessionDraftChoices {
   };
 }
 
-/** Holds the desktop modal's agent and prepares independent choices for phones and workflow steps. */
+/** Holds the agent of each window's New Session dialog and prepares independent choices for phones and workflow steps. */
 export class NewSessionDraft {
-  private draft: Draft | undefined;
-  private unwatchCommands: (() => void) | undefined;
+  private readonly drafts = new Map<string, Draft>();
   private readonly previews = new Map<string, Promise<SessionConfigPickers>>();
   private readonly configuring = new Set<AcpSession>();
   private closing = false;
@@ -75,7 +78,7 @@ export class NewSessionDraft {
       return pickers(acp);
     });
     if (ready) return ready;
-    // Changing the model can change the effort list. Never mutate the desktop draft or a shared warm session.
+    // Changing the model can change the effort list. Never mutate a window's draft or a shared warm session.
     const acp = this.open(agent, cwd, off);
     try {
       await this.configure(acp, config);
@@ -124,26 +127,33 @@ export class NewSessionDraft {
 
   async dispose(): Promise<void> {
     this.closing = true;
-    await Promise.all([this.discard(), ...Array.from(this.configuring, (acp) => acp.dispose())]);
+    await Promise.all([
+      ...Array.from(this.drafts.keys(), (id) => this.discard(id)),
+      ...Array.from(this.configuring, (acp) => acp.dispose()),
+    ]);
   }
 
-  /** The agent's available choices, or null when `cwd` doesn't exist yet. */
-  async start(id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]): Promise<NewSessionDraftChoices | null> {
-    void this.discard().catch(() => undefined);
+  /** The agent's available choices, or null when `cwd` doesn't exist yet. Replaces the window's previous draft. */
+  async start(
+    id: string, agent: AgentKind, cwd: string, mcpServersOff: string[], view: SessionView,
+  ): Promise<NewSessionDraftChoices | null> {
+    void this.discardFor(view).catch(() => undefined);
     if (await isMissingFolder(cwd)) return null;
     // Warm sessions leave out the last choices; other choices need their own agent session.
     const warm = sameNameSet(mcpServersOff, getAppSettings().lastMcpServersOff) ? this.warm.take(agent, cwd) : null;
     const acp = warm?.acp ?? this.open(agent, cwd, mcpServersOff);
-    const draft = { id, acp, ready: false, updating: false };
-    this.draft = draft;
-    this.watchCommands(draft, acp);
+    const unwatchCommands = acp.watchSlashCommands((commands) =>
+      this.send("sessionDraft:commands", { id, commands: [...commands] }));
+    const draft: Draft = { id, view, acp, unwatchCommands, ready: false, updating: false };
+    this.drafts.set(id, draft);
+    const gone = () => this.drafts.get(id) !== draft || acp.connectionClosed;
     try {
       const started = warm ? await warm.started : await acp.start({ quiet: true }).then(() => true);
-      if (this.draft !== draft || acp.connectionClosed) throw new Error("Agent session closed");
+      if (gone()) throw new Error("Agent session closed");
       if (!started) throw new Error("Could not start the agent");
       // Preselect the agent's last model and effort; a choice it no longer offers keeps its default.
       await acp.config.restore(getAppSettings().lastAgentConfig?.[agent] ?? null).catch(() => undefined);
-      if (this.draft !== draft || acp.connectionClosed) throw new Error("Agent session closed");
+      if (gone()) throw new Error("Agent session closed");
       draft.ready = true;
       return draftChoices(acp);
     } catch (error) {
@@ -172,36 +182,29 @@ export class NewSessionDraft {
     if (draft.acp.agent !== agent || draft.acp.cwd !== cwd || !sameNameSet(draft.acp.mcpServersOff, mcpServersOff)) {
       throw new Error("Agent, folder or MCP servers changed");
     }
-    this.stopWatchingCommands();
-    this.draft = undefined;
+    draft.unwatchCommands();
+    this.drafts.delete(id);
     rememberAgentConfig(agent, draft.acp.config.snapshot());
     return draft.acp;
   }
 
-  async discard(id?: string): Promise<void> {
-    const draft = this.draft;
-    if (!draft || (id !== undefined && id !== draft.id)) return;
-    this.stopWatchingCommands();
-    this.draft = undefined;
+  async discard(id: string): Promise<void> {
+    const draft = this.drafts.get(id);
+    if (!draft) return;
+    draft.unwatchCommands();
+    this.drafts.delete(id);
     await draft.acp.dispose();
   }
 
-  private watchCommands(draft: Draft, acp: AcpSession): void {
-    this.stopWatchingCommands();
-    this.unwatchCommands = acp.watchSlashCommands((commands) => {
-      if (this.draft !== draft) return;
-      this.send("sessionDraft:commands", { id: draft.id, commands: [...commands] });
-    });
-  }
-
-  private stopWatchingCommands(): void {
-    this.unwatchCommands?.();
-    this.unwatchCommands = undefined;
+  /** Drop what a window's New Session dialog left behind, such as after a reload or a lost connection. */
+  async discardFor(view: SessionView): Promise<void> {
+    const ids = [...this.drafts.values()].filter((draft) => draft.view === view).map(({ id }) => id);
+    await Promise.all(ids.map((id) => this.discard(id)));
   }
 
   private requireReady(id: string): Draft {
-    const draft = this.draft;
-    if (draft?.id !== id || !draft.ready || draft.acp.connectionClosed) {
+    const draft = this.drafts.get(id);
+    if (!draft?.ready || draft.acp.connectionClosed) {
       throw new Error("Agent session closed. Reopen the modal to load its choices again.");
     }
     if (draft.updating) throw new Error("Wait for the agent to update its choices");

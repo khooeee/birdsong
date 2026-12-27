@@ -1,18 +1,16 @@
-import { app, BrowserWindow, dialog, nativeTheme } from "electron";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { app, dialog, nativeTheme } from "electron";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { applyAppIcon } from "./main/lifecycle/applyAppIcon";
 import { installAboutPanel } from "./main/lifecycle/installAboutPanel";
 import { installDockBadge } from "./main/lifecycle/installDockBadge";
-import { installExternalLinks } from "./main/lifecycle/installExternalLinks";
-import { installNavigationGuard } from "./main/lifecycle/installNavigationGuard";
-import { installPermissionGuard } from "./main/lifecycle/installPermissionGuard";
 import { installImageProtocol } from "./main/images/installImageProtocol";
 import { SessionManager } from "./main/sessions/SessionManager";
 import { installQuitHandler } from "./main/lifecycle/installQuitHandler";
 import { confirmQuit } from "./main/lifecycle/confirmQuit";
 import { installSingleInstanceLock } from "./main/lifecycle/installSingleInstanceLock";
 import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
+import { reportMainError } from "./main/lifecycle/reportMainError";
 import { ControlServer } from "./main/control/ControlServer";
 import { Cores3Link } from "./main/cores3/Cores3Link";
 import { Cores3Sessions } from "./main/cores3/Cores3Sessions";
@@ -23,6 +21,10 @@ import { notifyCronFailed } from "./main/crons/notifyCronFailed";
 import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
 import { registerCronIpc } from "./main/crons/registerCronIpc";
 import { runCron } from "./main/crons/runCron";
+import { Computers } from "./main/desktopClient/Computers";
+import { registerComputersIpc } from "./main/desktopClient/registerComputersIpc";
+import { DesktopConnections } from "./main/desktopHost/DesktopConnections";
+import { HostIpc } from "./main/ipc/HostIpc";
 import { registerIpc } from "./main/registerIpc";
 import { registerHomeIpc } from "./main/home/registerHomeIpc";
 import { registerWorkflowIpc } from "./main/workflows/registerWorkflowIpc";
@@ -31,8 +33,6 @@ import { registerTerminalCommandIpc } from "./main/terminalCommand/registerTermi
 import { FileOpenQueue } from "./main/files/FileOpenQueue";
 import { installFinderOpen } from "./main/files/installFinderOpen";
 import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
-import { confirmRendererUnsaved } from "./main/files/confirmRendererUnsaved";
-import { installKeybindingDispatch } from "./main/appMenu/installKeybindingDispatch";
 import { buildAppMenu } from "./main/appMenu/buildAppMenu";
 import { refreshSessionMenuItems } from "./main/appMenu/refreshSessionMenuItems";
 import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
@@ -40,30 +40,14 @@ import { VoiceAgent } from "./main/voice/VoiceAgent";
 import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
 import { telemetry } from "./main/telemetry/telemetry";
-import { themeSettingsStore } from "./main/storage/themeSettingsStore";
-import { settingsDir } from "./main/storage/userDataPaths";
+import { encryptedSecretFile } from "./main/storage/encryptedSecretFile";
+import { computersPath, settingsDir } from "./main/storage/userDataPaths";
 import { afterFirstPaint } from "./main/lifecycle/afterFirstPaint";
 import { startupTimings } from "./main/lifecycle/startupTimings";
+import { AppWindows } from "./main/windows/AppWindows";
 import { errorMessage } from "./shared/errorMessage";
-import { INITIAL_THEME_ARG } from "./shared/initialThemeArg";
-import { resolveThemeStyle } from "./shared/resolveThemeStyle";
 
-installStdioGuards((error) => {
-  if (!app.isReady()) return;
-  const detail = error.stack ?? String(error);
-  if (!control.crashRecovery.armed) {
-    dialog.showErrorBox("A JavaScript error occurred in the main process", detail);
-    return;
-  }
-  // A blocking error box would leave the phone offline until someone dismisses it.
-  console.error(detail);
-  try {
-    writeFileSync(path.join(userData, "last-crash.log"), `${new Date().toISOString()}\n${detail}\n`, { mode: 0o600 });
-  } catch {
-    // A full disk must not block recovery.
-  }
-  app.exit(1);
-});
+installStdioGuards((error) => reportMainError(error, () => control.crashRecovery.armed));
 
 app.setName("Birdsong");
 const userData = path.join(app.getPath("appData"), "Birdsong");
@@ -74,112 +58,74 @@ startupTimings.mark("main.loaded");
 installImageProtocol();
 
 const sessions = new SessionManager();
-let mainWindow: BrowserWindow | null = null;
+const ipc = new HostIpc(sessions.views.main);
+const computers = new Computers(
+  encryptedSecretFile(computersPath, "computers", "the connections to other computers"),
+  () => control.mobileToken,
+);
+const windows = new AppWindows({
+  sessions,
+  computers,
+  onOwnClosed: () => {
+    voice.stopDesktop();
+    cores3.stop();
+  },
+  onMenuState: () => refreshMenus(),
+  onChanged: () => buildAppMenu(menuOptions),
+});
+const getOwnWindow = () => windows.own.current;
 const crons = new CronScheduler((job, at) => {
-  if (!mainWindow) return;
+  if (!windows.front) return;
   void runCron(sessions, job, at).then(({ sessionId, error }) => {
-    if (!error) return;
-    notifyCronFailed(job, at, { error, sessionId }, { sessions, push: control.push, getWindow: () => mainWindow });
+    if (error) notifyCronFailed(job, at, { error, sessionId }, { sessions, push: control.push, ownWindow: windows.own });
   });
 });
 let fileWatcher: SessionFileWatcher | null = null;
-const voice = new VoiceAgent({
-  sessions,
-  getWindow: () => mainWindow,
-});
+const voice = new VoiceAgent({ sessions, getWindow: getOwnWindow });
 const cores3Sessions = new Cores3Sessions(sessions);
 const cores3 = new Cores3Link({
   sessions: cores3Sessions,
   deviceId: () => sessions.getSettings().cores3DeviceId,
   saveDeviceId: (cores3DeviceId) => sessions.updateSettings({ cores3DeviceId }),
   startCall: (channel) => void startCores3Call(cores3Sessions, voice, channel),
-  onStatus: (status) => mainWindow?.webContents.send("cores3:status", status),
+  onStatus: (status) => getOwnWindow()?.webContents.send("cores3:status", status),
 });
-const fileOpens = new FileOpenQueue(sessions, () => mainWindow);
-const control = new ControlServer(sessions, voice, (paths) => fileOpens.add(paths));
-new WaitingAlerts(sessions, control.push, () => mainWindow);
+const fileOpens = new FileOpenQueue(sessions, windows.own);
+const desktops = new DesktopConnections(ipc, sessions);
+const control = new ControlServer(sessions, voice, desktops, (paths) => fileOpens.add(paths));
+new WaitingAlerts(sessions, control.push, windows.own);
 sessions.setObserver(voice.observer);
 
-const railMode = () => sessions.getSettings().railMode;
-const hasSessions = () => {
-  const { pinned, unpinned } = sessions.list();
-  return pinned.length + unpinned.length > 0;
-};
-
 const menuOptions: AppMenuOptions = {
-  getMainWindow: () => mainWindow,
-  getRailMode: railMode,
-  getHasSessions: hasSessions,
+  getWindow: () => windows.front,
+  getMenuState: () => windows.menuState,
   getEditorWordWrap: () => sessions.getSettings().editorWordWrap,
   getKeybindings: () => sessions.getSettings().keybindings,
+  getComputers: () => computers.list(),
+  showOwnWindow: () => windows.own.show(),
+  showComputer: (id) => windows.showRemote(id),
 };
 
 function refreshMenus() {
-  refreshSessionMenuItems(railMode(), hasSessions(), sessions.getSettings().editorWordWrap);
+  const { railMode, hasSessions } = windows.menuState;
+  refreshSessionMenuItems(railMode, hasSessions, sessions.getSettings().editorWordWrap);
 }
 
 sessions.subscribe((channel, _payload) => {
   if (channel === "sessions:changed") refreshMenus();
   if (channel === "keybindings:changed") buildAppMenu(menuOptions);
 });
+computers.subscribe(() => buildAppMenu(menuOptions));
 
-const createWindow = async () => {
+async function openWindows(): Promise<void> {
   startupTimings.mark("sessions.init.start");
-  await sessions.init();
+  await Promise.all([sessions.init(), computers.load()]);
   startupTimings.mark("sessions.init.end");
-  buildAppMenu(menuOptions);
-  const theme = themeSettingsStore.get();
-  const applied = resolveThemeStyle(theme, nativeTheme.shouldUseDarkColors);
-
-  mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 960,
-    minHeight: 640,
-    title: "Birdsong",
-    // Matches --bg-1, so the window is already themed before the page paints.
-    backgroundColor: applied.colors.background,
-    icon: applyAppIcon(),
-    webPreferences: {
-      preload: path.join(__dirname, "preload.cjs"),
-      additionalArguments: [INITIAL_THEME_ARG + JSON.stringify({ ...theme, mode: applied.appearance })],
-      contextIsolation: true,
-      autoplayPolicy: "no-user-gesture-required",
-      // Hidden, the page stops animating and polling. Desktop voice turns throttling off while it runs (VoiceRendererLink).
-      backgroundThrottling: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-
-  installKeybindingDispatch(mainWindow.webContents, menuOptions.getKeybindings);
-  installExternalLinks(mainWindow.webContents);
-  installNavigationGuard(mainWindow.webContents);
-  installPermissionGuard(mainWindow.webContents.session);
-  sessions.setWindow(mainWindow);
-  startupTimings.mark("window.created");
-  mainWindow.once("ready-to-show", () => startupTimings.mark("window.readyToShow"));
-  mainWindow.once("show", () => startupTimings.mark("window.shown"));
-  mainWindow.webContents.once("did-finish-load", () => startupTimings.mark("window.didFinishLoad"));
-
-  // `npm start` builds the renderer first, so both launches load the same files.
-  mainWindow.loadFile(
-    path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
-  );
-  startupTimings.mark("window.loadStarted");
-
-  mainWindow.on("closed", () => {
-    mainWindow = null;
-  });
-};
-
-/** Keep the native background in sync with the saved or system appearance. */
-function applyWindowTheme(): void {
-  const theme = resolveThemeStyle(themeSettingsStore.get(), nativeTheme.shouldUseDarkColors);
-  mainWindow?.setBackgroundColor(theme.colors.background);
+  await windows.restore();
+  installDockBadge(sessions);
 }
 
-if (installSingleInstanceLock(() => mainWindow)) {
+if (installSingleInstanceLock(() => windows.front)) {
   // Forge forwards Ctrl+C and sends SIGTERM for an intentional restart.
   if (process.defaultApp) {
     process.on("SIGINT", () => app.quit());
@@ -200,22 +146,17 @@ if (installSingleInstanceLock(() => mainWindow)) {
     startupTimings.mark("app.ready");
     applyAppIcon();
     installAboutPanel();
-    registerIpc({
-      sessions,
-      control,
-      getMainWindow: () => mainWindow,
-      refreshMenus,
-      applyWindowTheme,
-    });
-    registerVoiceIpc(voice);
-    registerCores3Ipc(cores3);
-    registerHomeIpc(sessions);
-    registerCronIpc(sessions);
-    registerWorkflowIpc(sessions);
+    registerIpc({ ipc, sessions, control, windows, refreshMenus });
+    registerVoiceIpc(voice, getOwnWindow);
+    registerCores3Ipc(cores3, getOwnWindow);
+    registerHomeIpc(ipc, sessions);
+    registerCronIpc(ipc, sessions);
+    registerWorkflowIpc(ipc, sessions);
     registerTerminalCommandIpc();
-    fileWatcher = registerFileIpc(sessions);
+    registerComputersIpc(computers, windows);
+    fileWatcher = registerFileIpc(ipc, sessions);
     startupTimings.mark("ipc.registered");
-    nativeTheme.on("updated", applyWindowTheme);
+    nativeTheme.on("updated", () => windows.applyTheme());
     afterFirstPaint.start(() => {
       void control.apply(sessions.getSettings()).then(() => {
         sessions.startAfterPaint();
@@ -225,23 +166,17 @@ if (installSingleInstanceLock(() => mainWindow)) {
         telemetry.current();
       }).catch(console.error);
     });
-    void createWindow().then(() => {
-      installDockBadge(sessions);
-    });
+    void openWindows();
   });
 
   app.on("window-all-closed", () => app.quit());
 
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) void createWindow();
-  });
-
   let interrupted: string[] = [];
   installQuitHandler(
+    (win) => windows.closeOne(win),
     async () => {
       interrupted = sessions.runningSessionIds();
-      return (await confirmRendererUnsaved(mainWindow)) &&
-        confirmQuit(mainWindow, interrupted.length);
+      return (await windows.settleUnsaved()) && confirmQuit(windows.front, interrupted.length);
     },
     async () => {
       voice.stop();

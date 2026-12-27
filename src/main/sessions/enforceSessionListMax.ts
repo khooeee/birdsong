@@ -6,15 +6,15 @@ import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
 
 /**
- * Soft-close oldest rail sessions when over sessionListMax. Spares the active
- * session, `keepId`, snoozed sessions, active workflow sessions and their current workers, and busy sessions.
+ * Soft-close oldest rail sessions when over sessionListMax. Spares the sessions
+ * windows show, `keepId`, snoozed sessions, active workflow sessions and their current workers, and busy sessions.
  */
 export async function enforceSessionListMax(deps: SessionDeps, keepId?: string): Promise<boolean> {
   const { state } = deps;
   const isBusy = (session: Session) =>
     session.status === "running" || session.status === "connecting";
   const protect = new Set<string>();
-  if (state.activeTabId) protect.add(state.activeTabId);
+  for (const { activeTabId } of state.views()) if (activeTabId) protect.add(activeTabId);
   if (keepId) protect.add(keepId);
   for (const session of state.sessions.values()) {
     if (isBusy(session) || isSessionSnoozed(session) || session.workflowRun) protect.add(session.id);

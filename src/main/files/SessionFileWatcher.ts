@@ -1,8 +1,8 @@
 import { watch, type FSWatcher } from "node:fs";
 import * as path from "node:path";
-import type { WebContents } from "electron";
 import type { WorkingFolder } from "../../shared/workingFolder";
 import { errorMessage } from "../../shared/errorMessage";
+import type { IpcCaller } from "../ipc/IpcCaller";
 import { asarWatchCrashWorkaround } from "./asarWatchCrashWorkaround";
 
 const DEBOUNCE_MS = 150;
@@ -12,46 +12,66 @@ interface Watch {
   sessionId: string;
   folder: WorkingFolder;
   watcher: FSWatcher;
-  sender: WebContents;
   pending: Set<string>;
   overflow: boolean;
   timer: NodeJS.Timeout | null;
 }
 
-/** One recursive watch per visible session root. File identities are absolute across roots. */
+/** One recursive watch per visible session root, shared by the windows showing it. File identities are absolute across roots. */
 export class SessionFileWatcher {
   private readonly watches = new Map<string, Watch>();
-  private readonly senders = new Map<string, WebContents>();
+  /** The windows showing each session's files. */
+  private readonly callers = new Map<string, Set<IpcCaller>>();
+  private readonly known = new WeakSet<IpcCaller>();
 
   constructor(private readonly checkRoot: (sessionId: string, folder: WorkingFolder) => void) {}
 
-  watch(sessionId: string, folders: WorkingFolder[], sender: WebContents): void {
-    this.senders.set(sessionId, sender);
+  watch(sessionId: string, folders: WorkingFolder[], caller: IpcCaller): void {
+    if (caller.closed.aborted) return;
+    const callers = this.callers.get(sessionId) ?? new Set();
+    this.callers.set(sessionId, callers);
+    callers.add(caller);
+    if (!this.known.has(caller)) {
+      this.known.add(caller);
+      caller.closed.addEventListener("abort", () => {
+        for (const id of [...this.callers.keys()]) this.unwatch(id, caller);
+      }, { once: true });
+    }
     this.refresh(sessionId, folders);
   }
 
   refresh(sessionId: string, folders: WorkingFolder[]): void {
-    const sender = this.senders.get(sessionId);
-    if (!sender) return;
+    if (!this.callers.has(sessionId)) return;
     for (const [key, entry] of this.watches) {
       if (entry.sessionId !== sessionId) continue;
       if (!folders.includes(entry.folder)) this.close(key);
     }
-    for (const folder of folders) this.start(sessionId, folder, sender);
+    for (const folder of folders) this.start(sessionId, folder);
   }
 
-  unwatch(sessionId: string): void {
-    this.senders.delete(sessionId);
+  /** Stop for one window; the watch ends with the last one. */
+  unwatch(sessionId: string, caller: IpcCaller): void {
+    const callers = this.callers.get(sessionId);
+    if (!callers?.delete(caller) || callers.size) return;
+    this.end(sessionId);
+  }
+
+  dispose(): void {
+    for (const sessionId of [...this.callers.keys()]) this.end(sessionId);
+  }
+
+  private end(sessionId: string): void {
+    this.callers.delete(sessionId);
     for (const [key, entry] of this.watches) {
       if (entry.sessionId === sessionId) this.close(key);
     }
   }
 
-  dispose(): void {
-    for (const sessionId of [...this.senders.keys()]) this.unwatch(sessionId);
+  private send(sessionId: string, folderId: string, paths: string[] | null): void {
+    for (const caller of this.callers.get(sessionId) ?? []) caller.send("files:changed", { sessionId, folderId, paths });
   }
 
-  private start(sessionId: string, folder: WorkingFolder, sender: WebContents): void {
+  private start(sessionId: string, folder: WorkingFolder): void {
     const key = `${sessionId}\0${folder.id}`;
     if (this.watches.has(key)) return;
     let watcher: FSWatcher;
@@ -75,9 +95,9 @@ export class SessionFileWatcher {
       if (this.watches.get(key)?.watcher !== watcher) return;
       this.close(key);
       this.handleWatchError(sessionId, folder, "stopped watching", err);
-      if (!sender.isDestroyed()) sender.send("files:changed", { sessionId, folderId: folder.id, paths: null });
+      this.send(sessionId, folder.id, null);
     });
-    this.watches.set(key, { sessionId, folder, watcher, sender, pending: new Set(), overflow: false, timer: null });
+    this.watches.set(key, { sessionId, folder, watcher, pending: new Set(), overflow: false, timer: null });
   }
 
   private handleWatchError(sessionId: string, folder: WorkingFolder, action: string, err: unknown): void {
@@ -103,12 +123,8 @@ export class SessionFileWatcher {
     entry.pending.clear();
     entry.overflow = false;
     entry.timer = null;
-    if (entry.sender.isDestroyed()) {
-      this.unwatch(entry.sessionId);
-      return;
-    }
     // macOS can report a root move or deletion as a change event.
     this.checkRoot(entry.sessionId, entry.folder);
-    entry.sender.send("files:changed", { sessionId: entry.sessionId, folderId: entry.folder.id, paths });
+    this.send(entry.sessionId, entry.folder.id, paths);
   }
 }

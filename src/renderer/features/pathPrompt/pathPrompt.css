@@ -1,0 +1,20 @@
+.path-prompt {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.path-prompt .modal {
+  width: min(560px, 90vw);
+}
+
+.path-prompt h2 {
+  margin: 0;
+}
+
+.path-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

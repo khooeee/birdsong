@@ -119,7 +119,7 @@ export async function handleControlRequest(
         await fs.mkdir(input.cwd, { recursive: true });
       }
       // Keep the Mac's current view when a phone starts a session.
-      const session = await sessions.createSession({ ...input, rememberConfig: true }, { focus: false });
+      const session = await sessions.createSession({ ...input, rememberConfig: true }, { view: null });
       return sendJson(res, 200, sessions.getSessionPayload(session.id) ?? session);
     }
 
@@ -205,7 +205,7 @@ export async function handleControlRequest(
       if (!isAgentKind(body.agent)) return sendJson(res, 400, { error: `agent must be ${orList(AGENT_KINDS)}` });
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       // Like POST /sessions, keep the user's current view on the Mac.
-      return sendJson(res, 200, await sessions.continueWith(sessionId, body.agent, { focus: false }));
+      return sendJson(res, 200, await sessions.continueWith(sessionId, body.agent, { view: null }));
     }
     if (method === "POST" && (action === "pin" || action === "unpin")) {
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
@@ -222,7 +222,7 @@ export async function handleControlRequest(
     }
     if (method === "POST" && action === "fork") {
       // Like POST /sessions, keep the user's current view on the Mac.
-      return sendJson(res, 200, await sessions.forkSession(sessionId, undefined, { focus: false }));
+      return sendJson(res, 200, await sessions.forkSession(sessionId, undefined, { view: null }));
     }
     if (method === "POST" && action === "cancel") {
       await sessions.shell.stop(sessionId);

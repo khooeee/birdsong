@@ -1,20 +1,16 @@
-import type { FindEvents } from "../../shared/birdsongEvents";
+import type { BirdsongEvents, FindEvents } from "../../shared/birdsongEvents";
 import { SearchIndexClient } from "../find/searchIndex/SearchIndexClient";
-import type { SessionEventListener } from "./SessionEventListener";
+import type { IpcCaller } from "../ipc/IpcCaller";
 import type { SessionPersistence } from "./SessionPersistence";
-import type { SessionState } from "./SessionState";
 
-type SendFindEvent = SessionEventListener<keyof FindEvents>;
+type SendFindEvent = <K extends keyof FindEvents>(channel: K, payload: BirdsongEvents[K]) => void;
 
-/** Runs uncapped history searches on the search index; starting or stopping a desktop search cancels the previous one. */
+/** Runs uncapped history searches on the search index. A window's new search, or its Stop, cancels its previous one. */
 export class SessionFind {
   private readonly index = new SearchIndexClient();
-  private desktopSearch: AbortController | null = null;
+  private readonly searches = new WeakMap<IpcCaller, AbortController>();
 
-  constructor(
-    private readonly state: SessionState,
-    private readonly persistence: SessionPersistence,
-  ) {}
+  constructor(private readonly persistence: SessionPersistence) {}
 
   /** Index sessions saved since the last search in the background, so the next one has less to catch up on. */
   prepare(): void {
@@ -26,22 +22,24 @@ export class SessionFind {
     this.index.catchUp({ compact: true });
   }
 
-  /** Start a desktop search; results arrive via find:progress / find:chunk / find:done. */
-  start(query: string, searchId: number): { searchId: number } {
-    this.stop();
-    this.desktopSearch = new AbortController();
-    void this.run(query, searchId, this.desktopSearch.signal, this.state.send);
+  /** Start a window's search; it gets the results as find:progress / find:chunk / find:done. */
+  start(query: string, searchId: number, caller: IpcCaller): { searchId: number } {
+    this.stop(caller);
+    const search = new AbortController();
+    this.searches.set(caller, search);
+    const signal = AbortSignal.any([search.signal, caller.closed]);
+    void this.run(query, searchId, signal, (channel, payload) => caller.send(channel, payload));
     return { searchId };
   }
 
-  /** Run an independent streaming search without cancelling desktop searches. */
+  /** Run an independent streaming search without cancelling any window's. */
   stream(query: string, signal: AbortSignal, send: SendFindEvent): Promise<void> {
     return this.run(query, 0, signal, send);
   }
 
-  /** End the desktop search early with the matches indexed so far. */
-  stop(): void {
-    this.desktopSearch?.abort();
+  /** End a window's search early with the matches indexed so far. */
+  stop(caller: IpcCaller): void {
+    this.searches.get(caller)?.abort();
   }
 
   dispose(): Promise<void> {

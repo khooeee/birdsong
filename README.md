@@ -319,6 +319,27 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 - The **Update** button appears when Birdsong confirms a newer version and can install it. It goes through whatever installed the CLI: `brew upgrade` for Homebrew, `npm install -g <package>@latest` for npm, `uv tool upgrade` for uv. Other installs use the CLI's own updater, such as `claude update` or `grok update`. Copilot always uses `copilot update`, since it replaces itself outside its Homebrew cask. Devin, Mistral Vibe and Muse Code have no updater that runs without a prompt, so they update only through a package manager. Updates run one at a time with no input. New sessions use the new version; open sessions keep the old one until they restart.
 - On the iPhone and the Daylight, choose **Agent Health** in the rail's **…** menu to see the Mac's agents the same way. **Update** starts the update on the Mac, and the result comes back over a live connection, so you see how it went even if the phone locked while the update ran. An update started on any device shows as **Updating…** on the others.
 
+## Another computer
+
+Birdsong on one computer can show the sessions of Birdsong on another, such as a laptop showing the desktop at home. Each computer gets its own window, with its name in the title. The agents, files and settings stay on the other computer.
+
+1. On the computer with the sessions, open **Settings** → **Mobile** and turn on Tailscale or the local network, with the same steps as for the [iOS app](#ios-app). Copy the pairing link.
+2. On this computer, open **… → Connect to Another Birdsong…** at the bottom of the session list, paste the link and click **Connect**. Over Tailscale, both computers must be on your tailnet.
+
+Connections are saved. Open, rename or delete them in the same dialog, or open them from the **Window** menu. You can have several windows open at once.
+
+This computer's own window can be closed while another is open. Its sessions, crons and phone access keep running. Bring it back with **… → Show This Computer**, **Window → This Computer** or a click on one of its notifications. Birdsong reopens the windows you had open last time, and closing the last one quits it.
+
+In another computer's window:
+
+- Chat, files, diffs, find, snoozes, crons and workflows act on that computer. The window has its own open session, so it never changes what the other screen shows.
+- The theme, keybindings, sound and window layout are this computer's. Copy, paste and links work here too.
+- Folders and files are typed as paths or picked from recent folders, since the system's folder picker only sees this computer.
+- **Mobile** and **Voice** settings, keys included, can only be changed on the other computer. Voice doesn't work from here yet.
+- If the connection drops, the window keeps what it showed, says so and catches up once it is back.
+
+Both computers need the same version of Birdsong. If they differ, the window says which versions they run.
+
 ## iOS app
 
 On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Pair with Desktop → Privacy & AI**.
@@ -335,13 +356,13 @@ Initial setup
 Birdsong desktop app
 3. If using a MacBook, plug it in.
 4. Keep lid open (unless an external display is connected).
-5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
+5. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps and other computers over Tailscale**. While it is ticked, Birdsong is listening on the Control API port, and the computer is plugged in, Birdsong stops the computer from sleeping when idle; the display still sleeps.
 6. Run the provided command which should look similar to `tailscale serve --bg <port>`.
 7. Click **Show QR Code** and scan it with **Scan QR Code** in the iOS app or the iPhone's Camera, then tap **Connect** in Birdsong. Or click **Copy** beside the pairing link and paste it into the iOS app. Either way the app fills in the Mac's name as the server name; change it if you like. The code holds the mobile token, so hide it before sharing your screen.
 
 ### Local network
 
-1. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps on the local network**. If macOS asks, allow Birdsong to accept incoming connections.
+1. In Birdsong desktop app, open **Settings** → **Mobile** and tick **Allow the mobile apps and other computers on the local network**. If macOS asks, allow Birdsong to accept incoming connections.
 2. Under that checkbox, click **Show QR Code** and scan it with **Scan QR Code** in the iOS app or the iPhone's Camera, or copy the pairing link into the app. Tap **Connect**.
 3. The iPhone asks once to find devices on your local network. Tap **Allow**, then **Connect** again if the first try failed.
 
@@ -421,7 +442,7 @@ Quitting normally or turning off mobile access stops recovery. Birdsong tries up
 
 ### Mobile connection and tokens
 
-The phone uses the localhost control API, on a fixed port (8443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (8443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps and other computers over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps and other computers on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps and other computers share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 

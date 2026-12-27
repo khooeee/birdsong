@@ -1,5 +1,6 @@
-import { ipcMain, type BrowserWindow, type WebContents } from "electron";
+import { ipcMain, type WebContents } from "electron";
 import type { SessionManager } from "../sessions/SessionManager";
+import type { OwnWindow } from "../windows/OwnWindow";
 import { openFilesInHome } from "./openFilesInHome";
 
 /** Finder sends one event per file in a selection; wait this long so they open together. */
@@ -7,7 +8,7 @@ const GATHER_MS = 50;
 
 /**
  * Files to open in Home from outside the app: Finder or the `birdsong` command.
- * They wait until the renderer says it is listening.
+ * They open this computer's window if it is closed, and wait until its page says it is listening.
  */
 export class FileOpenQueue {
   private pending: string[] = [];
@@ -18,7 +19,7 @@ export class FileOpenQueue {
 
   constructor(
     private sessions: SessionManager,
-    private getWindow: () => BrowserWindow | null,
+    private ownWindow: OwnWindow,
   ) {
     ipcMain.handle("files:homeFilesReady", (event) => this.listen(event.sender));
   }
@@ -26,6 +27,7 @@ export class FileOpenQueue {
   /** Open these absolute paths, once the renderer can show them. */
   add(paths: readonly string[]): void {
     this.pending.push(...paths);
+    this.ownWindow.open();
     this.schedule();
   }
 
@@ -52,7 +54,7 @@ export class FileOpenQueue {
     const paths = this.pending;
     this.pending = [];
     this.opening = this.opening
-      .then(() => openFilesInHome(this.sessions, this.getWindow(), paths))
+      .then(() => openFilesInHome(this.sessions, this.ownWindow.current, paths))
       .catch((error: unknown) => console.error("[files] open in Home failed:", error));
   }
 }

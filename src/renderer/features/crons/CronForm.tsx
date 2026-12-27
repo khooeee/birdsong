@@ -4,6 +4,7 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import type { CronTarget } from "../../../shared/cronTarget";
 import { errorMessage } from "../../../shared/errorMessage";
+import { remoteComputer } from "../computers/remoteComputer";
 import { ModalSelect } from "../modals/ModalSelect";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { WorkflowSelect } from "../workflows/WorkflowSelect";
@@ -100,7 +101,8 @@ export function CronForm({ cron, workflowNames, busy, onDirtyChange, onSave, onC
           <div className="cron-folder">
             <input required value={draft.cwd} disabled={blocked} spellCheck={false} placeholder="/path/to/project"
               onChange={(event) => patch({ cwd: event.target.value })} />
-            <button type="button" className="btn" disabled={blocked} onClick={() => void browse()}>Browse</button>
+            {remoteComputer === null &&
+              <button type="button" className="btn" disabled={blocked} onClick={() => void browse()}>Browse</button>}
           </div>
         </label>
       </>}
