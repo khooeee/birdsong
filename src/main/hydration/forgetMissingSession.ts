@@ -14,7 +14,7 @@ export function forgetMissingSession(
     state.transcripts.delete(sessionId);
     state.hydrated.delete(sessionId);
     state.railLists = removeSessionFromLists(state.railLists, sessionId);
-    if (state.activeTabId === sessionId) state.setActiveTabId(null);
+    for (const view of state.views()) if (view.activeTabId === sessionId) state.setActiveTabId(null, view);
     state.emitSessions();
   }
   state.send("session:removed", {

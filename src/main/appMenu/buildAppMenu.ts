@@ -7,12 +7,13 @@ import { SESSION_MENU_IDS } from "./sessionMenuIds";
 import type { KeybindingId } from "../../shared/keybindings/keybindings";
 import { menuKeybinding } from "./menuKeybinding";
 import { commandMenuItem } from "./commandMenuItem";
+import { windowMenu } from "./windowMenu";
 
 /** Build the application menu; session item state comes from getters. */
 export function buildAppMenu(opts: AppMenuOptions): void {
-  const win = () => opts.getMainWindow();
+  const win = () => opts.getWindow();
   const isMac = process.platform === "darwin";
-  const sessionsMode = opts.getRailMode() === "sessions";
+  const { railMode, hasSessions } = opts.getMenuState();
   const bindings = opts.getKeybindings();
   const accelerator = (id: KeybindingId) => menuKeybinding(id, bindings);
   const settingsItem: Electron.MenuItemConstructorOptions = {
@@ -66,7 +67,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
         {
           id: SESSION_MENU_IDS.findInHistory,
           label: "Find in History",
-          enabled: sessionsMode,
+          enabled: railMode === "sessions",
           accelerator: accelerator("findHistory"),
           click: () => {
             win()?.webContents.send("find-sessions:open");
@@ -86,9 +87,9 @@ export function buildAppMenu(opts: AppMenuOptions): void {
       submenu: [
         commandMenuItem(win, "Select Sessions Mode", accelerator("selectSessions"), "birdsong:select-sessions"),
         { ...commandMenuItem(win, "Select Files Mode", accelerator("selectFiles"), "birdsong:select-files"),
-          id: "select-files-mode", enabled: opts.getHasSessions() },
+          id: "select-files-mode", enabled: hasSessions },
         { ...commandMenuItem(win, "Select Diff Mode", accelerator("selectDiff"), "birdsong:select-diff"),
-          id: "select-diff-mode", enabled: opts.getHasSessions() },
+          id: "select-diff-mode", enabled: hasSessions },
         { type: "separator" },
         commandMenuItem(win, "Usage", accelerator("openUsage"), "birdsong:open-usage"),
         commandMenuItem(win, "Agent Health", undefined, "birdsong:open-agent-health"),
@@ -114,11 +115,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
         { role: "togglefullscreen" },
       ],
     },
-    {
-      label: "Window",
-      // No close role: it binds Cmd/Ctrl+W, which closes the active session in the renderer.
-      submenu: [{ role: "minimize" }],
-    },
+    windowMenu(win, opts),
     ...(isMac
       ? []
       : [
@@ -130,5 +127,5 @@ export function buildAppMenu(opts: AppMenuOptions): void {
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
   // The Session and File menus take their state from the mode here rather than in the template.
-  refreshSessionMenuItems(opts.getRailMode(), opts.getHasSessions(), opts.getEditorWordWrap());
+  refreshSessionMenuItems(railMode, hasSessions, opts.getEditorWordWrap());
 }

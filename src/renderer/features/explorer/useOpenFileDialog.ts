@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { explorerPersistence } from "./explorerPersistence";
 import { explorerStore } from "./explorerStore";
+import { pickPath } from "../pathPrompt/pickPath";
 import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 
 let picking = false;
@@ -12,7 +13,7 @@ export function useOpenFileDialog(sessionId: string): void {
       if (picking) return;
       picking = true;
       try {
-        const picked = await window.birdsong.pickSessionFile(sessionId);
+        const picked = await pickPath.file(sessionId);
         if (picked === null) return;
         const path = await window.birdsong.resolveSessionPath(sessionId, picked);
         await explorerPersistence.ensureRestored(sessionId);

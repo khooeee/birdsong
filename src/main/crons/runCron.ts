@@ -41,6 +41,6 @@ async function startSession(sessions: Sessions, job: CronJob & { target: "new" }
       pin: job.pin,
       cron: true,
     },
-    { focus: false },
+    { view: null },
   );
 }

@@ -20,7 +20,7 @@ export async function addSessionNotice(
   const at = Date.now();
   const assistant: TranscriptItem = { id: randomUUID(), role: "notice", text, at, link };
   recordTurn(state, sessionId, { id: randomUUID(), at, user: null, assistant, events: [], fileChanges: [], status: "complete" });
-  if (report !== "none" && sessionId !== state.activeTabId) setSessionUnread({ state, persistence }, sessionId, true);
+  if (report !== "none" && !state.isShown(sessionId)) setSessionUnread({ state, persistence }, sessionId, true);
   persistence.queuePersist();
   if (report !== "finished") return;
   const announced = state.observer?.promptComplete(sessionId, text) ?? false;

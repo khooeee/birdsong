@@ -9,6 +9,8 @@ export interface WindowEvents {
   "birdsong:choose-model": undefined;
   "birdsong:close-file": undefined;
   "birdsong:close-session": undefined;
+  /** Opens the list of other computers, to connect to one. */
+  "birdsong:connect-computer": undefined;
   "birdsong:find": undefined;
   "birdsong:find-diff": undefined;
   "birdsong:find-in-file": undefined;

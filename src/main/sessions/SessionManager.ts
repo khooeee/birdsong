@@ -24,6 +24,8 @@ import { SessionPullRequests } from "./SessionPullRequests";
 import { SessionSnoozes } from "./SessionSnoozes";
 import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionView } from "./SessionView";
+import { SessionViews } from "./SessionViews";
 import type { SessionObserver } from "./SessionObserver";
 import { restoreSavedState } from "./restoreSavedState";
 import { startupTimings } from "../lifecycle/startupTimings";
@@ -34,7 +36,7 @@ import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
 import { continueSession } from "./continueSession";
 import { setActiveTab } from "./setActiveTab";
-import { navigateToEvent } from "./navigateToEvent";
+import { openSession } from "./openSession";
 import { addSessionNotice } from "./addSessionNotice";
 import { promptSession } from "./promptSession";
 import { resumeInterruptedSessions } from "./resumeInterruptedSessions";
@@ -56,6 +58,8 @@ export class SessionManager {
     this,
     (sessionId, snapshot) => this.state.send("bookmarks:changed", { sessionId, snapshot }),
   );
+  /** What each open window shows. */
+  readonly views = new SessionViews(this.state);
   readonly composerDrafts = new ComposerDrafts(
     (id) => this.state.sessions.has(id),
     (sessionId, draft) => this.state.send("composerDraft:changed", { sessionId, draft }),
@@ -71,7 +75,7 @@ export class SessionManager {
   private worktrees = new AgentWorktrees(this.workingFolders);
   private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees);
   /** Find in History across every session on disk. */
-  readonly find = new SessionFind(this.state, this.persistence);
+  readonly find = new SessionFind(this.persistence);
   private deps: SessionDeps = {
     state: this.state,
     persistence: this.persistence,
@@ -88,7 +92,7 @@ export class SessionManager {
     this.workflows.waitEnded(session, snooze, end));
   readonly workflows: WorkflowRunner = new WorkflowRunner(this.deps, {
     snoozes: () => this.snoozes,
-    createSession: (input) => this.createSession(input, { focus: false }),
+    createSession: (input) => this.createSession(input, { view: null }),
     closeSession: (id) => this.closeSession(id),
   });
   readonly config = new SessionConfig(this.deps);
@@ -98,10 +102,11 @@ export class SessionManager {
   readonly questions = new SessionQuestions(this.state, (sessionId, requestId, reply) =>
     this.workflows.answerApproval(sessionId, requestId, reply));
 
-  setWindow(win: BrowserWindow): void {
+  /** This computer's own window, or null once it closes. */
+  setWindow(win: BrowserWindow | null): void {
     this.state.window = win;
     const sessionId = this.state.activeTabId;
-    if (sessionId) this.agents.refreshCommandsIfNeeded(sessionId);
+    if (win && sessionId) this.agents.refreshCommandsIfNeeded(sessionId);
   }
 
   setObserver(observer: SessionObserver | null): void {
@@ -151,8 +156,8 @@ export class SessionManager {
     this.agents.restartWarm();
   }
 
-  list() {
-    return this.state.sessionListPayload();
+  list(view?: SessionView) {
+    return this.state.sessionListPayload(view);
   }
 
   get newSessionDraft() {
@@ -174,8 +179,10 @@ export class SessionManager {
     return recentFolders(this.state);
   }
 
-  /** `focus: false` adds the session to the rail without switching to it (control API, crons). */
-  async createSession(input: CreateSessionInput, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
+  /** `view` is the window that switches to it; null only adds it to the rail (control API, crons). */
+  async createSession(
+    input: CreateSessionInput, { view = this.views.main }: { view?: SessionView | null } = {},
+  ): Promise<Session> {
     const workflow = await checkWorkflowInput(input);
     // Remember the phone's MCP choices only after validating the selected workflow.
     if (input.rememberConfig && input.mcpServersOff) {
@@ -183,7 +190,7 @@ export class SessionManager {
     }
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron) rememberRecentFolder(input.cwd);
-    const session = await createSession(this.deps, input, focus);
+    const session = await createSession(this.deps, input, view ? [view] : []);
     await this.rail.trim(session.id);
     if (session.status !== "error") {
       if (workflow) await this.workflows.start(session.id, workflow, input.prompt ?? "");
@@ -194,20 +201,22 @@ export class SessionManager {
     return session;
   }
 
-  /** `focus: false` adds the fork to the rail without switching to it (control API). */
+  /** `view` is the window that switches to the fork; null only adds it to the rail (control API). */
   async forkSession(
     sessionId: string,
     eventId?: string,
-    { focus = true }: { focus?: boolean } = {},
+    { view = this.views.main }: { view?: SessionView | null } = {},
   ): Promise<Session> {
-    const session = await forkSession(this.deps, sessionId, eventId, focus);
+    const session = await forkSession(this.deps, sessionId, eventId, view);
     await this.rail.trim(session.id);
     return session;
   }
 
-  /** Continue with: switch the session to `agent` in place; `focus: false` keeps the current view (control API). */
-  continueWith(sessionId: string, agent: AgentKind, { focus = true }: { focus?: boolean } = {}): Promise<Session> {
-    return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, { focus });
+  /** Continue with: switch the session to `agent` in place, shown in `view`; null keeps every view (control API). */
+  continueWith(
+    sessionId: string, agent: AgentKind, { view = this.views.main }: { view?: SessionView | null } = {},
+  ): Promise<Session> {
+    return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, { view });
   }
 
   closeSession(sessionId: string): Promise<void> {
@@ -236,8 +245,8 @@ export class SessionManager {
     return session && this.state.sessionPayload(session);
   }
 
-  setActiveTab(tabId: string): Promise<void> {
-    return setActiveTab(this.deps, tabId);
+  setActiveTab(tabId: string, view?: SessionView): Promise<void> {
+    return setActiveTab(this.deps, tabId, view);
   }
 
   /** Record a speech error without asking voice to announce its own failure. */
@@ -245,8 +254,9 @@ export class SessionManager {
     return addSessionNotice(this.deps, sessionId, text, { report: "none" });
   }
 
-  navigateToEvent(sessionId: string, turnId: string, eventId: string): Promise<void> {
-    return navigateToEvent(this.deps, sessionId, turnId, eventId);
+  /** Open or reopen a session in `view`; false when it is no longer on disk. */
+  openSession(sessionId: string, view?: SessionView): Promise<boolean> {
+    return openSession(this.deps, sessionId, view);
   }
 
   /** Reopen an archived on-disk session onto the rail without changing the desktop's active tab. */

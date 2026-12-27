@@ -5,6 +5,7 @@ import { isFolder } from "../files/isFolder";
 import { createSession } from "../sessions/createSession";
 import { openSession } from "../sessions/openSession";
 import type { SessionDeps } from "../sessions/SessionDeps";
+import type { SessionView } from "../sessions/SessionView";
 import { setSessionStatus } from "../sessions/setSessionStatus";
 import { softCloseSession } from "../sessions/softCloseSession";
 
@@ -38,23 +39,23 @@ export class HomeSession {
         }
         return;
       }
-      await this.replace(false);
+      await this.replace(null);
     });
   }
 
-  /** A new, empty Home chat in the same folder. */
-  startFresh(): Promise<void> {
-    return this.serial(() => this.replace(true));
+  /** A new, empty Home chat in the same folder, shown in `view`. */
+  startFresh(view: SessionView = this.deps.state.mainView): Promise<void> {
+    return this.serial(() => this.replace(view));
   }
 
-  /** Show Home, starting it first if needed. False when Home is off. */
-  open(): Promise<boolean> {
+  /** Show Home in `view`, starting it first if needed. False when Home is off. */
+  open(view: SessionView = this.deps.state.mainView): Promise<boolean> {
     return this.serial(async () => {
       const { homeCwd, homeAgent } = getAppSettings();
       if (!homeCwd || !isAgentKind(homeAgent)) return false;
-      if (!this.current()) await this.replace(true);
+      if (!this.current()) await this.replace(view);
       const home = this.current();
-      return home ? openSession(this.deps, home.id) : false;
+      return home ? openSession(this.deps, home.id, view) : false;
     });
   }
 
@@ -65,18 +66,18 @@ export class HomeSession {
       if (!homeCwd) throw new Error("Home is off. Turn it on in Settings.");
       if (!isAgentKind(homeAgent)) throw new Error("Choose a supported Home agent in Settings.");
       if (!(await isFolder(homeCwd))) throw new Error(`Home folder not found: ${homeCwd}`);
-      if (!this.current()) await this.replace(false);
+      if (!this.current()) await this.replace(null);
       const home = this.current();
       if (!home) throw new Error("Home did not start");
       return home;
     });
   }
 
-  /** Close the current Home chat, then start one from Settings; the new one stays on screen if the old one was. */
-  private async replace(focus: boolean): Promise<void> {
+  /** Close the current Home chat, then start one from Settings, shown in `view` and wherever the old one was. */
+  private async replace(view: SessionView | null): Promise<void> {
     const { state, persistence } = this.deps;
     const oldId = state.homeId;
-    const onScreen = focus || (oldId !== null && state.activeTabId === oldId);
+    const views = state.views().filter((open) => open === view || (oldId !== null && open.activeTabId === oldId));
     state.homeId = null;
     if (oldId && state.sessions.has(oldId)) {
       await softCloseSession(this.deps, oldId);
@@ -85,7 +86,7 @@ export class HomeSession {
     const { homeCwd, homeAgent } = getAppSettings();
     if (homeCwd && isAgentKind(homeAgent)) {
       const input = { agent: homeAgent, cwd: homeCwd, title: HOME_TITLE, pin: true };
-      const session = await createSession(this.deps, input, onScreen, true);
+      const session = await createSession(this.deps, input, views, true);
       if (!(await isFolder(homeCwd)) && session.status !== "error") {
         setSessionStatus(state, session.id, "error", `Home folder not found: ${homeCwd}`);
       }

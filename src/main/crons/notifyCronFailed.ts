@@ -1,17 +1,16 @@
-import type { BrowserWindow } from "electron";
 import { cronLabel } from "../../shared/cronLabel";
 import { revealSession } from "../lifecycle/revealSession";
 import type { PushSender } from "../push/PushSender";
-import { alertToasts } from "../notifications/alertToasts";
-import { showNotification } from "../notifications/showNotification";
+import { showDesktopAlert } from "../notifications/showDesktopAlert";
 import type { SessionManager } from "../sessions/SessionManager";
+import type { OwnWindow } from "../windows/OwnWindow";
 import type { CronJob } from "./CronJob";
 import { formatCronTitle } from "./formatCronTitle";
 
 type Deps = {
   sessions: Pick<SessionManager, "setActiveTab">;
   push: Pick<PushSender, "send">;
-  getWindow: () => BrowserWindow | null;
+  ownWindow: OwnWindow;
 };
 
 /**
@@ -22,17 +21,16 @@ export function notifyCronFailed(
   job: CronJob,
   at: Date,
   failure: { error: string; sessionId?: string },
-  { sessions, push, getWindow }: Deps,
+  { sessions, push, ownWindow }: Deps,
 ): void {
   const label = cronLabel({ ...job, title: job.title && formatCronTitle(job.title, at) });
   console.warn(`[crons] "${label}" failed: ${failure.error}`);
-  const alert = {
+  showDesktopAlert({
     title: "Cron failed",
     subtitle: label,
     body: failure.error,
-    onClick: () => revealSession(getWindow, sessions, failure.sessionId),
-  };
-  showNotification(alert, () => alertToasts.show(alert));
+    onClick: () => revealSession(ownWindow, sessions, failure.sessionId),
+  });
   void push.send(async () => ({
     kind: "cron",
     alert: { title: `Cron failed: ${label}`, body: failure.error },

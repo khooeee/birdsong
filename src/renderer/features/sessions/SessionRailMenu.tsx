@@ -1,6 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { isSessionSnoozed } from "../../../shared/isSessionSnoozed";
 import type { Session } from "../../../shared/session";
+import { remoteComputer } from "../computers/remoteComputer";
 import "../settings/menus.css";
 import "../settings/settingsShortcuts.css";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
@@ -120,7 +121,7 @@ export function SessionRailMenu({
           onDismiss={onDismiss}
         />
       )}
-      {showOpenFolder && (
+      {showOpenFolder && remoteComputer === null && (
         <>
           <div className="context-separator" role="separator" />
           <SessionRailMenuItem

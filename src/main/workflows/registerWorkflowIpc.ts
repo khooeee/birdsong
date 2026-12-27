@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import type { AgentKind } from "../../shared/agentKind";
 import type { Workflow } from "../../shared/workflow";
 import { windowDialog } from "../dialogs/windowDialog";
+import type { HostIpc } from "../ipc/HostIpc";
 import type { SessionManager } from "../sessions/SessionManager";
 import { workflowsPath } from "../storage/userDataPaths";
 import { writeFileAtomic } from "../storage/writeFileAtomic";
@@ -12,13 +13,13 @@ import { WorkflowsStore } from "./WorkflowsStore";
 const filters = [{ name: "Birdsong workflow", extensions: ["json"] }];
 
 /** The saved workflows, starting one in an open session, and the buttons on a running one's bar. */
-export function registerWorkflowIpc(sessions: SessionManager): void {
+export function registerWorkflowIpc(ipc: HostIpc, sessions: SessionManager): void {
   const store = new WorkflowsStore();
-  ipcMain.handle("workflows:get", () => store.read());
-  ipcMain.handle("workflows:agentConfig", (_e, agent: AgentKind, modelValue?: string) =>
+  ipc.handle("workflows:get", () => store.read());
+  ipc.handle("workflows:agentConfig", (_e, agent: AgentKind, modelValue?: string) =>
     sessions.newSessionDraft.preview(agent, sessions.getSettings().lastCwd, { modelValue }),
   );
-  ipcMain.handle("workflows:save", (_e, workflows: Workflow[], revision: string) => store.save(workflows, revision));
+  ipc.handle("workflows:save", (_e, workflows: Workflow[], revision: string) => store.save(workflows, revision));
   ipcMain.handle("workflows:import", async (event) => {
     const file = await windowDialog.pickOne(BrowserWindow.fromWebContents(event.sender), {
       title: "Import Workflow", properties: ["openFile"], filters,
@@ -35,10 +36,10 @@ export function registerWorkflowIpc(sessions: SessionManager): void {
     if (filePath === workflowsPath()) throw new Error("That file stores all your workflows. Choose a different file.");
     await writeFileAtomic(filePath, workflowJson.stringify(workflow));
   });
-  ipcMain.handle("workflows:start", (_e, sessionId: string, name: string, input: string) =>
+  ipc.handle("workflows:start", (_e, sessionId: string, name: string, input: string) =>
     sessions.workflows.startSaved(sessionId, name, input),
   );
-  ipcMain.handle("workflows:skip", (_e, sessionId: string) => sessions.workflows.skip(sessionId));
-  ipcMain.handle("workflows:retry", (_e, sessionId: string) => sessions.workflows.retry(sessionId));
-  ipcMain.handle("workflows:stop", (_e, sessionId: string) => sessions.workflows.stop(sessionId));
+  ipc.handle("workflows:skip", (_e, sessionId: string) => sessions.workflows.skip(sessionId));
+  ipc.handle("workflows:retry", (_e, sessionId: string) => sessions.workflows.retry(sessionId));
+  ipc.handle("workflows:stop", (_e, sessionId: string) => sessions.workflows.stop(sessionId));
 }

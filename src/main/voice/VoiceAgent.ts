@@ -130,6 +130,11 @@ export class VoiceAgent {
     if (this.status.peer === "phone") this.stop();
   }
 
+  /** The window with the mic closed. */
+  stopDesktop(): void {
+    if (this.status.peer === "desktop") this.stop();
+  }
+
   stop(): void {
     if (this.status.state === "off") return;
     this.phoneVoice.end();

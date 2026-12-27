@@ -2,8 +2,11 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./renderer/App";
 import { themePreferences } from "./renderer/features/theme/themePreferences";
+import { connectFirst } from "./renderer/features/computers/connectFirst";
+import { remoteComputer } from "./renderer/features/computers/remoteComputer";
+import { RemoteWindowLayer } from "./renderer/features/computers/RemoteWindowLayer";
 import { applyStoredDetails } from "./renderer/features/settings/details";
-import { getAppSettingsCache, loadAppSettings } from "./renderer/features/settings/appSettingsCache";
+import { getAppSettingsCache, loadAppSettings, subscribeAppSettings } from "./renderer/features/settings/appSettingsCache";
 import { railModeStore } from "./renderer/features/explorer/railModeStore";
 import { explorerWidth } from "./renderer/features/explorer/explorerWidth";
 import { railWidth } from "./renderer/features/sessions/railWidth";
@@ -21,9 +24,11 @@ import "./renderer/styles.css";
 
 async function boot(): Promise<void> {
   markStartup("renderer.boot");
-  await Promise.all([loadAppSettings(), themePreferences.load()]);
+  const root = createRoot(document.getElementById("root")!);
+  await Promise.all([remoteComputer === null ? loadAppSettings() : connectFirst(root), themePreferences.load()]);
   markStartup("renderer.settings");
   applyStoredDetails();
+  subscribeAppSettings(applyStoredDetails);
   railWidth.apply(railWidth.read());
   explorerWidth.apply(explorerWidth.read());
   railModeStore.restore(getAppSettingsCache().railMode);
@@ -34,15 +39,13 @@ async function boot(): Promise<void> {
     reclampRightRailWidth();
   });
 
-  const root = document.getElementById("root");
-  if (root) {
-    createRoot(root).render(
-      <React.StrictMode>
-        <App />
-      </React.StrictMode>,
-    );
-    requestAnimationFrame(() => markStartup("renderer.firstPaint"));
-  }
+  root.render(
+    <React.StrictMode>
+      <App />
+      {remoteComputer !== null && <RemoteWindowLayer />}
+    </React.StrictMode>,
+  );
+  requestAnimationFrame(() => markStartup("renderer.firstPaint"));
 }
 
 void boot();

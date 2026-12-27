@@ -15,10 +15,14 @@ import { showComposerContextMenu } from "./contextMenus/showComposerContextMenu"
 import { showImageContextMenu } from "./contextMenus/showImageContextMenu";
 import { resolveFolderPickerStart } from "./files/resolveFolderPickerStart";
 import { confirmCreateFolder } from "./files/confirmCreateFolder";
+import type { HostIpc } from "./ipc/HostIpc";
+import { githubHosts } from "./github/githubHosts";
+import { withoutOwnSettings } from "./desktopHost/withoutOwnSettings";
 import type { SessionManager } from "./sessions/SessionManager";
 import { openSessionFolder } from "./sessions/openSessionFolder";
 import { submitComposerEntry } from "./sessions/submitComposerEntry";
 import type { ControlServer } from "./control/ControlServer";
+import type { AppWindows } from "./windows/AppWindows";
 import { setKeybindingRecording } from "./appMenu/installKeybindingDispatch";
 import type { AppSettings } from "../shared/appSettings";
 import type { AgentKind } from "../shared/agentKind";
@@ -36,37 +40,39 @@ import { afterFirstPaint } from "./lifecycle/afterFirstPaint";
 import { startupTimings } from "./lifecycle/startupTimings";
 
 type IpcContext = {
+  ipc: HostIpc;
   sessions: SessionManager;
   control: ControlServer;
-  getMainWindow: () => BrowserWindow | null;
+  windows: AppWindows;
   refreshMenus: () => void;
-  applyWindowTheme: () => void;
 };
 
-/** Register every renderer → main `ipcMain.handle` channel. */
+/** Register most renderer → main channels. Those on `ipc` also answer windows on other computers. */
 export function registerIpc({
+  ipc,
   sessions,
   control,
-  getMainWindow,
+  windows,
   refreshMenus,
-  applyWindowTheme,
 }: IpcContext): void {
-  ipcMain.handle("agents:available", () => availableAgents());
-  ipcMain.handle("usage:agents", () => usageAgents());
-  ipcMain.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
-  ipcMain.handle("usage:consumeCodexReset", (_e, creditId: string) => consumeCodexResetCredit(creditId));
-  ipcMain.handle("agentHealth:read", (_e, agent: AgentKind) => readAgentHealth(agent));
-  ipcMain.handle("agentHealth:update", (_e, agent: AgentKind) =>
+  const getMainWindow = () => windows.own.current;
+  ipc.handle("agents:available", () => availableAgents());
+  ipc.handle("usage:agents", () => usageAgents());
+  ipc.handle("usage:read", (_e, agent: AgentKind) => readAgentUsage(agent));
+  ipc.handle("usage:consumeCodexReset", (_e, creditId: string) => consumeCodexResetCredit(creditId));
+  ipc.handle("agentHealth:read", (_e, agent: AgentKind) => readAgentHealth(agent));
+  ipc.handle("agentHealth:update", (_e, agent: AgentKind) =>
     updateAgentCli(agent, () => sessions.restartWarmAgents()));
-  ipcMain.handle("sessionDraft:start", (_e, id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]) =>
-    sessions.newSessionDraft.start(id, agent, cwd, mcpServersOff),
+  ipc.handle("sessionDraft:start", ({ view }, id: string, agent: AgentKind, cwd: string, mcpServersOff: string[]) =>
+    sessions.newSessionDraft.start(id, agent, cwd, mcpServersOff, view),
   );
-  ipcMain.handle("sessionDraft:select", (_e, id: string, category: ConfigMenuCategory, value: string) =>
+  ipc.handle("sessionDraft:select", (_e, id: string, category: ConfigMenuCategory, value: string) =>
     sessions.newSessionDraft.select(id, category, value),
   );
-  ipcMain.handle("sessionDraft:discard", (_e, id: string) => sessions.newSessionDraft.discard(id));
-  ipcMain.handle("edit:contextMenu", (event, opts?: EditContextMenuOptions) => {
-    showEditContextMenu(BrowserWindow.fromWebContents(event.sender), opts);
+  ipc.handle("sessionDraft:discard", (_e, id: string) => sessions.newSessionDraft.discard(id));
+  ipcMain.handle("edit:contextMenu", (event, opts: EditContextMenuOptions = {}) => {
+    showEditContextMenu(BrowserWindow.fromWebContents(event.sender), opts,
+      { snoozeTypes: sessions.getSettings().snoozeTypes, githubHosts: githubHosts.list() });
   });
   ipcMain.handle("image:contextMenu", (event, name: string) => {
     showImageContextMenu(BrowserWindow.fromWebContents(event.sender), name);
@@ -88,78 +94,80 @@ export function registerIpc({
     if (typeof at === "number") startupTimings.mark(mark, at);
     if (mark === "renderer.firstPaint") afterFirstPaint.note();
   });
-  ipcMain.handle("sessions:list", () => sessions.list());
-  ipcMain.handle("sessions:create", (_e, input: CreateSessionInput) => sessions.createSession(input));
-  ipcMain.handle("sessions:recentFolders", () => sessions.recentFolders());
-  ipcMain.handle("sessions:fork", (_e, sessionId: string, eventId?: string) => sessions.forkSession(sessionId, eventId));
-  ipcMain.handle("sessions:continue", (_e, sessionId: string, agent: AgentKind) => sessions.continueWith(sessionId, agent));
-  ipcMain.handle("sessions:close", (_e, sessionId: string) => sessions.closeSession(sessionId));
-  ipcMain.handle("sessions:rename", (_e, sessionId: string, title: string) => {
+  ipc.handle("sessions:list", ({ view }) => sessions.list(view));
+  ipc.handle("sessions:create", ({ view }, input: CreateSessionInput) => sessions.createSession(input, { view }));
+  ipc.handle("sessions:recentFolders", () => sessions.recentFolders());
+  ipc.handle("sessions:fork", ({ view }, sessionId: string, eventId?: string) =>
+    sessions.forkSession(sessionId, eventId, { view }));
+  ipc.handle("sessions:continue", ({ view }, sessionId: string, agent: AgentKind) =>
+    sessions.continueWith(sessionId, agent, { view }));
+  ipc.handle("sessions:close", (_e, sessionId: string) => sessions.closeSession(sessionId));
+  ipc.handle("sessions:rename", (_e, sessionId: string, title: string) => {
     sessions.renameSession(sessionId, title);
   });
-  ipcMain.handle("sessions:setTags", (_e, sessionId: string, tags: string[]) => {
+  ipc.handle("sessions:setTags", (_e, sessionId: string, tags: string[]) => {
     sessions.setSessionTags(sessionId, tags);
   });
-  ipcMain.handle("sessions:pin", (_e, sessionId: string) => {
+  ipc.handle("sessions:pin", (_e, sessionId: string) => {
     sessions.pinSession(sessionId);
   });
-  ipcMain.handle("sessions:unpin", (_e, sessionId: string) => {
+  ipc.handle("sessions:unpin", (_e, sessionId: string) => {
     sessions.unpinSession(sessionId);
   });
-  ipcMain.handle("sessions:snooze", async (_e, sessionId: string, request: Record<string, unknown>) => {
+  ipc.handle("sessions:snooze", async (_e, sessionId: string, request: Record<string, unknown>) => {
     await addRequestedSnooze(sessions, sessionId, request);
   });
-  ipcMain.handle("sessions:wakeSnoozeGroup", (_e, group: string) => sessions.snoozes.wakeGroup(group));
-  ipcMain.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
-  ipcMain.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>
+  ipc.handle("sessions:wakeSnoozeGroup", (_e, group: string) => sessions.snoozes.wakeGroup(group));
+  ipc.handle("sessions:pullRequestUrls", (_e, sessionId: string) => sessions.pullRequests.list(sessionId));
+  ipc.handle("sessions:addPullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.add(sessionId, url));
-  ipcMain.handle("sessions:removePullRequest", (_e, sessionId: string, url: unknown) =>
+  ipc.handle("sessions:removePullRequest", (_e, sessionId: string, url: unknown) =>
     sessions.pullRequests.remove(sessionId, url));
-  ipcMain.handle("sessions:cancelSnooze", (_e, sessionId: string) => sessions.snoozes.cancel(sessionId));
-  ipcMain.handle("sessions:cancelSnoozeToRecent", (_e, sessionId: string) => sessions.snoozes.cancelToRecent(sessionId));
-  ipcMain.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
+  ipc.handle("sessions:cancelSnooze", (_e, sessionId: string) => sessions.snoozes.cancel(sessionId));
+  ipc.handle("sessions:cancelSnoozeToRecent", (_e, sessionId: string) => sessions.snoozes.cancelToRecent(sessionId));
+  ipc.handle("sessions:setUnread", (_e, sessionId: string, unread: boolean) => {
     sessions.setSessionUnread(sessionId, unread);
   });
   ipcMain.handle("sessions:openFolder", (_e, sessionId: string) => openSessionFolder(requireSession(sessionId).id));
-  ipcMain.handle("sessions:setActive", (_e, tabId: string) =>
-    sessions.setActiveTab(tabId),
+  ipc.handle("sessions:setActive", ({ view }, tabId: string) =>
+    sessions.setActiveTab(tabId, view),
   );
-  ipcMain.handle("sessions:navigateEvent", (_e, sessionId: string, turnId: string, eventId: string) =>
-    sessions.navigateToEvent(sessionId, turnId, eventId),
-  );
-  ipcMain.handle("sessions:prepareFindInSessions", () => {
+  ipc.handle("sessions:navigateEvent", async (caller, sessionId: string, turnId: string, eventId: string) => {
+    if (await sessions.openSession(sessionId, caller.view)) caller.send("navigate-event", { sessionId, turnId, eventId });
+  });
+  ipc.handle("sessions:prepareFindInSessions", () => {
     sessions.find.prepare();
   });
-  ipcMain.handle("sessions:findInSessions", (_e, query: string, searchId: number) =>
-    sessions.find.start(query, searchId),
+  ipc.handle("sessions:findInSessions", (caller, query: string, searchId: number) =>
+    sessions.find.start(query, searchId, caller),
   );
-  ipcMain.handle("sessions:stopFindInSessions", () => {
-    sessions.find.stop();
+  ipc.handle("sessions:stopFindInSessions", (caller) => {
+    sessions.find.stop(caller);
   });
-  ipcMain.handle("history:check", (_e, limits: HistoryLimits) => sessions.historyCleanup.check(limits));
-  ipcMain.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
-  ipcMain.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
+  ipc.handle("history:check", (_e, limits: HistoryLimits) => sessions.historyCleanup.check(limits));
+  ipc.handle("composerDraft:read", (_e, sessionId: string) => sessions.composerDrafts.read(sessionId));
+  ipc.handle("composerDraft:save", (_e, sessionId: string, text: string) =>
     sessions.composerDrafts.save(sessionId, text),
   );
-  ipcMain.handle("bookmarks:read", (_e, sessionId: string) => sessions.bookmarks.read(sessionId));
-  ipcMain.handle("bookmarks:set", (_e, sessionId: string, turnId: string, eventId: string, saved: boolean) =>
+  ipc.handle("bookmarks:read", (_e, sessionId: string) => sessions.bookmarks.read(sessionId));
+  ipc.handle("bookmarks:set", (_e, sessionId: string, turnId: string, eventId: string, saved: boolean) =>
     sessions.bookmarks.set(sessionId, turnId, eventId, saved),
   );
-  ipcMain.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
+  ipc.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
     await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
   });
-  ipcMain.handle("session:configPickers", (_e, sessionId: string) => sessions.config.pickers(sessionId));
-  ipcMain.handle("session:setConfigOption", (_e, sessionId: string, configId: string, value: string) =>
+  ipc.handle("session:configPickers", (_e, sessionId: string) => sessions.config.pickers(sessionId));
+  ipc.handle("session:setConfigOption", (_e, sessionId: string, configId: string, value: string) =>
     sessions.config.setOption(sessionId, configId, value),
   );
-  ipcMain.handle("session:shell", async (_e, sessionId: string, command: string, draftRevision?: number) => {
+  ipc.handle("session:shell", async (_e, sessionId: string, command: string, draftRevision?: number) => {
     await submitComposerEntry(sessions, sessionId, { command }, draftRevision);
   });
-  ipcMain.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
-  ipcMain.handle("sessions:resumeInterrupted", () => sessions.resumeInterrupted());
-  ipcMain.handle("session:answerQuestion", (_e, sessionId: string, requestId: string, reply: unknown) =>
+  ipc.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
+  ipc.handle("sessions:resumeInterrupted", () => sessions.resumeInterrupted());
+  ipc.handle("session:answerQuestion", (_e, sessionId: string, requestId: string, reply: unknown) =>
     sessions.questions.answer(sessionId, requestId, reply));
-  ipcMain.handle("session:answerPermission", (_e, sessionId: string, requestId: string, optionId: string) =>
+  ipc.handle("session:answerPermission", (_e, sessionId: string, requestId: string, optionId: string) =>
     sessions.permissions.answer(sessionId, requestId, optionId));
   ipcMain.handle("fs:pickFolder", async (_e, startPath?: string) => {
     const defaultPath = await resolveFolderPickerStart(startPath);
@@ -168,30 +176,32 @@ export function registerIpc({
       ...(defaultPath ? { defaultPath } : {}),
     });
   });
-  ipcMain.handle("fs:confirmCreateFolder", (event, path: string) =>
-    confirmCreateFolder(BrowserWindow.fromWebContents(event.sender), path),
+  ipc.handle("fs:confirmCreateFolder", (caller, path: string) =>
+    confirmCreateFolder(caller, path),
   );
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });
-  ipcMain.handle("settings:get", () => sessions.getSettings());
+  ipc.handle("settings:get", () => sessions.getSettings());
   ipcMain.handle("theme:get", () => themeSettingsStore.get());
-  ipcMain.handle("theme:update", async (_event, patch: Partial<ThemeSettings>) => {
+  ipcMain.handle("theme:update", async (event, patch: Partial<ThemeSettings>) => {
     const theme = await themeSettingsStore.update(patch);
-    applyWindowTheme();
+    windows.shareTheme(event.sender);
     return theme;
   });
-  ipcMain.handle("settings:update", async (_e, patch: Partial<AppSettings>) => {
+  ipc.handle("settings:update", async ({ remote }, change: Partial<AppSettings>) => {
+    const patch = remote ? withoutOwnSettings(change) : change;
     const next = await sessions.updateSettings(patch);
     // Keep command availability and the Word Wrap checkmark in sync with settings.
     if (patch.railMode !== undefined || patch.editorWordWrap !== undefined) refreshMenus();
     await control.apply(next);
     return next;
   });
-  ipcMain.handle("mcp:get", () => readMcpServersFile());
-  ipcMain.handle("mcp:sessionChoices", () => sessionMcpChoices());
-  ipcMain.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
-  ipcMain.handle("mcp:save", async (_e, text: string) => {
+  ipc.handle("github:hosts", () => githubHosts.list());
+  ipc.handle("mcp:get", () => readMcpServersFile());
+  ipc.handle("mcp:sessionChoices", () => sessionMcpChoices());
+  ipc.handle("mcp:check", (_e, text: string) => checkMcpServers(text));
+  ipc.handle("mcp:save", async (_e, text: string) => {
     await saveMcpServersFile(text);
     sessions.restartWarmAgents();
   });
@@ -201,7 +211,7 @@ export function registerIpc({
     await control.rotateToken();
     return control.status();
   });
-  ipcMain.handle("images:savePaste", async (_e, sessionId: string | null, mimeType: string, bytes: Uint8Array) => {
+  ipc.handle("images:savePaste", async (_e, sessionId: string | null, mimeType: string, bytes: Uint8Array) => {
     if (sessionId) requireSession(sessionId);
     return savePastedImage(bytes, mimeType);
   });
@@ -211,8 +221,8 @@ export function registerIpc({
     if (!png) return null;
     return savePastedImage(png, "image/png");
   });
-  ipcMain.handle("transcript:get", (_e, sessionId: string) => sessions.getTranscript(sessionId));
-  ipcMain.handle("subagent:transcript", (_e, sessionId: string, subagentId: string) =>
+  ipc.handle("transcript:get", (_e, sessionId: string) => sessions.getTranscript(sessionId));
+  ipc.handle("subagent:transcript", (_e, sessionId: string, subagentId: string) =>
     sessions.getSubagentTranscript(sessionId, subagentId));
 
   function requireSession(sessionId: string) {

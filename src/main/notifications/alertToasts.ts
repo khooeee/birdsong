@@ -50,7 +50,7 @@ export const alertToasts = {
     webContents.on("page-title-updated", (event, title) => {
       event.preventDefault();
       if (title === "open") alert.onClick();
-      // Not close(): installQuitHandler treats any window's close as quitting the app.
+      // Not close(): installQuitHandler holds every close, for windows with unsaved files.
       if (title === "open" || title === "dismiss") win.destroy();
     });
     webContents.on("will-navigate", (event) => event.preventDefault());

@@ -1,0 +1,145 @@
+.connections-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.connections-dialog .modal {
+  width: min(520px, 90vw);
+}
+
+.connections-dialog :is(h2, h3, p) {
+  margin: 0;
+}
+
+.connections-dialog h3 {
+  font-size: var(--font-ui-size);
+}
+
+.connections-dialog section,
+.connect-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.connections-dialog ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  max-height: 30vh;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.connect-form ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.connection-row {
+  display: flex;
+  gap: 6px;
+}
+
+.connection-row > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.connection-open {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.connection-open > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connection-name {
+  flex: none;
+  max-width: 60%;
+}
+
+.connection-address {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.connections-error {
+  color: var(--danger);
+}
+
+.connections-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.connecting-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  padding: 32px;
+  color: var(--text);
+  text-align: center;
+}
+
+.connecting-screen > :is(h1, p) {
+  max-width: 480px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.connecting-screen > h1 {
+  color: var(--emphasized-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Waits a moment, so a short drop doesn't flash. */
+.host-link-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(640px, 80vw);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--emphasized-text);
+  font-size: var(--font-ui-size);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+  animation: host-link-banner-in 0.2s 2s both;
+}
+
+.host-link-banner > .btn {
+  flex: none;
+}
+
+@keyframes host-link-banner-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

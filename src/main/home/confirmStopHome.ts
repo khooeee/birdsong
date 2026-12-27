@@ -1,9 +1,8 @@
-import type { BrowserWindow } from "electron";
-import { windowDialog } from "../dialogs/windowDialog";
+import type { IpcCaller } from "../ipc/IpcCaller";
 
 /** Ask before replacing a Home chat mid-turn; true to go ahead and stop it. */
-export function confirmStopHome(win: BrowserWindow | null, action: string): Promise<boolean> {
-  return windowDialog.confirm(win, {
+export function confirmStopHome(caller: Pick<IpcCaller, "confirm">, action: string): Promise<boolean> {
+  return caller.confirm({
     type: "warning",
     action,
     defaultCancel: true,

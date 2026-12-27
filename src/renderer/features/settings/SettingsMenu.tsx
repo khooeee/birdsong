@@ -12,6 +12,8 @@ import { AgentHealthIcon } from "./AgentHealthIcon";
 import { GearIcon } from "./GearIcon";
 import { ZenModeIcon } from "./ZenModeIcon";
 import { AgentHealthModal } from "../agentHealth/AgentHealthModal";
+import { ComputersMenuItems } from "../computers/ComputersMenuItems";
+import { ConnectionsDialog } from "../computers/ConnectionsDialog";
 import { UsageIcon } from "../usage/UsageIcon";
 import { UsageModal } from "../usage/UsageModal";
 import { LazySettingsModal } from "./LazySettingsModal";
@@ -31,6 +33,7 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
   const [settingsSection, setSettingsSection] = useState<string>();
   const [healthOpen, setHealthOpen] = useState(false);
   const [usageOpen, setUsageOpen] = useState(false);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -56,7 +59,12 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
       setOpen(false);
       setUsageOpen(true);
     };
+    const openConnections = () => {
+      setOpen(false);
+      setConnectionsOpen(true);
+    };
     return listenForWindowEvents({
+      "birdsong:connect-computer": openConnections,
       "birdsong:open-settings": openSettings,
       "birdsong:open-agent-health": openHealth,
       "birdsong:open-usage": openUsage,
@@ -121,6 +129,11 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
               {usage.shortcut && <kbd className="settings-shortcut">{usage.shortcut}</kbd>}
             </button>
             <div className="context-separator" role="separator" />
+            <ComputersMenuItems onConnect={() => setConnectionsOpen(true)} onDismiss={() => {
+              focusMore();
+              setOpen(false);
+            }} />
+            <div className="context-separator" role="separator" />
             <button
               type="button"
               role="menuitem"
@@ -171,6 +184,7 @@ export function SettingsMenu({ groups }: { groups: readonly string[] }) {
           document.body,
         )}
       {healthOpen && createPortal(<AgentHealthModal onClose={() => setHealthOpen(false)} />, document.body)}
+      {connectionsOpen && createPortal(<ConnectionsDialog onClose={() => setConnectionsOpen(false)} />, document.body)}
       {usageOpen && createPortal(<UsageModal onClose={() => setUsageOpen(false)} />, document.body)}
       <button
         type="button"

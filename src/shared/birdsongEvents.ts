@@ -1,4 +1,8 @@
 import type { ActiveTabId } from "./activeTabId";
+import type { AppSettings } from "./appSettings";
+import type { HostLinkStatus } from "./desktopLink/hostLinkStatus";
+import type { ConnectedComputer } from "./desktopLink/connectedComputer";
+import type { ThemeSettings } from "./themeSettings";
 import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { AgentQuestion } from "./agentQuestion";
 import type { ComposerDraft } from "./composerDraft";
@@ -27,13 +31,14 @@ export interface FindEvents {
 }
 
 /** SessionState sends these to both the renderer and main-process listeners. */
-export interface SessionEvents extends FindEvents {
+export interface SessionEvents {
   "sessions:changed": SessionListPayload;
   "session:removed": { message: string };
   "sessionDraft:commands": { id: string; commands: SlashCommand[] };
   "composerDraft:changed": { sessionId: string; draft: ComposerDraft };
   "bookmarks:changed": { sessionId: string; snapshot: SessionBookmarkSnapshot };
   "keybindings:changed": KeybindingOverrides;
+  "settings:changed": AppSettings;
   "snoozeTypes:changed": void;
   "githubHosts:changed": void;
   "permission:requested": { sessionId: string; request: AgentPermissionRequest };
@@ -42,11 +47,11 @@ export interface SessionEvents extends FindEvents {
   "subagent:turn": { sessionId: string; subagentId: string; turn: TranscriptTurn };
   "transcript:reset": { sessionId: string; turns: TranscriptTurn[]; draft?: string };
   "prompt:complete": { sessionId: string; announced?: boolean; notice?: string };
-  "navigate-event": { sessionId: string; turnId: string; eventId: string };
 }
 
-/** Additional channels sent directly to the renderer. */
-export interface BirdsongEvents extends SessionEvents {
+/** Additional channels sent directly to one window. */
+export interface BirdsongEvents extends SessionEvents, FindEvents {
+  "navigate-event": { sessionId: string; turnId: string; eventId: string };
   "files:openInHome": HomeFiles;
   "files:changed": { sessionId: string; folderId: string; paths: string[] | null };
   "app:prepareQuit": { requestId: number };
@@ -55,4 +60,7 @@ export interface BirdsongEvents extends SessionEvents {
   "voice:direct:play": VoiceDirectPlay;
   "cores3:command": Cores3Command;
   "cores3:status": Cores3Status;
+  "computers:changed": ConnectedComputer[];
+  "hostLink:status": HostLinkStatus;
+  "theme:changed": ThemeSettings;
 }

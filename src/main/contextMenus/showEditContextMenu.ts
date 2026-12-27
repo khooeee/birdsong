@@ -1,11 +1,12 @@
 import { BrowserWindow, clipboard, Menu } from "electron";
 import type { EditContextMenuOptions } from "../../shared/editContextMenuOptions";
-import { linkSnoozeItems } from "./linkSnoozeItems";
+import { linkSnoozeItems, type LinkSnoozes } from "./linkSnoozeItems";
 
 /** Native Copy (+ optional Copy Link / Copy Code / Copy Message / Find / Turn Details / Snooze until). */
 export function showEditContextMenu(
   win: BrowserWindow | null,
-  opts: EditContextMenuOptions = {},
+  opts: EditContextMenuOptions,
+  linkSnoozes: LinkSnoozes,
 ): void {
   if (!win || win.isDestroyed()) return;
   const items: Electron.MenuItemConstructorOptions[] = [];
@@ -43,7 +44,7 @@ export function showEditContextMenu(
       click: () => win.webContents.send("turn:details", opts.turnDetails),
     });
   }
-  const snoozes = linkSnoozeItems(win, opts.link);
+  const snoozes = linkSnoozeItems(win, opts.link, linkSnoozes);
   if (snoozes.length) items.push({ type: "separator" }, ...snoozes);
   Menu.buildFromTemplate(items).popup({ window: win });
 }

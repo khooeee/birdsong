@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { RemoteEventHub } from "../remote/RemoteEventHub";
 import type { VoiceAgent } from "../voice/VoiceAgent";
+import type { DesktopConnections } from "../desktopHost/DesktopConnections";
 import type { PushDevices } from "../push/PushDevices";
 import { handleMcpRequest } from "../mcp/handleMcpRequest";
 import { handleDeviceRequest } from "../push/handleDeviceRequest";
@@ -19,12 +20,13 @@ import { handleVoiceRequest } from "./voiceRoutes";
 export type ServerContext = {
   /** control.json scripts' token; refused from other devices. */
   localToken: string;
-  /** The iOS app's token. */
+  /** The token of the phones and of windows on other computers. */
   remoteToken: string;
   baseUrl: string;
   sessions: SessionManager;
   hub: RemoteEventHub;
   voice: VoiceAgent;
+  desktops: DesktopConnections;
   openFiles: (paths: string[]) => void;
   devices: PushDevices;
   remoteEnabled: () => boolean;
@@ -47,7 +49,7 @@ export async function handleServerRequest(
     return sendJson(res, 403, { error: "Birdsong refuses Tailscale Funnel. Use tailscale serve, which keeps it on your tailnet." });
   }
   if (!remoteEnabled() && viaTailscaleServe(req)) {
-    return sendJson(res, 403, { error: "Remote access is off. Tick Allow the mobile apps over Tailscale in Birdsong's Settings." });
+    return sendJson(res, 403, { error: "Remote access is off. Tick Allow the mobile apps and other computers over Tailscale in Birdsong's Settings." });
   }
   const url = new URL(req.url ?? "/", baseUrl);
   const pathname = url.pathname.replace(/\/$/, "") || "/";

@@ -5,9 +5,14 @@ import { mergeAppSettings } from "../../../shared/mergeAppSettings";
 
 let cache: AppSettings = defaultAppSettings();
 const listeners = listenerSet();
+let stopFollowing: (() => void) | undefined;
 
-/** Load settings from main into the renderer cache. */
+/** Load settings from main into the renderer cache, then follow changes from other windows and devices. */
 export async function loadAppSettings(): Promise<AppSettings> {
+  stopFollowing ??= window.birdsong.onSettingsChanged((settings) => {
+    cache = mergeAppSettings(settings);
+    listeners.notify();
+  });
   cache = mergeAppSettings(await window.birdsong.getSettings());
   listeners.notify();
   return cache;

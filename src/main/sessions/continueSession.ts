@@ -6,12 +6,13 @@ import { handoffTurn } from "../handoff/handoffTurn";
 import { finalizeStalledTurns } from "./finalizeStalledTurns";
 import { recordTurn } from "./recordTurn";
 import type { SessionDeps } from "./SessionDeps";
+import type { SessionView } from "./SessionView";
 import { setActiveTab } from "./setActiveTab";
 import { setSessionStatus } from "./setSessionStatus";
 
 type ContinueOptions = {
-  /** Show the session. */
-  focus: boolean;
+  /** The window that shows the session next, if any. */
+  view: SessionView | null;
   /** Why it switched by itself, added to the "Continued with …" line. */
   reason?: string;
 };
@@ -44,7 +45,7 @@ async function switchAgent(
   stop: (sessionId: string) => Promise<void>,
   sessionId: string,
   agent: AgentKind,
-  { focus, reason }: ContinueOptions,
+  { view, reason }: ContinueOptions,
 ): Promise<Session> {
   const { state, persistence, hydration, agents } = deps;
   const session = (await hydration.ensure(sessionId)) ? state.sessions.get(sessionId) : undefined;
@@ -87,7 +88,7 @@ async function switchAgent(
     interrupted: undefined,
     handoffPending: true,
   } satisfies Partial<typeof session>);
-  if (focus) await setActiveTab(deps, sessionId);
+  if (view) await setActiveTab(deps, sessionId, view);
   state.emitSessions();
   await persistence.persist();
 

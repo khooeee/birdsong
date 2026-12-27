@@ -40,7 +40,7 @@ export async function autoContinue(
   const prompt = retryPrompt ?? unansweredPrompt(state.transcripts.get(session.id) ?? [])
     ?? `${reason}. Continue where it left off.`;
   const move = async (agent: AgentKind, why: string) => {
-    await continueSession(deps, stop, session.id, agent, { focus: false, reason: why });
+    await continueSession(deps, stop, session.id, agent, { view: null, reason: why });
     return session.status !== "error";
   };
 

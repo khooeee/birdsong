@@ -40,6 +40,7 @@ export async function updateSessionSettings(
   }
   const next = patchAppSettings(patch);
   void persistence.persistStateFile();
+  state.send("settings:changed", next);
   if (patch.snoozeTypes !== undefined) state.send("snoozeTypes:changed", undefined);
   if (bindings !== undefined) state.send("keybindings:changed", bindings);
   if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void home.sync().catch(console.error);

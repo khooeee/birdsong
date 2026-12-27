@@ -3,7 +3,7 @@ import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
 import { PairingLinkButtons } from "./PairingLinkButtons";
 import { SettingsCard } from "./SettingsCard";
 
-/** Mobile access from anywhere on the user's tailnet, through `tailscale serve`. */
+/** Access for the mobile apps and Birdsong on other computers from anywhere on the user's tailnet, through `tailscale serve`. */
 export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggle }: MobileAccessFieldsProps) {
   return (
     <SettingsCard title="Tailscale">
@@ -16,7 +16,7 @@ export function TailscaleSettingsFields({ draft, status, busy, onChange, onToggl
               disabled={busy}
               onChange={(e) => onToggle(e.target.checked)}
             />
-            Allow the mobile apps over Tailscale
+            Allow the mobile apps and other computers over Tailscale
           </label>
           <div className="settings-note">Applies right away. No need to save.</div>
         </div>

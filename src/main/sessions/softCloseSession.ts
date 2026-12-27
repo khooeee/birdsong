@@ -28,11 +28,9 @@ export async function softCloseSession(
   state.sessions.delete(sessionId);
   state.transcripts.delete(sessionId);
   state.hydrated.delete(sessionId);
-  const wasActive = state.activeTabId === sessionId;
-  const nextActive = wasActive ? nextActiveAfterClose(state.railLists, sessionId) : null;
+  const showing = state.views().filter((view) => view.activeTabId === sessionId);
+  const nextActive = showing.length ? nextActiveAfterClose(state.railLists, sessionId) : null;
   state.railLists = removeSessionFromLists(state.railLists, sessionId);
-  if (wasActive) {
-    state.setActiveTabId(nextActive);
-    if (nextActive) agents.refreshCommandsIfNeeded(nextActive);
-  }
+  for (const view of showing) state.setActiveTabId(nextActive, view);
+  if (nextActive) agents.refreshCommandsIfNeeded(nextActive);
 }

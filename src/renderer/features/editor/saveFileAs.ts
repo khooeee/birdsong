@@ -1,5 +1,6 @@
 import { errorMessage } from "../../../shared/errorMessage";
 import { explorerStore } from "../explorer/explorerStore";
+import { pickPath } from "../pathPrompt/pickPath";
 import { baseName } from "./baseName";
 import { fileBufferStore } from "./fileBufferStore";
 import { fileScrollMemory } from "./fileScrollMemory";
@@ -17,7 +18,7 @@ export async function saveFileAs(sessionId: string, path: string): Promise<strin
   const { state } = buffer.live;
   try {
     const suggested = isUntitledPath(path) ? baseName(path) : path;
-    const to = await window.birdsong.pickSaveFile(sessionId, suggested);
+    const to = await pickPath.save(sessionId, suggested);
     if (to === null) return null;
     // The dialog asked about replacing the file on disk, not the edits waiting in its tab.
     const losesEdits = to !== path && fileBufferStore.isDirty(sessionId, to);
