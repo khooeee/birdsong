@@ -1,7 +1,7 @@
 import UIKit
 
 /// The pairing form's saved connections: tap one to switch to it, or rename or delete it with the buttons beside it.
-/// Hidden while there are none.
+/// Hidden while there are none. The buttons sit well apart, so a tap doesn't land on a neighbor.
 final class SavedConnectionsView: UIStackView {
     var onSelect: ((ServerConfig) -> Void)?
     var onRename: ((ServerConfig) -> Void)?
@@ -14,7 +14,7 @@ final class SavedConnectionsView: UIStackView {
         self.connections = connections
         super.init(frame: .zero)
         axis = .vertical
-        spacing = 16
+        spacing = 28
         render()
     }
 
@@ -29,6 +29,7 @@ final class SavedConnectionsView: UIStackView {
         header.text = "Saved connections"
         header.font = .preferredFont(forTextStyle: .headline)
         addArrangedSubview(header)
+        setCustomSpacing(16, after: header)
         connections.forEach { addArrangedSubview(row($0)) }
         buttons.forEach { $0.isEnabled = isEnabled }
     }
@@ -47,9 +48,8 @@ final class SavedConnectionsView: UIStackView {
         buttons += [select, rename, delete]
 
         let row = UIStackView(arrangedSubviews: [select, rename, delete])
-        row.spacing = 8
+        row.spacing = 16
         row.alignment = .center
-        row.setCustomSpacing(0, after: rename)
         return row
     }
 

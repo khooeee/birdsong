@@ -93,6 +93,7 @@ final class PairViewController: UIViewController {
         stack.spacing = 16
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.addArrangedSubview(saved)
+        stack.setCustomSpacing(saved.spacing, after: saved)
         connectionActions.append(scanButton)
         stack.addArrangedSubview(scanButton)
         stack.addArrangedSubview(nameField)
