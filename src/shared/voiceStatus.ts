@@ -8,7 +8,7 @@ export interface VoiceStatus {
   activity: "idle" | "thinking" | "speaking";
   /** Last call failure, cleared on a new connection. */
   error: string | null;
-  /** Where the mic and speaker are: this window or the mobile app that started voice. */
+  /** Where the mic and speaker are: this window, or another device that started voice (a phone, or a window on another computer). */
   peer: "desktop" | "phone";
   /** The session voice belongs to (kept after it stops, so its mic can show the last error). */
   sessionId: string | null;

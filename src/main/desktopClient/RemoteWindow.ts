@@ -11,6 +11,7 @@ import { showDesktopAlert } from "../notifications/showDesktopAlert";
 import { waitingAlert } from "../notifications/waitingAlert";
 import type { SessionEvent } from "../sessions/SessionEventListener";
 import type { SessionManager } from "../sessions/SessionManager";
+import type { MicHolder } from "../voice/MicHolder";
 import { createAppWindow } from "../windows/createAppWindow";
 import { loadAppPage } from "../windows/loadAppPage";
 import type { WindowMenuState } from "../windows/WindowMenuState";
@@ -20,6 +21,7 @@ import { HostLink } from "./HostLink";
 import { RemoteCatchUp } from "./RemoteCatchUp";
 import { RemoteSettings } from "./RemoteSettings";
 import { remotePartition } from "./remotePartition";
+import { RemoteVoice } from "./RemoteVoice";
 import { remoteWindowIpc } from "./remoteWindowIpc";
 
 type Computer = { name: string; address: HostAddress };
@@ -29,6 +31,7 @@ type Deps = {
   computer: Computer;
   /** This computer's sessions, for its settings. */
   sessions: SessionManager;
+  mic: MicHolder;
   /** The window in front, if any. */
   behind: BrowserWindow | null;
   onMenuState: () => void;
@@ -42,6 +45,7 @@ export class RemoteWindow {
   private list: SessionListPayload | null = null;
   private wasConnected = false;
   private readonly settings: RemoteSettings;
+  private readonly voice: RemoteVoice;
   private readonly catchUp = new RemoteCatchUp({
     call: (channel, args) => this.link.call(channel, args),
     send: (channel, payload) => this.send(channel, payload),
@@ -65,8 +69,15 @@ export class RemoteWindow {
       partition: remotePartition(id),
       args: [REMOTE_COMPUTER_ARG + encodeURIComponent(computer.name)],
     });
+    this.voice = new RemoteVoice({
+      contents: this.win.webContents,
+      computer: () => this.computer,
+      mic: deps.mic,
+      send: (channel, payload) => this.send(channel, payload),
+    });
     this.link = this.createLink();
     remoteWindowIpc(this.win, {
+      voice: this.voice,
       call: (channel, args) => this.call(channel, args),
       settings: this.settings,
       image: (name) => fetchHostImage(this.computer.address, name),
@@ -79,6 +90,7 @@ export class RemoteWindow {
     });
     this.win.on("closed", () => {
       unsubscribe();
+      this.voice.stop();
       this.link.close();
     });
     this.link.connect();
@@ -97,6 +109,7 @@ export class RemoteWindow {
     this.computer = computer;
     this.win.setTitle(computer.name);
     if (address.token === token && address.certificate === certificate && address.ip === ip) return;
+    this.voice.stop();
     this.link.close();
     this.link = this.createLink();
     this.onStatus(this.link.status);
@@ -106,6 +119,7 @@ export class RemoteWindow {
   /** This computer woke up. */
   refresh(): void {
     this.link.refresh();
+    this.voice.refresh();
   }
 
   private createLink(): HostLink {
@@ -144,7 +158,10 @@ export class RemoteWindow {
     }
     if (channel === "sessions:changed") this.list = payload as SessionListPayload;
     this.send(channel, payload);
-    if (channel === "sessions:changed") this.deps.onMenuState();
+    if (channel === "sessions:changed") {
+      this.voice.follow(payload as SessionListPayload);
+      this.deps.onMenuState();
+    }
     this.alertWaiting([channel, payload] as unknown as SessionEvent);
   }
 

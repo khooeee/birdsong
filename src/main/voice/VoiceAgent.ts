@@ -8,6 +8,7 @@ import type { SessionObserver } from "../sessions/SessionObserver";
 import { voicePreferencesPath } from "../storage/userDataPaths";
 import { DesktopVoiceLink } from "./DesktopVoiceLink";
 import { DirectVoicePeer } from "./direct/DirectVoicePeer";
+import type { MicHolder } from "./MicHolder";
 import { VoicePreferencesStore } from "./memory/VoicePreferencesStore";
 import { VoiceRendererLink } from "./VoiceRendererLink";
 import { VoiceSessionBinding } from "./VoiceSessionBinding";
@@ -19,6 +20,8 @@ import { VoiceReconnect } from "./VoiceReconnect";
 type Deps = {
   sessions: SessionManager;
   getWindow: () => BrowserWindow | null;
+  /** Shared with the windows that show other computers. */
+  mic: MicHolder;
 };
 
 const PHONE_WAIT_MINUTES = 1;
@@ -32,7 +35,7 @@ export class VoiceAgent {
   private readonly binding: VoiceSessionBinding;
   private readonly idle = new VoiceIdleTimer(() => this.stop());
   private readonly phoneWait = new VoiceIdleTimer(() => {
-    if (this.status.peer === "phone" && this.status.state === "connecting") this.fail("Lost the connection to the phone.");
+    if (this.status.peer === "phone" && this.status.state === "connecting") this.fail("Lost the connection to the other device.");
   });
   /** Desktop and phone voice: transcripts go straight to the session, replies come back as speech. */
   private readonly directPeer: DirectVoicePeer;
@@ -130,10 +133,10 @@ export class VoiceAgent {
     if (this.status.peer === "phone") this.stop();
   }
 
-  /** The window with the mic closed. */
-  stopDesktop(): void {
+  /** The window with the mic closed, or another one took the mic. */
+  readonly stopDesktop = (): void => {
     if (this.status.peer === "desktop") this.stop();
-  }
+  };
 
   stop(): void {
     if (this.status.state === "off") return;
@@ -162,6 +165,7 @@ export class VoiceAgent {
 
   private begin(peer: VoiceStatus["peer"], sessionId: string): void {
     this.binding.set(sessionId);
+    if (peer === "desktop") this.deps.mic.take(this.stopDesktop);
     this.reconnect.begin();
     this.setStatus({ peer, sessionId, sessionTitle: this.binding.require(sessionId).title });
   }

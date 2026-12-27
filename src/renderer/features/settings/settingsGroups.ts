@@ -43,8 +43,8 @@ const groups = [
   },
 ] as const;
 
-/** About the computer itself: its keys, its command and how other devices reach it. */
-const OWN_SECTIONS: ReadonlySet<string> = new Set(["mobile", "terminal", "voice"]);
+/** About the computer itself: its command and how other devices reach it. */
+const OWN_SECTIONS: ReadonlySet<string> = new Set(["mobile", "terminal"]);
 
 /** The sections of Settings. A remote window leaves out the ones only the other computer can change. */
 export const settingsGroups = remoteComputer === null ? groups : groups.map((group) => ({

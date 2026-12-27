@@ -1,8 +1,9 @@
 import type { WebSocket } from "ws";
+import type { PhoneVoiceServerMessage } from "./phoneVoiceMessages";
 import type { VoiceChannel } from "./VoiceChannel";
 
-/** A phone's `/voice/phone` socket: binary frames are audio, text frames are JSON. */
-export function webSocketChannel(ws: WebSocket): VoiceChannel {
+/** Either end of a `/voice/phone` socket: binary frames are audio, text frames are JSON. */
+export function webSocketChannel<Sent = PhoneVoiceServerMessage>(ws: WebSocket): VoiceChannel<Sent> {
   const send = (data: string | Buffer) => {
     if (ws.readyState === ws.OPEN) ws.send(data, { binary: typeof data !== "string" });
   };

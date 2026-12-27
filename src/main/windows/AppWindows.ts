@@ -6,6 +6,7 @@ import { confirmRendererUnsaved } from "../files/confirmRendererUnsaved";
 import { revealWindow } from "../lifecycle/revealWindow";
 import type { SessionManager } from "../sessions/SessionManager";
 import { themeSettingsStore } from "../storage/themeSettingsStore";
+import type { MicHolder } from "../voice/MicHolder";
 import { openWindowsFile } from "./openWindowsFile";
 import { OwnWindow } from "./OwnWindow";
 import type { WindowMenuState } from "./WindowMenuState";
@@ -13,6 +14,7 @@ import type { WindowMenuState } from "./WindowMenuState";
 type Deps = {
   sessions: SessionManager;
   computers: Computers;
+  mic: MicHolder;
   /** This computer's window closed, and with it the microphone and Bluetooth. */
   onOwnClosed: () => void;
   /** Another window came to the front, or what it shows changed. */
@@ -119,10 +121,10 @@ export class AppWindows {
   }
 
   private openRemote(id: string): void {
-    const { computers, sessions, onMenuState } = this.deps;
+    const { computers, sessions, mic, onMenuState } = this.deps;
     const computer = computers.find(id);
     if (!computer) throw new Error("That connection no longer exists.");
-    const remote = new RemoteWindow({ id, computer, sessions, behind: this.front, onMenuState });
+    const remote = new RemoteWindow({ id, computer, sessions, mic, behind: this.front, onMenuState });
     this.remote.set(id, remote);
     remote.win.on("closed", () => this.remote.delete(id));
     this.opened(remote.win);

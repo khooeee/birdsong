@@ -1,21 +1,18 @@
 import { useEffect, useState } from "react";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
+import { remoteComputer } from "../computers/remoteComputer";
 import { ModalSelect } from "../modals/ModalSelect";
 import type { SettingsFieldsProps } from "../settings/SettingsFieldsProps";
 import { VoiceNameField } from "../voicePicker/VoiceNameField";
+import { VoiceKeyField } from "./VoiceKeyField";
 import { VoiceVocabularyField } from "./VoiceVocabularyField";
 import { VOICE_LANGUAGES } from "./voiceLanguages";
 
-/** Stand-in shown for a saved key, which never leaves main. */
-const KEY_MASK = "•".repeat(16);
-
-/** Inworld key (write-only; stored encrypted in main; clear the field to remove it), voice, language, idle timeout. */
+/** Inworld key (another computer's can only be changed there), voice, language, idle timeout and vocabulary. */
 export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const keyInfo = draft.voiceKeyInfo;
   // Keep a previously typed language available if the user changes their mind before saving.
   const [savedLanguage] = useState(draft.voiceLanguage);
-  const key = draft.voiceKey;
-  const savedKey = keyInfo?.hasKey ? KEY_MASK : "";
 
   useEffect(() => {
     void window.birdsong.getVoiceKeyInfo().then((voiceKeyInfo) => onChange({ voiceKeyInfo }));
@@ -23,30 +20,14 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
 
   return (
     <>
-      <div className="settings-field">
-        <label>
-          Inworld API key
-          <input
-            type="password"
-            value={key ?? savedKey}
-            disabled={busy || !keyInfo}
-            onFocus={(e) => key === null && e.target.select()}
-            onChange={(e) => {
-              const value = e.target.value;
-              onChange({ voiceKey: value === savedKey ? null : value.replace(/•/g, "") });
-            }}
-            placeholder="Paste the key from the Inworld Portal"
-            spellCheck={false}
-            autoComplete="off"
-          />
-        </label>
+      {remoteComputer === null ? (
+        <VoiceKeyField draft={draft} busy={busy} onChange={onChange} />
+      ) : (
         <div className="settings-note">
-          Inworld transcribes your speech and reads replies aloud. Your session’s agent handles the prompts.
+          Voice uses the Inworld API key saved on {remoteComputer}
+          {keyInfo?.hasKey === false && ", which has none yet. Add it there in Settings → Voice"}.
         </div>
-        {keyInfo && !keyInfo.secure && (
-          <div className="settings-warning">No OS keyring found, so the key is only obfuscated on disk.</div>
-        )}
-      </div>
+      )}
       <VoiceNameField
         value={draft.voiceName}
         hasKey={keyInfo?.hasKey ?? false}
