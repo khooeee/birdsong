@@ -1,17 +1,10 @@
 import { readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { defineConfig } from "vite";
+import { serverPackages } from "./scripts/lib/server-packages.mjs";
 import { noElectronPlugin } from "./scripts/no-electron-plugin.mjs";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
-
-/** Kept on disk: the adapters are spawned with `node <bin>`, and the SDK is an ES module loaded when needed. */
-const installed = [
-  "@anthropic-ai/claude-agent-sdk",
-  "@agentclientprotocol/claude-agent-acp",
-  "@agentclientprotocol/codex-acp",
-  "pi-acp",
-];
 
 /** `birdsong-server`, with its worker threads beside it. */
 export default defineConfig({
@@ -37,7 +30,7 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.cjs`,
     },
     rollupOptions: {
-      external: [...builtinModules, /^node:/, ...installed],
+      external: [...builtinModules, /^node:/, ...serverPackages],
       output: { chunkFileNames: "[name]-[hash].cjs" },
     },
   },

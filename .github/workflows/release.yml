@@ -71,6 +71,14 @@ jobs:
       - name: Make ${{ matrix.platform }} ${{ matrix.arch }}
         run: npm run make -- --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
 
+      # Plain JavaScript, so one package serves both platforms. Checked as it ships, installed with npm.
+      - name: Make birdsong-server
+        if: matrix.platform == 'linux'
+        run: |
+          npm run server:make
+          npm install --global --prefix "$RUNNER_TEMP/server" out/make/server/birdsong-server.tgz
+          node scripts/check-server.mjs "$RUNNER_TEMP/server/bin/birdsong-server"
+
       - name: Sign, notarize and staple macOS disk image
         if: matrix.platform == 'darwin'
         shell: bash
@@ -133,6 +141,7 @@ jobs:
           path: |
             out/make/**/*.dmg
             out/make/**/*.deb
+            out/make/**/*.tgz
           if-no-files-found: error
           # Tag builds are copied into the GitHub Release; manual builds only need a short download window.
           retention-days: 7

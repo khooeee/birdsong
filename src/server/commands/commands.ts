@@ -8,6 +8,7 @@ import { runCommand } from "./runCommand";
 import { serviceCommand } from "./serviceCommand";
 import { statusCommand } from "./statusCommand";
 import { stopCommand } from "./stopCommand";
+import { updateCommand } from "./updateCommand";
 
 /** Every `birdsong-server` command, in the order the help lists them. */
 export const commands: Record<string, Command> = {
@@ -30,5 +31,6 @@ export const commands: Record<string, Command> = {
   key: keyCommand,
   port: portCommand,
   service: serviceCommand,
+  update: updateCommand,
   stop: stopCommand,
 };

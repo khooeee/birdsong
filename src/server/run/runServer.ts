@@ -4,6 +4,7 @@ import { currentPlatform } from "../../main/platform/currentPlatform";
 import { shellEnv } from "../../main/shellEnv/shellEnv";
 import { dataLock } from "../../main/storage/dataLock";
 import { settingsDir } from "../../main/storage/userDataPaths";
+import { insideSession } from "../commands/insideSession";
 import { printPairing } from "../commands/printPairing";
 import { fail } from "../fail";
 import { answerRequests } from "../requests/answerRequests";
@@ -18,6 +19,7 @@ export async function runServer(): Promise<void> {
     fail("Birdsong is already running on this computer, as the desktop app or a server. Quit it first: they share the same sessions.");
   }
   mkdirSync(settingsDir(), { recursive: true, mode: 0o700 });
+  insideSession.mark();
   // Agents start from the user's shell environment.
   void shellEnv.get();
   const engine = new Engine({ cronsMayRun: () => true });

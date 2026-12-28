@@ -4,6 +4,7 @@ import { service } from "../service/currentService";
 import { serviceCommandLine } from "../service/serviceCommandLine";
 import { waitForServer } from "../service/waitForServer";
 import type { Command } from "./Command";
+import { insideSession } from "./insideSession";
 import { UsageError } from "./UsageError";
 
 export const serviceCommand: Command = {
@@ -11,10 +12,9 @@ export const serviceCommand: Command = {
   help: "Keep the server running in the background, and start it again after a crash or a restart.",
   async run([action, ...rest]) {
     if (rest.length) throw new UsageError("Too many arguments.");
-    if (action === "install") return install();
-    if (action === "start") return start();
-    if (action === "remove") return remove();
-    throw new UsageError("Say install, start or remove.");
+    if (action !== "install" && action !== "start" && action !== "remove") throw new UsageError("Say install, start or remove.");
+    insideSession.refuse();
+    await { install, start, remove }[action]();
   },
 };
 
