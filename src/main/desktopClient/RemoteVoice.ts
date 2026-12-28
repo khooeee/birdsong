@@ -41,6 +41,11 @@ export class RemoteVoice {
     return this.current;
   }
 
+  /** This window's call is on the session and plays its replies. While it reconnects, they are lost. */
+  plays(sessionId: string): boolean {
+    return this.current.state === "listening" && this.current.sessionId === sessionId;
+  }
+
   async toggle(sessionId: string): Promise<void> {
     if (this.current.state !== "off" && this.current.sessionId === sessionId) this.stop();
     else await this.start(sessionId);

@@ -157,6 +157,7 @@ export class RemoteWindow {
       this.settings.receive(payload as SessionEvents["settings:changed"]);
       return this.sendSettings();
     }
+    if (channel === "prompt:complete") return this.promptComplete(payload as SessionEvents["prompt:complete"]);
     if (channel === "sessions:changed") this.list = payload as SessionListPayload;
     this.send(channel, payload);
     if (channel === "sessions:changed") {
@@ -164,6 +165,11 @@ export class RemoteWindow {
       this.deps.onMenuState();
     }
     this.alertWaiting([channel, payload] as unknown as SessionEvent);
+  }
+
+  /** The reply may have been read aloud there or on another device. Only this window's call replaces its sound. */
+  private promptComplete(turn: SessionEvents["prompt:complete"]): void {
+    this.send("prompt:complete", { ...turn, announced: turn.announced === true && this.voice.plays(turn.sessionId) });
   }
 
   private alertWaiting(event: SessionEvent): void {
