@@ -80,4 +80,5 @@ class TranscriptScrollPositions {
     }
 }
 
-private fun LazyListLayoutInfo.topOf(row: LazyListItemInfo): Int = viewportEndOffset - row.offset - row.size
+/** How far a row's top edge is below the top of the screen in a list laid out from the bottom up. */
+internal fun LazyListLayoutInfo.topOf(row: LazyListItemInfo): Int = viewportEndOffset - row.offset - row.size
