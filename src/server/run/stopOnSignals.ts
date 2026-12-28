@@ -3,8 +3,11 @@ import { installStdioGuards } from "../../main/lifecycle/installStdioGuards";
 /** How long a crash may spend saving before it exits anyway. */
 const CRASH_SAVE_MS = 10_000;
 
-/** Save and exit on Ctrl+C, `kill`, a closed terminal or a crash. A second Ctrl+C exits at once. */
-export function stopOnSignals(stop: () => Promise<void>): void {
+/**
+ * Save and exit on Ctrl+C, `kill`, a closed terminal or a crash. A second Ctrl+C exits at once.
+ * Returns what does the same for `birdsong-server stop`.
+ */
+export function stopOnSignals(stop: () => Promise<void>): () => void {
   let stopping = false;
 
   async function end(code: number): Promise<void> {
@@ -28,4 +31,5 @@ export function stopOnSignals(stop: () => Promise<void>): void {
   });
   // Node would treat these as crashes; Electron, which the rest of the code is written for, only warns.
   process.on("unhandledRejection", (error) => console.error("Unhandled rejection:", error));
+  return () => void end(0);
 }

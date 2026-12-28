@@ -4,7 +4,10 @@ import { currentPlatform } from "../../main/platform/currentPlatform";
 import { shellEnv } from "../../main/shellEnv/shellEnv";
 import { dataLock } from "../../main/storage/dataLock";
 import { settingsDir } from "../../main/storage/userDataPaths";
+import { printPairing } from "../commands/printPairing";
 import { fail } from "../fail";
+import { answerRequests } from "../requests/answerRequests";
+import { listenForRequests } from "../requests/listenForRequests";
 import { otherBirdsongAnswers } from "./otherBirdsongAnswers";
 import { stopOnSignals } from "./stopOnSignals";
 
@@ -19,12 +22,16 @@ export async function runServer(): Promise<void> {
   void shellEnv.get();
   const engine = new Engine({ cronsMayRun: () => true });
   const { sessions } = engine;
-  stopOnSignals(() => engine.stop(sessions.runningSessionIds()));
+  const stop = stopOnSignals(() => engine.stop(sessions.runningSessionIds()));
   engine.register();
   await sessions.init();
   // The desktop app waits for its window here.
   sessions.snoozes.startWatches();
   // Nobody is there to click Resume.
   await engine.start({ alwaysResume: true });
+  const answers = answerRequests(engine, stop);
+  await listenForRequests(answers);
   console.log(`Birdsong server ${version} is running.`);
+  // A background service's output goes to a log, which must not hold the links.
+  if (process.stdout.isTTY) printPairing(await answers.status());
 }

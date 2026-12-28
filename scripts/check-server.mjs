@@ -5,7 +5,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { get } from "node:https";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -68,8 +69,7 @@ test("a second server refuses to share the sessions", async () => {
 });
 
 test("a desktop window on another computer connects and reads the sessions", async () => {
-  const { token } = JSON.parse(readFileSync(join(data, "control-token.json"), "utf8"));
-  const socket = new WebSocket(`ws://127.0.0.1:${controlPort}/desktop`, { headers: { Authorization: `Bearer ${token}` } });
+  const socket = new WebSocket(`ws://127.0.0.1:${controlPort}/desktop`, { headers: { Authorization: `Bearer ${token()}` } });
   const messages = [];
   socket.on("message", (message) => messages.push(JSON.parse(String(message))));
   await once(socket, "open");
@@ -82,10 +82,9 @@ test("a desktop window on another computer connects and reads the sessions", asy
 });
 
 test("a phone needs the pairing token", async () => {
-  const { token } = JSON.parse(readFileSync(join(data, "control-token.json"), "utf8"));
   const read = (bearer) => fetch(`http://127.0.0.1:${controlPort}/sessions`, { headers: { Authorization: `Bearer ${bearer}` } });
   assert.equal((await read("wrong")).status, 401);
-  assert.deepEqual((await (await read(token)).json()).pinned, []);
+  assert.deepEqual((await (await read(token())).json()).pinned, []);
 });
 
 test("a killed server leaves nothing behind that stops the next one", async () => {
@@ -94,7 +93,73 @@ test("a killed server leaves nothing behind that stops the next one", async () =
   server = await serve();
 });
 
-test("asked to stop, it saves and exits cleanly", async () => {
+/** Run a command to its end; its output. */
+async function run(...args) {
+  const child = start(...args);
+  const code = await child.ended;
+  assert.equal(code, 0, child.output);
+  return child.output;
+}
+
+async function refused(expected, ...args) {
+  const child = start(...args);
+  assert.equal(await child.ended, 1);
+  assert.match(child.output, expected);
+}
+
+const token = () => JSON.parse(readFileSync(join(data, "control-token.json"), "utf8")).token;
+
+test("commands turn the local network on and off", async () => {
+  assert.match(await run("pair"), /No other device can connect yet/);
+  const port = await freePort();
+  const paired = await run("local", "on", "--port", String(port));
+  assert.match(paired, new RegExp(`birdsong://\\S+:${port}\\?token=${token()}&\\S*cert=`));
+  const answers = () => new Promise((resolve) => {
+    const options = { rejectUnauthorized: false, headers: { Authorization: `Bearer ${token()}`, Host: "this-computer.local" } };
+    get(`https://127.0.0.1:${port}/sessions`, options, (response) => resolve(response.statusCode)).on("error", () => resolve(null));
+  });
+  assert.equal(await answers(), 200);
+  assert.match(await run("status"), new RegExp(`on, port ${port}`));
+  await run("local", "off");
+  assert.equal(await answers(), null);
+});
+
+test("a new link replaces the old one", async () => {
+  const before = token();
+  await run("new-link");
+  assert.notEqual(token(), before);
+});
+
+test("a key is piped in, kept from other accounts, and removed", async () => {
+  const child = spawn(process.execPath, [command, "key", "voice"], { env, stdio: ["pipe", "ignore", "inherit"] });
+  child.stdin.end("not-a-real-key\n");
+  assert.deepEqual(await once(child, "exit"), [0, null]);
+  assert.equal(statSync(join(data, "inworld-key.enc.server")).mode & 0o777, 0o600);
+  assert.match(await run("status"), /Voice key: +saved/);
+  await run("key", "voice", "--remove");
+  assert.match(await run("status"), /Voice key: +none/);
+});
+
+test("mistyped commands say what is wrong", async () => {
+  await refused(/there is no pear command/, "pear");
+  await refused(/isn't a port/, "local", "on", "--port", "99999");
+  await refused(/Say on or off/, "tailscale");
+  await refused(/stays out of your shell's history/, "key", "voice", "secret");
+});
+
+test("only this account can reach the commands' socket", () => {
+  assert.equal(statSync(join(home, ".birdsong", "server.sock")).mode & 0o777, 0o600);
+});
+
+test("told to stop, it saves and exits cleanly", async () => {
+  assert.match(await run("stop"), /Stopped/);
+  assert.equal(server.exitCode, 0);
+  assert.match(await run("stop"), /isn't running/);
+  await refused(/isn't running/, "status");
+});
+
+test("a signal stops it cleanly too", async () => {
+  server = await serve();
   server.kill("SIGTERM");
   assert.equal(await server.ended, 0);
 });
