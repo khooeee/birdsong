@@ -1,8 +1,8 @@
-import { shell } from "electron";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { resolveInsideCwd } from "./resolveInsideCwd";
 import type { IpcCaller } from "../ipc/IpcCaller";
+import { currentPlatform } from "../platform/currentPlatform";
 
 /**
  * Ask, then move a file or folder under the session cwd to the Trash. `unsaved` warns that open
@@ -24,6 +24,6 @@ export async function trashSessionFile(
     detail: `${unsaved ? "Your unsaved changes will be lost. " : ""}You can restore it from the Trash.`,
   });
   if (!confirmed) return false;
-  await shell.trashItem(target);
+  await currentPlatform.get().trash(target);
   return true;
 }

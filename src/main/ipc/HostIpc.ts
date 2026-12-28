@@ -1,25 +1,23 @@
-import { ipcMain, type WebContents } from "electron";
 import type { HostChannel } from "../../shared/desktopLink/ipcChannels";
-import type { SessionView } from "../sessions/SessionView";
 import type { IpcCaller } from "./IpcCaller";
-import { localCaller } from "./localCaller";
 
 // Like `ipcMain.handle`: each handler names the arguments its channel gets.
-type Handler = (caller: IpcCaller, ...args: any[]) => unknown;
+export type HostHandler = (caller: IpcCaller, ...args: any[]) => unknown;
 
 /**
- * Requests about this computer's sessions, files and agents. They come from its own window over Electron IPC, and from
- * windows on other computers through `call`. Requests registered straight on `ipcMain` stay out of their reach.
+ * Requests about this computer's sessions, files and agents. They come from windows on other computers through `call`,
+ * and in the desktop app also from its own window, through `onHandle`. Requests registered straight on Electron's
+ * `ipcMain` stay out of other computers' reach.
  */
 export class HostIpc {
-  private readonly handlers = new Map<string, Handler>();
-  private readonly callers = new WeakMap<WebContents, IpcCaller>();
+  private readonly handlers = new Map<string, HostHandler>();
 
-  constructor(private readonly mainView: SessionView) {}
+  /** `onHandle` hears of every channel as it is registered. */
+  constructor(private readonly onHandle?: (channel: HostChannel, handler: HostHandler) => void) {}
 
-  handle(channel: HostChannel, handler: Handler): void {
+  handle(channel: HostChannel, handler: HostHandler): void {
     this.handlers.set(channel, handler);
-    ipcMain.handle(channel, (event, ...args) => handler(this.callerOf(event.sender), ...args));
+    this.onHandle?.(channel, handler);
   }
 
   /** Answer a window on another computer. */
@@ -27,13 +25,5 @@ export class HostIpc {
     const handler = this.handlers.get(channel);
     if (!handler) throw new Error("The other computer runs a different version of Birdsong.");
     return handler(caller, ...args);
-  }
-
-  private callerOf(contents: WebContents): IpcCaller {
-    const known = this.callers.get(contents);
-    if (known) return known;
-    const caller = localCaller(contents, this.mainView);
-    this.callers.set(contents, caller);
-    return caller;
   }
 }

@@ -1,17 +1,13 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { workingFolderRoot } from "./workingFolderRoot";
-import { BrowserWindow, ipcMain } from "electron";
-import { showFileContextMenu } from "../contextMenus/showFileContextMenu";
 import type { HostIpc } from "../ipc/HostIpc";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parsePersistedExplorer } from "../storage/parsePersistedExplorer";
 import { loadSessionExplorer, saveSessionExplorer } from "../storage/sessionExplorer";
-import { confirmUnsavedChanges } from "./confirmUnsavedChanges";
 import { listSessionDir } from "./listSessionDir";
 import { listSessionFiles } from "./listSessionFiles";
-import { pickSaveFile } from "./pickSaveFile";
-import { pickSessionFile } from "./pickSessionFile";
+import { menuPaths } from "./menuPaths";
 import { readSessionFile } from "./readSessionFile";
 import { registerFindInFilesIpc } from "./registerFindInFilesIpc";
 import { renameSessionFile } from "./renameSessionFile";
@@ -23,7 +19,7 @@ import { getGithubRepoUrl } from "../git/getGithubRepoUrl";
 import { readGitPatch } from "../git/readGitPatch";
 import type { GitDiffScope } from "../../shared/gitDiff";
 
-/** File explorer and editor channels. Returns the watcher to dispose on quit. */
+/** File explorer and editor channels any window can use. Returns the watcher to dispose on quit. */
 export function registerFileIpc(ipc: HostIpc, sessions: SessionManager): SessionFileWatcher {
   const watcher = new SessionFileWatcher((sessionId, folder) => {
     void sessions.workingFolders.pruneMissing(sessionId, folder);
@@ -61,9 +57,6 @@ export function registerFileIpc(ipc: HostIpc, sessions: SessionManager): Session
     ));
     return [...new Set(results.flatMap((result) => result.status === "fulfilled" ? result.value : []))];
   });
-  ipcMain.handle("files:pick", (event, sessionId: string) =>
-    pickSessionFile(BrowserWindow.fromWebContents(event.sender), cwdOf(sessionId)),
-  );
   ipc.handle("files:read", (_e, sessionId: string, relPath: string) =>
     readSessionFile(cwdOf(sessionId), relPath),
   );
@@ -72,26 +65,12 @@ export function registerFileIpc(ipc: HostIpc, sessions: SessionManager): Session
     (_e, sessionId: string, relPath: string, text: string, baseMtimeMs: number | null) =>
       writeSessionFile(cwdOf(sessionId), relPath, text, baseMtimeMs),
   );
-  const menuPaths = (sessionId: string, relPath: string) => {
-    const session = sessionOf(sessionId);
-    return { root: workingFolderRoot(session, relPath), file: path.resolve(session.cwd, relPath) };
-  };
-  ipc.handle("files:menuPaths", (_e, sessionId: string, relPath: string) => menuPaths(sessionId, relPath));
-  ipcMain.handle("files:contextMenu", (event, sessionId: string, relPath: string) => {
-    const { root, file } = menuPaths(sessionId, relPath);
-    return showFileContextMenu(BrowserWindow.fromWebContents(event.sender), root, file);
-  });
+  ipc.handle("files:menuPaths", (_e, sessionId: string, relPath: string) => menuPaths(sessionOf(sessionId), relPath));
   ipc.handle("files:rename", (_e, sessionId: string, relPath: string, name: string) =>
     renameSessionFile(workingFolderRoot(sessionOf(sessionId), relPath, true), relPath, name),
   );
   ipc.handle("files:trash", (caller, sessionId: string, relPath: string, unsaved: boolean) =>
     trashSessionFile(caller, workingFolderRoot(sessionOf(sessionId), relPath, true), relPath, unsaved),
-  );
-  ipcMain.handle("files:pickSave", (event, sessionId: string, suggested: string) =>
-    pickSaveFile(BrowserWindow.fromWebContents(event.sender), cwdOf(sessionId), suggested),
-  );
-  ipcMain.handle("files:confirmUnsaved", (event, names: string[]) =>
-    confirmUnsavedChanges(BrowserWindow.fromWebContents(event.sender), names),
   );
   ipc.handle("files:watch", (caller, sessionId: string) => {
     watcher.watch(sessionId, sessionOf(sessionId).workingFolders, caller);

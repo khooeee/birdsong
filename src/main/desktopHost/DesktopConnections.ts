@@ -1,6 +1,6 @@
-import { app } from "electron";
 import type { WebSocket } from "ws";
 import type { HostIpc } from "../ipc/HostIpc";
+import { currentPlatform } from "../platform/currentPlatform";
 import type { SessionManager } from "../sessions/SessionManager";
 import { DesktopConnection } from "./DesktopConnection";
 
@@ -12,7 +12,7 @@ export class DesktopConnections {
 
   accept(ws: WebSocket, { sessionId, overTailscale }: { sessionId?: string; overTailscale: boolean }): void {
     const { ipc, sessions } = this;
-    const connection = new DesktopConnection(ws, { ipc, sessions, sessionId, version: app.getVersion() });
+    const connection = new DesktopConnection(ws, { ipc, sessions, sessionId, version: currentPlatform.get().version });
     this.open.set(connection, { overTailscale });
     connection.closed.addEventListener("abort", () => this.open.delete(connection), { once: true });
   }

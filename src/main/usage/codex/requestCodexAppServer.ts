@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { createInterface } from "node:readline";
-import { app } from "electron";
 import { agentCli } from "../agentCli";
+import { currentPlatform } from "../../platform/currentPlatform";
 import { cliEnv } from "../../shellEnv/cliEnv";
 
 const TIMEOUT_MS = 30_000;
@@ -54,6 +54,6 @@ export async function requestCodexAppServer(method: string, params: unknown = {}
         finish(null, message.result);
       }
     });
-    send({ id: 1, method: "initialize", params: { clientInfo: { name: "birdsong", version: app.getVersion() } } });
+    send({ id: 1, method: "initialize", params: { clientInfo: { name: "birdsong", version: currentPlatform.get().version } } });
   });
 }

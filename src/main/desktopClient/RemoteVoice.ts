@@ -5,7 +5,7 @@ import type { VoiceConnectionEvent } from "../../shared/voiceConnectionEvent";
 import { voiceOff } from "../../shared/voiceOff";
 import type { VoiceStatus } from "../../shared/voiceStatus";
 import { keepWindowAwake } from "../lifecycle/keepWindowAwake";
-import { ensureMicAccess } from "../voice/ensureMicAccess";
+import { allowMic } from "../platform/electron/allowMic";
 import type { MicHolder } from "../voice/MicHolder";
 import type { HostAddress } from "./HostAddress";
 import { HostVoiceCall } from "./HostVoiceCall";
@@ -105,7 +105,7 @@ export class RemoteVoice {
     this.setStatus({ ...voiceOff, state: "connecting", micPaused, sessionId, sessionTitle: this.titleOf(sessionId) });
     this.deps.mic.take(this.stop);
     try {
-      await ensureMicAccess();
+      await allowMic();
     } catch (error) {
       if (run === this.run) this.finish(errorMessage(error));
       return;

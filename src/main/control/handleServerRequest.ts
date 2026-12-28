@@ -27,7 +27,7 @@ export type ServerContext = {
   hub: RemoteEventHub;
   voice: VoiceAgent;
   desktops: DesktopConnections;
-  openFiles: (paths: string[]) => void;
+  openFiles?: (paths: string[]) => void;
   devices: PushDevices;
   remoteEnabled: () => boolean;
 };
@@ -72,6 +72,7 @@ export async function handleServerRequest(
   if (req.method === "POST" && pathname === "/files/open") {
     // Local only: it acts on this computer's screen.
     if (!authorized || isRemoteRequest(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    if (!openFiles) return sendJson(res, 409, { error: "Birdsong runs without a window on this computer." });
     return handleOpenFiles(req, res, openFiles);
   }
   if (req.method === "GET" && pathname === "/agent-health/events") {

@@ -5,7 +5,7 @@ import type { Cores3Status } from "../../shared/cores3Status";
 import { isRecord } from "../../shared/isRecord";
 import { hasOwnPermissions } from "../lifecycle/hasOwnPermissions";
 import { keepWindowAwake } from "../lifecycle/keepWindowAwake";
-import { KeepAwake } from "../remote/KeepAwake";
+import { KeepAwake } from "../platform/electron/KeepAwake";
 import { adpcm } from "./adpcm";
 import { cores3Packets } from "./cores3Packets";
 import { Cores3Remote, type Cores3RemoteDeps } from "./Cores3Remote";

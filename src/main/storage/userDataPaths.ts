@@ -1,9 +1,9 @@
-import { app } from "electron";
 import * as path from "node:path";
+import { currentPlatform } from "../platform/currentPlatform";
 
 // Main sets Electron's userData path after imports run. Resolve it only when a path is requested.
 function dataPath(name: string) {
-  return () => path.join(app.getPath("userData"), name);
+  return () => path.join(currentPlatform.get().dataDir, name);
 }
 
 export const settingsDir = dataPath("settings");

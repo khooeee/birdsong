@@ -4,11 +4,11 @@ import { errorMessage } from "../../../shared/errorMessage";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
 import type { VoiceStatus } from "../../../shared/voiceStatus";
+import { currentPlatform } from "../../platform/currentPlatform";
 import type { SessionManager } from "../../sessions/SessionManager";
 import type { VoicePreferencesStore } from "../memory/VoicePreferencesStore";
 import { voiceHistory } from "../memory/voiceHistory";
 import { voiceVocabulary } from "../memory/voiceVocabulary";
-import { ensureMicAccess } from "../ensureMicAccess";
 import { voiceKeyStore } from "../voiceKeyStore";
 import { ackSound } from "./ackSound";
 import { DirectSpeaker } from "./DirectSpeaker";
@@ -78,7 +78,7 @@ export class DirectVoiceCall {
     this.key = await voiceKeyStore.read();
     if (this.ended) return;
     if (!this.key) throw new Error("Add your Inworld API key in Settings → Voice.");
-    if (desktopMic) await ensureMicAccess();
+    if (desktopMic) await currentPlatform.get().allowMic();
     const settings = this.deps.sessions.getSettings();
     const [preferences, recent] = await Promise.all([
       this.deps.preferences.read().catch(() => undefined),

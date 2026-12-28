@@ -1,4 +1,4 @@
-import { app } from "electron";
+import { currentPlatform } from "../platform/currentPlatform";
 import type { SessionState } from "../sessions/SessionState";
 import { githubHosts } from "./githubHosts";
 
@@ -11,6 +11,6 @@ export function watchGithubHosts(state: SessionState): void {
     if (changed.length) state.emitSessions();
   };
   // Signing in happens in a terminal, so look again when the user comes back.
-  app.on("browser-window-focus", () => void githubHosts.refresh());
+  currentPlatform.get().onReturn(() => void githubHosts.refresh());
   void githubHosts.refresh();
 }
