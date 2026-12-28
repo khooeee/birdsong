@@ -328,7 +328,7 @@ Birdsong on one computer can show the sessions of Birdsong on another, such as a
 
 Connections are saved. Open, rename or delete them in the same dialog, or open them from the **Window** menu. You can have several windows open at once.
 
-This computer's own window can be closed while another is open. Its sessions, crons and phone access keep running. Bring it back with **… → Show this Desktop**, **Window → This Computer** or a click on one of its notifications. Birdsong reopens the windows you had open last time, and closing the last one quits it.
+This computer's own window can be closed while another is open. Its sessions, crons and phone access keep running. Bring it back with **… → Show this Computer**, **Window → This Computer** or a click on one of its notifications. Birdsong reopens the windows you had open last time, and closing the last one quits it.
 
 In another computer's window:
 
