@@ -21,7 +21,8 @@ const manifest = {
   license,
   repository: "github:khooeee/birdsong",
   bin: { "birdsong-server": "assets/server/birdsong-server.mjs" },
-  engines: { node: ">=22.13" },
+  // The first with full-text search in its SQLite, which Find in History needs.
+  engines: { node: ">=22.16" },
   os: ["darwin", "linux"],
   dependencies: Object.fromEntries(serverPackages.map((name) => [name, dependencies[name]])),
   bundleDependencies: serverPackages,

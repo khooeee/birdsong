@@ -2,13 +2,13 @@
 
 ## Checks
 
-Run `npm run check` to check the apps your branch changed: a typecheck for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. Pass `desktop`, `ios`, `daylight` or `all` to choose. `npm run typecheck` checks desktop types and unused locals and parameters on their own.
+Run `npm run check` to check the apps your branch changed: a typecheck and a run of `birdsong-server` for desktop, a Simulator build for iOS and a Kotlin compile for Daylight. Pass `desktop`, `ios`, `daylight` or `all` to choose. `npm run typecheck` checks desktop types and unused locals and parameters on their own.
 
 `scripts/shot-ios.sh` builds the iOS app, launches it in the Simulator and saves one screenshot once the screen settles. Arguments after the options go to the app as launch arguments.
 
 ## Releasing
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds an Apple Silicon DMG and an x64 Ubuntu `.deb`, then publishes both to a GitHub Release.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds an Apple Silicon DMG, an x64 Ubuntu `.deb` and `birdsong-server.tgz` for both systems, then publishes them to a GitHub Release. `npm run server:make` builds the last one locally, in `out/make/server/`.
 
 ```bash
 # Keep package.json version in sync with the tag when you can

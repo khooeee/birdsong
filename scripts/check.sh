@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks the apps this branch touched: a typecheck for desktop, a Simulator
-# build for iOS, a Kotlin compile for Daylight and a PlatformIO build for CoreS3.
-# It never launches an app.
+# Checks the apps this branch touched: a typecheck for desktop, with a run of
+# birdsong-server in a throwaway folder, a Simulator build for iOS, a Kotlin
+# compile for Daylight and a PlatformIO build for CoreS3. It never launches an app.
 #
 #   scripts/check.sh                   apps changed since origin/main, plus uncommitted files
 #   scripts/check.sh desktop ios ...   just these (desktop, ios, daylight, cores3 or all)
@@ -82,7 +82,7 @@ buildCores3() {
 
 desktop=no ios=no daylight=no cores3=no
 if [ $# -eq 0 ]; then
-  touched '^(src/|package(-lock)?\.json|tsconfig\.json|vite\..*|forge\.config\.ts|index\.html)' && desktop=yes
+  touched '^(src/|assets/server/|package(-lock)?\.json|tsconfig\.json|vite\..*|forge\.config\.ts|index\.html)' && desktop=yes
   touched '^ios/' && ios=yes
   touched '^daylight-dc-1/' && daylight=yes
   touched '^cores3/' && cores3=yes
@@ -102,7 +102,7 @@ if [ $desktop$ios$daylight$cores3 = nononono ]; then
   echo "No app code changed, so there is nothing to check."
   exit 0
 fi
-[ $desktop = yes ] && step "desktop typecheck" checkDesktop
+[ $desktop = yes ] && step "desktop typecheck" checkDesktop && step "server build" npm run -s server:build && step "server check" node scripts/check-server.mjs
 [ $ios = yes ] && step "iOS Simulator build" buildIos
 [ $daylight = yes ] && step "Daylight Kotlin compile" compileDaylight
 [ $cores3 = yes ] && step "CoreS3 PlatformIO build" buildCores3

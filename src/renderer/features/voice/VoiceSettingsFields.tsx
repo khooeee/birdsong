@@ -25,7 +25,7 @@ export function VoiceSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
       ) : (
         <div className="settings-note">
           Voice uses the Inworld API key saved on {remoteComputer}
-          {keyInfo?.hasKey === false && ", which has none yet. Add it there in Settings → Voice"}.
+          {keyInfo?.hasKey === false && ", which has none yet. Add it there in Settings → Voice, or with birdsong-server key voice"}.
         </div>
       )}
       <VoiceNameField

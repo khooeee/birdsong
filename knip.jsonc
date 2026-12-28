@@ -7,7 +7,10 @@
     // Pi extension loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
     "assets/pi-mcp/*.js",
     // The `birdsong` command, run from a terminal.
-    "assets/cli/*.mjs"
+    "assets/cli/*.mjs",
+    // `birdsong-server` and its worker threads, bundled by vite.server.config.ts.
+    "assets/server/*.mjs",
+    "src/server.ts"
   ],
   // ACP adapters are spawned as `node <bin>` at runtime, never imported. The last is our own Forge plugin in scripts/.
   "ignoreDependencies": ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp", "start-as-own-app"],

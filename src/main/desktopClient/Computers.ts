@@ -42,7 +42,7 @@ export class Computers {
   /** Save a pairing link. A new link to a known address replaces the old one, such as after its token was rotated. */
   async add(link: string, name: string): Promise<string> {
     const address = parsePairingLink(link);
-    if (!address) throw new Error("That isn't a pairing link. Copy it from Settings → Mobile on the other computer.");
+    if (!address) throw new Error("That isn't a pairing link. Copy it from Settings → Mobile or birdsong-server pair on the other computer.");
     if (address.token === this.ownToken()) throw new Error("That link is for this computer. Copy it on the other one.");
     const known = this.saved.find((entry) => {
       const saved = parsePairingLink(entry.link);

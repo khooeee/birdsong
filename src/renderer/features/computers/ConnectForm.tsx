@@ -30,7 +30,7 @@ export function ConnectForm({ linkRef, onConnected, onCancel }: {
   return (
     <form className="connect-form" onSubmit={(event) => void submit(event)}>
       <ol>
-        <li>On the other computer, open Settings → Mobile in Birdsong.</li>
+        <li>On the other computer, open Settings → Mobile in Birdsong. If it runs birdsong-server, run <code>birdsong-server pair</code> in a terminal instead.</li>
         <li>Allow access over Tailscale, or on the local network if both computers are on it.</li>
         <li>Copy the pairing link and paste it here.</li>
       </ol>

@@ -38,7 +38,7 @@ final class PairingScannerViewController: UIViewController {
         view.addSubview(scanner.view)
         scanner.didMove(toParent: self)
 
-        hint.text = "Point at the QR code in Birdsong Settings → Mobile on your desktop."
+        hint.text = "Point at the QR code in Birdsong Settings → Mobile on your desktop, or from birdsong-server pair."
         hint.font = .preferredFont(forTextStyle: .callout)
         hint.adjustsFontForContentSizeCategory = true
         hint.textColor = .white
@@ -86,7 +86,7 @@ final class PairingScannerViewController: UIViewController {
         }
         guard !codes.isEmpty else { return }
         guard let link = codes.first(where: { ServerConfig(link: $0) != nil }) else {
-            return showHint("That isn't a Birdsong QR code. Open Birdsong Settings → Mobile on your desktop and click Show QR Code.")
+            return showHint("That isn't a Birdsong QR code. Open Birdsong Settings → Mobile on your desktop and click Show QR Code, or run birdsong-server pair.")
         }
         finished = true
         scanner.stopScanning()
