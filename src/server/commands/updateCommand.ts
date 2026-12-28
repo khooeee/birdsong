@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync } from "node:fs";
+import { accessSync, constants, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { packageRoot } from "../platform/packageRoot";
 import { askServer } from "../requests/askServer";
@@ -33,6 +33,9 @@ async function install(root: string, version: string): Promise<void> {
   const url = `${RELEASES}/download/v${version}/birdsong-server.tgz`;
   const { ok } = await fetch(url, { method: "HEAD" });
   if (!ok) throw new Error(`There is no birdsong-server ${version} to download from ${RELEASES}.`);
+  if (!canReplace(root)) {
+    throw new Error(`Another account installed this copy. Update it with:\n  sudo npm install -g ${url}\n  birdsong-server service install`);
+  }
   const wasRunning = !!(await askServer("stop", [], { untilExit: true }));
   // `<prefix>/lib/node_modules/@khooeee/birdsong-server`: update this copy, wherever npm's default is.
   const prefix = dirname(dirname(dirname(dirname(root))));
@@ -46,6 +49,15 @@ async function install(root: string, version: string): Promise<void> {
   }
   if (!installed) throw new Error(`Could not install version ${version}, so ${BIRDSONG_VERSION} is still here.`);
   console.log(`Updated from ${BIRDSONG_VERSION} to ${version}.`);
+}
+
+function canReplace(root: string): boolean {
+  try {
+    accessSync(dirname(root), constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** GitHub answers with a redirect to the latest release's page, which ends in its tag. */

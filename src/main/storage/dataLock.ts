@@ -3,6 +3,8 @@ import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
 const SQLITE_BUSY = 5;
+/** A Birdsong that is just quitting still holds the lock for a moment. */
+const WAIT_MS = 2_000;
 
 let held: DatabaseSync | null = null;
 
@@ -18,6 +20,7 @@ export const dataLock = {
     mkdirSync(dataDir, { recursive: true });
     const database = new DatabaseSync(join(dataDir, "in-use.db"));
     try {
+      database.exec(`PRAGMA busy_timeout = ${WAIT_MS}`);
       database.exec("BEGIN EXCLUSIVE");
     } catch (error) {
       database.close();
