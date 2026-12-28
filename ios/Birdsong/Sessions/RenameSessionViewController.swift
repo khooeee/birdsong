@@ -7,6 +7,7 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
     private let textView = UITextView()
     private let errorLabel = FormErrorLabel()
     private var isSaving = false
+    private var hasSelectedTitle = false
     private lazy var saveButton = UIBarButtonItem(
         title: "Save",
         primaryAction: UIAction { [weak self] _ in self?.save() }
@@ -51,6 +52,13 @@ final class RenameSessionViewController: UIViewController, UITextViewDelegate {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         textView.becomeFirstResponder()
+    }
+
+    /// The whole title starts selected, so typing replaces it. Refocusing the field later keeps the cursor.
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        guard !hasSelectedTitle else { return }
+        hasSelectedTitle = true
+        textView.selectedRange = NSRange(location: 0, length: (textView.text as NSString).length)
     }
 
     func textViewDidChange(_ textView: UITextView) {
