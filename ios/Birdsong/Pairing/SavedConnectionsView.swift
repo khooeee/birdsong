@@ -1,7 +1,7 @@
 import UIKit
 
 /// The pairing form's saved connections: tap one to switch to it, or rename or delete it with the buttons beside it.
-/// Hidden while there are none. The buttons sit well apart, so a tap doesn't land on a neighbor.
+/// Hidden while there are none. Every button is at least two lines of text high, so it is easy to hit.
 final class SavedConnectionsView: UIStackView {
     var onSelect: ((ServerConfig) -> Void)?
     var onRename: ((ServerConfig) -> Void)?
@@ -14,7 +14,7 @@ final class SavedConnectionsView: UIStackView {
         self.connections = connections
         super.init(frame: .zero)
         axis = .vertical
-        spacing = 28
+        spacing = 16
         render()
     }
 
@@ -29,7 +29,6 @@ final class SavedConnectionsView: UIStackView {
         header.text = "Saved connections"
         header.font = .preferredFont(forTextStyle: .headline)
         addArrangedSubview(header)
-        setCustomSpacing(16, after: header)
         connections.forEach { addArrangedSubview(row($0)) }
         buttons.forEach { $0.isEnabled = isEnabled }
     }
@@ -48,8 +47,11 @@ final class SavedConnectionsView: UIStackView {
         buttons += [select, rename, delete]
 
         let row = UIStackView(arrangedSubviews: [select, rename, delete])
-        row.spacing = 16
-        row.alignment = .center
+        row.spacing = 8
+        row.setCustomSpacing(0, after: rename)
+        // Two lines of text and the button's padding, growing with the user's text size.
+        let height = UIFontMetrics(forTextStyle: .body).scaledValue(for: 60)
+        row.heightAnchor.constraint(greaterThanOrEqualToConstant: height).isActive = true
         return row
     }
 
@@ -58,7 +60,7 @@ final class SavedConnectionsView: UIStackView {
         configuration.image = UIImage(systemName: symbol)
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in onTap() })
         button.accessibilityLabel = label
-        button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        button.widthAnchor.constraint(equalToConstant: 56).isActive = true
         return button
     }
 }
