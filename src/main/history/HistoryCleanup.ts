@@ -1,9 +1,9 @@
-import { shell } from "electron";
 import * as path from "node:path";
 import { formatBytes } from "../../shared/formatBytes";
 import type { HistoryLimits } from "../../shared/historyLimits";
 import type { HistoryStatus } from "../../shared/historyStatus";
 import { getAppSettings } from "../appSettings";
+import { currentPlatform } from "../platform/currentPlatform";
 import type { SessionDeps } from "../sessions/SessionDeps";
 import type { SessionFind } from "../sessions/SessionFind";
 import { softCloseSession } from "../sessions/softCloseSession";
@@ -86,7 +86,7 @@ export class HistoryCleanup {
     const stayed = new Set(plan.sessions.filter(({ id }) => !moved.has(id)).flatMap(({ images }) => images));
     for (const name of plan.images) {
       if (stayed.has(name)) continue;
-      await shell.trashItem(path.join(imagesDir(), name))
+      await currentPlatform.get().trash(path.join(imagesDir(), name))
         .catch((error) => console.warn("[history] Could not move an image to the Trash:", error));
     }
     this.find.compact();
@@ -103,7 +103,7 @@ export class HistoryCleanup {
       for (const { id } of sessions) {
         // Skip a session opened since the scan; it was just used.
         if (this.stopped || this.deps.state.sessions.has(id)) continue;
-        await shell.trashItem(sessionDir(id));
+        await currentPlatform.get().trash(sessionDir(id));
         moved.add(id);
       }
     } catch (error) {

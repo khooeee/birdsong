@@ -1,7 +1,7 @@
 import { systemPreferences } from "electron";
 
 /** On macOS, ask for (or confirm) microphone access before the renderer opens the mic. */
-export async function ensureMicAccess(): Promise<void> {
+export async function allowMic(): Promise<void> {
   if (process.platform !== "darwin") return;
   const status = systemPreferences.getMediaAccessStatus("microphone");
   if (status === "granted") return;

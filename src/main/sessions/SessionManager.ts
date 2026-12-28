@@ -132,11 +132,11 @@ export class SessionManager {
     this.usageLimits.start();
   }
 
-  /** Warm the last agent, match Home and maybe resume interrupted sessions after the window is on screen. */
-  startAfterPaint(): void {
+  /** Warm the last agent, match Home and maybe resume interrupted sessions. The desktop app waits for its window. */
+  startBackground({ resume }: { resume: boolean }): void {
     this.agents.ensureWarm(getAppSettings().lastCwd);
     void this.home.sync().catch(console.error);
-    if (getAppSettings().resumeOnLaunch) void this.resumeInterrupted().catch(console.error);
+    if (resume) void this.resumeInterrupted().catch(console.error);
   }
 
   persist(): Promise<void> {

@@ -1,11 +1,11 @@
 import os from "node:os";
-import { app } from "electron";
 import type { Logger, Tracer } from "@opentelemetry/api";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-proto";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
+import { currentPlatform } from "../platform/currentPlatform";
 
 const SCOPE = "birdsong";
 
@@ -13,7 +13,7 @@ const SCOPE = "birdsong";
 export function startOtlpExport(endpoint: string): { tracer: Tracer; logger: Logger; stop: () => Promise<void> } {
   const resource = resourceFromAttributes({
     "service.name": "birdsong",
-    "service.version": app.getVersion(),
+    "service.version": currentPlatform.get().version,
     // macOS adds `.local` on some networks; without it the name matches the Mac's CPU and memory metrics.
     "host.name": os.hostname().replace(/\.local$/, ""),
   });

@@ -1,4 +1,3 @@
-import { powerMonitor } from "electron";
 import { githubPullRequest } from "../../shared/githubPullRequest";
 import type { PullRequestSnooze } from "../../shared/pullRequestSnooze";
 import type { SessionSnooze } from "../../shared/sessionSnooze";
@@ -14,6 +13,7 @@ import { sessionTitleLine } from "../../shared/sessionTitleLine";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
+import { currentPlatform } from "../platform/currentPlatform";
 import type { ManagedSession } from "./ManagedSession";
 import type { SessionPullRequests } from "./SessionPullRequests";
 import type { SessionDeps } from "./SessionDeps";
@@ -32,6 +32,7 @@ const TIME_RECHECK_MS = 60_000;
 export class SessionSnoozes {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running = false;
+  private stopWaking: (() => void) | undefined;
   /** Watches that can end at once wait for the desktop to be able to play the sound. */
   private watchesReady = false;
   private checkQueued = false;
@@ -71,7 +72,7 @@ export class SessionSnoozes {
   start(): void {
     if (this.running) return;
     this.running = true;
-    powerMonitor.on("resume", this.resume);
+    this.stopWaking = currentPlatform.get().onWake(this.resume);
     this.finishes.start();
     this.check();
   }
@@ -88,7 +89,7 @@ export class SessionSnoozes {
   stop(): void {
     this.running = false;
     this.watchesReady = false;
-    powerMonitor.off("resume", this.resume);
+    this.stopWaking?.();
     this.finishes.stop();
     clearTimeout(this.timer);
     this.timer = undefined;

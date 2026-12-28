@@ -1,6 +1,6 @@
-import { app } from "electron";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
+import { currentPlatform } from "../platform/currentPlatform";
 import { isStartupMark, type StartupMark } from "../../shared/startupMark";
 
 type StartupEntry = { mark: StartupMark; ms: number };
@@ -11,7 +11,7 @@ let launch: "dev" | "packaged" = "packaged";
 
 function writeStartupTimings(): void {
   try {
-    const file = path.join(app.getPath("userData"), "startup-timings.json");
+    const file = path.join(currentPlatform.get().dataDir, "startup-timings.json");
     writeFileSync(file, `${JSON.stringify({ launch, pid: process.pid, startedAt, marks }, null, 2)}\n`);
   } catch {
     // A failed timing write must not block launch.

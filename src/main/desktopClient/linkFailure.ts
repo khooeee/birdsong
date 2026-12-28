@@ -7,15 +7,15 @@ export type LinkRefusal = { status: number } | { error: Error } | null;
 export function linkFailure(name: string, address: HostAddress, reason: LinkRefusal): string {
   if (reason && "status" in reason) {
     const { status } = reason;
-    if (status === 401) return `The pairing link no longer works. Copy a new one from Settings → Mobile on ${name}, then connect again.`;
-    if (status === 403) return `${name} doesn't allow other devices. Turn that on in Settings → Mobile on ${name}.`;
+    if (status === 401) return `The pairing link no longer works. Copy a new one from Settings → Mobile on ${name}, or run birdsong-server pair there, then connect again.`;
+    if (status === 403) return `${name} doesn't allow other devices. Turn that on in Settings → Mobile on ${name}, or with birdsong-server tailscale on or local on.`;
     if (status === 404) return `${name} runs an older Birdsong. Update Birdsong on ${name}.`;
-    if (status === 502) return `Birdsong isn't open on ${name}.`;
+    if (status === 502) return `Birdsong isn't running on ${name}.`;
   }
   const detail = reason && "error" in reason && /certificate/i.test(reason.error.message)
-    ? "Its certificate changed, so copy a new pairing link from Settings → Mobile there."
+    ? "Its certificate changed, so copy a new pairing link from Settings → Mobile or birdsong-server pair there."
     : address.certificate
-      ? "Check that both computers are on the same network and Birdsong is open there."
-      : "Check that Tailscale is on for both computers and Birdsong is open there.";
+      ? "Check that both computers are on the same network and Birdsong is running there."
+      : "Check that Tailscale is on for both computers and Birdsong is running there.";
   return `Can't reach ${name}. ${detail}`;
 }

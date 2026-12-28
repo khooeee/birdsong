@@ -6,8 +6,7 @@ import type { RemoteStatus } from "../../shared/remoteStatus";
 import type { DesktopConnections } from "../desktopHost/DesktopConnections";
 import type { SessionManager } from "../sessions/SessionManager";
 import type { VoiceAgent } from "../voice/VoiceAgent";
-import { CrashRecovery } from "../lifecycle/CrashRecovery";
-import { KeepAwake } from "../remote/KeepAwake";
+import { currentPlatform } from "../platform/currentPlatform";
 import { RemoteEventHub } from "../remote/RemoteEventHub";
 import { BadgePush } from "../push/BadgePush";
 import { PushSender } from "../push/PushSender";
@@ -23,6 +22,16 @@ import { LanServer } from "./LanServer";
 import { liveControlEndpoint } from "./liveControlEndpoint";
 import { loadRemoteToken } from "./loadRemoteToken";
 
+type Deps = {
+  sessions: SessionManager;
+  voice: VoiceAgent;
+  desktops: DesktopConnections;
+  /** Left out where there is no screen to open them on. */
+  openFiles?: (paths: string[]) => void;
+  /** Told whether access is on for other devices, which then rely on this program running. */
+  onReachable?: (reachable: boolean) => void;
+};
+
 type ControlSettings = Pick<AppSettings, "remoteEnabled" | "controlPort" | "tailscaleServePort" | "lanEnabled" | "lanPort">;
 
 /**
@@ -35,8 +44,6 @@ export class ControlServer {
   private hub: RemoteEventHub;
   /** Shared push sender; turn and cron alerts both go through it. */
   readonly push: PushSender;
-  readonly crashRecovery = new CrashRecovery([process.execPath, ...process.argv.slice(1)]);
-  private keepAwake = new KeepAwake();
   private server: Server | null = null;
   private lan = new LanServer();
   /** Local scripts' token is `endpoint.token`; this one is the iOS app's. */
@@ -49,12 +56,8 @@ export class ControlServer {
   private error: string | null = null;
   private applying = Promise.resolve();
 
-  constructor(
-    private sessions: SessionManager,
-    private voice: VoiceAgent,
-    private desktops: DesktopConnections,
-    private openFiles: (paths: string[]) => void,
-  ) {
+  constructor(private readonly deps: Deps) {
+    const { sessions } = deps;
     this.hub = new RemoteEventHub(sessions);
     this.push = new PushSender(sessions);
     new TurnPush(sessions, this.push);
@@ -73,10 +76,10 @@ export class ControlServer {
 
   stop(): Promise<void> {
     return this.enqueue(async () => {
-      this.keepAwake.set(false);
+      currentPlatform.get().keepAwake(false);
       await this.lan.close();
       await this.close();
-      this.crashRecovery.set(false);
+      this.deps.onReachable?.(false);
       liveControlEndpoint.set(null);
     });
   }
@@ -109,8 +112,8 @@ export class ControlServer {
 
   private async reconcile(settings: ControlSettings): Promise<void> {
     const { remoteEnabled, controlPort, tailscaleServePort, lanEnabled, lanPort } = settings;
-    this.crashRecovery.set((remoteEnabled || lanEnabled) && process.env.BIRDSONG_CONTROL !== "0");
-    if (!remoteEnabled) this.desktops.closeAll({ onlyTailscale: true });
+    this.deps.onReachable?.((remoteEnabled || lanEnabled) && process.env.BIRDSONG_CONTROL !== "0");
+    if (!remoteEnabled) this.deps.desktops.closeAll({ onlyTailscale: true });
     this.remoteEnabled = remoteEnabled;
     this.tailscaleServePort = tailscaleServePort;
     this.lanEnabled = lanEnabled;
@@ -145,7 +148,7 @@ export class ControlServer {
   /** Only while a remote device can connect on its configured port, not a random fallback. */
   private updateKeepAwake(): void {
     const tailscale = this.remoteEnabled && this.endpoint?.port === this.wantedPort;
-    this.keepAwake.set(tailscale || this.lan.listening);
+    currentPlatform.get().keepAwake(tailscale || this.lan.listening);
   }
 
   /** One failed task must not wedge the ones after it. */
@@ -159,7 +162,7 @@ export class ControlServer {
     this.remoteToken = await createRemoteToken();
     // The phone's open event streams were authorized with the old token; local ones just reconnect.
     this.hub.closeAll();
-    this.desktops.closeAll();
+    this.deps.desktops.closeAll();
   }
 
   /** A busy fixed port (e.g. another Birdsong build) still leaves agents a random one. */
@@ -178,11 +181,8 @@ export class ControlServer {
       localToken: this.endpoint?.token ?? "",
       remoteToken: this.remoteToken,
       baseUrl: this.endpoint?.spec ?? "http://127.0.0.1/",
-      sessions: this.sessions,
+      ...this.deps,
       hub: this.hub,
-      voice: this.voice,
-      desktops: this.desktops,
-      openFiles: this.openFiles,
       devices: this.push.devices,
       remoteEnabled: () => this.remoteEnabled,
     }));
@@ -210,7 +210,7 @@ export class ControlServer {
     if (endpoint) await clearControlFile(endpoint);
     if (!server) return;
     this.hub.closeAll();
-    this.desktops.closeAll();
+    this.deps.desktops.closeAll();
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

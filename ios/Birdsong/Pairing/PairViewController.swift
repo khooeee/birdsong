@@ -62,6 +62,8 @@ final class PairViewController: UIViewController {
         command it shows.
         4. Under the one you ticked, click "Show QR Code" and scan it with the button below, or click Copy next to the \
         pairing link and paste it here.
+
+        If the computer runs birdsong-server, run birdsong-server pair in its terminal instead.
         """
 
         linkField.placeholder = "birdsong://…"
@@ -194,7 +196,7 @@ final class PairViewController: UIViewController {
             return
         }
         guard let config = ServerConfig(link: linkField.text ?? "", name: nameField.text) else {
-            errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings → Mobile."
+            errorLabel.text = "That isn't a Birdsong link. Copy it from Birdsong's Settings → Mobile or birdsong-server pair."
             return
         }
         connect(config)

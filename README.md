@@ -229,7 +229,7 @@ If a scheduled run can't start (for example, the workflow was renamed, the folde
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title. `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without a title, the cron list and failure alerts use the workflow name or the first line of the prompt.
-- Crons only run while Birdsong is open. Runs missed while the app was closed or the computer was asleep are skipped.
+- Crons only run while Birdsong is open, or all the time on [`birdsong-server`](#birdsong-without-a-window). Runs missed while the app was closed or the computer was asleep are skipped.
 - When a run fails and macOS can't show a native notification, Birdsong shows a small popup in the top-right corner instead. It stays until you click it (opens the session) or dismiss it, and never takes focus.
 
 ## Workflows
@@ -340,6 +340,39 @@ In another computer's window:
 - If the connection drops, the window keeps what it showed, says so and catches up once it is back.
 
 Both computers need the same version of Birdsong. If they differ, the window says which versions they run.
+
+## Birdsong without a window
+
+`birdsong-server` runs Birdsong on a computer with no screen, or one you only reach from other devices. The iPhone and Daylight apps and [Birdsong on another computer](#another-computer) connect to it as they do to the desktop app. It runs on macOS and Ubuntu and needs **Node.js 22.16+** and your [agent CLIs](#prerequisites).
+
+```bash
+npm install -g https://github.com/khooeee/birdsong/releases/latest/download/birdsong-server.tgz
+birdsong-server service install   # keep it running in the background
+birdsong-server tailscale on      # or: birdsong-server local on
+```
+
+If npm says it may not write there, add `--prefix ~/.local` and put `~/.local/bin` on your `PATH`. The last command shows a QR code and a pairing link for your devices. For Tailscale it also shows a `tailscale serve` command to run once. No other device can connect until you turn one of the two on.
+
+| Command | What it does |
+| --- | --- |
+| `birdsong-server` | Runs in this terminal until Ctrl+C, without the background service |
+| `status` | Shows how it is set up |
+| `pair` | Shows the QR codes and pairing links again |
+| `tailscale on\|off`, `local on\|off` | Lets devices connect over Tailscale, or on the same network. `--port` changes the port |
+| `new-link` | Replaces the pairing links, so every device has to pair again |
+| `key voice` | Asks for your Inworld API key, for voice |
+| `key iphone <file.p8>`, `key android <file.json>` | Saves the key for [phone alerts](#alerts-when-a-turn-finishes). The iPhone's also needs `--key-id` and `--team-id` |
+| `service install\|start\|remove` | Sets up the background service, starts it again after `stop`, or removes it |
+| `update [version]` | Installs the latest version, or the one that matches Birdsong on another computer |
+| `stop` | Saves everything and stops |
+
+- **Shared with the desktop app:** it opens the same sessions, settings, crons and paired devices as the desktop app on that computer. Only one of them runs at a time, so quit one before you start the other.
+- **Restarts:** on Ubuntu the service starts with the computer. On a Mac it starts when you log in. Sessions that were working go on after `stop`, `update`, a restart of the computer or most crashes. After a power cut or a forced kill they come back but wait for your next message.
+- **Keys:** there is no unlocked keychain to use, so the voice and alert keys are in files only your account can read. Enter them once more even if the desktop app has them.
+- **Settings:** change the rest from Birdsong on another computer, or edit the files in the data folder's `settings/` while the server is stopped.
+- **Crons** always run on schedule there.
+
+From a source checkout, `npm run server` builds and runs it.
 
 ## iOS app
 

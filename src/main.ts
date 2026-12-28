@@ -5,50 +5,46 @@ import { applyAppIcon } from "./main/lifecycle/applyAppIcon";
 import { installAboutPanel } from "./main/lifecycle/installAboutPanel";
 import { installDockBadge } from "./main/lifecycle/installDockBadge";
 import { installImageProtocol } from "./main/images/installImageProtocol";
-import { SessionManager } from "./main/sessions/SessionManager";
 import { installQuitHandler } from "./main/lifecycle/installQuitHandler";
 import { confirmQuit } from "./main/lifecycle/confirmQuit";
 import { installSingleInstanceLock } from "./main/lifecycle/installSingleInstanceLock";
 import { installStdioGuards } from "./main/lifecycle/installStdioGuards";
 import { reportMainError } from "./main/lifecycle/reportMainError";
-import { ControlServer } from "./main/control/ControlServer";
 import { Cores3Link } from "./main/cores3/Cores3Link";
 import { Cores3Sessions } from "./main/cores3/Cores3Sessions";
 import { registerCores3Ipc } from "./main/cores3/registerCores3Ipc";
 import { startCores3Call } from "./main/cores3/startCores3Call";
-import { CronScheduler } from "./main/crons/CronScheduler";
-import { notifyCronFailed } from "./main/crons/notifyCronFailed";
-import { WaitingAlerts } from "./main/notifications/WaitingAlerts";
-import { registerCronIpc } from "./main/crons/registerCronIpc";
-import { runCron } from "./main/crons/runCron";
 import { Computers } from "./main/desktopClient/Computers";
 import { registerComputersIpc } from "./main/desktopClient/registerComputersIpc";
-import { DesktopConnections } from "./main/desktopHost/DesktopConnections";
-import { HostIpc } from "./main/ipc/HostIpc";
 import { registerIpc } from "./main/registerIpc";
-import { registerHomeIpc } from "./main/home/registerHomeIpc";
-import { registerWorkflowIpc } from "./main/workflows/registerWorkflowIpc";
-import { registerFileIpc } from "./main/files/registerFileIpc";
+import { Engine } from "./main/engine/Engine";
+import { ownWindowIpc } from "./main/ipc/ownWindowIpc";
+import { CrashRecovery } from "./main/lifecycle/CrashRecovery";
+import { ownWindowAlerts } from "./main/notifications/ownWindowAlerts";
+import { currentPlatform } from "./main/platform/currentPlatform";
+import { electronPlatform } from "./main/platform/electron/electronPlatform";
+import { registerFileWindowIpc } from "./main/files/registerFileWindowIpc";
+import { registerVoiceWindowIpc } from "./main/voice/registerVoiceWindowIpc";
+import { registerWorkflowFileIpc } from "./main/workflows/registerWorkflowFileIpc";
 import { registerTerminalCommandIpc } from "./main/terminalCommand/registerTerminalCommandIpc";
 import { FileOpenQueue } from "./main/files/FileOpenQueue";
 import { installFinderOpen } from "./main/files/installFinderOpen";
-import type { SessionFileWatcher } from "./main/files/SessionFileWatcher";
 import { buildAppMenu } from "./main/appMenu/buildAppMenu";
 import { refreshSessionMenuItems } from "./main/appMenu/refreshSessionMenuItems";
 import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { MicHolder } from "./main/voice/MicHolder";
-import { VoiceAgent } from "./main/voice/VoiceAgent";
-import { registerVoiceIpc } from "./main/voice/registerVoiceIpc";
 import { shellEnv } from "./main/shellEnv/shellEnv";
-import { telemetry } from "./main/telemetry/telemetry";
 import { encryptedSecretFile } from "./main/storage/encryptedSecretFile";
+import { dataLock } from "./main/storage/dataLock";
 import { computersPath, settingsDir } from "./main/storage/userDataPaths";
 import { afterFirstPaint } from "./main/lifecycle/afterFirstPaint";
 import { startupTimings } from "./main/lifecycle/startupTimings";
 import { AppWindows } from "./main/windows/AppWindows";
 import { errorMessage } from "./shared/errorMessage";
 
-installStdioGuards((error) => reportMainError(error, () => control.crashRecovery.armed));
+currentPlatform.set(electronPlatform);
+const crashRecovery = new CrashRecovery([process.execPath, ...process.argv.slice(1)]);
+installStdioGuards((error) => reportMainError(error, () => crashRecovery.armed));
 
 app.setName("Birdsong");
 const userData = path.join(app.getPath("appData"), "Birdsong");
@@ -58,13 +54,26 @@ startupTimings.setLaunch(Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL));
 startupTimings.mark("main.loaded");
 installImageProtocol();
 
-const sessions = new SessionManager();
-const ipc = new HostIpc(sessions.views.main);
+const mic = new MicHolder();
+const engine: Engine = new Engine({
+  // With no window open the app is starting or quitting.
+  cronsMayRun: () => windows.front !== null,
+  onReachable: (reachable) => crashRecovery.set(reachable),
+  getWindow: () => windows.own.current,
+  mic,
+  onHandle: ownWindowIpc(() => engine.sessions.views.main),
+  openFiles: (paths) => fileOpens.add(paths),
+  showAlert: (alert) => showAlert(alert),
+  // Keep command availability and the Word Wrap checkmark in sync with settings.
+  onSettings: (patch) => {
+    if (patch.railMode !== undefined || patch.editorWordWrap !== undefined) refreshMenus();
+  },
+});
+const { sessions, voice, control } = engine;
 const computers = new Computers(
   encryptedSecretFile(computersPath, "computers", "the connections to other computers"),
   () => control.mobileToken,
 );
-const mic = new MicHolder();
 const windows = new AppWindows({
   sessions,
   computers,
@@ -76,15 +85,8 @@ const windows = new AppWindows({
   onMenuState: () => refreshMenus(),
   onChanged: () => buildAppMenu(menuOptions),
 });
+const showAlert = ownWindowAlerts(sessions, windows.own);
 const getOwnWindow = () => windows.own.current;
-const crons = new CronScheduler((job, at) => {
-  if (!windows.front) return;
-  void runCron(sessions, job, at).then(({ sessionId, error }) => {
-    if (error) notifyCronFailed(job, at, { error, sessionId }, { sessions, push: control.push, ownWindow: windows.own });
-  });
-});
-let fileWatcher: SessionFileWatcher | null = null;
-const voice = new VoiceAgent({ sessions, getWindow: getOwnWindow, mic });
 const cores3Sessions = new Cores3Sessions(sessions);
 const cores3 = new Cores3Link({
   sessions: cores3Sessions,
@@ -94,10 +96,6 @@ const cores3 = new Cores3Link({
   onStatus: (status) => getOwnWindow()?.webContents.send("cores3:status", status),
 });
 const fileOpens = new FileOpenQueue(sessions, windows.own);
-const desktops = new DesktopConnections(ipc, sessions);
-const control = new ControlServer(sessions, voice, desktops, (paths) => fileOpens.add(paths));
-new WaitingAlerts(sessions, control.push, windows.own);
-sessions.setObserver(voice.observer);
 
 const menuOptions: AppMenuOptions = {
   getWindow: () => windows.front,
@@ -140,6 +138,11 @@ if (installSingleInstanceLock(() => windows.front)) {
   void shellEnv.get();
   app.on("ready", () => {
     try {
+      if (!dataLock.take(userData)) {
+        dialog.showErrorBox("Birdsong server is running on this computer", "It has your sessions open, and only one program can use them at a time. Run “birdsong-server stop” in a terminal, then open Birdsong again.");
+        app.exit(1);
+        return;
+      }
       mkdirSync(settingsDir(), { recursive: true, mode: 0o700 });
     } catch (error) {
       dialog.showErrorBox("Could not open Birdsong settings", errorMessage(error));
@@ -149,25 +152,18 @@ if (installSingleInstanceLock(() => windows.front)) {
     startupTimings.mark("app.ready");
     applyAppIcon();
     installAboutPanel();
-    registerIpc({ ipc, sessions, control, windows, refreshMenus });
-    registerVoiceIpc(ipc, voice, getOwnWindow);
+    engine.register();
+    registerIpc({ sessions, control, windows });
+    registerVoiceWindowIpc(voice, getOwnWindow);
     registerCores3Ipc(cores3, getOwnWindow);
-    registerHomeIpc(ipc, sessions);
-    registerCronIpc(ipc, sessions);
-    registerWorkflowIpc(ipc, sessions);
+    registerWorkflowFileIpc();
     registerTerminalCommandIpc();
     registerComputersIpc(computers, windows);
-    fileWatcher = registerFileIpc(ipc, sessions);
+    registerFileWindowIpc(sessions);
     startupTimings.mark("ipc.registered");
     nativeTheme.on("updated", () => windows.applyTheme());
     afterFirstPaint.start(() => {
-      void control.apply(sessions.getSettings()).then(() => {
-        sessions.startAfterPaint();
-        sessions.find.prepare();
-        sessions.historyCleanup.start();
-        void crons.start();
-        telemetry.current();
-      }).catch(console.error);
+      void engine.start().catch(console.error);
     });
     void openWindows();
   });
@@ -182,15 +178,8 @@ if (installSingleInstanceLock(() => windows.front)) {
       return (await windows.settleUnsaved()) && confirmQuit(windows.front, interrupted.length);
     },
     async () => {
-      voice.stop();
       cores3.stop();
-      fileWatcher?.dispose();
-      crons.stop();
-      await sessions.historyCleanup.stop();
-      await sessions.disposeAll(interrupted);
-      await sessions.find.dispose();
-      await telemetry.stop();
-      await control.stop();
+      await engine.stop(interrupted);
     },
   );
 }
