@@ -9,7 +9,7 @@ import "./sessionRailRow.css";
 import "./sessionSpinner.css";
 import "./sessionRailPin.css";
 
-/** Left rail: mode icons, then New Session with the action icons, then the session list. */
+/** Left rail: mode icons, then the computer's name with the action icons, then the session list. */
 export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () => void }) {
   const sessions = [...props.pinned, ...props.unpinned];
   return (

@@ -3,6 +3,7 @@ import type { BirdsongEvents, SessionEvents, SessionListPayload } from "../../sh
 import type { HostLinkStatus } from "../../shared/desktopLink/hostLinkStatus";
 import type { HostChannel } from "../../shared/desktopLink/ipcChannels";
 import { REMOTE_COMPUTER_ARG } from "../../shared/remoteComputerArg";
+import { REMOTE_COMPUTER_ID_ARG } from "../../shared/remoteComputerIdArg";
 import { TRANSCRIPT_IMAGE_SCHEME } from "../../shared/transcriptImageScheme";
 import { windowDialog } from "../dialogs/windowDialog";
 import { imageMimeType } from "../images/imageMimeType";
@@ -67,7 +68,7 @@ export class RemoteWindow {
       behind,
       getKeybindings: () => sessions.getSettings().keybindings,
       partition: remotePartition(id),
-      args: [REMOTE_COMPUTER_ARG + encodeURIComponent(computer.name)],
+      args: [REMOTE_COMPUTER_ARG + encodeURIComponent(computer.name), REMOTE_COMPUTER_ID_ARG + encodeURIComponent(id)],
     });
     this.voice = new RemoteVoice({
       contents: this.win.webContents,

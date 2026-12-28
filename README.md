@@ -321,7 +321,7 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 
 ## Another computer
 
-Birdsong on one computer can show the sessions of Birdsong on another, such as a laptop showing the desktop at home. Each computer gets its own window, with its name in the title. The agents, files and settings stay on the other computer.
+Birdsong on one computer can show the sessions of Birdsong on another, such as a laptop showing the desktop at home. Each computer gets its own window, with its name in the title and above the session list. This computer's own window says **Local Instance** there. The agents, files and settings stay on the other computer.
 
 1. On the computer with the sessions, open **Settings** → **Mobile** and turn on Tailscale or the local network, with the same steps as for the [iOS app](#ios-app). Copy the pairing link.
 2. On this computer, open **… → Connect to Another Birdsong…** at the bottom of the session list, paste the link and click **Connect**. Over Tailscale, both computers must be on your tailnet.

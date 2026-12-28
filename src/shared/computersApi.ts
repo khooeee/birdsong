@@ -5,6 +5,8 @@ import type { HostLinkStatus } from "./desktopLink/hostLinkStatus";
 export interface ComputersApi {
   /** The other computer whose sessions this window shows; null in this computer's own window. */
   remoteComputer: string | null;
+  /** Its id in `listComputers`; null in this computer's own window. */
+  remoteComputerId: string | null;
   /** Saved connections, without their tokens. */
   listComputers: () => Promise<ConnectedComputer[]>;
   onComputersChanged: (cb: (computers: ConnectedComputer[]) => void) => () => void;

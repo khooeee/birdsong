@@ -1,12 +1,18 @@
 import type { ComputersApi } from "../shared/computersApi";
 import { REMOTE_COMPUTER_ARG } from "../shared/remoteComputerArg";
+import { REMOTE_COMPUTER_ID_ARG } from "../shared/remoteComputerIdArg";
 import { invoke } from "./invoke";
 import { subscribe } from "./subscribe";
 
-const arg = process.argv.find((value) => value.startsWith(REMOTE_COMPUTER_ARG));
+/** A renderer process argument's value; null when main didn't pass it. */
+function argValue(prefix: string): string | null {
+  const arg = process.argv.find((value) => value.startsWith(prefix));
+  return arg ? decodeURIComponent(arg.slice(prefix.length)) : null;
+}
 
 export const computersApi: ComputersApi = {
-  remoteComputer: arg ? decodeURIComponent(arg.slice(REMOTE_COMPUTER_ARG.length)) : null,
+  remoteComputer: argValue(REMOTE_COMPUTER_ARG),
+  remoteComputerId: argValue(REMOTE_COMPUTER_ID_ARG),
   listComputers: () => invoke("computers:list"),
   onComputersChanged: (cb) => subscribe("computers:changed", cb),
   addComputer: (link, name) => invoke("computers:add", link, name),

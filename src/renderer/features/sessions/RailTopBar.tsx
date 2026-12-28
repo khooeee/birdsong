@@ -1,22 +1,26 @@
+import { useWindowComputerName } from "../computers/useWindowComputerName";
 import { SettingsMenu } from "../settings/SettingsMenu";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { PlusIcon } from "./PlusIcon";
 import "./railTopBar.css";
 
-/** New Session, with the More menu to its right. */
+/** The computer's name on the left; New Session and the More menu on the right, as on iOS and Daylight. */
 export function RailTopBar({ onAdd, groups }: { onAdd: () => void; groups: readonly string[] }) {
+  const name = useWindowComputerName();
   const hint = useKeybindingHints()("newSession", "New Session");
   return (
     <div className="rail-top">
+      <span className="rail-computer" title={name}>{name}</span>
       <button
         type="button"
         className="rail-session rail-new-session"
         data-tooltip={hint.tooltip}
+        data-tooltip-align="center"
+        aria-label="New Session"
         aria-keyshortcuts={hint.keys}
         onClick={onAdd}
       >
         <PlusIcon />
-        <span className="rail-label">New Session</span>
       </button>
       <SettingsMenu groups={groups} />
     </div>
