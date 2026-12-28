@@ -109,7 +109,7 @@ final class TranscriptScrollPosition {
             followsEnd = true
             return
         }
-        list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        TranscriptScrollAnchor.top(of: target).restore(in: list, at: indexPath)
         if hit.role != "user", hit.role != "assistant" { openDetails(hit.turnId) }
     }
 }
