@@ -3,7 +3,7 @@ package com.khooeee.birdsong.transcript
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.model.MessageBookmark
 
-/** One transcript row. Listed for a bottom-up feed: reply, steers newest first, then the prompt. */
+/** One transcript row, in reading order from the oldest prompt to the newest reply. */
 internal sealed interface TranscriptRow {
     val key: String
     val contentType: String
@@ -46,19 +46,19 @@ internal sealed interface TranscriptRow {
 }
 
 internal fun transcriptRows(turns: List<RemoteTurn>): List<TranscriptRow> = buildList {
-    for (turn in turns.asReversed()) {
+    for (turn in turns) {
         if (turn.handoff == true) {
             add(TranscriptRow.Handoff(turn))
             continue
         }
-        add(TranscriptRow.Reply(turn))
+        if (turn.agentStarted != true) add(TranscriptRow.Prompt(turn))
         val shown = turn.steers.indices.filter { turn.steers[it].isNotEmpty() }
-        for (index in shown.reversed()) {
+        for (index in shown) {
             val joinsAbove = index != shown.first()
             val joinsBelow = index != shown.last()
             add(TranscriptRow.Steer(turn.id, index, turn.steers[index], joinsAbove, joinsBelow, turn.steerEventIds.getOrNull(index)))
         }
-        if (turn.agentStarted != true) add(TranscriptRow.Prompt(turn))
+        add(TranscriptRow.Reply(turn))
     }
 }
 

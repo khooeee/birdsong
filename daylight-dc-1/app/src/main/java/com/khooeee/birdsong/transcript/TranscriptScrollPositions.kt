@@ -1,9 +1,6 @@
 package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.lazy.LazyListItemInfo
-import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -15,8 +12,7 @@ class TranscriptScrollPositions {
         val key: String,
         /** The newest message when the reader was last at the end. */
         val seenMessage: String?,
-        val listOffset: Int,
-        private val offset: Int,
+        val offset: Int,
         private val height: Int,
         private val width: Int,
     ) {
@@ -30,8 +26,7 @@ class TranscriptScrollPositions {
             } else {
                 (offset.toFloat() / height * row.size).roundToInt()
             }.coerceAtMost((row.size - 1).coerceAtLeast(0))
-            val adjustment = -depth - layout.topOf(row)
-            if (adjustment != 0) list.scrollBy(adjustment.toFloat())
+            if (depth != -row.offset) list.scrollToItem(index, depth)
         }
     }
 
@@ -57,15 +52,14 @@ class TranscriptScrollPositions {
     }
 
     fun save(sessionId: String, list: LazyListState, followsEnd: Boolean, seenMessage: String?) {
-        val layout = list.layoutInfo
-        // LazyColumn lays this transcript out from the bottom up. The last visible row is at the top.
-        val row = layout.visibleItemsInfo.maxByOrNull { it.offset } ?: return
-        val key = row.key as? String ?: return
         if (followsEnd) {
             anchors.remove(sessionId)
-        } else {
-            anchors[sessionId] = Anchor(key, seenMessage, -row.offset, -layout.topOf(row), row.size, layout.viewportSize.width)
+            return
         }
+        val layout = list.layoutInfo
+        val row = layout.visibleItemsInfo.firstOrNull { it.index == list.firstVisibleItemIndex } ?: return
+        val key = row.key as? String ?: return
+        anchors[sessionId] = Anchor(key, seenMessage, list.firstVisibleItemScrollOffset, row.size, layout.viewportSize.width)
     }
 
     fun jumpToBottom() {
@@ -74,11 +68,8 @@ class TranscriptScrollPositions {
 
     suspend fun page(towardOlder: Boolean) {
         val list = visibleList ?: return
-        val direction = if (towardOlder) 1f else -1f
+        val direction = if (towardOlder) -1f else 1f
         val distance = list.layoutInfo.viewportSize.height * direction
         if (distance != 0f) list.animateScrollBy(distance)
     }
 }
-
-/** How far a row's top edge is below the top of the screen in a list laid out from the bottom up. */
-internal fun LazyListLayoutInfo.topOf(row: LazyListItemInfo): Int = viewportEndOffset - row.offset - row.size

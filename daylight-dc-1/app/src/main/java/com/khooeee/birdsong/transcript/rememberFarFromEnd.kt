@@ -41,11 +41,10 @@ private class RowHeights {
     }
 
     fun isFarFromEnd(layout: LazyListLayoutInfo, rows: List<TranscriptRow>): Boolean {
-        // Rows run from the bottom up, so the first visible one is the lowest and those before it are below the screen.
-        val lowest = layout.visibleItemsInfo.firstOrNull() ?: return false
+        val lowest = layout.visibleItemsInfo.lastOrNull() ?: return false
         val screen = layout.viewportSize.height
-        var below = -lowest.offset
-        for (index in lowest.index - 1 downTo 0) {
+        var below = lowest.offset + lowest.size + layout.afterContentPadding - layout.viewportEndOffset
+        for (index in lowest.index + 1 until rows.size) {
             if (below > screen) return true
             val row = rows.getOrNull(index) ?: continue
             below += heights[row.key]?.takeIf { (measured, _) -> measured == row }?.second ?: screen
