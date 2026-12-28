@@ -1,11 +1,3 @@
-.rail-filter {
-  flex-shrink: 0;
-  width: calc(100% - 16px);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .rail-filter input {
   flex: 1;
   min-width: 0;
@@ -56,10 +48,10 @@
   color: var(--text);
 }
 
+.rail-filter-tags,
 .rail-filter-unread {
-  flex-shrink: 0;
-  width: 34px;
   height: 34px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,10 +61,12 @@
   cursor: pointer;
 }
 
+.rail-filter-tags:hover,
 .rail-filter-unread:hover {
   background: var(--bg-2);
 }
 
+.rail-filter-tags.on,
 .rail-filter-unread[aria-pressed="true"] {
   border-color: var(--border);
   background: var(--accent-soft);

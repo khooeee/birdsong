@@ -53,7 +53,7 @@ export function TagFilterMenu({ tags, selected, onChange }: {
         }}
       >
         <TagIcon />
-        {selected.length || null}
+        {selected.length > 0 && <span className="rail-filter-tag-count">{selected.length}</span>}
       </button>
       {pos && createPortal(
         <div ref={menuRef} className="settings-menu tag-filter-menu" role="menu" aria-label="Filter by tag" style={pos}>

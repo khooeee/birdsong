@@ -1,28 +1,28 @@
 .rail-filter-tags {
-  flex-shrink: 0;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: transparent;
+  position: relative;
   color: var(--text);
-  font-size: var(--font-ui-size);
 }
 
 .rail-filter-tags:hover {
   color: var(--emphasized-text);
-  background: var(--bg-2);
 }
 
 .rail-filter-tags.on {
-  border-color: var(--border);
-  background: var(--accent-soft);
   color: var(--accent-text);
+}
+
+.rail-filter-tag-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
 }
 
 .settings-menu.tag-filter-menu {

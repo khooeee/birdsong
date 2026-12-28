@@ -1,11 +1,3 @@
-.rail-top {
-  flex-shrink: 0;
-  width: calc(100% - 16px);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* Lines up with the section headings and session titles below. */
 .rail-computer {
   flex: 1 1 0;
@@ -18,16 +10,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   user-select: none;
-}
-
-.rail-top > .rail-settings,
-.rail-session.rail-new-session {
-  flex: 0 1 40px;
-  min-width: 32px;
-}
-
-.rail-top > .rail-settings > .rail-session {
-  width: 100%;
 }
 
 .rail-session.rail-new-session {

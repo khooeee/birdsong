@@ -1,6 +1,5 @@
 import { RailModeBar } from "../explorer/RailModeBar";
 import { RailTopBar } from "./RailTopBar";
-import { ResumeInterruptedButton } from "./ResumeInterruptedButton";
 import { SessionList, type SessionListProps } from "./SessionList";
 import { startRailResize } from "./startRailResize";
 import { snoozeGroups } from "./snoozeGroups";
@@ -23,7 +22,6 @@ export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () 
       />
       <RailModeBar hasSessions={props.pinned.length + props.unpinned.length > 0} />
       <RailTopBar onAdd={onAdd} groups={snoozeGroups(sessions)} />
-      <ResumeInterruptedButton sessions={sessions} />
       <SessionList {...props} />
     </aside>
   );

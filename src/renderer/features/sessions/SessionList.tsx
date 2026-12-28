@@ -8,6 +8,7 @@ import { sessionRailSections } from "../../../shared/tabNav/sessionRailSections"
 import { tagsInUse } from "../../../shared/tabNav/tagsInUse";
 import { RunWorkflowDialog } from "../workflows/RunWorkflowDialog";
 import { railEmptyNotice } from "./railEmptyNotice";
+import { ResumeInterruptedButton } from "./ResumeInterruptedButton";
 import { SessionRailFilter } from "./SessionRailFilter";
 import { SessionRailMenu } from "./SessionRailMenu";
 import { SessionRailRow } from "./SessionRailRow";
@@ -168,6 +169,7 @@ export function SessionList({
       onPointerDownCapture={() => setKeyboardSelection(null)}
     >
       <SessionRailFilter inputRef={filterRef} value={filter} tags={tags} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
+      <ResumeInterruptedButton sessions={allSessions} />
       <div className="rail-sessions" ref={sessionsRef} onKeyDown={onNavigationKeyDown}>
         {visibleHome ? (
           <div className="rail-home">
