@@ -1,6 +1,7 @@
 package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +18,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.MessageBookmark
 import com.khooeee.birdsong.model.RemoteTurn
@@ -30,8 +36,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Prompts, steering messages and replies, newest at the bottom. Laid out from the bottom up, so a streaming reply
- * grows upward and the end stays in view; a new turn scrolls into view unless the user has scrolled up.
+ * Lay out from the top so the first visible row and its offset stay put as a reply grows below the reader.
+ * Follow the end until the reader scrolls up, even partway through the streaming reply itself.
  * [scrollToBottomRequest] bumped on send scrolls to the end at once and resumes following it.
  */
 @Composable
@@ -54,10 +60,20 @@ fun TranscriptList(
     var highlightRequest by remember { mutableStateOf(0) }
     val anchor = remember { positions[sessionId] }
     val anchorIndex = remember { rows.indexOfFirst { it.key == anchor?.key } }
+    val endIndex by rememberUpdatedState(rows.size)
     val listState = remember {
-        if (anchor != null && anchorIndex >= 0) LazyListState(anchorIndex, anchor.listOffset) else LazyListState()
+        if (anchor != null && anchorIndex >= 0) LazyListState(anchorIndex, anchor.offset) else LazyListState(endIndex)
     }
     var followsEnd by remember { mutableStateOf(anchorIndex < 0 && targetRowKey == null) }
+    // A brief swipe can start and finish between observations of isScrollInProgress.
+    val readerScroll = remember(listState) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y != 0f) followsEnd = !listState.canScrollForward
+                return Offset.Zero
+            }
+        }
+    }
     var restored by remember { mutableStateOf(anchorIndex < 0) }
     val newestMessage = remember(turns) { newestMessageKey(turns) }
     var seenMessage by remember { mutableStateOf(anchor?.seenMessage) }
@@ -66,8 +82,10 @@ fun TranscriptList(
     }
     val scope = rememberCoroutineScope()
     val jumpToBottom: () -> Unit = {
-        followsEnd = true
-        scope.launch { listState.scrollToItem(0) }
+        scope.launch {
+            listState.scrollToItem(endIndex)
+            followsEnd = true
+        }
     }
     DisposableEffect(listState) {
         positions.attach(listState, jumpToBottom)
@@ -80,15 +98,22 @@ fun TranscriptList(
         // A jump decides the place itself; restoring as well would scroll away from it.
         if (anchorIndex >= 0 && targetRowKey == null) anchor?.restore(listState, anchorIndex)
         restored = true
-        snapshotFlow { listState.isScrollInProgress to (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) }
-            .collect { (scrolling, atEnd) -> if (scrolling) followsEnd = atEnd }
+        snapshotFlow { listState.isScrollInProgress to listState.canScrollForward }.collect { (scrolling, moreBelow) ->
+            if (scrolling) {
+                // Also handle Page Up and Page Down, which animate the list directly.
+                followsEnd = !moreBelow
+            } else if (followsEnd && moreBelow) {
+                // New lines, images and changes to the viewport can all move the end.
+                listState.scrollToItem(endIndex)
+            }
+        }
     }
     LaunchedEffect(targetRowKey, rows) {
         val key = targetRowKey ?: return@LaunchedEffect
         val index = rows.indexOfFirst { it.key == key }
         if (index >= 0) {
-            listState.scrollToRowTop(index)
             followsEnd = false
+            listState.scrollToItem(index)
             if (highlightTarget) {
                 highlight = key
                 highlightRequest++
@@ -96,14 +121,8 @@ fun TranscriptList(
             onTargetScrolled()
         }
     }
-    LaunchedEffect(turns.lastOrNull()?.id) {
-        if (followsEnd && targetRowKey == null) listState.scrollToItem(0)
-    }
     LaunchedEffect(scrollToBottomRequest) {
-        if (scrollToBottomRequest > 0) {
-            followsEnd = true
-            listState.scrollToItem(0)
-        }
+        if (scrollToBottomRequest > 0) jumpToBottom()
     }
     LaunchedEffect(highlightRequest) {
         if (highlight != null) {
@@ -114,9 +133,9 @@ fun TranscriptList(
     val farFromEnd by rememberFarFromEnd(listState, rows)
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().nestedScroll(readerScroll),
             state = listState,
-            reverseLayout = true,
+            verticalArrangement = Arrangement.Bottom,
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             items(rows, key = TranscriptRow::key, contentType = TranscriptRow::contentType) { row ->
@@ -149,6 +168,8 @@ fun TranscriptList(
                     }
                 }
             }
+            // A target past the last reply reaches its bottom even when it spans several screens.
+            item(key = "end") {}
         }
         if (farFromEnd && !followsEnd) {
             JumpToBottomButton(
