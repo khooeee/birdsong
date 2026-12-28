@@ -35,6 +35,7 @@ import type { AppMenuOptions } from "./main/appMenu/AppMenuOptions";
 import { MicHolder } from "./main/voice/MicHolder";
 import { shellEnv } from "./main/shellEnv/shellEnv";
 import { encryptedSecretFile } from "./main/storage/encryptedSecretFile";
+import { dataLock } from "./main/storage/dataLock";
 import { computersPath, settingsDir } from "./main/storage/userDataPaths";
 import { afterFirstPaint } from "./main/lifecycle/afterFirstPaint";
 import { startupTimings } from "./main/lifecycle/startupTimings";
@@ -137,6 +138,11 @@ if (installSingleInstanceLock(() => windows.front)) {
   void shellEnv.get();
   app.on("ready", () => {
     try {
+      if (!dataLock.take(userData)) {
+        dialog.showErrorBox("Birdsong server is running on this computer", "It has your sessions open, and only one program can use them at a time. Run “birdsong-server stop” in a terminal, then open Birdsong again.");
+        app.exit(1);
+        return;
+      }
       mkdirSync(settingsDir(), { recursive: true, mode: 0o700 });
     } catch (error) {
       dialog.showErrorBox("Could not open Birdsong settings", errorMessage(error));
