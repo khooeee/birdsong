@@ -5,6 +5,7 @@ import { newLinkCommand } from "./newLinkCommand";
 import { pairCommand } from "./pairCommand";
 import { portCommand } from "./portCommand";
 import { runCommand } from "./runCommand";
+import { serviceCommand } from "./serviceCommand";
 import { statusCommand } from "./statusCommand";
 import { stopCommand } from "./stopCommand";
 
@@ -28,5 +29,6 @@ export const commands: Record<string, Command> = {
   "new-link": newLinkCommand,
   key: keyCommand,
   port: portCommand,
+  service: serviceCommand,
   stop: stopCommand,
 };

@@ -1,3 +1,4 @@
+import { service } from "../service/currentService";
 import { askRunning } from "./askRunning";
 import type { Command } from "./Command";
 
@@ -12,6 +13,7 @@ export const statusCommand: Command = {
     const saved = (has: boolean) => (has ? "saved" : "none");
     console.log([
       `Birdsong server ${version}, process ${pid}, port ${controlPort} on this computer`,
+      `In background:   ${service.installed() ? `yes, starts ${service.startsWhen}` : "no, stops with its terminal"}`,
       `Tailscale:       ${tailscale}`,
       `Local network:   ${local}`,
       `Voice key:       ${saved(keys.voice)}`,
