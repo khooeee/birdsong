@@ -324,7 +324,7 @@ Choose **Agent Health** in the **…** menu right of **New Session** or from the
 Birdsong on one computer can show the sessions of Birdsong on another, such as a laptop showing the desktop at home. Each computer gets its own window, with its name in the title and above the session list. This computer's own window says **Local Instance** there. The agents, files and settings stay on the other computer.
 
 1. On the computer with the sessions, open **Settings** → **Mobile** and turn on Tailscale or the local network, with the same steps as for the [iOS app](#ios-app). Copy the pairing link.
-2. On this computer, open **… → Connect to Another Birdsong…** at the bottom of the session list, paste the link and click **Connect**. Over Tailscale, both computers must be on your tailnet.
+2. On this computer, open **… → Connect to Another Desktop…** at the bottom of the session list, paste the link and click **Connect**. Over Tailscale, both computers must be on your tailnet.
 
 Connections are saved. Open, rename or delete them in the same dialog, or open them from the **Window** menu. You can have several windows open at once.
 
@@ -343,7 +343,7 @@ Both computers need the same version of Birdsong. If they differ, the window say
 
 ## iOS app
 
-On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Pair with Desktop → Privacy & AI**.
+On first launch, **Try a Demo** opens sample sessions without a Mac or AI service. Send `summary` or edit the sample README in **Files** and check **Diff**. **Exit Demo** discards the changes. Choose **Allow Sharing & Continue** to pair or reconnect to a Mac. Review the [privacy policy](docs/ios-privacy.md) or withdraw permission under **… → Connect to Desktop → Privacy & AI**.
 
 `ios/` is an iOS client that lets you interact with your sessions. It reaches the Mac in one of two ways, and you can turn on both:
 

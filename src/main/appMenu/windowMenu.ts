@@ -17,7 +17,7 @@ export function windowMenu(
       // A native menu drops a single "&" as a shortcut marker and shows "&&" as "&".
       ...getComputers().map(({ id, name }) => ({ label: name.replaceAll("&", "&&"), click: () => showComputer(id) })),
       { type: "separator" },
-      commandMenuItem(win, "Connect to Another Birdsong…", undefined, "birdsong:connect-computer"),
+      commandMenuItem(win, "Connect to Another Desktop…", undefined, "birdsong:connect-computer"),
     ],
   };
 }

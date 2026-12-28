@@ -27,7 +27,7 @@ export function ConnectionsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal ref={dialog} className="connections-dialog" aria-labelledby="connections-title" initialFocusRef={linkRef} onClose={onClose}>
       <div className="modal">
-        <h2 id="connections-title">Connect to Another Birdsong</h2>
+        <h2 id="connections-title">Connect to Another Desktop</h2>
         {computers.length > 0 && (
           <section aria-labelledby="connections-saved">
             <h3 id="connections-saved">Saved connections</h3>
