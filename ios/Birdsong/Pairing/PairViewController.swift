@@ -48,7 +48,7 @@ final class PairViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Pair with Desktop"
+        title = "Connect to Desktop"
         view.backgroundColor = UIColor(resource: .canvas)
 
         let steps = UILabel()

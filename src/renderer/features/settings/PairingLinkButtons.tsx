@@ -31,7 +31,7 @@ export function PairingLinkButtons({ link }: { link: string }) {
         <button type="button" className="btn" onClick={() => setShowQr((shown) => !shown)}>
           {showQr ? "Hide QR Code" : "Show QR Code"}
         </button>
-        {pasteHint && " Paste the link into the iOS or Android app, or into Connect to Another Birdsong… in the … menu on another computer."}
+        {pasteHint && " Paste the link into the iOS or Android app, or into Connect to Another Desktop… in the … menu on another computer."}
         {showQr && (
           <>
             <PairingQrCode link={link} />

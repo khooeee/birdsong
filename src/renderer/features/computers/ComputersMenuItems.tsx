@@ -19,7 +19,7 @@ export function ComputersMenuItems({ onConnect, onDismiss }: { onConnect: () => 
         onConnect();
       }}>
         <ComputerIcon />
-        Connect to Another Birdsong…
+        Connect to Another Desktop…
       </button>
     </>
   );
