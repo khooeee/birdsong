@@ -66,7 +66,7 @@ final class TranscriptScrollPosition {
     func showBookmark(_ row: TranscriptScrollAnchor.Row, in list: UICollectionView, dataSource: DataSource) -> Bool {
         guard let indexPath = dataSource.indexPath(for: row) else { return false }
         prepareBookmarkJump()
-        list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        TranscriptScrollAnchor.top(of: row).restore(in: list, at: indexPath)
         list.layoutIfNeeded()
         if let cell = list.cellForItem(at: indexPath) {
             let highlight = UIView(frame: cell.bounds)
@@ -109,7 +109,7 @@ final class TranscriptScrollPosition {
             followsEnd = true
             return
         }
-        list.scrollToItem(at: indexPath, at: .centeredVertically, animated: false)
+        TranscriptScrollAnchor.top(of: target).restore(in: list, at: indexPath)
         if hit.role != "user", hit.role != "assistant" { openDetails(hit.turnId) }
     }
 }

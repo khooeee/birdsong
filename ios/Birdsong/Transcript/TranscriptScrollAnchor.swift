@@ -56,6 +56,11 @@ struct TranscriptScrollAnchor {
     private let height: CGFloat
     private let width: CGFloat
 
+    /// The top edge of a row, for jumping straight to it.
+    static func top(of row: Row) -> Self {
+        Self(row: row, offset: 0, height: 0, width: 0)
+    }
+
     @MainActor
     static func capture(in list: UICollectionView, rowAt: (IndexPath) -> Row?) -> Self? {
         let top = list.contentOffset.y + list.adjustedContentInset.top

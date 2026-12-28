@@ -5,6 +5,7 @@
   flex-direction: column;
   overflow: auto;
   min-height: 0;
+  scroll-padding-top: var(--space-3);
 }
 
 .scroll-fade {

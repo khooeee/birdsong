@@ -77,7 +77,8 @@ fun TranscriptList(
         }
     }
     LaunchedEffect(listState) {
-        if (anchorIndex >= 0) anchor?.restore(listState, anchorIndex)
+        // A jump decides the place itself; restoring as well would scroll away from it.
+        if (anchorIndex >= 0 && targetRowKey == null) anchor?.restore(listState, anchorIndex)
         restored = true
         snapshotFlow { listState.isScrollInProgress to (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) }
             .collect { (scrolling, atEnd) -> if (scrolling) followsEnd = atEnd }
@@ -86,8 +87,8 @@ fun TranscriptList(
         val key = targetRowKey ?: return@LaunchedEffect
         val index = rows.indexOfFirst { it.key == key }
         if (index >= 0) {
+            listState.scrollToRowTop(index)
             followsEnd = false
-            listState.scrollToItem(index)
             if (highlightTarget) {
                 highlight = key
                 highlightRequest++
