@@ -11,7 +11,7 @@ export function ComputersMenuItems({ onConnect, onDismiss }: { onConnect: () => 
           void window.birdsong.openOwnWindow().catch(console.error);
         }}>
           <ComputerIcon />
-          Show this Desktop
+          Show this Computer
         </button>
       )}
       <button type="button" role="menuitem" className="settings-item" onClick={() => {
