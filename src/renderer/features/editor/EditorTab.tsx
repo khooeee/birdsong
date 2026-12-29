@@ -9,17 +9,20 @@ interface Props {
   active: boolean;
   /** Replaced by the next previewed file; shown in italics. */
   preview: boolean;
+  /** The side of the tab where a dragged tab would land. */
+  dropSide: "before" | "after" | null;
   onActivate: (path: string) => void;
   onPin: (path: string) => void;
   onClose: (path: string) => void;
 }
 
-/** One editor tab: a dot while unsaved (× on hover), double-click keeps a preview, middle-click closes. */
+/** One editor tab: a dot while unsaved (× on hover), double-click keeps a preview, middle-click closes, dragging moves it. */
 export const EditorTab = memo(function EditorTab({
   sessionId,
   path,
   active,
   preview,
+  dropSide,
   onActivate,
   onPin,
   onClose,
@@ -32,9 +35,10 @@ export const EditorTab = memo(function EditorTab({
     <div
       role="tab"
       aria-selected={active}
-      className={`editor-tab${active ? " active" : ""}${dirty ? " dirty" : ""}${preview ? " preview" : ""}`}
+      className={`editor-tab${active ? " active" : ""}${dirty ? " dirty" : ""}${preview ? " preview" : ""}${dropSide ? ` drop-${dropSide}` : ""}`}
       title={displayPath(path)}
       data-path={path}
+      draggable
       onClick={() => onActivate(path)}
       onDoubleClick={() => onPin(path)}
       onMouseDown={(event) => {

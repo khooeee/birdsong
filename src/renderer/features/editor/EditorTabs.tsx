@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { explorerStore } from "../explorer/explorerStore";
 import { closeFileTab } from "./closeFileTab";
 import { EditorTab } from "./EditorTab";
+import { useTabDrag } from "./useTabDrag";
 
 interface Props {
   sessionId: string;
@@ -10,26 +11,29 @@ interface Props {
   previewFile: string | null;
 }
 
-/** The session's open files, left to right; the active tab scrolls into view. Double-click keeps the preview tab. */
+/** The session's open files, left to right; the active tab scrolls into view. Double-click keeps the preview tab; drag to reorder. */
 export function EditorTabs({ sessionId, openFiles, activeFile, previewFile }: Props) {
   const stripRef = useRef<HTMLDivElement>(null);
   const onActivate = useCallback((path: string) => explorerStore.activateFile(sessionId, path), [sessionId]);
   const onPin = useCallback((path: string) => explorerStore.pinFile(sessionId, path), [sessionId]);
   const onClose = useCallback((path: string) => void closeFileTab(sessionId, path), [sessionId]);
+  const { dropBefore, dragProps } = useTabDrag(sessionId);
 
   useEffect(() => {
     stripRef.current?.querySelector(".editor-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeFile]);
 
   return (
-    <div ref={stripRef} className="editor-tabs" role="tablist" aria-label="Open files">
-      {openFiles.map((path) => (
+    <div ref={stripRef} className="editor-tabs" role="tablist" aria-label="Open files" {...dragProps}>
+      {openFiles.map((path, index) => (
         <EditorTab
           key={path}
           sessionId={sessionId}
           path={path}
           active={path === activeFile}
           preview={path === previewFile}
+          dropSide={dropBefore === path ? "before" :
+            dropBefore === null && index === openFiles.length - 1 ? "after" : null}
           onActivate={onActivate}
           onPin={onPin}
           onClose={onClose}
