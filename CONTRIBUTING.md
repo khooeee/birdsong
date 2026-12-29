@@ -21,8 +21,6 @@ Set these up once:
 - A **Developer ID Application** certificate in your keychain.
 - Your Apple login, with an app-specific password from [account.apple.com](https://account.apple.com): `xcrun notarytool store-credentials notarytool --apple-id <Apple ID> --team-id <team>`. Set `BIRDSONG_NOTARY_PROFILE` if you saved it under another name.
 
-As a backup, GitHub can build a version that is already tagged and publish it: `gh workflow run release.yml --ref v0.0.35`. With a branch instead of a tag it only builds.
-
 ## Find in History test data
 
 To stress-test **Find in History** (Cmd/Ctrl+Shift+F) without a large real archive, seed fake sessions:
