@@ -12,6 +12,7 @@ import { attachAcpSession } from "./attachAcpSession";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
 import type { AttachOptions } from "./AttachOptions";
+import { restoreForkConfig } from "./restoreForkConfig";
 import { restoreSessionConfig } from "./restoreSessionConfig";
 import type { SessionConfigOptions } from "./SessionConfigOptions";
 import { sessionConnectionHandlers } from "./sessionConnectionHandlers";
@@ -194,6 +195,7 @@ export class AcpSession extends SharedAgentConnection {
       await child.dispose();
       throw error;
     }
+    await restoreForkConfig(child.config, this.config.snapshot());
     child.pipeline.runner.reportReady();
     return child;
   }
