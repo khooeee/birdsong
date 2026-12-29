@@ -3,6 +3,7 @@ import { isAgentKind } from "../../shared/agentKind";
 import type { CronInput } from "../../shared/cronInput";
 import { CronsStore } from "../crons/CronsStore";
 import { parseCronAction } from "../crons/parseCronAction";
+import { parseModelChoices } from "../sessions/parseModelChoices";
 import { cronsPath } from "../storage/userDataPaths";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
@@ -36,7 +37,7 @@ function parseCronInput(body: Record<string, unknown>): CronInput {
   if (!isAgentKind(body.agent)) throw new Error("agent is required");
   const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";
   if (!cwd) throw new Error("cwd is required");
-  return { ...(title ? { title } : {}), agent: body.agent, cwd, ...common, pin: body.pin === true };
+  return { ...(title ? { title } : {}), agent: body.agent, ...parseModelChoices(body), cwd, ...common, pin: body.pin === true };
 }
 
 /** Append one cron, re-reading once if the list changed under this request. */

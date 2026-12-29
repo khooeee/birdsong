@@ -3,8 +3,8 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { WorkflowPromptStep } from "../../../shared/workflow";
 import { ModalSelect } from "../modals/ModalSelect";
+import { SavedSessionConfig } from "../sessions/SavedSessionConfig";
 import { OutcomeListField } from "./OutcomeListField";
-import { WorkflowSessionConfig } from "./WorkflowSessionConfig";
 
 const APPROVAL_TOOLTIP = "When the agent finishes this step, the workflow pauses and shows you its result. "
   + "Approve to continue, or Request changes to have the agent revise this step.";
@@ -51,7 +51,7 @@ export function PromptStepFields({ step, disabled, onChange }: {
                   onChange={(event) => onChange({ ...step, pin: event.target.checked })} />
                 Pin new session
               </label>
-              <WorkflowSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
+              <SavedSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
                 effortValue={step.effortValue} disabled={disabled}
                 onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
             </div>

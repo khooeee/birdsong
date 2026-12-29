@@ -7,6 +7,9 @@ export interface CronInput {
   target?: CronTarget;
   /** Required unless `target` is "home". */
   agent?: AgentKind;
+  /** The agent's own values for new sessions. Missing means its defaults at run time. */
+  modelValue?: string;
+  effortValue?: string;
   cron: string;
   /** Required unless `target` is "home". */
   cwd?: string;

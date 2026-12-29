@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { AgentKind } from "../../../shared/agentKind";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { configChoices, type SessionConfigSelect } from "../../../shared/sessionConfigSelect";
-import { NewSessionConfigSelect } from "../sessions/NewSessionConfigSelect";
+import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
 
 interface Props {
   agent: AgentKind;
@@ -12,8 +12,11 @@ interface Props {
   onChange: (modelValue?: string, effortValue?: string) => void;
 }
 
-/** Keep the step's saved values separate from the preview agent's current defaults. */
-export function WorkflowSessionConfig({ agent, modelValue, effortValue, disabled, onChange }: Props) {
+/**
+ * Model and effort for sessions that a workflow step or cron starts later.
+ * Keeps the saved values separate from the preview agent's current defaults.
+ */
+export function SavedSessionConfig({ agent, modelValue, effortValue, disabled, onChange }: Props) {
   const [model, setModel] = useState<SessionConfigSelect>();
   const [result, setResult] = useState<{ modelValue?: string; effort?: SessionConfigSelect; error?: string }>();
   const current = result?.modelValue === modelValue ? result : undefined;

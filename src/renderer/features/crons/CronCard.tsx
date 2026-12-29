@@ -24,6 +24,8 @@ export function CronCard({ cron, nextRun, now, run, blocked, onRun, onOpenSessio
         <h3>{cronLabel(cron)}</h3>
         <p className="cron-summary">
           <code>{cron.cron}</code> · {cron.target === "home" ? "→ Home" : cron.agent && AGENT_LABELS[cron.agent]}
+          {cron.target !== "home" && cron.modelValue && ` · Model ${cron.modelValue}`}
+          {cron.target !== "home" && cron.effortValue && ` · Effort ${cron.effortValue}`}
           {cron.workflow && (cron.title?.trim() ? ` · Workflow “${cron.workflow}”` : " · Workflow")}
           {cron.enabled === true ? " · Enabled" : " · Disabled"}
           {cron.target !== "home" && cron.pin === true && " · Pinned"}

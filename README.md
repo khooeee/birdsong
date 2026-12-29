@@ -190,6 +190,8 @@ Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a 
 
 Click **Run now** on a cron to run it right away, even if it's disabled. The run works like a scheduled one and doesn't change the schedule. Settings stays open, and **Open session** takes you to the run. If it can't start, the reason shows on the cron instead of as a notification.
 
+For a new session, you can pick a **Model** and **Effort** for each cron, or leave either on **Agent default**. With a workflow, they apply to the session it starts in; steps that open their own session use their own. If the agent no longer offers the choice, the run fails with a notification instead of using another model.
+
 To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
 
 If a scheduled run can't start (for example, the workflow was renamed, the folder is missing or Home is off), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
@@ -224,11 +226,12 @@ If a scheduled run can't start (for example, the workflow was renamed, the folde
 }
 ```
 
-- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `cwd` or `pin`.
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `modelValue`, `effortValue`, `cwd` or `pin`.
 - `workflow` is a saved workflow name, matched without regard to case. Update the cron if you rename the workflow. The `birdsong` MCP server must be on.
 - `prompt` is optional workflow input. Without a workflow, a prompt is required.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
 - `agent` (new-session crons) is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `modelValue` and `effortValue` (new-session crons) are the agent's own names for a model and effort, as saved by the pickers. Leave either out for the agent's default.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title. `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without a title, the cron list and failure alerts use the workflow name or the first line of the prompt.

@@ -18,6 +18,9 @@ export type CronJob = {
     /** When set, the prompt is workflow input and may be empty. */
     workflow?: string;
     agent: AgentKind;
+    /** Checked against the agent's choices when a run starts. Missing means its defaults. */
+    modelValue?: string;
+    effortValue?: string;
     /** Absolute, with a leading `~` expanded. */
     cwd: string;
     /** Pin each run's new session. Missing in crons.json means false. */

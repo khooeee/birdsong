@@ -6,6 +6,7 @@ import type { CronTarget } from "../../../shared/cronTarget";
 import { errorMessage } from "../../../shared/errorMessage";
 import { remoteComputer } from "../computers/remoteComputer";
 import { ModalSelect } from "../modals/ModalSelect";
+import { SavedSessionConfig } from "../sessions/SavedSessionConfig";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
 import { WorkflowSelect } from "../workflows/WorkflowSelect";
 import type { CronDraft } from "./CronDraft";
@@ -92,10 +93,15 @@ export function CronForm({ cron, workflowNames, busy, onDirtyChange, onSave, onC
         <label>
           Agent
           <ModalSelect value={draft.agent} disabled={blocked}
-            onChange={(event) => patch({ agent: event.target.value as AgentKind })}>
+            onChange={(event) => patch({
+              agent: event.target.value as AgentKind, modelValue: undefined, effortValue: undefined,
+            })}>
             {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
           </ModalSelect>
         </label>
+        <SavedSessionConfig key={draft.agent} agent={draft.agent} modelValue={draft.modelValue}
+          effortValue={draft.effortValue} disabled={blocked}
+          onChange={(modelValue, effortValue) => patch({ modelValue, effortValue })} />
         <label>
           Folder
           <div className="cron-folder">
