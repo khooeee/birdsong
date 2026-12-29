@@ -15,22 +15,22 @@ constexpr uint16_t kPurple = 0x79FE;   // Thinking
 constexpr uint16_t kTeal = 0x0E73;     // Speaking
 constexpr uint16_t kRed = 0xD1A7;      // Hang up / error
 
-constexpr int16_t kBtnY = 162;
-constexpr int16_t kBtnH = 56;
-constexpr int16_t kSingleX = 50;
-constexpr int16_t kSingleW = 220;
-constexpr int16_t kLeftX = 20;
-constexpr int16_t kRightX = 168;
-constexpr int16_t kHalfW = 132;
-
-constexpr int16_t kArrowX = 256;
-constexpr int16_t kArrowW = 52;
-constexpr int16_t kArrowH = 50;
+// Up and Down fill the right side. The text and the call buttons share the left.
+constexpr int16_t kBottom = 230;
+constexpr int16_t kArrowX = 220;
+constexpr int16_t kArrowW = 88;
+constexpr int16_t kArrowH = 90;
 constexpr int16_t kUpY = 42;
-constexpr int16_t kDownY = 98;
+constexpr int16_t kDownY = kBottom - kArrowH;
 
 constexpr int16_t kTextX = 18;
 constexpr int16_t kTextW = kArrowX - kTextX - 12;
+
+constexpr int16_t kBtnH = 56;
+constexpr int16_t kBtnY = kBottom - kBtnH;
+constexpr int16_t kHalfW = (kTextW - 10) / 2;
+constexpr int16_t kRightX = kTextX + kTextW - kHalfW;
+
 constexpr int16_t kTitleY = 76;
 constexpr int16_t kStatusY = 126;
 constexpr int16_t kStatusTextX = 46;
@@ -92,15 +92,16 @@ void TalkScreen::render(const TalkView& view) {
 
 TapAction TalkScreen::hitTest(int16_t x, int16_t y, UiState state) const {
   if (!isSessionState(state)) return TapAction::None;
-  if (x >= kArrowX - 10 && y >= kUpY - 10 && y < kBtnY - 10) return y < kDownY - 3 ? TapAction::Up : TapAction::Down;
-  if (y < kBtnY - 10 || y > kBtnY + kBtnH + 10) return TapAction::None;
-  if (state == UiState::Idle || state == UiState::Error || state == UiState::Connecting) {
-    if (x < kSingleX || x > kSingleX + kSingleW) return TapAction::None;
-    return state == UiState::Connecting ? TapAction::HangUp : TapAction::Primary;
+  // Taps between a button and the edge of the screen count for that button.
+  if (x >= kArrowX) {
+    if (y < kUpY - 6) return TapAction::None;
+    return y < (kUpY + kArrowH + kDownY) / 2 ? TapAction::Up : TapAction::Down;
   }
-  if (x >= kLeftX && x <= kLeftX + kHalfW) return TapAction::Primary;
-  if (x >= kRightX && x <= kRightX + kHalfW) return TapAction::HangUp;
-  return TapAction::None;
+  if (y < kBtnY - 10 || x > kTextX + kTextW) return TapAction::None;
+  if (state == UiState::Idle || state == UiState::Error) return TapAction::Primary;
+  if (state == UiState::Connecting) return TapAction::HangUp;
+  if (x <= kTextX + kHalfW) return TapAction::Primary;
+  return x >= kRightX ? TapAction::HangUp : TapAction::None;
 }
 
 void TalkScreen::drawHeader(const TalkView& view) {
@@ -182,27 +183,27 @@ void TalkScreen::drawSession(const TalkView& view) {
 }
 
 void TalkScreen::drawArrow(int16_t y, bool up) {
-  M5.Display.fillRoundRect(kArrowX, y, kArrowW, kArrowH, 12, kSurface);
+  M5.Display.fillRoundRect(kArrowX, y, kArrowW, kArrowH, 14, kSurface);
   const int16_t x = kArrowX + kArrowW / 2;
   const int16_t middle = y + kArrowH / 2;
-  const int16_t tip = up ? -8 : 8;
-  M5.Display.fillTriangle(x, middle + tip, x - 12, middle - tip, x + 12, middle - tip, kText);
+  const int16_t tip = up ? -14 : 14;
+  M5.Display.fillTriangle(x, middle + tip, x - 21, middle - tip, x + 21, middle - tip, kText);
 }
 
 void TalkScreen::drawButtons(UiState state) {
-  if (state == UiState::Idle) return drawButton(kSingleX, kSingleW, "Talk", kGreen);
-  if (state == UiState::Error) return drawButton(kSingleX, kSingleW, "Try again", kGreen);
-  if (state == UiState::Connecting) return drawButton(kSingleX, kSingleW, "Cancel", kSurface);
-  if (state == UiState::Speaking) drawButton(kLeftX, kHalfW, "Interrupt", kSurface);
-  else if (state == UiState::Muted) drawButton(kLeftX, kHalfW, "Unmute", kGreen);
-  else drawButton(kLeftX, kHalfW, "Mute", kSurface);
+  if (state == UiState::Idle) return drawButton(kTextX, kTextW, "Talk", kGreen);
+  if (state == UiState::Error) return drawButton(kTextX, kTextW, "Try again", kGreen);
+  if (state == UiState::Connecting) return drawButton(kTextX, kTextW, "Cancel", kSurface);
+  if (state == UiState::Speaking) drawButton(kTextX, kHalfW, "Interrupt", kSurface);
+  else if (state == UiState::Muted) drawButton(kTextX, kHalfW, "Unmute", kGreen);
+  else drawButton(kTextX, kHalfW, "Mute", kSurface);
   drawButton(kRightX, kHalfW, "Hang up", kRed);
 }
 
 void TalkScreen::drawButton(int16_t x, int16_t width, const char* label, uint16_t color) {
   M5.Display.fillRoundRect(x, kBtnY, width, kBtnH, 14, color);
   M5.Display.setTextDatum(middle_center);
-  if (width == kSingleW) M5.Display.setFont(&fonts::FreeSansBold12pt7b);
+  if (width == kTextW) M5.Display.setFont(&fonts::FreeSansBold12pt7b);
   else M5.Display.setFont(&fonts::FreeSansBold9pt7b);
   M5.Display.setTextColor(kText, color);
   M5.Display.drawString(label, x + width / 2, kBtnY + kBtnH / 2);
