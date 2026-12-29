@@ -7,7 +7,7 @@ interface Props {
   kind: ChoiceKind;
   label: string;
   config: SessionConfigSelect | undefined;
-  /** A saved workflow override, with "" meaning the agent's default at run time. */
+  /** A saved workflow step or cron override, with "" meaning the agent's default at run time. */
   override?: string;
   loading: boolean;
   disabled: boolean;

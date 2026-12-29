@@ -194,6 +194,8 @@ export const controlResponseTypes = {
   Cron: {
     target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
     agent: `${AGENT_KINDS.join(" | ")} — absent for home crons`,
+    modelValue: "optional string — the agent's model choice for new sessions; absent uses its default",
+    effortValue: "optional string — the agent's effort choice for new sessions; absent uses its default",
     cron: "string — five-field schedule in local time, e.g. 0 9 * * 1-5",
     cwd: "string — absolute folder the cron session starts in; absent for home crons",
     enabled: "optional boolean — only true runs",

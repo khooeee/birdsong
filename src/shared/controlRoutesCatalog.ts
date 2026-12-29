@@ -154,6 +154,8 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       body: {
         target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
         agent: `${AGENT_KINDS.join(" | ")} — required unless target is home`,
+        modelValue: "optional string — model choice value from POST /session-config; default is the agent's; ignored for home",
+        effortValue: "optional string — thought_level choice value for that model; default is the agent's; ignored for home",
         cron: "five-field schedule in local time, e.g. 0 9 * * 1-5",
         cwd: "absolute workspace path — required unless target is home",
         prompt: "string — required for prompt runs, optional input for workflows",

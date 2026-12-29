@@ -2,6 +2,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { isAgentKind } from "../../shared/agentKind";
 import { parseCronExpression } from "../../shared/parseCronExpression";
+import { parseModelChoices } from "../sessions/parseModelChoices";
 import type { CronJob } from "./CronJob";
 import { parseCronAction } from "./parseCronAction";
 
@@ -25,5 +26,5 @@ export function parseCron(entry: unknown): CronJob {
   if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
   const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());
   if (!path.isAbsolute(cwd)) throw new Error(`cwd must be absolute: ${raw.cwd}`);
-  return { ...base, target, title, workflow, agent: raw.agent, cwd, pin: raw.pin === true };
+  return { ...base, target, title, workflow, agent: raw.agent, ...parseModelChoices(raw), cwd, pin: raw.pin === true };
 }
