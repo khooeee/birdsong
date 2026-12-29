@@ -6,18 +6,26 @@ import { pickPath } from "../pathPrompt/pickPath";
 export function useWorkingFolderActions(sessionId: string, cwd: string) {
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const add = useCallback(async () => {
+  const add = useCallback(async (path: string) => {
+    setError(null);
+    try {
+      await window.birdsong.addWorkingFolder(sessionId, path);
+    } catch (err) {
+      setError(ipcErrorMessage(err));
+    }
+  }, [sessionId]);
+  const pick = useCallback(async () => {
     setPicking(true);
     setError(null);
     try {
       const path = await pickPath.folder(cwd);
-      if (path) await window.birdsong.addWorkingFolder(sessionId, path);
+      if (path) await add(path);
     } catch (err) {
       setError(ipcErrorMessage(err));
     } finally {
       setPicking(false);
     }
-  }, [sessionId, cwd]);
+  }, [add, cwd]);
   const remove = useCallback(async (folderId: string) => {
     setError(null);
     try {
@@ -34,5 +42,5 @@ export function useWorkingFolderActions(sessionId: string, cwd: string) {
       setError(ipcErrorMessage(err));
     }
   }, [sessionId]);
-  return { add, remove, move, picking, error };
+  return { add, pick, remove, move, picking, error };
 }

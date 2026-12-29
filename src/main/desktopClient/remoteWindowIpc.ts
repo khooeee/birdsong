@@ -56,9 +56,9 @@ export function remoteWindowIpc(win: BrowserWindow, { call, settings, voice, ima
     return png ? call("images:savePaste", [sessionId, "image/png", png]) : null;
   });
   handle("image:contextMenu", (name: string) => showImageContextMenu(win, name, image));
-  handle("files:contextMenu", async (sessionId: string, relPath: string) => {
+  handle("files:contextMenu", async (sessionId: string, relPath: string, canAdd: boolean) => {
     const { root, file } = (await call("files:menuPaths", [sessionId, relPath])) as { root: string; file: string };
-    return showFileContextMenu(win, root, file);
+    return showFileContextMenu(win, root, file, canAdd);
   });
   handle("edit:contextMenu", async (options: EditContextMenuOptions = {}) => {
     const githubHosts = options.link ? ((await call("github:hosts", []).catch(() => [])) as string[]) : [];

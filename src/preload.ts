@@ -131,7 +131,7 @@ const api: BirdsongApi = {
   readSessionFile: (sessionId, relPath) => invoke("files:read", sessionId, relPath),
   writeSessionFile: (sessionId, relPath, text, baseMtimeMs) =>
     invoke("files:write", sessionId, relPath, text, baseMtimeMs),
-  showFileContextMenu: (sessionId, relPath) => invoke("files:contextMenu", sessionId, relPath),
+  showFileContextMenu: (sessionId, relPath, canAdd) => invoke("files:contextMenu", sessionId, relPath, canAdd),
   renameSessionFile: (sessionId, relPath, name) => invoke("files:rename", sessionId, relPath, name),
   trashSessionFile: (sessionId, relPath, unsaved) => invoke("files:trash", sessionId, relPath, unsaved),
   pickSaveFile: (sessionId, suggested) => invoke("files:pickSave", sessionId, suggested),

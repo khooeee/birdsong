@@ -661,6 +661,8 @@ Each installed agent is a radio button. Pick one with the pointer or the arrow k
 
 **Ctrl+Shift+Tab**: Go to previous open file
 
+To give a folder in the tree its own place in Working Folders, right-click it and choose **Add Working Folder**.
+
 In a `.json` file, **Prettify** above the editor indents it by 2 spaces and **Stringify** puts it on one line. Either is one undoable, unsaved edit.
 
 ### Diff mode

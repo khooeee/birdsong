@@ -14,7 +14,7 @@ import { listenForWindowEvents } from "../shortcuts/listenForWindowEvents";
 export function FileExplorer({ session }: { session: Session }) {
   const restored = useExplorerRestored(session.id);
   useSessionFileWatch(session.id, session.workingFolders);
-  const { add, remove, move, picking, error } = useWorkingFolderActions(session.id, session.cwd);
+  const { add, pick, remove, move, picking, error } = useWorkingFolderActions(session.id, session.cwd);
   const [searching, setSearching] = useState(false);
   const closeSearch = useCallback(() => setSearching(false), []);
   const openSearch = useCallback(() => {
@@ -29,13 +29,13 @@ export function FileExplorer({ session }: { session: Session }) {
         <span>Working Folders</span>
         <div className="explorer-header-actions">
           <button type="button" onClick={openSearch} title={find.tooltip} aria-keyshortcuts={find.keys} aria-label="Find in Files">Find</button>
-          <button type="button" onClick={add} disabled={picking} title="Add Working Folder" aria-label="Add Working Folder">+</button>
+          <button type="button" onClick={pick} disabled={picking} title="Add Working Folder" aria-label="Add Working Folder">+</button>
         </div>
       </div>
       {error ? <div className="explorer-empty" role="alert">{error}</div> : null}
       {session.workingFolders.length === 0 ? <div className="explorer-empty">Add a working folder to browse files.</div> : null}
       {restored ? (
-        <FileTree sessionId={session.id} folders={session.workingFolders} onRemove={remove} onMove={move} />
+        <FileTree sessionId={session.id} folders={session.workingFolders} onAdd={add} onRemove={remove} onMove={move} />
       ) : null}
     </div>
   );

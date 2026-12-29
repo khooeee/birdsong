@@ -16,9 +16,9 @@ export function registerFileWindowIpc(sessions: SessionManager): void {
   ipcMain.handle("files:pick", (event, sessionId: string) =>
     pickSessionFile(BrowserWindow.fromWebContents(event.sender), sessionOf(sessionId).cwd),
   );
-  ipcMain.handle("files:contextMenu", (event, sessionId: string, relPath: string) => {
+  ipcMain.handle("files:contextMenu", (event, sessionId: string, relPath: string, canAdd: boolean) => {
     const { root, file } = menuPaths(sessionOf(sessionId), relPath);
-    return showFileContextMenu(BrowserWindow.fromWebContents(event.sender), root, file);
+    return showFileContextMenu(BrowserWindow.fromWebContents(event.sender), root, file, canAdd);
   });
   ipcMain.handle("files:pickSave", (event, sessionId: string, suggested: string) =>
     pickSaveFile(BrowserWindow.fromWebContents(event.sender), sessionOf(sessionId).cwd, suggested),
