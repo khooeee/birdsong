@@ -112,6 +112,18 @@ export const explorerStore = {
     update(sessionId, (prev) => (prev.previewFile === path ? { ...prev, previewFile: null } : prev));
   },
 
+  /** Move a tab to just before the tab `before`, or to the end when null. A moved preview tab is kept. */
+  moveFile(sessionId: string, path: string, before: string | null): void {
+    update(sessionId, (prev) => {
+      if (path === before || !prev.openFiles.includes(path)) return prev;
+      const others = prev.openFiles.filter((p) => p !== path);
+      const index = before === null ? -1 : others.indexOf(before);
+      const openFiles = others.toSpliced(index < 0 ? others.length : index, 0, path);
+      if (openFiles.every((p, i) => p === prev.openFiles[i])) return prev;
+      return { ...prev, openFiles, previewFile: prev.previewFile === path ? null : prev.previewFile };
+    });
+  },
+
   /** Open a file tab with its folders expanded, so its row shows in the tree (an untitled tab has no row). */
   revealFile(sessionId: string, path: string): void {
     if (!isUntitledPath(path)) expandFolders(sessionId, ancestorPaths(path));
