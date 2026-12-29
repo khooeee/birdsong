@@ -1,7 +1,6 @@
 /**
  * Runs the real `birdsong-server` in a throwaway home folder and checks what other devices and the terminal rely on.
- * It never touches this computer's sessions. Run with `npm run server:build && node scripts/check-server.mjs`, or pass
- * an installed `birdsong-server` to check that one.
+ * It never touches this computer's sessions. Run with `npm run server:build && node scripts/check-server.mjs`.
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -10,13 +9,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { get } from "node:https";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const command = resolve(process.argv[2] ?? join(root, "assets", "server", "birdsong-server.mjs"));
+const command = join(root, "assets", "server", "birdsong-server.mjs");
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 // Short, because a Unix socket's path can't be long.
 const home = mkdtempSync(join(process.platform === "darwin" ? "/tmp" : tmpdir(), "bs-"));

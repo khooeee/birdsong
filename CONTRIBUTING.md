@@ -8,7 +8,7 @@ Run `npm run check` to check the apps your branch changed: a typecheck and a run
 
 ## Releasing
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds an Apple Silicon DMG, an x64 Ubuntu `.deb` and `birdsong-server.tgz` for both systems, then publishes them to a GitHub Release. `npm run server:make` builds the last one locally, in `out/make/server/`.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds an Apple Silicon DMG and an x64 Ubuntu `.deb`, then publishes both to a GitHub Release. `birdsong-server` isn't in it: people run that from a clone.
 
 ```bash
 # Keep package.json version in sync with the tag when you can

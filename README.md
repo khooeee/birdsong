@@ -345,13 +345,20 @@ Both computers need the same version of Birdsong. If they differ, the window say
 
 `birdsong-server` runs Birdsong on a computer with no screen, or one you only reach from other devices. The iPhone and Daylight apps and [Birdsong on another computer](#another-computer) connect to it as they do to the desktop app. It runs on macOS and Ubuntu and needs **Node.js 22.16+** and your [agent CLIs](#prerequisites).
 
+It runs from a clone of this repository:
+
 ```bash
-npm install -g https://github.com/khooeee/birdsong/releases/latest/download/birdsong-server.tgz
+git clone https://github.com/khooeee/birdsong.git && cd birdsong
+npm ci
+npm run server:build
+npm link                          # adds the birdsong-server command
 birdsong-server service install   # keep it running in the background
 birdsong-server tailscale on      # or: birdsong-server local on
 ```
 
-If npm says it may not write there, add `--prefix ~/.local` and put `~/.local/bin` on your `PATH`. The last command shows a QR code and a pairing link for your devices. For Tailscale it also shows a `tailscale serve` command to run once. No other device can connect until you turn one of the two on.
+The last command shows a QR code and a pairing link for your devices. For Tailscale it also shows a `tailscale serve` command to run once. No other device can connect until you turn one of the two on.
+
+To update, run `birdsong-server stop`, then `git pull && npm ci && npm run server:build`, then `birdsong-server service start`.
 
 | Command | What it does |
 | --- | --- |
@@ -363,16 +370,15 @@ If npm says it may not write there, add `--prefix ~/.local` and put `~/.local/bi
 | `key voice` | Asks for your Inworld API key, for voice |
 | `key iphone <file.p8>`, `key android <file.json>` | Saves the key for [phone alerts](#alerts-when-a-turn-finishes). The iPhone's also needs `--key-id` and `--team-id` |
 | `service install\|start\|remove` | Sets up the background service, starts it again after `stop`, or removes it |
-| `update [version]` | Installs the latest version, or the one that matches Birdsong on another computer |
 | `stop` | Saves everything and stops |
 
 - **Shared with the desktop app:** it opens the same sessions, settings, crons and paired devices as the desktop app on that computer. Only one of them runs at a time, so quit one before you start the other.
-- **Restarts:** on Ubuntu the service starts with the computer. On a Mac it starts when you log in. Sessions that were working go on after `stop`, `update`, a restart of the computer or most crashes. After a power cut or a forced kill they come back but wait for your next message.
+- **Restarts:** on Ubuntu the service starts with the computer. On a Mac it starts when you log in. Sessions that were working go on after `stop`, an update, a restart of the computer or most crashes. After a power cut or a forced kill they come back but wait for your next message.
 - **Keys:** there is no unlocked keychain to use, so the voice and alert keys are in files only your account can read. Enter them once more even if the desktop app has them.
 - **Settings:** change the rest from Birdsong on another computer, or edit the files in the data folder's `settings/` while the server is stopped.
 - **Crons** always run on schedule there.
 
-From a source checkout, `npm run server` builds and runs it.
+`npm run server` builds it and runs it in the terminal, without `npm link` or the service.
 
 ## iOS app
 
