@@ -8,20 +8,21 @@ Run `npm run check` to check the apps your branch changed: a typecheck and a run
 
 ## Releasing
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds an Apple Silicon DMG and an x64 Ubuntu `.deb`, then publishes both to a GitHub Release. `birdsong-server` isn't in it: people run that from a clone.
-
 ```bash
-# Keep package.json version in sync with the tag when you can
-npm version patch   # or minor / major — creates commit + tag
-git push origin main --follow-tags
+npm run release              # 0.0.34 → 0.0.35
+npm run release -- minor     # or major
+npm run release -- --dry-run # build both files, publish nothing
 ```
 
-Or tag manually after updating `version` in `package.json`:
+This releases what is on GitHub's `main` from your Mac. It bumps the version, builds and signs the Apple Silicon `.dmg` and has Apple notarize it, and builds the x64 Ubuntu `.deb` on another computer over SSH. Then it pushes the version commit and tag and creates the GitHub Release with both files. Nothing is public until both are ready. The files and build logs stay in `out/release/`. `birdsong-server` isn't in a release: people run that from a clone.
 
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
+Set these up once:
+
+- A **Developer ID Application** certificate in your keychain.
+- Your Apple login, with an app-specific password from [account.apple.com](https://account.apple.com): `xcrun notarytool store-credentials notarytool --apple-id <Apple ID> --team-id <team>`. Set `BIRDSONG_NOTARY_PROFILE` if you saved it under another name.
+- The Ubuntu computer: `git config birdsong.ubuntuHost <host>`. It needs SSH without a password, Node.js, `dpkg` and `fakeroot`.
+
+As a backup, GitHub can build a version that is already tagged and publish it: `gh workflow run release.yml --ref v0.0.35`. With a branch instead of a tag it only builds.
 
 ## Find in History test data
 
