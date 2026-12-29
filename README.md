@@ -372,7 +372,7 @@ To update, run `birdsong-server stop`, then `git pull && npm ci && npm run serve
 | `status` | Shows how it is set up |
 | `pair` | Shows the QR codes and pairing links again |
 | `tailscale on\|off`, `local on\|off` | Lets devices connect over Tailscale, or on the same network. `--port` changes the port |
-| `new-link` | Replaces the pairing links, so every device has to pair again |
+| `new-link` | Replaces the pairing links. Every device is cut off, alerts included, until it pairs again |
 | `key voice` | Asks for your Inworld API key, for voice |
 | `key iphone <file.p8>`, `key android <file.json>` | Saves the key for [phone alerts](#alerts-when-a-turn-finishes). The iPhone's also needs `--key-id` and `--team-id` |
 | `service install\|start\|remove` | Sets up the background service, starts it again after `stop`, or removes it |
@@ -488,7 +488,7 @@ Quitting normally or turning off mobile access stops recovery. Birdsong tries up
 
 ### Mobile connection and tokens
 
-The phone uses the localhost control API, on a fixed port (8443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps and other computers over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps and other computers on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps and other computers share it. To revoke it, click **Rotate Token** in **Settings** → **Mobile** and pair again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
+The phone uses the localhost control API, on a fixed port (8443 by default) that also serves Birdsong's MCP server to sessions. The Tailscale HTTPS port defaults to 8443 and can be changed in **Settings** → **Mobile**; Birdsong includes it in the suggested `tailscale serve` command. Unticking **Allow the mobile apps and other computers over Tailscale** blocks Tailscale requests, and unticking **Allow the mobile apps and other computers on the local network** stops listening there. With both off, automatic restarts stop too. Sessions keep their MCP tools. Tailscale Funnel (public internet) traffic is always refused. The mobile token stays the same across launches, and both apps and other computers share it. To revoke it, such as after losing a phone, click **Rotate Token** in **Settings** → **Mobile**. That disconnects every device, ends their voice calls and stops their alerts until you pair them again. Scripts on the Mac use a separate token from `~/.birdsong/control.json`, which is new every launch and refused from other devices; sessions have their own MCP keys. Neither is affected by rotating.
 
 ## Android app (Daylight DC-1)
 

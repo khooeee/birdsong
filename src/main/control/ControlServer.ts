@@ -69,7 +69,7 @@ export class ControlServer {
     return this.enqueue(() => this.reconcile(settings));
   }
 
-  /** Replace the mobile token; the apps need the new link, and control.json scripts keep theirs. */
+  /** Replace the mobile token and cut off every device that had it, such as a lost phone. control.json scripts keep theirs. */
   rotateToken(): Promise<void> {
     return this.enqueue(() => this.swapToken());
   }
@@ -163,6 +163,9 @@ export class ControlServer {
     // The phone's open event streams were authorized with the old token; local ones just reconnect.
     this.hub.closeAll();
     this.deps.desktops.closeAll();
+    // Neither a call nor alerts check the token again, so end them here.
+    this.deps.voice.stopPhone();
+    await this.push.devices.clear();
   }
 
   /** A busy fixed port (e.g. another Birdsong build) still leaves agents a random one. */

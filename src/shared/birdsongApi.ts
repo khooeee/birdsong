@@ -175,7 +175,7 @@ export interface BirdsongApi extends ComputersApi {
   pickFcmKey: () => Promise<SecretKeyInfo>;
   /** Delete the saved Firebase service account. */
   removeFcmKey: () => Promise<SecretKeyInfo>;
-  /** New token for the mobile apps (control.json scripts keep theirs); returns the status with the new link. */
+  /** New token for the mobile apps, which cuts off every paired device (control.json scripts keep theirs); returns the status with the new link. */
   rotateControlToken: () => Promise<RemoteStatus>;
   /** The window's Bluetooth link to a CoreS3 reporting to main, which decides when to connect and what to send. */
   cores3Event: (event: Cores3Event) => void;
