@@ -85,7 +85,6 @@ const config: ForgeConfig = {
     // Electron signs after applying fuses and enables the hardened runtime and audio input by default.
     osxSign: signingIdentity ? {
       identity: signingIdentity,
-      keychain: process.env.BIRDSONG_SIGNING_KEYCHAIN,
       continueOnError: false,
     } : undefined,
   },
