@@ -9,7 +9,7 @@ Birdsong keeps a dozen coding agents busy, so you ship before lunch. Run Claude 
 - **Let sessions drive each other.** One agent can start, prompt and wait on others, such as working a batch of GitHub issues in parallel.
 - **Answer from anywhere.** Reply, approve and steer from your phone or by voice.
 
-[Download the latest release](../../releases/latest) for macOS (Apple Silicon) or Ubuntu, then see [Prerequisites](#prerequisites). MIT licensed.
+[Download the latest release](../../releases/latest) for macOS (Apple Silicon), or [run it from a clone on Ubuntu](#install-ubuntu). Then see [Prerequisites](#prerequisites). MIT licensed.
 
 ## How it works
 
@@ -65,10 +65,13 @@ Notarized releases use the standard macOS first-open confirmation. If macOS bloc
 
 ## Install (Ubuntu)
 
-Download `birdsong_*_amd64.deb` from the latest [GitHub Release](../../releases), then install it:
+Releases are for macOS only. On Ubuntu, run Birdsong from a clone:
 
 ```bash
-sudo apt install ./birdsong_*_amd64.deb
+git clone https://github.com/khooeee/birdsong.git
+cd birdsong
+npm install
+npm start
 ```
 
 ## Prerequisites

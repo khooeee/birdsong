@@ -1,7 +1,7 @@
 import { read } from "./run.mjs";
 
-/** Push the version commit in `source` with its tag, then create the GitHub Release with `files`. */
-export async function publish({ source, version, files }) {
+/** Push the version commit in `source` with its tag, then create the GitHub Release with the `dmg`. */
+export async function publish({ source, version, dmg }) {
   const tag = `v${version}`;
   const git = (...args) => read("git", args, { cwd: source });
   await git("tag", "-a", tag, "-m", version);
@@ -12,7 +12,7 @@ export async function publish({ source, version, files }) {
     await git("tag", "-d", tag);
     throw new Error(`Nothing was published. If main changed meanwhile, run this again.\n${error.message}`);
   }
-  const create = ["release", "create", tag, ...files, "--verify-tag", "--title", tag, "--generate-notes"];
+  const create = ["release", "create", tag, dmg, "--verify-tag", "--title", tag, "--generate-notes"];
   try {
     return await read("gh", create, { cwd: source });
   } catch (error) {
