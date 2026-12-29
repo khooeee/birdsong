@@ -124,10 +124,20 @@ test("commands turn the local network on and off", async () => {
   assert.equal(await answers(), null);
 });
 
-test("a new link replaces the old one", async () => {
+test("a new link replaces the old one and forgets the phones that get alerts", async () => {
   const before = token();
+  const register = () => fetch(`http://127.0.0.1:${controlPort}/devices`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${before}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ platform: "fcm", token: "a-lost-phone-alert-token" }),
+  });
+  const alerted = () => JSON.parse(readFileSync(join(data, "push-devices.json"), "utf8")).devices.length;
+  assert.equal((await register()).status, 200);
+  assert.equal(alerted(), 1);
   await run("new-link");
   assert.notEqual(token(), before);
+  assert.equal(alerted(), 0);
+  assert.equal((await register()).status, 401);
 });
 
 test("a key is piped in, kept from other accounts, and removed", async () => {

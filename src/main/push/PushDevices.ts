@@ -28,6 +28,14 @@ export class PushDevices {
     });
   }
 
+  /** Forget every device; each one registers again when it next pairs. */
+  clear(): Promise<void> {
+    return this.enqueue(async () => {
+      this.devices = [];
+      await this.write();
+    });
+  }
+
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = this.queue.then(task);
     this.queue = run.then(

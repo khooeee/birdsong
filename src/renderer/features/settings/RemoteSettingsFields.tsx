@@ -38,7 +38,7 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
 
   const rotateToken = async () => {
     const ok = window.confirm(
-      "Rotate the token? The mobile apps and other computers will need the new link.",
+      "Rotate the token? This disconnects every phone, tablet and other computer, and stops their calls and alerts, until you pair them again with the new link.",
     );
     if (!ok) return;
     setRotating(true);
