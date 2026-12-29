@@ -1,10 +1,10 @@
 /**
- * Releases Birdsong from this Mac: bumps the version, builds the Mac `.dmg` here and the Ubuntu `.deb` over SSH, then
- * pushes the version with its tag and creates the GitHub Release. Nothing is public until both files are ready.
+ * Releases Birdsong from this Mac: bumps the version, builds the `.dmg`, then pushes the version with its tag and
+ * creates the GitHub Release. Nothing is public until the `.dmg` is ready.
  *
  *   npm run release                    0.0.34 → 0.0.35
  *   npm run release -- minor           0.0.34 → 0.1.0 (or major)
- *   npm run release -- --dry-run       build both files, publish nothing
+ *   npm run release -- --dry-run       build the .dmg, publish nothing
  *
  * It builds what is on GitHub's main branch in a folder of its own, so local changes neither matter nor get in.
  */
@@ -14,7 +14,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { findSetup } from "./release/find-setup.mjs";
-import { makeDeb } from "./release/make-deb.mjs";
 import { makeDmg } from "./release/make-dmg.mjs";
 import { publish } from "./release/publish.mjs";
 import { read } from "./release/run.mjs";
@@ -22,10 +21,10 @@ import { read } from "./release/run.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const started = Date.now();
 
-/** Progress of one part of the release, with the minutes so far. */
-function say(part, text) {
+/** Progress of the release, with the minutes so far. */
+function say(text) {
   const seconds = Math.round((Date.now() - started) / 1000);
-  console.log(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}  ${part}: ${text}`);
+  console.log(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}  ${text}`);
 }
 
 /** Commit the next version in `source`; returns it. */
@@ -47,14 +46,12 @@ async function release(bump, dryRun) {
     const out = join(root, "out", "release", `v${version}`);
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true });
-    say(`v${version}`, `files and logs go to ${out}`);
-    const part = (name) => ({ source, out, version, ...setup, log: join(out, `${name.toLowerCase()}.log`), say: (text) => say(name, text) });
-    // Wait for both, so a failed one doesn't leave the other building in a folder that is being removed.
-    const builds = await Promise.allSettled([makeDmg(part("Mac")), makeDeb(part("Ubuntu"))]);
-    const failures = builds.filter(({ status }) => status === "rejected").map(({ reason }) => reason.message);
-    if (failures.length) throw new Error(`Nothing was published.\n${failures.join("\n\n")}`);
-    if (dryRun) return say(`v${version}`, "both files are ready. This was a dry run, so nothing was published.");
-    say(`v${version}`, `released at ${await publish({ source, version, files: builds.map(({ value }) => value) })}`);
+    say(`v${version}: the .dmg and its log go to ${out}`);
+    const dmg = await makeDmg({ source, out, ...setup, log: join(out, "build.log"), say }).catch((error) => {
+      throw new Error(`Nothing was published.\n${error.message}`);
+    });
+    if (dryRun) return say("the .dmg is ready. This was a dry run, so nothing was published.");
+    say(`released at ${await publish({ source, version, dmg })}`);
   } finally {
     await read("git", ["worktree", "remove", "--force", source], { cwd: root });
     rmSync(parent, { recursive: true, force: true });

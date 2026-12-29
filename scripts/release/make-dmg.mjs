@@ -20,7 +20,6 @@ export async function makeDmg({ source, out, log, identity, notaryProfile, say }
   await run(log, "xcrun", ["stapler", "staple", dmg]);
   await run(log, "xcrun", ["stapler", "validate", dmg]);
   await run(log, "codesign", ["--verify", "--verbose", dmg]);
-  say("done");
   return dmg;
 }
 
