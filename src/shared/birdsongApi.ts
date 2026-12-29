@@ -241,8 +241,11 @@ export interface BirdsongApi extends ComputersApi {
     text: string,
     baseMtimeMs: number | null,
   ) => Promise<FileWriteResult>;
-  /** Popup Rename / Delete / Copy Path / Copy Relative Path for a file tree row; resolves a Rename / Delete pick, else null. */
-  showFileContextMenu: (sessionId: string, relPath: string) => Promise<FileMenuAction | null>;
+  /**
+   * Popup Rename / Delete / Copy Path / Copy Relative Path for a file tree row, led by Add Working Folder when `canAdd`;
+   * resolves the pick, or null when it was a copy or nothing.
+   */
+  showFileContextMenu: (sessionId: string, relPath: string, canAdd: boolean) => Promise<FileMenuAction | null>;
   /** Rename a file or folder under a working folder, keeping it in its folder. */
   renameSessionFile: (sessionId: string, relPath: string, name: string) => Promise<void>;
   /** Confirm, then move a file or folder under a working folder to the Trash; false when cancelled. */

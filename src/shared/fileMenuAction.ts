@@ -1,2 +1,2 @@
 /** A pick from the file tree's context menu. */
-export type FileMenuAction = "rename" | "delete";
+export type FileMenuAction = "addWorkingFolder" | "rename" | "delete";

@@ -22,9 +22,10 @@ function setExpanded(sessionId: string, row: TreeRow, open: boolean): void {
 }
 
 /** The session's working folders, with stable identities for each appearance of a path. */
-export function FileTree({ sessionId, folders, onRemove, onMove }: {
+export function FileTree({ sessionId, folders, onAdd, onRemove, onMove }: {
   sessionId: string;
   folders: WorkingFolder[];
+  onAdd: (path: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, beforeId?: string) => void;
 }) {
@@ -72,10 +73,12 @@ export function FileTree({ sessionId, folders, onRemove, onMove }: {
     if (!row) return;
     setSelectedId(id);
     explorerStore.select(sessionId, row.path);
-    const action = await window.birdsong.showFileContextMenu(sessionId, row.path);
-    if (action === "rename") setRenaming(id);
+    const canAdd = row.kind === "dir" && !folders.some((folder) => folder.path === row.path);
+    const action = await window.birdsong.showFileContextMenu(sessionId, row.path, canAdd);
+    if (action === "addWorkingFolder") onAdd(row.path);
+    else if (action === "rename") setRenaming(id);
     else if (action === "delete") void deleteTreePath(sessionId, row.path);
-  }, [sessionId]);
+  }, [sessionId, folders, onAdd]);
 
   const onRowRename = useCallback((id: string, name: string | null) => {
     setRenaming(null);
