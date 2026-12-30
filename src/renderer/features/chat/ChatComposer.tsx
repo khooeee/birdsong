@@ -33,7 +33,7 @@ export function ChatComposer({
   session: Session;
   turns: TranscriptTurn[];
   promptFocus: number;
-  onSend: (text: string, revision?: number) => Promise<void>;
+  onSend: (text: string, revision?: number, messageId?: string) => Promise<void>;
   onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
 }) {
@@ -80,8 +80,10 @@ export function ChatComposer({
     setHistoryState(emptyComposerHistory);
     setSendError(null);
     const verb = command !== null ? "run" : "send";
-    void composerDraftStore.submit(session.id, text, (revision) =>
-      command !== null ? onRunShell(command, revision) : onSend(text, revision),
+    const messageId = crypto.randomUUID();
+    const message = command === null ? { id: messageId, role: "user" as const, text, at: Date.now() } : undefined;
+    void composerDraftStore.submit(session.id, text, message, (revision) =>
+      command !== null ? onRunShell(command, revision) : onSend(text, revision, messageId),
     ).catch((error: unknown) => {
       setSendError({ sessionId: session.id, message: `Could not ${verb} “${text}”: ${formatAgentError(error)}` });
     }).finally(() => {

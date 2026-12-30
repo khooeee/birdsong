@@ -62,7 +62,7 @@ The phones are thin clients of the desktop's HTTP control server, reached over T
 | Transcript and composer | `acp/` builds turns; `remote/toRemoteTurn*.ts` | `chat/` (`useDrawnTurns.ts` draws the messages on screen first, then the rest in batches) | `Transcript/` | `transcript/` |
 | Jump to Bottom: the button that shows when scrolled far up, its new-message dot, and the shortcut | — | `chat/JumpToBottomButton.tsx`, `chat/transcriptEndStore.ts`, `sessions/trackScrollPosition.ts` | `Transcript/JumpToBottomButton.swift`, `Transcript/TranscriptScrollPosition.swift` | `transcript/JumpToBottomButton.kt`, `transcript/rememberFarFromEnd.kt` |
 | Message bookmarks | `sessions/SessionBookmarks.ts`, `control/bookmarkRoutes.ts` | `bookmarks/`, `chat/` (the jump: `chat/flashEventElement.ts`, `sessions/jumpToMessage.ts`) | `Transcript/`, `Network/BirdsongClient+Bookmarks.swift` | `transcript/`, `network/BookmarkClient.kt` |
-| Composer drafts | `sessions/ComposerDrafts.ts`, `control/draftRoutes.ts` | `chat/composerDraftStore.ts` | `Transcript/ComposerDraftSync.swift` | `transcript/Drafts.kt` |
+| Composer drafts | `sessions/ComposerDrafts.ts`, `control/draftRoutes.ts` | `chat/composerDraftStore.ts` (also empties the composer on send; `chat/useSendingMessage.ts` shows the message until the agent has it) | `Transcript/ComposerDraftSync.swift` | `transcript/Drafts.kt` |
 | Unsent New Session prompt, kept on each device | — | `sessions/useNewSessionPrompt.ts` | `Sessions/NewSessionViewController.swift` | `sessions/NewSessionPage.kt` |
 | Turn details | `remote/TurnDetail*.ts` | `chat/TurnDetail.tsx` | `TurnDetails/` | `turndetails/` |
 | Markdown and tables | — | `markdown/` | `Markdown/` | `markdown/` |

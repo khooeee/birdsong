@@ -113,7 +113,8 @@ export interface BirdsongApi extends ComputersApi {
   readSessionBookmarks: (sessionId: string) => Promise<SessionBookmarkSnapshot>;
   setSessionBookmark: (sessionId: string, turnId: string, eventId: string, saved: boolean) => Promise<SessionBookmarkSnapshot>;
   onSessionBookmarks: Subscription<"bookmarks:changed">;
-  sendPrompt: (sessionId: string, text: string, draftRevision?: number) => Promise<void>;
+  /** `messageId` becomes the id of the message in the transcript. */
+  sendPrompt: (sessionId: string, text: string, draftRevision?: number, messageId?: string) => Promise<void>;
   /** Run a `!` command from the composer on the Mac, in the session's folder, as its own turn. */
   runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */

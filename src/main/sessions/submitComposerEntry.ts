@@ -4,11 +4,11 @@ import type { SessionManager } from "./SessionManager";
 export async function submitComposerEntry(
   sessions: SessionManager,
   sessionId: string,
-  entry: { prompt: string } | { command: string },
+  entry: { prompt: string; messageId?: string } | { command: string },
   draftRevision: unknown,
 ): Promise<string> {
   const turnId = "prompt" in entry
-    ? await sessions.enqueuePrompt(sessionId, entry.prompt, { fromUser: true })
+    ? await sessions.enqueuePrompt(sessionId, entry.prompt, { messageId: entry.messageId, fromUser: true })
     : await sessions.shell.run(sessionId, entry.command);
   await sessions.composerDrafts.clearSubmitted(sessionId, draftRevision);
   return turnId;

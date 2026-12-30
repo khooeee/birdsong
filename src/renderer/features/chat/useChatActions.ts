@@ -5,10 +5,10 @@ export function useChatActions(
   sessionId: string | null,
   beforeSend: () => void,
 ) {
-  const send = useCallback(async (text: string, revision?: number) => {
+  const send = useCallback(async (text: string, revision?: number, messageId?: string) => {
     if (!sessionId) return;
     beforeSend();
-    await window.birdsong.sendPrompt(sessionId, text, revision);
+    await window.birdsong.sendPrompt(sessionId, text, revision, messageId);
   }, [sessionId, beforeSend]);
 
   const runShell = useCallback(async (command: string, revision?: number) => {

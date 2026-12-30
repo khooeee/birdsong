@@ -54,8 +54,8 @@ const api: BirdsongApi = {
   readSessionBookmarks: (id) => invoke("bookmarks:read", id),
   setSessionBookmark: (id, turnId, eventId, saved) => invoke("bookmarks:set", id, turnId, eventId, saved),
   onSessionBookmarks: (cb) => subscribe("bookmarks:changed", cb),
-  sendPrompt: (sessionId, text, revision) =>
-    invoke("session:prompt", sessionId, text, revision),
+  sendPrompt: (sessionId, text, revision, messageId) =>
+    invoke("session:prompt", sessionId, text, revision, messageId),
   runShell: (sessionId, command, revision) => invoke("session:shell", sessionId, command, revision),
   cancelPrompt: (sessionId) => invoke("session:cancel", sessionId),
   resumeInterrupted: () => invoke("sessions:resumeInterrupted"),
