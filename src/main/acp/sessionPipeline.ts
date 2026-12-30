@@ -9,6 +9,7 @@ import type { SessionCallbacks } from "./SessionCallbacks";
 import { PendingPermissions } from "./PendingPermissions";
 import { PendingQuestions } from "./PendingQuestions";
 import { askUserQuestion } from "./askUserQuestion";
+import { KiloTitleWorkaround } from "./KiloTitleWorkaround";
 import { AGENT_PRESETS } from "./presets";
 import { PromptRunner } from "./PromptRunner";
 import { SessionConfigOptions } from "./SessionConfigOptions";
@@ -77,6 +78,13 @@ export function sessionPipeline(deps: Deps) {
     output.finish(status);
     updates.subagents.finish();
   };
+  const kiloTitle = deps.agent === "kilo" ? new KiloTitleWorkaround({
+    cwd: deps.cwd,
+    connection: deps.connection,
+    sessionId: deps.sessionId,
+    isDisposed: deps.isDisposed,
+    onTitle: (title) => sessionCallbacks().onTitle(title),
+  }) : null;
   const runner = new PromptRunner({
     agent: deps.agent,
     turns,
@@ -94,6 +102,7 @@ export function sessionPipeline(deps: Deps) {
     finishPending,
     noteSystem,
     usageLimitResume: USAGE_LIMIT_RESOLVERS[deps.agent],
+    onTurnEnd: () => void kiloTitle?.turnEnded(),
     worksUnprompted: deps.agent === "claude",
   });
   const updates = new SessionUpdateRouter({
