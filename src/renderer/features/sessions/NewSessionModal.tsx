@@ -68,7 +68,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     );
     return () => { live = false; };
   }, []);
-  // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode, Pi) a title.
+  // Agents that title themselves get the first prompt; the rest (Kilo, Muse Code, OpenCode) a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
   const command = asksPrompt ? shellCommand(prompt) : null;

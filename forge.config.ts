@@ -67,7 +67,7 @@ const config: ForgeConfig = {
     ignore: (file) => !keepPackagedPath(file),
     name: "Birdsong",
     icon: "./assets/icon",
-    // `pi-mcp` runs outside the asar: pi-acp spawns its wrapper and Pi loads its extension.
+    // `pi-mcp` runs outside the asar: pi-acp spawns its wrapper and Pi loads its extensions.
     // `cli` is the `birdsong` command, which Settings links onto the user's `PATH`.
     extraResource: ["./assets/icon.png", "./assets/pi-mcp", "./assets/cli"],
     extendInfo: {

@@ -15,23 +15,28 @@ Birdsong runs one `pi-acp` process per session, so environment variables are per
 
 ## How it works
 
-1. `connectAcpAgent` adds `piMcpEnv(agent, mcpServers)` to the spawn environment. For Pi with servers, that is:
+1. `connectAcpAgent` adds `piExtensionEnv(agent, mcpServers)` to the spawn environment. For Pi, that is:
    - `PI_ACP_PI_COMMAND`: our wrapper, `pi-mcp/pi-with-mcp.sh`.
    - `BIRDSONG_PI_COMMAND`: the real Pi command (the user's own `PI_ACP_PI_COMMAND`, else `pi`).
    - `PI_ACP_MCP_SERVERS`: the session's ACP `mcpServers` as JSON.
-2. `pi-acp` runs the wrapper in place of Pi. The wrapper `exec`s the real Pi with `-e register-mcp-servers.js`, passing `pi-acp`'s arguments through.
+2. `pi-acp` runs the wrapper in place of Pi. The wrapper `exec`s the real Pi with `-e register-mcp-servers.js` and `-e write-session-title.js`, passing `pi-acp`'s arguments through.
 3. The extension reads `PI_ACP_MCP_SERVERS` and deletes it, so Pi's shell commands never see the session's MCP key. It turns ACP's `{name, value}` lists into records and calls `pi.registerMcpServer(name, {url, headers} | {command, args, env})` for each server. Birdsong's own gets `exposure: "direct"`, so Pi lists its tools as ordinary ones, such as `mcp__birdsong__list_sessions`. Custom servers keep Pi's default exposure, so long tool lists stay out of the context. A server Pi rejects is logged and skipped.
 
-With no servers (the control server is off and there are no custom ones), `piMcpEnv` returns `{}` and `pi-acp` runs plain Pi. Pi cannot fork, so forks never need this.
+With no servers (the control server is off and there are no custom ones), the list is empty and the wrapper still runs, for the session title. Pi cannot fork, so forks never need this.
+
+## Session titles
+
+The same wrapper loads `write-session-title.js`, because Pi has no title writer of its own. `pi-acp` first names a new session with the opening words of its first prompt. The extension then asks the session's model for a short title, with the least thinking the model allows, and calls `pi.setSessionName`. `pi-acp` passes the new name on as a `session_info_update`. A failed request leaves the opening words, and a name set with `/name` is kept.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `src/main/acp/piMcpEnv.ts` | Builds the three variables and finds `pi-mcp` (packaged `Resources/pi-mcp`, else `assets/pi-mcp`). |
+| `src/main/acp/piExtensionEnv.ts` | Builds the three variables and finds `pi-mcp` (packaged `Resources/pi-mcp`, else `assets/pi-mcp`). |
 | `src/main/acp/connectAcpAgent.ts` | Merges them into the agent's spawn environment. |
 | `assets/pi-mcp/pi-with-mcp.sh` | Wrapper that `pi-acp` runs as Pi. Must stay executable. |
 | `assets/pi-mcp/register-mcp-servers.js` | Pi extension that registers the servers. |
+| `assets/pi-mcp/write-session-title.js` | Pi extension that writes the session's title. |
 | `forge.config.ts` | Ships `assets/pi-mcp` as an `extraResource`, outside the asar, because `pi-acp` and Pi need real files on disk. |
 
 ## What can break it
@@ -50,4 +55,4 @@ Create a Pi session and ask it: "Call the birdsong list_sessions tool. Reply wit
 
 ## Removing it
 
-Once `pi-acp` forwards `mcpServers` to Pi (for example, `grep -n "\.mcpServers" node_modules/pi-acp/dist/index.js` shows them being used rather than only stored), delete `piMcpEnv.ts` and its call in `connectAcpAgent.ts`, `assets/pi-mcp`, the `extraResource` entry, and this doc. Then rerun the test above.
+Once `pi-acp` forwards `mcpServers` to Pi (for example, `grep -n "\.mcpServers" node_modules/pi-acp/dist/index.js` shows them being used rather than only stored), delete `register-mcp-servers.js` and its `-e` in the wrapper, and `PI_ACP_MCP_SERVERS` in `piExtensionEnv.ts`. Keep the wrapper for session titles. Then rerun the test above.

@@ -5,12 +5,12 @@ import { currentPlatform } from "../platform/currentPlatform";
 import { shellEnv } from "../shellEnv/shellEnv";
 
 /**
- * pi-acp accepts `mcpServers` but never hands them to Pi, so run Pi through a wrapper that loads an
- * extension registering them from `PI_ACP_MCP_SERVERS`. Each Pi session has its own pi-acp process.
- * See docs/pi-mcp-servers.md.
+ * Runs Pi through a wrapper that loads Birdsong's Pi extensions. One registers `mcpServers`, which pi-acp accepts but
+ * never hands to Pi, from `PI_ACP_MCP_SERVERS`; each Pi session has its own pi-acp process. The other writes the
+ * session's title. See docs/pi-mcp-servers.md.
  */
-export function piMcpEnv(agent: AgentKind, mcpServers: acp.McpServer[]): Record<string, string> {
-  if (agent !== "pi" || mcpServers.length === 0) return {};
+export function piExtensionEnv(agent: AgentKind, mcpServers: acp.McpServer[]): Record<string, string> {
+  if (agent !== "pi") return {};
   return {
     PI_ACP_PI_COMMAND: join(currentPlatform.get().assetsDir, "pi-mcp", "pi-with-mcp.sh"),
     // The wrapper still runs the user's own Pi command.

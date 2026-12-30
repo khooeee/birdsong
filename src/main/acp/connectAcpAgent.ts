@@ -8,7 +8,7 @@ import { AGENT_PRESETS } from "./presets";
 import { findGrokBuild } from "./findGrokBuild";
 import { spawnAgentProcess } from "./spawnAgentProcess";
 import { drainAgentStream } from "./drainAgentStream";
-import { piMcpEnv } from "./piMcpEnv";
+import { piExtensionEnv } from "./piExtensionEnv";
 import { promptSuggestionEnv } from "./promptSuggestionEnv";
 import { shellEnv } from "../shellEnv/shellEnv";
 import { parseSubagentNotification } from "./subagents/parseSubagentNotification";
@@ -65,7 +65,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
       ...base,
       ...preset.env,
       ...promptSuggestionEnv(),
-      ...piMcpEnv(handlers.agent, handlers.mcpServers),
+      ...piExtensionEnv(handlers.agent, handlers.mcpServers),
     };
     proc = await spawnAgentProcess(command, preset.args, handlers.cwd, env);
   } catch (err) {
