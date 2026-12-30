@@ -43,8 +43,8 @@ export class HomeSession {
     });
   }
 
-  /** A new, empty Home chat in the same folder, shown in `view`. */
-  startFresh(view: SessionView = this.deps.state.mainView): Promise<void> {
+  /** A new, empty Home chat in the same folder, shown in `view` (null for none) and wherever the old one was. */
+  startFresh(view: SessionView | null = this.deps.state.mainView): Promise<void> {
     return this.serial(() => this.replace(view));
   }
 

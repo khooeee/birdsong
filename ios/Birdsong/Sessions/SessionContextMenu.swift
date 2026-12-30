@@ -11,6 +11,12 @@ final class SessionContextMenu {
         onStarted: onStarted,
         onFailed: { [weak self] title, message in self?.showError(title: title, message: message) }
     )
+    private lazy var startFresh = StartFreshHomeAction(
+        client: client,
+        onStarted: onStarted,
+        onFailed: { [weak self] title, message in self?.showError(title: title, message: message) },
+        present: { [weak self] alert in self?.availablePresenter()?.present(alert, animated: true) }
+    )
     private let onMoved: (SessionRowReveal) -> Void
     private let onStarted: (Session) -> Void
     /// The rail's sessions, which a snooze can wait for and tags are suggested from.
@@ -41,8 +47,9 @@ final class SessionContextMenu {
             renameAction(session),
             unreadAction(session),
             forkAction(session),
-            tagsAction(session),
         ]
+        if session.home == true { actions.append(startFresh.menuItem()) }
+        actions.append(tagsAction(session))
         if client.demo == nil { actions.append(runWorkflowAction(session)) }
         actions.append(continueWith.submenu(for: session))
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in UIMenu(children: actions) })

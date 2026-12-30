@@ -55,6 +55,7 @@ import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
 import com.khooeee.birdsong.sessions.SessionTagsDialog
 import com.khooeee.birdsong.sessions.SnoozeSessionDialog
+import com.khooeee.birdsong.sessions.StopHomeDialog
 import com.khooeee.birdsong.sessions.moveActiveToRecent
 import com.khooeee.birdsong.sessions.tagsInUse
 import com.khooeee.birdsong.ui.ProvideTextScale
@@ -104,6 +105,7 @@ fun MainScreen(
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
+    val confirmStopHome by model.actions.confirmStopHome.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
@@ -154,7 +156,8 @@ fun MainScreen(
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
         shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth &&
-            renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null,
+            renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null &&
+            !confirmStopHome,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -264,6 +267,9 @@ fun MainScreen(
             types = snoozeTypes,
             onDismiss = { snoozing = null },
         )
+    }
+    if (confirmStopHome) {
+        StopHomeDialog(onConfirm = { model.actions.startFreshHome(stop = true) }, onDismiss = model.actions::keepHome)
     }
     alert?.let {
         AlertDialog(
