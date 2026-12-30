@@ -414,7 +414,7 @@ Birdsong desktop app
 
 This link is separate from the Tailscale one, so a Mac paired both ways appears twice under **Saved connections**, with "(local)" after its name here. Switch between them when you leave home, and rename or delete either with the buttons beside it. Alerts keep arriving either way.
 
-The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7443 and can be changed in **Settings** → **Mobile**, which also needs a new link. The Mira glasses app works only over Tailscale.
+The connection is always HTTPS. Birdsong makes its own certificate, and the pairing link carries its fingerprint, so the phone refuses any other computer. The link uses the Mac's network name, so it keeps working when the Mac's address changes; pair again if you rename the Mac. Guest networks that keep devices apart won't work. The port is 7443 and can be changed in **Settings** → **Mobile**, which also needs a new link.
 
 ### Turn details
 
