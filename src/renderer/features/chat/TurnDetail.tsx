@@ -39,7 +39,7 @@ export const TurnDetail = memo(function TurnDetail({
         />
       ) : null}
       {!running && !turn.assistant && turn.status === "stopped" ? (
-        <StoppedMessage turnId={turn.id} />
+        <StoppedMessage turnId={turn.id} text={turn.user?.unsent} />
       ) : null}
     </div>
   );

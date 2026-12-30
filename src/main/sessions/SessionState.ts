@@ -12,6 +12,7 @@ import { keepHomeFirst } from "../railLists/keepHomeFirst";
 import type { SessionRailLists } from "../railLists/SessionRailLists";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
 import { IdleAgentReaper } from "./IdleAgentReaper";
+import { PendingSends } from "./PendingSends";
 import type { SessionObserver } from "./SessionObserver";
 import type { SessionView } from "./SessionView";
 import type { SessionEvent } from "./SessionEventListener";
@@ -32,6 +33,8 @@ export class SessionState {
   /** Stops agents of sessions left idle; every status change restarts a session's clock. */
   readonly idleAgents: IdleAgentReaper = new IdleAgentReaper(this);
   readonly switchingAgents = new Set<string>();
+  /** The user's messages waiting for an agent to start. */
+  readonly sends = new PendingSends();
   transcripts = new Map<string, TranscriptTurn[]>();
   subagentTranscripts = new SubagentTranscriptStore();
   /** Running `!` commands, and finished ones the agent has not heard about. */

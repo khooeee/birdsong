@@ -87,6 +87,7 @@ export const controlResponseTypes = {
     text: "string",
     at: "number — epoch ms",
     queued: "optional boolean — waiting behind an in-flight prompt",
+    unsent: "optional string — a user message the agent never got: why, such as \"Couldn't send: …\"",
     toolCallId: "optional string",
     toolStatus: "optional string",
     toolTitle: "optional string",

@@ -72,7 +72,7 @@ export const SessionTurn = memo(function SessionTurn({
         </button>
       ) : null}
       {turn.user && !running && !turn.assistant && turn.status === "stopped" ? (
-        <StoppedMessage turnId={turn.id} />
+        <StoppedMessage turnId={turn.id} text={turn.user?.unsent} />
       ) : null}
     </div>
   );

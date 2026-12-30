@@ -1,23 +1,30 @@
+import { randomUUID } from "node:crypto";
 import { formatAgentError } from "../../shared/formatAgentError";
 import { getAppSettings } from "../appSettings";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
 import { clearUsageLimitResume } from "./clearUsageLimitResume";
+import { dropUnopenedAgent } from "./dropUnopenedAgent";
+import { recordUnsentTurn } from "./recordUnsentTurn";
+import { setSessionStatus } from "./setSessionStatus";
+import { UnsentPromptError } from "./UnsentPromptError";
 
 type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; fromUser?: boolean };
 
 /**
  * Send a prompt and return its turn id. `wait` blocks until the turn finishes; `queue` holds the prompt behind a
- * running turn instead of steering it. `fromUser` marks a message the user sent, which Pin on send may pin.
+ * running turn instead of steering it. `fromUser` marks a message the user sent: Pin on send may pin it, Stop can call
+ * it off while its agent starts, and the transcript keeps it if the agent never gets it.
  */
 export async function promptSession(
   { state, persistence, hydration, agents, clearSnooze }: SessionDeps,
   sessionId: string,
   prompt: string,
-  { wait = false, messageId, queue, fromUser }: PromptOptions = {},
+  { wait = false, messageId = randomUUID(), queue, fromUser }: PromptOptions = {},
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
+  const message = { id: messageId, text: prompt, at: Date.now() };
   if (state.switchingAgents.has(sessionId)) throw new Error("The session is switching agents");
   // Any prompt takes over from a pending usage-limit resume.
   clearUsageLimitResume(session);
@@ -32,7 +39,9 @@ export async function promptSession(
   state.bumpSession(session.id);
   state.emitSessions();
   try {
-    const acp = await agents.ensureSession(session);
+    const starting = agents.ensureSession(session);
+    const acp = fromUser ? await state.sends.wait(sessionId, starting) : await starting;
+    if (!acp) return recordUnsentTurn(state, sessionId, message, "Stopped before it was sent");
     const turnId = await acp.prompt(prompt, { wait, messageId, queue });
     if (state.agents.get(sessionId) !== acp) return turnId;
     if (session.interrupted) {
@@ -45,7 +54,13 @@ export async function promptSession(
     }
     return turnId;
   } catch (error) {
-    throw new Error(formatAgentError(error));
+    const reason = formatAgentError(error);
+    if (!fromUser || state.sessions.get(sessionId) !== session) throw new Error(reason);
+    // An agent that starts but can't open its session reports nothing more, which would leave the session connecting.
+    if (session.status === "connecting") setSessionStatus(state, sessionId, "error", reason);
+    void dropUnopenedAgent(state, sessionId);
+    recordUnsentTurn(state, sessionId, message, `Couldn't send: ${reason}`);
+    throw new UnsentPromptError(reason);
   } finally {
     await persistence.persist();
   }

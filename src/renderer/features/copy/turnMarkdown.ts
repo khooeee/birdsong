@@ -17,7 +17,7 @@ export function turnMarkdown(turn: TranscriptTurn, agent: AgentKind): string {
   const sections = turn.user ? [itemSection(turn.user, agent, shell ? "shell" : voice ? "voice" : "user")] : [];
   for (const item of turn.events) sections.push(itemSection(item, agent, item.role));
   if (turn.assistant) sections.push(itemSection(turn.assistant, agent, shell ? "output" : voice ? "voice reply" : "assistant"));
-  else if (turn.status === "stopped") sections.push("_Stopped_");
+  else if (turn.status === "stopped") sections.push(`_${turn.user?.unsent ?? "Stopped"}_`);
   return sections.filter(Boolean).join("\n\n");
 }
 

@@ -102,8 +102,9 @@ class ComposerDraftStore {
   }
 
   /**
-   * Empty the composer at once, since sending waits for a stopped agent to start again. If it fails, the text comes
-   * back unless the user has typed something else. `message` is what the transcript shows meanwhile.
+   * Empty the composer at once, since sending waits for a stopped agent to start again. `message` is what the
+   * transcript shows meanwhile. A prompt the agent never got stays in the transcript, so `send` only fails when
+   * nothing kept the text. Then it comes back, unless the user has typed something else.
    */
   async submit(
     id: string, text: string, message: TranscriptItem | undefined, send: (revision?: number) => Promise<void>,
