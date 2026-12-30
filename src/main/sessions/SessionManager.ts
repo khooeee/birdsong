@@ -39,6 +39,7 @@ import { setActiveTab } from "./setActiveTab";
 import { openSession } from "./openSession";
 import { addSessionNotice } from "./addSessionNotice";
 import { promptSession } from "./promptSession";
+import { stopSending } from "./stopSending";
 import { resumeInterruptedSessions } from "./resumeInterruptedSessions";
 import { interruptedSessionIds } from "./interruptedSessionIds";
 import { interruptSessionsForQuit } from "./interruptSessionsForQuit";
@@ -276,10 +277,10 @@ export class SessionManager {
     return promptSession(this.deps, sessionId, text, options);
   }
 
-  /** Stops the running turn, and calls off a pending usage-limit resume or Auto continue. */
+  /** Stops the running turn or a message waiting for its agent, and calls off a usage-limit resume or Auto continue. */
   async cancelPrompt(sessionId: string): Promise<void> {
     this.usageLimits.cancel(sessionId);
-    await this.state.agents.get(sessionId)?.cancel();
+    if (!stopSending(this.state, sessionId)) await this.state.agents.get(sessionId)?.cancel();
     await this.persist();
   }
 

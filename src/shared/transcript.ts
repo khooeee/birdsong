@@ -28,6 +28,8 @@ export interface TranscriptItem {
   at: number;
   /** Waiting behind an in-flight prompt (not yet sent to the agent). */
   queued?: boolean;
+  /** `user` rows: the message never reached the agent; the line under it that says why. */
+  unsent?: string;
   toolCallId?: string;
   toolStatus?: string;
   toolTitle?: string;

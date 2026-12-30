@@ -72,7 +72,7 @@ export const SessionTranscript = memo(function SessionTranscript({
             onOpenRightRail={onOpenRightRail}
           />
           {sending && <SendingMessage session={messageSession} item={sending} />}
-          {session.status === "connecting" && <ThinkingIndicator label="Creating session" />}
+          {session.status === "connecting" && !sending && <ThinkingIndicator label="Creating session" />}
         </div>
       </div>
       <div className="scroll-fade" aria-hidden="true" />

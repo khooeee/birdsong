@@ -1,6 +1,7 @@
 import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { isNoticeTurn } from "../../shared/isNoticeTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
+import { isUnsentTurn } from "../../shared/isUnsentTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
 import type { TranscriptItem, TranscriptTurn } from "../../shared/transcript";
 
@@ -35,11 +36,11 @@ function eventLine(item: TranscriptItem): string | null {
 
 /**
  * One turn of a handoff brief. `full` keeps every message and tool call; otherwise only the prompt and reply.
- * Empty for voice turns, which were never part of the agent's work.
+ * Empty for voice turns and unsent messages, which were never part of the agent's work.
  */
 export function briefTurn(turn: TranscriptTurn, full: boolean): string {
   if (isHandoffTurn(turn)) return `--- ${turn.user.text} ---`;
-  if (isVoiceTurn(turn) || isNoticeTurn(turn)) return "";
+  if (isVoiceTurn(turn) || isNoticeTurn(turn) || isUnsentTurn(turn)) return "";
   if (isShellTurn(turn)) {
     const output = turn.assistant?.text.trim() ?? "";
     const tail = output.length > SHELL_OUTPUT ? `…${output.slice(-SHELL_OUTPUT)}` : output;

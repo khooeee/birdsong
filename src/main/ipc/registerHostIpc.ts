@@ -12,6 +12,7 @@ import { githubHosts } from "../github/githubHosts";
 import { withoutOwnSettings } from "../desktopHost/withoutOwnSettings";
 import type { SessionManager } from "../sessions/SessionManager";
 import { submitComposerEntry } from "../sessions/submitComposerEntry";
+import { UnsentPromptError } from "../sessions/UnsentPromptError";
 import type { ControlServer } from "../control/ControlServer";
 import type { AppSettings } from "../../shared/appSettings";
 import type { AgentKind } from "../../shared/agentKind";
@@ -106,7 +107,10 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
     sessions.bookmarks.set(sessionId, turnId, eventId, saved),
   );
   ipc.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number, messageId?: string) => {
-    await submitComposerEntry(sessions, sessionId, { prompt: text, messageId }, draftRevision);
+    await submitComposerEntry(sessions, sessionId, { prompt: text, messageId }, draftRevision).catch((error) => {
+      // The transcript shows the message and why it failed, so the window has nothing to restore.
+      if (!(error instanceof UnsentPromptError)) throw error;
+    });
   });
   ipc.handle("session:configPickers", (_e, sessionId: string) => sessions.config.pickers(sessionId));
   ipc.handle("session:setConfigOption", (_e, sessionId: string, configId: string, value: string) =>

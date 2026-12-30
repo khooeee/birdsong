@@ -12,6 +12,7 @@ import type { SessionState } from "./SessionState";
 import type { SessionPersistence } from "./SessionPersistence";
 import type { SessionHydration } from "./SessionHydration";
 import type { UsageLimits } from "./UsageLimits";
+import { dropUnopenedAgent } from "./dropUnopenedAgent";
 import { recordTurn } from "./recordTurn";
 import { recordSubagentTurn } from "./recordSubagentTurn";
 import { removeTurn } from "./removeTurn";
@@ -204,11 +205,7 @@ export class SessionAgents {
         }),
       ]);
     } catch (error) {
-      const acp = this.state.agents.get(session.id);
-      if (acp && !acp.sessionId) {
-        this.state.agents.delete(session.id);
-        await acp.dispose().catch(() => undefined);
-      }
+      await dropUnopenedAgent(this.state, session.id);
       throw error;
     }
   }

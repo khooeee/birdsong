@@ -18,6 +18,7 @@ import { emptyComposerHistory, type ComposerHistoryState } from "./composerHisto
 import { formatSessionUsage } from "./formatSessionUsage";
 import { composerDraftStore } from "./composerDraftStore";
 import { useComposerDraft } from "./useComposerDraft";
+import { useSendingMessage } from "./useSendingMessage";
 import { useSelectSuggestedDraft } from "./useSelectSuggestedDraft";
 import { userPromptHistory } from "./userPromptHistory";
 import "./composer.css";
@@ -53,8 +54,10 @@ export function ChatComposer({
   // A `!` first switches the composer to the shell: it runs on the Mac and never prompts the agent.
   const command = shellCommand(draft);
   const shellRunning = useMemo(() => hasRunningShell(turns), [turns]);
-  const showStop = (running || shellRunning) && !draft.trim();
-  const stopHint = useKeybindingHints()("stopAgent", shellRunning ? "Stop command" : "Stop agent");
+  const sendingMessage = useSendingMessage(session.id, turns);
+  const showStop = (running || shellRunning || !!sendingMessage) && !draft.trim();
+  const stopLabel = shellRunning ? "Stop command" : sendingMessage && !running ? "Stop sending" : "Stop agent";
+  const stopHint = useKeybindingHints()("stopAgent", stopLabel);
   const sendLabel = showStop ? stopHint.tooltip : command !== null ? "Run command" : running
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
@@ -64,6 +67,8 @@ export function ChatComposer({
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
+  // An unsent message already says it in the transcript.
+  const sessionError = turns.at(-1)?.user?.unsent?.endsWith(session.error ?? "") ? null : session.error;
   useSelectSuggestedDraft(promptRef, session.id, draft, ownDraft ? undefined : suggestion);
 
   const setDraftFromUser = (text: string) => {
@@ -125,10 +130,10 @@ export function ChatComposer({
 
   return (
     <div className="composer" data-session-composer="true">
-      {(session.error || sendError?.sessionId === session.id) && (
+      {(sessionError || sendError?.sessionId === session.id) && (
         <div className="composer-error" role="alert">
-          {session.error}
-          {session.error && sendError?.sessionId === session.id ? " · " : ""}
+          {sessionError}
+          {sessionError && sendError?.sessionId === session.id ? " · " : ""}
           {sendError?.sessionId === session.id ? sendError.message : ""}
         </div>
       )}

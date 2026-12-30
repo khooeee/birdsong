@@ -633,7 +633,7 @@ With one visible result, **Enter** selects it and keeps focus in the filter. Whe
 
 **Cmd/Ctrl+W**: Close selected session
 
-**Escape**: Stop the agent or a `!` command while one is running. Otherwise it closes the find bar, then turn details.
+**Escape**: Stop the agent or a `!` command while one is running, or a message still being sent. Otherwise it closes the find bar, then turn details.
 
 **Ctrl+Tab**: Go to next visible tab
 

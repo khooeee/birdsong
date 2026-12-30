@@ -161,6 +161,67 @@ test("only this account can reach the commands' socket", () => {
   assert.equal(statSync(join(home, ".birdsong", "server.sock")).mode & 0o777, 0o600);
 });
 
+test("a message its agent never gets stays in the transcript, and Stop calls off one that hangs", async () => {
+  const [mode, pids, bin] = [join(home, "agent-mode"), join(home, "agent-pids"), join(home, ".local", "bin")];
+  mkdirSync(bin, { recursive: true });
+  const agent = [process.execPath, join(root, "scripts", "lib", "fakeAgent.mjs"), mode, pids].map((word) => `"${word}"`);
+  writeFileSync(join(bin, "devin"), `#!/bin/sh\nexec ${agent.join(" ")}\n`, { mode: 0o755 });
+  const call = async (method, path, body) => {
+    const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
+    const response = await fetch(`http://127.0.0.1:${controlPort}${path}`, { method, headers, body: body && JSON.stringify(body) });
+    return { ...(await response.json()), code: response.status };
+  };
+  const until = async (what, check) => {
+    for (let tries = 0; !(await check()); tries++) {
+      assert.ok(tries < 100, `Timed out waiting for ${what}`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  };
+  const started = () => readFileSync(pids, "utf8").trim().split("\n").map(Number);
+  const alive = (pid) => { try { return process.kill(pid, 0); } catch { return false; } };
+
+  writeFileSync(mode, "ok");
+  const { id } = await call("POST", "/sessions", { agent: "devin", cwd: home, title: "Unsent" });
+  const session = () => call("GET", `/sessions/${id}`);
+  const lastTurn = async () => (await call("GET", `/sessions/${id}/transcript`)).turns.at(-1);
+  const send = async (text) => {
+    const { revision } = await call("PUT", `/sessions/${id}/draft`, { text });
+    return call("POST", `/sessions/${id}/prompt`, { text, draftRevision: revision });
+  };
+  const draft = () => JSON.parse(readFileSync(join(data, "sessions", id, "draft.json"), "utf8")).text;
+  assert.equal((await session()).status, "ready");
+  process.kill(started().at(-1));
+  await until("the agent to exit", async () => (await session()).status === "error");
+
+  writeFileSync(mode, "refuse");
+  assert.match((await send("first")).error, /account is closed/);
+  let turn = await lastTurn();
+  assert.equal(turn.user.text, "first");
+  assert.match(turn.user.unsent, /^Couldn't send: .*account is closed/);
+  assert.equal((await session()).status, "error");
+  assert.equal(draft(), "");
+  await until("the refusing agent to end", () => !alive(started().at(-1)));
+
+  writeFileSync(mode, "hang");
+  const before = started().length;
+  const sending = send("second");
+  await until("the hanging agent to start", () => started().length > before);
+  await call("POST", `/sessions/${id}/cancel`);
+  assert.equal((await sending).code, 200);
+  turn = await lastTurn();
+  assert.deepEqual([turn.user.text, turn.user.unsent, turn.status], ["second", "Stopped before it was sent", "stopped"]);
+  assert.equal((await session()).status, "idle");
+  assert.equal(draft(), "");
+  await until("the hanging agent to end", () => !alive(started().at(-1)));
+
+  writeFileSync(mode, "ok");
+  assert.equal((await send("third")).code, 200);
+  await until("the turn to finish", async () => (await lastTurn()).status === "complete");
+  turn = await lastTurn();
+  assert.deepEqual([turn.user.text, turn.user.unsent], ["third", undefined]);
+  assert.equal((await session()).status, "ready");
+});
+
 test("told to stop, it saves and exits cleanly", async () => {
   assert.match(await run("stop"), /Stopped/);
   assert.equal(server.exitCode, 0);
