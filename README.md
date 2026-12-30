@@ -88,7 +88,7 @@ At least one agent CLI installed and authenticated. The Claude Code, Codex, and 
 - **Mistral Vibe**: `vibe-acp` on `PATH`, installed with Vibe (e.g. `uv tool install mistral-vibe`), and a sign-in from running `vibe` once, or `MISTRAL_API_KEY`
 - **Muse Code**: Meta's `muse` on `PATH` (typically `~/.local/bin/muse`) and `muse login`. Birdsong runs it with its shell sandbox off and, unless **Agent permissions** is set to **Ask me**, every session in its **Allow all** approval mode
 - **OpenCode**: OpenCode CLI `opencode` on `PATH` (e.g. `brew install opencode`) and `opencode auth login` for any provider beyond its free models
-- **Pi**: `pi` v0.99.0 or later on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`
+- **Pi**: `pi` v0.99.0 or later on `PATH` via `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`. Birdsong titles a new Pi session with one short extra request to the session's model
 
 `PATH` here means your terminal's `PATH`. On startup Birdsong runs your login shell once (`$SHELL -i -l`), so agents get the same environment as a new terminal window, even when you open the app from the Dock. While it runs, `BIRDSONG_RESOLVING_SHELL_ENV=1` is set, so your rc files can skip slow steps. If the shell fails or takes more than 10 seconds, agents use Birdsong's own environment plus common bin dirs. After editing rc files, restart Birdsong.
 

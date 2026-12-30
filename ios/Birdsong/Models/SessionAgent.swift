@@ -17,9 +17,9 @@ enum SessionAgent: String, CaseIterable, Sendable {
         }
     }
 
-    /// Agents that title a session from its first prompt; Pi only names one on `/name`, OpenCode and Kilo never send a title, and Muse sends a random name.
+    /// Agents that title a session from its first prompt; OpenCode and Kilo never send a title, and Muse sends a random name.
     var generatesTitles: Bool {
-        ![.kilo, .muse, .opencode, .pi].contains(self)
+        ![.kilo, .muse, .opencode].contains(self)
     }
 
     /// `agents` in the Mac's saved order, then any this build knows that the Mac left out, in enum order.

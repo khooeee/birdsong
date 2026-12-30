@@ -4,7 +4,7 @@
   "entry": [
     // Run by hand; documented in CONTRIBUTING.md and the scripts' own headers.
     "scripts/*.mjs",
-    // Pi extension loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
+    // Pi extensions loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
     "assets/pi-mcp/*.js",
     // The `birdsong` command, run from a terminal.
     "assets/cli/*.mjs",
