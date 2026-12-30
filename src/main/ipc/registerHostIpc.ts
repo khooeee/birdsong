@@ -105,8 +105,8 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
   ipc.handle("bookmarks:set", (_e, sessionId: string, turnId: string, eventId: string, saved: boolean) =>
     sessions.bookmarks.set(sessionId, turnId, eventId, saved),
   );
-  ipc.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number) => {
-    await submitComposerEntry(sessions, sessionId, { prompt: text }, draftRevision);
+  ipc.handle("session:prompt", async (_e, sessionId: string, text: string, draftRevision?: number, messageId?: string) => {
+    await submitComposerEntry(sessions, sessionId, { prompt: text, messageId }, draftRevision);
   });
   ipc.handle("session:configPickers", (_e, sessionId: string) => sessions.config.pickers(sessionId));
   ipc.handle("session:setConfigOption", (_e, sessionId: string, configId: string, value: string) =>

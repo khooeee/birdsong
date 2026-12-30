@@ -1,5 +1,6 @@
 import type { ComposerDraft } from "../../../shared/composerDraft";
 import type { PromptSuggestion } from "../../../shared/promptSuggestion";
+import type { TranscriptItem } from "../../../shared/transcript";
 import { listenerSet } from "../../../shared/listenerSet";
 
 type Entry = {
@@ -7,6 +8,8 @@ type Entry = {
   pending?: { text: string };
   suggestion?: PromptSuggestion;
   dismissedSuggestion?: string;
+  /** A submit in flight. Its text stays saved until accepted, but the composer hides it unless the user types again. */
+  sending?: { message?: TranscriptItem; edited: boolean };
   timer?: ReturnType<typeof setTimeout>;
   writing?: Promise<void>;
 };
@@ -36,13 +39,19 @@ class ComposerDraftStore {
   }
 
   ownText(id: string): string {
-    const { pending, saved } = this.entry(id);
+    const { pending, saved, sending } = this.entry(id);
+    if (sending && !sending.edited) return "";
     return pending?.text ?? saved?.text ?? "";
   }
 
   text(id: string): string {
     const { suggestion, dismissedSuggestion } = this.entry(id);
     return this.ownText(id) || (suggestion?.id !== dismissedSuggestion ? suggestion?.text ?? "" : "");
+  }
+
+  /** The prompt on its way to the agent, which the transcript shows until its turn arrives. */
+  sendingMessage(id: string): TranscriptItem | undefined {
+    return this.entry(id).sending?.message;
   }
 
   suggest(id: string, suggestion: PromptSuggestion | undefined): void {
@@ -55,6 +64,7 @@ class ComposerDraftStore {
   edit(id: string, text: string, showSuggestion = false): void {
     const entry = this.entry(id);
     entry.dismissedSuggestion = showSuggestion ? undefined : entry.suggestion?.id;
+    if (entry.sending) entry.sending.edited = true;
     this.setPending(id, { text });
     this.changes.notify(id);
     clearTimeout(entry.timer);
@@ -91,17 +101,35 @@ class ComposerDraftStore {
     await Promise.all([...this.entries.keys()].map((id) => this.flush(id)));
   }
 
-  async submit(id: string, text: string, send: (revision?: number) => Promise<void>): Promise<void> {
+  /**
+   * Empty the composer at once, since sending waits for a stopped agent to start again. If it fails, the text comes
+   * back unless the user has typed something else. `message` is what the transcript shows meanwhile.
+   */
+  async submit(
+    id: string, text: string, message: TranscriptItem | undefined, send: (revision?: number) => Promise<void>,
+  ): Promise<void> {
     const entry = this.entry(id);
     const pending = entry.pending;
-    const suggestion = entry.suggestion?.id;
-    await this.flush(id);
-    const revision = entry.saved?.text === text ? entry.saved.revision : undefined;
-    await send(revision);
-    if (pending === entry.pending && pending?.text === text) this.setPending(id, undefined);
-    if (entry.saved?.revision === revision && revision !== undefined) entry.saved = { text: "", revision };
-    if (entry.suggestion?.id === suggestion) entry.dismissedSuggestion = suggestion;
+    const fromSuggestion = !this.ownText(id);
+    const sending = { message, edited: false };
+    entry.sending = sending;
+    entry.dismissedSuggestion = entry.suggestion?.id;
     this.changes.notify(id);
+    try {
+      await this.flush(id);
+      const revision = entry.saved?.text === text ? entry.saved.revision : undefined;
+      await send(revision);
+      if (pending === entry.pending && pending?.text === text) this.setPending(id, undefined);
+      if (entry.saved?.revision === revision && revision !== undefined) entry.saved = { text: "", revision };
+    } catch (error) {
+      if (entry.sending === sending) entry.sending = undefined;
+      // A suggestion was never saved as a draft, and the send already used it up.
+      if (fromSuggestion && !sending.edited && !this.ownText(id)) this.edit(id, text);
+      throw error;
+    } finally {
+      if (entry.sending === sending) entry.sending = undefined;
+      this.changes.notify(id);
+    }
   }
 
   private setPending(id: string, pending: Entry["pending"]): void {

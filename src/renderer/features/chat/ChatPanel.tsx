@@ -38,7 +38,7 @@ interface Props {
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
   /** Subagent shown in the right rail; its chip in the transcript looks pressed. */
   openSubagentId: string | null;
-  onSend: (text: string, revision?: number) => Promise<void>;
+  onSend: (text: string, revision?: number, messageId?: string) => Promise<void>;
   onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
 }

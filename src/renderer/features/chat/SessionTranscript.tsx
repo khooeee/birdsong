@@ -4,11 +4,13 @@ import type { TranscriptTurn } from "../../../shared/transcript";
 import { onEditContextMenu } from "../copy/onEditContextMenu";
 import { forkSupportByTurn } from "./forkSupportByTurn";
 import { isFeedEvent } from "./isFeedEvent";
+import { SendingMessage } from "./SendingMessage";
 import { ThinkingIndicator } from "./ThinkingIndicator";
 import { TranscriptPlaceholder } from "./TranscriptPlaceholder";
 import { TranscriptTurns } from "./TranscriptTurns";
 import { useFocusTranscriptEvent } from "./useFocusTranscriptEvent";
 import { useMessageSession } from "./useMessageSession";
+import { useSendingMessage } from "./useSendingMessage";
 
 export const SessionTranscript = memo(function SessionTranscript({
   session,
@@ -36,6 +38,7 @@ export const SessionTranscript = memo(function SessionTranscript({
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
 }) {
   const messageSession = useMessageSession(session);
+  const sending = useSendingMessage(session.id, turns);
   const historicalForkSupport = useMemo(() => forkSupportByTurn(turns), [turns]);
 
   // User messages and final replies flash in the transcript; mid-turn events open Turn Details.
@@ -55,7 +58,8 @@ export const SessionTranscript = memo(function SessionTranscript({
       <div className="scroll" ref={chatRef} onContextMenu={onEditContextMenu}>
         <div className="transcript">
           {turns.length === 0 && session.status !== "connecting" && (
-            <TranscriptPlaceholder loading={loading} loadError={loadError} running={session.status === "running"} />
+            <TranscriptPlaceholder loading={loading} loadError={loadError}
+              running={session.status === "running" || !!sending} />
           )}
           <TranscriptTurns
             key={session.id}
@@ -67,6 +71,7 @@ export const SessionTranscript = memo(function SessionTranscript({
             heldMessageId={heldMessageId}
             onOpenRightRail={onOpenRightRail}
           />
+          {sending && <SendingMessage session={messageSession} item={sending} />}
           {session.status === "connecting" && <ThinkingIndicator label="Creating session" />}
         </div>
       </div>
