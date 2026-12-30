@@ -28,6 +28,8 @@ export type PromptHost = {
   finishPending: (status: string) => void;
   noteSystem: (text: string, turnId?: string) => void;
   usageLimitResume?: UsageLimitResolver;
+  /** A prompt's turn finished normally. */
+  onTurnEnd?: () => void;
   /** The agent can work with no prompt in flight and report no turn for it (Claude Code on ACP v1). */
   worksUnprompted: boolean;
 };

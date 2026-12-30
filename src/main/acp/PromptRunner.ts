@@ -29,6 +29,7 @@ export class PromptRunner {
     this.completion = new PromptCompletion(() => {
       const turn = this.promptTurnId ? host.turns.complete(this.promptTurnId) : undefined;
       host.callbacks().onPromptComplete(turn);
+      host.onTurnEnd?.();
     });
     this.prompts = new PromptQueue((text) => this.runPrompt(text), queuedPromptTurns(host));
     this.delivery = createPromptDelivery(host, this.prompts, this.midTurn, () => this.turnRunning);

@@ -14,8 +14,8 @@ enum class SessionAgent(val raw: String, val label: String) {
     OpenCode("opencode", "OpenCode"),
     Pi("pi", "Pi");
 
-    /** Agents that title a session from its first prompt; OpenCode and Kilo never send a title, and Muse sends a random name. */
-    val generatesTitles: Boolean get() = this != Kilo && this != Muse && this != OpenCode
+    /** Agents that title a session from its first prompts; Muse sends a random name. */
+    val generatesTitles: Boolean get() = this != Muse
 
     companion object {
         /** null for agents this build doesn't know. */
