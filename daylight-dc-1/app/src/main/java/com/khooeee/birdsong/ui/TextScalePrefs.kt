@@ -21,7 +21,7 @@ private const val DEFAULT_SCALE = 1.0f
 private val LocalTextScale = compositionLocalOf<TextScaleState?> { null }
 
 /**
- * The session list, transcript, composer, zoom buttons and zoom shortcuts share one saved scale.
+ * The session list, transcript, composer, Usage dialog, zoom buttons and zoom shortcuts share one saved scale.
  * The state only changes with the scale, so readers skip recomposing on unrelated updates.
  */
 @Composable
