@@ -109,7 +109,7 @@ fun MainScreen(
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    // The transcript's zoom buttons and the zoom shortcuts also size the rail's text.
+    // The transcript's zoom buttons and the zoom shortcuts also size the rail and Usage dialog text.
     val textScale = rememberTextScale()
 
     LaunchedEffect(tappedSession) {
@@ -226,6 +226,7 @@ fun MainScreen(
             // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
             if (railCollapsed) RailExpandNotch(onExpand = { railCollapsed = false })
         }
+        if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     }
 
     if (creating) {
@@ -252,7 +253,6 @@ fun MainScreen(
             onDismiss = { findingHistory = false },
         )
     }
-    if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     tagging?.let { session ->
