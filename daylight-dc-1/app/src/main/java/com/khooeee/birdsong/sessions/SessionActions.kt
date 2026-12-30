@@ -4,6 +4,7 @@ import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SessionAgent
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
+import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.UserAlert
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,10 @@ class SessionActions(
     private val installedAgents = MutableStateFlow<List<SessionAgent>?>(null)
     /** The Mac's installed agents, in the saved order, so reopening Continue with doesn't wait. */
     val agents: StateFlow<List<SessionAgent>?> = installedAgents.asStateFlow()
+
+    private val askingToStopHome = MutableStateFlow(false)
+    /** Start Fresh was picked while Home is working, so `StopHomeDialog` asks first. */
+    val confirmStopHome: StateFlow<Boolean> = askingToStopHome.asStateFlow()
 
     fun setPinned(pin: Boolean, sessionId: String) {
         if (sessionId in pendingPins.value) return
@@ -82,6 +87,24 @@ class SessionActions(
         start("Couldn't fork session", "The fork failed to start.") { client.forkSession(session.id) }
     }
 
+    /** Replaces the Home chat with an empty one and opens it. While Home is working, asks before it stops the turn. */
+    fun startFreshHome(stop: Boolean = false) {
+        askingToStopHome.value = false
+        start("Couldn't start fresh", "The new Home chat failed to start.") {
+            try {
+                client.startFreshHome(stop)
+            } catch (error: ServerError) {
+                if (error.status != 409 || stop) throw error
+                askingToStopHome.value = true
+                null
+            }
+        }
+    }
+
+    fun keepHome() {
+        askingToStopHome.value = false
+    }
+
     /** Switches [source] to [agent] in place; the returned session is the same one. */
     fun continueWith(agent: SessionAgent, source: Session) {
         start("Couldn't continue with ${agent.label}", "The session failed to start.") {
@@ -98,10 +121,11 @@ class SessionActions(
         }
     }
 
-    private fun start(title: String, fallback: String, create: suspend () -> Session) {
+    /** Opens the session [create] returns; null when it has to ask the user first. */
+    private fun start(title: String, fallback: String, create: suspend () -> Session?) {
         scope.launch {
             try {
-                val session = create()
+                val session = create() ?: return@launch
                 if (session.status == Session.Status.Error) {
                     onAlert(UserAlert(title, session.error ?: fallback))
                 } else {

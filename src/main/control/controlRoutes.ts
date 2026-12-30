@@ -13,6 +13,7 @@ import { handlePullRequestRequest } from "./pullRequestRoutes";
 import { handleSnoozeRequest } from "./snoozeRoutes";
 import { handleTagRequest } from "./tagRoutes";
 import { handleWorkflowRequest } from "./workflowRoutes";
+import { handleHomeRequest } from "./homeRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
@@ -56,14 +57,10 @@ export async function handleControlRequest(
     if (await handleSnoozeRequest(req, res, method, pathname, url.searchParams, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;
     if (await handleWorkflowRequest(req, res, method, pathname, sessions)) return;
+    if (await handleHomeRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {
       return sendJson(res, 200, sessions.list());
-    }
-
-    if (method === "GET" && pathname === "/home") {
-      const home = await sessions.home.ensure();
-      return sendJson(res, 200, sessions.getSessionPayload(home.id) ?? home);
     }
 
     if (method === "GET" && pathname === "/agents") {

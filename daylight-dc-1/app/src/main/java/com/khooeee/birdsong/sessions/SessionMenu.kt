@@ -71,6 +71,9 @@ fun SessionMenu(
             enabled = session.supportsFork != false,
             onClick = { pick { model.actions.fork(session) } },
         )
+        if (session.isHome) {
+            DropdownMenuItem(text = { Text("Start Fresh") }, onClick = { pick { model.actions.startFreshHome() } })
+        }
         DropdownMenuItem(text = { Text("Tag…") }, onClick = { pick { onTags(session) } })
         // One workflow per session; stop the current one first.
         DropdownMenuItem(

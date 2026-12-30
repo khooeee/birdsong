@@ -1,6 +1,7 @@
 import { AGENT_KINDS } from "./agentKind";
 import { agentHealthRoutesCatalog } from "./agentHealthRoutesCatalog";
 import { fileRoutesCatalog } from "./fileRoutesCatalog";
+import { homeRoutesCatalog } from "./homeRoutesCatalog";
 import { sessionRoutesCatalog } from "./sessionRoutesCatalog";
 import type { CatalogRoute } from "./CatalogRoute";
 
@@ -28,14 +29,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       },
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/sessions`,
     },
-    {
-      method: "GET",
-      path: "/home",
-      auth: true,
-      summary: "Get the Home session, starting it in the background if needed; fails when Home is off or its folder is missing",
-      response: "SessionPayload",
-      example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/home`,
-    },
+    ...homeRoutesCatalog(b),
     {
       method: "GET",
       path: "/agents",
