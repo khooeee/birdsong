@@ -1,18 +1,19 @@
-import type { AppliedTheme } from "../../../shared/appliedTheme";
+import { mermaidThemeConfig } from "./mermaidThemeConfig";
 
 let renderCount = 0;
 
-/** Renders mermaid source to an SVG string; null when it does not parse (e.g. a fence still streaming). */
-export async function renderMermaid(source: string, theme: AppliedTheme): Promise<string | null> {
+/** Renders mermaid source to an SVG string in the current theme colors; null when it does not parse (e.g. a fence still streaming). */
+export async function renderMermaid(source: string): Promise<string | null> {
   // Lazy: mermaid is large and most sessions never show a diagram.
   const { default: mermaid } = await import("mermaid");
+  const root = document.documentElement;
+  const styles = getComputedStyle(root);
+  const cssValue = (property: string) => styles.getPropertyValue(property).trim();
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    // The colors and curved arrows from before Mermaid 13, whose own defaults look different.
-    theme: theme === "light" ? "classic" : "classic-dark",
-    flowchart: { curve: "basis" },
-    fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font-ui"),
+    ...mermaidThemeConfig(root.dataset.theme === "light" ? "light" : "dark", cssValue),
+    fontFamily: cssValue("--font-ui"),
   });
 
   try {
