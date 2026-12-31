@@ -1,7 +1,7 @@
 import Foundation
 
 extension BirdsongClient {
-    /// The Mac previews the selected model's efforts without adding a session to the rail.
+    /// The Mac previews the selected model's efforts and speeds without adding a session to the rail.
     func newSessionConfig(
         agent: SessionAgent, cwd: String, mcpServersOff: [String]?, modelValue: String?
     ) async throws -> ConfigPickers {

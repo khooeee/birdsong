@@ -3,7 +3,7 @@ import { configChoices } from "../../shared/sessionConfigSelect";
 import type { SessionConfigOptions } from "../acp/SessionConfigOptions";
 import type { SessionDeps } from "./SessionDeps";
 
-/** Desktop and remote model and effort pickers connect the session's agent on demand. */
+/** Desktop and remote model, effort and speed pickers connect the session's agent on demand. */
 export class SessionConfig {
   constructor(private readonly deps: SessionDeps) {}
 
@@ -11,7 +11,7 @@ export class SessionConfig {
     return (await this.connect(sessionId)).pickers();
   }
 
-  /** Check the choice is still available. Changing the model can replace the effort choices. */
+  /** Check the choice is still available. Changing the model can replace the effort and speed choices. */
   async setOption(sessionId: string, configId: string, value: string): Promise<SessionConfigPickers> {
     const config = await this.connect(sessionId);
     const option = config.pickers().options.find((entry) => entry.id === configId);

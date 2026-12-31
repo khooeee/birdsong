@@ -95,6 +95,12 @@
   white-space: nowrap;
 }
 
+.choice-popup-cost {
+  display: block;
+  color: var(--text);
+  font-size: 0.85em;
+}
+
 .choice-popup-empty {
   flex: 1;
   align-content: center;

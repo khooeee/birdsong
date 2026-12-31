@@ -65,7 +65,7 @@ export function ChatComposer({
   const canSend = !sending.has(session.id) &&
     (command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting");
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
-  const { model, effort } = session.modelConfig ?? {};
+  const { model, effort, speed, faster } = session.modelConfig ?? {};
   const suggestion = session.promptSuggestion;
   // An unsent message already says it in the transcript.
   const sessionError = turns.at(-1)?.user?.unsent?.endsWith(session.error ?? "") ? null : session.error;
@@ -200,6 +200,10 @@ export function ChatComposer({
               {effort && (
                 <ComposerConfigPick key={`effort-${session.id}`} sessionId={session.id} kind="effort"
                   label={`${effort.toLowerCase()} effort`} onError={showConfigError} />
+              )}
+              {speed && (
+                <ComposerConfigPick key={`speed-${session.id}`} sessionId={session.id} kind="speed"
+                  label={`${speed.toLowerCase()} speed`} highlighted={faster} onError={showConfigError} />
               )}
               {" · "}{session.status === "connecting" ? "Creating" : session.status}
               {usageLabel ? (

@@ -14,7 +14,7 @@ export function PromptStepFields({ step, disabled, onChange }: {
   disabled: boolean;
   onChange: (step: WorkflowPromptStep) => void;
 }) {
-  const [advanced, setAdvanced] = useState(!!(step.modelValue || step.effortValue || step.pin === false));
+  const [advanced, setAdvanced] = useState(!!(step.modelValue || step.effortValue || step.speedValue || step.pin === false));
   return (
     <>
       <div className="workflow-prompt">
@@ -28,7 +28,7 @@ export function PromptStepFields({ step, disabled, onChange }: {
         <ModalSelect value={step.agent ?? ""} disabled={disabled}
           onChange={(event) => onChange({
             ...step, agent: (event.target.value || undefined) as AgentKind | undefined,
-            modelValue: undefined, effortValue: undefined,
+            modelValue: undefined, effortValue: undefined, speedValue: undefined,
           })}>
           <option value="">This session</option>
           {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>New {label} session</option>)}
@@ -52,8 +52,8 @@ export function PromptStepFields({ step, disabled, onChange }: {
                 Pin new session
               </label>
               <SavedSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
-                effortValue={step.effortValue} disabled={disabled}
-                onChange={(modelValue, effortValue) => onChange({ ...step, modelValue, effortValue })} />
+                effortValue={step.effortValue} speedValue={step.speedValue} disabled={disabled}
+                onChange={(choices) => onChange({ ...step, ...choices })} />
             </div>
           )}
         </details>

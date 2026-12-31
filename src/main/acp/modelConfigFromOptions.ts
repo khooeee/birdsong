@@ -10,17 +10,22 @@ function currentName(option: acp.SessionConfigOption): string | undefined {
   return current.value === "default" && current.description ? current.description : current.name;
 }
 
-/** Model and effort from ACP session config options (categories `model` / `thought_level`). */
+/** Model, effort and speed from ACP session config options (categories `model` / `thought_level` / `speed`). */
 export function modelConfigFromOptions(
   options: acp.SessionConfigOption[] | null | undefined,
 ): SessionModelConfig | null {
   const model = options?.find((option) => option.category === "model");
   const effort = options?.find((option) => option.category === "thought_level");
+  const speed = options?.find((option) => option.category === "speed" && option.type === "select");
   if (!model && !effort) return null;
   return {
     model: model && currentName(model),
     effort: effort && currentName(effort),
+    speed: speed && currentName(speed),
     modelValue: model?.type === "select" ? model.currentValue : undefined,
     effortValue: effort?.type === "select" ? effort.currentValue : undefined,
+    speedValue: speed?.type === "select" ? speed.currentValue : undefined,
+    // ACP lists speeds from slowest to fastest.
+    faster: (speed?.type === "select" && configChoices(speed)[0]?.value !== speed.currentValue) || undefined,
   };
 }

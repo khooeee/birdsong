@@ -125,6 +125,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     void create();
   };
 
+  const speed = draft.options.find((option) => option.category === "speed");
+
   useModalShortcut("focusPrompt", () => fieldRef.current?.focus());
 
   return (
@@ -161,6 +163,16 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           disabled={busy || draft.updating}
           onChange={(value) => void draft.select("thought_level", value)}
         />
+        {speed && (
+          <NewSessionConfigSelect
+            kind="speed"
+            label="Speed"
+            config={speed}
+            loading={draft.loading}
+            disabled={busy || draft.updating}
+            onChange={(value) => void draft.select("speed", value)}
+          />
+        )}
         {draft.error && <div className="new-session-config-error" role="status">{draft.error}</div>}
         {draft.missingFolder && (
           <div className="new-session-config-note" role="status">

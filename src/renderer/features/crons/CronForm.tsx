@@ -94,14 +94,13 @@ export function CronForm({ cron, workflowNames, busy, onDirtyChange, onSave, onC
           Agent
           <ModalSelect value={draft.agent} disabled={blocked}
             onChange={(event) => patch({
-              agent: event.target.value as AgentKind, modelValue: undefined, effortValue: undefined,
+              agent: event.target.value as AgentKind, modelValue: undefined, effortValue: undefined, speedValue: undefined,
             })}>
             {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
           </ModalSelect>
         </label>
         <SavedSessionConfig key={draft.agent} agent={draft.agent} modelValue={draft.modelValue}
-          effortValue={draft.effortValue} disabled={blocked}
-          onChange={(modelValue, effortValue) => patch({ modelValue, effortValue })} />
+          effortValue={draft.effortValue} speedValue={draft.speedValue} disabled={blocked} onChange={patch} />
         <label>
           Folder
           <div className="cron-folder">

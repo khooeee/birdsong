@@ -1,11 +1,16 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
+import type { AgentKind } from "../../shared/agentKind";
 import type { SessionModelConfig } from "../../shared/session";
 import type { SessionConfigPickers } from "../../shared/sessionConfigPickers";
 import { configChoices, type SessionConfigSelect } from "../../shared/sessionConfigSelect";
 import type { LegacyAgentMode } from "./LegacyAgentMode";
 import { modelConfigFromOptions } from "./modelConfigFromOptions";
+import { speedOption } from "./speedOption";
+
+const PICKER_CATEGORIES = new Set<unknown>(["model", "thought_level", "speed", "model_config"]);
 
 type ConfigDeps = {
+  agent: AgentKind;
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   onModelConfig: (config: SessionModelConfig) => void;
@@ -16,7 +21,7 @@ type ConfigDeps = {
 /** The agent's session config options (model, effort, ...): latest reported set, and changing one. */
 export class SessionConfigOptions {
   private options: acp.SessionConfigOption[] = [];
-  /** Last model/effort sent to callbacks; unchanged reports are skipped (each one emits and persists). */
+  /** Last model, effort and speed sent to callbacks; unchanged reports are skipped (each one emits and persists). */
   private reported: SessionModelConfig | null = null;
 
   constructor(private readonly deps: ConfigDeps, initial?: SessionModelConfig) {
@@ -27,11 +32,10 @@ export class SessionConfigOptions {
     return this.reported;
   }
 
-  /** The model, effort and per-model settings offered by the connected agent. */
+  /** The model, effort, speed and per-model settings offered by the connected agent. */
   pickers(): SessionConfigPickers {
     const options = this.options.filter((option): option is SessionConfigSelect =>
-      option.type === "select" &&
-      (option.category === "model" || option.category === "thought_level" || option.category === "model_config"),
+      option.type === "select" && PICKER_CATEGORIES.has(option.category),
     );
     return { options, modelConfig: this.snapshot() };
   }
@@ -39,18 +43,20 @@ export class SessionConfigOptions {
   /** Record the full set from session/new, load, resume, fork, set_config_option or config_option_update. */
   note(options: acp.SessionConfigOption[] | null | undefined): void {
     if (!options) return;
-    this.options = options;
-    const config = modelConfigFromOptions(options);
+    this.options = options.map((option) =>
+      option.category === "speed" && option.type === "select" ? speedOption(option, this.deps.agent) : option);
+    const config = modelConfigFromOptions(this.options);
     if (!config) return;
     if (
       config.model === this.reported?.model && config.effort === this.reported?.effort
       && config.modelValue === this.reported?.modelValue && config.effortValue === this.reported?.effortValue
+      && config.speed === this.reported?.speed && config.speedValue === this.reported?.speedValue
     ) return;
     this.reported = config;
     this.deps.onModelConfig(config);
   }
 
-  /** Report the current model/effort again, to callbacks that replaced the warm pool's no-op ones. */
+  /** Report the current model, effort and speed again, to callbacks that replaced the warm pool's no-op ones. */
   replay(): void {
     if (this.reported) this.deps.onModelConfig(this.reported);
   }
@@ -61,11 +67,15 @@ export class SessionConfigOptions {
     this.reported = parent.reported;
   }
 
-  /** Restore model first: changing it can replace the available effort options. Then reapply pinned values. */
+  /** Restore model first: changing it can replace the available efforts and speeds. Then reapply pinned values. */
   async restore(config: SessionModelConfig | null): Promise<void> {
     if (config) {
       await this.restoreOption("model", config.modelValue);
       await this.restoreOption("thought_level", config.effortValue);
+      // An agent may refuse a faster speed, such as one that needs paid credits. The session still works without it.
+      await this.restoreOption("speed", config.speedValue).catch((error: unknown) => {
+        console.warn("[acp] Could not restore the speed:", error);
+      });
     }
     await this.applyPinned();
   }

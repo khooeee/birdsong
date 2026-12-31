@@ -15,7 +15,7 @@ import com.khooeee.birdsong.model.SessionUsage
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.ui.UserAlert
 
-/** Model and effort pills under the composer, each opening the agent's current choices, then the context used. */
+/** Model, effort and speed pills under the composer, each opening the agent's current choices, then the context used. */
 @Composable
 fun ModelConfigBar(
     client: BirdsongClient,
@@ -32,6 +32,9 @@ fun ModelConfigBar(
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         current?.model?.let { ConfigPill(client, sessionId, ConfigCategory.Model, it, updated, onAlert) }
         current?.effort?.let { ConfigPill(client, sessionId, ConfigCategory.Effort, it, updated, onAlert) }
+        current?.speed?.let {
+            ConfigPill(client, sessionId, ConfigCategory.Speed, it, updated, onAlert, highlighted = current.faster)
+        }
         usage?.let { ContextUsage(it) }
     }
 }

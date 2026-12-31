@@ -54,7 +54,7 @@ class BirdsongClient(val config: ServerConfig) {
      * The [prompt] is the first message. A [shell] command runs on the Mac.
      * Without a [title], agents that title sessions replace the placeholder one; [autoTitle] lets them replace a
      * given one too.
-     * Without a [modelValue] and [effortValue], the agent starts with its last ones on the Mac.
+     * Without a [modelValue], [effortValue] and [speedValue], the agent starts with its last ones on the Mac.
      */
     suspend fun createSession(
         agent: SessionAgent,
@@ -67,6 +67,7 @@ class BirdsongClient(val config: ServerConfig) {
         mcpServersOff: List<String>? = null,
         modelValue: String? = null,
         effortValue: String? = null,
+        speedValue: String? = null,
         autoTitle: Boolean = agent.generatesTitles && title == null,
     ): Session {
         val body = buildJsonObject {
@@ -81,11 +82,12 @@ class BirdsongClient(val config: ServerConfig) {
             mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
             modelValue?.let { put("modelValue", it) }
             effortValue?.let { put("effortValue", it) }
+            speedValue?.let { put("speedValue", it) }
         }
         return http.sendJson(listOf("sessions"), "POST", body)
     }
 
-    /** A new session's model and effort choices. Previews [modelValue]'s efforts without adding a session to the rail. */
+    /** A new session's model, effort and speed choices. Previews [modelValue]'s without adding a session to the rail. */
     suspend fun newSessionConfig(
         agent: SessionAgent, cwd: String, mcpServersOff: List<String>?, modelValue: String?,
     ): ConfigPickers {

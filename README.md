@@ -190,7 +190,7 @@ Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a 
 
 Click **Run now** on a cron to run it right away, even if it's disabled. The run works like a scheduled one and doesn't change the schedule. Settings stays open, and **Open session** takes you to the run. If it can't start, the reason shows on the cron instead of as a notification.
 
-For a new session, you can pick a **Model** and **Effort** for each cron, or leave either on **Agent default**. With a workflow, they apply to the session it starts in; steps that open their own session use their own. If the agent no longer offers the choice, the run fails with a notification instead of using another model.
+For a new session, you can pick a **Model**, **Effort** and, for models that have one, **Speed** for each cron, or leave any on **Agent default**. With a workflow, they apply to the session it starts in; steps that open their own session use their own. If the agent no longer offers the model or effort, the run fails with a notification instead of using another model. A speed it no longer offers is ignored.
 
 To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
 
@@ -226,12 +226,12 @@ If a scheduled run can't start (for example, the workflow was renamed, the folde
 }
 ```
 
-- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `modelValue`, `effortValue`, `cwd` or `pin`.
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `modelValue`, `effortValue`, `speedValue`, `cwd` or `pin`.
 - `workflow` is a saved workflow name, matched without regard to case. Update the cron if you rename the workflow. The `birdsong` MCP server must be on.
 - `prompt` is optional workflow input. Without a workflow, a prompt is required.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
 - `agent` (new-session crons) is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
-- `modelValue` and `effortValue` (new-session crons) are the agent's own names for a model and effort, as saved by the pickers. Leave either out for the agent's default.
+- `modelValue`, `effortValue` and `speedValue` (new-session crons) are the agent's own names for a model, effort and speed, as saved by the pickers. Leave any out for the agent's default.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title. `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without a title, the cron list and failure alerts use the workflow name or the first line of the prompt.
@@ -248,7 +248,7 @@ Choose **Export** beside a workflow to save it as a JSON file. The file includes
 
 A workflow has four kinds of step:
 
-- **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model and effort for that step or leave either on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is the input from Run Workflow… or the cron, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require user approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
+- **Prompt** runs in the workflow's session, or in a new session of any agent. For a new session, you can pick a model, effort and speed for that step or leave any on **Agent default**. Clear **Pin new session** to start it in **Recent**. `{{input}}` is the input from Run Workflow… or the cron, and `{{previous}}` is the last step's result. The agent ends the step by calling Birdsong's `finish_step` tool, so ending a turn to ask you something or to snooze doesn't move the workflow on. With **Require user approval before continuing**, Birdsong shows the submitted result on Mac, iOS, Daylight and voice. **Approve** advances the workflow. **Request changes** asks the agent to revise the same step and submit it again. Put work that needs approval, such as merging a pull request, in the step after the approval.
 - **Snooze** pauses the session for a set number of minutes or until a GitHub condition is met. Under **Snooze until**, choose **GitHub PR checks finish**, **GitHub PR is approved**, **GitHub PR is merged/closed**, **GitHub commit status changes**, or **some time passes**. Only types enabled in **Settings → Scheduling → Snoozes** are offered, in that order. A saved step whose type was turned off still runs and shows it as disabled. The workflow watches the last PR named in a step result, falling back to the last PR mentioned in the session. It replaces any snooze the session has, and snoozing the session again or cancelling its snooze pauses the workflow.
 - **If** runs the steps inside it when the last outcome matches any of the ones you check. Outcomes come from prompts, where you list them under **Ends as** and the agent picks one, and from snoozes, such as `passed` or `failed`. Inside a Repeat, an If can also match what a later step in the loop ended as in the round before.
 - **Repeat** runs the steps inside it until one ends as any of the outcomes you check, then leaves the loop right away. If that doesn't happen within its limit, the workflow pauses. It also pauses when a round would run no step because none of the Ifs in it match. **Retry** starts the loop over, and **Skip** moves past it.

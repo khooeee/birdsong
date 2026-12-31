@@ -196,6 +196,7 @@ final class NewSessionViewController: UIViewController {
         let title = asksPrompt || name.isEmpty ? nil : name
         let modelValue = configView.modelValue
         let effortValue = configView.effortValue
+        let speedValue = configView.speedValue
         view.endEditing(true)
         defaults?.set(pinCheckbox.isSelected, forKey: Self.lastPinKey)
         defaults?.set(agentButton.agent.rawValue, forKey: Self.lastAgentKey)
@@ -206,7 +207,8 @@ final class NewSessionViewController: UIViewController {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
                     prompt: prompt, shell: shell, title: title,
-                    mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue
+                    mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue,
+                    speedValue: speedValue
                 )
                 if session.status == .error {
                     setCreating(false)

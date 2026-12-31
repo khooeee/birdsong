@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.ConfigPickers
@@ -31,7 +32,7 @@ import com.khooeee.birdsong.network.ServerError
 import com.khooeee.birdsong.ui.UserAlert
 import kotlinx.coroutines.launch
 
-/** One pill: the current model or effort. Every open asks the agent again, so the choices follow changes on the Mac. */
+/** One pill: the current model, effort or speed. Every open asks the agent again, so the choices follow changes on the Mac. */
 @Composable
 fun ConfigPill(
     client: BirdsongClient,
@@ -40,6 +41,8 @@ fun ConfigPill(
     title: String,
     onConfig: (SessionModelConfig?) -> Unit,
     onAlert: (UserAlert) -> Unit,
+    /** Bold, for a speed that costs more. */
+    highlighted: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     var pickers by remember { mutableStateOf<Result<ConfigPickers>?>(null) }
@@ -57,7 +60,13 @@ fun ConfigPill(
             modifier = Modifier.widthIn(max = 320.dp).semantics { contentDescription = "${category.label}: $title" },
             contentPadding = PaddingValues(start = 14.dp, end = 8.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (highlighted) FontWeight.Black else null,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (applying) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             } else {

@@ -1,6 +1,6 @@
 import UIKit
 
-/// Model and effort pills above the composer, each opening the agent's current choices, then the context used.
+/// Model, effort and speed pills above the composer, each opening the agent's current choices, then the context used.
 final class ModelConfigBar: UIView {
     var onError: ((String) -> Void)?
     var modelConfig: SessionModelConfig? {
@@ -17,6 +17,7 @@ final class ModelConfigBar: UIView {
     private let sessionId: String
     private lazy var modelButton = pill(.model)
     private lazy var effortButton = pill(.effort)
+    private lazy var speedButton = pill(.speed)
     private let usageButton = ContextUsageButton()
 
     init(client: BirdsongClient, sessionId: String) {
@@ -26,9 +27,9 @@ final class ModelConfigBar: UIView {
         let spacer = UIView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
         spacer.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-        // A long model name truncates before the effort does.
+        // A long model name truncates before the effort and speed do.
         modelButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let row = UIStackView(arrangedSubviews: [modelButton, effortButton, usageButton, spacer])
+        let row = UIStackView(arrangedSubviews: [modelButton, effortButton, speedButton, usageButton, spacer])
         row.alignment = .center
         row.spacing = 8
         row.translatesAutoresizingMaskIntoConstraints = false
@@ -41,16 +42,26 @@ final class ModelConfigBar: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     private func update() {
-        for (button, title) in [(modelButton, modelConfig?.model), (effortButton, modelConfig?.effort)] {
+        let titles = [
+            (modelButton, modelConfig?.model), (effortButton, modelConfig?.effort), (speedButton, modelConfig?.speed),
+        ]
+        for (button, title) in titles {
             button.configuration?.title = title
             button.accessibilityValue = title
             button.isHidden = title == nil
         }
+        // A faster speed costs more, so it stands out.
+        speedButton.configuration?.baseBackgroundColor = modelConfig?.faster == true
+            ? .tintColor.withAlphaComponent(0.25) : UIColor(resource: .raised)
         isHidden = (modelConfig?.isEmpty ?? true) && usage == nil
     }
 
     private func button(_ category: ConfigCategory) -> UIButton {
-        category == .model ? modelButton : effortButton
+        switch category {
+        case .model: modelButton
+        case .effort: effortButton
+        case .speed: speedButton
+        }
     }
 
     private func pill(_ category: ConfigCategory) -> UIButton {

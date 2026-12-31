@@ -55,12 +55,15 @@ function readUsage(value: unknown): SessionUsage | undefined {
 
 function readModelConfig(value: unknown): SessionModelConfig | undefined {
   if (!value || typeof value !== "object") return undefined;
-  const { model, effort, modelValue, effortValue } = value as SessionModelConfig;
+  const { model, effort, speed, modelValue, effortValue, speedValue, faster } = value as SessionModelConfig;
   return {
     model: typeof model === "string" ? model : undefined,
     effort: typeof effort === "string" ? effort : undefined,
+    speed: typeof speed === "string" ? speed : undefined,
     modelValue: typeof modelValue === "string" ? modelValue : undefined,
     effortValue: typeof effortValue === "string" ? effortValue : undefined,
+    speedValue: typeof speedValue === "string" ? speedValue : undefined,
+    faster: faster === true || undefined,
   };
 }
 
