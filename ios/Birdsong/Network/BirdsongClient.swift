@@ -9,6 +9,7 @@ final class BirdsongClient: Sendable {
         let pin: Bool
         let createFolder: Bool
         let prompt: String?
+        let todo: Bool
         let shell: String?
         let title: String?
         let autoTitle: Bool
@@ -90,19 +91,20 @@ final class BirdsongClient: Sendable {
     }
 
     /// Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-    /// The prompt is the first message. A shell command runs on the Mac.
+    /// The prompt is the first message; a `todo` keeps it in the chat unsent. A shell command runs on the Mac.
     /// Without a `title`, agents that title sessions replace the placeholder one.
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
-        prompt: String? = nil, shell: String? = nil, title: String? = nil,
+        prompt: String? = nil, todo: Bool = false, shell: String? = nil, title: String? = nil,
         mcpServersOff: [String]? = nil, modelValue: String? = nil, effortValue: String? = nil, speedValue: String? = nil
     ) async throws -> Session {
         if let demo {
-            return await demo.create(agent: agent, folder: cwd, pinned: pin, title: title, prompt: shell.map { "!" + $0 } ?? prompt)
+            return await demo.create(agent: agent, folder: cwd, pinned: pin, title: title,
+                                     prompt: shell.map { "!" + $0 } ?? prompt, todo: todo)
         }
         let body = CreateSessionBody(
             agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
-            prompt: prompt, shell: shell, title: title,
+            prompt: prompt, todo: todo, shell: shell, title: title,
             autoTitle: agent.generatesTitles && title == nil,
             mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue, speedValue: speedValue
         )

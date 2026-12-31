@@ -13,9 +13,9 @@ export async function withHostPrompt<Result>(
   let delivered = false;
   try {
     const prompt = agentPrompt(text, host.hasBirdsongTools(), host.slashCommands(), () => {
-      const context = host.callbacks().takePromptContext?.();
+      const context = host.callbacks().takePromptContext?.() ?? null;
       settle = context?.settle;
-      return context?.text ?? null;
+      return context;
     });
     const result = await send(prompt);
     delivered = accepted(result);

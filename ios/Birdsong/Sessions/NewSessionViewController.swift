@@ -1,7 +1,7 @@
 import UIKit
 
 /// Starts a session in a folder on the paired Mac. A `!` first in the prompt switches it to the shell, as in the
-/// composer: Create runs the command on the Mac in the new session.
+/// composer: Create runs the command on the Mac in the new session. Create as Todo keeps the prompt there unsent.
 final class NewSessionViewController: UIViewController {
     /// The Pin choice from the last session created, so the next one starts the same way.
     private static let lastPinKey = "newSession.lastPin"
@@ -19,6 +19,10 @@ final class NewSessionViewController: UIViewController {
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
+    private lazy var todoButton = UIButton(
+        configuration: .gray(),
+        primaryAction: UIAction(title: "Create as Todo") { [weak self] _ in self?.create(todo: true) }
+    )
     private let mcpChecks = McpServerChecks()
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
@@ -56,8 +60,7 @@ final class NewSessionViewController: UIViewController {
         createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
 
         configView.onUpdate = { [weak self] in
-            guard let self else { return }
-            createButton.isEnabled = canCreate
+            self?.updateCreateButtons()
         }
         mcpChecks.onChange = { [weak self] in self?.refreshConfig() }
         agentButton.onPick = { [weak self] agent in
@@ -87,7 +90,7 @@ final class NewSessionViewController: UIViewController {
         pinCheckbox.isSelected = defaults?.bool(forKey: Self.lastPinKey) ?? false
         let checkSpacer = UIView()
         checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer])
+        let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer, todoButton])
 
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel(client.demo == nil ? "Session Folder on Mac" : "Sample Folder")
@@ -143,10 +146,20 @@ final class NewSessionViewController: UIViewController {
         !isCreating && !configView.isUpdating && !cwd.isEmpty && shellCommand != ""
     }
 
+    private var trimmedName: String {
+        nameField.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func updateCreateButtons() {
+        createButton.isEnabled = canCreate
+        todoButton.isEnabled = canCreate && shellCommand == nil && !trimmedName.isEmpty
+        todoButton.isHidden = !asksPrompt
+    }
+
     @objc private func nameChanged() {
         defaults?.set(nameField.text, forKey: Self.unsentTextKey)
         if (shellCommand != nil) != isShellMode { updateNameField() }
-        createButton.isEnabled = canCreate
+        updateCreateButtons()
     }
 
     private func updateNameField() {
@@ -180,17 +193,17 @@ final class NewSessionViewController: UIViewController {
 
     private func clearError() {
         errorLabel.isHidden = true
-        createButton.isEnabled = canCreate
+        updateCreateButtons()
     }
 
-    private func create(createFolder: Bool = false) {
+    private func create(todo: Bool = false, createFolder: Bool = false) {
         let cwd = cwd
         guard canCreate else { return }
         guard cwd.hasPrefix("/") else {
             errorLabel.show("Enter the full folder path on your Mac, starting with /.")
             return
         }
-        let name = nameField.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = trimmedName
         let shell = shellCommand
         let prompt = asksPrompt && shell == nil && !name.isEmpty ? name : nil
         let title = asksPrompt || name.isEmpty ? nil : name
@@ -206,7 +219,7 @@ final class NewSessionViewController: UIViewController {
             do {
                 let session = try await client.createSession(
                     agent: agentButton.agent, cwd: cwd, pin: pinCheckbox.isSelected, createFolder: createFolder,
-                    prompt: prompt, shell: shell, title: title,
+                    prompt: prompt, todo: todo, shell: shell, title: title,
                     mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue,
                     speedValue: speedValue
                 )
@@ -219,7 +232,7 @@ final class NewSessionViewController: UIViewController {
                 dismiss(animated: true) { [onCreated] in onCreated(session) }
             } catch let error as ServerError where error.status == 409 && !createFolder {
                 setCreating(false)
-                confirmCreateFolder(cwd)
+                confirmCreateFolder(cwd, todo: todo)
             } catch {
                 setCreating(false)
                 errorLabel.show(error.localizedDescription)
@@ -227,7 +240,7 @@ final class NewSessionViewController: UIViewController {
         }
     }
 
-    private func confirmCreateFolder(_ cwd: String) {
+    private func confirmCreateFolder(_ cwd: String, todo: Bool) {
         let alert = UIAlertController(
             title: "This folder doesn't exist. Do you want to create it?",
             message: cwd,
@@ -235,7 +248,7 @@ final class NewSessionViewController: UIViewController {
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         let createAction = UIAlertAction(title: "Create Folder", style: .default) { [weak self] _ in
-            self?.create(createFolder: true)
+            self?.create(todo: todo, createFolder: true)
         }
         alert.addAction(createAction)
         alert.preferredAction = createAction
@@ -245,7 +258,7 @@ final class NewSessionViewController: UIViewController {
     private func setCreating(_ creating: Bool) {
         isCreating = creating
         setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
-        createButton.isEnabled = canCreate
+        updateCreateButtons()
         agentButton.isEnabled = !creating
         configView.isUserInteractionEnabled = !creating
         folderField.isEnabled = !creating

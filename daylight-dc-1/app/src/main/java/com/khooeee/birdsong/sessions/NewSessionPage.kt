@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 /**
  * Starts a session in a folder on the paired Mac, with the last agent and Pin choices, on a page that takes over the
  * screen so the on-screen keyboard never covers Create. A `!` first in the prompt switches it to the shell, as in the
- * composer: Create runs the command on the Mac.
+ * composer: Create runs the command on the Mac. Create as Todo keeps the prompt in the session unsent.
  */
 @Composable
 fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Session) -> Unit, onDismiss: () -> Unit) {
@@ -76,11 +76,13 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
     val config = remember(client, agent) { NewSessionConfig(client, agent) }
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var missingFolder by remember { mutableStateOf<String?>(null) }
+    // The folder to ask about, and whether Create as Todo asked for it.
+    var missingFolder by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     val scope = rememberCoroutineScope()
     val asksPrompt = agent.generatesTitles
     val command = if (asksPrompt) shellCommand(name) else null
     val canCreate = !creating && config.pendingModel == null && cwd.isNotBlank() && command != ""
+    val canCreateTodo = canCreate && asksPrompt && command == null && name.isNotBlank()
 
     LaunchedEffect(client) {
         mcpChoices = runCatching { client.sessionMcpChoices() }.getOrNull()
@@ -106,7 +108,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
     }
 
     // Takes the folder to create, so the confirmation creates what it showed even if the field has changed since.
-    val create = { folder: String, createFolder: Boolean ->
+    val create = { folder: String, createFolder: Boolean, todo: Boolean ->
         val path = folder.trim()
         if (!path.startsWith("/")) {
             error = "Enter the full folder path on your Mac, starting with /."
@@ -123,7 +125,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
             scope.launch {
                 try {
                     val session = client.createSession(
-                        agent, path, pin, createFolder, prompt, title, shell = command,
+                        agent, path, pin, createFolder, prompt, title, todo, shell = command,
                         mcpServersOff = mcpServersOff,
                         modelValue = config.model?.currentValue, effortValue = config.effort?.currentValue,
                         speedValue = config.speed?.currentValue,
@@ -136,7 +138,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                         onCreated(session)
                     }
                 } catch (e: ServerError) {
-                    if (e.status == 409 && !createFolder) missingFolder = path else error = e.message
+                    if (e.status == 409 && !createFolder) missingFolder = path to todo else error = e.message
                 } catch (e: Exception) {
                     error = e.message
                 } finally {
@@ -151,7 +153,10 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
         onDismiss = onDismiss,
         dismissEnabled = !creating,
         actions = {
-            TextButton(enabled = canCreate, onClick = { create(cwd, false) }) {
+            if (asksPrompt) {
+                TextButton(enabled = canCreateTodo, onClick = { create(cwd, false, true) }) { Text("Create as Todo") }
+            }
+            TextButton(enabled = canCreate, onClick = { create(cwd, false, false) }) {
                 Text(if (creating) "Starting…" else "Create")
             }
         },
@@ -197,7 +202,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 160.dp)
-                        .submitOnEnter(enabled = canCreate) { create(cwd, false) },
+                        .submitOnEnter(enabled = canCreate) { create(cwd, false, false) },
                     enabled = !creating,
                     placeholder = {
                         Text(
@@ -223,7 +228,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
             }
         }
     }
-    missingFolder?.let { path ->
+    missingFolder?.let { (path, todo) ->
         AlertDialog(
             onDismissRequest = { missingFolder = null },
             title = { Text("This folder doesn't exist. Do you want to create it?") },
@@ -231,7 +236,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
             confirmButton = {
                 TextButton(onClick = {
                     missingFolder = null
-                    create(path, true)
+                    create(path, true, todo)
                 }) { Text("Create Folder") }
             },
             dismissButton = { TextButton(onClick = { missingFolder = null }) { Text("Cancel") } },

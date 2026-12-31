@@ -33,6 +33,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         speedValue: "optional string — speed choice value; ignored when the model doesn't offer it",
         title: "optional string",
         prompt: "optional string — workflow input when a workflow is selected, otherwise the first prompt",
+        todo: "optional boolean — keep the prompt in the chat without sending it; no agent starts until the next prompt, which takes it along",
         workflow: "optional saved name from GET /workflows — requires the birdsong MCP server and excludes shell",
         shell: "optional string — run on the Mac in cwd once the session starts, like `!` in the composer; without the leading !",
         autoTitle: "optional boolean — replace the title with the agent's generated one",

@@ -3,6 +3,7 @@ import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest
 import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
+import type { PromptContext } from "./PromptContext";
 
 export interface SessionCallbacks {
   onPromptStart?: () => void;
@@ -35,6 +36,6 @@ export interface SessionCallbacks {
   /** The oldest permission request waiting for the user changed; null when none is left. */
   onPermissionRequest?: (request: AgentPermissionRequest | null) => void;
   getSessionTitle: () => string;
-  /** Context handed over once, with the next prompt: the brief after Continue with, and the user's `!` commands since the last prompt. */
-  takePromptContext?: () => { text: string; settle?: (delivered: boolean) => void } | null;
+  /** Handed over once, with the next prompt: a todo, the brief after Continue with, and the user's `!` commands since the last prompt. */
+  takePromptContext?: () => PromptContext | null;
 }

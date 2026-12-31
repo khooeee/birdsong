@@ -161,22 +161,31 @@ test("only this account can reach the commands' socket", () => {
   assert.equal(statSync(join(home, ".birdsong", "server.sock")).mode & 0o777, 0o600);
 });
 
-test("a message its agent never gets stays in the transcript, and Stop calls off one that hangs", async () => {
-  const [mode, pids, bin] = [join(home, "agent-mode"), join(home, "agent-pids"), join(home, ".local", "bin")];
+const [mode, pids, prompts] = ["agent-mode", "agent-pids", "agent-prompts"].map((name) => join(home, name));
+
+/** Installs the fake agent as Devin. */
+function installAgent() {
+  const bin = join(home, ".local", "bin");
   mkdirSync(bin, { recursive: true });
-  const agent = [process.execPath, join(root, "scripts", "lib", "fakeAgent.mjs"), mode, pids].map((word) => `"${word}"`);
+  const agent = [process.execPath, join(root, "scripts", "lib", "fakeAgent.mjs"), mode, pids, prompts].map((word) => `"${word}"`);
   writeFileSync(join(bin, "devin"), `#!/bin/sh\nexec ${agent.join(" ")}\n`, { mode: 0o755 });
-  const call = async (method, path, body) => {
-    const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
-    const response = await fetch(`http://127.0.0.1:${controlPort}${path}`, { method, headers, body: body && JSON.stringify(body) });
-    return { ...(await response.json()), code: response.status };
-  };
-  const until = async (what, check) => {
-    for (let tries = 0; !(await check()); tries++) {
-      assert.ok(tries < 100, `Timed out waiting for ${what}`);
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-  };
+}
+
+async function call(method, path, body) {
+  const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
+  const response = await fetch(`http://127.0.0.1:${controlPort}${path}`, { method, headers, body: body && JSON.stringify(body) });
+  return { ...(await response.json()), code: response.status };
+}
+
+async function until(what, check) {
+  for (let tries = 0; !(await check()); tries++) {
+    assert.ok(tries < 100, `Timed out waiting for ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+test("a message its agent never gets stays in the transcript, and Stop calls off one that hangs", async () => {
+  installAgent();
   const started = () => readFileSync(pids, "utf8").trim().split("\n").map(Number);
   const alive = (pid) => { try { return process.kill(pid, 0); } catch { return false; } };
 
@@ -220,6 +229,38 @@ test("a message its agent never gets stays in the transcript, and Stop calls off
   turn = await lastTurn();
   assert.deepEqual([turn.user.text, turn.user.unsent], ["third", undefined]);
   assert.equal((await session()).status, "ready");
+});
+
+test("a todo starts no agent, survives a restart, and goes along with the next message the agent takes", async () => {
+  const todo = "Buy more books\n\nOr make some, long enough that a session's usual title would be cut";
+  const agents = readFileSync(pids, "utf8");
+  assert.match((await call("POST", "/sessions", { agent: "devin", cwd: home, todo: true })).error, /needs a prompt/);
+  const { id, title, status } = await call("POST", "/sessions", { agent: "devin", cwd: home, prompt: todo, todo: true });
+  const turns = async () => (await call("GET", `/sessions/${id}/transcript`)).turns;
+  const firstMessage = async () => (await turns())[0].user;
+  assert.deepEqual([title, status], [todo, "idle"]);
+  assert.deepEqual((await turns()).map(({ user }) => [user.text, user.todo, user.unsent]), [[todo, "waiting", "Not sent"]]);
+  await run("stop");
+  server = await serve();
+  assert.equal((await firstMessage()).todo, "waiting");
+  assert.equal(readFileSync(pids, "utf8"), agents);
+
+  const send = async (text) => {
+    await call("POST", `/sessions/${id}/prompt`, { text });
+    await until(`${text} to finish`, async () => {
+      const last = (await turns()).at(-1);
+      return last.user.text === text && last.status !== "running";
+    });
+  };
+  writeFileSync(mode, "refuse");
+  await send("too early");
+  assert.equal((await firstMessage()).todo, "waiting");
+  writeFileSync(mode, "ok");
+  await send("do it");
+  assert.equal((await firstMessage()).todo, "sent");
+  await send("thanks");
+  const received = readFileSync(prompts, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(received.slice(-2), [`${todo}\n\ndo it`, "thanks"]);
 });
 
 test("a phone sees CPU and memory use, and which session it goes to", async () => {

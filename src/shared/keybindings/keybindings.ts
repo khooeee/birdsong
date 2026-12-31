@@ -27,6 +27,7 @@ const keybindings = {
   toggleVoice: { label: "Toggle Voice", keys: ["Primary+Shift+V"], desktop: "sessions" },
   filterSessions: { label: "Filter Sessions", keys: ["Primary+P"], desktop: "sessions", daylight: "all" },
   newSession: { label: "New Session", keys: ["Primary+N"], desktop: "sessions", daylight: "all" },
+  createTodo: { label: "Create as Todo in New Session", keys: ["Primary+Enter"], desktop: "sessions" },
   forkSession: { label: "Fork Session", keys: ["Primary+Shift+N"], desktop: "all", daylight: "all" },
   renameSession: { label: "Rename Session", keys: ["Primary+R"], desktop: "all", daylight: "all" },
   togglePin: {

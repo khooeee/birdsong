@@ -23,6 +23,7 @@ private fun keyName(code: Int): String? = when (code) {
     KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
     KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
     KeyEvent.KEYCODE_TAB -> "Tab"
+    KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> "Enter"
     KeyEvent.KEYCODE_ESCAPE -> "Escape"
     KeyEvent.KEYCODE_MOVE_HOME -> "Home"
     KeyEvent.KEYCODE_MOVE_END -> "End"

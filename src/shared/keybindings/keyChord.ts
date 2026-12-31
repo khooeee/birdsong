@@ -6,7 +6,7 @@ export const punctuation = {
 } as const;
 
 const punctuationByKey = new Map<string, string>(Object.entries(punctuation).map(([code, key]) => [key, code]));
-const namedKeys = /^(?:[A-Z0-9]|F(?:[1-9]|1[0-2])|Arrow(?:Up|Down|Left|Right)|Tab|Escape|Home|End|PageUp|PageDown|Space)$/;
+const namedKeys = /^(?:[A-Z0-9]|F(?:[1-9]|1[0-2])|Arrow(?:Up|Down|Left|Right)|Tab|Enter|Escape|Home|End|PageUp|PageDown|Space)$/;
 
 export function isBindingKey(key: string): boolean {
   return namedKeys.test(key) || Object.hasOwn(punctuation, key);

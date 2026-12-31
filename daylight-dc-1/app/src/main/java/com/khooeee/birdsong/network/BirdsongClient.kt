@@ -51,7 +51,7 @@ class BirdsongClient(val config: ServerConfig) {
 
     /**
      * Throws a 409 `ServerError` when `cwd` doesn't exist on the Mac, unless `createFolder` is set.
-     * The [prompt] is the first message. A [shell] command runs on the Mac.
+     * The [prompt] is the first message; a [todo] keeps it in the chat unsent. A [shell] command runs on the Mac.
      * Without a [title], agents that title sessions replace the placeholder one; [autoTitle] lets them replace a
      * given one too.
      * Without a [modelValue], [effortValue] and [speedValue], the agent starts with its last ones on the Mac.
@@ -63,6 +63,7 @@ class BirdsongClient(val config: ServerConfig) {
         createFolder: Boolean = false,
         prompt: String? = null,
         title: String? = null,
+        todo: Boolean = false,
         shell: String? = null,
         mcpServersOff: List<String>? = null,
         modelValue: String? = null,
@@ -76,6 +77,7 @@ class BirdsongClient(val config: ServerConfig) {
             put("pin", pin)
             put("createFolder", createFolder)
             prompt?.let { put("prompt", it) }
+            put("todo", todo)
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
             put("autoTitle", autoTitle)
