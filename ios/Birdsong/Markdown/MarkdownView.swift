@@ -1,6 +1,6 @@
 import UIKit
 
-/// A reply's markdown as a column of selectable prose and table grids, reusing views as a streamed reply grows.
+/// A reply's markdown as a column of selectable prose, table grids and diagrams, reusing views as a streamed reply grows.
 final class MarkdownView: UIStackView {
     /// The gap between paragraphs, code blocks and tables.
     static let blockSpacing: CGFloat = 12
@@ -17,7 +17,7 @@ final class MarkdownView: UIStackView {
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func show(markdown: String, color: UIColor = .label) {
+    func show(markdown: String, client: BirdsongClient, color: UIColor = .label) {
         let blocks = MarkdownBlock.split(markdown)
         guard blocks != shown || color != self.color else { return }
         shown = blocks
@@ -26,6 +26,7 @@ final class MarkdownView: UIStackView {
             switch block {
             case .text(let text): view(at: index) { SelectableTextView() }.attributedText = MarkdownText.attributed(text, color: color)
             case .table(let table): view(at: index) { MarkdownTableView() }.show(table, color: color)
+            case .diagram(let source): view(at: index) { DiagramView() }.show(source, color: color, client: client)
             }
         }
         arrangedSubviews.dropFirst(blocks.count).forEach { $0.removeFromSuperview() }

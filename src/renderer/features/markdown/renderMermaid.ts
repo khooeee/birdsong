@@ -1,4 +1,4 @@
-import { mermaidThemeConfig } from "./mermaidThemeConfig";
+import { mermaidThemeConfig } from "../../../shared/mermaidThemeConfig";
 
 let renderCount = 0;
 

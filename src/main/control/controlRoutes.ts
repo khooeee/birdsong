@@ -26,6 +26,7 @@ import { usageAgents } from "../usage/usageAgents";
 import { readAgentUsage } from "../usage/readAgentUsage";
 import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit";
 import { handleFileRequest } from "./fileRoutes";
+import { handleDiagramRequest } from "./diagramRoutes";
 import { handleDiffRequest } from "./diffRoutes";
 import { handleScheduleRequest } from "./scheduleRoutes";
 import { handleAgentHealthRequest } from "./agentHealthRoutes";
@@ -57,6 +58,7 @@ export async function handleControlRequest(
     if (await handleSnoozeRequest(req, res, method, pathname, url.searchParams, sessions)) return;
     if (await handleTagRequest(req, res, method, pathname, sessions)) return;
     if (await handleWorkflowRequest(req, res, method, pathname, sessions)) return;
+    if (await handleDiagramRequest(req, res, method, pathname)) return;
     if (await handleHomeRequest(req, res, method, pathname, sessions)) return;
 
     if (method === "GET" && pathname === "/sessions") {

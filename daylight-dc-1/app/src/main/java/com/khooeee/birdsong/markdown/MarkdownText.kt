@@ -8,10 +8,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.network.BirdsongClient
 
-/** A reply or step rendered from markdown, with tables as grids; links open in the browser. */
+/** A reply or step rendered from markdown, with tables as grids and Mermaid diagrams as pictures; links open in the browser. */
 @Composable
 fun MarkdownText(
+    client: BirdsongClient,
     markdown: String,
     style: TextStyle,
     modifier: Modifier = Modifier,
@@ -25,6 +27,7 @@ fun MarkdownText(
             when (block) {
                 is MarkdownBlock.Prose -> MarkdownProse(block.text, style)
                 is MarkdownBlock.Table -> MarkdownTableBlock(block.table, style)
+                is MarkdownBlock.Diagram -> MarkdownDiagram(client, block, style)
             }
         }
     }

@@ -4,6 +4,12 @@ import UIKit
 final class ZoomableImageView: UIScrollView, UIScrollViewDelegate {
     private let imageView = UIImageView()
 
+    /// Swapping in a sharper copy keeps the zoom.
+    var image: UIImage? {
+        get { imageView.image }
+        set { imageView.image = newValue }
+    }
+
     init(image: UIImage) {
         super.init(frame: .zero)
         imageView.image = image

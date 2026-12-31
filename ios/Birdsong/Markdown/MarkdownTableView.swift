@@ -73,13 +73,4 @@ final class MarkdownTableView: UIView {
         let sheet = MarkdownTableViewController(table: table)
         presenter.present(UINavigationController(rootViewController: sheet), animated: true)
     }
-
-    private var owningViewController: UIViewController? {
-        var responder: UIResponder? = self
-        while let next = responder?.next {
-            if let controller = next as? UIViewController { return controller }
-            responder = next
-        }
-        return nil
-    }
 }

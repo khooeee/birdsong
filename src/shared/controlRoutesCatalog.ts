@@ -80,6 +80,19 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/images/NAME -o image`,
     },
     {
+      method: "POST",
+      path: "/diagrams",
+      auth: true,
+      summary: "Draw Mermaid source as desktop shows it, for devices that can't; 422 when it has a mistake",
+      body: {
+        source: "string — the text inside a ```mermaid block",
+        theme: '"light" | "dark" — in the colors picked in Settings',
+        scale: "number — pixels per point, 1 to 16; very large diagrams come back smaller",
+      },
+      response: "{ png: string, width: number, height: number } — base64 PNG, and its size in points",
+      example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"source":"flowchart LR\\n A --> B","theme":"dark","scale":2}' ${b}/diagrams`,
+    },
+    {
       method: "GET",
       path: "/recent-folders",
       auth: true,

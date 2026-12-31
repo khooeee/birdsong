@@ -32,7 +32,7 @@ fun ReplyBlock(
     val openDetails = { onDetails(turn.id, true) }
     Column(Modifier.fillMaxWidth().padding(start = TranscriptTextStart, end = 20.dp, top = 12.dp)) {
         reply?.let {
-            SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
+            SelectionContainer { MarkdownText(client, it, style = MaterialTheme.typography.bodyLarge) }
         }
         if (running) {
             // In the reply's place, or under it as its next paragraph, at MarkdownText's paragraph gap.

@@ -16,6 +16,8 @@ const installed = [
 /** `birdsong-server`, with its worker threads beside it. */
 export default defineConfig({
   plugins: [noElectronPlugin()],
+  // The diagram converter, bundled into the code that uses it.
+  assetsInclude: ["**/*.wasm"],
   define: { BIRDSONG_VERSION: JSON.stringify(version) },
   publicDir: false,
   resolve: {

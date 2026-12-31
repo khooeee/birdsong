@@ -56,8 +56,8 @@ fun TurnStepRow(client: BirdsongClient, item: RemoteTurnItem) {
         if (item.text.isNotEmpty()) {
             SelectionContainer {
                 when (item.role) {
-                    "user", "assistant", "handoff" -> MarkdownText(item.text, type.bodyLarge)
-                    "thought" -> MarkdownText(item.text, type.bodyLarge.copy(color = colors.onSurfaceVariant))
+                    "user", "assistant", "handoff" -> MarkdownText(client, item.text, type.bodyLarge)
+                    "thought" -> MarkdownText(client, item.text, type.bodyLarge.copy(color = colors.onSurfaceVariant))
                     "tool" -> Text(item.text, style = type.bodyMedium.copy(fontFamily = FontFamily.Monospace))
                     else -> Text(item.text, style = type.bodyLarge)
                 }
