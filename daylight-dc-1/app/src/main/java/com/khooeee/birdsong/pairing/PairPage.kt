@@ -31,7 +31,7 @@ fun PairPage(
     onDismiss: () -> Unit,
 ) {
     var servers by remember { mutableStateOf(savedServers) }
-    FullScreenPage("Connect to Desktop", onDismiss = onDismiss, actions = {}) {
+    FullScreenPage("Connect to Desktop", onDismiss = onDismiss) {
         // The connections and the form scroll together; the capped width keeps lines readable.
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

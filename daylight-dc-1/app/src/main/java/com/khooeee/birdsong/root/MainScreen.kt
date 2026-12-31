@@ -37,7 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.khooeee.birdsong.agenthealth.AgentHealthDialog
 import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
-import com.khooeee.birdsong.find.FindInHistoryDialog
+import com.khooeee.birdsong.find.FindInHistoryPage
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.model.SnoozeType
 import com.khooeee.birdsong.network.BirdsongClient
@@ -237,7 +237,7 @@ fun MainScreen(
         )
     }
     if (findingHistory) {
-        FindInHistoryDialog(
+        FindInHistoryPage(
             client = model.client,
             initialQuery = filter.query,
             onSelect = { hit ->

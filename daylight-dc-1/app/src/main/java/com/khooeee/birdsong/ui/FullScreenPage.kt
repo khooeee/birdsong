@@ -15,16 +15,17 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /**
- * A form that takes over the whole screen: a title bar with Cancel at the start and [actions] at the end, then
+ * A page that takes over the whole screen: a title bar with [dismissLabel] at the start and [actions] at the end, then
  * [content]. The page stops above the on-screen keyboard, so the title bar's buttons are never covered. Back works
- * like Cancel; both are off while [dismissEnabled] is false.
+ * like the dismiss button; both are off while [dismissEnabled] is false.
  */
 @Composable
 fun FullScreenPage(
     title: String,
     onDismiss: () -> Unit,
     dismissEnabled: Boolean = true,
-    actions: @Composable RowScope.() -> Unit,
+    dismissLabel: String = "Cancel",
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(
@@ -41,7 +42,7 @@ fun FullScreenPage(
                 PaneHeader(
                     title,
                     subtitle = null,
-                    navigation = { TextButton(enabled = dismissEnabled, onClick = onDismiss) { Text("Cancel") } },
+                    navigation = { TextButton(enabled = dismissEnabled, onClick = onDismiss) { Text(dismissLabel) } },
                     actions = actions,
                 )
                 content()
