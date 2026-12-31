@@ -48,6 +48,11 @@ fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = M
                 subscribeAlways<ContentChangeEvent> { event ->
                     if (event.action != ContentChangeEvent.ACTION_SET_NEW_TEXT) state.markChanged()
                 }
+                // Dragging a selection handle or scrollbar must not also swipe the session list.
+                setOnTouchListener { view, _ ->
+                    if (eventHandler.handlingMotions()) view.parent.requestDisallowInterceptTouchEvent(true)
+                    false
+                }
                 state.liveText = { text.toString() }
                 state.replaceText = { newText ->
                     val end = text.lineCount - 1

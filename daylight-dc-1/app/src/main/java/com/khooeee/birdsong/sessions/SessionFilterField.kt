@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.khooeee.birdsong.ui.keepSidewaysDrags
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /** The rail's title filter, the [tags] in use to filter by, then the Unread only switch: a dot, hollow when off and filled when on. */
@@ -46,7 +47,7 @@ fun SessionFilterField(
         OutlinedTextField(
             value = filter.query,
             onValueChange = { onFilterChange(filter.copy(query = it)) },
-            modifier = Modifier.weight(1f).focusRequester(searchFocus),
+            modifier = Modifier.weight(1f).keepSidewaysDrags().focusRequester(searchFocus),
             singleLine = true,
             shape = CircleShape,
             colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.outline),

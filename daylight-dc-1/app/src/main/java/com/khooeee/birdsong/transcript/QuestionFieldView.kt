@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.khooeee.birdsong.model.AgentQuestion
+import com.khooeee.birdsong.ui.keepSidewaysDrags
 import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
 
@@ -57,7 +58,7 @@ internal fun QuestionFieldView(
     OutlinedTextField(
         value = text,
         onValueChange = { onText(textKey, it) },
-        modifier = Modifier.fillMaxWidth().submitOnEnter(canAdvance, onAdvance),
+        modifier = Modifier.fillMaxWidth().keepSidewaysDrags().submitOnEnter(canAdvance, onAdvance),
         enabled = enabled,
         singleLine = true,
         label = { Text(if (choice) "Other…" else "Answer") },
