@@ -5,7 +5,7 @@ import com.khooeee.birdsong.model.Session
 
 /**
  * What the rail shows: titles containing [query], sessions with every one of [tags], and under [unreadOnly] only unread
- * or running sessions. Unread only and tags both keep the open session: opening marks it read, and a new one has no
+ * or running sessions, and ones with a background task running. Unread only and tags both keep the open session: opening marks it read, and a new one has no
  * tags yet. Home always shows.
  */
 data class SessionFilter(
@@ -16,7 +16,7 @@ data class SessionFilter(
     fun shows(session: Session, openId: String?): Boolean {
         if (session.isHome) return true
         if (session.id != openId) {
-            if (unreadOnly && !session.isUnread && !session.isWorking) return false
+            if (unreadOnly && !session.isUnread && !session.isWorking && !session.hasRunningBackgroundTask) return false
             if (!tags.all { session.tags.orEmpty().hasTag(it) }) return false
         }
         val needle = query.trim()

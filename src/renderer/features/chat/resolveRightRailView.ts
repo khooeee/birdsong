@@ -5,7 +5,7 @@ import type { RightRailSelection } from "./nextRightRailSelection";
 import type { RightRailView } from "./RightRailView";
 import { resolveSubagentRailView } from "../subagents/resolveSubagentRailView";
 
-/** Find the selected turn (or subagent) in the active session. */
+/** Find the selected turn (or subagent, or background task) in the active session. */
 export function resolveRightRailView({
   selection,
   activeSession,
@@ -30,12 +30,19 @@ export function resolveRightRailView({
       loadingSubagents,
     });
   }
+  if (selection.backgroundTaskId) {
+    const backgroundTask = activeSession.backgroundTasks?.find((task) => task.id === selection.backgroundTaskId);
+    if (!backgroundTask) return null;
+    const { focusEventId, focusKey } = selection;
+    return { turn: null, subagent: null, backgroundTask, session: activeSession, focusEventId, focusKey };
+  }
   const turns = transcripts[activeSession.id] ?? [];
   const turn = turns.find((entry) => entry.id === selection.turnId);
   if (!turn) return null;
   return {
     turn,
     subagent: null,
+    backgroundTask: null,
     session: activeSession,
     forkable: forkSupportByTurn(turns).get(turn.id) ?? activeSession.supportsForkAtMessage,
     focusEventId: selection.focusEventId,

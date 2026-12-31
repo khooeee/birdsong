@@ -74,7 +74,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
       return [packageBin(ACP_ADAPTER_PACKAGES.codex)];
     },
     forksAtMessage: true,
-    clientCapabilityMeta: subagentCapabilityMeta(),
+    clientCapabilityMeta: subagentCapabilityMeta("asyncTasks"),
     get requiredCommand() {
       return codexCommand();
     },

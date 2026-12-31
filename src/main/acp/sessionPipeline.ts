@@ -6,6 +6,7 @@ import type { SessionModelConfig, SlashCommand } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
 import type { SessionCallbacks } from "./SessionCallbacks";
+import { BackgroundTasks } from "./backgroundTasks/BackgroundTasks";
 import { PendingPermissions } from "./PendingPermissions";
 import { PendingQuestions } from "./PendingQuestions";
 import { askUserQuestion } from "./askUserQuestion";
@@ -15,7 +16,6 @@ import { PromptRunner } from "./PromptRunner";
 import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
-import { startsBackgroundWork } from "./startsBackgroundWork";
 import { TurnBuilder } from "./TurnBuilder";
 import { USAGE_LIMIT_RESOLVERS } from "./usageLimitResolvers";
 
@@ -47,14 +47,18 @@ export function sessionPipeline(deps: Deps) {
   const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
-  // Replayed history ran on an earlier process, so only live tool calls count.
-  let startedBackgroundWork = false;
+  const backgroundTasks = new BackgroundTasks({
+    agent: deps.agent,
+    connection: deps.connection,
+    sessionId: deps.sessionId,
+    onChange: (tasks) => sessionCallbacks().onBackgroundTasks?.(tasks),
+  });
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
   }, (tool, update) => {
     if (!deps.mirroring()) return;
-    if (startsBackgroundWork(update)) startedBackgroundWork = true;
+    backgroundTasks.noteToolCall(tool, update);
     sessionCallbacks().onToolCall?.(tool);
   });
   const config = new SessionConfigOptions({
@@ -76,8 +80,6 @@ export function sessionPipeline(deps: Deps) {
     if (status === "status unavailable") questions.cancelAtTurnEnd();
     else questions.cancel();
     permissions.cancel();
-    // Codex reports a command it left running only by not finishing its tool call before the turn ends.
-    if (deps.agent === "codex" && status === "status unavailable" && output.hasUnfinishedTools) startedBackgroundWork = true;
     output.finish(status);
     updates.subagents.finish();
   };
@@ -113,6 +115,7 @@ export function sessionPipeline(deps: Deps) {
     cwd: deps.cwd,
     turns,
     output,
+    backgroundTasks,
     callbacks: deps.callbacks,
     mirroring: deps.mirroring,
     applyThreadStatus: (status) => runner.applyThreadStatus(status),
@@ -127,6 +130,6 @@ export function sessionPipeline(deps: Deps) {
     owner: deps.owner,
   });
   /** Work that may outlive the turn: a background command, which stops with the agent process, or a live subagent. */
-  const worksInBackground = () => startedBackgroundWork || updates.subagents.hasLive();
-  return { questions, ask, permissions, output, turns, runner, config, updates, finishPending, noteSystem, worksInBackground };
+  const worksInBackground = () => backgroundTasks.mayBeRunning || updates.subagents.hasLive();
+  return { questions, ask, permissions, output, turns, runner, config, updates, finishPending, noteSystem, backgroundTasks, worksInBackground };
 }

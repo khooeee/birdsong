@@ -23,6 +23,7 @@ import androidx.compose.ui.window.DialogProperties
 fun FullScreenPage(
     title: String,
     onDismiss: () -> Unit,
+    subtitle: String? = null,
     dismissEnabled: Boolean = true,
     dismissLabel: String = "Cancel",
     actions: @Composable RowScope.() -> Unit = {},
@@ -41,7 +42,7 @@ fun FullScreenPage(
             Column(Modifier.safeDrawingPadding()) {
                 PaneHeader(
                     title,
-                    subtitle = null,
+                    subtitle = subtitle,
                     navigation = { TextButton(enabled = dismissEnabled, onClick = onDismiss) { Text(dismissLabel) } },
                     actions = actions,
                 )

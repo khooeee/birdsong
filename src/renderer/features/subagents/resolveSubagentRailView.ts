@@ -40,6 +40,7 @@ export function resolveSubagentRailView({
       turns: subagentTranscripts[key] ?? NO_TURNS,
       loading: loadingSubagents.has(key),
     },
+    backgroundTask: null,
     session,
     focusEventId: selection.focusEventId,
     focusKey: selection.focusKey,

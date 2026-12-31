@@ -10,7 +10,7 @@ import { MidTurnPrompts } from "./MidTurnPrompts";
 import { withHostPrompt } from "./withHostPrompt";
 import { createPromptDelivery } from "./createPromptDelivery";
 import { queuedPromptTurns } from "./queuedPromptTurns";
-import { stopAutonomousTurn } from "./stopAutonomousTurn";
+import { stopAsyncTask } from "./stopAsyncTask";
 import { stoppedItem } from "./stoppedItem";
 
 /** Sends prompts (or steers), tracks whether a turn is running, and cancels it. */
@@ -169,7 +169,7 @@ export class PromptRunner {
     const turnId = host.turns.activeTurnId();
     if (autonomousId) {
       try {
-        if (await stopAutonomousTurn(connection, sessionId, autonomousId)) this.endAutonomousTurn(autonomousId, "stopped");
+        if (await stopAsyncTask(connection, sessionId, autonomousId)) this.endAutonomousTurn(autonomousId, "stopped");
       } finally {
         if (this.autonomousTurnId === autonomousId) this.stopping = false;
       }

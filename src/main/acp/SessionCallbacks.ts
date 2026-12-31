@@ -2,6 +2,7 @@ import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import type { AgentPermissionRequest } from "../../shared/agentPermissionRequest";
 import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { SessionModelConfig, SessionUsage, SlashCommand } from "../../shared/session";
+import type { BackgroundTasks } from "./backgroundTasks/BackgroundTasks";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { PromptContext } from "./PromptContext";
 
@@ -28,6 +29,8 @@ export interface SessionCallbacks {
   onSubagentTurn?: (subagentId: string, turn: TranscriptTurn) => void;
   /** Like `onToolCall`, for one of this session's subagents. */
   onSubagentToolCall?: (subagentId: string, tool: ToolCallUpdate) => void;
+  /** The commands the agent runs in the background changed. */
+  onBackgroundTasks?: (tasks: BackgroundTasks) => void;
   onStatus: (status: "connecting" | "ready" | "running" | "error" | "idle", error?: string | null) => void;
   /** The oldest agent question waiting for the user changed; null when none is left. */
   onQuestion?: (question: AgentQuestion | null) => void;

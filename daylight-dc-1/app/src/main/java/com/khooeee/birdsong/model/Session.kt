@@ -20,6 +20,8 @@ data class Session(
     /** The pending snooze; absent when there is none. */
     val snooze: SessionSnooze? = null,
     val workflow: WorkflowProgress? = null,
+    /** Commands its agent left running; absent when there are none, or from an older Mac app. */
+    val backgroundTasks: List<BackgroundTask>? = null,
     val pullRequestUrls: List<String>? = null,
     /** Quitting interrupted this session mid-turn. Sending a prompt clears it. */
     val interrupted: Boolean? = null,
@@ -52,6 +54,7 @@ data class Session(
         @SerialName("error") Error,
     }
 
+    val hasRunningBackgroundTask: Boolean get() = backgroundTasks?.any { it.isRunning } == true
     val isWorking: Boolean get() = status == Status.Running || status == Status.Connecting
     val isUnread: Boolean get() = unread == true
     val isHome: Boolean get() = home == true

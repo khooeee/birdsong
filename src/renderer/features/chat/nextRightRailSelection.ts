@@ -4,6 +4,8 @@ export type RightRailSelection = {
   focusKey: number;
   /** Set when the rail shows a subagent transcript instead of one turn (`turnId` is then empty). */
   subagentId?: string;
+  /** Set when the rail shows a background task's output (`turnId` is then empty). */
+  backgroundTaskId?: string;
 };
 
 /** Unique across tabs, so a tab never mistakes a new selection for the one it last showed. */

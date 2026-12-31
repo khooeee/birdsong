@@ -4,6 +4,7 @@ import type { TranscriptTurn } from "../../shared/transcript";
 import { getAppSettings } from "../appSettings";
 import { notePromptSuggestion } from "./notePromptSuggestion";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
+import type { BackgroundTasks } from "../acp/backgroundTasks/BackgroundTasks";
 import { USAGE_LIMIT_REPLY_RESOLVERS } from "../acp/usageLimitReplyResolvers";
 import type { AgentKind } from "../../shared/agentKind";
 import type { SessionObserver } from "./SessionObserver";
@@ -28,6 +29,7 @@ type CallbackDeps = {
   cancelResume: (sessionId: string) => boolean;
   observer: () => SessionObserver | null;
   takePromptContext: (sessionId: string) => ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>>;
+  noteBackgroundTasks: (session: Session, tasks: BackgroundTasks) => void;
   noteToolCall: (session: Session, tool: ToolCallUpdate) => void;
 };
 
@@ -110,6 +112,7 @@ export function buildSessionCallbacks(deps: CallbackDeps): SessionCallbacks {
       deps.send("permission:requested", { sessionId: session.id, request });
       deps.observer()?.permissionRequested(session.id, request);
     },
+    onBackgroundTasks: (tasks) => deps.noteBackgroundTasks(session, tasks),
     getSessionTitle: () => session.title,
     takePromptContext: () => deps.takePromptContext(session.id),
   };

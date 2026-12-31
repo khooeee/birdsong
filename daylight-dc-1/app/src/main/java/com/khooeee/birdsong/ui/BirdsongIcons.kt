@@ -109,6 +109,7 @@ object BirdsongIcons {
     val ChevronRight: ImageVector by lazy { lineIcon("ChevronRight", "m9 18 6-6-6-6") }
     /** A prompt chevron over a cursor line: Send in the composer's shell mode. */
     val Terminal: ImageVector by lazy { lineIcon("Terminal", "m4 17 6-6-6-6", "M12 19h8") }
+    val Minus: ImageVector by lazy { lineIcon("Minus", "M5 12h14") }
     val ChevronDown: ImageVector by lazy { lineIcon("ChevronDown", "m6 9 6 6 6-6") }
     val ChevronLeft: ImageVector by lazy { lineIcon("ChevronLeft", "m15 18-6-6 6-6") }
     val Attach: ImageVector by lazy {

@@ -75,10 +75,16 @@ fun SessionRow(
                 .combinedClickable(onClick = { model.select(session.id) }, onLongClick = { menuOpen = true })
                 .padding(horizontal = Spacing.m, vertical = Spacing.m)
                 .semantics {
-                    if (session.permissionRequest != null) stateDescription = "Needs approval"
-                    else if (session.question != null) stateDescription = "Asks a question"
-                    else if (session.interrupted == true && !session.isWorking) stateDescription = "Interrupted"
-                    else if (session.isUnread) stateDescription = "Unread"
+                    val status = when {
+                        session.permissionRequest != null -> "Needs approval"
+                        session.question != null -> "Asks a question"
+                        session.interrupted == true && !session.isWorking -> "Interrupted"
+                        session.isUnread -> "Unread"
+                        else -> null
+                    }
+                    val backgroundTask = if (session.hasRunningBackgroundTask) "Background task running" else null
+                    val spoken = listOfNotNull(backgroundTask, status)
+                    if (spoken.isNotEmpty()) stateDescription = spoken.joinToString(", ")
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -120,6 +126,9 @@ fun SessionRow(
                 Spacer(Modifier.width(Spacing.m))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                     if (voice) Icon(BirdsongIcons.Voice, contentDescription = "Voice on", modifier = Modifier.size(18.dp))
+                    if (session.hasRunningBackgroundTask) {
+                        Icon(BirdsongIcons.Terminal, contentDescription = "Background task running", modifier = Modifier.size(18.dp))
+                    }
                     StatusMark(session)
                 }
             }

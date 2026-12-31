@@ -125,6 +125,10 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
     sessions.questions.answer(sessionId, requestId, reply));
   ipc.handle("session:answerPermission", (_e, sessionId: string, requestId: string, optionId: string) =>
     sessions.permissions.answer(sessionId, requestId, optionId));
+  ipc.handle("backgroundTasks:output", (_e, sessionId: string, taskId: string) =>
+    sessions.backgroundTasks.output(sessionId, taskId));
+  ipc.handle("backgroundTasks:stop", (_e, sessionId: string, taskId: string) =>
+    sessions.backgroundTasks.stop(sessionId, taskId));
   ipc.handle("fs:confirmCreateFolder", (caller, path: string) =>
     confirmCreateFolder(caller, path),
   );

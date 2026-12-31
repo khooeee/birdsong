@@ -1,5 +1,6 @@
 import { memo, type MouseEvent as ReactMouseEvent } from "react";
 import type { Session } from "../../../shared/session";
+import { BackgroundTaskIndicator } from "../backgroundTasks/BackgroundTaskIndicator";
 import { projectFolderName } from "../explorer/projectFolderName";
 import { HouseIcon } from "../icons/HouseIcon";
 import { SessionRailLabel } from "./SessionRailLabel";
@@ -78,6 +79,7 @@ export const SessionRailRow = memo(function SessionRailRow({
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
       <SessionVoiceIndicator sessionId={session.id} />
+      <BackgroundTaskIndicator session={session} />
       <span className="rail-session-end">
         {session.permissionRequest ? (
           <span className="rail-approval" role="status" aria-label="Needs approval" data-tooltip="Needs approval" data-tooltip-side="right">

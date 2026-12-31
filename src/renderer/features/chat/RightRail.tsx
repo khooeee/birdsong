@@ -1,6 +1,8 @@
 import { memo, useMemo, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { BackgroundTaskHeading } from "../backgroundTasks/BackgroundTaskHeading";
+import { BackgroundTaskOutput } from "../backgroundTasks/BackgroundTaskOutput";
 import { SubagentRailHeading } from "../subagents/SubagentRailHeading";
 import { RightRailLayout } from "./RightRailLayout";
 import type { RightRailView } from "./RightRailView";
@@ -12,11 +14,12 @@ import { useShowRightRail } from "./useShowRightRail";
 
 const NO_TURNS: TranscriptTurn[] = [];
 
-/** Scrollable right rail: one turn in full (Turn Details), or a subagent's whole transcript. */
+/** Scrollable right rail: one turn in full (Turn Details), a subagent's whole transcript, or a background task's output. */
 export const RightRail = memo(function RightRail({
   session,
   turn,
   subagent,
+  backgroundTask,
   forkable,
   scrollRef,
   focusEventId,
@@ -27,6 +30,7 @@ export const RightRail = memo(function RightRail({
   session: Session;
   turn: TranscriptTurn | null;
   subagent: RightRailView["subagent"];
+  backgroundTask: RightRailView["backgroundTask"];
   forkable?: boolean;
   scrollRef: RefObject<HTMLDivElement | null>;
   focusEventId?: string;
@@ -39,7 +43,7 @@ export const RightRail = memo(function RightRail({
     [subagent?.turns, turn],
   );
   const firstTurnId = turns[0]?.id;
-  const label = subagent ? "Subagent" : "Turn Details";
+  const label = backgroundTask ? "Background Task" : subagent ? "Subagent" : "Turn Details";
   const userLabel = subagent ? "prompt" : undefined;
 
   // Width first: restoring the scroll offset needs the tab's own width (and so its line wrapping).
@@ -50,10 +54,16 @@ export const RightRail = memo(function RightRail({
   return (
     <RightRailLayout
       label={label}
-      heading={subagent ? <SubagentRailHeading subagent={subagent} /> : undefined}
+      heading={
+        backgroundTask ? <BackgroundTaskHeading task={backgroundTask} />
+          : subagent ? <SubagentRailHeading subagent={subagent} /> : undefined
+      }
       scrollRef={scrollRef}
       onClose={onClose}
     >
+      {backgroundTask ? (
+        <BackgroundTaskOutput key={`${session.id}:${backgroundTask.id}`} sessionId={session.id} task={backgroundTask} />
+      ) : null}
       {subagent && turns.length === 0 ? (
         <div className="subagent-rail-empty">
           {subagent.loading ? "Loading…" : "No transcript was saved for this subagent."}

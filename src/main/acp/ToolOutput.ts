@@ -22,11 +22,6 @@ export class ToolOutput {
     private onTool?: (tool: ToolCallUpdate, update: ToolCallUpdate) => void,
   ) {}
 
-  /** A tool call has not finished yet. */
-  get hasUnfinished(): boolean {
-    return this.unfinished.size > 0;
-  }
-
   handle(update: ToolCallUpdate, displayStatus?: string): void {
     const previous = this.tools.get(update.toolCallId);
     const tool: ToolCallUpdate = { ...previous?.tool, toolCallId: update.toolCallId };

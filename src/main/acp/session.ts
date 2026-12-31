@@ -243,8 +243,10 @@ export class AcpSession extends SharedAgentConnection {
         noteSystem: this.pipeline.noteSystem,
         finishPending: this.pipeline.finishPending,
         closeConnection: () => this.connection?.close(),
-        interruptSiblingTurns: (error) => {
+        endSharedWork: (error) => {
+          this.pipeline.backgroundTasks.endAll();
           for (const sibling of sessionRoutes.siblingsOf(this)) {
+            sibling.pipeline.backgroundTasks.endAll();
             if (sibling.pipeline.runner.interruptAutonomousTurn()) sibling.cb.onStatus("error", error);
           }
         },
@@ -271,6 +273,7 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */
   prompt(text: string, options?: { wait?: boolean; messageId?: string; queue?: boolean }): Promise<string> {
+    this.pipeline.backgroundTasks.clearFinished();
     return this.pipeline.runner.prompt(text, options);
   }
 

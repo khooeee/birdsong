@@ -3,6 +3,7 @@ import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { nextRightRailSelection, type RightRailSelection } from "./nextRightRailSelection";
 import { resolveRightRailView } from "./resolveRightRailView";
+import { RIGHT_RAIL_LATEST } from "./rightRailLatest";
 
 type Selections = Record<string, RightRailSelection>;
 type UpdateSelection = (prev: RightRailSelection | null) => RightRailSelection | null;
@@ -27,7 +28,7 @@ function withTabSelection(all: Selections, tabId: string, update: UpdateSelectio
 }
 
 /**
- * Selection + resolved turn (or subagent transcript) for the events right rail.
+ * Selection + resolved turn (or subagent transcript, or background task) for the events right rail.
  * Each tab keeps its own selection, so switching away and back reopens the same rail.
  */
 export function useRightRail({
@@ -84,6 +85,14 @@ export function useRightRail({
     updateTab(key, (prev) => (prev?.subagentId === subagentId ? null : next));
   }, [updateTab]);
 
+  /** Show a background task's output from its end; selecting the open task again closes the rail. */
+  const toggleBackgroundTaskRightRail = useCallback((backgroundTaskId: string) => {
+    const key = sessionIdRef.current;
+    if (!key) return;
+    const next = { ...nextRightRailSelection("", RIGHT_RAIL_LATEST), backgroundTaskId };
+    updateTab(key, (prev) => (prev?.backgroundTaskId === backgroundTaskId ? null : next));
+  }, [updateTab]);
+
   const rightRailView = useMemo(
     () =>
       resolveRightRailView({
@@ -115,5 +124,6 @@ export function useRightRail({
     toggleRightRail,
     forceRightRail,
     toggleSubagentRightRail,
+    toggleBackgroundTaskRightRail,
   };
 }

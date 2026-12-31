@@ -63,6 +63,11 @@ fun TranscriptPane(
     var bookmarkJump by remember { mutableStateOf<MessageBookmark?>(null) }
     var unavailableBookmark by remember { mutableStateOf<MessageBookmark?>(null) }
     var details by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var openTaskId by remember(session.id) { mutableStateOf<String?>(null) }
+    val openTask = openTaskId?.let { id -> session.backgroundTasks?.firstOrNull { it.id == id } }
+    LaunchedEffect(openTaskId, openTask == null) {
+        if (openTaskId != null && openTask == null) openTaskId = null
+    }
     var scrollToBottomRequest by remember { mutableStateOf(0) }
     fun jumpToBookmark(bookmark: MessageBookmark) {
         showingBookmarks = false
@@ -177,6 +182,9 @@ fun TranscriptPane(
             }
         }
         session.workflow?.let { WorkflowBar(client.workflows, session.id, it, onOpenSession, onAlert) }
+        session.backgroundTasks?.takeIf { it.isNotEmpty() }?.let { tasks ->
+            BackgroundTaskBar(client.backgroundTasks, session.id, tasks, onOpenTask = { openTaskId = it }, onAlert = onAlert)
+        }
         session.permissionRequest?.let { PermissionBar(client.permissions, session.id, it, onAlert) }
         session.question?.let { QuestionCard(client.questions, session.id, it, onAlert) }
         Composer(
@@ -199,6 +207,9 @@ fun TranscriptPane(
     }
     details?.let { (turnId, atEnd) ->
         TurnDetailsDialog(client, session.id, turnId, openAtEnd = atEnd, onDismiss = { details = null })
+    }
+    openTask?.let { task ->
+        BackgroundTaskOutputPage(client.backgroundTasks, session.id, task, onDismiss = { openTaskId = null })
     }
     if (showingBookmarks) {
         SessionBookmarksDialog(

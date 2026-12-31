@@ -1,6 +1,6 @@
 import UIKit
 
-/// A rail row with voice, activity, approval, question, unread, pending continuation, or error details.
+/// A rail row with voice, background task, activity, approval, question, unread, pending continuation, or error details.
 /// It keeps its accessory views, so a live update doesn't restart the spinner or fade the dot back in.
 final class SessionCell: UICollectionViewListCell {
     private var badges: [SessionRow.Badge]?
@@ -37,6 +37,12 @@ final class SessionCell: UICollectionViewListCell {
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
         return icon
     }()
+    private lazy var backgroundTaskIcon: UIImageView = {
+        let icon = UIImageView(image: UIImage(systemName: "terminal"))
+        icon.tintColor = .tintColor
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .caption1)
+        return icon
+    }()
     override init(frame: CGRect) {
         super.init(frame: frame)
         configurationUpdateHandler = { cell, state in
@@ -69,7 +75,8 @@ final class SessionCell: UICollectionViewListCell {
         contentConfiguration = content
         let status = row.badges.contains(.approval) ? "Needs approval" : row.badges.contains(.question) ? "Asks a question"
             : row.badges.contains(.interrupted) ? "Interrupted" : row.unread ? "Unread" : nil
-        let spoken = [row.voice ? "Voice on" : nil, row.snoozeNotice, status].compactMap { $0 }
+        let backgroundTask = row.badges.contains(.backgroundTask) ? "Background task running" : nil
+        let spoken = [row.voice ? "Voice on" : nil, backgroundTask, row.snoozeNotice, status].compactMap { $0 }
         accessibilityValue = spoken.isEmpty ? nil : spoken.joined(separator: ", ")
         // Replacing accessories, even with equal ones, re-lays them out with a fade.
         guard row.badges != badges else { return }
@@ -80,6 +87,7 @@ final class SessionCell: UICollectionViewListCell {
     private func accessory(_ badge: SessionRow.Badge) -> UICellAccessory {
         let view: UIView = switch badge {
         case .voice: voiceIcon
+        case .backgroundTask: backgroundTaskIcon
         case .unread: dot
         case .spinner: spinner
         case .approval: approvalIcon

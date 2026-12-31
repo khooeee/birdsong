@@ -10,6 +10,7 @@ import { prependPinnedInLists } from "../railLists/prependPinnedInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
 import { keepHomeFirst } from "../railLists/keepHomeFirst";
 import type { SessionRailLists } from "../railLists/SessionRailLists";
+import { SessionBackgroundTasks } from "./SessionBackgroundTasks";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
 import { IdleAgentReaper } from "./IdleAgentReaper";
 import { PendingSends } from "./PendingSends";
@@ -32,6 +33,7 @@ export class SessionState {
   agents = new Map<string, AcpSession>();
   /** Stops agents of sessions left idle; every status change restarts a session's clock. */
   readonly idleAgents: IdleAgentReaper = new IdleAgentReaper(this);
+  readonly backgroundTasks: SessionBackgroundTasks = new SessionBackgroundTasks(this);
   readonly switchingAgents = new Set<string>();
   /** The user's messages waiting for an agent to start. */
   readonly sends = new PendingSends();

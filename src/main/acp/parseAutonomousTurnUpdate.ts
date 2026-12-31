@@ -1,10 +1,12 @@
+import { isAutonomousTurnId } from "./isAutonomousTurnId";
+
 export function parseAutonomousTurnUpdate(params: unknown) {
   const { sessionId, update } = (params ?? {}) as {
     sessionId?: unknown;
     update?: { sessionUpdate?: unknown; taskType?: unknown; asyncTaskId?: unknown; state?: unknown; summary?: unknown };
   };
   const id = update?.asyncTaskId;
-  if (typeof sessionId !== "string" || typeof id !== "string" || !id.startsWith("autonomous-turn-")) return null;
+  if (typeof sessionId !== "string" || !isAutonomousTurnId(id)) return null;
   if (update?.sessionUpdate === "async_task_spawned" && update.taskType === "turn") {
     return { sessionId, id, state: "started" } as const;
   }
