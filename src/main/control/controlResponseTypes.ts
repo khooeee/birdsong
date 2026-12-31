@@ -169,6 +169,7 @@ export const controlResponseTypes = {
     source: "optional string — how it was installed, e.g. Homebrew cask claude-code, npm @kilocode/cli",
     version: "optional string — from the CLI's --version",
     latestVersion: "optional string — latest release reported by the install source",
+    requiredVersion: "optional string — the oldest version this Birdsong supports; present only when the installed one is older",
     updateAvailable: "optional boolean — whether the latest release is newer; absent when versions cannot be compared",
     adapterVersion: "optional string — the ACP adapter bundled with Birdsong (Claude Code, Codex, Pi)",
     signIn: "AgentSignIn",

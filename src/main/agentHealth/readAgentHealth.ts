@@ -10,6 +10,7 @@ import { compareVersions } from "./compareVersions";
 import { detectInstallSource } from "./detectInstallSource";
 import { readCliVersion } from "./readCliVersion";
 import { readLatestVersion } from "./readLatestVersion";
+import { requiredCliVersion } from "./requiredCliVersion";
 
 /** Checks one agent's CLI now, with no cache: install, version and sign-in through the CLI itself, and its newest release. */
 export async function readAgentHealth(kind: AgentKind): Promise<AgentHealth> {
@@ -30,6 +31,7 @@ export async function readAgentHealth(kind: AgentKind): Promise<AgentHealth> {
     source: source.label,
     version,
     latestVersion,
+    requiredVersion: requiredCliVersion(kind, version),
     updateAvailable: comparison === undefined ? undefined : comparison < 0,
     signIn,
     updateCommand: source.update && commandLine(source.update),

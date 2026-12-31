@@ -20,6 +20,7 @@ import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
 import { withLoginHint } from "./withLoginHint";
+import { withOutdatedCliHint } from "../agentHealth/withOutdatedCliHint";
 
 export class AcpSession extends SharedAgentConnection {
   sessionId: string | null = null;
@@ -110,7 +111,10 @@ export class AcpSession extends SharedAgentConnection {
     if (this.starting) return this.starting;
     if (this.sessionId) return Promise.resolve();
     this.starting = run()
-      .catch((error: unknown) => { throw withLoginHint(this.agent, error); })
+      .catch(async (error: unknown) => {
+        if (this.disposed) throw error;
+        throw withLoginHint(this.agent, await withOutdatedCliHint(this.agent, error));
+      })
       .finally(() => { this.starting = null; });
     return this.starting;
   }
