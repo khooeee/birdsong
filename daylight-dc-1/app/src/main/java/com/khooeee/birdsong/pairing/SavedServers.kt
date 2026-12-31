@@ -3,9 +3,6 @@ package com.khooeee.birdsong.pairing
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -46,46 +43,42 @@ fun SavedServers(
 
     Column(modifier) {
         Text("Saved connections", style = MaterialTheme.typography.titleMedium)
-        LazyColumn(Modifier.heightIn(max = 200.dp)) {
-            items(servers, key = { it.baseUrl.toString() }) { server ->
-                Column {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(
-                            onClick = {
-                                connecting = true
-                                error = null
-                                scope.launch {
-                                    try {
-                                        BirdsongClient(server).checkConnection()
-                                        onSelect(server)
-                                    } catch (e: Exception) {
-                                        error = "Couldn't reach ${server.displayName}: ${e.message}"
-                                    } finally {
-                                        connecting = false
-                                    }
-                                }
-                            },
-                            enabled = !connecting,
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Row(Modifier.fillMaxWidth()) {
-                                Text(server.displayName, modifier = Modifier.weight(1f))
-                                if (server.baseUrl == current?.baseUrl) {
-                                    Text("Current", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
+        servers.forEach { server ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = {
+                        connecting = true
+                        error = null
+                        scope.launch {
+                            try {
+                                BirdsongClient(server).checkConnection()
+                                onSelect(server)
+                            } catch (e: Exception) {
+                                error = "Couldn't reach ${server.displayName}: ${e.message}"
+                            } finally {
+                                connecting = false
                             }
                         }
-                        IconButton(onClick = { renaming = server }, enabled = !connecting) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Rename ${server.displayName}")
-                        }
-                        IconButton(onClick = { onDelete(server) }, enabled = !connecting) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete ${server.displayName}")
+                    },
+                    enabled = !connecting,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(server.displayName, modifier = Modifier.weight(1f))
+                        if (server.baseUrl == current?.baseUrl) {
+                            Text("Current", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+                IconButton(onClick = { renaming = server }, enabled = !connecting) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Rename ${server.displayName}")
+                }
+                IconButton(onClick = { onDelete(server) }, enabled = !connecting) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Delete ${server.displayName}")
                 }
             }
         }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }
     renaming?.let { server -> RenameConnectionDialog(server, onRename, onDismiss = { renaming = null }) }
 }

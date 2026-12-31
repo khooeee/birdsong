@@ -17,7 +17,7 @@ import com.khooeee.birdsong.app.BirdsongApplication
 import com.khooeee.birdsong.app.LaunchRequests
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerConfig
-import com.khooeee.birdsong.pairing.PairDialog
+import com.khooeee.birdsong.pairing.PairPage
 import com.khooeee.birdsong.pairing.PairScreen
 
 /** Pairing until a link works, then the main screen; a tapped pairing link reopens the form, filled in. */
@@ -68,7 +68,7 @@ fun BirdsongRoot(app: BirdsongApplication, requests: LaunchRequests, keyDispatch
         }
     }
     repairPrefill?.let { prefill ->
-        PairDialog(
+        PairPage(
             prefill = prefill,
             savedServers = app.pairing.loadAll(),
             current = config,
