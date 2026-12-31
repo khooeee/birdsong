@@ -1,7 +1,19 @@
-/* Lines up with the section headings and session titles below. */
-.rail-computer {
+/* The meter wraps below a name it doesn't fit beside. There it may run on under the buttons, which are one line tall. */
+.rail-top-info {
   flex: 1 1 0;
   min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Lines up with the section headings and session titles below. */
+.rail-computer {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  /* As tall as the buttons beside it. */
+  line-height: calc(var(--rail-session-pad) * 2 + 26px);
   padding-left: calc(var(--rail-session-pad) + 1px);
   overflow: hidden;
   color: var(--emphasized-text);

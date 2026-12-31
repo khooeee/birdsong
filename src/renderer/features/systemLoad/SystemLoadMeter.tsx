@@ -44,8 +44,8 @@ export function SystemLoadMeter({ onSelect }: { onSelect: (sessionId: string) =>
           setPos(open ? null : { left, top: bottom + 4 });
         }}
       >
-        <span className="load-value" data-level={cpu.level}>CPU {cpu.percent}%</span>
-        <span className="load-value" data-level={memory.level}>Mem {memory.percent}%</span>
+        <span className="load-value" data-level={cpu.level} data-widest="CPU 100%">CPU {cpu.percent}%</span>
+        <span className="load-value" data-level={memory.level} data-widest="Mem 100%">Mem {memory.percent}%</span>
       </button>
       {pos && createPortal(
         <SystemLoadPopover ref={popoverRef} load={load} style={pos} onSelect={(sessionId) => {

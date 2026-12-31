@@ -1,9 +1,8 @@
 .load-meter {
-  flex-shrink: 0;
+  flex: none;
   display: flex;
-  gap: 10px;
-  width: calc(100% - 16px);
-  /* Lines up with the computer's name above. */
+  gap: 6px;
+  /* Lines up with the computer's name when it is on the line below. */
   padding: 2px calc(var(--rail-session-pad) + 1px);
   border: none;
   border-radius: var(--radius-sm);
@@ -26,6 +25,16 @@
 
 .load-value {
   font-variant-numeric: tabular-nums;
+}
+
+/* Always as wide as its widest value, so a changing number never moves the meter to another line. */
+.load-meter .load-value::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  font-weight: 700;
+  visibility: hidden;
 }
 
 .load-value[data-level="high"] {

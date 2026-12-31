@@ -286,13 +286,13 @@ The list is saved in `settings/mcp.json`, readable only by you. You can also edi
 
 ## CPU and memory
 
-The line under the computer's name, above the session list, shows how much of its CPU and memory is in use, on desktop, iPhone and Daylight. On the iPhone it is above the filter. 100% CPU means every core is busy. A window or phone connected to another computer shows that computer's numbers.
+The meter above the session list shows how much of the computer's CPU and memory is in use, on desktop, iPhone and Daylight. On desktop it is beside the computer's name, or below it when the session list is too narrow for both. 100% CPU means every core is busy. A window or phone connected to another computer shows that computer's numbers.
 
 - CPU turns orange at 80% and red at 90%.
 - On a Mac, memory turns orange or red with macOS's own memory pressure, not at a fixed percentage, because a Mac runs well with most of its memory in use. On Linux it follows the same 80% and 90% as CPU.
 - On Daylight, orange is bold and red is bold on black.
 
-Click or tap the line to see which sessions use the most, then choose a session to open it. A session's numbers include everything its agent started, such as tests and builds. **Everything else** covers other apps, tools that detach from the agent that started them, such as the iOS Simulator, and commands that end between two readings. Memory that processes share counts for each of them, so the rows can add up to more than the total.
+Click or tap the meter to see which sessions use the most, then choose a session to open it. A session's numbers include everything its agent started, such as tests and builds. **Everything else** covers other apps, tools that detach from the agent that started them, such as the iOS Simulator, and commands that end between two readings. Memory that processes share counts for each of them, so the rows can add up to more than the total.
 
 Birdsong reads the numbers only while a window or phone shows them.
 
