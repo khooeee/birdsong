@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { read, run } from "./run.mjs";
 
 /** Build the Mac app in `source`, sign it and get Apple's approval, so it opens without a warning. The `.dmg` in `out`. */
-export async function makeDmg({ source, out, log, identity, notaryProfile, say }) {
+export async function makeDmg({ source, out, log, identity, notaryLogin, say }) {
   const inSource = { cwd: source, env: { ...process.env, BIRDSONG_SIGNING_IDENTITY: identity } };
   say("building the app");
   await run(log, "npm", ["ci", "--no-audit", "--no-fund"], inSource);
@@ -16,7 +16,7 @@ export async function makeDmg({ source, out, log, identity, notaryProfile, say }
   copyFileSync(join(source, made), dmg);
   await run(log, "codesign", ["--sign", identity, "--timestamp", dmg]);
   say("waiting for Apple's approval, usually a few minutes");
-  await notarize(dmg, notaryProfile);
+  await notarize(dmg, notaryLogin);
   await run(log, "xcrun", ["stapler", "staple", dmg]);
   await run(log, "xcrun", ["stapler", "validate", dmg]);
   await run(log, "codesign", ["--verify", "--verbose", dmg]);
@@ -31,8 +31,7 @@ async function requireMicrophone(app) {
   }
 }
 
-async function notarize(dmg, profile) {
-  const login = ["--keychain-profile", profile];
+async function notarize(dmg, login) {
   const { id, status } = JSON.parse(await read("xcrun", ["notarytool", "submit", dmg, ...login, "--wait", "--output-format", "json"]));
   if (status === "Accepted") return;
   const reasons = await read("xcrun", ["notarytool", "log", id, ...login]).catch((error) => error.message);
