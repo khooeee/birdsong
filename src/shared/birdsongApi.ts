@@ -129,6 +129,10 @@ export interface BirdsongApi extends ComputersApi {
   answerPermission: (sessionId: string, requestId: string, optionId: string) => Promise<boolean>;
   /** Answer or skip the agent question a session waits on; false when it is gone or the reply does not fit it. */
   answerQuestion: (sessionId: string, requestId: string, reply: AgentQuestionReply) => Promise<boolean>;
+  /** The end of a background task's output so far; null when the session no longer lists the task. */
+  readBackgroundTask: (sessionId: string, taskId: string) => Promise<string | null>;
+  /** Ask the agent to stop a background task; false when it did not. */
+  stopBackgroundTask: (sessionId: string, taskId: string) => Promise<boolean>;
   pickFolder: (startPath?: string) => Promise<string | null>;
   /** Ask to create `path` when it doesn't exist; false when the user declines. */
   confirmCreateFolder: (path: string) => Promise<boolean>;

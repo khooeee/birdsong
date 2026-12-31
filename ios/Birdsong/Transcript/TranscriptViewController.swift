@@ -89,6 +89,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         composer.setDraft(draft.text)
         composer.onStop = { [weak self] in self?.stop() }
         composer.workflowBar.presenter = self
+        composer.backgroundTaskBar.presenter = self
         composer.show(session)
         for card in [composer.permissionBar, composer.questionCard] {
             card.connect(client: client, sessionId: session.id)

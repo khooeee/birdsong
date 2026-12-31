@@ -23,10 +23,6 @@ export class SessionOutput {
     this.tools.finish(status);
   }
 
-  get hasUnfinishedTools(): boolean {
-    return this.tools.hasUnfinished;
-  }
-
   reset(): void {
     this.streamingAssistantId = null;
     this.streamingThoughtId = null;

@@ -1,0 +1,58 @@
+/* A card above the composer, as wide as the composer's box (the composer pads its sides by --space-5). */
+.composer-bar {
+  margin: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: var(--font-ui-size);
+}
+
+.composer-bar.idle {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.composer-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.composer-bar-summary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+
+.composer-bar-summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-bar-summary strong {
+  color: var(--emphasized-text);
+}
+
+.composer-bar-summary > svg {
+  flex: none;
+}
+
+.composer-bar-summary[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+
+.composer-bar-error {
+  margin-top: var(--space-2);
+  color: var(--danger-text);
+  overflow-wrap: anywhere;
+}

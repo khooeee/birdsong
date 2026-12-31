@@ -19,6 +19,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     /// The pending snooze; absent when there is none.
     let snooze: SessionSnooze?
     let workflow: WorkflowProgress?
+    /// Commands its agent left running; absent when there are none, or from an older Mac app.
+    let backgroundTasks: [BackgroundTask]?
     let pullRequestUrls: [String]?
     /// Quitting interrupted this session mid-turn.
     let interrupted: Bool?
@@ -42,6 +44,7 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     /// The oldest agent question waiting for the user; absent when none is, or from an older Mac app.
     let question: AgentQuestion?
 
+    var hasRunningBackgroundTask: Bool { backgroundTasks?.contains(where: \.isRunning) == true }
     var isInterrupted: Bool { interrupted ?? false }
     var isSnoozed: Bool { snooze != nil }
     /// Starting or mid-turn, as the desktop reports it.

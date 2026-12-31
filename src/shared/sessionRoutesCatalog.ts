@@ -1,5 +1,6 @@
 import type { CatalogRoute } from "./CatalogRoute";
 import { AGENT_KINDS } from "./agentKind";
+import { backgroundTaskRoutesCatalog } from "./backgroundTaskRoutesCatalog";
 import { snoozeRoutesCatalog } from "./snoozeRoutesCatalog";
 
 /** GET / catalog entries for managing and interacting with sessions. */
@@ -175,6 +176,7 @@ export function sessionRoutesCatalog(b: string): CatalogRoute[] {
         `curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ` +
         `-d '{"requestId":"<request-id>","reply":{"action":"decline"}}' ${b}/sessions/<id>/question`,
     },
+    ...backgroundTaskRoutesCatalog(b),
     {
       method: "POST",
       path: "/sessions/:id/pin",

@@ -3,6 +3,7 @@ import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { WorkflowProgress } from "../../../shared/workflowProgress";
 import { ChevronIcon } from "../explorer/ChevronIcon";
 import { workflowStatusLine } from "./workflowStatusLine";
+import "../chat/composerBar.css";
 import "./workflowBar.css";
 
 /** The workflow a session is running: its current step, the steps before it, and buttons to move on or stop. */
@@ -24,9 +25,9 @@ export function WorkflowBar({ sessionId, workflow }: { sessionId: string; workfl
   };
 
   return (
-    <div className={idle || workflow.status === "approval" ? "workflow-bar idle" : "workflow-bar"}>
-      <div className="workflow-bar-row">
-        <button type="button" className="workflow-bar-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={idle || workflow.status === "approval" ? "composer-bar idle" : "composer-bar"}>
+      <div className="composer-bar-row">
+        <button type="button" className="composer-bar-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronIcon />
           <span><strong>{workflow.name}</strong> · {workflowStatusLine(workflow)}</span>
         </button>
@@ -42,7 +43,7 @@ export function WorkflowBar({ sessionId, workflow }: { sessionId: string; workfl
         <button type="button" className="btn" disabled={busy} data-tooltip="End the workflow"
           onClick={() => void run(window.birdsong.stopWorkflow)}>Stop</button>
       </div>
-      {(error ?? workflow.error) && <div className="workflow-bar-error" role="alert">{error ?? workflow.error}</div>}
+      {(error ?? workflow.error) && <div className="composer-bar-error" role="alert">{error ?? workflow.error}</div>}
       {open && (
         <ol className="workflow-bar-steps">
           {workflow.done.map((step, index) => (

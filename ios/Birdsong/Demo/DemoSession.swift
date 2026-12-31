@@ -55,7 +55,7 @@ struct DemoSession: Sendable {
         Session(
             id: id, title: title, agent: agent.rawValue, cwd: folder,
             workingFolders: [WorkingFolder(id: id, path: folder)], status: .ready, error: nil,
-            createdAt: createdAt, resumeAt: nil, snooze: nil, workflow: nil,
+            createdAt: createdAt, resumeAt: nil, snooze: nil, workflow: nil, backgroundTasks: nil,
             pullRequestUrls: nil, interrupted: false, modelConfig: nil, usage: nil, unread: unread,
             tags: tags, home: false, supportsFork: true, supportsSteering: false, promptSuggestion: nil,
             permissionRequest: nil, question: nil

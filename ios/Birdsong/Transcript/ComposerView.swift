@@ -53,6 +53,7 @@ final class ComposerView: UIView, UITextViewDelegate {
     private let resumeNoticeView = ResumeNoticeView()
     let permissionBar = PermissionBarView()
     let workflowBar = WorkflowBar()
+    let backgroundTaskBar = BackgroundTaskBar()
     let questionCard = QuestionCardView()
     private let stack = UIStackView()
     private lazy var textHeight = textView.heightAnchor.constraint(equalToConstant: maxTextHeight)
@@ -100,7 +101,7 @@ final class ComposerView: UIView, UITextViewDelegate {
         let row = UIStackView(arrangedSubviews: [attachButton, textView, stopButton, sendButton])
         row.alignment = .bottom
         row.spacing = 8
-        for view in [workflowBar, permissionBar, questionCard, resumeNoticeView, row] { stack.addArrangedSubview(view) }
+        for view in [workflowBar, backgroundTaskBar, permissionBar, questionCard, resumeNoticeView, row] { stack.addArrangedSubview(view) }
         stack.axis = .vertical
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -119,9 +120,10 @@ final class ComposerView: UIView, UITextViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Update the composer and any open workflow sheet from the live session list.
+    /// Update the composer and any open workflow or background task sheet from the live session list.
     func show(_ session: Session?, sessions: [Session] = []) {
         workflowBar.update(session?.workflow, sessions: sessions)
+        backgroundTaskBar.update(session?.backgroundTasks ?? [])
         resumeNotice = session?.continuationNotice
         permissionBar.request = session?.permissionRequest
         questionCard.question = session?.question

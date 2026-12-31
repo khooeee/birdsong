@@ -21,7 +21,8 @@ type SessionConnectionHost = {
   noteSystem: (text: string) => void;
   finishPending: (status: string) => void;
   closeConnection: () => void;
-  interruptSiblingTurns: (error: string) => void;
+  /** Ends what else ran on the connection: background commands, and the turns of fork siblings. */
+  endSharedWork: (error: string) => void;
   /** The session an ACP session id belongs to: this one or a fork sibling sharing its connection. */
   pipelineFor: (sessionId: string) => {
     updates: SessionUpdateRouter;
@@ -39,12 +40,12 @@ export function sessionConnectionHandlers({
   noteSystem,
   finishPending,
   closeConnection,
-  interruptSiblingTurns,
+  endSharedWork,
   pipelineFor,
 }: SessionConnectionHost): Omit<ConnectHandlers, "agent" | "cwd" | "mcpServers" | "quiet" | "onConnect"> {
   const interruptTurns = (error: string) => {
     runner.interruptAutonomousTurn();
-    interruptSiblingTurns(error);
+    endSharedWork(error);
     finishPending("interrupted");
   };
   return {
@@ -83,6 +84,7 @@ export function sessionConnectionHandlers({
     onSessionUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.update(sessionId, update),
     onSubagentUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.lifecycle(sessionId, update),
     onAutonomousTurnUpdate: (update) => pipelineFor(update.sessionId)?.updates.autonomousTurn(update),
+    onBackgroundTaskUpdate: (sessionId, update) => pipelineFor(sessionId)?.updates.backgroundTask(update),
     onProcessExit: (code) => {
       const error = `Agent exited (code ${code ?? "?"})`;
       interruptTurns(error);

@@ -15,6 +15,10 @@ import { parseSubagentNotification } from "./subagents/parseSubagentNotification
 import { rewriteExtensionUpdates } from "./rewriteExtensionUpdates";
 import { AUTONOMOUS_TURN_UPDATE_METHOD } from "./autonomousTurnUpdateMethod";
 import { parseAutonomousTurnUpdate } from "./parseAutonomousTurnUpdate";
+import type { BackgroundTaskUpdate } from "./backgroundTasks/BackgroundTaskUpdate";
+import { ASYNC_TASK_UPDATE_METHOD } from "./backgroundTasks/asyncTaskUpdateMethod";
+import { parseAsyncTaskNotification } from "./backgroundTasks/parseAsyncTaskNotification";
+import { parseGrokTaskNotification } from "./backgroundTasks/parseGrokTaskNotification";
 import type { SubagentUpdate } from "./subagents/SubagentUpdate";
 import { SUBAGENT_UPDATE_METHOD } from "./subagents/subagentUpdateMethod";
 
@@ -43,6 +47,8 @@ export type ConnectHandlers = {
   /** Draft ACP subagent lifecycle, sent on the session that started the subagent. */
   onSubagentUpdate: (sessionId: string, update: SubagentUpdate) => void;
   onAutonomousTurnUpdate: (update: NonNullable<ReturnType<typeof parseAutonomousTurnUpdate>>) => void;
+  /** A command the agent runs in the background started, ended or has output. */
+  onBackgroundTaskUpdate: (sessionId: string, update: BackgroundTaskUpdate) => void;
   onProcessExit: (code: number | null) => void;
   onConnectionAbort: () => void;
   onForkSupport: (supported: boolean) => void;
@@ -88,6 +94,10 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   const output = Readable.toWeb(proc.stdout) as ReadableStream<Uint8Array>;
   const stream = rewriteExtensionUpdates(acp.ndJsonStream(input, output));
 
+  const onBackgroundTask = ({ params }: { params: ReturnType<typeof parseAsyncTaskNotification> }) => {
+    if (params) handlers.onBackgroundTaskUpdate(params.sessionId, params.update);
+  };
+
   const connection = acp
     .client({ name: "birdsong" })
     .onRequest(acp.methods.client.session.requestPermission, async (ctx) => {
@@ -111,6 +121,9 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
     .onNotification(AUTONOMOUS_TURN_UPDATE_METHOD, parseAutonomousTurnUpdate, (ctx) => {
       if (ctx.params) handlers.onAutonomousTurnUpdate(ctx.params);
     })
+    .onNotification(ASYNC_TASK_UPDATE_METHOD, parseAsyncTaskNotification, onBackgroundTask)
+    .onNotification("_x.ai/task_backgrounded", parseGrokTaskNotification, onBackgroundTask)
+    .onNotification("_x.ai/task_completed", parseGrokTaskNotification, onBackgroundTask)
     .connect(stream);
 
   // Keep the handles available for disposal while initialize or authenticate is pending.

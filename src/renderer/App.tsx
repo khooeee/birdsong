@@ -99,6 +99,7 @@ export function App() {
     toggleRightRail,
     forceRightRail,
     toggleSubagentRightRail,
+    toggleBackgroundTaskRightRail,
   } = useRightRail({
     activeSession,
     transcripts,
@@ -215,6 +216,8 @@ export function App() {
                 onOpenRightRail={toggleRightRail}
                 onForceOpenRightRail={forceRightRail}
                 openSubagentId={rightRailView?.subagent?.id ?? null}
+                openBackgroundTaskId={rightRailView?.backgroundTask?.id ?? null}
+                onOpenBackgroundTask={toggleBackgroundTaskRightRail}
                 onSend={chat.send}
                 onRunShell={chat.runShell}
                 onInterrupt={chat.interrupt}
@@ -237,6 +240,7 @@ export function App() {
             session={rightRailView.session}
             turn={rightRailView.turn}
             subagent={rightRailView.subagent}
+            backgroundTask={rightRailView.backgroundTask}
             forkable={rightRailView.forkable}
             scrollRef={rightRailScrollRef}
             focusEventId={rightRailView.focusEventId}

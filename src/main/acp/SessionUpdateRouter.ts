@@ -1,6 +1,8 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SlashCommand } from "../../shared/session";
 import type { AgentKind } from "../../shared/agentKind";
+import type { BackgroundTasks } from "./backgroundTasks/BackgroundTasks";
+import type { BackgroundTaskUpdate } from "./backgroundTasks/BackgroundTaskUpdate";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import type { SessionOutput } from "./SessionOutput";
 import type { TurnBuilder } from "./TurnBuilder";
@@ -16,6 +18,7 @@ type RouterDeps = {
   cwd: string;
   turns: TurnBuilder;
   output: SessionOutput;
+  backgroundTasks: BackgroundTasks;
   callbacks: () => SessionCallbacks;
   /** False during load/resume replay, which re-sends history the transcript already has. */
   mirroring: () => boolean;
@@ -42,7 +45,10 @@ export class SessionUpdateRouter {
       deps.turns,
       (subagentId, turn) => deps.callbacks().onSubagentTurn?.(subagentId, turn),
       (subagentSessionId) => sessionRoutes.register(subagentSessionId, deps.owner),
-      (subagentId, tool) => deps.callbacks().onSubagentToolCall?.(subagentId, tool),
+      (subagentId, tool, update) => {
+        deps.backgroundTasks.noteToolCall(tool, update);
+        deps.callbacks().onSubagentToolCall?.(subagentId, tool);
+      },
     );
   }
 
@@ -93,12 +99,18 @@ export class SessionUpdateRouter {
     else deps.endAutonomousTurn(update.id, update.state, update.summary);
   }
 
+  /** A task of the session or of one of its subagents. Replayed ones ran on an earlier process. */
+  backgroundTask(update: BackgroundTaskUpdate): void {
+    if (this.deps.mirroring()) this.deps.backgroundTasks.apply(update);
+  }
+
   /** Replay re-announces subagents whose transcripts are already saved, so it is skipped. */
   lifecycle(sessionId: string, update: SubagentUpdate): void {
     if (this.deps.mirroring()) this.subagents.handleLifecycle(sessionId, update);
   }
 
   dispose(): void {
+    this.deps.backgroundTasks.endAll();
     for (const id of this.subagents.sessionIds()) sessionRoutes.unregister(id);
   }
 }

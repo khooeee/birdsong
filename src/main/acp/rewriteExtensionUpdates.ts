@@ -1,17 +1,20 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import { SUBAGENT_UPDATE_METHOD } from "./subagents/subagentUpdateMethod";
 import { AUTONOMOUS_TURN_UPDATE_METHOD } from "./autonomousTurnUpdateMethod";
+import { ASYNC_TASK_UPDATE_METHOD } from "./backgroundTasks/asyncTaskUpdateMethod";
+import { isAutonomousTurnId } from "./isAutonomousTurnId";
 
 function extensionMethod(message: acp.AnyMessage): string | undefined {
   if (!("method" in message) || message.method !== "session/update" || "id" in message) return;
-  const params = message.params as { update?: { sessionUpdate?: unknown } } | undefined;
+  const params = message.params as { update?: { sessionUpdate?: unknown; asyncTaskId?: unknown } } | undefined;
   switch (params?.update?.sessionUpdate) {
     case "subagent_spawned":
     case "subagent_state_update":
       return SUBAGENT_UPDATE_METHOD;
     case "async_task_spawned":
+    case "async_task_progress":
     case "async_task_state_update":
-      return AUTONOMOUS_TURN_UPDATE_METHOD;
+      return isAutonomousTurnId(params.update.asyncTaskId) ? AUTONOMOUS_TURN_UPDATE_METHOD : ASYNC_TASK_UPDATE_METHOD;
   }
 }
 

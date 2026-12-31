@@ -172,6 +172,7 @@ export class SessionAgents {
       cancelResume: (sessionId) => this.usageLimits.cancel(sessionId),
       observer: () => state.observer,
       takePromptContext: (sessionId) => this.takePromptContext(sessionId),
+      noteBackgroundTasks: (session, tasks) => state.backgroundTasks.note(session, tasks),
       noteToolCall: (session, tool) => this.worktrees.note(session, tool),
     }));
   }

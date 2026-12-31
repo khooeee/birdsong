@@ -62,6 +62,8 @@ const api: BirdsongApi = {
   resumeInterrupted: () => invoke("sessions:resumeInterrupted"),
   answerPermission: (sessionId, requestId, optionId) =>
     invoke("session:answerPermission", sessionId, requestId, optionId),
+  readBackgroundTask: (sessionId, taskId) => invoke("backgroundTasks:output", sessionId, taskId),
+  stopBackgroundTask: (sessionId, taskId) => invoke("backgroundTasks:stop", sessionId, taskId),
   answerQuestion: (sessionId, requestId, reply) =>
     invoke("session:answerQuestion", sessionId, requestId, reply),
   pickFolder: (startPath) => invoke("fs:pickFolder", startPath),

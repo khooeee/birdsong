@@ -102,6 +102,7 @@ export class SessionManager {
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
   readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
+  readonly backgroundTasks = this.state.backgroundTasks;
   readonly systemLoad = new SystemLoadMonitor(this.state);
   readonly questions = new SessionQuestions(this.state, (sessionId, requestId, reply) =>
     this.workflows.answerApproval(sessionId, requestId, reply));

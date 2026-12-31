@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type RefObject } from "react";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
+import { BackgroundTaskBar } from "../backgroundTasks/BackgroundTaskBar";
 import { SessionBookmarksButton } from "../bookmarks/SessionBookmarksButton";
 import { SessionBookmarksContext } from "../bookmarks/SessionBookmarksContext";
 import { SessionBookmarksStore } from "../bookmarks/SessionBookmarksStore";
@@ -38,6 +39,9 @@ interface Props {
   onForceOpenRightRail: (turnId: string, focusEventId?: string) => void;
   /** Subagent shown in the right rail; its chip in the transcript looks pressed. */
   openSubagentId: string | null;
+  /** Background task whose output the right rail shows. */
+  openBackgroundTaskId: string | null;
+  onOpenBackgroundTask: (taskId: string) => void;
   onSend: (text: string, revision?: number, messageId?: string) => Promise<void>;
   onRunShell: (command: string, revision?: number) => Promise<void>;
   onInterrupt: () => void;
@@ -58,6 +62,8 @@ export function ChatPanel({
   onOpenRightRail,
   onForceOpenRightRail,
   openSubagentId,
+  openBackgroundTaskId,
+  onOpenBackgroundTask,
   onSend,
   onRunShell,
   onInterrupt,
@@ -112,6 +118,10 @@ export function ChatPanel({
       <JumpToBottomButton sessionId={session.id} turns={turns} onJump={onJumpToBottom} />
 
       {session.workflow && <WorkflowBar key={session.id} sessionId={session.id} workflow={session.workflow} />}
+      {session.backgroundTasks?.length ? (
+        <BackgroundTaskBar key={`tasks:${session.id}`} sessionId={session.id} tasks={session.backgroundTasks}
+          openTaskId={openBackgroundTaskId} onOpenTask={onOpenBackgroundTask} />
+      ) : null}
       {session.question && (
         <QuestionCard key={session.question.requestId} sessionId={session.id} question={session.question} />
       )}
