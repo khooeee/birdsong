@@ -39,8 +39,6 @@ import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -91,9 +89,8 @@ fun Composer(
             }
         }
     }
-    val textScale = rememberTextScale()
     val ink = MaterialTheme.colorScheme.onSurface
-    val fieldStyle = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale).let {
+    val fieldStyle = MaterialTheme.typography.bodyLarge.let {
         if (command != null) it.copy(fontFamily = FontFamily.Monospace) else it
     }
     // Bottom-aligned buttons, raised to center on a one-line field; as the field grows they stay by its last line.
@@ -111,7 +108,7 @@ fun Composer(
                 Text(
                     notice,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium.scaledBy(textScale.scale),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = onStop) { Text("Cancel") }
@@ -140,7 +137,7 @@ fun Composer(
                             isRunning -> "Steer…"
                             else -> "Message"
                         },
-                        style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale),
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 },
                 label = if (command != null) ({ Text("Shell") }) else null,

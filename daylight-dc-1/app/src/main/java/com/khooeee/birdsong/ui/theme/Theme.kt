@@ -5,7 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import com.khooeee.birdsong.ui.ProvideTextScale
+import com.khooeee.birdsong.ui.rememberTextScale
+import com.khooeee.birdsong.ui.scaledBy
 
 /** Ink on paper: the DC-1's Live Paper screen shows no color, so every state reads in black, white and grays. */
 private val Paper = lightColorScheme(
@@ -70,7 +74,12 @@ private val Night = darkColorScheme(
     onErrorContainer = Color.White,
 )
 
+/** The app's colors, shapes and type. All text is at the reader's zoom here, so screens never scale their own. */
 @Composable
 fun BirdsongTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (darkTheme) Night else Paper, typography = Typography, shapes = Shapes, content = content)
+    val textScale = rememberTextScale()
+    val typography = remember(textScale.scale) { Typography.scaledBy(textScale.scale) }
+    ProvideTextScale(textScale) {
+        MaterialTheme(colorScheme = if (darkTheme) Night else Paper, typography = typography, shapes = Shapes, content = content)
+    }
 }

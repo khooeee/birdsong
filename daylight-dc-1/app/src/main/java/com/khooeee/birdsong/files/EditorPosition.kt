@@ -10,6 +10,5 @@ data class EditorPosition(
     val leftColumn: Int,
     val rightLine: Int,
     val rightColumn: Int,
-    val scrollX: Int,
-    val scrollY: Int,
+    val scroll: EditorScroll,
 )

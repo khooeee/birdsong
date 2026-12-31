@@ -27,6 +27,10 @@ On desktop and Daylight, Enter in a multiline prompt or title field submits its 
 - Daylight: add `Modifier.submitOnEnter` (`ui/SubmitOnEnter.kt`), enabled by the same condition as the confirm button.
 - Exceptions, where Enter inserts a newline: every field in Settings, and fields that hold code or config, such as `mcp.json` and the file editor. On iOS, Return always inserts a newline.
 
+## Daylight text size
+
+`BirdsongTheme` applies the reader's zoom to every text style. Take sizes from `MaterialTheme.typography` and never scale them again. Views outside Compose, such as the file editor, read `rememberTextScale()` themselves.
+
 # Code map
 
 Read this before searching. When you add, move or rename a feature area, update this map in the same PR.

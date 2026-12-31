@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /** The rail's title filter, the [tags] in use to filter by, then the Unread only switch: a dot, hollow when off and filled when on. */
@@ -40,7 +38,7 @@ fun SessionFilterField(
     onFilterChange: (SessionFilter) -> Unit,
     searchFocus: FocusRequester,
 ) {
-    val fieldStyle = MaterialTheme.typography.bodyLarge.scaledBy(rememberTextScale().scale)
+    val fieldStyle = MaterialTheme.typography.bodyLarge
     Row(
         Modifier.fillMaxWidth().padding(start = Spacing.s, end = Spacing.xs, top = Spacing.m, bottom = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,

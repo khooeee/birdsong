@@ -27,8 +27,6 @@ import com.khooeee.birdsong.model.UsageAgent
 import com.khooeee.birdsong.model.UsageResetCredit
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.rethrowIfCancelled
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -103,52 +101,47 @@ fun UsageDialog(client: BirdsongClient, onDismiss: () -> Unit) {
     }
 
     val now = System.currentTimeMillis()
-    val scale = rememberTextScale().scale
-    val baseTypography = MaterialTheme.typography
-    val typography = remember(baseTypography, scale) { baseTypography.scaledBy(scale) }
-    MaterialTheme(typography = typography) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Usage") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    resetNotice?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-                    error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    val current = agents
-                    when {
-                        current == null -> if (error == null) CircularProgressIndicator()
-                        current.isEmpty() -> Text("No agents with usage are installed on the Mac.")
-                        else -> current.forEachIndexed { index, agent ->
-                            if (index > 0) HorizontalDivider()
-                            AgentUsageBlock(agent.name, usage[agent.agent], now, busy) { credit ->
-                                confirming = agent.agent to credit
-                            }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Usage") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                resetNotice?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                val current = agents
+                when {
+                    current == null -> if (error == null) CircularProgressIndicator()
+                    current.isEmpty() -> Text("No agents with usage are installed on the Mac.")
+                    else -> current.forEachIndexed { index, agent ->
+                        if (index > 0) HorizontalDivider()
+                        AgentUsageBlock(agent.name, usage[agent.agent], now, busy) { credit ->
+                            confirming = agent.agent to credit
                         }
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-            dismissButton = {
-                TextButton(enabled = !busy, onClick = ::refresh) {
-                    Text(if (reading) "Reading…" else "Refresh")
-                }
-            },
-        )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = {
+            TextButton(enabled = !busy, onClick = ::refresh) {
+                Text(if (reading) "Reading…" else "Refresh")
+            }
+        },
+    )
 
-        confirming?.let { (agent, credit) ->
-            AlertDialog(
-                onDismissRequest = { confirming = null },
-                title = { Text("Use this reset?") },
-                text = { Text("${credit.title} restores your usage limits and can't be undone.") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        confirming = null
-                        spend(agent, credit)
-                    }) { Text("Use reset") }
-                },
-                dismissButton = { TextButton(onClick = { confirming = null }) { Text("Cancel") } },
-            )
-        }
+    confirming?.let { (agent, credit) ->
+        AlertDialog(
+            onDismissRequest = { confirming = null },
+            title = { Text("Use this reset?") },
+            text = { Text("${credit.title} restores your usage limits and can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirming = null
+                    spend(agent, credit)
+                }) { Text("Use reset") }
+            },
+            dismissButton = { TextButton(onClick = { confirming = null }) { Text("Cancel") } },
+        )
     }
 }
 

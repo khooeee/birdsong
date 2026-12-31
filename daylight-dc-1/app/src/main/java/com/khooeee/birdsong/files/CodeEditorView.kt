@@ -8,15 +8,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.khooeee.birdsong.ui.EmptyState
+import com.khooeee.birdsong.ui.rememberTextScale
 import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.subscribeAlways
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val TEXT_SIZE_SP = 15f
+
 /**
- * Sora's code editor for the open file, with TextMate colours for its language and soft wrap. Starts from the kept
- * draft and position when there are some, and keeps them again when it leaves the screen. Key it by file and read.
+ * Sora's code editor for the open file, with TextMate colours for its language and soft wrap, at the app's zoom. Starts
+ * from the kept draft and position when there are some, and keeps them again when it leaves the screen. Key it by file
+ * and read.
  */
 @Composable
 fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = Modifier) {
@@ -29,11 +33,12 @@ fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = M
     }
     if (!ready) return EmptyState(loading = true)
     val fileName = state.fileName.orEmpty()
+    val textSize = TEXT_SIZE_SP * rememberTextScale().scale
     AndroidView(
         factory = { viewContext ->
             CodeEditor(viewContext).apply {
                 setTypefaceText(Typeface.MONOSPACE)
-                setTextSize(15f)
+                setTextSize(textSize)
                 setWordwrap(true)
                 setLineNumberEnabled(TextMate.showsLineNumbers(fileName))
                 setColorScheme(TextMate.colorScheme())
@@ -57,6 +62,8 @@ fun CodeEditorView(state: OpenFileState, generation: Int, modifier: Modifier = M
             state.replaceText = null
             editor.release()
         },
+        // Zooming resizes the open editor; it does nothing right after the factory.
+        update = { editor -> editor.resizeText(textSize) },
         modifier = modifier,
     )
 }

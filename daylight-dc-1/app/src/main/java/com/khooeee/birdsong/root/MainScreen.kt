@@ -58,7 +58,6 @@ import com.khooeee.birdsong.sessions.SnoozeSessionDialog
 import com.khooeee.birdsong.sessions.StopHomeDialog
 import com.khooeee.birdsong.sessions.moveActiveToRecent
 import com.khooeee.birdsong.sessions.tagsInUse
-import com.khooeee.birdsong.ui.ProvideTextScale
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
 import com.khooeee.birdsong.usage.UsageDialog
@@ -109,7 +108,6 @@ fun MainScreen(
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    // The transcript's zoom buttons and the zoom shortcuts also size the rail and Usage dialog text.
     val textScale = rememberTextScale()
 
     LaunchedEffect(tappedSession) {
@@ -176,57 +174,54 @@ fun MainScreen(
 
     AskForAlerts(app)
 
-    ProvideTextScale(textScale) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // About 325dp of a portrait DC-1's ~900dp, and 400dp of landscape's ~1200dp.
-            val railWidth = (maxWidth * 0.36f).coerceIn(300.dp, 400.dp)
-            Row(Modifier.fillMaxSize()) {
-                if (!railCollapsed) {
-                    SessionListPane(
-                        model = model,
-                        connectionName = connectionName,
-                        onPair = onPair,
-                        filter = filter,
-                        onFilterChange = { filter = it },
-                        searchFocus = searchFocus,
-                        onNewSession = { creating = true },
-                        onFindHistory = { findingHistory = true },
-                        onShowUsage = { showingUsage = true },
-                        onShowAgentHealth = { showingAgentHealth = true },
-                        onRename = { renaming = it },
-                        onTags = { tagging = it },
-                        onRunWorkflow = { runningWorkflow = it },
-                        onSnooze = { snoozing = it },
-                        mode = railMode,
-                        onMode = model::setRailMode,
-                        onCollapse = { railCollapsed = true },
-                        onHeaderHeight = { railHeaderHeight = it },
-                        modifier = Modifier.width(railWidth).fillMaxHeight(),
-                    )
-                    // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
-                    VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
-                }
-                val snoozeOnLink: (GitHubSnoozeLink, SnoozeType) -> Unit = { link, type ->
-                    model.activeSession()?.let { model.actions.snoozeOnLink(it, link, type) }
-                }
-                CompositionLocalProvider(
-                    LocalLinkSnooze provides snoozeOnLink,
-                    LocalSnoozeTypes provides snoozeTypes,
-                    LocalGitHubHosts provides gitHubHosts,
-                ) {
-                    DetailPane(
-                        model,
-                        promptFocus,
-                        Modifier.weight(1f).fillMaxHeight(),
-                        focusPromptSessionId,
-                        headerHeight = if (railCollapsed) 0.dp else railHeaderHeight,
-                    ) { focusPromptSessionId = null }
-                }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // About 325dp of a portrait DC-1's ~900dp, and 400dp of landscape's ~1200dp.
+        val railWidth = (maxWidth * 0.36f).coerceIn(300.dp, 400.dp)
+        Row(Modifier.fillMaxSize()) {
+            if (!railCollapsed) {
+                SessionListPane(
+                    model = model,
+                    connectionName = connectionName,
+                    onPair = onPair,
+                    filter = filter,
+                    onFilterChange = { filter = it },
+                    searchFocus = searchFocus,
+                    onNewSession = { creating = true },
+                    onFindHistory = { findingHistory = true },
+                    onShowUsage = { showingUsage = true },
+                    onShowAgentHealth = { showingAgentHealth = true },
+                    onRename = { renaming = it },
+                    onTags = { tagging = it },
+                    onRunWorkflow = { runningWorkflow = it },
+                    onSnooze = { snoozing = it },
+                    mode = railMode,
+                    onMode = model::setRailMode,
+                    onCollapse = { railCollapsed = true },
+                    onHeaderHeight = { railHeaderHeight = it },
+                    modifier = Modifier.width(railWidth).fillMaxHeight(),
+                )
+                // The one full-height rule: an ink line that splits rail from transcript on a screen with no color.
+                VerticalDivider(thickness = Spacing.ink, color = MaterialTheme.colorScheme.onSurface)
             }
-            // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
-            if (railCollapsed) RailExpandNotch(onExpand = { railCollapsed = false })
+            val snoozeOnLink: (GitHubSnoozeLink, SnoozeType) -> Unit = { link, type ->
+                model.activeSession()?.let { model.actions.snoozeOnLink(it, link, type) }
+            }
+            CompositionLocalProvider(
+                LocalLinkSnooze provides snoozeOnLink,
+                LocalSnoozeTypes provides snoozeTypes,
+                LocalGitHubHosts provides gitHubHosts,
+            ) {
+                DetailPane(
+                    model,
+                    promptFocus,
+                    Modifier.weight(1f).fillMaxHeight(),
+                    focusPromptSessionId,
+                    headerHeight = if (railCollapsed) 0.dp else railHeaderHeight,
+                ) { focusPromptSessionId = null }
+            }
         }
-        if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
+        // Floats over the detail pane's left edge, so collapsing gives the transcript the full width.
+        if (railCollapsed) RailExpandNotch(onExpand = { railCollapsed = false })
     }
 
     if (creating) {
@@ -253,6 +248,7 @@ fun MainScreen(
             onDismiss = { findingHistory = false },
         )
     }
+    if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     tagging?.let { session ->
