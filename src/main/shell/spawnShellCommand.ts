@@ -5,6 +5,8 @@ import { userShell } from "../shellEnv/userShell";
 const KILL_AFTER_MS = 3_000;
 
 export type ShellProcess = {
+  /** Undefined when it could not start. */
+  pid: number | undefined;
   /** Ask the command to end; false when it was already asked. */
   stop: () => boolean;
 };
@@ -53,6 +55,7 @@ export function spawnShellCommand(
     }
   };
   return {
+    pid: child.pid,
     stop: () => {
       if (exited || stopping) return false;
       stopping = true;

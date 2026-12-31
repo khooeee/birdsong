@@ -8,6 +8,7 @@ import com.khooeee.birdsong.model.RemoteTurnDetail
 import com.khooeee.birdsong.model.SessionBookmarkSnapshot
 import com.khooeee.birdsong.model.SessionList
 import com.khooeee.birdsong.model.SnoozeType
+import com.khooeee.birdsong.model.SystemLoad
 import kotlinx.serialization.Serializable
 
 /**
@@ -28,6 +29,7 @@ sealed interface RemoteEvent {
     data class FindChunk(val added: List<FindInSessionsHit>) : RemoteEvent
     data class FindDone(val stopped: Boolean) : RemoteEvent
     data class AgentUpdatesChanged(val updates: AgentUpdates) : RemoteEvent
+    data class SystemLoadChanged(val load: SystemLoad) : RemoteEvent
 
     /** The turn was removed, so there is nothing to reconnect to. */
     data object TurnGone : RemoteEvent
@@ -67,6 +69,7 @@ sealed interface RemoteEvent {
             "findChunk" -> FindChunk(BirdsongJson.decodeFromString<FindChunkBody>(data).added)
             "findDone" -> FindDone(BirdsongJson.decodeFromString<FindDoneBody>(data).stopped)
             "agentUpdates" -> AgentUpdatesChanged(BirdsongJson.decodeFromString<AgentUpdates>(data))
+            "systemLoad" -> SystemLoadChanged(BirdsongJson.decodeFromString<SystemLoad>(data))
             else -> null
         }
     }

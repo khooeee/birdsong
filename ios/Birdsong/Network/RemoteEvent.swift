@@ -18,6 +18,7 @@ enum RemoteEvent: Sendable {
     case findChunk([FindInSessionsHit])
     case findDone(stopped: Bool)
     case agentUpdates(AgentUpdates)
+    case systemLoad(SystemLoad)
 
     private struct Reset: Decodable { let turns: [RemoteTurn] }
     private struct Turn: Decodable { let turn: RemoteTurn }
@@ -48,6 +49,7 @@ enum RemoteEvent: Sendable {
         case "findDone":
             return .findDone(stopped: try decoder.decode(FindDone.self, from: bytes).stopped)
         case "agentUpdates": return .agentUpdates(try decoder.decode(AgentUpdates.self, from: bytes))
+        case "systemLoad": return .systemLoad(try decoder.decode(SystemLoad.self, from: bytes))
         default: return nil
         }
     }

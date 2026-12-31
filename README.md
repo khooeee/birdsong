@@ -284,6 +284,18 @@ Sessions get the MCP servers you list in **Settings** → **MCP**, whichever age
 
 The list is saved in `settings/mcp.json`, readable only by you. You can also edit the file directly and restart Birdsong to apply it.
 
+## CPU and memory
+
+The line under the computer's name, above the session list, shows how much of its CPU and memory is in use, on desktop, iPhone and Daylight. On the iPhone it is above the filter. 100% CPU means every core is busy. A window or phone connected to another computer shows that computer's numbers.
+
+- CPU turns orange at 80% and red at 90%.
+- On a Mac, memory turns orange or red with macOS's own memory pressure, not at a fixed percentage, because a Mac runs well with most of its memory in use. On Linux it follows the same 80% and 90% as CPU.
+- On Daylight, orange is bold and red is bold on black.
+
+Click or tap the line to see which sessions use the most, then choose a session to open it. A session's numbers include everything its agent started, such as tests and builds. **Everything else** covers other apps, tools that detach from the agent that started them, such as the iOS Simulator, and commands that end between two readings. Memory that processes share counts for each of them, so the rows can add up to more than the total.
+
+Birdsong reads the numbers only while a window or phone shows them.
+
 ## Usage
 
 Choose **Usage** in the **…** menu right of **New Session**, below **Find in History**, or press **Cmd/Ctrl+Shift+U** on desktop, to see usage and limits for every installed agent, in the order from **Settings → Agent**. The shortcut is also in the View menu. On the iPhone and the Daylight tablet, it is in the **…** menu above the session list. Birdsong checks usage when you open **Usage**, every minute while it's visible, and when you choose **Refresh**. If a refresh is due when you return, it runs immediately. Each agent's numbers stay visible until its own CLI answers. A CLI may serve a cached reading.

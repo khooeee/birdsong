@@ -136,6 +136,7 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
     await control.apply(next);
     return next;
   });
+  ipc.handle("systemLoad:read", () => sessions.systemLoad.read());
   ipc.handle("github:hosts", () => githubHosts.list());
   ipc.handle("mcp:get", () => readMcpServersFile());
   ipc.handle("mcp:sessionChoices", () => sessionMcpChoices());

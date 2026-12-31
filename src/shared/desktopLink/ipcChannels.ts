@@ -34,6 +34,7 @@ const channels = {
     "sessions:stopFindInSessions", "sessions:unpin", "sessions:wakeSnoozeGroup",
     "settings:get", "settings:update",
     "subagent:transcript",
+    "systemLoad:read",
     "transcript:get",
     "usage:agents", "usage:consumeCodexReset", "usage:read",
     "voice:keyInfo", "voice:preferences", "voice:preview", "voice:savePreferences", "voice:voices",

@@ -1,0 +1,72 @@
+.load-meter {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  width: calc(100% - 16px);
+  /* Lines up with the computer's name above. */
+  padding: 2px calc(var(--rail-session-pad) + 1px);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--font-mono-small-size);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.load-meter:hover {
+  background: var(--sidebar-item-hover);
+  color: var(--emphasized-text);
+}
+
+.load-meter:focus-visible {
+  outline: none;
+  box-shadow: inset var(--ring);
+}
+
+.load-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.load-value[data-level="high"] {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.load-value[data-level="critical"] {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.settings-menu.load-popover {
+  width: 340px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+
+.load-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 68px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.load-row > :not(.load-title) {
+  text-align: right;
+}
+
+.load-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.load-total {
+  color: var(--emphasized-text);
+}
+
+.load-rest {
+  color: var(--text);
+}

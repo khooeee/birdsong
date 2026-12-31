@@ -34,6 +34,7 @@ import type { SecretKeyInfo } from "./secretKeyInfo";
 import type { RemoteStatus } from "./remoteStatus";
 import type { EditContextMenuOptions } from "./editContextMenuOptions";
 import type { FileContent } from "./fileContent";
+import type { SystemLoad } from "./systemLoad";
 import type { TerminalCommand } from "./terminalCommand";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
@@ -63,6 +64,8 @@ export interface BirdsongApi extends ComputersApi {
   readAgentHealth: (agent: AgentKind) => Promise<AgentHealth>;
   /** Updates the agent's CLI through whatever installed it; updates run one at a time. */
   updateAgentCli: (agent: AgentKind) => Promise<AgentUpdateResult>;
+  /** CPU and memory use of the computer whose sessions the window shows, over the last few seconds. */
+  readSystemLoad: () => Promise<SystemLoad>;
   /** Null when `cwd` doesn't exist yet, so no agent starts there. The agent leaves out `mcpServersOff`. */
   startSessionDraft: (
     id: string,
