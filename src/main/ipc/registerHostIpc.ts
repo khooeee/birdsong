@@ -65,8 +65,8 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
   ipc.handle("sessions:pin", (_e, sessionId: string) => {
     sessions.pinSession(sessionId);
   });
-  ipc.handle("sessions:unpin", (_e, sessionId: string) => {
-    sessions.unpinSession(sessionId);
+  ipc.handle("sessions:unpin", (_e, sessionId: string, options?: { stopAgent?: boolean }) => {
+    sessions.unpinSession(sessionId, options);
   });
   ipc.handle("sessions:snooze", async (_e, sessionId: string, request: Record<string, unknown>) => {
     await addRequestedSnooze(sessions, sessionId, request);

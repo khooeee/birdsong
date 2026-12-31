@@ -135,8 +135,10 @@ class BirdsongClient(val config: ServerConfig) {
         return http.sendJson(listOf("sessions", sessionId, "continue"), "POST", body)
     }
 
-    suspend fun setPinned(pinned: Boolean, sessionId: String) {
-        http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST")
+    /** [stopAgent] with an unpin also stops the session's agent once it has no work left. */
+    suspend fun setPinned(pinned: Boolean, sessionId: String, stopAgent: Boolean = false) {
+        val query = if (stopAgent) mapOf("stopAgent" to "true") else emptyMap()
+        http.send(listOf("sessions", sessionId, if (pinned) "pin" else "unpin"), "POST", query = query)
     }
 
     /** Snoozes with an enabled type from the desktop and its inputs. Replaces any snooze the session has. */

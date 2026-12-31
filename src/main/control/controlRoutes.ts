@@ -208,7 +208,7 @@ export async function handleControlRequest(
       if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
       const pinned = action === "pin";
       if (pinned) sessions.pinSession(sessionId);
-      else sessions.unpinSession(sessionId);
+      else sessions.unpinSession(sessionId, { stopAgent: url.searchParams.get("stopAgent") === "true" });
       return sendJson(res, 200, { sessionId, pinned, ok: true });
     }
     if (method === "POST" && (action === "read" || action === "unread")) {
