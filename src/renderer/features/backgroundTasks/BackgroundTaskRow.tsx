@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BackgroundTask } from "../../../shared/backgroundTask";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { SubagentStateIcon } from "../subagents/SubagentStateIcon";
+import { backgroundTaskTitle } from "./backgroundTaskTitle";
 import { useBackgroundTaskStatus } from "./useBackgroundTaskStatus";
 
 /** One task in the bar: click it for its output. Stop shows when the agent can stop it. */
@@ -26,13 +27,19 @@ export function BackgroundTaskRow({ sessionId, task, shown, onOpen }: {
     setStopping(false);
   };
 
+  const title = backgroundTaskTitle(task);
+  const noOutputTip = task.webSocket ? "No output for web connections" : "No output yet";
+
   return (
     <li>
       <div className="composer-bar-row">
         <button type="button" className="background-task-open" disabled={!task.hasOutput} aria-pressed={shown}
-          data-tooltip={task.hasOutput ? "Show output" : "No output yet"} onClick={() => onOpen(task.id)}>
+          data-tooltip={task.hasOutput ? "Show output" : noOutputTip} onClick={() => onOpen(task.id)}>
           <SubagentStateIcon state={task.state} />
-          <span className="background-task-name">{task.name}</span>
+          <span className="background-task-label">
+            <span className="background-task-name">{title}</span>
+            {task.target && <span className="background-task-target">{task.target}</span>}
+          </span>
           <span className="background-task-status">{status}</span>
         </button>
         {task.canStop && (

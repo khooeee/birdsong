@@ -23,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.BackgroundTask
@@ -50,6 +53,7 @@ internal fun BackgroundTaskRow(
         BackgroundTask.State.Completed -> Icons.Filled.Check
         BackgroundTask.State.Failed -> Icons.Filled.Close
         BackgroundTask.State.Stopped -> BirdsongIcons.Minus
+        BackgroundTask.State.Expired -> BirdsongIcons.Minus
     }
     fun stop() {
         if (stopping) return
@@ -74,6 +78,7 @@ internal fun BackgroundTaskRow(
             Modifier
                 .weight(1f)
                 .clickable(enabled = task.hasOutput, role = Role.Button, onClick = onOpen)
+                .semantics { if (task.webSocket == true) stateDescription = "No output for web connections" }
                 .padding(vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -81,11 +86,20 @@ internal fun BackgroundTaskRow(
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    task.name,
+                    task.displayName,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                task.target?.takeIf { it.isNotEmpty() }?.let { target ->
+                    Text(
+                        target,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     task.statusAt(nowMs),
                     style = MaterialTheme.typography.bodySmall,

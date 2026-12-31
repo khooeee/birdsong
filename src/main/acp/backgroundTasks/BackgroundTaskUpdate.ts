@@ -7,6 +7,8 @@ export type BackgroundTaskUpdate =
       key: string;
       name: string;
       canStop: boolean;
+      /** Set when the agent reports this task as a monitor. */
+      kind?: "monitor";
       /** The tool call that started it, which may also stream its output. */
       toolCallId?: string;
       /** The file its output goes to. */

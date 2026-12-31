@@ -70,7 +70,7 @@ internal fun BackgroundTaskOutputPage(
     }
 
     val subtitle = if (task.isRunning) "Running" else task.statusAt(System.currentTimeMillis())
-    FullScreenPage(title = task.name, subtitle = subtitle, onDismiss = onDismiss, dismissLabel = "Close") {
+    FullScreenPage(title = task.displayName, subtitle = subtitle, onDismiss = onDismiss, dismissLabel = "Close") {
         val current = output
         val error = failure
         when {

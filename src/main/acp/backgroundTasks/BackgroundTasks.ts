@@ -4,6 +4,8 @@ import type { AgentKind } from "../../../shared/agentKind";
 import type { BackgroundTask } from "../../../shared/backgroundTask";
 import { startsBackgroundWork } from "../startsBackgroundWork";
 import type { BackgroundTaskUpdate } from "./BackgroundTaskUpdate";
+import { claudeTaskOutputPath } from "./claudeTaskOutputPath";
+import { readMonitorInput, type MonitorInput } from "./readMonitorInput";
 import { readOutputFile } from "./readOutputFile";
 import { readToolCallTask } from "./readToolCallTask";
 import { stopBackgroundTask } from "./stopBackgroundTask";
@@ -12,6 +14,7 @@ import { watchProcessExit } from "./watchProcessExit";
 
 type Deps = {
   agent: AgentKind;
+  cwd: string;
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   /** The list changed, or was asked to drop its finished tasks. */
@@ -22,6 +25,10 @@ type Tracked = Omit<BackgroundTask, "hasOutput"> & {
   key: string;
   toolCallId?: string;
   outputPath?: string;
+  /** Predicted path for a running Claude command monitor before the adapter reports `outputPath`. */
+  liveOutputPath?: string;
+  /** True after the user asked Birdsong to stop this task, to distinguish user stops from timeouts. */
+  stopRequested?: boolean;
   unwatch?: () => void;
 };
 
@@ -35,6 +42,8 @@ export class BackgroundTasks {
   private readonly tasks = new Map<string, Tracked>();
   /** Background tool calls that never became a task here: their end is unknown, so the agent has to stay open. */
   private readonly untracked = new Set<string>();
+  /** Input details from Monitor tool calls, keyed by tool call id, in case they arrive before or after spawn. */
+  private readonly monitors = new Map<string, MonitorInput>();
   private readonly outputs = new ToolCallOutputs();
   /** Claude and Codex announce every background command and subagent themselves. */
   private readonly announced: boolean;
@@ -52,6 +61,10 @@ export class BackgroundTasks {
       endedAt: task.endedAt,
       canStop: task.canStop && task.state === "running",
       hasOutput: this.hasOutput(task),
+      kind: task.kind,
+      target: task.target,
+      webSocket: task.webSocket,
+      expiresAt: task.expiresAt,
     }));
   }
 
@@ -65,9 +78,13 @@ export class BackgroundTasks {
     const task = this.tasks.get(update.key);
     if (!task) return;
     const hadOutput = this.hasOutput(task);
-    if (update.outputPath) task.outputPath = update.outputPath;
+    if (update.outputPath) {
+      task.outputPath = update.outputPath;
+      task.liveOutputPath = undefined;
+    }
     // An agent may correct how a task ended.
-    if (update.type === "ended" && task.state !== update.state) this.end(task, update.state);
+    const nextState = update.type === "ended" ? resolveEndState(task, update.state) : task.state;
+    if (task.state !== nextState) this.end(task, nextState);
     else if (hadOutput === this.hasOutput(task)) return;
     this.changed();
   }
@@ -77,12 +94,16 @@ export class BackgroundTasks {
     const { toolCallId, status } = update;
     const before = this.byToolCall(toolCallId);
     const hadOutput = !!before && this.hasOutput(before);
+    const monitor = readMonitorInput(tool, update);
+    if (monitor) this.monitors.set(toolCallId, monitor);
     this.outputs.note(update);
     const reported = readToolCallTask(tool, update);
     if (reported) this.apply(reported);
     const task = this.byToolCall(toolCallId);
     if (task) {
-      if (task === before && hadOutput !== this.hasOutput(task)) this.changed();
+      const monitorChanged = monitor ? this.applyMonitor(task, monitor) : false;
+      if (monitorChanged) this.probeLiveOutput(task);
+      if (task === before && (monitorChanged || hadOutput !== this.hasOutput(task))) this.changed();
       return;
     }
     if (status === "completed" || status === "failed") this.outputs.drop(toolCallId);
@@ -108,7 +129,9 @@ export class BackgroundTasks {
   async output(id: string): Promise<string | null> {
     const task = this.byId(id);
     if (!task) return null;
-    return task.outputPath ? readOutputFile(task.outputPath) : this.outputs.text(task.toolCallId);
+    if (task.kind === "monitor" && task.webSocket) return "";
+    const path = task.outputPath ?? task.liveOutputPath;
+    return path ? readOutputFile(path) : this.outputs.text(task.toolCallId);
   }
 
   /** False when the agent did not stop it, such as when it had already ended. */
@@ -117,7 +140,15 @@ export class BackgroundTasks {
     const connection = this.deps.connection();
     const sessionId = this.deps.sessionId();
     if (!task?.canStop || task.state !== "running" || !connection || !sessionId) return false;
-    return stopBackgroundTask(connection, this.deps.agent, sessionId, task.key);
+    task.stopRequested = true;
+    try {
+      const stopped = await stopBackgroundTask(connection, this.deps.agent, sessionId, task.key);
+      if (!stopped) task.stopRequested = false;
+      return stopped;
+    } catch (error) {
+      task.stopRequested = false;
+      throw error;
+    }
   }
 
   private start({ type: _type, key, name, pid, ...update }: Extract<BackgroundTaskUpdate, { type: "started" }>): void {
@@ -131,9 +162,35 @@ export class BackgroundTasks {
       state: "running",
       startedAt: Date.now(),
     };
+    const monitor = update.toolCallId ? this.monitors.get(update.toolCallId) : undefined;
+    if (monitor) this.applyMonitor(task, monitor);
     if (pid !== undefined) task.unwatch = watchProcessExit(pid, () => this.apply({ type: "ended", key, state: "completed" }));
     this.tasks.set(key, task);
+    this.probeLiveOutput(task);
     this.changed();
+  }
+
+  private applyMonitor(task: Tracked, monitor: MonitorInput): boolean {
+    const webSocket = monitor.webSocket || undefined;
+    const expiresAt = monitor.timeoutMs !== undefined ? task.startedAt + monitor.timeoutMs : task.expiresAt;
+    const changed = task.kind !== "monitor" || task.target !== monitor.target || task.webSocket !== webSocket || task.expiresAt !== expiresAt;
+    task.kind = "monitor";
+    task.target = monitor.target;
+    task.webSocket = webSocket;
+    task.expiresAt = expiresAt;
+    if (webSocket) task.liveOutputPath = undefined;
+    return changed;
+  }
+
+  private probeLiveOutput(task: Tracked): void {
+    const sessionId = this.deps.sessionId();
+    if (!sessionId || this.deps.agent !== "claude" || task.kind !== "monitor" || task.webSocket || task.outputPath || task.liveOutputPath) return;
+    void claudeTaskOutputPath(this.deps.cwd, sessionId, task.key).then((livePath) => {
+      if (!livePath || this.tasks.get(task.key) !== task || task.outputPath || task.webSocket) return;
+      const hadOutput = this.hasOutput(task);
+      task.liveOutputPath = livePath;
+      if (!hadOutput) this.changed();
+    });
   }
 
   private end(task: Tracked, state: BackgroundTask["state"]): void {
@@ -151,12 +208,16 @@ export class BackgroundTasks {
     const finished = [...this.tasks.values()].filter((task) => task.state !== "running");
     for (const task of finished.slice(0, Math.max(0, finished.length - keep))) {
       this.tasks.delete(task.key);
-      if (task.toolCallId) this.outputs.drop(task.toolCallId);
+      if (task.toolCallId) {
+        this.outputs.drop(task.toolCallId);
+        this.monitors.delete(task.toolCallId);
+      }
     }
   }
 
   private hasOutput(task: Tracked): boolean {
-    return !!task.outputPath || this.outputs.has(task.toolCallId);
+    if (task.kind === "monitor" && task.webSocket) return false;
+    return !!task.outputPath || !!task.liveOutputPath || this.outputs.has(task.toolCallId);
   }
 
   private running(): Tracked[] {
@@ -170,4 +231,12 @@ export class BackgroundTasks {
   private byToolCall(toolCallId: string): Tracked | undefined {
     return [...this.tasks.values()].find((task) => task.toolCallId === toolCallId);
   }
+}
+
+/** Claude reports timeouts and user stops identically as "stopped", so infer timeouts near the deadline without a Stop click. */
+function resolveEndState(task: Tracked, reported: Exclude<BackgroundTask["state"], "running">): BackgroundTask["state"] {
+  if (reported === "stopped" && task.kind === "monitor" && !task.stopRequested && task.expiresAt !== undefined && Date.now() >= task.expiresAt - 5_000) {
+    return "expired";
+  }
+  return reported;
 }

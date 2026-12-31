@@ -49,6 +49,7 @@ export function sessionPipeline(deps: Deps) {
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
   const backgroundTasks = new BackgroundTasks({
     agent: deps.agent,
+    cwd: deps.cwd,
     connection: deps.connection,
     sessionId: deps.sessionId,
     onChange: (tasks) => sessionCallbacks().onBackgroundTasks?.(tasks),
@@ -127,6 +128,12 @@ export function sessionPipeline(deps: Deps) {
       deps.setMirrorUpdates(true);
     },
     onConfigOptions: (options) => config.note(options),
+    onNotice: (notice) => {
+      // Stop confirmations already show on the task row.
+      if (notice.title === "Task stopped by user") return;
+      const detail = notice.description?.trim();
+      noteSystem(detail ? `${notice.title}: ${detail}` : notice.title);
+    },
     owner: deps.owner,
   });
   /** Work that may outlive the turn: a background command, which stops with the agent process, or a live subagent. */

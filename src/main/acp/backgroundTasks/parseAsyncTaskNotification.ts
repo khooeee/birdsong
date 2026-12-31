@@ -21,6 +21,7 @@ function readUpdate(raw: Record<string, unknown>): BackgroundTaskUpdate | null {
         key,
         name: text(raw.name) ?? text(raw.description) ?? "Background task",
         canStop: raw.canStop === true,
+        kind: raw.taskType === "monitor" ? "monitor" : undefined,
         toolCallId: text(raw.toolCallId),
         outputPath,
       };

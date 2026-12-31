@@ -22,7 +22,7 @@ final class BackgroundTaskOutputViewController: UIViewController {
         self.sessionId = sessionId
         self.task = task
         super.init(nibName: nil, bundle: nil)
-        title = task.name
+        title = task.displayName
     }
 
     @available(*, unavailable)

@@ -17,6 +17,7 @@ final class BackgroundTaskRowView: UIStackView {
         open.imagePadding = 10
         open.titleAlignment = .leading
         open.titleLineBreakMode = .byTruncatingTail
+        open.subtitleLineBreakMode = .byTruncatingTail
         openButton = UIButton(configuration: open, primaryAction: UIAction { _ in onOpen() })
         openButton.contentHorizontalAlignment = .leading
         var stop = UIButton.Configuration.tinted()
@@ -37,16 +38,18 @@ final class BackgroundTaskRowView: UIStackView {
 
     /// Called every second while the list shows.
     func showTime() {
-        guard openButton.configuration?.subtitle != task.status else { return }
-        openButton.configuration?.subtitle = task.status
+        let subtitle = task.subtitle
+        guard openButton.configuration?.subtitle != subtitle else { return }
+        openButton.configuration?.subtitle = subtitle
     }
 
     private func render() {
-        openButton.configuration?.title = task.name
+        openButton.configuration?.title = task.displayName
         openButton.configuration?.image = UIImage(systemName: symbol)
         openButton.isEnabled = task.hasOutput
+        openButton.accessibilityHint = task.webSocket == true ? "No output for web connections" : nil
         stopButton.isHidden = !task.canStop
-        stopButton.accessibilityLabel = "Stop \(task.name)"
+        stopButton.accessibilityLabel = "Stop \(task.displayName)"
         showTime()
     }
 
@@ -56,6 +59,7 @@ final class BackgroundTaskRowView: UIStackView {
         case .completed: "checkmark"
         case .failed: "xmark"
         case .stopped: "minus"
+        case .expired: "clock"
         }
     }
 }
