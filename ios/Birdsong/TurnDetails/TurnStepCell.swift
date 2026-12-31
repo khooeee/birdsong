@@ -45,7 +45,7 @@ final class TurnStepCell: UICollectionViewListCell {
         let isToday = Calendar.current.isDateInToday(date)
         timeLabel.text = date.formatted(date: isToday ? .omitted : .abbreviated, time: .shortened)
 
-        TurnStepText.show(item, in: textView)
+        TurnStepText.show(item, in: textView, client: client)
         textView.isHidden = item.text.isEmpty
         noteLabel.text = item.task ?? ""
         noteLabel.isHidden = noteLabel.text?.isEmpty != false

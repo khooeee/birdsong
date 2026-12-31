@@ -46,7 +46,8 @@ import org.commonmark.parser.Parser
 /**
  * Markdown to styled text for replies: inline styles and links, headings in bold, lists, quotes, and code in
  * monospace. Single line breaks are kept, as agents write them. Only http, https and mailto links open.
- * Top-level tables come out as their own blocks, for a grid; a table nested in a list or quote stays text.
+ * Top-level tables and finished ```mermaid fences come out as their own blocks, for a grid or picture; ones nested in
+ * a list or quote stay text, and so does a fence still streaming.
  */
 class MarkdownRenderer(private val muted: Color, private val codeBackground: Color, private val links: TextLinkStyles) {
     private var out = AnnotatedString.Builder()
@@ -61,19 +62,23 @@ class MarkdownRenderer(private val muted: Color, private val codeBackground: Col
             result += MarkdownBlock.Prose(capture { blocks(prose, separator = 2) })
             prose.clear()
         }
-        var child = PARSER.parse(markdown).firstChild
-        while (child != null) {
-            if (child is TableBlock) {
+        for (node in PARSER.parse(markdown).children<Node>()) {
+            if (node is TableBlock) {
                 flush()
-                result += MarkdownBlock.Table(table(child))
+                result += MarkdownBlock.Table(table(node))
+            } else if (node is FencedCodeBlock && node.isDiagram()) {
+                flush()
+                result += MarkdownBlock.Diagram(node.literal.trimEnd('\n'), capture { code(node.literal) })
             } else {
-                prose += child
+                prose += node
             }
-            child = child.next
         }
         flush()
         return result
     }
+
+    private fun FencedCodeBlock.isDiagram() =
+        info?.trim() == "mermaid" && closingFenceLength != null && literal.isNotBlank()
 
     private fun table(node: TableBlock): MarkdownTable {
         val head = node.children<TableHead>().flatMap { it.children<Node>() }.firstOrNull()

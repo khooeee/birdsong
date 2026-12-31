@@ -11,6 +11,8 @@ const agentAdapters = [
 
 export default defineConfig({
   plugins: [noBuildWatch(), buildDevRendererPlugin()],
+  // The diagram converter, bundled into the code that uses it.
+  assetsInclude: ["**/*.wasm"],
   build: {
     rollupOptions: {
       external: ["electron", "@anthropic-ai/claude-agent-sdk", ...agentAdapters],

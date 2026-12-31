@@ -30,6 +30,7 @@ class BirdsongClient(val config: ServerConfig) {
     val files = FileClient(http)
 
     val diff = DiffClient(http)
+    val diagrams = DiagramClient(http)
 
     val drafts = DraftClient(http)
     val permissions = PermissionClient(http)

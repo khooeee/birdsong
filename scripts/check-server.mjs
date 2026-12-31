@@ -87,6 +87,24 @@ test("a phone needs the pairing token", async () => {
   assert.deepEqual((await (await read(token())).json()).pinned, []);
 });
 
+test("a phone gets a diagram as an image, and a mistake is refused", async () => {
+  const draw = (source, scale = 2) => fetch(`http://127.0.0.1:${controlPort}/diagrams`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ source, theme: "dark", scale }),
+  });
+  const reply = await draw("flowchart LR\n  A[Start 👩‍💻] --> B[日本語]");
+  assert.equal(reply.status, 200);
+  const { png, width } = await reply.json();
+  const image = Buffer.from(png, "base64");
+  assert.equal(image.toString("latin1", 1, 4), "PNG");
+  assert.ok(Math.abs(image.readUInt32BE(16) - width * 2) <= 2);
+  const wide = Array.from({ length: 200 }, (_, i) => `N${i} --> N${i + 1}`).join("\n");
+  const shrunk = Buffer.from((await (await draw(`flowchart LR\n${wide}`, 16)).json()).png, "base64");
+  assert.ok(shrunk.readUInt32BE(16) <= 8001);
+  assert.equal((await draw("flowchart LR\n  A[Start -->")).status, 422);
+});
+
 test("a killed server leaves nothing behind that stops the next one", async () => {
   server.kill("SIGKILL");
   await server.ended;

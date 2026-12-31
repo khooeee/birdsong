@@ -1,6 +1,6 @@
 import type { MermaidConfig } from "mermaid";
-import type { AppliedTheme } from "../../../shared/appliedTheme";
-import { mixHex } from "../../../shared/mixHex";
+import type { AppliedTheme } from "./appliedTheme";
+import { mixHex } from "./mixHex";
 
 // Told apart by hue in charts such as pie and mindmap, after the accent.
 const SERIES_PROPERTIES = ["function", "string", "number", "keyword", "property", "tag", "type"].map((name) => `--syntax-${name}`);

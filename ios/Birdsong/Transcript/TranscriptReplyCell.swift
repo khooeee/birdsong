@@ -42,7 +42,7 @@ final class TranscriptReplyCell: UICollectionViewListCell {
 
     func configure(with turn: RemoteTurn, client: BirdsongClient) {
         let reply = turn.assistant.flatMap { $0.isEmpty ? nil : $0 }
-        if let reply { replyView.show(markdown: reply) }
+        if let reply { replyView.show(markdown: reply, client: client) }
         replyView.isHidden = reply == nil
 
         let running = turn.status == .running

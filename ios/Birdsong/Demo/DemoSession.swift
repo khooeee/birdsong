@@ -27,6 +27,15 @@ struct DemoSession: Sendable {
 
         Send `summary` for a recap, or open **… → Files** to edit the sample README.
         """)
+        first.append("Show me how a sighting is saved.", reply: """
+        Every sighting is saved on the phone first, then synced when there’s a signal.
+
+        ```mermaid
+        \(DemoDiagram.source)
+        ```
+
+        Tap the diagram to open it full screen.
+        """)
         var second = DemoSession(title: "Review offline storage", agent: .claude, folder: folder, tags: ["Review"], unread: true)
         second.append("What happens if there’s no signal?", reply: """
         Save each observation locally before updating the list. That way it’s still there when you reopen the journal.
