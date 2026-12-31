@@ -1,4 +1,7 @@
-/** Show [data-tooltip] tips immediately on hover (native title always delays). */
+/**
+ * Show [data-tooltip] tips immediately on hover (native title always delays).
+ * With data-tooltip-if-cut="<selector>", only while that text inside the element is cut off.
+ */
 export function installInstantTooltips(): void {
   const tip = document.createElement("div");
   tip.className = "instant-tooltip";
@@ -19,7 +22,7 @@ export function installInstantTooltips(): void {
 
   const place = (el: Element) => {
     const text = el.getAttribute("data-tooltip");
-    if (!text) {
+    if (!text || !isNeeded(el)) {
       hide();
       return;
     }
@@ -80,4 +83,10 @@ export function installInstantTooltips(): void {
 
   document.addEventListener("scroll", hide, true);
   window.addEventListener("blur", hide);
+}
+
+function isNeeded(el: Element): boolean {
+  const selector = el.getAttribute("data-tooltip-if-cut");
+  const text = selector && el.querySelector(selector);
+  return !text || text.scrollWidth > text.clientWidth;
 }

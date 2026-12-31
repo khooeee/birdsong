@@ -29,7 +29,8 @@ export function SystemLoadPopover({ ref, load, style, onSelect }: {
           </>
         );
         return sessionId ? (
-          <button key={sessionId} type="button" className="settings-item load-row" title={title}
+          <button key={sessionId} type="button" className="settings-item load-row"
+            data-tooltip={title} data-tooltip-if-cut=".load-title" data-tooltip-side="right"
             onClick={() => onSelect(sessionId)}>
             {cells}
           </button>
