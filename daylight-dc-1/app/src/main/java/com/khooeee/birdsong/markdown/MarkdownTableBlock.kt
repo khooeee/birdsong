@@ -32,10 +32,12 @@ fun MarkdownTableBlock(table: MarkdownTable, style: TextStyle) {
     val clipped = table.rows.size > PreviewRows
     val shape = MaterialTheme.shapes.small
     val outline = MaterialTheme.colorScheme.outline
+    val scroll = rememberScrollState()
     Layout(
         modifier = Modifier.clip(shape).border(1.dp, outline, shape),
         content = {
-            MarkdownTableGrid(table, style, Modifier.horizontalScroll(rememberScrollState()), rowLimit = PreviewRows)
+            // A table that fits leaves sideways swipes to the session list.
+            MarkdownTableGrid(table, style, Modifier.horizontalScroll(scroll, enabled = scroll.maxValue > 0), rowLimit = PreviewRows)
             if (clipped) {
                 HorizontalDivider(color = outline)
                 TextButton(onClick = { open = true }, shape = shape) { Text("More...", style = style) }

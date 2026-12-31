@@ -39,6 +39,7 @@ import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.sessions.continuationNotice
 import com.khooeee.birdsong.ui.BirdsongIcons
 import com.khooeee.birdsong.ui.UserAlert
+import com.khooeee.birdsong.ui.keepSidewaysDrags
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -128,6 +129,7 @@ fun Composer(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(max = 200.dp)
+                    .keepSidewaysDrags()
                     .focusRequester(promptFocus)
                     .onPreviewKeyEvent { ComposerKeyHandler.onPreviewKeyEvent(it, send) },
                 placeholder = {

@@ -514,6 +514,10 @@ Build and install
 5. To connect over Tailscale, install it on the tablet and sign in to the same tailnet as the Mac. To connect on the same network instead, follow [Local network](#local-network) and paste the link into the app.
 6. For Tailscale, follow steps 3–7 of the iOS setup on the Mac, then paste the link into the app. Opening a `birdsong://` link on the tablet also opens the app with the link filled in.
 
+### Session list on the Daylight
+
+Swipe left to hide the session list and right to bring it back, in Sessions, Files and Diff. The arrow buttons do the same. Start the swipe a little in from the edge of the screen, because Android's Back gesture starts at the edge. Swiping on a wide table scrolls the table, and text fields ignore the swipe.
+
 ### Files on the Daylight
 
 The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. In a `.json` file, **Format** has **Prettify** and **Stringify**. Unsaved edits stay while you switch sessions or modes, until the app closes.
