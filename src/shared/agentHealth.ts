@@ -12,6 +12,8 @@ export interface AgentHealth {
   version?: string;
   /** Latest version from the detected release source, when available. */
   latestVersion?: string;
+  /** The oldest version this Birdsong supports; present only when the installed one is older. */
+  requiredVersion?: string;
   /** Absent when the installed and latest versions could not be compared. */
   updateAvailable?: boolean;
   /** Version of the ACP adapter bundled with Birdsong, for agents that use one. */

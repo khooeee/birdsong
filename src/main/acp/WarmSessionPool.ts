@@ -38,9 +38,10 @@ export class WarmSessionPool<T extends WarmAcp = WarmAcp> {
 
   /**
    * Hand over the warm session for `key` in `cwd`, or null. Synchronous so the caller can reuse its id
-   * before it finishes starting; `started` is false (and the session disposed) if starting failed.
+   * before it finishes starting; `started` is false (and the session disposed) if starting failed,
+   * and `ready` rejects with why.
    */
-  take(key: string, cwd: string): { acp: T; started: Promise<boolean> } | null {
+  take(key: string, cwd: string): { acp: T; started: Promise<boolean>; ready: Promise<void> } | null {
     const slot = this.slots.get(key);
     if (!slot || slot.cwd !== cwd) return null;
     this.slots.delete(key);
@@ -51,7 +52,7 @@ export class WarmSessionPool<T extends WarmAcp = WarmAcp> {
         return false;
       },
     );
-    return { acp: slot.acp, started };
+    return { acp: slot.acp, started, ready: slot.ready };
   }
 
   /** Drop every warm session, e.g. once they are out of date. */

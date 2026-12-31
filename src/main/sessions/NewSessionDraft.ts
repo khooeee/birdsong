@@ -148,9 +148,8 @@ export class NewSessionDraft {
     this.drafts.set(id, draft);
     const gone = () => this.drafts.get(id) !== draft || acp.connectionClosed;
     try {
-      const started = warm ? await warm.started : await acp.start({ quiet: true }).then(() => true);
+      await (warm ? warm.ready : acp.start({ quiet: true }));
       if (gone()) throw new Error("Agent session closed");
-      if (!started) throw new Error("Could not start the agent");
       // Preselect the agent's last model and effort; a choice it no longer offers keeps its default.
       await acp.config.restore(getAppSettings().lastAgentConfig?.[agent] ?? null).catch(() => undefined);
       if (gone()) throw new Error("Agent session closed");
