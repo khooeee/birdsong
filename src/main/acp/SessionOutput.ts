@@ -14,13 +14,17 @@ export class SessionOutput {
     private agent: AgentKind,
     cwd: string,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
-    onTool?: (tool: acp.ToolCallUpdate) => void,
+    onTool?: (tool: acp.ToolCallUpdate, update: acp.ToolCallUpdate) => void,
   ) {
     this.tools = new ToolOutput(cwd, onTranscript, onTool);
   }
 
   finish(status: string): void {
     this.tools.finish(status);
+  }
+
+  get hasUnfinishedTools(): boolean {
+    return this.tools.hasUnfinished;
   }
 
   reset(): void {

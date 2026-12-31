@@ -52,9 +52,9 @@ export function sessionPipeline(deps: Deps) {
   const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
-  }, (tool) => {
+  }, (tool, update) => {
     if (!deps.mirroring()) return;
-    if (startsBackgroundWork(tool)) startedBackgroundWork = true;
+    if (startsBackgroundWork(update)) startedBackgroundWork = true;
     sessionCallbacks().onToolCall?.(tool);
   });
   const config = new SessionConfigOptions({
@@ -75,6 +75,8 @@ export function sessionPipeline(deps: Deps) {
     if (status === "status unavailable") questions.cancelAtTurnEnd();
     else questions.cancel();
     permissions.cancel();
+    // Codex reports a command it left running only by not finishing its tool call before the turn ends.
+    if (deps.agent === "codex" && status === "status unavailable" && output.hasUnfinishedTools) startedBackgroundWork = true;
     output.finish(status);
     updates.subagents.finish();
   };

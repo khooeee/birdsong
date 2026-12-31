@@ -18,9 +18,14 @@ export class ToolOutput {
   constructor(
     private cwd: string,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
-    /** Each tool call as it stands after an update, its partial fields merged. */
-    private onTool?: (tool: ToolCallUpdate) => void,
+    /** Each tool call as it stands after an update, its partial fields merged, and the update itself. */
+    private onTool?: (tool: ToolCallUpdate, update: ToolCallUpdate) => void,
   ) {}
+
+  /** A tool call has not finished yet. */
+  get hasUnfinished(): boolean {
+    return this.unfinished.size > 0;
+  }
 
   handle(update: ToolCallUpdate, displayStatus?: string): void {
     const previous = this.tools.get(update.toolCallId);
@@ -52,6 +57,6 @@ export class ToolOutput {
       images: images.length ? images : undefined,
     };
     this.onTranscript(item, previous ? id : undefined);
-    if (!displayStatus) this.onTool?.(tool);
+    if (!displayStatus) this.onTool?.(tool, update);
   }
 }
