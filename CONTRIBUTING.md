@@ -19,7 +19,7 @@ This releases what is on GitHub's `main` from your Mac. It bumps the version, bu
 Set these up once:
 
 - A **Developer ID Application** certificate in your keychain.
-- Your Apple login, with an app-specific password from [account.apple.com](https://account.apple.com): `xcrun notarytool store-credentials notarytool --apple-id <Apple ID> --team-id <team>`. Set `BIRDSONG_NOTARY_PROFILE` if you saved it under another name.
+- Your Apple login, with an app-specific password from [account.apple.com](https://account.apple.com): `xcrun notarytool store-credentials notarytool --apple-id <Apple ID> --team-id <team> --keychain ~/Library/Keychains/login.keychain-db`. The login keychain stays open while the screen is locked, so you can also release from your phone. Set `BIRDSONG_NOTARY_PROFILE` if you saved it under another name.
 
 ## Find in History test data
 
