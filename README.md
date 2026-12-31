@@ -603,7 +603,7 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+2**: Switch between Home's file explorer and the previous session's files
 
-On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** resets it. The shortcuts and zoom buttons above the transcript resize text in the session list, its filter, the transcript, the composer and the Usage dialog. You can't change these shortcuts in Settings.
+On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** resets it. The shortcuts and zoom buttons above the transcript resize text everywhere in the app, including Files, Diff, dialogs and menus. You can't change these shortcuts in Settings.
 
 ### Sessions mode
 

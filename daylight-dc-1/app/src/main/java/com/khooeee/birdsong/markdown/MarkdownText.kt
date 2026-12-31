@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import com.khooeee.birdsong.ui.scaledBy
 
 /** A reply or step rendered from markdown, with tables as grids; links open in the browser. */
 @Composable
@@ -16,18 +15,16 @@ fun MarkdownText(
     markdown: String,
     style: TextStyle,
     modifier: Modifier = Modifier,
-    scale: Float = 1f,
 ) {
     val colors = MaterialTheme.colorScheme
-    val scaledStyle = style.scaledBy(scale)
     val blocks = remember(markdown, colors) {
         MarkdownRenderer(colors.onSurfaceVariant, colors.surfaceContainerHighest, UnderlinedLinks).render(markdown)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         blocks.forEach { block ->
             when (block) {
-                is MarkdownBlock.Prose -> MarkdownProse(block.text, scaledStyle)
-                is MarkdownBlock.Table -> MarkdownTableBlock(block.table, scaledStyle)
+                is MarkdownBlock.Prose -> MarkdownProse(block.text, style)
+                is MarkdownBlock.Table -> MarkdownTableBlock(block.table, style)
             }
         }
     }

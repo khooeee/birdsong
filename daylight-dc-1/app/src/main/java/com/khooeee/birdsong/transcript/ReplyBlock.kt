@@ -15,8 +15,6 @@ import com.khooeee.birdsong.images.TranscriptImages
 import com.khooeee.birdsong.markdown.MarkdownText
 import com.khooeee.birdsong.model.RemoteTurn
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 
 /**
  * A turn's reply (or what the agent is doing), with Copy and Turn Details at the bottom right, as on the desktop.
@@ -31,11 +29,10 @@ fun ReplyBlock(
 ) {
     val reply = turn.assistant?.takeIf { it.isNotEmpty() }
     val running = turn.status == RemoteTurn.Status.Running
-    val textScale = rememberTextScale()
     val openDetails = { onDetails(turn.id, true) }
     Column(Modifier.fillMaxWidth().padding(start = TranscriptTextStart, end = 20.dp, top = 12.dp)) {
         reply?.let {
-            SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge, scale = textScale.scale) }
+            SelectionContainer { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
         }
         if (running) {
             // In the reply's place, or under it as its next paragraph, at MarkdownText's paragraph gap.
@@ -46,7 +43,7 @@ fun ReplyBlock(
                     .fillMaxWidth()
                     .clickable(onClickLabel = "Turn Details", onClick = openDetails),
             ) {
-                ThinkingLabel(style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale))
+                ThinkingLabel(style = MaterialTheme.typography.bodyLarge)
             }
         } else if (reply == null) {
             Text(

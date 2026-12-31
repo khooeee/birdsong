@@ -10,8 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.khooeee.birdsong.markdown.LinkedText
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
 
 /**
@@ -26,7 +24,6 @@ fun PromptCard(
     bookmark: (@Composable () -> Unit)? = null,
     onDetails: () -> Unit,
 ) {
-    val textScale = rememberTextScale()
     Column(
         modifier
             .fillMaxWidth()
@@ -35,7 +32,7 @@ fun PromptCard(
             .padding(start = Spacing.l, end = Spacing.xs, top = Spacing.l),
     ) {
         SelectionContainer(Modifier.padding(end = Spacing.m)) {
-            LinkedText(text, style = MaterialTheme.typography.bodyLarge.scaledBy(textScale.scale))
+            LinkedText(text, style = MaterialTheme.typography.bodyLarge)
         }
         if (queued) {
             Text("Queued", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -39,9 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.ui.BirdsongIcons
-import com.khooeee.birdsong.ui.rememberTextScale
-import com.khooeee.birdsong.ui.scaledBy
 import com.khooeee.birdsong.ui.theme.Spacing
+import com.khooeee.birdsong.ui.theme.Typography
 
 /**
  * A rail row with the title, working folder, agent, and status.
@@ -64,9 +63,8 @@ fun SessionRow(
     val colors = MaterialTheme.colorScheme
     val ink = if (selected) colors.surface else colors.onSurface
     val muted = if (selected) colors.surface.copy(alpha = 0.78f) else colors.onSurfaceVariant
-    val scale = rememberTextScale().scale
-    val titleStyle = MaterialTheme.typography.bodyLarge.scaledBy(scale)
-    val detailStyle = MaterialTheme.typography.bodyMedium.scaledBy(scale)
+    val titleStyle = MaterialTheme.typography.bodyLarge
+    val detailStyle = MaterialTheme.typography.bodyMedium
     Box {
         Row(
             Modifier
@@ -143,7 +141,8 @@ private fun StatusMark(session: Session) {
             contentAlignment = Alignment.Center,
         ) {
             val mark = if (session.permissionRequest != null) "!" else "?"
-            Text(mark, color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            // Unzoomed: the ring is a fixed size, like the other marks.
+            Text(mark, color = ink, style = Typography.labelMedium, fontWeight = FontWeight.Bold)
         }
         session.isWorking -> CircularProgressIndicator(Modifier.size(18.dp), color = ink, strokeWidth = 2.dp)
         session.interrupted == true -> Box(
