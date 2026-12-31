@@ -130,6 +130,10 @@
   gap: 4px;
 }
 
+.rail-top {
+  align-items: flex-start;
+}
+
 /* Keep the two action columns aligned, leaving room for the filter in a narrow rail. */
 .rail-session.rail-new-session,
 .rail-settings,
