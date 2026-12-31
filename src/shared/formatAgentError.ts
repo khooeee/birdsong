@@ -1,11 +1,12 @@
-/** Prefer ACP RequestError.data.details over the generic "Internal error" message. */
+/** Prefer the ACP RequestError's `data.details`, or `data.message` (Codex), over the generic "Internal error". */
 export function formatAgentError(error: unknown): string {
   if (!error || typeof error !== "object") return stripIpcPrefix(String(error));
   const err = error as { message?: unknown; data?: unknown };
   const data = err.data;
   if (data && typeof data === "object") {
-    const details = (data as { details?: unknown }).details;
+    const { details, message } = data as { details?: unknown; message?: unknown };
     if (typeof details === "string" && details.trim()) return details;
+    if (err.message === "Internal error" && typeof message === "string" && message.trim()) return message;
   }
   if (typeof err.message === "string" && err.message.trim()) {
     return stripIpcPrefix(err.message);

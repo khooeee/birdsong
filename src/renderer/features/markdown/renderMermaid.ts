@@ -9,9 +9,9 @@ export async function renderMermaid(source: string, theme: AppliedTheme): Promis
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    suppressErrorRendering: true,
-    htmlLabels: false,
-    theme: theme === "light" ? "default" : "dark",
+    // The colors and curved arrows from before Mermaid 13, whose own defaults look different.
+    theme: theme === "light" ? "classic" : "classic-dark",
+    flowchart: { curve: "basis" },
     fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--font-ui"),
   });
 
