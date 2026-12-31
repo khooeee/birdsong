@@ -43,7 +43,7 @@ Read this before searching. When you add, move or rename a feature area, update 
 - **Daylight** (Android, Jetpack Compose, Kotlin) in `daylight-dc-1/app/src/main/java/com/khooeee/birdsong/`, written `<daylight>/` below.
 - **CoreS3** (M5Stack CoreS3, ESP32-S3, C++ / PlatformIO) in `cores3/`. Desk speakerphone that goes through your sessions and talks live to them over Bluetooth (`cores3/flash.sh` installs it). The desktop side is `src/main/cores3/` and `src/renderer/features/cores3/`.
 
-Reuse these before writing another copy: desktop `src/shared/isRecord.ts` and `errorMessage.ts`, `src/main/storage/KeyedQueue.ts` (one write at a time per key), `files/isFolder.ts`, renderer `settings/ReorderList.tsx` (drag lists) and `layout/paneWidth.ts` (side pane widths); iOS `Shared/` (`dismissButton`, `UIContentUnavailableConfiguration.message`, `styleAsCard`); Daylight `ui/LargeDialog.kt`, `ui/FullScreenPage.kt` (forms that must stay clear of the on-screen keyboard) and `network/RethrowIfCancelled.kt`.
+Reuse these before writing another copy: desktop `src/shared/isRecord.ts` and `errorMessage.ts`, `src/main/storage/KeyedQueue.ts` (one write at a time per key), `files/isFolder.ts`, renderer `settings/ReorderList.tsx` (drag lists) and `layout/paneWidth.ts` (side pane widths); iOS `Shared/` (`dismissButton`, `UIContentUnavailableConfiguration.message`, `styleAsCard`); Daylight `ui/LargeDialog.kt`, `ui/FullScreenPage.kt` (pages that must stay clear of the on-screen keyboard) and `network/RethrowIfCancelled.kt`.
 
 The phones are thin clients of the desktop's HTTP control server, reached over Tailscale or the local network:
 

@@ -35,7 +35,7 @@ import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.RemoteEvent
 import com.khooeee.birdsong.network.rethrowIfCancelled
 import com.khooeee.birdsong.ui.EmptyState
-import com.khooeee.birdsong.ui.LargeDialog
+import com.khooeee.birdsong.ui.FullScreenPage
 import com.khooeee.birdsong.ui.submitOnEnter
 import com.khooeee.birdsong.ui.theme.Spacing
 import java.util.UUID
@@ -48,7 +48,7 @@ private const val MAX_OPEN_SESSIONS = 5
 
 /** Searches all past and active sessions on the Mac and opens the chosen match. */
 @Composable
-fun FindInHistoryDialog(
+fun FindInHistoryPage(
     client: BirdsongClient,
     initialQuery: String = "",
     onSelect: (FindInSessionsHit) -> Unit,
@@ -126,7 +126,7 @@ fun FindInHistoryDialog(
     val showToggleAll = !searching && groups.isNotEmpty() && shownHits.size < 1000
     val allCollapsed = groups.isNotEmpty() && groups.none { isOpen(it.sessionId) }
 
-    LargeDialog("Find in History", onDismiss) {
+    FullScreenPage("Find in History", onDismiss = onDismiss, dismissLabel = "Close") {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
