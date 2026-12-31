@@ -88,6 +88,7 @@ export const controlResponseTypes = {
     at: "number — epoch ms",
     queued: "optional boolean — waiting behind an in-flight prompt",
     unsent: "optional string — a user message the agent never got: why, such as \"Couldn't send: …\"",
+    todo: "optional waiting | sent — a message kept back when the session was created as a todo; the next one takes it along",
     toolCallId: "optional string",
     toolStatus: "optional string",
     toolTitle: "optional string",

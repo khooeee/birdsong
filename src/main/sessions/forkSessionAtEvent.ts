@@ -9,6 +9,7 @@ import { nextForkTitle } from "../../shared/nextForkTitle";
 import type { AcpSession } from "../acp/session";
 import type { SessionCallbacks } from "../acp/SessionCallbacks";
 import { newSessionId } from "./newSessionId";
+import { todoTurn } from "./todoTurn";
 import { finalizeStalledTurns } from "./finalizeStalledTurns";
 import { airForkPoint, type AirForkPoint } from "../acp/airForkPoint";
 import { clipTurnsThrough } from "../acp/clipTurnsThrough";
@@ -85,6 +86,10 @@ export async function forkSessionAtEvent(
     clipped = settled ?? turns.map(cloneTurn);
     if (settled) forkPoint = airForkPoint(agentTurns(turnsSinceHandoff(settled)));
     cut = settled !== null;
+  }
+  // With none of the agent's history, the fork's agent still has to get the todo.
+  if (!agentTurns(clipped).length) {
+    clipped = clipped.map((turn) => (turn.user?.todo ? todoTurn(turn, "waiting") : turn));
   }
 
   const sourceSession = origin ? null : await host.ensureSession(source);

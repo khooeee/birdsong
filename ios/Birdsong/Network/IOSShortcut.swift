@@ -57,7 +57,7 @@ final class IOSShortcut {
         "F4": UIKeyCommand.f4, "F5": UIKeyCommand.f5, "F6": UIKeyCommand.f6,
         "F7": UIKeyCommand.f7, "F8": UIKeyCommand.f8, "F9": UIKeyCommand.f9,
         "F10": UIKeyCommand.f10,
-        "Tab": "\t", "Space": " ", "Backquote": "`", "Minus": "-", "Equal": "=",
+        "Tab": "\t", "Enter": "\r", "Space": " ", "Backquote": "`", "Minus": "-", "Equal": "=",
         "BracketLeft": "[", "BracketRight": "]", "Backslash": "\\", "Semicolon": ";",
         "Quote": "'", "Comma": ",", "Period": ".", "Slash": "/",
     ]

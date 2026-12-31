@@ -30,6 +30,8 @@ export interface TranscriptItem {
   queued?: boolean;
   /** `user` rows: the message never reached the agent; the line under it that says why. */
   unsent?: string;
+  /** `user` rows: Create as Todo kept this message back (`waiting`) until the next one took it along (`sent`). */
+  todo?: "waiting" | "sent";
   toolCallId?: string;
   toolStatus?: string;
   toolTitle?: string;

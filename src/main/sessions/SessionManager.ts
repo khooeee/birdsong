@@ -30,6 +30,7 @@ import type { SessionObserver } from "./SessionObserver";
 import { restoreSavedState } from "./restoreSavedState";
 import { startupTimings } from "../lifecycle/startupTimings";
 import { createSession } from "./createSession";
+import { createTodoSession } from "./createTodoSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
 import { recentFolders } from "./recentFolders";
 import { reopenArchivedSession } from "./reopenArchivedSession";
@@ -193,8 +194,10 @@ export class SessionManager {
     }
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron) rememberRecentFolder(input.cwd);
-    const session = await createSession(this.deps, input, view ? [view] : []);
+    const create = input.todo ? createTodoSession : createSession;
+    const session = await create(this.deps, input, view ? [view] : []);
     await this.rail.trim(session.id);
+    if (input.todo) return session;
     if (session.status !== "error") {
       if (workflow) await this.workflows.start(session.id, workflow, input.prompt ?? "");
       else if (input.prompt) await this.enqueuePrompt(session.id, input.prompt);

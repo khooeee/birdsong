@@ -21,6 +21,7 @@ import { setSessionUnread } from "./setSessionUnread";
 import { warmCallbacks } from "./warmCallbacks";
 import { NewSessionDraft } from "./NewSessionDraft";
 import { takeHandoffBrief } from "../handoff/takeHandoffBrief";
+import { takeTodo } from "./takeTodo";
 import type { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { withTelemetry } from "../telemetry/withTelemetry";
 import { isSnoozeFixing } from "./isSnoozeFixing";
@@ -175,17 +176,21 @@ export class SessionAgents {
     }));
   }
 
-  /** The brief after Continue with, until the new agent has had it, then the user's `!` commands since the last prompt. */
+  /** A todo's first message, the brief after Continue with until the new agent has had it, and the user's `!` commands since the last prompt. */
   private takePromptContext(sessionId: string): ReturnType<NonNullable<SessionCallbacks["takePromptContext"]>> {
     const { state } = this;
     const session = state.sessions.get(sessionId);
     const brief = session ? takeHandoffBrief(session, state.transcripts.get(sessionId) ?? [], this.briefsInFlight) : null;
+    const todo = takeTodo(state, sessionId);
     const text = [brief?.text, state.shells.takeUnseen(sessionId)].filter(Boolean).join("\n\n");
-    if (!text) return null;
+    if (!text && !todo) return null;
     return {
       text,
-      settle: brief ? ((delivered) => {
-        if (brief.settle(delivered, state.transcripts.get(sessionId) ?? [])) this.persistence.queuePersist();
+      todo: todo?.text,
+      settle: brief || todo ? ((delivered) => {
+        todo?.settle(delivered);
+        const briefed = brief?.settle(delivered, state.transcripts.get(sessionId) ?? []);
+        if (todo || briefed) this.persistence.queuePersist();
       }) : undefined,
     };
   }

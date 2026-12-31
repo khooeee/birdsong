@@ -24,6 +24,8 @@ export interface CreateSessionInput {
   autoTitle?: boolean;
   /** Sent as the first prompt once the session starts. */
   prompt?: string;
+  /** Keep `prompt` in the chat without sending it: no agent starts until the next message, which takes it along. */
+  todo?: boolean;
   /** Name of a workflow to run, started from `prompt`. */
   workflow?: string;
   /** Run on the Mac in the session's folder once the session starts, instead of a first prompt. */

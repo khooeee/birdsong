@@ -72,10 +72,14 @@ actor DemoWorkspace {
         return next
     }
 
-    func create(agent: SessionAgent, folder: String, pinned: Bool, title: String?, prompt: String?) -> Session {
-        let name = title ?? prompt.map { String($0.prefix(50)) } ?? "New demo session"
+    func create(agent: SessionAgent, folder: String, pinned: Bool, title: String?, prompt: String?, todo: Bool = false) -> Session {
+        let name = title ?? prompt.map { todo ? $0 : String($0.prefix(50)) } ?? "New demo session"
         var next = DemoSession(title: name, agent: agent, folder: folder, pinned: pinned)
-        if let prompt { next.respond(to: prompt, document: documents[folder] ?? DemoDocument()) }
+        if let prompt, todo {
+            next.append(prompt, reply: "Not sent")
+        } else if let prompt {
+            next.respond(to: prompt, document: documents[folder] ?? DemoDocument())
+        }
         return insert(next)
     }
 

@@ -36,10 +36,11 @@ function eventLine(item: TranscriptItem): string | null {
 
 /**
  * One turn of a handoff brief. `full` keeps every message and tool call; otherwise only the prompt and reply.
- * Empty for voice turns and unsent messages, which were never part of the agent's work.
+ * Empty for voice turns and unsent messages, which were never part of the agent's work. A todo counts once it was sent.
  */
 export function briefTurn(turn: TranscriptTurn, full: boolean): string {
   if (isHandoffTurn(turn)) return `--- ${turn.user.text} ---`;
+  if (turn.user?.todo === "sent") return `User: ${head(turn.user.text, FULL_MESSAGE)}`;
   if (isVoiceTurn(turn) || isNoticeTurn(turn) || isUnsentTurn(turn)) return "";
   if (isShellTurn(turn)) {
     const output = turn.assistant?.text.trim() ?? "";

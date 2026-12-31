@@ -11,6 +11,7 @@ import { Modal } from "../modals/Modal";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { useModalShortcut } from "../shortcuts/useModalShortcut";
 import { AgentRadioGrid } from "./AgentRadioGrid";
+import { CreateTodoButton } from "./CreateTodoButton";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAvailableAgents } from "./useAvailableAgents";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
@@ -84,12 +85,12 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     input.focus();
   }, [asksPrompt]);
 
-  const create = async () => {
+  const create = async (todo?: true) => {
     if (!canCreate) return;
     const named = command !== null
       ? { shell: command, autoTitle: true }
       : asksPrompt
-        ? { prompt: prompt.trim() || undefined, autoTitle: true }
+        ? { prompt: prompt.trim() || undefined, autoTitle: true, todo }
         : { title: title.trim() };
     setBusy(true);
     setError(null);
@@ -257,6 +258,12 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>
           Cancel
         </button>
+        {asksPrompt && (
+          <CreateTodoButton
+            disabled={!canCreate || command !== null || !prompt.trim()}
+            onCreate={() => void create(true)}
+          />
+        )}
         <button
           type="button"
           className="btn primary"
