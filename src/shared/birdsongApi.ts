@@ -87,7 +87,8 @@ export interface BirdsongApi extends ComputersApi {
   renameSession: (sessionId: string, title: string) => Promise<void>;
   setSessionTags: (sessionId: string, tags: string[]) => Promise<void>;
   pinSession: (sessionId: string) => Promise<void>;
-  unpinSession: (sessionId: string) => Promise<void>;
+  /** `stopAgent` also stops the session's agent once it has no work left. */
+  unpinSession: (sessionId: string, options?: { stopAgent?: boolean }) => Promise<void>;
   snoozeSession: (sessionId: string, request: SnoozeRequest) => Promise<void>;
   wakeSnoozeGroup: (group: string) => Promise<string[]>;
   sessionPullRequestUrls: (sessionId: string) => Promise<string[]>;

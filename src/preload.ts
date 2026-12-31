@@ -33,7 +33,7 @@ const api: BirdsongApi = {
     invoke("sessions:rename", sessionId, title),
   setSessionTags: (sessionId, tags) => invoke("sessions:setTags", sessionId, tags),
   pinSession: (sessionId) => invoke("sessions:pin", sessionId),
-  unpinSession: (sessionId) => invoke("sessions:unpin", sessionId),
+  unpinSession: (sessionId, options) => invoke("sessions:unpin", sessionId, options),
   snoozeSession: (sessionId, request) => invoke("sessions:snooze", sessionId, request),
   wakeSnoozeGroup: (group) => invoke("sessions:wakeSnoozeGroup", group),
   sessionPullRequestUrls: (sessionId) => invoke("sessions:pullRequestUrls", sessionId),

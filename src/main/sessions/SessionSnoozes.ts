@@ -192,9 +192,13 @@ export class SessionSnoozes {
     return this.unsnooze(sessionId, pinSessionInLists);
   }
 
-  /** Cancels the snooze without a notice and moves the session to the top of Recent, not Pinned. */
+  /**
+   * Cancels the snooze without a notice and moves the session to the top of Recent, not Pinned. Only Ctrl+D does this,
+   * when the user is done with the session, so its agent stops once it has no work left.
+   */
   cancelToRecent(sessionId: string): Promise<void> {
     if (!this.getSession(sessionId).snooze || sessionId === this.deps.state.homeId) return Promise.resolve();
+    this.deps.state.idleAgents.release(sessionId);
     return this.unsnooze(sessionId, prependUnpinnedInLists);
   }
 

@@ -48,6 +48,7 @@ export class SessionAgents {
   /** Return a connected agent for the session, attaching or starting one if needed. */
   async ensureSession(session: Session, options?: { quiet?: boolean; duringHandoff?: boolean }): Promise<AcpSession> {
     const { state } = this;
+    state.idleAgents.keep(session.id);
     if (!(await this.hydration.ensure(session.id))) throw new Error("No session");
     const managed = state.sessions.get(session.id);
     if (!options?.duringHandoff && state.switchingAgents.has(session.id)) {

@@ -173,8 +173,8 @@ export class SessionManager {
     return this.rail.pin(sessionId);
   }
 
-  unpinSession(sessionId: string): void {
-    this.rail.unpin(sessionId);
+  unpinSession(sessionId: string, options?: { stopAgent?: boolean }): void {
+    this.rail.unpin(sessionId, options);
   }
 
   /** Folders the new session forms on the Mac and iPhone offer, most recent first. */

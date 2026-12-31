@@ -24,11 +24,13 @@ export class SessionRail {
     return state.railLists.pinnedIds.includes(sessionId);
   }
 
-  unpin(sessionId: string): void {
+  /** `stopAgent` says the user is done with the session, so its agent stops once it has no work left. */
+  unpin(sessionId: string, { stopAgent = false }: { stopAgent?: boolean } = {}): void {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
     if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
     state.railLists = unpinSessionInLists(state.railLists, sessionId);
+    if (stopAgent) state.idleAgents.release(sessionId);
     state.emitSessions();
     void persistence.persist();
   }

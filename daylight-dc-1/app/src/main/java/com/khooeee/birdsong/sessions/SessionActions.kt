@@ -33,12 +33,12 @@ class SessionActions(
     /** Start Fresh was picked while Home is working, so `StopHomeDialog` asks first. */
     val confirmStopHome: StateFlow<Boolean> = askingToStopHome.asStateFlow()
 
-    fun setPinned(pin: Boolean, sessionId: String) {
+    fun setPinned(pin: Boolean, sessionId: String, stopAgent: Boolean = false) {
         if (sessionId in pendingPins.value) return
         pendingPins.update { it + sessionId }
         scope.launch {
             try {
-                client.setPinned(pin, sessionId)
+                client.setPinned(pin, sessionId, stopAgent)
             } catch (e: Exception) {
                 onAlert(UserAlert(if (pin) "Couldn't pin session" else "Couldn't unpin session", e.message.orEmpty()))
             } finally {
