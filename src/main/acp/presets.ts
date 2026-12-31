@@ -22,6 +22,8 @@ interface AgentPreset {
   env?: Record<string, string>;
   /** `clientCapabilities._meta` sent on initialize to opt into adapter-specific behavior. */
   clientCapabilityMeta?: Record<string, unknown>;
+  /** Opt into ACP `session.notices` so stop confirmations stay out of the reply stream. */
+  sessionNotices?: boolean;
   /** Shown instead of the agent's "Authentication required" error. */
   loginHint?: string;
   /** Config option values set on every session, by option id; for settings with no CLI flag. */
@@ -60,6 +62,7 @@ export const AGENT_PRESETS: Record<AgentKind, AgentPreset> = {
     },
     forksAtMessage: true,
     clientCapabilityMeta: subagentCapabilityMeta("asyncTasks", "loadReplayEnd"),
+    sessionNotices: true,
     get requiredCommand() {
       return claudeCommand();
     },

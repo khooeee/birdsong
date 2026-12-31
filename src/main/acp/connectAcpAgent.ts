@@ -144,6 +144,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
         terminal: false,
         // Agents ask the user only when the client renders forms; Claude and Codex otherwise turn their question tools off.
         ...(getAppSettings().agentQuestions ? { elicitation: { form: {} } } : {}),
+        ...(preset.sessionNotices ? { session: { notices: {} } } : {}),
         ...(preset.clientCapabilityMeta ? { _meta: preset.clientCapabilityMeta } : {}),
       },
       clientInfo: { name: "birdsong", version: "1.0.0" },

@@ -40,11 +40,31 @@
   color: var(--emphasized-text);
 }
 
-.background-task-name {
+.background-task-label {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.background-task-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.background-task-target {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--font-mono-small-size);
+  opacity: 0.72;
+}
+
+.background-task-heading-target {
+  font-family: var(--font-mono);
+  font-size: var(--font-mono-small-size);
 }
 
 .background-task-status {

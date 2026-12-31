@@ -12,6 +12,8 @@ type UpdateHandlers = {
   onTitle: (title: string) => void;
   /** The agent predicted the next prompt (`null`: it cleared the prediction). */
   onPromptSuggestion: (text: string | null) => void;
+  /** Out-of-band notice from an agent supporting `session.notices`. */
+  onNotice?: (notice: { title: string; description?: string | null }) => void;
   /** Transcript output (messages, thoughts, tool calls, ...). */
   onOutput: (update: acp.SessionUpdate) => void;
   onThreadStatus: (status: ThreadStatus) => void;
@@ -53,6 +55,10 @@ export function dispatchSessionUpdate(update: acp.SessionUpdate, handlers: Updat
   }
   if (update.sessionUpdate === "config_option_update") {
     handlers.onConfigOptions(update.configOptions);
+    return;
+  }
+  if (update.sessionUpdate === "notice") {
+    handlers.onNotice?.(update);
     return;
   }
   // Not returned: Codex also sends its thread status in session_info_update `_meta`.

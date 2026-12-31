@@ -1,6 +1,7 @@
 import type { Session } from "../../../shared/session";
 import { runningBackgroundTasks } from "../../../shared/runningBackgroundTasks";
 import { TerminalIcon } from "../icons/TerminalIcon";
+import { backgroundTaskTitle } from "./backgroundTaskTitle";
 import { backgroundTasksLabel } from "./backgroundTasksLabel";
 import "./backgroundTasks.css";
 
@@ -14,7 +15,7 @@ export function BackgroundTaskIndicator({ session }: { session: Session }) {
       className="rail-background-tasks"
       role="status"
       aria-label={label}
-      data-tooltip={[label, ...tasks.map((task) => task.name)].join("\n")}
+      data-tooltip={[label, ...tasks.map(backgroundTaskTitle)].join("\n")}
       data-tooltip-side="right"
     >
       <TerminalIcon />

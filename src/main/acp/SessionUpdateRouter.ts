@@ -28,6 +28,7 @@ type RouterDeps = {
   endReplay: () => void;
   /** Model/effort and other config options changed (e.g. `/model`). */
   onConfigOptions: (options: acp.SessionConfigOption[]) => void;
+  onNotice: (notice: { title: string; description?: string | null }) => void;
   /** The AcpSession that owns these updates, so subagent session ids route back to it. */
   owner: Parameters<typeof sessionRoutes.register>[1];
 };
@@ -78,6 +79,9 @@ export class SessionUpdateRouter {
       onTitle: (title) => deps.callbacks().onTitle(title),
       onPromptSuggestion: (text) => {
         if (sessionId === deps.owner.sessionId && deps.mirroring()) deps.callbacks().onPromptSuggestion?.(text);
+      },
+      onNotice: (notice) => {
+        if (sessionId === deps.owner.sessionId && deps.mirroring()) deps.onNotice(notice);
       },
       onOutput: (output) => {
         if (!claude || (sessionId === deps.owner.sessionId && deps.mirroring())) {
