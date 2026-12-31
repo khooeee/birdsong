@@ -222,6 +222,29 @@ test("a message its agent never gets stays in the transcript, and Stop calls off
   assert.equal((await session()).status, "ready");
 });
 
+test("a phone sees CPU and memory use, and which session it goes to", async () => {
+  const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
+  const at = (path) => `http://127.0.0.1:${controlPort}${path}`;
+  const { unpinned: [{ id }] } = await (await fetch(at("/sessions"), { headers })).json();
+  const command = JSON.stringify({ command: "while :; do :; done" });
+  assert.equal((await fetch(at(`/sessions/${id}/shell`), { method: "POST", headers, body: command })).status, 200);
+  const stream = await fetch(at("/events"), { headers, signal: AbortSignal.timeout(10_000) });
+  let text = "";
+  let load;
+  for await (const chunk of stream.body.pipeThrough(new TextDecoderStream())) {
+    text += chunk;
+    load = /^event: systemLoad\ndata: (.*)\n\n/m.exec(text)?.[1];
+    if (load) break;
+  }
+  await fetch(at(`/sessions/${id}/cancel`), { method: "POST", headers });
+  const { cpu, memory, rows } = JSON.parse(load);
+  assert.ok(cpu.percent > 0 && cpu.percent <= 100);
+  assert.ok(memory.percent > 0 && memory.percent <= 100 && memory.usedBytes < memory.totalBytes);
+  assert.deepEqual(rows.map(({ kind }) => kind), ["session", "birdsong", "other"]);
+  assert.equal(rows[0].sessionId, id);
+  assert.ok(rows[0].cpuPercent > 0 && rows[0].memoryBytes > 0 && rows[1].memoryBytes > 0);
+});
+
 test("told to stop, it saves and exits cleanly", async () => {
   assert.match(await run("stop"), /Stopped/);
   assert.equal(server.exitCode, 0);

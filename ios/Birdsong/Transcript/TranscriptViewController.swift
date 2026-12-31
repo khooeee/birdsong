@@ -207,7 +207,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
             pullRequests.update(session.pullRequestUrls, refreshMenu: true)
         case .iosKeybindings:
             (navigationController as? SessionNavigationController)?.refreshKeybindings()
-        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates:
+        case .turnDetail, .turnGone, .findProgress, .findChunk, .findDone, .agentUpdates, .systemLoad:
             break
         }
     }

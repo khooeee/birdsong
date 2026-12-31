@@ -58,6 +58,7 @@ import com.khooeee.birdsong.sessions.SnoozeSessionDialog
 import com.khooeee.birdsong.sessions.StopHomeDialog
 import com.khooeee.birdsong.sessions.moveActiveToRecent
 import com.khooeee.birdsong.sessions.tagsInUse
+import com.khooeee.birdsong.systemload.SystemLoadDialog
 import com.khooeee.birdsong.ui.rememberTextScale
 import com.khooeee.birdsong.ui.theme.Spacing
 import com.khooeee.birdsong.usage.UsageDialog
@@ -88,6 +89,7 @@ fun MainScreen(
     val railMode by model.railMode.collectAsStateWithLifecycle()
     val keybindings by model.keybindings.collectAsStateWithLifecycle()
     val snoozeTypes by model.snoozeTypes.collectAsStateWithLifecycle()
+    val systemLoad by model.systemLoad.collectAsStateWithLifecycle()
     val gitHubHosts by model.gitHubHosts.collectAsStateWithLifecycle()
     val tappedSession by requests.sessionId.collectAsState()
     var filter by rememberSaveable(stateSaver = SessionFilter.Saver) { mutableStateOf(SessionFilter()) }
@@ -97,6 +99,7 @@ fun MainScreen(
     var findingHistory by remember { mutableStateOf(false) }
     var showingUsage by remember { mutableStateOf(false) }
     var showingAgentHealth by remember { mutableStateOf(false) }
+    var showingSystemLoad by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Session?>(null) }
     var tagging by remember { mutableStateOf<Session?>(null) }
     var runningWorkflow by remember { mutableStateOf<Session?>(null) }
@@ -153,7 +156,7 @@ fun MainScreen(
     val currentKeybindings by rememberUpdatedState(keybindings)
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
-        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth &&
+        shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth && !showingSystemLoad &&
             renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null &&
             !confirmStopHome,
     )
@@ -190,6 +193,7 @@ fun MainScreen(
                     onFindHistory = { findingHistory = true },
                     onShowUsage = { showingUsage = true },
                     onShowAgentHealth = { showingAgentHealth = true },
+                    onShowSystemLoad = { showingSystemLoad = true },
                     onRename = { renaming = it },
                     onTags = { tagging = it },
                     onRunWorkflow = { runningWorkflow = it },
@@ -250,6 +254,17 @@ fun MainScreen(
     }
     if (showingUsage) UsageDialog(model.client, onDismiss = { showingUsage = false })
     if (showingAgentHealth) AgentHealthDialog(model.client, onDismiss = { showingAgentHealth = false })
+    systemLoad?.takeIf { showingSystemLoad }?.let { load ->
+        SystemLoadDialog(
+            load,
+            onOpen = {
+                showingSystemLoad = false
+                model.select(it)
+                model.setRailMode(RailMode.Sessions)
+            },
+            onDismiss = { showingSystemLoad = false },
+        )
+    }
     renaming?.let { session -> RenameDialog(model.client, session, onDismiss = { renaming = null }) }
     tagging?.let { session ->
         SessionTagsDialog(model.client, session, list?.all.orEmpty().tagsInUse(), onDismiss = { tagging = null })

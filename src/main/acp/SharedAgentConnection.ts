@@ -11,6 +11,11 @@ export abstract class SharedAgentConnection {
   private connectionOwner: SharedAgentConnection | null = null;
   private connectionUsers = 1;
 
+  /** The agent process, which fork siblings share; undefined until it starts. */
+  get pid(): number | undefined {
+    return (this.connectionOwner ?? this).proc?.pid;
+  }
+
   /** The agent process exited or its ACP pipe closed (e.g. killed outside Birdsong). */
   get connectionClosed(): boolean {
     return this.connection?.signal?.aborted === true;

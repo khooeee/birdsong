@@ -71,6 +71,7 @@ final class SessionListViewController: UIViewController {
         )
         navigationItem.rightBarButtonItems = barItems.items
         newSessionItem = barItems.newSession
+        contentView.loadButton.addAction(UIAction { [weak self] _ in self?.showSystemLoad() }, for: .primaryActionTriggered)
         contentView.searchBar.delegate = self
         contentView.unreadOnlyButton.addAction(UIAction { [weak self] action in
             guard let self, let button = action.sender as? UIButton else { return }
@@ -94,12 +95,16 @@ final class SessionListViewController: UIViewController {
         voiced = VoicedSessionTracker(voice: voice) { [weak self] rows in self?.applySnapshot(changed: rows) }
         subscription.onEvent = { [weak self] event in
             if case .sessions(let list) = event { self?.apply(list) }
+            if case .systemLoad(let load) = event { self?.contentView.loadButton.show(load) }
         }
         subscription.onState = { [weak self] state in
             self?.connection = state
             // Starting a session needs the Mac; keep the button off while it can't be reached.
             self?.newSessionItem?.isEnabled = !state.unreachable
-            if case .offline = state { self?.collectionView.refreshControl?.endRefreshing() }
+            if case .offline = state {
+                self?.collectionView.refreshControl?.endRefreshing()
+                self?.contentView.loadButton.show(nil)
+            }
             self?.updateEmptyState()
         }
     }
@@ -134,6 +139,12 @@ final class SessionListViewController: UIViewController {
 
     private func showSheet(_ makeController: (BirdsongClient) -> UIViewController) {
         present(UINavigationController(rootViewController: makeController(client)), animated: true)
+    }
+
+    private func showSystemLoad() {
+        showSheet { [weak self] client in
+            SystemLoadViewController(client: client, load: self?.contentView.loadButton.load) { id in self?.reveal(sessionId: id) }
+        }
     }
 
     private func showFindInHistory() {

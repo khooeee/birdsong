@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khooeee.birdsong.model.Session
 import com.khooeee.birdsong.network.StreamState
 import com.khooeee.birdsong.root.RailMode
+import com.khooeee.birdsong.systemload.SystemLoadMeter
 import com.khooeee.birdsong.ui.PullableEmptyState
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -45,6 +46,7 @@ fun SessionListPane(
     onFindHistory: () -> Unit,
     onShowUsage: () -> Unit,
     onShowAgentHealth: () -> Unit,
+    onShowSystemLoad: () -> Unit,
     onRename: (Session) -> Unit,
     onTags: (Session) -> Unit,
     onRunWorkflow: (Session) -> Unit,
@@ -58,6 +60,7 @@ fun SessionListPane(
     val list by model.list.collectAsStateWithLifecycle()
     val connection by model.connection.collectAsStateWithLifecycle()
     val selectedId by model.selectedId.collectAsStateWithLifecycle()
+    val systemLoad by model.systemLoad.collectAsStateWithLifecycle()
     val groups = remember(list) { list?.all.orEmpty().snoozeGroups() }
 
     Column(modifier) {
@@ -78,6 +81,7 @@ fun SessionListPane(
                 snoozeGroups = groups,
                 onWakeSnoozeGroup = model.actions::wakeSnoozeGroup,
             )
+            systemLoad?.takeUnless { connection.unreachable }?.let { SystemLoadMeter(it, onShowSystemLoad) }
             connection.notice?.takeIf { list != null }?.let {
                 Text(
                     it,

@@ -17,6 +17,7 @@ const api: BirdsongApi = {
   consumeCodexResetCredit: (creditId) => invoke("usage:consumeCodexReset", creditId),
   readAgentHealth: (agent) => invoke("agentHealth:read", agent),
   updateAgentCli: (agent) => invoke("agentHealth:update", agent),
+  readSystemLoad: () => invoke("systemLoad:read"),
   startSessionDraft: (id, agent, cwd, mcpServersOff) =>
     invoke("sessionDraft:start", id, agent, cwd, mcpServersOff),
   selectSessionDraftConfig: (id, category, value) => invoke("sessionDraft:select", id, category, value),

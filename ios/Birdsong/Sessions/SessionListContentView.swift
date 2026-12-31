@@ -1,6 +1,7 @@
 import UIKit
 
 final class SessionListContentView: UIView {
+    let loadButton = SystemLoadButton()
     let searchBar = UISearchBar()
     let tagFilterButton = TagFilterButton()
     let unreadOnlyButton = UIButton.unreadOnlyToggle()
@@ -26,18 +27,21 @@ final class SessionListContentView: UIView {
         collectionView.alwaysBounceVertical = true
 
         let filterButtons = UIStackView(arrangedSubviews: [tagFilterButton, unreadOnlyButton])
-        for subview in [searchBar, filterButtons, emptyState, collectionView] {
+        let filterRow = UIStackView(arrangedSubviews: [searchBar, filterButtons])
+        filterRow.alignment = .center
+        filterButtons.setContentHuggingPriority(.required, for: .horizontal)
+        let header = UIStackView(arrangedSubviews: [loadButton, filterRow])
+        header.axis = .vertical
+        for subview in [header, emptyState, collectionView] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             addSubview(subview)
         }
         keyboardLayoutGuide.usesBottomSafeArea = false
         NSLayoutConstraint.activate([
-            searchBar.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
-            searchBar.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 8),
-            searchBar.trailingAnchor.constraint(equalTo: filterButtons.leadingAnchor),
-            filterButtons.centerYAnchor.constraint(equalTo: searchBar.centerYAnchor),
-            filterButtons.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -12),
-            collectionView.topAnchor.constraint(equalTo: searchBar.bottomAnchor),
+            header.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
+            header.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 8),
+            header.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -12),
+            collectionView.topAnchor.constraint(equalTo: header.bottomAnchor),
             collectionView.leadingAnchor.constraint(equalTo: leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor),

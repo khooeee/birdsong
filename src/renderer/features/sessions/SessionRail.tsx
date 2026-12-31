@@ -1,4 +1,5 @@
 import { RailModeBar } from "../explorer/RailModeBar";
+import { SystemLoadMeter } from "../systemLoad/SystemLoadMeter";
 import { RailTopBar } from "./RailTopBar";
 import { SessionList, type SessionListProps } from "./SessionList";
 import { startRailResize } from "./startRailResize";
@@ -8,7 +9,7 @@ import "./sessionRailRow.css";
 import "./sessionSpinner.css";
 import "./sessionRailPin.css";
 
-/** Left rail: mode icons, then the computer's name with the action icons, then the session list. */
+/** Left rail: mode icons, then the computer's name with the action icons, its CPU and memory use, then the session list. */
 export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () => void }) {
   const sessions = [...props.pinned, ...props.unpinned];
   return (
@@ -22,6 +23,7 @@ export function SessionRail({ onAdd, ...props }: SessionListProps & { onAdd: () 
       />
       <RailModeBar hasSessions={props.pinned.length + props.unpinned.length > 0} />
       <RailTopBar onAdd={onAdd} groups={snoozeGroups(sessions)} />
+      <SystemLoadMeter onSelect={props.onSelect} />
       <SessionList {...props} />
     </aside>
   );

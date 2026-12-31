@@ -9,6 +9,7 @@ import { remoteKeybindings } from "./remoteKeybindings";
 import { remoteSessionList } from "./remoteSessionList";
 import { toRemoteTurn } from "./toRemoteTurn";
 import { SseStream } from "./SseStream";
+import { SystemLoadStreams } from "./SystemLoadStreams";
 import { TurnDetailHub } from "./TurnDetailHub";
 
 /** Rail updates come in bursts (status, usage, bumps); one per window is plenty for a phone. */
@@ -23,6 +24,7 @@ export class RemoteEventHub {
   readonly turnDetails: TurnDetailHub;
   readonly agentUpdates = new AgentUpdateStreams();
   private listStreams = new Set<SseStream>();
+  private readonly systemLoad: SystemLoadStreams;
   private transcriptStreams = new Map<string, Set<SseStream>>();
   private pendingTurns = new Map<string, Map<string, TranscriptTurn>>();
   private listTimer: NodeJS.Timeout | null = null;
@@ -30,17 +32,22 @@ export class RemoteEventHub {
 
   constructor(private sessions: SessionManager) {
     this.turnDetails = new TurnDetailHub(sessions);
+    this.systemLoad = new SystemLoadStreams(() => sessions.systemLoad.read());
     sessions.subscribe(this.onEvent);
   }
 
   /** `GET /events`: the rail now, then on every change. */
   openList(req: IncomingMessage, res: ServerResponse): void {
-    const stream = new SseStream(req, res, () => this.listStreams.delete(stream));
+    const stream = new SseStream(req, res, () => {
+      this.listStreams.delete(stream);
+      this.systemLoad.remove(stream);
+    });
     this.listStreams.add(stream);
     this.sendSnoozeTypes([stream]);
     this.sendGithubHosts([stream]);
     stream.send("sessions", remoteSessionList(this.sessions.list()));
     this.sendKeybindings([stream]);
+    this.systemLoad.add(stream);
   }
 
   /** `GET /sessions/:id/events`: recent turns now (or from `aroundTurnId` if older), then each turn as it streams. */

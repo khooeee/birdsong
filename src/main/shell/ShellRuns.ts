@@ -16,6 +16,12 @@ export class ShellRuns {
     };
   }
 
+  /** Every running command's process, with its session. */
+  pids(): [sessionId: string, pid: number | undefined][] {
+    return [...this.running].flatMap(([sessionId, shells]) =>
+      [...shells].map(({ pid }): [string, number | undefined] => [sessionId, pid]));
+  }
+
   /** Stop the session's running commands; false when none was left to stop. */
   stop(sessionId: string): boolean {
     let stopped = false;
