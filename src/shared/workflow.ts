@@ -11,9 +11,10 @@ export interface WorkflowPromptStep {
   agent?: AgentKind;
   /** Pin the new session in the rail. Defaults to true. */
   pin?: boolean;
-  /** Optional ACP choices for a new session. Omit either to use the agent's default. */
+  /** Optional ACP choices for a new session. Omit any to use the agent's default. */
   modelValue?: string;
   effortValue?: string;
+  speedValue?: string;
   /** What the agent may say the step ended as, for If and Repeat steps to match. */
   outcomes?: string[];
   /** Birdsong asks the user to approve the result before advancing. */

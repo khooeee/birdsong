@@ -23,6 +23,8 @@ type Draft = {
   unwatchCommands: () => void;
   ready: boolean;
   updating: boolean;
+  /** The speed to use with any model that offers it, since switching models can hide the choice. */
+  speedValue?: string;
 };
 
 function draftOptions(acp: AcpSession) {
@@ -55,7 +57,7 @@ export class NewSessionDraft {
 
   /** Phones and workflow steps can ask independently, including several steps with the same agent. */
   async preview(agent: AgentKind, cwd: string, config: SessionModelConfig, off = getAppSettings().lastMcpServersOff) {
-    const key = JSON.stringify([agent, cwd, config.modelValue, config.effortValue, off]);
+    const key = JSON.stringify([agent, cwd, config.modelValue, config.effortValue, config.speedValue, off]);
     const pending = this.previews.get(key);
     if (pending) return pending;
     const request = this.loadPickers(agent, cwd, config, off);
@@ -75,6 +77,8 @@ export class NewSessionDraft {
       const current = acp.config.snapshot();
       if (config.modelValue !== undefined && config.modelValue !== current?.modelValue) return;
       if (config.effortValue !== undefined && config.effortValue !== current?.effortValue) return;
+      // A model without speeds reports none, so only another speed needs a fresh session.
+      if (config.speedValue !== undefined && current?.speedValue && config.speedValue !== current.speedValue) return;
       return pickers(acp);
     });
     if (ready) return ready;
@@ -90,13 +94,13 @@ export class NewSessionDraft {
 
   /** Apply explicit choices before publishing the session or sending its first prompt. */
   async prepare(input: CreateSessionInput, off: string[]): Promise<AcpSession | null> {
-    const { agent, cwd, draftId, modelValue, effortValue } = input;
+    const { agent, cwd, draftId, modelValue, effortValue, speedValue } = input;
     if (draftId) return this.claim(draftId, agent, cwd, off);
-    if (modelValue === undefined && effortValue === undefined) return null;
+    if (modelValue === undefined && effortValue === undefined && speedValue === undefined) return null;
     const warm = sameNameSet(off, getAppSettings().lastMcpServersOff) ? this.warm.take(agent, cwd) : null;
     const acp = warm && (await warm.started) ? warm.acp : this.open(agent, cwd, off);
     try {
-      await this.configure(acp, { modelValue, effortValue });
+      await this.configure(acp, { modelValue, effortValue, speedValue });
       const current = acp.config.snapshot();
       if (modelValue !== undefined && current?.modelValue !== modelValue) {
         throw new Error(`Model "${modelValue}" is no longer available for ${agent}.`);
@@ -104,6 +108,7 @@ export class NewSessionDraft {
       if (effortValue !== undefined && current?.effortValue !== effortValue) {
         throw new Error(`Effort "${effortValue}" is no longer available for this model.`);
       }
+      // A speed the model no longer offers is left out: the work still gets done.
       if (input.rememberConfig) rememberAgentConfig(agent, current);
       return acp;
     } catch (error) {
@@ -145,13 +150,15 @@ export class NewSessionDraft {
     const unwatchCommands = acp.watchSlashCommands((commands) =>
       this.send("sessionDraft:commands", { id, commands: [...commands] }));
     const draft: Draft = { id, view, acp, unwatchCommands, ready: false, updating: false };
+    const last = getAppSettings().lastAgentConfig?.[agent] ?? null;
+    draft.speedValue = last?.speedValue;
     this.drafts.set(id, draft);
     const gone = () => this.drafts.get(id) !== draft || acp.connectionClosed;
     try {
       await (warm ? warm.ready : acp.start({ quiet: true }));
       if (gone()) throw new Error("Agent session closed");
-      // Preselect the agent's last model and effort; a choice it no longer offers keeps its default.
-      await acp.config.restore(getAppSettings().lastAgentConfig?.[agent] ?? null).catch(() => undefined);
+      // Preselect the agent's last model, effort and speed; a choice it no longer offers keeps its default.
+      await acp.config.restore(last).catch(() => undefined);
       if (gone()) throw new Error("Agent session closed");
       draft.ready = true;
       return draftChoices(acp);
@@ -170,6 +177,8 @@ export class NewSessionDraft {
     draft.updating = true;
     try {
       if (option.currentValue !== value) await draft.acp.config.set(option.id, value);
+      if (category === "speed") draft.speedValue = value;
+      if (category === "model") await draft.acp.config.restore({ speedValue: draft.speedValue });
       return draftChoices(draft.acp);
     } finally {
       draft.updating = false;

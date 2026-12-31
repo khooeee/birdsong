@@ -84,8 +84,9 @@ export class SessionAgents {
         });
       } else {
         // A handoff opening a fresh agent session uses the same preferences as the New Session dialog.
+        // Not the speed: a switch can happen by itself (Auto continue), and must not start spending faster.
         const preferredConfig = managed?.handoffPending && !session.modelConfig
-          ? getAppSettings().lastAgentConfig?.[session.agent]
+          ? { ...getAppSettings().lastAgentConfig?.[session.agent], speedValue: undefined }
           : undefined;
         await acp.start({ preferredConfig });
       }

@@ -36,6 +36,7 @@ async function startSession(sessions: Sessions, job: CronJob & { target: "new" }
       agent: job.agent,
       modelValue: job.modelValue,
       effortValue: job.effortValue,
+      speedValue: job.speedValue,
       cwd: job.cwd,
       title: job.title === undefined ? job.workflow : formatCronTitle(job.title, at),
       workflow: job.workflow,

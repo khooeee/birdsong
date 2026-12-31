@@ -17,8 +17,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 
 /**
- * The model and effort [agent] starts with in New Session, from its last choices on the Mac. The model determines
- * which efforts are available, so picking one asks the Mac again. Picking an effort needs no round trip.
+ * The model, effort and speed [agent] starts with in New Session, from its last choices on the Mac. The model determines
+ * which efforts and speeds are available, so picking one asks the Mac again. Picking either of those needs no round trip.
  */
 @Stable
 class NewSessionConfig(private val client: BirdsongClient, private val agent: SessionAgent) {
@@ -26,6 +26,13 @@ class NewSessionConfig(private val client: BirdsongClient, private val agent: Se
         private set
     var effort by mutableStateOf<ConfigOption?>(null)
         private set
+
+    /** Null when the model has no speeds. */
+    var speed by mutableStateOf<ConfigOption?>(null)
+        private set
+
+    /** Kept across models, since one without speeds hides the choice. */
+    private var pickedSpeed: String? = null
 
     /** The picked model, until the Mac answers with its efforts. */
     var pendingModel by mutableStateOf<String?>(null)
@@ -45,6 +52,11 @@ class NewSessionConfig(private val client: BirdsongClient, private val agent: Se
 
     fun pickEffort(value: String) {
         effort = effort?.copy(currentValue = value)
+    }
+
+    fun pickSpeed(value: String) {
+        pickedSpeed = value
+        speed = speed?.copy(currentValue = value)
     }
 
     /** Loads the choices for a folder and MCP servers, then again for each picked model, until cancelled. */
@@ -70,7 +82,7 @@ class NewSessionConfig(private val client: BirdsongClient, private val agent: Se
             if (e is ServerError && e.status == 404 && e.serverMessage == "Not found") {
                 available = false
             } else {
-                error = "Couldn't load the model and effort. ${e.message.orEmpty()}"
+                error = "Couldn't load the model, effort and speed. ${e.message.orEmpty()}"
             }
         }
         // Skipped when cancelled: the next follow() has already taken over these. A model picked meanwhile, from a menu
@@ -92,6 +104,9 @@ class NewSessionConfig(private val client: BirdsongClient, private val agent: Se
                 newEffort?.groups.orEmpty().any { group -> group.choices.any { it.value == value } }
         }
         effort = if (kept != null) newEffort?.copy(currentValue = kept) else newEffort
+        val newSpeed = pickers.options.firstOrNull { it.category == ConfigCategory.Speed.raw }
+        val offered = newSpeed?.groups.orEmpty().any { group -> group.choices.any { it.value == pickedSpeed } }
+        speed = if (offered) newSpeed?.copy(currentValue = pickedSpeed.orEmpty()) else newSpeed
         model = newModel
     }
 }

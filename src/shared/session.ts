@@ -14,12 +14,17 @@ export interface SessionUsage {
   cost?: { amount: number; currency: string };
 }
 
-/** Display names and restorable ACP values of the current model and reasoning effort. */
+/** Display names and restorable ACP values of the current model, reasoning effort and speed. */
 export interface SessionModelConfig {
   model?: string;
   effort?: string;
+  /** Absent when the model has no speeds to choose from. */
+  speed?: string;
   modelValue?: string;
   effortValue?: string;
+  speedValue?: string;
+  /** A speed above the standard one, which costs more. */
+  faster?: boolean;
 }
 
 export interface SlashCommand {

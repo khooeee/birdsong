@@ -8,6 +8,7 @@ export interface CreateSessionInput {
   /** ACP choices to apply before the first prompt when there is no live draft. */
   modelValue?: string;
   effortValue?: string;
+  speedValue?: string;
   /** A user's pick on a paired phone becomes the next New Session default. */
   rememberConfig?: boolean;
   title?: string;

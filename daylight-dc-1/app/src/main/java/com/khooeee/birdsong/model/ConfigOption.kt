@@ -1,6 +1,6 @@
 package com.khooeee.birdsong.model
 
-/** One of the agent's select settings: the model, its effort, or a per-model setting. */
+/** One of the agent's select settings: the model, its effort, its speed, or a per-model setting. */
 data class ConfigOption(
     val id: String,
     val name: String,

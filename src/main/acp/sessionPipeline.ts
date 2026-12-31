@@ -58,6 +58,7 @@ export function sessionPipeline(deps: Deps) {
     sessionCallbacks().onToolCall?.(tool);
   });
   const config = new SessionConfigOptions({
+    agent: deps.agent,
     connection: deps.connection,
     sessionId: deps.sessionId,
     onModelConfig: (config) => sessionCallbacks().onModelConfig(config),

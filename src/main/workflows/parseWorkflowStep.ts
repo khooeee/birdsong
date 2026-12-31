@@ -42,8 +42,8 @@ function parseActionStep(value: unknown): WorkflowActionStep {
   }
   if (value.kind !== "prompt") throw new Error(`unknown step ${JSON.stringify(value.kind)}`);
   if (value.agent !== undefined && !isAgentKind(value.agent)) throw new Error(`unknown agent ${JSON.stringify(value.agent)}`);
-  if (!value.agent && (value.modelValue !== undefined || value.effortValue !== undefined)) {
-    throw new Error("model and effort require a new agent session");
+  if (!value.agent && [value.modelValue, value.effortValue, value.speedValue].some((choice) => choice !== undefined)) {
+    throw new Error("model, effort and speed require a new agent session");
   }
   return {
     id,

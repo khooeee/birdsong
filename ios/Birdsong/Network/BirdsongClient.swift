@@ -15,6 +15,7 @@ final class BirdsongClient: Sendable {
         let mcpServersOff: [String]?
         let modelValue: String?
         let effortValue: String?
+        let speedValue: String?
     }
 
     private struct ContinueBody: Encodable {
@@ -94,7 +95,7 @@ final class BirdsongClient: Sendable {
     func createSession(
         agent: SessionAgent, cwd: String, pin: Bool, createFolder: Bool = false,
         prompt: String? = nil, shell: String? = nil, title: String? = nil,
-        mcpServersOff: [String]? = nil, modelValue: String? = nil, effortValue: String? = nil
+        mcpServersOff: [String]? = nil, modelValue: String? = nil, effortValue: String? = nil, speedValue: String? = nil
     ) async throws -> Session {
         if let demo {
             return await demo.create(agent: agent, folder: cwd, pinned: pin, title: title, prompt: shell.map { "!" + $0 } ?? prompt)
@@ -103,7 +104,7 @@ final class BirdsongClient: Sendable {
             agent: agent.rawValue, cwd: cwd, pin: pin, createFolder: createFolder,
             prompt: prompt, shell: shell, title: title,
             autoTitle: agent.generatesTitles && title == nil,
-            mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue
+            mcpServersOff: mcpServersOff, modelValue: modelValue, effortValue: effortValue, speedValue: speedValue
         )
         return try await sendJSON(config.jsonRequest(["sessions"], body: body), as: Session.self)
     }

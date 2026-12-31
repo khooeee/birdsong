@@ -1,6 +1,6 @@
 import UIKit
 
-/// Menu items for a model or effort picker: a checked current choice, headed groups, and per-model settings.
+/// Menu items for a model, effort or speed picker: a checked current choice, headed groups, and per-model settings.
 @MainActor
 enum ConfigMenuItems {
     typealias Pick = (_ configId: String, _ value: String) -> Void

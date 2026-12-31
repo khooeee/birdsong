@@ -103,7 +103,8 @@ export async function handleControlRequest(
 
     if (method === "POST" && pathname === "/session-config") {
       const { agent, cwd, mcpServersOff, modelValue } = parseCreateSession(await readJson(req));
-      const config = modelValue === undefined ? sessions.getSettings().lastAgentConfig?.[agent] : { modelValue };
+      const last = sessions.getSettings().lastAgentConfig?.[agent];
+      const config = modelValue === undefined ? last : { modelValue, speedValue: last?.speedValue };
       return sendJson(res, 200, await sessions.newSessionDraft.preview(agent, cwd, config ?? {}, mcpServersOff));
     }
 

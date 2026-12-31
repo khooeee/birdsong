@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.ConfigOption
 import com.khooeee.birdsong.transcript.ConfigChoiceItems
 
-/** New Session's Model and Effort menus, side by side. */
+/** New Session's Model, Effort and Speed menus, side by side. Speed shows only for models that have one. */
 @Composable
 fun NewSessionConfigFields(config: NewSessionConfig, enabled: Boolean) {
     if (!config.available) return
@@ -35,6 +35,7 @@ fun NewSessionConfigFields(config: NewSessionConfig, enabled: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Field("Model", config.model, config, enabled, Modifier.weight(1f), config::pickModel)
             Field("Effort", config.effort, config, enabled, Modifier.weight(1f), config::pickEffort)
+            if (config.speed != null) Field("Speed", config.speed, config, enabled, Modifier.weight(1f), config::pickSpeed)
         }
         config.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }

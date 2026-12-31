@@ -37,7 +37,7 @@ export interface AppSettings extends HistoryLimits {
   lastPin: boolean;
   /** MCP servers turned off in the new session modal last time; every new session leaves them out. */
   lastMcpServersOff: string[];
-  /** Model and effort each agent last created a session with from the new session modal. */
+  /** Model, effort and speed each agent last created a session with from the new session modal. */
   lastAgentConfig: Partial<Record<AgentKind, SessionModelConfig>>;
   /** Whether each agent steered on its last connection; absent until it first connects. */
   agentSteering: Partial<Record<AgentKind, boolean>>;

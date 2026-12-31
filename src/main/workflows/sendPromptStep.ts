@@ -25,6 +25,7 @@ export async function sendPromptStep(
       agent: step.agent,
       modelValue: step.modelValue,
       effortValue: step.effortValue,
+      speedValue: step.speedValue,
       cwd: session.cwd,
       cron: session.cron,
       title: `${run.workflow.name}: ${workflowStepLabel(step)}`,

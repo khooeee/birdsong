@@ -21,6 +21,8 @@ export type CronJob = {
     /** Checked against the agent's choices when a run starts. Missing means its defaults. */
     modelValue?: string;
     effortValue?: string;
+    /** Ignored when the model no longer offers it. */
+    speedValue?: string;
     /** Absolute, with a leading `~` expanded. */
     cwd: string;
     /** Pin each run's new session. Missing in crons.json means false. */

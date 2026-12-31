@@ -1,6 +1,6 @@
 import Foundation
 
-/// One of the agent's select settings: the model, its effort, or a per-model setting.
+/// One of the agent's select settings: the model, its effort, its speed, or a per-model setting.
 struct ConfigOption: Decodable, Sendable {
     struct Choice: Decodable, Sendable {
         let value: String

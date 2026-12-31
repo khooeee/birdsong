@@ -1,6 +1,6 @@
 import UIKit
 
-/// The model determines which efforts are available. Picking an effort needs no round trip.
+/// The model determines which efforts and speeds are available. Picking either needs no round trip.
 final class NewSessionConfigView: UIStackView {
     private struct Source: Equatable {
         let agent: SessionAgent
@@ -11,16 +11,27 @@ final class NewSessionConfigView: UIStackView {
     private let client: BirdsongClient
     private let modelButton = UIButton.formMenu(label: "Model")
     private let effortButton = UIButton.formMenu(label: "Effort")
+    private let speedButton = UIButton.formMenu(label: "Speed")
+    private let speedColumn = UIStackView()
     private let errorLabel = FormErrorLabel()
     private var source: Source?
     private var request: Task<Void, Never>?
     private var model: ConfigOption?
     private var effort: ConfigOption?
+    private var speed: ConfigOption?
+    /// Kept across models, since one without speeds hides the choice.
+    private var pickedSpeed: String?
     private var pendingModel: String?
 
     var onUpdate: (() -> Void)?
     var modelValue: String? { model?.currentValue }
     private(set) var effortValue: String?
+    /// Nil when the model has no speeds.
+    var speedValue: String? {
+        guard let speed else { return nil }
+        let offered = speed.groups.flatMap(\.choices).contains { $0.value == pickedSpeed }
+        return offered ? pickedSpeed : speed.currentValue
+    }
     var isUpdating: Bool { pendingModel != nil && request != nil }
 
     init(client: BirdsongClient) {
@@ -31,12 +42,16 @@ final class NewSessionConfigView: UIStackView {
         let row = UIStackView()
         row.spacing = 8
         row.distribution = .fillEqually
-        for (label, button) in [("Model", modelButton), ("Effort", effortButton)] {
+        let columns = [
+            ("Model", modelButton, UIStackView()), ("Effort", effortButton, UIStackView()), ("Speed", speedButton, speedColumn),
+        ]
+        for (label, button, column) in columns {
             button.configuration?.titleLineBreakMode = .byTruncatingTail
             let height = button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
             height.priority = .defaultHigh
             height.isActive = true
-            let column = UIStackView(arrangedSubviews: [UILabel.formLabel(label), button])
+            column.addArrangedSubview(UILabel.formLabel(label))
+            column.addArrangedSubview(button)
             column.axis = .vertical
             column.spacing = 8
             row.addArrangedSubview(column)
@@ -57,6 +72,8 @@ final class NewSessionConfigView: UIStackView {
             model = nil
             effort = nil
             effortValue = nil
+            speed = nil
+            pickedSpeed = nil
             pendingModel = nil
         }
         source = next
@@ -107,6 +124,7 @@ final class NewSessionConfigView: UIStackView {
         let sameModel = newModel?.currentValue == modelValue
         model = newModel
         effort = pickers.options.first { $0.category == ConfigCategory.effort.rawValue }
+        speed = pickers.options.first { $0.category == ConfigCategory.speed.rawValue }
         let choices = effort?.groups.flatMap(\.choices) ?? []
         if !sameModel || !choices.contains(where: { $0.value == effortValue }) {
             effortValue = effort?.currentValue
@@ -122,6 +140,11 @@ final class NewSessionConfigView: UIStackView {
         }
         show(effort, value: effortValue, on: effortButton) { [weak self] value in
             self?.effortValue = value
+            self?.update()
+        }
+        speedColumn.isHidden = speed == nil
+        show(speed, value: speedValue, on: speedButton) { [weak self] value in
+            self?.pickedSpeed = value
             self?.update()
         }
         onUpdate?()

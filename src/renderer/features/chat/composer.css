@@ -96,6 +96,7 @@
   background: none;
 }
 
+.composer-meta-pick.highlighted,
 .composer-meta-pick:hover {
   color: var(--accent-text);
 }

@@ -21,7 +21,7 @@ interface Props {
 }
 
 /**
- * A model or effort list with a filter box, open while mounted. Escape or a click outside dismisses it.
+ * A model, effort or speed list with a filter box, open while mounted. Escape or a click outside dismisses it.
  * Closing it from the keyboard or with a pick returns focus to where it was.
  */
 export function ChoicePopup({ kind, source, rows, value, onPick, onDismiss, children }: Props) {
@@ -114,7 +114,11 @@ export function ChoicePopup({ kind, source, rows, value, onPick, onDismiss, chil
               onClick={() => pick(row)}
             >
               <span className="choice-popup-check" aria-hidden="true">{row.value === value ? "✓" : ""}</span>
-              <span className="choice-popup-name">{row.name}</span>
+              <span className="choice-popup-name">
+                {row.name}
+                {/* What a speed costs has to be seen before picking it. */}
+                {kind === "speed" && row.description && <span className="choice-popup-cost">{row.description}</span>}
+              </span>
             </li>
           </Fragment>
         ))}

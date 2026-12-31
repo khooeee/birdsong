@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatAgentError } from "../../../shared/formatAgentError";
 import type { SessionConfigSelect } from "../../../shared/sessionConfigSelect";
+import { choiceCategory } from "../choicePicker/choiceCategory";
 import type { ChoiceKind } from "../choicePicker/choiceKind";
 import { ChoicePopup } from "../choicePicker/ChoicePopup";
 import { choiceRows } from "../choicePicker/choiceRows";
@@ -11,15 +12,17 @@ interface Props {
   sessionId: string;
   kind: ChoiceKind;
   label: string;
+  /** Stands out, for a speed that costs more. */
+  highlighted?: boolean;
   onError: (message: string) => void;
 }
 
-/** Clickable model or effort label that opens the agent's choices with a filter box, as do their shortcuts. */
-export function ComposerConfigPick({ sessionId, kind, label, onError }: Props) {
+/** Clickable model, effort or speed label that opens the agent's choices with a filter box, as do the shortcuts of the first two. */
+export function ComposerConfigPick({ sessionId, kind, label, highlighted, onError }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const request = useRef<symbol | null>(null);
   const [selects, setSelects] = useState<SessionConfigSelect[] | null>(null);
-  const picker = selects?.find((option) => option.category === (kind === "model" ? "model" : "thought_level"));
+  const picker = selects?.find((option) => option.category === choiceCategory[kind]);
   const fail = (error: unknown) => onError(`Could not change ${label}: ${formatAgentError(error)}`);
 
   const close = () => {
@@ -59,7 +62,7 @@ export function ComposerConfigPick({ sessionId, kind, label, onError }: Props) {
   return (
     <>
       {" · "}
-      <button ref={button} type="button" className="composer-meta-pick" onClick={toggle}>{label}</button>
+      <button ref={button} type="button" className={`composer-meta-pick${highlighted ? " highlighted" : ""}`} onClick={toggle}>{label}</button>
       {selects && picker && (
         <ChoicePopup kind={kind} source={button} rows={choiceRows(picker)} value={picker.currentValue}
           onPick={(value) => choose(picker.id, value)} onDismiss={() => setSelects(null)}>

@@ -12,6 +12,11 @@
   gap: 8px;
 }
 
+/* Model, effort and speed. Model names are the long ones. */
+.new-session-config:has(> label:nth-of-type(3)) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
 .new-session-config-error {
   grid-column: 1 / -1;
   color: var(--danger);

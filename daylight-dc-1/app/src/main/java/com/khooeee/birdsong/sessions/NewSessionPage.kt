@@ -126,6 +126,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                         agent, path, pin, createFolder, prompt, title, shell = command,
                         mcpServersOff = mcpServersOff,
                         modelValue = config.model?.currentValue, effortValue = config.effort?.currentValue,
+                        speedValue = config.speed?.currentValue,
                     )
                     if (session.status == Session.Status.Error) {
                         error = session.error ?: "The session failed to start."
