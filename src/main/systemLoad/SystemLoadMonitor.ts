@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import type { SystemLoad } from "../../shared/systemLoad";
+import { clampPercent } from "../../shared/clampPercent";
 import type { SessionState } from "../sessions/SessionState";
 import { percentLevel } from "./percentLevel";
 import { readCpuTimes, type CpuTimes } from "./readCpuTimes";
@@ -39,7 +40,7 @@ export class SystemLoadMonitor {
     }
     const [after, memory] = await Promise.all([takeReading(), readMemory()]);
     const totalMs = Math.max(1, after.cpu.totalMs - before.cpu.totalMs);
-    const cpuPercent = Math.round(Math.min(100, Math.max(0, (100 * (after.cpu.busyMs - before.cpu.busyMs)) / totalMs)));
+    const cpuPercent = Math.round(clampPercent((100 * (after.cpu.busyMs - before.cpu.busyMs)) / totalMs));
     this.last = after;
     this.load = {
       cpu: { percent: cpuPercent, level: percentLevel(cpuPercent) },

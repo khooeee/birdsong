@@ -14,10 +14,6 @@ struct ShareClient: Sendable {
         let errorDescription: String? = "Open Birdsong and allow sharing before sending."
     }
 
-    private struct UploadReply: Decodable {
-        let path: String
-    }
-
     let config: ServerConfig
     private let connection: HTTPConnection
 
@@ -52,10 +48,7 @@ struct ShareClient: Sendable {
 
     /// Saves `image` on the Mac and returns its path there, for the message.
     func uploadImage(_ image: PromptImage, sessionId: String) async throws -> String {
-        var request = config.request(["sessions", sessionId, "images"], method: "POST")
-        request.setValue(image.mimeType, forHTTPHeaderField: "Content-Type")
-        request.httpBody = image.data
-        return try await sendJSON(request, as: UploadReply.self).path
+        try await sendJSON(image.uploadRequest(config, sessionId: sessionId), as: PromptImage.Uploaded.self).path
     }
 
     /// Sends, or steers into the running turn where the agent supports it, as the composer does.

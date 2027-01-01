@@ -56,7 +56,7 @@ extension TranscriptViewController {
         let details = TurnDetailsViewController(
             client: client, sessionId: session.id, turnId: turnId, snoozeMenu: snoozeMenu, openAtEnd: openAtEnd
         )
-        present(UINavigationController(rootViewController: details), animated: true)
+        presentSheet(details)
     }
 
     private func presentImage(_ name: String, siblings: [String]) {

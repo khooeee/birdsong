@@ -7,14 +7,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import com.khooeee.birdsong.sessions.GitHubPullRequest
+import com.khooeee.birdsong.sessions.GitHubLink
 import com.khooeee.birdsong.sessions.GitHubSnoozeLink
 import com.khooeee.birdsong.sessions.LinkSnoozeMenu
 import com.khooeee.birdsong.ui.HoldableTextButton
 
 /** A pull request under the title: a text button that opens it, with a long-press menu. */
 @Composable
-internal fun SessionPullRequestLink(pr: GitHubPullRequest, modifier: Modifier = Modifier) {
+internal fun SessionPullRequestLink(pr: GitHubLink, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     var menuOpen by remember(pr.url) { mutableStateOf(false) }
     HoldableTextButton(

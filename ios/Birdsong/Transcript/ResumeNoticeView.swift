@@ -10,15 +10,11 @@ final class ResumeNoticeView: UIView {
         }
     }
 
-    private let label = UILabel()
+    private let label = UILabel.wrapped(style: .footnote, color: .secondaryLabel)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         isHidden = true
-        label.font = .preferredFont(forTextStyle: .footnote)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .secondaryLabel
-        label.numberOfLines = 0
 
         var config = UIButton.Configuration.plain()
         config.title = "Cancel"

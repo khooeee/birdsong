@@ -1,6 +1,7 @@
 import { createHash, X509Certificate } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { DAY_MS } from "../../shared/timeUnits";
 import { lanCertificatePath } from "../storage/userDataPaths";
 
 interface SavedCertificate {
@@ -8,7 +9,6 @@ interface SavedCertificate {
   cert: string;
 }
 
-const DAY_MS = 86_400_000;
 const LIFETIME_MS = 3650 * DAY_MS;
 
 /**

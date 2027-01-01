@@ -1,6 +1,7 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { SessionUsage, SlashCommand } from "../../shared/session";
 import { stripBirdsongContext } from "../../shared/stripBirdsongContext";
+import { isRecord } from "../../shared/isRecord";
 import { promptSuggestionFromMeta } from "./promptSuggestionFromMeta";
 
 type ThreadStatus = "active" | "idle" | "systemError";
@@ -22,9 +23,8 @@ type UpdateHandlers = {
 /** Codex reports live turn state in `_meta.codex.threadStatus`. */
 function codexThreadStatus(update: acp.SessionUpdate): ThreadStatus | null {
   const codex = update._meta?.codex;
-  const status = codex && typeof codex === "object" && "threadStatus" in codex
-    ? codex.threadStatus : null;
-  if (!status || typeof status !== "object" || !("type" in status)) return null;
+  const status = isRecord(codex) ? codex.threadStatus : null;
+  if (!isRecord(status)) return null;
   if (status.type === "active" || status.type === "idle" || status.type === "systemError") {
     return status.type;
   }

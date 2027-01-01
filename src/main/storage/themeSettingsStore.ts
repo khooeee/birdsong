@@ -3,11 +3,12 @@ import { isRecord } from "../../shared/isRecord";
 import { normalizeThemeSettings } from "../../shared/normalizeThemeSettings";
 import type { ThemeSettings } from "../../shared/themeSettings";
 import { isMissingFile } from "./isMissingFile";
+import { SerialQueue } from "./SerialQueue";
 import { themePath } from "./userDataPaths";
 import { writeFileAtomic } from "./writeFileAtomic";
 
 let current = normalizeThemeSettings();
-let pending: Promise<unknown> = Promise.resolve();
+const saves = new SerialQueue();
 
 export const themeSettingsStore = {
   get(): ThemeSettings {
@@ -35,13 +36,11 @@ export const themeSettingsStore = {
   },
 
   update(patch: Partial<ThemeSettings>): Promise<ThemeSettings> {
-    const write = pending.then(async () => {
+    return saves.run(async () => {
       const next = normalizeThemeSettings({ ...current, ...patch });
       await writeFileAtomic(themePath(), JSON.stringify({ version: 2, ...next }, null, 2) + "\n");
       current = next;
       return next;
     });
-    pending = write.catch(() => undefined);
-    return write;
   },
 };

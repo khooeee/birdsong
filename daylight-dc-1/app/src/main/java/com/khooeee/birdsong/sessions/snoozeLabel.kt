@@ -13,12 +13,12 @@ import java.time.format.FormatStyle
 internal fun SessionSnooze.label(): String {
     if (kind == SessionSnooze.Kind.Manual) return "Snoozed in ${group.orEmpty()}"
     if (kind == SessionSnooze.Kind.Issue) {
-        return label ?: "Waiting for changes on ${GitHubIssue.parse(url.orEmpty())?.label ?: url.orEmpty()}"
+        return label ?: "Waiting for changes on ${GitHubLink.issue(url.orEmpty())?.label ?: url.orEmpty()}"
     }
     afterSession?.let { return "Waiting for ${it.title} to finish" }
     pullRequest?.let { watch ->
         watch.label?.let { return it }
-        val pr = GitHubPullRequest.parse(watch.url)?.label ?: watch.url
+        val pr = GitHubLink.pullRequest(watch.url)?.label ?: watch.url
         return "Waiting for ${watch.condition} on $pr"
     }
     val at = Instant.ofEpochMilli((until ?: 0.0).toLong()).atZone(ZoneId.systemDefault())

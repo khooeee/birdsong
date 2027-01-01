@@ -1,6 +1,5 @@
 import PhotosUI
 import UIKit
-import UniformTypeIdentifiers
 
 /// The composer's paperclip: pick photos or take one, save them on the Mac, and put their paths there into the
 /// prompt, like pasting an image on the desktop.
@@ -68,17 +67,6 @@ final class PromptImagePicker: NSObject {
             }
         }
     }
-
-    /// Screenshots arrive as PNG and stay PNG; photos (often HEIC) become JPEG.
-    private static func loadData(_ provider: NSItemProvider) async throws -> (Data, png: Bool) {
-        let png = provider.hasItemConformingToTypeIdentifier(UTType.png.identifier)
-        let data: Data = try await withCheckedThrowingContinuation { continuation in
-            _ = provider.loadDataRepresentation(for: png ? .png : .image) { data, error in
-                if let data { continuation.resume(returning: data) } else { continuation.resume(throwing: error ?? PromptImage.Unreadable()) }
-            }
-        }
-        return (data, png)
-    }
 }
 
 extension PromptImagePicker: PHPickerViewControllerDelegate {
@@ -88,11 +76,7 @@ extension PromptImagePicker: PHPickerViewControllerDelegate {
         let providers = results.map(\.itemProvider)
         attach {
             var images: [PromptImage] = []
-            for provider in providers {
-                let (data, png) = try await Self.loadData(provider)
-                // Decoding and encoding a big photo takes a moment; keep it off the main thread.
-                images.append(try await Task.detached { try PromptImage(data: data, png: png) }.value)
-            }
+            for provider in providers { images.append(try await PromptImage.load(from: provider)) }
             return images
         }
     }

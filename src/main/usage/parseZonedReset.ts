@@ -1,6 +1,6 @@
+import { DAY_MS, MINUTE_MS } from "../../shared/timeUnits";
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const MINUTE_MS = 60_000;
-const DAY_MS = 86_400_000;
 const PATTERN =
   /^(?:([a-z]{3})[a-z]*\s+(\d{1,2})(?:,\s*(\d{4}))?\s+at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*\(([^)]+)\)$/i;
 

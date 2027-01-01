@@ -3,6 +3,7 @@ import { errorMessage } from "../../shared/errorMessage";
 import { isHandoffTurn } from "../../shared/isHandoffTurn";
 import { isShellTurn } from "../../shared/isShellTurn";
 import { isVoiceTurn } from "../../shared/isVoiceTurn";
+import { requireSession } from "../sessions/requireSession";
 import type { SessionManager } from "../sessions/SessionManager";
 import { parseCreateSession } from "../control/parseCreateSession";
 import { addRequestedSnooze } from "../sessions/addRequestedSnooze";
@@ -36,7 +37,7 @@ function otherSession(callerId: string, args: Args): string {
 
 function knownSession(sessions: SessionManager, args: Args): string {
   const sessionId = text(args, "sessionId");
-  if (!sessions.getSession(sessionId)) throw new Error("Session not found");
+  requireSession(sessions, sessionId);
   return sessionId;
 }
 
@@ -80,7 +81,7 @@ async function run(sessions: SessionManager, callerId: string, name: string, arg
     }
     case "stop_session": {
       const sessionId = otherSession(callerId, args);
-      if (!sessions.getSession(sessionId)) throw new Error("Session not found");
+      requireSession(sessions, sessionId);
       await sessions.cancelPrompt(sessionId);
       return summary(sessionId);
     }

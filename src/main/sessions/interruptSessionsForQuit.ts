@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import type { SessionState } from "./SessionState";
@@ -27,6 +28,6 @@ async function interruptSession(state: SessionState, session: Session): Promise<
     cancel.catch((error: unknown) => {
       console.warn(`[quit] could not interrupt ${session.id}:`, errorMessage(error));
     }),
-    new Promise((resolve) => setTimeout(resolve, CANCEL_WAIT_MS)),
+    sleep(CANCEL_WAIT_MS),
   ]);
 }

@@ -1,5 +1,6 @@
 import { isRecord } from "../../../shared/isRecord";
 import type { UsageMeter } from "../../../shared/usageMeter";
+import { nonBlankText } from "../../../shared/nonBlankText";
 import type { UsageReading } from "../UsageReading";
 
 const PERIODS: Record<string, string> = { weekly: "Weekly", monthly: "Monthly" };
@@ -75,9 +76,7 @@ function paygNote(value: unknown): string | undefined {
 }
 
 function failureNote(value: unknown): string | undefined {
-  if (typeof value === "string" && value.trim()) return value.trim();
-  if (isRecord(value) && typeof value.message === "string" && value.message.trim()) return value.message.trim();
-  return undefined;
+  return nonBlankText(isRecord(value) ? value.message : value)?.trim();
 }
 
 function dollars(cents: number): string {

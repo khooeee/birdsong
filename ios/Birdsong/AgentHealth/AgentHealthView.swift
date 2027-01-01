@@ -17,22 +17,22 @@ final class AgentHealthView: UIStackView {
         super.init(frame: .zero)
         styleAsCard(spacing: 8)
 
-        addArrangedSubview(UsageMeterView.label(model.name, style: .headline, color: .label))
+        addArrangedSubview(UILabel.wrapped(model.name, style: .headline))
         if let error = model.readError {
-            addArrangedSubview(UsageMeterView.label(error, style: .subheadline, color: .systemRed))
+            addArrangedSubview(UILabel.wrapped(error, style: .subheadline, color: .systemRed))
         } else if let health = model.health {
             addDetails(health)
         } else {
-            addArrangedSubview(UsageMeterView.label("Checking…", style: .subheadline, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped("Checking…", style: .subheadline, color: .secondaryLabel))
         }
         if let health = model.health, model.updating || (health.updateAvailable == true && health.updateCommand != nil) {
             addArrangedSubview(Self.updateButton(model, onUpdate: onUpdate))
             if let command = health.updateCommand {
-                addArrangedSubview(UsageMeterView.label("Runs \(command)", style: .footnote, color: .secondaryLabel))
+                addArrangedSubview(UILabel.wrapped("Runs \(command)", style: .footnote, color: .secondaryLabel))
             }
         }
         if let note = model.note {
-            addArrangedSubview(UsageMeterView.label(note.message, style: .footnote, color: note.ok ? .secondaryLabel : .systemRed))
+            addArrangedSubview(UILabel.wrapped(note.message, style: .footnote, color: note.ok ? .secondaryLabel : .systemRed))
         }
     }
 
@@ -41,15 +41,15 @@ final class AgentHealthView: UIStackView {
 
     private func addDetails(_ health: AgentHealth) {
         guard health.path != nil else {
-            addArrangedSubview(UsageMeterView.label("Not installed", style: .subheadline, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped("Not installed", style: .subheadline, color: .secondaryLabel))
             return
         }
-        addArrangedSubview(UsageMeterView.label(Self.versionText(health), style: .subheadline, color: .label))
+        addArrangedSubview(UILabel.wrapped(Self.versionText(health), style: .subheadline))
         if health.updateAvailable == true {
-            addArrangedSubview(UsageMeterView.label("Outdated", style: .subheadline, color: .systemOrange))
+            addArrangedSubview(UILabel.wrapped("Outdated", style: .subheadline, color: .systemOrange))
         }
         if let source = health.source {
-            addArrangedSubview(UsageMeterView.label(source, style: .footnote, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped(source, style: .footnote, color: .secondaryLabel))
         }
     }
 

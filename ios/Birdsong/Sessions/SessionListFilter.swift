@@ -1,6 +1,6 @@
 /// What the rail shows: titles containing `text`, sessions with every one of `tags`, and under `unreadOnly` only unread
-/// or running sessions, and ones with a background task running. Unread only and tags both keep `openId`, the last one opened: opening marks it read, and a new
-/// one has no tags yet.
+/// or running sessions, and ones with a background task running. Unread only and tags both keep `openId`, the last one
+/// opened: opening marks it read, and a new one has no tags yet.
 struct SessionListFilter {
     var text = ""
     var unreadOnly = false

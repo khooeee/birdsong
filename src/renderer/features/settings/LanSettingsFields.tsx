@@ -1,5 +1,7 @@
+import { CheckField } from "../modals/CheckField";
 import type { MobileAccessFieldsProps } from "./MobileAccessFieldsProps";
 import { PairingLinkButtons } from "./PairingLinkButtons";
+import { PortField } from "./PortField";
 import { SettingsCard } from "./SettingsCard";
 
 /** Access for the mobile apps and Birdsong on other computers from the same network, without Tailscale. */
@@ -8,31 +10,16 @@ export function LanSettingsFields({ draft, status, busy, onChange, onToggle }: M
     <SettingsCard title="Local network">
       <div className="settings-field">
         <div className="settings-check-with-note">
-          <label className="modal-check">
-            <input
-              type="checkbox"
-              checked={draft.lanEnabled}
-              disabled={busy}
-              onChange={(e) => onToggle(e.target.checked)}
-            />
+          <CheckField checked={draft.lanEnabled} disabled={busy} onChange={onToggle}>
             Allow the mobile apps and other computers on the local network
-          </label>
+          </CheckField>
           <div className="settings-note">Applies right away. No need to save.</div>
         </div>
         {status?.lanError && <div className="settings-warning">{status.lanError}</div>}
       </div>
       {status?.lanLink && <PairingLinkButtons link={status.lanLink} />}
-      <label>
-        Local network port
-        <input
-          type="number"
-          min={1}
-          max={65535}
-          value={draft.lanPort}
-          disabled={busy}
-          onChange={(e) => onChange({ lanPort: e.target.value })}
-        />
-      </label>
+      <PortField label="Local network port" value={draft.lanPort} disabled={busy}
+        onChange={(lanPort) => onChange({ lanPort })} />
     </SettingsCard>
   );
 }

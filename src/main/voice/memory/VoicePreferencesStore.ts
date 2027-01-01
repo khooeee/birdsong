@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { isRecord } from "../../../shared/isRecord";
 import type { VoicePreferences } from "../../../shared/voicePreferences";
 import { isMissingFile } from "../../storage/isMissingFile";
+import { SerialQueue } from "../../storage/SerialQueue";
 import { writeFileAtomic } from "../../storage/writeFileAtomic";
 import { vocabularyTerm } from "./vocabularyTerm";
 
@@ -30,17 +31,17 @@ function parse(value: unknown): VoicePreferences {
 
 /** Reject a stale settings draft when the saved list has changed. */
 export class VoicePreferencesStore {
-  private pending = Promise.resolve();
+  private readonly saves = new SerialQueue();
 
   constructor(private readonly path: () => string) {}
 
   async read(): Promise<VoicePreferences> {
-    await this.pending;
+    await this.saves.idle();
     return this.load();
   }
 
   save(input: unknown): Promise<VoicePreferences> {
-    const write = this.pending.then(async () => {
+    return this.saves.run(async () => {
       const next = parse(input);
       const current = await this.load();
       if (next.revision !== current.revision) {
@@ -50,8 +51,6 @@ export class VoicePreferencesStore {
       await writeFileAtomic(this.path(), JSON.stringify(next, null, 2), 0o600);
       return next;
     });
-    this.pending = write.then(() => undefined, () => undefined);
-    return write;
   }
 
   private async load(): Promise<VoicePreferences> {

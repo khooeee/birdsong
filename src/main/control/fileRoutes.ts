@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { requireSession } from "../sessions/requireSession";
 import type { SessionManager } from "../sessions/SessionManager";
 import { listSessionDir } from "../files/listSessionDir";
 import { readSessionFile } from "../files/readSessionFile";
@@ -27,8 +28,7 @@ export async function handleFileRequest(
   target: "files" | "file",
   sessions: SessionManager,
 ): Promise<void> {
-  const session = sessions.getSession(sessionId);
-  if (!session) return sendJson(res, 404, { error: "Session not found" });
+  const session = requireSession(sessions, sessionId);
 
   if (target === "files" && method === "GET") {
     const dir = absolutePath(url.searchParams.get("path"));

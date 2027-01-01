@@ -5,7 +5,7 @@ final class SnoozeAfterSessionFields: UIStackView {
     private var targets: [Session] = []
     private var selection: String?
     private let menuButton = UIButton.formMenu(label: "Session")
-    private let emptyLabel = UILabel()
+    private let emptyLabel = UILabel.wrapped("No running sessions to wait for.")
 
     /// The chosen session's id; the first target until one is picked.
     var sessionId: String? {
@@ -17,10 +17,6 @@ final class SnoozeAfterSessionFields: UIStackView {
         targets = sessions.filter { $0.id != sessionId && $0.isBusy }
         axis = .vertical
         spacing = 8
-        emptyLabel.text = "No running sessions to wait for."
-        emptyLabel.font = .preferredFont(forTextStyle: .body)
-        emptyLabel.adjustsFontForContentSizeCategory = true
-        emptyLabel.numberOfLines = 0
         [UILabel.formLabel("Session"), menuButton, emptyLabel].forEach(addArrangedSubview)
         update()
     }

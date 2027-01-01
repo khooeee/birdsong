@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { AgentKind } from "../../../shared/agentKind";
 import type { WorkflowPromptStep } from "../../../shared/workflow";
+import { CheckField } from "../modals/CheckField";
 import { ModalSelect } from "../modals/ModalSelect";
 import { SavedSessionConfig } from "../sessions/SavedSessionConfig";
 import { OutcomeListField } from "./OutcomeListField";
@@ -34,11 +35,10 @@ export function PromptStepFields({ step, disabled, onChange }: {
           {Object.entries(AGENT_LABELS).map(([kind, label]) => <option key={kind} value={kind}>New {label} session</option>)}
         </ModalSelect>
       </label>
-      <label className="modal-check" data-tooltip={APPROVAL_TOOLTIP}>
-        <input type="checkbox" checked={step.needsOk === true} disabled={disabled}
-          onChange={(event) => onChange({ ...step, needsOk: event.target.checked || undefined })} />
+      <CheckField tooltip={APPROVAL_TOOLTIP} checked={step.needsOk === true} disabled={disabled}
+        onChange={(checked) => onChange({ ...step, needsOk: checked || undefined })}>
         Require user approval before continuing
-      </label>
+      </CheckField>
       <OutcomeListField outcomes={step.outcomes ?? []} disabled={disabled}
         onChange={(outcomes) => onChange({ ...step, outcomes: outcomes.length ? outcomes : undefined })} />
       {step.agent && (
@@ -46,11 +46,10 @@ export function PromptStepFields({ step, disabled, onChange }: {
           <summary>Session options</summary>
           {advanced && (
             <div className="workflow-details">
-              <label className="modal-check">
-                <input type="checkbox" checked={step.pin ?? true} disabled={disabled}
-                  onChange={(event) => onChange({ ...step, pin: event.target.checked })} />
+              <CheckField checked={step.pin ?? true} disabled={disabled}
+                onChange={(checked) => onChange({ ...step, pin: checked })}>
                 Pin new session
-              </label>
+              </CheckField>
               <SavedSessionConfig key={step.agent} agent={step.agent} modelValue={step.modelValue}
                 effortValue={step.effortValue} speedValue={step.speedValue} disabled={disabled}
                 onChange={(choices) => onChange({ ...step, ...choices })} />

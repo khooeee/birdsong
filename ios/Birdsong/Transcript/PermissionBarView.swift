@@ -18,8 +18,7 @@ final class PermissionBarView: AgentRequestView {
         super.init(frame: frame)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 3
-        let mono = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-        detailLabel.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: mono)
+        detailLabel.font = .smallCode
         detailLabel.adjustsFontForContentSizeCategory = true
         detailLabel.textColor = .secondaryLabel
         detailLabel.numberOfLines = 6

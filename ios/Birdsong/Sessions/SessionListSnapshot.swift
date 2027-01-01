@@ -40,4 +40,12 @@ enum SessionListSnapshot {
                 snapshot.itemIdentifiers(inSection: $0) == previous.itemIdentifiers(inSection: $0)
             }
     }
+
+    /// Whether a pinned row moves to another section.
+    static func unpinsRow(_ snapshot: Data, from previous: Data) -> Bool {
+        let pinned = Set(previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : [])
+        return snapshot.sectionIdentifiers.contains { section in
+            section != .pinned && !pinned.isDisjoint(with: snapshot.itemIdentifiers(inSection: section))
+        }
+    }
 }

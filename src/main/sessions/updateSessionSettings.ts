@@ -5,6 +5,7 @@ import { snoozePreferences } from "../../shared/snoozePreferences";
 import type { AppSettings } from "../../shared/appSettings";
 import { keybindingError } from "../../shared/keybindings/validateKeybindings";
 import { sameNameSet } from "../../shared/sameNameSet";
+import { isRecord } from "../../shared/isRecord";
 import { getAppSettings, patchAppSettings } from "../appSettings";
 import type { HistoryCleanup } from "../history/HistoryCleanup";
 import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
@@ -23,8 +24,7 @@ export async function updateSessionSettings(
   const previous = getAppSettings();
   const bindings = patch.keybindings;
   if (bindings !== undefined) {
-    const error = !bindings || typeof bindings !== "object" || Array.isArray(bindings)
-      ? "Invalid keybindings." : keybindingError(bindings);
+    const error = isRecord(bindings) ? keybindingError(bindings) : "Invalid keybindings.";
     if (error) throw new Error(error);
     await keybindingSettingsStore.save(bindings);
   }

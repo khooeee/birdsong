@@ -1,5 +1,6 @@
 import type { ToolCallUpdate } from "@agentclientprotocol/sdk/unstable";
 import { isRecord } from "../../../shared/isRecord";
+import { nonBlankText } from "../../../shared/nonBlankText";
 
 /** Claude ends a monitor after 30 minutes, even when asked for longer. */
 const MAX_TIMEOUT_MS = 30 * 60_000;
@@ -15,8 +16,8 @@ export function readMonitorInput(tool: ToolCallUpdate, update: ToolCallUpdate): 
   if (!isMonitorCall(tool, update) || !isRecord(tool.rawInput)) return null;
   const { command, ws, timeout_ms: timeoutMs } = tool.rawInput;
   const webSocket = ws !== undefined && ws !== null;
-  const wsUrl = isRecord(ws) && typeof ws.url === "string" && ws.url.trim() ? ws.url.trim() : undefined;
-  const cmd = typeof command === "string" && command.trim() ? command.trim() : undefined;
+  const wsUrl = isRecord(ws) ? nonBlankText(ws.url)?.trim() : undefined;
+  const cmd = nonBlankText(command)?.trim();
   const target = webSocket ? wsUrl : cmd;
   const limit = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) && timeoutMs > 0 ? Math.min(timeoutMs, MAX_TIMEOUT_MS) : undefined;
   if (!webSocket && !target && limit === undefined) return null;

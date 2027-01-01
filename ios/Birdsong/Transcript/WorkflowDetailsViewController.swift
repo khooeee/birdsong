@@ -30,11 +30,7 @@ final class WorkflowDetailsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = dismissButton(.done)
-        stack.axis = .vertical
-        stack.spacing = 12
-        embedFormStack(stack)
+        setUpDoneSheet(stack)
         render()
     }
 
@@ -71,13 +67,7 @@ final class WorkflowDetailsViewController: UIViewController {
     }
 
     private func addLabel(_ text: String, style: UIFont.TextStyle = .body, color: UIColor = .label) {
-        let label = UILabel()
-        label.font = .preferredFont(forTextStyle: style)
-        label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 0
-        label.text = text
-        label.textColor = color
-        stack.addArrangedSubview(label)
+        stack.addArrangedSubview(UILabel.wrapped(text, style: style, color: color))
     }
 
     private func button(_ title: String, _ action: BirdsongClient.WorkflowAction, _ actionId: String) -> UIButton {

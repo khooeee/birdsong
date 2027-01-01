@@ -33,15 +33,9 @@ final class BackgroundTaskOutputViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = dismissButton(.done)
         view.backgroundColor = UIColor(resource: .canvas)
-        textView.frame = view.bounds
-        textView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        textView.backgroundColor = .clear
-        textView.isEditable = false
-        textView.alwaysBounceVertical = true
-        textView.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .monospacedSystemFont(ofSize: 13, weight: .regular))
+        textView.font = .smallCode
         textView.adjustsFontForContentSizeCategory = true
-        textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
-        view.addSubview(textView)
+        textView.installAsReadOnlyPage(in: view)
         showStatus()
     }
 

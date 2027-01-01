@@ -95,15 +95,10 @@ final class SessionTagsViewController: UITableViewController {
     }
 
     private func removeButton(_ tag: String) -> UIButton {
-        var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "xmark")
-        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
+        .rowRemove(label: "Remove \(tag)") { [weak self] in
             guard let self else { return }
             save(tags.filter { $0 != tag })
-        })
-        button.accessibilityLabel = "Remove \(tag)"
-        button.sizeToFit()
-        return button
+        }
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

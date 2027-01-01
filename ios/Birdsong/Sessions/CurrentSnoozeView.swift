@@ -23,11 +23,7 @@ final class CurrentSnoozeView: UIStackView {
     }
 
     private func row(for snooze: SessionSnooze) -> UIView {
-        let title = UILabel()
-        title.text = snooze.label
-        title.font = .preferredFont(forTextStyle: .body)
-        title.adjustsFontForContentSizeCategory = true
-        title.numberOfLines = 0
+        let title = UILabel.wrapped(snooze.label)
         cancelButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
         cancelButton.tintColor = .secondaryLabel
         cancelButton.accessibilityLabel = "Cancel snooze: \(snooze.label)"

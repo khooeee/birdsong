@@ -14,12 +14,7 @@ final class AIConsentViewController: UIViewController {
         stack.axis = .vertical
         stack.spacing = 16
 
-        let heading = UILabel()
-        heading.font = .preferredFont(forTextStyle: .title2)
-        heading.adjustsFontForContentSizeCategory = true
-        heading.numberOfLines = 0
-        heading.text = "How Birdsong shares your data"
-        stack.addArrangedSubview(heading)
+        stack.addArrangedSubview(UILabel.wrapped("How Birdsong shares your data", style: .title2))
 
         func section(_ lead: String, _ text: String, style: UIFont.TextStyle = .body) {
             func update(_ label: UILabel) {

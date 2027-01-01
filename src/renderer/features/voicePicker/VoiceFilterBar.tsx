@@ -1,5 +1,6 @@
 import { memo, useId } from "react";
 import { ChevronIcon } from "../explorer/ChevronIcon";
+import { CheckField } from "../modals/CheckField";
 import type { VoiceFilters, voiceOptions } from "./voiceOptions";
 
 type Props = {
@@ -30,10 +31,9 @@ export const VoiceFilterBar = memo(function VoiceFilterBar({ groups, filters, on
               </button>
               <div popover="auto" id={menuId} className="voice-filter-menu" role="group" aria-label={name}>
                 {options.map((value) => (
-                  <label className="modal-check" key={value}>
-                    <input type="checkbox" checked={checked.includes(value)} onChange={() => onToggle(name, value)} />
+                  <CheckField key={value} checked={checked.includes(value)} onChange={() => onToggle(name, value)}>
                     <span>{value}</span>
-                  </label>
+                  </CheckField>
                 ))}
               </div>
             </div>

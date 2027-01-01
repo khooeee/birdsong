@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { getAppSettings } from "../appSettings";
 import type { startOtlpExport } from "./startOtlpExport";
 
@@ -38,7 +39,7 @@ class Telemetry {
     this.running = null;
     this.endpoint = "";
     if (!stopped) return;
-    await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STOP_WAIT_MS))]);
+    await Promise.race([stopped, sleep(STOP_WAIT_MS)]);
   }
 }
 

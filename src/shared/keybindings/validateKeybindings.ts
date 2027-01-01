@@ -1,3 +1,4 @@
+import { isRecord } from "../isRecord";
 import {
   bindingDefinition, bindingScope, keybindingIds, keybindingPlatforms, platformLabels,
   type KeybindingId, type KeybindingOverrides, type KeybindingPlatform,
@@ -48,7 +49,7 @@ export function keybindingError(overrides: KeybindingOverrides): string | undefi
   for (const platform of keybindingPlatforms) {
     const device = platformLabels[platform];
     const bindings = overrides[platform];
-    if (bindings !== undefined && (!bindings || typeof bindings !== "object" || Array.isArray(bindings))) {
+    if (bindings !== undefined && !isRecord(bindings)) {
       return `Invalid keybindings for ${device}.`;
     }
     for (const id of keybindingIds) {

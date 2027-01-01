@@ -1,5 +1,6 @@
 import type { UsageMeter } from "../../../shared/usageMeter";
 import { stripAnsi } from "../../../shared/stripAnsi";
+import { clampPercent } from "../../../shared/clampPercent";
 import type { UsageReading } from "../UsageReading";
 import { parseDevinReset } from "./parseDevinReset";
 
@@ -19,7 +20,7 @@ export function parseDevinUsage(output: string, now = Date.now()): UsageReading 
       if (!Number.isFinite(amount)) continue;
       const used = basis?.toLowerCase() === "remaining" ? 100 - amount : amount;
       const label = period.toLowerCase().replace(/^./, (first) => first.toUpperCase());
-      meters.set(label, { label, usedPercent: Math.max(0, Math.min(100, used)), resetsAt: parseDevinReset(reset, now) });
+      meters.set(label, { label, usedPercent: clampPercent(used), resetsAt: parseDevinReset(reset, now) });
       continue;
     }
 

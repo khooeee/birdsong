@@ -5,61 +5,16 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { get } from "node:https";
-import { createServer } from "node:net";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
+import { call, command, controlPort, data, env, freePort, home, refused, request, run, serve, start, token, until } from "./lib/testServer.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const command = join(root, "assets", "server", "birdsong-server.mjs");
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-// Short, because a Unix socket's path can't be long.
-const home = mkdtempSync(join(process.platform === "darwin" ? "/tmp" : tmpdir(), "bs-"));
-const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: "", XDG_DATA_HOME: "" };
-const data = process.platform === "darwin" ? join(home, "Library/Application Support/Birdsong") : join(home, ".config/Birdsong");
-const running = new Set();
-
-after(() => {
-  for (const child of running) child.kill("SIGKILL");
-  rmSync(home, { recursive: true, force: true });
-});
-
-function start(...args) {
-  const child = spawn(process.execPath, [command, ...args], { env, stdio: ["ignore", "pipe", "pipe"] });
-  running.add(child);
-  child.output = "";
-  for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => { child.output += chunk; });
-  child.ended = once(child, "exit").then(([code]) => {
-    running.delete(child);
-    return code;
-  });
-  return child;
-}
-
-async function serve() {
-  const child = start();
-  for (let tries = 0; !child.output.includes("is running."); tries++) {
-    assert.ok(tries < 200 && child.exitCode === null, `The server did not start:\n${child.output}`);
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  return child;
-}
-
-async function freePort() {
-  const server = createServer().listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const { port } = server.address();
-  server.close();
-  return port;
-}
-
-const controlPort = await freePort();
-mkdirSync(join(data, "settings"), { recursive: true });
-writeFileSync(join(data, "settings", "birdsong.json"), JSON.stringify({ version: 2, settings: { controlPort } }));
 let server = await serve();
 
 test("a second server refuses to share the sessions", async () => {
@@ -82,27 +37,21 @@ test("a desktop window on another computer connects and reads the sessions", asy
 });
 
 test("a phone needs the pairing token", async () => {
-  const read = (bearer) => fetch(`http://127.0.0.1:${controlPort}/sessions`, { headers: { Authorization: `Bearer ${bearer}` } });
-  assert.equal((await read("wrong")).status, 401);
-  assert.deepEqual((await (await read(token())).json()).pinned, []);
+  assert.equal((await request("GET", "/sessions", undefined, { bearer: "wrong" })).status, 401);
+  assert.deepEqual((await call("GET", "/sessions")).pinned, []);
 });
 
 test("a phone gets a diagram as an image, and a mistake is refused", async () => {
-  const draw = (source, scale = 2) => fetch(`http://127.0.0.1:${controlPort}/diagrams`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ source, theme: "dark", scale }),
-  });
-  const reply = await draw("flowchart LR\n  A[Start 👩‍💻] --> B[日本語]");
-  assert.equal(reply.status, 200);
-  const { png, width } = await reply.json();
+  const draw = (source, scale = 2) => call("POST", "/diagrams", { source, theme: "dark", scale });
+  const { code, png, width } = await draw("flowchart LR\n  A[Start 👩‍💻] --> B[日本語]");
+  assert.equal(code, 200);
   const image = Buffer.from(png, "base64");
   assert.equal(image.toString("latin1", 1, 4), "PNG");
   assert.ok(Math.abs(image.readUInt32BE(16) - width * 2) <= 2);
   const wide = Array.from({ length: 200 }, (_, i) => `N${i} --> N${i + 1}`).join("\n");
-  const shrunk = Buffer.from((await (await draw(`flowchart LR\n${wide}`, 16)).json()).png, "base64");
+  const shrunk = Buffer.from((await draw(`flowchart LR\n${wide}`, 16)).png, "base64");
   assert.ok(shrunk.readUInt32BE(16) <= 8001);
-  assert.equal((await draw("flowchart LR\n  A[Start -->")).status, 422);
+  assert.equal((await draw("flowchart LR\n  A[Start -->")).code, 422);
 });
 
 test("a killed server leaves nothing behind that stops the next one", async () => {
@@ -110,22 +59,6 @@ test("a killed server leaves nothing behind that stops the next one", async () =
   await server.ended;
   server = await serve();
 });
-
-/** Run a command to its end; its output. */
-async function run(...args) {
-  const child = start(...args);
-  const code = await child.ended;
-  assert.equal(code, 0, child.output);
-  return child.output;
-}
-
-async function refused(expected, ...args) {
-  const child = start(...args);
-  assert.equal(await child.ended, 1);
-  assert.match(child.output, expected);
-}
-
-const token = () => JSON.parse(readFileSync(join(data, "control-token.json"), "utf8")).token;
 
 test("commands turn the local network on and off", async () => {
   assert.match(await run("pair"), /No other device can connect yet/);
@@ -144,11 +77,8 @@ test("commands turn the local network on and off", async () => {
 
 test("a new link replaces the old one and forgets the phones that get alerts", async () => {
   const before = token();
-  const register = () => fetch(`http://127.0.0.1:${controlPort}/devices`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${before}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ platform: "fcm", token: "a-lost-phone-alert-token" }),
-  });
+  const device = { platform: "fcm", token: "a-lost-phone-alert-token" };
+  const register = () => request("POST", "/devices", device, { bearer: before });
   const alerted = () => JSON.parse(readFileSync(join(data, "push-devices.json"), "utf8")).devices.length;
   assert.equal((await register()).status, 200);
   assert.equal(alerted(), 1);
@@ -187,19 +117,6 @@ function installAgent() {
   mkdirSync(bin, { recursive: true });
   const agent = [process.execPath, join(root, "scripts", "lib", "fakeAgent.mjs"), mode, pids, prompts].map((word) => `"${word}"`);
   writeFileSync(join(bin, "devin"), `#!/bin/sh\nexec ${agent.join(" ")}\n`, { mode: 0o755 });
-}
-
-async function call(method, path, body) {
-  const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
-  const response = await fetch(`http://127.0.0.1:${controlPort}${path}`, { method, headers, body: body && JSON.stringify(body) });
-  return { ...(await response.json()), code: response.status };
-}
-
-async function until(what, check) {
-  for (let tries = 0; !(await check()); tries++) {
-    assert.ok(tries < 100, `Timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
 }
 
 test("a message its agent never gets stays in the transcript, and Stop calls off one that hangs", async () => {
@@ -282,12 +199,9 @@ test("a todo starts no agent, survives a restart, and goes along with the next m
 });
 
 test("a phone sees CPU and memory use, and which session it goes to", async () => {
-  const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
-  const at = (path) => `http://127.0.0.1:${controlPort}${path}`;
-  const { unpinned: [{ id }] } = await (await fetch(at("/sessions"), { headers })).json();
-  const command = JSON.stringify({ command: "while :; do :; done" });
-  assert.equal((await fetch(at(`/sessions/${id}/shell`), { method: "POST", headers, body: command })).status, 200);
-  const stream = await fetch(at("/events"), { headers, signal: AbortSignal.timeout(10_000) });
+  const { unpinned: [{ id }] } = await call("GET", "/sessions");
+  assert.equal((await call("POST", `/sessions/${id}/shell`, { command: "while :; do :; done" })).code, 200);
+  const stream = await request("GET", "/events", undefined, { signal: AbortSignal.timeout(10_000) });
   let text = "";
   let load;
   for await (const chunk of stream.body.pipeThrough(new TextDecoderStream())) {
@@ -295,7 +209,7 @@ test("a phone sees CPU and memory use, and which session it goes to", async () =
     load = /^event: systemLoad\ndata: (.*)\n\n/m.exec(text)?.[1];
     if (load) break;
   }
-  await fetch(at(`/sessions/${id}/cancel`), { method: "POST", headers });
+  await call("POST", `/sessions/${id}/cancel`);
   const { cpu, memory, rows } = JSON.parse(load);
   assert.ok(cpu.percent > 0 && cpu.percent <= 100);
   assert.ok(memory.percent > 0 && memory.percent <= 100 && memory.usedBytes < memory.totalBytes);

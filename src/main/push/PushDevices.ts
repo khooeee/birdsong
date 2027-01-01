@@ -1,19 +1,21 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readFile } from "node:fs/promises";
+import { isRecord } from "../../shared/isRecord";
+import { SerialQueue } from "../storage/SerialQueue";
 import { pushDevicesPath } from "../storage/userDataPaths";
+import { writeFileAtomic } from "../storage/writeFileAtomic";
 import { parsePushDevice, type PushDevice } from "./PushDevice";
 
 /** Phones and tablets that asked to be alerted when a turn finishes. */
 export class PushDevices {
   private devices: PushDevice[] | null = null;
-  private queue = Promise.resolve();
+  private readonly changes = new SerialQueue();
 
   list(): Promise<PushDevice[]> {
-    return this.enqueue(() => this.loaded());
+    return this.changes.run(() => this.loaded());
   }
 
   upsert(device: PushDevice): Promise<void> {
-    return this.enqueue(async () => {
+    return this.changes.run(async () => {
       const devices = await this.loaded();
       this.devices = [...devices.filter((item) => item.token !== device.token), device];
       await this.write();
@@ -21,7 +23,7 @@ export class PushDevices {
   }
 
   remove(token: string): Promise<void> {
-    return this.enqueue(async () => {
+    return this.changes.run(async () => {
       const devices = await this.loaded();
       this.devices = devices.filter((item) => item.token !== token);
       await this.write();
@@ -30,19 +32,10 @@ export class PushDevices {
 
   /** Forget every device; each one registers again when it next pairs. */
   clear(): Promise<void> {
-    return this.enqueue(async () => {
+    return this.changes.run(async () => {
       this.devices = [];
       await this.write();
     });
-  }
-
-  private enqueue<T>(task: () => Promise<T>): Promise<T> {
-    const run = this.queue.then(task);
-    this.queue = run.then(
-      () => undefined,
-      () => undefined,
-    );
-    return run;
   }
 
   private async loaded(): Promise<PushDevice[]> {
@@ -55,16 +48,12 @@ export class PushDevices {
     return this.devices;
   }
 
-  private async write(): Promise<void> {
-    const file = pushDevicesPath();
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, `${JSON.stringify({ devices: this.devices ?? [] }, null, 2)}\n`, { mode: 0o600 });
+  private write(): Promise<void> {
+    return writeFileAtomic(pushDevicesPath(), `${JSON.stringify({ devices: this.devices ?? [] }, null, 2)}\n`, 0o600);
   }
 }
 
 function parseDevices(raw: unknown): PushDevice[] {
-  if (!raw || typeof raw !== "object") return [];
-  const devices = (raw as { devices?: unknown }).devices;
-  if (!Array.isArray(devices)) return [];
-  return devices.flatMap((item) => parsePushDevice(item) ?? []);
+  if (!isRecord(raw) || !Array.isArray(raw.devices)) return [];
+  return raw.devices.flatMap((item) => parsePushDevice(item) ?? []);
 }

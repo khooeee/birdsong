@@ -3,13 +3,13 @@ import UIKit
 final class SessionPullRequestsViewController: UITableViewController {
     private let client: BirdsongClient
     private let sessionId: String
-    private var links: [GitHubPullRequest]
+    private var links: [GitHubLink]
     private var saving = false
     private let entryCell = UITableViewCell()
     private let urlField = UITextField()
     private let addButton = UIButton(configuration: .plain())
 
-    init(client: BirdsongClient, sessionId: String, links: [GitHubPullRequest]) {
+    init(client: BirdsongClient, sessionId: String, links: [GitHubLink]) {
         self.client = client
         self.sessionId = sessionId
         self.links = links
@@ -53,7 +53,7 @@ final class SessionPullRequestsViewController: UITableViewController {
         updateActions()
     }
 
-    func update(_ links: [GitHubPullRequest]) {
+    func update(_ links: [GitHubLink]) {
         self.links = links
         guard isViewLoaded else { return }
         tableView.reloadSections(IndexSet(integer: 1), with: .none)
@@ -73,14 +73,8 @@ final class SessionPullRequestsViewController: UITableViewController {
         content.text = pr.label
         cell.contentConfiguration = content
 
-        var remove = UIButton.Configuration.plain()
-        remove.image = UIImage(systemName: "xmark")
-        let button = UIButton(configuration: remove, primaryAction: UIAction { [weak self] _ in
-            self?.removeLink(pr)
-        })
-        button.accessibilityLabel = "Remove \(pr.label)"
+        let button = UIButton.rowRemove(label: "Remove \(pr.label)") { [weak self] in self?.removeLink(pr) }
         button.isEnabled = !saving
-        button.sizeToFit()
         cell.accessoryView = button
         return cell
     }
@@ -96,12 +90,12 @@ final class SessionPullRequestsViewController: UITableViewController {
         let before = links
         edit {
             let updated = try await self.client.addSessionPullRequest(sessionId: self.sessionId, url: url)
-            if self.links == before { self.update(updated.compactMap(GitHubPullRequest.init)) }
+            if self.links == before { self.update(updated.compactMap(GitHubLink.pullRequest)) }
             self.urlField.text = nil
         }
     }
 
-    private func removeLink(_ pr: GitHubPullRequest) {
+    private func removeLink(_ pr: GitHubLink) {
         let before = links
         edit {
             try await self.client.removeSessionPullRequest(sessionId: self.sessionId, url: pr.url)

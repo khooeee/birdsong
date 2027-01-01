@@ -1,7 +1,6 @@
 import { isRecord } from "../../../shared/isRecord";
+import { nonBlankText } from "../../../shared/nonBlankText";
 import type { BackgroundTaskUpdate } from "./BackgroundTaskUpdate";
-
-const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : undefined);
 
 /** Claude's and Codex's report about a background command; null when it says nothing we show. */
 export function parseAsyncTaskNotification(params: unknown): { sessionId: string; update: BackgroundTaskUpdate } | null {
@@ -11,18 +10,18 @@ export function parseAsyncTaskNotification(params: unknown): { sessionId: string
 }
 
 function readUpdate(raw: Record<string, unknown>): BackgroundTaskUpdate | null {
-  const key = text(raw.asyncTaskId);
-  const outputPath = text(raw.outputFilePath);
+  const key = nonBlankText(raw.asyncTaskId);
+  const outputPath = nonBlankText(raw.outputFilePath);
   if (!key) return null;
   switch (raw.sessionUpdate) {
     case "async_task_spawned":
       return {
         type: "started",
         key,
-        name: text(raw.name) ?? text(raw.description) ?? "Background task",
+        name: nonBlankText(raw.name) ?? nonBlankText(raw.description) ?? "Background task",
         canStop: raw.canStop === true,
         kind: raw.taskType === "monitor" ? "monitor" : undefined,
-        toolCallId: text(raw.toolCallId),
+        toolCallId: nonBlankText(raw.toolCallId),
         outputPath,
       };
     case "async_task_progress":

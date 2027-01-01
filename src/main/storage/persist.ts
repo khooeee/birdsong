@@ -1,5 +1,6 @@
 import * as fs from "node:fs/promises";
 import type { AppSettings } from "../../shared/appSettings";
+import { isRecord } from "../../shared/isRecord";
 import type { PersistedState } from "../../shared/persistedState";
 import { isMissingFile } from "./isMissingFile";
 import { keybindingSettingsStore } from "./keybindingSettingsStore";
@@ -20,17 +21,12 @@ let canWriteEphemeral = true;
 let portableWrite: { body: string; done: Promise<void> } | undefined;
 
 function isSettingsObject(value: unknown): boolean {
-  return value == null || (typeof value === "object" && !Array.isArray(value));
-}
-
-/** A saved map by session id; anything else is dropped. */
-function isRecord<T>(value: Record<string, T> | undefined): value is Record<string, T> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
+  return value == null || isRecord(value);
 }
 
 function parsePersistedState(parsed: unknown): PersistedState | null {
-  if (!parsed || typeof parsed !== "object") return null;
-  const raw = parsed as PersistedState;
+  if (!isRecord(parsed)) return null;
+  const raw = parsed as unknown as PersistedState;
   if (raw.version !== 1 || typeof raw.activeTabId !== "string") return null;
   if (!Array.isArray(raw.pinned) || !Array.isArray(raw.unpinned)) return null;
   if (!isSettingsObject(raw.settings)) return null;
@@ -43,9 +39,8 @@ function parsePersistedState(parsed: unknown): PersistedState | null {
 }
 
 function parsePortableFile(parsed: unknown): PortableState | null {
-  if (!parsed || typeof parsed !== "object") return null;
-  const raw = parsed as PortableState;
-  return raw.version === 2 && isSettingsObject(raw.settings) ? raw : null;
+  if (!isRecord(parsed) || parsed.version !== 2 || !isSettingsObject(parsed.settings)) return null;
+  return parsed as unknown as PortableState;
 }
 
 async function readStateFile<T>(

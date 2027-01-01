@@ -1,11 +1,8 @@
 package com.khooeee.birdsong.transcript
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,17 +34,13 @@ internal fun <T> AgentRequestCard(
             } catch (error: Exception) {
                 error.rethrowIfCancelled()
                 answering = false
-                onAlert(UserAlert("Couldn't answer", error.message.orEmpty()))
+                onAlert(UserAlert("Couldn't answer", error))
             }
         }
     }
 
     Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = Spacing.m, end = Spacing.m, top = Spacing.s)
-            .border(Spacing.ink, MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.large)
-            .padding(Spacing.m),
+        Modifier.composerCard().padding(Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         content(answering, ::reply)

@@ -2,13 +2,8 @@ package com.khooeee.birdsong.transcript
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -29,6 +24,7 @@ import com.khooeee.birdsong.model.ConfigPickers
 import com.khooeee.birdsong.model.SessionModelConfig
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.ServerError
+import com.khooeee.birdsong.ui.MenuArrow
 import com.khooeee.birdsong.ui.UserAlert
 import kotlinx.coroutines.launch
 
@@ -67,11 +63,7 @@ fun ConfigPill(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (applying) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-            }
+            MenuArrow(loading = applying)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             ConfigMenuItems(category, pickers, describe = ::describe) { configId, value ->

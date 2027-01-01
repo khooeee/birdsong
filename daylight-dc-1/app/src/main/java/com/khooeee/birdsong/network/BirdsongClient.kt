@@ -13,6 +13,7 @@ import com.khooeee.birdsong.model.UsageAgent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -83,7 +84,7 @@ class BirdsongClient(val config: ServerConfig) {
             shell?.let { put("shell", it) }
             title?.let { put("title", it) }
             put("autoTitle", autoTitle)
-            mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
+            putMcpServersOff(mcpServersOff)
             modelValue?.let { put("modelValue", it) }
             effortValue?.let { put("effortValue", it) }
             speedValue?.let { put("speedValue", it) }
@@ -98,7 +99,7 @@ class BirdsongClient(val config: ServerConfig) {
         val body = buildJsonObject {
             put("agent", agent.raw)
             put("cwd", cwd)
-            mcpServersOff?.let { names -> putJsonArray("mcpServersOff") { names.forEach { add(it) } } }
+            putMcpServersOff(mcpServersOff)
             modelValue?.let { put("modelValue", it) }
         }
         return http.sendJson<ConfigPickers.Wire>(listOf("session-config"), "POST", body).toPickers()
@@ -270,6 +271,11 @@ class BirdsongClient(val config: ServerConfig) {
         http.sendJson(listOf("sessions", sessionId, "reopen"), "POST")
 
     suspend fun dropConnections() = http.dropConnections()
+
+    /** Leaves the field out when there is no choice, so the Mac uses the last one. */
+    private fun JsonObjectBuilder.putMcpServersOff(names: List<String>?) {
+        if (names != null) putJsonArray("mcpServersOff") { names.forEach { add(it) } }
+    }
 
     private fun deviceBody(token: String) = buildJsonObject {
         put("platform", "fcm")

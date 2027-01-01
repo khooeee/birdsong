@@ -1,6 +1,7 @@
 import { enabledSnoozeTypes } from "../../shared/enabledSnoozeTypes";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { addRequestedSnooze } from "../sessions/addRequestedSnooze";
+import { requireSession } from "../sessions/requireSession";
 import type { SessionManager } from "../sessions/SessionManager";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
@@ -31,8 +32,8 @@ export async function handleSnoozeRequest(
   if (!match) return false;
   const sessionId = decodeURIComponent(match[1]!);
   if (method === "GET") {
-    if (!sessions.getSession(sessionId)) sendJson(res, 404, { error: "Session not found" });
-    else sendJson(res, 200, await sessions.pullRequests.list(sessionId));
+    requireSession(sessions, sessionId);
+    sendJson(res, 200, await sessions.pullRequests.list(sessionId));
   } else if (method === "POST") {
     sendJson(res, 200, { sessionId, ...(await addRequestedSnooze(sessions, sessionId, await readJson(req))), ok: true });
   } else if (method === "DELETE") {

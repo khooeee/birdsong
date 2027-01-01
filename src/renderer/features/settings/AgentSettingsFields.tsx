@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { CheckField } from "../modals/CheckField";
 import { ModalSelect } from "../modals/ModalSelect";
 import { AgentOrderList } from "./AgentOrderList";
 import { SettingsCard } from "./SettingsCard";
@@ -25,16 +26,10 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           </label>
         </div>
         <div className="settings-check-with-note">
-          <label className="modal-check">
-            <input
-              type="checkbox"
-              aria-describedby={questionsNoteId}
-              checked={draft.agentQuestions}
-              disabled={busy}
-              onChange={(e) => onChange({ agentQuestions: e.target.checked })}
-            />
+          <CheckField aria-describedby={questionsNoteId} checked={draft.agentQuestions} disabled={busy}
+            onChange={(agentQuestions) => onChange({ agentQuestions })}>
             Let agents use AskUserQuestion tool
-          </label>
+          </CheckField>
           <div className="settings-note" id={questionsNoteId}>
             A session waits until you answer or skip. Grok always asks, even when this is off. Changes reach a session
             when its agent restarts.
@@ -43,16 +38,10 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
       </SettingsCard>
       <SettingsCard title="Agent order">
         <div className="settings-check-with-note">
-          <label className="modal-check">
-            <input
-              type="checkbox"
-              aria-describedby={autoContinueNoteId}
-              checked={draft.autoContinue}
-              disabled={busy}
-              onChange={(e) => onChange({ autoContinue: e.target.checked })}
-            />
+          <CheckField aria-describedby={autoContinueNoteId} checked={draft.autoContinue} disabled={busy}
+            onChange={(autoContinue) => onChange({ autoContinue })}>
             Auto continue
-          </label>
+          </CheckField>
           <div className="settings-note" id={autoContinueNoteId}>
             When an agent hits its usage limit, the session moves to the first agent checked below that has quota and
             keeps working. If none has, or the limit resets within 10 minutes, it waits for the reset.

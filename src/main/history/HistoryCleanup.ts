@@ -2,6 +2,7 @@ import * as path from "node:path";
 import { formatBytes } from "../../shared/formatBytes";
 import type { HistoryLimits } from "../../shared/historyLimits";
 import type { HistoryStatus } from "../../shared/historyStatus";
+import { DAY_MS } from "../../shared/timeUnits";
 import { getAppSettings } from "../appSettings";
 import { currentPlatform } from "../platform/currentPlatform";
 import type { SessionDeps } from "../sessions/SessionDeps";
@@ -11,8 +12,6 @@ import { imagesDir, sessionDir } from "../storage/userDataPaths";
 import { historyKeepIds } from "./historyKeepIds";
 import { planHistoryCleanup, type HistoryCleanupPlan } from "./planHistoryCleanup";
 import { readHistory } from "./readHistory";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Moves old sessions to the Trash when history passes the limits in Settings: at launch, daily and when they change. */
 export class HistoryCleanup {

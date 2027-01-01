@@ -1,4 +1,5 @@
 import type { VoiceDirectPlay } from "../../../shared/voiceDirectPlay";
+import { SerialQueue } from "../../storage/SerialQueue";
 import { inworldRequest } from "../inworldRequest";
 import { VOICE_TTS_MODEL } from "../voiceTtsModel";
 import type { SpeakerEcho, WordAlignment } from "./SpeakerEcho";
@@ -33,7 +34,7 @@ type Deps = {
  * in order; `stop` aborts the fetch and cuts playback for barge-in.
  */
 export class DirectSpeaker {
-  private tail: Promise<void> = Promise.resolve();
+  private readonly queue = new SerialQueue();
   private active = 0;
   private abort?: AbortController;
   private generation = 0;
@@ -78,9 +79,7 @@ export class DirectSpeaker {
   private enqueue(play: (generation: number) => Promise<void>): Promise<void> {
     const generation = this.generation;
     this.active += 1;
-    const run = this.tail.then(() => play(generation)).finally(() => { this.active -= 1; });
-    this.tail = run.catch(() => undefined);
-    return run;
+    return this.queue.run(() => play(generation).finally(() => { this.active -= 1; }));
   }
 
   private async stream(text: string, generation: number): Promise<void> {

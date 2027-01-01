@@ -1,5 +1,6 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import { formatAgentError } from "../../shared/formatAgentError";
+import { isRecord } from "../../shared/isRecord";
 import type { PromptHost } from "./PromptHost";
 import type { PromptQueue } from "./PromptQueue";
 import type { MidTurnPrompts } from "./MidTurnPrompts";
@@ -40,21 +41,15 @@ export function createPromptDelivery(
           });
           // Grok's queue holds interjections for the running turn, consumed at its next safe point.
           // Grok nests the reply one level down: { result: { status: "queued" } }.
-          const body =
-            response && typeof response === "object" && "result" in response &&
-            response.result && typeof response.result === "object"
-              ? response.result
-              : response;
-          if (body && typeof body === "object" && "status" in body && body.status === "queued") {
-            return "injected";
-          }
+          const body = isRecord(response) && isRecord(response.result) ? response.result : response;
+          if (isRecord(body) && body.status === "queued") return "injected";
         } else {
           const response = await connection.agent.request(method, {
             sessionId,
             prompt,
             _meta: { steering: { idleBehavior: "promptRequired" } },
           });
-          if (response && typeof response === "object" && "outcome" in response) {
+          if (isRecord(response)) {
             const { outcome } = response;
             if (outcome === "injected" || outcome === "startedNewTurn" || outcome === "promptRequired") return outcome;
           }

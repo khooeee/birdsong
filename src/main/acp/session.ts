@@ -6,10 +6,11 @@ import { listenerSet } from "../../shared/listenerSet";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { SessionCallbacks } from "./SessionCallbacks";
 import { forkAcpSession } from "./forkAcpSession";
-import { resumeAcpSession } from "./resumeAcpSession";
+import { resumeFork } from "./resumeFork";
 import type { AirForkPoint } from "./airForkPoint";
 import { sessionRoutes } from "./sessionRoutes";
 import { attachAcpSession } from "./attachAcpSession";
+import type { ConnectedAgent } from "./connectAcpAgent";
 import { createAcpSession } from "./createAcpSession";
 import { SharedAgentConnection } from "./SharedAgentConnection";
 import type { AttachOptions } from "./AttachOptions";
@@ -17,6 +18,7 @@ import { restoreForkConfig } from "./restoreForkConfig";
 import { restoreSessionConfig } from "./restoreSessionConfig";
 import type { SessionConfigOptions } from "./SessionConfigOptions";
 import { sessionConnectionHandlers } from "./sessionConnectionHandlers";
+import type { UpdateMirror } from "./UpdateMirror";
 import { includesBirdsongServer } from "../mcp/includesBirdsongServer";
 import { sessionMcpServers } from "../mcp/sessionMcpServers";
 import { sessionPipeline } from "./sessionPipeline";
@@ -30,15 +32,13 @@ export class AcpSession extends SharedAgentConnection {
   /** MCP servers this session leaves out, by name. */
   readonly mcpServersOff: readonly string[];
 
-  private canLoad = false;
-  private canResume = false;
+  /** What the agent said it can do when it connected; fork siblings share it. */
+  private agentInfo: ConnectedAgent = { canLoad: false, canResume: false, initializationMeta: undefined };
   private hasBirdsongTools = false;
-  private initializationMeta: unknown;
   private readonly pipeline: ReturnType<typeof sessionPipeline>;
   private disposed = false;
   private commandListeners = listenerSet<[commands: readonly SlashCommand[]]>();
-  /** When false, session updates are not mirrored to the transcript (load/resume replay). */
-  private mirrorUpdates = true;
+  private readonly mirror: UpdateMirror = { on: true };
   private starting: Promise<void> | null = null;
 
   constructor(
@@ -64,14 +64,11 @@ export class AcpSession extends SharedAgentConnection {
       sessionId: () => this.sessionId,
       isDisposed: () => this.disposed,
       hasBirdsongTools: () => this.hasBirdsongTools,
-      slashCommands: () => this.pipeline.updates.availableCommands,
-      showUpdates: () => { this.mirrorUpdates = true; },
+      mirror: this.mirror,
       renewSession: () => {
         this.clearSessionId();
         return this.startOnce(() => this.createAgentSession());
       },
-      mirroring: () => this.mirrorUpdates,
-      setMirrorUpdates: (value) => { this.mirrorUpdates = value; },
     });
     this.config = this.pipeline.config;
   }
@@ -92,7 +89,7 @@ export class AcpSession extends SharedAgentConnection {
   adopt(cb: SessionCallbacks): void {
     this.cb = cb;
     // Steering support was reported to the warm no-op callbacks; replay it to the new owner.
-    this.pipeline.runner.configureDelivery(this.initializationMeta);
+    this.pipeline.runner.configureDelivery(this.agentInfo.initializationMeta);
     this.config.replay();
     this.cb.onAvailableCommands([...this.pipeline.updates.availableCommands]);
   }
@@ -127,10 +124,7 @@ export class AcpSession extends SharedAgentConnection {
   }
 
   /** Allocate a new agent session on the current connection. */
-  private async createAgentSession(
-    config = this.config.snapshot(),
-    preferredConfig?: SessionModelConfig,
-  ): Promise<void> {
+  private async createAgentSession(config = this.config.snapshot(), preferredConfig?: SessionModelConfig): Promise<void> {
     const mcpServers = await this.servers();
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.pipeline.runner.markIdle();
@@ -147,13 +141,12 @@ export class AcpSession extends SharedAgentConnection {
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
       connection: this.connection,
-      canLoad: this.canLoad,
-      canResume: this.canResume,
+      ...this.agentInfo,
       resumesWithoutReplay: this.agent === "claude",
       cwd: this.cwd,
       mcpServers,
       turnCount: () => this.pipeline.turns.count,
-      setMirrorUpdates: (value) => { this.mirrorUpdates = value; },
+      mirror: this.mirror,
       markIdle: () => this.pipeline.runner.markIdle(),
       setSessionId: (id) => this.setSessionId(id),
       clearSessionId: () => this.clearSessionId(),
@@ -186,23 +179,14 @@ export class AcpSession extends SharedAgentConnection {
     child.cb.onAvailableCommands([...child.pipeline.updates.availableCommands]);
     this.shareConnectionWith(child);
     child.setSessionId(forked.sessionId);
-    child.initializationMeta = this.initializationMeta;
-    child.canLoad = this.canLoad;
-    child.canResume = this.canResume;
-    child.pipeline.runner.configureDelivery(this.initializationMeta);
+    child.agentInfo = this.agentInfo;
+    child.pipeline.runner.configureDelivery(this.agentInfo.initializationMeta);
     // The fork's session record already copies the parent's model/effort; only report what differs.
     child.config.inherit(this.config);
     child.config.note(forked.configOptions);
     try {
-      // Fork only allocates a session id. Codex and Claude need resume before
-      // prompts/updates work on the forked id.
-      if (this.agent === "codex" || this.agent === "claude") {
-        if (!child.connection) throw new Error("Session closed while forking");
-        // Claude's v1 resume sends live updates only. Codex can replay history.
-        child.mirrorUpdates = this.agent === "claude";
-        const resumed = await resumeAcpSession(child.connection, forked.sessionId, this.cwd, mcpServers);
-        child.config.note(resumed.configOptions);
-      }
+      const { connection, config, mirror } = child;
+      await resumeFork({ agent: this.agent, connection, config, mirror }, { sessionId: forked.sessionId, cwd: this.cwd, mcpServers });
     } catch (error) {
       await child.dispose();
       throw error;
@@ -235,7 +219,7 @@ export class AcpSession extends SharedAgentConnection {
 
   private async connectAgent(mcpServers: acp.McpServer[], options?: { quiet?: boolean }): Promise<void> {
     const { connectAcpAgent } = await import("./connectAcpAgent");
-    const result = await connectAcpAgent({
+    const agentInfo = await connectAcpAgent({
       agent: this.agent,
       cwd: this.cwd,
       mcpServers,
@@ -264,9 +248,7 @@ export class AcpSession extends SharedAgentConnection {
     });
     if (this.disposed) throw new Error("Session closed");
     this.hasBirdsongTools = includesBirdsongServer(mcpServers);
-    this.canLoad = result.canLoad;
-    this.canResume = result.canResume;
-    this.initializationMeta = result.initializationMeta;
+    this.agentInfo = agentInfo;
   }
 
   /** Fork siblings share this connection, so an update or a permission request may belong to another AcpSession. */
@@ -277,7 +259,7 @@ export class AcpSession extends SharedAgentConnection {
 
   /** True when the next prompt can reopen it with its history: not opening, no work outliving the turn, and load or resume. */
   get canStopWhenIdle(): boolean {
-    return !this.starting && !this.pipeline.worksInBackground() && (this.canLoad || this.canResume);
+    return !this.starting && !this.pipeline.worksInBackground() && (this.agentInfo.canLoad || this.agentInfo.canResume);
   }
 
   /** Waits for the turn to finish unless `{ wait: false }`; returns the turn id. `queue` never steers a running turn. */

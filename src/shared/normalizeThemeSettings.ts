@@ -1,9 +1,10 @@
+import { isRecord } from "./isRecord";
 import { themeColorFields } from "./themeColorFields";
 import { themePresets } from "./themePresets";
 import type { ThemeColor, ThemeColors, ThemePreset, ThemeSettings } from "./themeSettings";
 
 function record(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  return isRecord(value) ? value : {};
 }
 
 function isPreset(value: unknown): value is ThemePreset {

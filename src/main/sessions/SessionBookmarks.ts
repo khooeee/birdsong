@@ -3,6 +3,7 @@ import { findTranscriptMessage } from "../../shared/findTranscriptMessage";
 import type { MessageBookmark } from "../../shared/messageBookmark";
 import type { SessionBookmarkSnapshot } from "../../shared/sessionBookmarkSnapshot";
 import { stripCursorStreamNoise } from "../../shared/cursorStreamNoise";
+import { isRecord } from "../../shared/isRecord";
 import { isMissingFile } from "../storage/isMissingFile";
 import { KeyedQueue } from "../storage/KeyedQueue";
 import { sessionBookmarksPath } from "../storage/userDataPaths";
@@ -78,10 +79,8 @@ export class SessionBookmarks {
 }
 
 function isMessageBookmark(value: unknown): value is MessageBookmark {
-  return !!value && typeof value === "object" &&
-    "turnId" in value && typeof value.turnId === "string" &&
-    "eventId" in value && typeof value.eventId === "string" &&
-    "role" in value && (value.role === "user" || value.role === "assistant") &&
-    "preview" in value && typeof value.preview === "string" &&
-    "at" in value && typeof value.at === "number" && Number.isFinite(value.at);
+  return isRecord(value) &&
+    typeof value.turnId === "string" && typeof value.eventId === "string" &&
+    (value.role === "user" || value.role === "assistant") &&
+    typeof value.preview === "string" && typeof value.at === "number" && Number.isFinite(value.at);
 }

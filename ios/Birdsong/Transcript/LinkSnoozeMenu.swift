@@ -30,8 +30,8 @@ final class LinkSnoozeMenu {
 
     private func snooze(until choice: SnoozeType, on link: GitHubSnoozeLink, from presenter: UIViewController?) {
         // A PR link from the chat that isn't saved on the session is kept, as a pasted one is.
-        let pr = GitHubPullRequest(link.url.absoluteString)
-        let rememberUrl = pr.map { !(session.pullRequestUrls ?? []).compactMap(GitHubPullRequest.init).contains($0) }
+        let pr = GitHubLink.pullRequest(link.url.absoluteString)
+        let rememberUrl = pr.map { !(session.pullRequestUrls ?? []).compactMap(GitHubLink.pullRequest).contains($0) }
         Task { [client, session, weak presenter] in
             do {
                 _ = try await client.snoozeSession(

@@ -31,11 +31,9 @@ class SessionActions(
     fun setPinned(pin: Boolean, sessionId: String, stopAgent: Boolean = false) {
         if (sessionId in pendingPins.value) return
         pendingPins.update { it + sessionId }
-        scope.launch {
+        attempt(if (pin) "Couldn't pin session" else "Couldn't unpin session") {
             try {
                 client.setPinned(pin, sessionId, stopAgent)
-            } catch (e: Exception) {
-                onAlert(UserAlert(if (pin) "Couldn't pin session" else "Couldn't unpin session", e.message.orEmpty()))
             } finally {
                 pendingPins.update { it - sessionId }
             }
@@ -44,38 +42,19 @@ class SessionActions(
 
     /** From a link's menu. A PR that isn't saved on the session is kept, as a pasted one is. */
     internal fun snoozeOnLink(session: Session, link: GitHubSnoozeLink, type: SnoozeType) {
-        val saved = session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse)
-        val rememberUrl = GitHubPullRequest.parse(link.url)?.let { it !in saved }
-        scope.launch {
-            try {
-                client.snoozeSession(session.id, type.type, mapOf("url" to link.url), rememberUrl)
-            } catch (error: Exception) {
-                error.rethrowIfCancelled()
-                onAlert(UserAlert("Couldn't snooze session", error.message.orEmpty()))
-            }
+        val saved = session.pullRequestUrls.orEmpty().mapNotNull(GitHubLink::pullRequest)
+        val rememberUrl = GitHubLink.pullRequest(link.url)?.let { it !in saved }
+        attempt("Couldn't snooze session") {
+            client.snoozeSession(session.id, type.type, mapOf("url" to link.url), rememberUrl)
         }
     }
 
     fun cancelSnoozeToRecent(sessionId: String) {
-        scope.launch {
-            try {
-                client.cancelSnoozeToRecent(sessionId)
-            } catch (error: Exception) {
-                error.rethrowIfCancelled()
-                onAlert(UserAlert("Couldn't unsnooze session", error.message.orEmpty()))
-            }
-        }
+        attempt("Couldn't unsnooze session") { client.cancelSnoozeToRecent(sessionId) }
     }
 
     fun wakeSnoozeGroup(group: String) {
-        scope.launch {
-            try {
-                client.wakeSnoozeGroup(group)
-            } catch (error: Exception) {
-                error.rethrowIfCancelled()
-                onAlert(UserAlert("Couldn't wake group", error.message.orEmpty()))
-            }
-        }
+        attempt("Couldn't wake group") { client.wakeSnoozeGroup(group) }
     }
 
     fun fork(session: Session) {
@@ -100,16 +79,24 @@ class SessionActions(
 
     /** Opens the session [create] returns; null when it has to ask the user first. */
     private fun start(title: String, fallback: String, create: suspend () -> Session?) {
+        attempt(title) {
+            val session = create() ?: return@attempt
+            if (session.status == Session.Status.Error) {
+                onAlert(UserAlert(title, session.error ?: fallback))
+            } else {
+                onStarted(session)
+            }
+        }
+    }
+
+    /** Runs [action]; an alert titled [title] says why it failed. */
+    private fun attempt(title: String, action: suspend () -> Unit) {
         scope.launch {
             try {
-                val session = create() ?: return@launch
-                if (session.status == Session.Status.Error) {
-                    onAlert(UserAlert(title, session.error ?: fallback))
-                } else {
-                    onStarted(session)
-                }
+                action()
             } catch (e: Exception) {
-                onAlert(UserAlert(title, e.message.orEmpty()))
+                e.rethrowIfCancelled()
+                onAlert(UserAlert(title, e))
             }
         }
     }

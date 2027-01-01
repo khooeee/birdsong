@@ -1,6 +1,8 @@
 import UIKit
 
+/// The rail's layout: the load meter, the filter row, then the list over its empty state.
 final class SessionListContentView: UIView {
+    var onSearch: ((String) -> Void)?
     let loadButton = SystemLoadButton()
     let searchBar = UISearchBar()
     let tagFilterButton = TagFilterButton()
@@ -20,6 +22,7 @@ final class SessionListContentView: UIView {
         searchBar.searchBarStyle = .minimal
         searchBar.returnKeyType = .done
         searchBar.searchTextField.clearButtonMode = .always
+        searchBar.delegate = self
 
         collectionView.backgroundColor = .clear
         collectionView.keyboardDismissMode = .onDrag
@@ -55,4 +58,14 @@ final class SessionListContentView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+}
+
+extension SessionListContentView: UISearchBarDelegate {
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        onSearch?(searchText.trimmingCharacters(in: .whitespaces))
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
+    }
 }

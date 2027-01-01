@@ -15,8 +15,8 @@ final class UsageResetRow: UIStackView {
         spacing = 12
 
         let text = UIStackView(arrangedSubviews: [
-            UsageMeterView.label(credit.title, style: .body, color: .label),
-            UsageMeterView.label(Self.expiryText(credit.expiresAt), style: .footnote, color: .secondaryLabel),
+            UILabel.wrapped(credit.title),
+            UILabel.wrapped(Self.expiryText(credit.expiresAt), style: .footnote, color: .secondaryLabel),
         ])
         text.axis = .vertical
         text.spacing = 2

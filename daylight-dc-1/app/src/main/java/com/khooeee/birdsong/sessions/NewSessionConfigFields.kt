@@ -5,12 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.model.ConfigOption
 import com.khooeee.birdsong.transcript.ConfigChoiceItems
+import com.khooeee.birdsong.ui.MenuArrow
 
 /** New Session's Model, Effort and Speed menus, side by side. Speed shows only for models that have one. */
 @Composable
@@ -70,11 +66,7 @@ private fun Field(
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$label: $title" },
             ) {
                 Text(title, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (config.loading) {
-                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                }
+                MenuArrow(loading = config.loading)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 option?.let {

@@ -2,24 +2,20 @@ import { randomUUID } from "node:crypto";
 import { errorMessage } from "../../shared/errorMessage";
 import type { Session } from "../../shared/session";
 import type { WorkingFolder } from "../../shared/workingFolder";
+import type { SessionState } from "../sessions/SessionState";
 import { KeyedQueue } from "../storage/KeyedQueue";
+import { saveSessionMeta } from "../storage/sessionMeta";
 import { canonicalFolderPath } from "./canonicalFolderPath";
 import { isMissingWorkingFolder } from "./isMissingWorkingFolder";
-
-interface Host {
-  getSession(id: string): Session | undefined;
-  save(session: Session): Promise<void>;
-  emit(): void;
-}
 
 /** Serialize list edits per session, including path resolution and persistence. */
 export class SessionWorkingFolders {
   private readonly changes = new KeyedQueue();
 
-  constructor(private readonly host: Host) {}
+  constructor(private readonly state: SessionState) {}
 
   list(sessionId: string): WorkingFolder[] {
-    const session = this.host.getSession(sessionId);
+    const session = this.state.sessions.get(sessionId);
     if (!session) throw new Error("Session not found");
     return session.workingFolders;
   }
@@ -42,7 +38,7 @@ export class SessionWorkingFolders {
 
   /** Recheck current registrations, or just the registration that received a watch event. */
   async pruneMissing(sessionId: string, watchedFolder?: WorkingFolder): Promise<void> {
-    const session = this.host.getSession(sessionId);
+    const session = this.state.sessions.get(sessionId);
     if (!session?.workingFolders.length) return;
     try {
       await this.change(sessionId, async ({ workingFolders }) => {
@@ -51,7 +47,7 @@ export class SessionWorkingFolders {
         return missing.some(Boolean) ? workingFolders.filter((_, index) => !missing[index]) : workingFolders;
       });
     } catch (err) {
-      if (this.host.getSession(sessionId) === session) console.warn("[folders]", errorMessage(err));
+      if (this.state.sessions.get(sessionId) === session) console.warn("[folders]", errorMessage(err));
     }
   }
 
@@ -74,22 +70,22 @@ export class SessionWorkingFolders {
     sessionId: string,
     update: (session: Session) => WorkingFolder[] | Promise<WorkingFolder[]>,
   ): Promise<WorkingFolder[]> {
-    const session = this.host.getSession(sessionId);
+    const session = this.state.sessions.get(sessionId);
     if (!session) return Promise.reject(new Error("Session not found"));
     return this.changes.run(sessionId, async () => {
-      if (this.host.getSession(sessionId) !== session) throw new Error("Session no longer exists");
+      if (this.state.sessions.get(sessionId) !== session) throw new Error("Session no longer exists");
       const next = await update(session);
-      if (this.host.getSession(sessionId) !== session) throw new Error("Session no longer exists");
+      if (this.state.sessions.get(sessionId) !== session) throw new Error("Session no longer exists");
       if (next !== session.workingFolders) {
         const previous = session.workingFolders;
         session.workingFolders = next;
         try {
-          await this.host.save(session);
+          await saveSessionMeta(session);
         } catch (error) {
           session.workingFolders = previous;
           throw error;
         }
-        this.host.emit();
+        this.state.emitSessions();
       }
       return session.workingFolders;
     });

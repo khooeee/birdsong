@@ -4,6 +4,8 @@
   "entry": [
     // Run by hand; documented in CONTRIBUTING.md and the scripts' own headers.
     "scripts/*.mjs",
+    // Started by path as a fake agent CLI in scripts/check-server.mjs.
+    "scripts/lib/fakeAgent.mjs",
     // Pi extensions loaded at runtime by assets/pi-mcp/pi-with-mcp.sh.
     "assets/pi-mcp/*.js",
     // The `birdsong` command, run from a terminal.

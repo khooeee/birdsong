@@ -4,6 +4,7 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import { orderAgents } from "../../../shared/orderAgents";
 import { parseAutoContinueAgents } from "../../../shared/parseAutoContinueAgents";
 import { sameNameSet } from "../../../shared/sameNameSet";
+import { CheckField } from "../modals/CheckField";
 import { AgentSteeringLegend } from "../sessions/AgentSteeringLegend";
 import { AgentSteeringName } from "../sessions/AgentSteeringName";
 import { useAvailableAgents } from "../sessions/useAvailableAgents";
@@ -47,15 +48,12 @@ export function AgentOrderList({ draft, busy, onChange }: SettingsFieldsProps) {
             {(kind) => {
               const name = <AgentSteeringName agent={kind} steers={steering[kind]} />;
               return autoContinue ? (
-                <label className="modal-check">
-                  <input type="checkbox" checked={checked.includes(kind)} disabled={busy}
-                    onChange={(event) => onChange({
-                      autoContinueAgents: event.target.checked
-                        ? [...checked, kind]
-                        : checked.filter((other) => other !== kind),
-                    })} />
+                <CheckField checked={checked.includes(kind)} disabled={busy}
+                  onChange={(on) => onChange({
+                    autoContinueAgents: on ? [...checked, kind] : checked.filter((other) => other !== kind),
+                  })}>
                   {name}
-                </label>
+                </CheckField>
               ) : name;
             }}
           </ReorderList>

@@ -1,6 +1,7 @@
 import type { PersistedState } from "../../shared/persistedState";
 import { saveState } from "../storage/persist";
 import { getAppSettings } from "../appSettings";
+import { SerialQueue } from "../storage/SerialQueue";
 import { saveSessionMeta } from "../storage/sessionMeta";
 import { saveTranscript } from "../storage/sessionTranscripts";
 import { interruptedSessionIds } from "./interruptedSessionIds";
@@ -14,7 +15,7 @@ import type { SessionState } from "./SessionState";
 export class SessionPersistence {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** One save at a time, so an older in-flight save cannot overwrite a newer one. */
-  private writing: Promise<void> = Promise.resolve();
+  private readonly writes = new SerialQueue();
 
   constructor(private readonly state: SessionState) {}
 
@@ -23,19 +24,15 @@ export class SessionPersistence {
       clearTimeout(this.timer);
       this.timer = null;
     }
-    const run = this.writing.then(() => this.write());
-    this.writing = run.then(() => undefined, () => undefined);
-    return run;
+    return this.writes.run(() => this.write());
   }
 
   /** Save the selected session and its cleared unread dot, but no transcripts: writing every opened one stalls the app. */
   persistSelection(session: ManagedSession): Promise<void> {
-    const run = this.writing.then(async () => {
+    return this.writes.run(async () => {
       await this.persistStateFile();
       await saveSessionMeta(session);
     });
-    this.writing = run.then(() => undefined, () => undefined);
-    return run;
   }
 
   private async write(): Promise<void> {
@@ -54,7 +51,7 @@ export class SessionPersistence {
   /** Save what is only in memory: a change waiting for its debounce, and turns still running, which save when they end. */
   async persistUnsaved(): Promise<void> {
     if (this.timer) return this.persist();
-    await this.writing;
+    await this.writes.idle();
     const { hydrated, transcripts } = this.state;
     await Promise.all(
       interruptedSessionIds(this.state)

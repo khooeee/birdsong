@@ -1,10 +1,11 @@
 import type { UsageMeter } from "../../../shared/usageMeter";
+import { clampPercent } from "../../../shared/clampPercent";
 import { formatReset } from "./formatReset";
 
 /** One limit: label, a bar filled to the used share, the percent, then its reset or detail. */
 export function UsageMeterRow({ meter, now }: { meter: UsageMeter; now: number }) {
   const { label, usedPercent, resetsAt, detail } = meter;
-  const used = usedPercent === null ? null : Math.min(100, Math.max(0, usedPercent));
+  const used = usedPercent === null ? null : clampPercent(usedPercent);
   const extra = [detail, formatReset(resetsAt, now)].filter(Boolean).join(" · ");
 
   return (

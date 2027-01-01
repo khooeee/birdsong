@@ -43,18 +43,13 @@ final class SnoozeSessionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setUpFormSheet(title: "Snooze", confirm: saveButton)
-        pullRequestFields.onChange = { [weak self] in
+        let edited = { [weak self] in
             self?.errorLabel.isHidden = true
             self?.updateSaveButton()
         }
-        groupFields.onChange = { [weak self] in
-            self?.errorLabel.isHidden = true
-            self?.updateSaveButton()
-        }
-        issueFields.onChange = { [weak self] in
-            self?.errorLabel.isHidden = true
-            self?.updateSaveButton()
-        }
+        pullRequestFields.onChange = edited
+        groupFields.onChange = edited
+        issueFields.onChange = edited
         currentSnooze.onCancel = { [weak self] in self?.cancel() }
         addHeading.text = "Replace it"
         addHeading.font = .preferredFont(forTextStyle: .headline)

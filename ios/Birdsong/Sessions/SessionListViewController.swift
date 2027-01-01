@@ -3,8 +3,6 @@ import UIKit
 /// The desktop session rail, with a spinner on running sessions and a dot on unread ones.
 /// Pull to reconnect, which brings the rail fresh.
 final class SessionListViewController: UIViewController {
-    private typealias Section = SessionListSnapshot.Section
-
     private let client: BirdsongClient
     private let voice: VoiceController
     private let onPairTapped: () -> Void
@@ -72,7 +70,11 @@ final class SessionListViewController: UIViewController {
         navigationItem.rightBarButtonItems = barItems.items
         newSessionItem = barItems.newSession
         contentView.loadButton.addAction(UIAction { [weak self] _ in self?.showSystemLoad() }, for: .primaryActionTriggered)
-        contentView.searchBar.delegate = self
+        contentView.onSearch = { [weak self] text in
+            self?.historyRevealId = nil
+            self?.filter.text = text
+            self?.applySnapshot()
+        }
         contentView.unreadOnlyButton.addAction(UIAction { [weak self] action in
             guard let self, let button = action.sender as? UIButton else { return }
             historyRevealId = nil
@@ -131,14 +133,13 @@ final class SessionListViewController: UIViewController {
 
     private func showNewSession() {
         let recent = (list?.unpinned ?? []) + (list?.pinned ?? [])
-        let form = NewSessionViewController(client: client, recent: recent) { [weak self] session in
+        presentSheet(NewSessionViewController(client: client, recent: recent) { [weak self] session in
             self?.openSession(session)
-        }
-        present(UINavigationController(rootViewController: form), animated: true)
+        })
     }
 
     private func showSheet(_ makeController: (BirdsongClient) -> UIViewController) {
-        present(UINavigationController(rootViewController: makeController(client)), animated: true)
+        presentSheet(makeController(client))
     }
 
     private func showSystemLoad() {
@@ -148,10 +149,9 @@ final class SessionListViewController: UIViewController {
     }
 
     private func showFindInHistory() {
-        let modal = FindInHistoryViewController(client: client, initialQuery: filter.text) { [weak self] hit in
+        presentSheet(FindInHistoryViewController(client: client, initialQuery: filter.text) { [weak self] hit in
             self?.openHistoryHit(hit)
-        }
-        present(UINavigationController(rootViewController: modal), animated: true)
+        })
     }
 
     private func openHistoryHit(_ hit: FindInSessionsHit) {
@@ -257,12 +257,7 @@ final class SessionListViewController: UIViewController {
         let tagsInUse = railSessions.tagsInUse
         filter.tags.removeAll { !tagsInUse.containsTag($0) }
         sessionsById = Dictionary((next.pinned + next.unpinned).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        // Fields the row doesn't show (model, folders, suggestions) change often while agents work.
-        applySnapshot(changed: sessionsById.compactMap { id, session in
-            let voice = id == voiced?.sessionId
-            guard let old = previous[id], SessionRow(old, voice: voice) != SessionRow(session, voice: voice) else { return nil }
-            return id
-        })
+        applySnapshot(changed: SessionRow.changedIds(from: previous, to: sessionsById, voicedId: voiced?.sessionId))
         if let id = pendingSessionId {
             pendingSessionId = nil
             if let session = sessionsById[id] { present(session) }
@@ -276,11 +271,8 @@ final class SessionListViewController: UIViewController {
         let previous = dataSource.snapshot()
         if SessionListSnapshot.isUnchanged(snapshot, from: previous) { return }
         // UIKit can draw the moving row over the section header during an animated unpin.
-        let previouslyPinned = Set(previous.sectionIdentifiers.contains(.pinned) ? previous.itemIdentifiers(inSection: .pinned) : [])
-        let movedFromPinned = snapshot.sectionIdentifiers.contains { section in
-            section != .pinned && !previouslyPinned.isDisjoint(with: snapshot.itemIdentifiers(inSection: section))
-        }
-        dataSource.apply(snapshot, animatingDifferences: view.window != nil && !movedFromPinned) { [weak self] in
+        let animates = view.window != nil && !SessionListSnapshot.unpinsRow(snapshot, from: previous)
+        dataSource.apply(snapshot, animatingDifferences: animates) { [weak self] in
             self?.revealMovedRow()
             self?.revealHistoryRow()
         }
@@ -304,17 +296,5 @@ extension SessionListViewController: UICollectionViewDelegate {
               let session = sessionsById[id],
               let section = dataSource.sectionIdentifier(for: indexPath.section) else { return nil }
         return contextMenu.configuration(for: session, pinned: section == .pinned)
-    }
-}
-
-extension SessionListViewController: UISearchBarDelegate {
-    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        historyRevealId = nil
-        filter.text = searchText.trimmingCharacters(in: .whitespaces)
-        applySnapshot()
-    }
-
-    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
-        searchBar.resignFirstResponder()
     }
 }

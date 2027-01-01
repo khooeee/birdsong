@@ -182,12 +182,7 @@ final class TranscriptViewController: UIViewController, LinkSnoozing {
         case .bookmarks(let snapshot):
             bookmarks.receive(snapshot)
         case .turn(let turn):
-            if let index = turns.firstIndex(where: { $0.id == turn.id }) {
-                guard turns[index] != turn else { return }
-                turns[index] = turn
-            } else {
-                turns.append(turn)
-            }
+            guard turns.merge(turn) else { return }
             apply(changed: [turn.id])
         case .sessions(let list):
             let sessions = list.pinned + list.unpinned

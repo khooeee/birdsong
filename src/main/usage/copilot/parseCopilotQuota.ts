@@ -1,5 +1,6 @@
 import { isRecord } from "../../../shared/isRecord";
 import type { UsageMeter } from "../../../shared/usageMeter";
+import { clampPercent } from "../../../shared/clampPercent";
 import type { UsageReading } from "../UsageReading";
 import { copilotQuotaResetWorkaround } from "./copilotQuotaResetWorkaround";
 
@@ -33,7 +34,7 @@ export function parseCopilotQuota(result: unknown): UsageReading {
       : undefined;
     meters.push({
       label,
-      usedPercent: Math.max(0, Math.min(100, usedPercent)),
+      usedPercent: clampPercent(usedPercent),
       resetsAt: copilotQuotaResetWorkaround(quota.resetDate),
       detail,
       // Editor completions; agents don't use them.

@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAgentKind } from "../../shared/agentKind";
 import type { CronInput } from "../../shared/cronInput";
+import { nonBlankText } from "../../shared/nonBlankText";
 import { CronsStore } from "../crons/CronsStore";
 import { parseCronAction } from "../crons/parseCronAction";
 import { parseModelChoices } from "../sessions/parseModelChoices";
@@ -33,7 +34,7 @@ function parseCronInput(body: Record<string, unknown>): CronInput {
   const cron = typeof body.cron === "string" ? body.cron.trim() : "";
   if (!cron) throw new Error("cron is required");
   const common = { cron, ...parseCronAction(body), enabled: body.enabled === true };
-  const title = typeof body.title === "string" && body.title.trim() ? body.title : undefined;
+  const title = nonBlankText(body.title);
   if (!isAgentKind(body.agent)) throw new Error("agent is required");
   const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";
   if (!cwd) throw new Error("cwd is required");

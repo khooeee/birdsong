@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { CheckField } from "../modals/CheckField";
 
 /** A checkbox per outcome some steps can end as; a group matches any checked one. */
 export function OutcomeChecks({ label, value, options, disabled, onChange }: {
@@ -22,11 +23,10 @@ export function OutcomeChecks({ label, value, options, disabled, onChange }: {
       {all.map((outcome) => {
         const unavailable = missing.includes(outcome);
         return (
-          <label key={outcome} className={unavailable ? "modal-check unavailable" : "modal-check"}>
-            <input type="checkbox" checked={value.includes(outcome)} disabled={disabled}
-              aria-invalid={unavailable || undefined} onChange={(event) => toggle(outcome, event.target.checked)} />
+          <CheckField key={outcome} unavailable={unavailable} checked={value.includes(outcome)} disabled={disabled}
+            aria-invalid={unavailable || undefined} onChange={(on) => toggle(outcome, on)}>
             {unavailable ? `${outcome} (unavailable)` : outcome}
-          </label>
+          </CheckField>
         );
       })}
       {!all.length && <span className="crons-hint">No outcomes yet</span>}

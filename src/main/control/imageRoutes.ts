@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { requireSession } from "../sessions/requireSession";
 import type { SessionManager } from "../sessions/SessionManager";
 import { imageExtension } from "../images/imageExtension";
 import { imageMimeType } from "../images/imageMimeType";
@@ -21,7 +22,7 @@ export async function handleImageUpload(
   sessionId: string,
   sessions: SessionManager,
 ): Promise<void> {
-  if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
+  requireSession(sessions, sessionId);
   const mimeType = (req.headers["content-type"] ?? "").split(";")[0]!.trim();
   if (!imageExtension(mimeType)) {
     req.resume();

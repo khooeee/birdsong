@@ -11,8 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 /**
  * A page that takes over the whole screen: a title bar with [dismissLabel] at the start and [actions] at the end, then
@@ -29,15 +27,7 @@ fun FullScreenPage(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = { if (dismissEnabled) onDismiss() },
-        // Not fitting system windows makes the window full screen and leaves the keyboard to safeDrawingPadding.
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-            dismissOnClickOutside = false,
-        ),
-    ) {
+    EdgeToEdgeDialog(onDismiss, dismissEnabled) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.safeDrawingPadding()) {
                 PaneHeader(

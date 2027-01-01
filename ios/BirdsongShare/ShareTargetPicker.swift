@@ -57,16 +57,10 @@ final class ShareTargetPicker: UIStackView {
 
     func showFailure(_ message: String) {
         clearRows()
-        let label = UILabel()
-        label.text = message
-        label.numberOfLines = 0
-        label.font = .preferredFont(forTextStyle: .body)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .secondaryLabel
         let button = UIButton(configuration: .gray(), primaryAction: UIAction(title: "Try Again") { [weak self] _ in
             self?.onRetry?()
         })
-        rows.addArrangedSubview(label)
+        rows.addArrangedSubview(UILabel.wrapped(message, color: .secondaryLabel))
         rows.addArrangedSubview(UIStackView(arrangedSubviews: [button, UIView()]))
     }
 
