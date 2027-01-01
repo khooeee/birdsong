@@ -9,7 +9,7 @@
 const channels = {
   host: [
     "agents:available", "agentHealth:read", "agentHealth:update",
-    "backgroundTasks:output", "backgroundTasks:stop",
+    "backgroundTasks:clear", "backgroundTasks:output", "backgroundTasks:stop",
     "bookmarks:read", "bookmarks:set",
     "composerDraft:read", "composerDraft:save",
     "crons:get", "crons:run", "crons:save",

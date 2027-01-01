@@ -1,6 +1,6 @@
 import UIKit
 
-/// One background task: its name, state and running time, and Stop while the agent can stop it.
+/// One background task: its name, state and running time, Stop while stoppable, and Clear once finished.
 final class BackgroundTaskRowView: UIStackView {
     var task: BackgroundTask {
         didSet { if task != oldValue { render() } }
@@ -8,10 +8,19 @@ final class BackgroundTaskRowView: UIStackView {
     var isStopping = false {
         didSet { stopButton.isEnabled = !isStopping }
     }
+    var isClearing = false {
+        didSet { clearButton.isEnabled = !isClearing }
+    }
     private let openButton: UIButton
     private let stopButton: UIButton
+    private let clearButton: UIButton
 
-    init(_ task: BackgroundTask, onOpen: @escaping () -> Void, onStop: @escaping () -> Void) {
+    init(
+        _ task: BackgroundTask,
+        onOpen: @escaping () -> Void,
+        onStop: @escaping () -> Void,
+        onClear: @escaping () -> Void
+    ) {
         self.task = task
         var open = UIButton.Configuration.gray()
         open.imagePadding = 10
@@ -26,10 +35,16 @@ final class BackgroundTaskRowView: UIStackView {
         stopButton = UIButton(configuration: stop, primaryAction: UIAction { _ in onStop() })
         stopButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         stopButton.setContentHuggingPriority(.required, for: .horizontal)
+        var clear = UIButton.Configuration.gray()
+        clear.title = "Clear"
+        clearButton = UIButton(configuration: clear, primaryAction: UIAction { _ in onClear() })
+        clearButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        clearButton.setContentHuggingPriority(.required, for: .horizontal)
         super.init(frame: .zero)
         spacing = 8
         addArrangedSubview(openButton)
         addArrangedSubview(stopButton)
+        addArrangedSubview(clearButton)
         render()
     }
 
@@ -50,6 +65,8 @@ final class BackgroundTaskRowView: UIStackView {
         openButton.accessibilityHint = task.webSocket == true ? "No output for web connections" : nil
         stopButton.isHidden = !task.canStop
         stopButton.accessibilityLabel = "Stop \(task.displayName)"
+        clearButton.isHidden = task.isRunning
+        clearButton.accessibilityLabel = "Clear \(task.displayName)"
         showTime()
     }
 

@@ -36,7 +36,7 @@ type Tracked = Omit<BackgroundTask, "hasOutput"> & {
 const MAX_FINISHED = 20;
 const MAX_NAME = 200;
 
-/** The commands one agent session runs in the background. A finished one stays listed until the next message. */
+/** The commands one agent session runs in the background. A finished one stays listed until cleared or the next message. */
 export class BackgroundTasks {
   /** By the agent's own id, oldest first. */
   private readonly tasks = new Map<string, Tracked>();
@@ -111,10 +111,21 @@ export class BackgroundTasks {
     else if (!this.announced && startsBackgroundWork(update)) this.untracked.add(toolCallId);
   }
 
-  /** The user sent a message: finished tasks leave the list. */
+  /** Finished tasks leave the list, when the user clears them or sends the next message. */
   clearFinished(): void {
-    this.dropFinished(0);
+    const dropped = this.dropFinished(0);
+    // Still report when empty so a fresh agent clears finished tasks left by an earlier reaped one.
+    if (dropped || !this.tasks.size) this.deps.onChange(this);
+  }
+
+  /** Remove one finished task from the list; false when it is still running. */
+  clear(id: string): boolean {
+    const task = this.byId(id);
+    if (!task) return true;
+    if (task.state === "running") return false;
+    this.remove(task);
     this.deps.onChange(this);
+    return true;
   }
 
   /** The agent process ended, and its commands with it. */
@@ -205,14 +216,18 @@ export class BackgroundTasks {
     this.deps.onChange(this);
   }
 
-  private dropFinished(keep: number): void {
+  private dropFinished(keep: number): boolean {
     const finished = [...this.tasks.values()].filter((task) => task.state !== "running");
-    for (const task of finished.slice(0, Math.max(0, finished.length - keep))) {
-      this.tasks.delete(task.key);
-      if (task.toolCallId) {
-        this.outputs.drop(task.toolCallId);
-        this.monitors.delete(task.toolCallId);
-      }
+    const toDrop = finished.slice(0, Math.max(0, finished.length - keep));
+    for (const task of toDrop) this.remove(task);
+    return toDrop.length > 0;
+  }
+
+  private remove(task: Tracked): void {
+    this.tasks.delete(task.key);
+    if (task.toolCallId) {
+      this.outputs.drop(task.toolCallId);
+      this.monitors.delete(task.toolCallId);
     }
   }
 

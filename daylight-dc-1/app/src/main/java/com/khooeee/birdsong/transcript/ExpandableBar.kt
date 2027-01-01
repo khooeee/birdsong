@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -28,22 +29,41 @@ internal fun ExpandableBar(
     expanded: Boolean,
     onToggle: () -> Unit,
     header: @Composable ColumnScope.() -> Unit,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.composerCard()) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onToggle)
-                .padding(horizontal = Spacing.m, vertical = Spacing.s),
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            Column(Modifier.weight(1f), content = header)
-            Icon(
-                if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = if (expanded) "Collapse $name" else "Expand $name",
-            )
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clickable(role = Role.Button, onClick = onToggle)
+                    .padding(
+                        start = Spacing.m,
+                        end = if (trailing == null) Spacing.m else Spacing.s,
+                        top = Spacing.s,
+                        bottom = Spacing.s,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                Column(Modifier.weight(1f), content = header)
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Collapse $name" else "Expand $name",
+                )
+            }
+            if (trailing != null) {
+                Row(
+                    Modifier.padding(end = Spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    content = trailing,
+                )
+            }
         }
         if (expanded) {
             Column(

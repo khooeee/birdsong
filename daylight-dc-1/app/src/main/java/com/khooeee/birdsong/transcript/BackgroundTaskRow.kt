@@ -36,7 +36,7 @@ import com.khooeee.birdsong.ui.UserAlert
 import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
-/** One background task: its name, state and running time, and Stop while the agent can stop it. */
+/** One background task: its name, state and running time, Stop while stoppable, and Clear once finished. */
 @Composable
 internal fun BackgroundTaskRow(
     client: BackgroundTaskClient,
@@ -48,6 +48,7 @@ internal fun BackgroundTaskRow(
 ) {
     val scope = rememberCoroutineScope()
     var stopping by remember(task.id, task.canStop) { mutableStateOf(false) }
+    var clearing by remember(task.id, task.isRunning) { mutableStateOf(false) }
     val icon = when (task.state) {
         BackgroundTask.State.Running -> BirdsongIcons.Terminal
         BackgroundTask.State.Completed -> Icons.Filled.Check
@@ -65,6 +66,19 @@ internal fun BackgroundTaskRow(
                 e.rethrowIfCancelled()
                 stopping = false
                 onAlert(UserAlert("Couldn't stop task", e))
+            }
+        }
+    }
+    fun clear() {
+        if (clearing) return
+        clearing = true
+        scope.launch {
+            try {
+                client.clear(sessionId, task.id)
+            } catch (e: Exception) {
+                e.rethrowIfCancelled()
+                clearing = false
+                onAlert(UserAlert("Couldn't clear task", e))
             }
         }
     }
@@ -111,6 +125,8 @@ internal fun BackgroundTaskRow(
         }
         if (task.canStop) {
             OutlinedButton(enabled = !stopping, onClick = ::stop) { Text("Stop") }
+        } else if (!task.isRunning) {
+            OutlinedButton(enabled = !clearing, onClick = ::clear) { Text("Clear") }
         }
     }
 }

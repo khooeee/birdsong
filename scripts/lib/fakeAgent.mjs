@@ -17,7 +17,19 @@ createInterface({ input: process.stdin }).on("line", (line) => {
   const mode = readFileSync(modeFile, "utf8");
   if (mode === "refuse") return answer({ error: { code: -32603, message: "The account is closed" } });
   if (method === "session/prompt") {
-    appendFileSync(promptFile, `${JSON.stringify(params.prompt[0].text)}\n`);
+    const text = params.prompt[0].text;
+    appendFileSync(promptFile, `${JSON.stringify(text)}\n`);
+    const notify = (update) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", method: "session/update", params: { sessionId: params.sessionId, update } })}\n`);
+    if (text === "bg-start") {
+      for (const [toolCallId, command, exitCode] of [["bg-1", "npm run build", 0], ["bg-2", "npm test", 1], ["bg-3", "npm run dev", null]]) {
+        notify({ sessionUpdate: "tool_call", toolCallId, title: command, status: "in_progress", _meta: { "cognition.ai/background": true, "cognition.ai/backgroundCommand": command } });
+        if (exitCode !== null) {
+          notify({ sessionUpdate: "tool_call_update", toolCallId, status: exitCode ? "failed" : "completed", _meta: { "cognition.ai/inferenceToolName": "exec", terminal_exit: { exit_code: exitCode } } });
+        }
+      }
+    } else if (text === "bg-finish") {
+      notify({ sessionUpdate: "tool_call_update", toolCallId: "bg-3", status: "completed", _meta: { "cognition.ai/inferenceToolName": "exec", terminal_exit: { exit_code: 0 } } });
+    }
     return answer({ result: { stopReason: "end_turn" } });
   }
   if (mode === "ok") answer({ result: { sessionId: "fake" } });
