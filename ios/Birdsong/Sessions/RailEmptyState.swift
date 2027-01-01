@@ -12,7 +12,7 @@ enum RailEmptyState {
     ) -> UIContentUnavailableConfiguration? {
         if sessions.isEmpty { return configuration(connection: connection, reachHint: reachHint, loaded: loaded) }
         guard filter.unreadOnly || !filter.tags.isEmpty, filter.text.isEmpty,
-              !sessions.contains(where: { $0.home != true && filter.shows($0) }) else { return nil }
+              !sessions.contains(where: { filter.shows($0) }) else { return nil }
         return .message(filter.tags.isEmpty ? "No unread sessions" : "No matching sessions")
     }
 

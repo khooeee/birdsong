@@ -27,8 +27,6 @@ export function defaultAppSettings(): AppSettings {
     lastMcpServersOff: [],
     lastAgentConfig: {},
     agentSteering: {},
-    homeCwd: "",
-    homeAgent: "claude",
     pinOnSend: false,
     resumeOnLaunch: false,
     sessionListMax: 200,

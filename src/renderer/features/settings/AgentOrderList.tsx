@@ -33,7 +33,7 @@ export function AgentOrderList({ draft, busy, onChange }: SettingsFieldsProps) {
   return (
     <div className="settings-field">
       <div className="settings-note">
-        Installed agents, in the order used by Usage, Agent Health, New Session, Home and Continue with.
+        Installed agents, in the order used by Usage, Agent Health, New Session and Continue with.
         Drag to reorder. Agents that are not installed stay at the end.
         {autoContinue && " Auto continue tries the checked agents from the top."}
       </div>

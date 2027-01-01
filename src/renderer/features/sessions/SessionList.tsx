@@ -63,16 +63,14 @@ export function SessionList({
   const sections = useMemo(() => sessionRailSections(pinned, unpinned), [pinned, unpinned]);
   const allSessions = useMemo(() => sections.flatMap((section) => section.sessions), [sections]);
   const tags = useMemo(() => tagsInUse(allSessions), [allSessions]);
-  const home = allSessions.find((session) => session.home);
-  const visibleHome = home && sessionMatchesFilter(home, filter, activeTabId) ? home : undefined;
   const visibleSections = useMemo(
     () => sections.map(({ title, sessions }) => ({
       title,
-      sessions: sessions.filter((session) => !session.home && sessionMatchesFilter(session, filter, activeTabId)),
+      sessions: sessions.filter((session) => sessionMatchesFilter(session, filter, activeTabId)),
     })).filter((section) => section.sessions.length > 0),
     [sections, filter, activeTabId],
   );
-  const emptyNotice = railEmptyNotice(filter, !!visibleHome, visibleSections.length > 0);
+  const emptyNotice = railEmptyNotice(filter, visibleSections.length > 0);
 
   const { menu, setMenu, rename, setRename, menuRef } = useSessionRailMenus(activeTabId, allSessions);
   // The rail's live copy, so Mark as Unread follows a turn that finishes while the menu is open.
@@ -171,11 +169,6 @@ export function SessionList({
       <SessionRailFilter inputRef={filterRef} value={filter} tags={tags} onChange={onFilter} onKeyDown={onNavigationKeyDown} />
       <ResumeInterruptedButton sessions={allSessions} />
       <div className="rail-sessions" ref={sessionsRef} onKeyDown={onNavigationKeyDown}>
-        {visibleHome ? (
-          <div className="rail-home">
-            <SessionRailRow {...rowProps(visibleHome, true)} />
-          </div>
-        ) : null}
         <div className="rail-scroll" ref={scrollRef}>
           {visibleSections.map(({ title, sessions }) => (
             <section key={title} className="rail-session-section" aria-labelledby={`${sectionId}-${title}`}>

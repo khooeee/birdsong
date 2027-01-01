@@ -73,5 +73,5 @@ export function remoteWindowIpc(win: BrowserWindow, { call, settings, voice, ima
 
   // Nothing opens files from Finder here.
   handle("cores3:status", () => NO_CORES3);
-  handle("files:homeFilesReady", () => undefined);
+  handle("files:openFilesReady", () => undefined);
 }

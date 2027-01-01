@@ -85,6 +85,4 @@ export interface Session {
   tags?: string[];
   /** The workflow it is running (set in lists; the run itself is persisted). */
   workflow?: WorkflowProgress;
-  /** The Home session: always first in the rail and never closed or unpinned (set in lists, not persisted). */
-  home?: boolean;
 }

@@ -59,7 +59,7 @@ export function HistorySettingsFields({ draft, busy, onChange }: SettingsFieldsP
       </label>
       <div className="settings-note">
         Past either limit, the sessions you used longest ago move to the Trash. Sessions used in the last 30 days always
-        stay, and so do Home and pinned, snoozed, unread, running or bookmarked sessions and ones with an unsent draft.
+        stay, and so do pinned, snoozed, unread, running or bookmarked sessions and ones with an unsent draft.
       </div>
       {!!status?.removes.sessions && (
         <div className="settings-warning" role="status">

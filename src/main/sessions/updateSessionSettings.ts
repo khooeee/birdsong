@@ -7,18 +7,16 @@ import { keybindingError } from "../../shared/keybindings/validateKeybindings";
 import { sameNameSet } from "../../shared/sameNameSet";
 import { getAppSettings, patchAppSettings } from "../appSettings";
 import type { HistoryCleanup } from "../history/HistoryCleanup";
-import type { HomeSession } from "../home/HomeSession";
 import { keybindingSettingsStore } from "../storage/keybindingSettingsStore";
 import type { SessionDeps } from "./SessionDeps";
 import { promptSuggestionsChanged } from "./promptSuggestionsChanged";
 
 /**
- * A new Home folder or agent replaces the Home chat. Toggling prompt suggestions, agent permissions or agent questions, or changing
+ * Toggling prompt suggestions, agent permissions or agent questions, or changing
  * which MCP servers new sessions leave out, restarts warm agents. New history limits apply right away.
  */
 export async function updateSessionSettings(
   { state, persistence, agents }: SessionDeps,
-  home: HomeSession,
   historyCleanup: HistoryCleanup,
   patch: Partial<AppSettings>,
 ): Promise<AppSettings> {
@@ -43,7 +41,6 @@ export async function updateSessionSettings(
   state.send("settings:changed", next);
   if (patch.snoozeTypes !== undefined) state.send("snoozeTypes:changed", undefined);
   if (bindings !== undefined) state.send("keybindings:changed", bindings);
-  if (patch.homeCwd !== undefined || patch.homeAgent !== undefined) void home.sync().catch(console.error);
   if (patch.promptSuggestions !== undefined && patch.promptSuggestions !== previous.promptSuggestions) {
     promptSuggestionsChanged(state, agents);
   }

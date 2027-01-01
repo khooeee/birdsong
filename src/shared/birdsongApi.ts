@@ -27,7 +27,6 @@ import type { Workflow } from "./workflow";
 import type { WorkflowsSnapshot } from "./workflowsSnapshot";
 import type { DirListing } from "./dirListing";
 import type { FindInFilesResult } from "./findInFilesResult";
-import type { HomeChangeCheck } from "./homeChangeCheck";
 import type { McpProblem } from "./mcpProblem";
 import type { SessionMcpChoices } from "./sessionMcpChoices";
 import type { SecretKeyInfo } from "./secretKeyInfo";
@@ -102,12 +101,6 @@ export interface BirdsongApi extends ComputersApi {
   /** Opens the folder holding the session's saved data in Finder, not its project folder. */
   openSessionFolder: (sessionId: string) => Promise<void>;
   setActiveTab: (tabId: string) => Promise<void>;
-  /** Show the Home session, starting it if needed; false when Home is off. */
-  openHome: () => Promise<boolean>;
-  /** Replace the Home chat with an empty one, asking first if it's mid-turn. */
-  startFreshHome: () => Promise<void>;
-  /** Validate a Home folder and agent before saving them, asking first if that would stop a running Home turn. */
-  checkHomeChange: (cwd: string, agent: AgentKind) => Promise<HomeChangeCheck>;
   listSessions: () => Promise<SessionListPayload>;
   /** Record one renderer launch stage in the startup timing file. */
   markStartup: (mark: string) => void;
@@ -235,9 +228,9 @@ export interface BirdsongApi extends ComputersApi {
     scope: GitDiffScope, fullContext: boolean) => Promise<GitFilePatch>;
   /** Native Open File dialog; returns an absolute path, null when cancelled. */
   pickSessionFile: (sessionId: string) => Promise<string | null>;
-  /** Files from Finder or the `birdsong` command, sent once `homeFilesReady` says the renderer is listening. */
-  onHomeFiles: Subscription<"files:openInHome">;
-  homeFilesReady: () => Promise<void>;
+  /** Files from Finder or the `birdsong` command, sent once `openFilesReady` says the renderer is listening. */
+  onSessionFiles: Subscription<"files:openInSession">;
+  openFilesReady: () => Promise<void>;
   /** The `birdsong` terminal command's names; installing links the missing ones onto PATH. */
   getTerminalCommands: () => Promise<TerminalCommand[]>;
   installTerminalCommands: () => Promise<TerminalCommand[]>;

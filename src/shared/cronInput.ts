@@ -1,18 +1,17 @@
 import type { AgentKind } from "./agentKind";
-import type { CronTarget } from "./cronTarget";
 
 /** Editable fields stored in crons.json. */
 export interface CronInput {
-  /** Missing means "new". Home crons send a prompt to Home's own chat. */
-  target?: CronTarget;
-  /** Required unless `target` is "home". */
+  /** Missing or "new" starts a new session per run. Legacy "home" entries fail validation until edited. */
+  target?: "new";
+  /** Required for new-session crons. */
   agent?: AgentKind;
   /** The agent's own values for new sessions. Missing means its defaults at run time. */
   modelValue?: string;
   effortValue?: string;
   speedValue?: string;
   cron: string;
-  /** Required unless `target` is "home". */
+  /** Required for new-session crons. */
   cwd?: string;
   enabled?: boolean;
   /** Pin each run's new session. Missing means false. */

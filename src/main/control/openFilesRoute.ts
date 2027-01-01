@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
 
-/** Open files on this computer's screen as tabs in Home, for the `birdsong` command. */
+/** Open files on this computer's screen as tabs in the active session, for the `birdsong` command. */
 export async function handleOpenFiles(
   req: IncomingMessage,
   res: ServerResponse,

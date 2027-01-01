@@ -194,13 +194,6 @@ class BirdsongClient(val config: ServerConfig) {
     suspend fun forkSession(sessionId: String): Session =
         http.sendJson(listOf("sessions", sessionId, "fork"), "POST")
 
-    /**
-     * Start Fresh: closes the Home chat, which Find in History keeps, and returns the new, empty one.
-     * Throws a 409 `ServerError` while Home is working, unless [stop] is set.
-     */
-    suspend fun startFreshHome(stop: Boolean): Session =
-        http.sendJson(listOf("home", "fresh"), "POST", buildJsonObject { put("stop", stop) })
-
     /** Replaces the title; the agent stops naming the session. */
     suspend fun rename(sessionId: String, title: String) {
         http.send(listOf("sessions", sessionId, "rename"), "POST", buildJsonObject { put("title", title) })

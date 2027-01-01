@@ -57,10 +57,6 @@ final class SessionCell: UICollectionViewListCell {
         var content = defaultContentConfiguration()
         content.text = row.title
         content.textProperties.numberOfLines = 3
-        if row.home {
-            content.image = UIImage(systemName: "house.fill")
-            content.imageProperties.tintColor = .secondaryLabel
-        }
         content.secondaryTextProperties.color = .secondaryLabel
         if let detail = row.notice ?? row.error {
             let text = NSMutableAttributedString(string: "\(row.folderAndAgent)\n")

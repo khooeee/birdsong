@@ -22,7 +22,6 @@ import { HistoryCleanup } from "../history/HistoryCleanup";
 import { SessionRail } from "./SessionRail";
 import { SessionPullRequests } from "./SessionPullRequests";
 import { SessionSnoozes } from "./SessionSnoozes";
-import { HomeSession } from "../home/HomeSession";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionView } from "./SessionView";
 import { SessionViews } from "./SessionViews";
@@ -100,7 +99,6 @@ export class SessionManager {
   });
   readonly config = new SessionConfig(this.deps);
   readonly shell = new SessionShell(this.deps, (sessionId) => this.cancelPrompt(sessionId));
-  readonly home = new HomeSession(this.deps);
   readonly permissions = new SessionPermissions(this.state);
   readonly backgroundTasks = this.state.backgroundTasks;
   readonly systemLoad = new SystemLoadMonitor(this.state);
@@ -137,10 +135,9 @@ export class SessionManager {
     this.usageLimits.start();
   }
 
-  /** Warm the last agent, match Home and maybe resume interrupted sessions. The desktop app waits for its window. */
+  /** Warm the last agent and maybe resume interrupted sessions. The desktop app waits for its window. */
   startBackground({ resume }: { resume: boolean }): void {
     this.agents.ensureWarm(getAppSettings().lastCwd);
-    void this.home.sync().catch(console.error);
     if (resume) void this.resumeInterrupted().catch(console.error);
   }
 
@@ -153,7 +150,7 @@ export class SessionManager {
   }
 
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-    return updateSessionSettings(this.deps, this.home, this.historyCleanup, patch);
+    return updateSessionSettings(this.deps, this.historyCleanup, patch);
   }
 
   /** New sessions pick up saved MCP servers or an updated agent CLI; open ones keep theirs until they reconnect. */

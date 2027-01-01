@@ -55,7 +55,6 @@ import com.khooeee.birdsong.sessions.SessionFilter
 import com.khooeee.birdsong.sessions.SessionListPane
 import com.khooeee.birdsong.sessions.SessionTagsDialog
 import com.khooeee.birdsong.sessions.SnoozeSessionDialog
-import com.khooeee.birdsong.sessions.StopHomeDialog
 import com.khooeee.birdsong.sessions.moveActiveToRecent
 import com.khooeee.birdsong.sessions.tagsInUse
 import com.khooeee.birdsong.systemload.SystemLoadDialog
@@ -107,7 +106,6 @@ fun MainScreen(
     // A session just created: its composer takes focus once the rail lists it.
     var focusPromptSessionId by remember { mutableStateOf<String?>(null) }
     val alert by model.alert.collectAsStateWithLifecycle()
-    val confirmStopHome by model.actions.confirmStopHome.collectAsStateWithLifecycle()
     val promptFocus = remember { FocusRequester() }
     val searchFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
@@ -128,9 +126,8 @@ fun MainScreen(
             // Starting a session needs the Mac; ignore the shortcut while it can't be reached.
             MainShortcut.NewSession -> if (!connection.unreachable) creating = true
             MainShortcut.ForkSession -> model.forkActive()
-            MainShortcut.ToggleHome -> model.toggleHome()
             MainShortcut.RenameSession -> {
-                renaming = model.activeSession()?.takeUnless { it.isHome }
+                renaming = model.activeSession()
             }
             MainShortcut.TogglePin -> model.togglePinActive()
             MainShortcut.MoveToRecent -> if (railMode == RailMode.Sessions) model.moveActiveToRecent(filter)
@@ -144,7 +141,6 @@ fun MainScreen(
             MainShortcut.ShowSessions -> if (model.activeSession() != null) model.setRailMode(RailMode.Sessions)
             MainShortcut.ShowFiles -> if (model.activeSession() != null) model.setRailMode(RailMode.Files)
             MainShortcut.ShowDiff -> if (model.activeSession() != null) model.setRailMode(RailMode.Diff)
-            MainShortcut.ToggleHomeFiles -> model.toggleHomeFiles()
             MainShortcut.SaveFile -> model.saveActiveFile()
             MainShortcut.ShowFolders -> model.showActiveFolders()
             MainShortcut.ZoomIn -> textScale.onIncrement()
@@ -157,8 +153,7 @@ fun MainScreen(
     val currentMode by rememberUpdatedState(railMode)
     val currentShortcutsEnabled by rememberUpdatedState(
         shortcutsEnabled && !creating && !findingHistory && !showingUsage && !showingAgentHealth && !showingSystemLoad &&
-            renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null &&
-            !confirmStopHome,
+            renaming == null && tagging == null && runningWorkflow == null && snoozing == null && alert == null,
     )
     DisposableEffect(keyDispatcher) {
         val handler: (android.view.KeyEvent) -> Boolean = { event ->
@@ -278,9 +273,6 @@ fun MainScreen(
             types = snoozeTypes,
             onDismiss = { snoozing = null },
         )
-    }
-    if (confirmStopHome) {
-        StopHomeDialog(onConfirm = { model.actions.startFreshHome(stop = true) }, onDismiss = model.actions::keepHome)
     }
     alert?.let {
         AlertDialog(

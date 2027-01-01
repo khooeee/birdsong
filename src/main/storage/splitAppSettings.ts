@@ -8,15 +8,13 @@ const localKeys = [
   "rightRailWidth",
   "lastCwd",
   "recentCwds",
-  "homeCwd",
-  "homeAgent",
   "cores3DeviceId",
 ] as const satisfies readonly (keyof AppSettings)[];
 
-const retiredKeys = ["voiceModel", "voiceReasoning"] as const;
+const retiredKeys = ["voiceModel", "voiceReasoning", "homeCwd", "homeAgent"] as const;
 
 export function splitAppSettings(settings?: Partial<AppSettings>) {
-  // Discard settings left by the retired Inworld conversation model.
+  // Discard settings left by retired features (Inworld conversation model, Home).
   const portable: Partial<AppSettings> & Partial<Record<typeof retiredKeys[number], unknown>> = { ...settings };
   for (const key of retiredKeys) delete portable[key];
   const local = [];

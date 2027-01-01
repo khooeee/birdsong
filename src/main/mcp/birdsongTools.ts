@@ -11,7 +11,7 @@ function tool(name: string, description: string, properties: Record<string, unkn
 export const BIRDSONG_TOOLS = [
   tool(
     "list_sessions",
-    "List the sessions in Birdsong's sidebar, pinned first, then newest. Returns up to `limit` of them and the total count. `home` marks the user's Home session, their personal space for todos and notes: send it things they want to keep, like \"add this to my todo\".",
+    "List the sessions in Birdsong's sidebar, pinned first, then newest. Returns up to `limit` of them and the total count.",
     { limit: { type: "number", description: "Default 20" } },
   ),
   tool(
@@ -56,7 +56,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "update_session",
-    "Rename, tag, pin or unpin a session, including this one. Titles can be multiline, and URLs in them become links. Home can't be unpinned.",
+    "Rename, tag, pin or unpin a session, including this one. Titles can be multiline, and URLs in them become links.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       title: { type: "string" },
@@ -73,7 +73,7 @@ export const BIRDSONG_TOOLS = [
   ),
   tool(
     "snooze_session",
-    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one. When it ends Birdsong pins the session and adds a notice for the user, without prompting the agent; only github.checksAndComments prompts the session while it waits. Pinning or cancel_snooze cancels it. Home stays pinned. Returns the snooze and whether it is pending.",
+    "Snooze a session. Call list_snooze_types for current choices. A new snooze replaces the old one. When it ends Birdsong pins the session and adds a notice for the user, without prompting the agent; only github.checksAndComments prompts the session while it waits. Pinning or cancel_snooze cancels it. Returns the snooze and whether it is pending.",
     {
       sessionId: { ...sessionId, description: "Birdsong session id; defaults to this session" },
       type: { type: "string", description: "An enabled type from list_snooze_types" },

@@ -12,7 +12,7 @@ type Ended = {
 };
 
 /**
- * Wakes snoozed sessions into Pinned, each with its notice. Home keeps its place, and replaced or cancelled snoozes
+ * Wakes snoozed sessions into Pinned, each with its notice. Replaced or cancelled snoozes
  * are skipped. `workflow` returns what carries a workflow on when it was waiting on the snooze.
  * The returned promise tracks persistence of the rail and snooze state. Notices and workflows follow independently.
  */

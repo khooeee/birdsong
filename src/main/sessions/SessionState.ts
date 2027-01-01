@@ -8,7 +8,6 @@ import { AgentForkSupport } from "../acp/AgentForkSupport";
 import { AgentSteeringSupport } from "../acp/AgentSteeringSupport";
 import { prependPinnedInLists } from "../railLists/prependPinnedInLists";
 import { prependUnpinnedInLists } from "../railLists/prependUnpinnedInLists";
-import { keepHomeFirst } from "../railLists/keepHomeFirst";
 import type { SessionRailLists } from "../railLists/SessionRailLists";
 import { SessionBackgroundTasks } from "./SessionBackgroundTasks";
 import { SubagentTranscriptStore } from "./SubagentTranscriptStore";
@@ -28,8 +27,7 @@ import { workflowProgress } from "../workflows/workflowProgress";
 /** In-memory session state shared by SessionManager collaborators, plus renderer IPC. */
 export class SessionState {
   sessions = new Map<string, ManagedSession>();
-  private lists: SessionRailLists = { pinnedIds: [], unpinnedIds: [] };
-  private home: string | null = null;
+  railLists: SessionRailLists = { pinnedIds: [], unpinnedIds: [] };
   agents = new Map<string, AcpSession>();
   /** Stops agents of sessions left idle; every status change restarts a session's clock. */
   readonly idleAgents: IdleAgentReaper = new IdleAgentReaper(this);
@@ -53,25 +51,6 @@ export class SessionState {
   observer: SessionObserver | null = null;
   /** Main-process taps on every renderer event (remote clients). */
   listeners = listenerSet<SessionEvent>();
-
-  /** Rail order. Every write keeps Home first, so pinning, forking and reopening never move it. */
-  get railLists(): SessionRailLists {
-    return this.lists;
-  }
-
-  set railLists(lists: SessionRailLists) {
-    this.lists = keepHomeFirst(lists, this.home);
-  }
-
-  /** The Home session's id, or null while Home is off or being replaced. */
-  get homeId(): string | null {
-    return this.home;
-  }
-
-  set homeId(id: string | null) {
-    this.home = id;
-    this.lists = keepHomeFirst(this.lists, id);
-  }
 
   /** The session this computer's own window shows, or last showed. */
   get activeTabId(): ActiveTabId {
@@ -109,7 +88,7 @@ export class SessionState {
       : prependUnpinnedInLists(this.railLists, sessionId);
   }
 
-  /** A session with its agent's current fork flags and Home mark, as lists and the control API report it. */
+  /** A session with its agent's current fork flags, as lists and the control API report it. */
   sessionPayload(session: ManagedSession): Session {
     const {
       resumePrompt: _resumePrompt, handoffPending: _handoffPending, pullRequestEdits: _pullRequestEdits,
@@ -122,7 +101,6 @@ export class SessionState {
       workflow: workflowProgress(session, this.sessions),
       ...(workflowRun?.approval && { question: workflowApprovalQuestion(workflowRun.workflow.name, workflowRun.approval) }),
       ...this.forkSupport.flags(session.agent),
-      ...(session.id === this.home ? { home: true } : {}),
     };
   }
 

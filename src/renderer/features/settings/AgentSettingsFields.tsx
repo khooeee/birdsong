@@ -55,7 +55,7 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
           </label>
           <div className="settings-note" id={autoContinueNoteId}>
             When an agent hits its usage limit, the session moves to the first agent checked below that has quota and
-            keeps working. If none has, or the limit resets within 10 minutes, it waits for the reset. Home always waits.
+            keeps working. If none has, or the limit resets within 10 minutes, it waits for the reset.
           </div>
         </div>
         <AgentOrderList draft={draft} busy={busy} onChange={onChange} />

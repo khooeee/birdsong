@@ -14,7 +14,7 @@ class CronNotifications(context: Context) {
     )
 
     fun createChannel() {
-        channel.create("Cron failures", "When a scheduled cron can't run, such as when Home is off.")
+        channel.create("Cron failures", "When a scheduled cron can't run.")
     }
 
     /** The title names the cron, so it keys the notification; `sessionId`, when present, is opened on tap. */

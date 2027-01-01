@@ -9,7 +9,7 @@ import type { ComposerDraft } from "./composerDraft";
 import type { Cores3Command } from "./cores3Command";
 import type { Cores3Status } from "./cores3Status";
 import type { FindInSessionsHit } from "./findInSessionsHit";
-import type { HomeFiles } from "./homeFiles";
+import type { SessionFiles } from "./sessionFiles";
 import type { KeybindingOverrides } from "./keybindings/keybindings";
 import type { Session, SlashCommand } from "./session";
 import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
@@ -52,7 +52,7 @@ export interface SessionEvents {
 /** Additional channels sent directly to one window. */
 export interface BirdsongEvents extends SessionEvents, FindEvents {
   "navigate-event": { sessionId: string; turnId: string; eventId: string };
-  "files:openInHome": HomeFiles;
+  "files:openInSession": SessionFiles;
   "files:changed": { sessionId: string; folderId: string; paths: string[] | null };
   "app:prepareQuit": { requestId: number };
   "voice:command": VoiceCommand;
