@@ -9,7 +9,7 @@ import { showNewSession } from "./showNewSession";
 import { startSandbox } from "./startSandbox";
 
 /**
- * Add a session that runs Claude in its own Agent 37 sandbox. It returns at once: setup goes on in the session, which
+ * Add a session that runs Claude in its own sandbox. It returns at once: setup goes on in the session, which
  * then sends the first message. `views` are the windows that switch to it.
  */
 export async function createSandboxSession(
@@ -18,7 +18,7 @@ export async function createSandboxSession(
   views: readonly SessionView[],
 ): Promise<Session> {
   if (input.agent !== "claude" || input.shell || input.todo || input.cron || input.workflow) {
-    throw new Error("Agent 37 supports Claude chat sessions only.");
+    throw new Error("Sandbox sessions support Claude chats only.");
   }
   const title = input.title ?? (clipText(input.prompt ?? "", 60) || "New session");
   const record = await newSessionRecord(input, { title, status: "connecting", mcpServersOff: [] });

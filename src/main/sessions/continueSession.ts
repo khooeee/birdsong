@@ -50,7 +50,7 @@ async function switchAgent(
   const { state, persistence, hydration, agents } = deps;
   const session = (await hydration.ensure(sessionId)) ? state.sessions.get(sessionId) : undefined;
   if (!session) throw new Error("Session not found");
-  if (session.sandbox) throw new Error("Agent 37 sessions use Claude only.");
+  if (session.sandbox) throw new Error("Sandbox sessions use Claude only.");
   if (!session.cwd.trim()) throw new Error("The session has no folder to continue in");
   if (session.agent === agent) return state.sessionPayload(session);
 

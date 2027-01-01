@@ -4,6 +4,7 @@ import { orderAgents } from "../../../shared/orderAgents";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import type { SessionMcpChoices } from "../../../shared/sessionMcpChoices";
+import type { SandboxProvider } from "../../../shared/sandboxProvider";
 import { sandboxRepository } from "../../../shared/sandboxRepository";
 import { remoteComputer } from "../computers/remoteComputer";
 import { NewSandboxFields } from "./NewSandboxFields";
@@ -37,9 +38,10 @@ interface Props {
 export function NewSessionModal({ onCancel, onCreate }: Props) {
   const prefs = getAppSettingsCache();
   const [agent, setAgent] = useState<AgentKind>(prefs.lastAgent);
-  const [sandbox, setSandbox] = useState(false);
+  const [sandboxProvider, setSandboxProvider] = useState<SandboxProvider | null>(null);
+  const sandbox = sandboxProvider !== null;
   const [repo, setRepo] = useState("");
-  const sandboxKeys = useSandboxKeyInfo(sandbox);
+  const sandboxKeys = useSandboxKeyInfo(sandboxProvider);
   const [cwd, setCwd] = useState(prefs.lastCwd);
   const recentFolders = useLoadedOnce<string[]>(window.birdsong.recentFolders, []);
   const { prompt, setPrompt, clearSavedPrompt } = useNewSessionPrompt();
@@ -97,8 +99,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     setBusy(true);
     setError(null);
     try {
-      if (sandbox) {
-        await onCreate({ agent: "claude", cwd: "", sandboxRepo: repo, pin, ...named });
+      if (sandboxProvider) {
+        await onCreate({ agent: "claude", cwd: "", sandboxRepo: repo, sandboxProvider, pin, ...named });
         clearSavedPrompt();
         return;
       }
@@ -146,10 +148,10 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       onClose={onCancel}
     >
       <h2 id="new-session-title">New agent session</h2>
-      {remoteComputer === null && <NewSessionRunIn sandbox={sandbox} busy={busy}
-        onChange={(value) => { setSandbox(value); setError(null); }} />}
-      {sandbox ? (
-        <NewSandboxFields repo={repo} keys={sandboxKeys} busy={busy} onChange={setRepo} onKeyDown={createOnEnter} />
+      {remoteComputer === null && <NewSessionRunIn provider={sandboxProvider} busy={busy}
+        onChange={(value) => { setSandboxProvider(value); setError(null); }} />}
+      {sandboxProvider ? (
+        <NewSandboxFields provider={sandboxProvider} repo={repo} keys={sandboxKeys} busy={busy} onChange={setRepo} onKeyDown={createOnEnter} />
       ) : (
         <>
           <AgentRadioGrid

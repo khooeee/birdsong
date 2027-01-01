@@ -4,6 +4,7 @@ import type { AgentPermissionRequest } from "./agentPermissionRequest";
 import type { AgentQuestion } from "./agentQuestion";
 import type { BackgroundTask } from "./backgroundTask";
 import type { PromptSuggestion } from "./promptSuggestion";
+import type { SandboxProvider } from "./sandboxProvider";
 import type { SessionSnooze } from "./sessionSnooze";
 import type { WorkflowProgress } from "./workflowProgress";
 
@@ -43,7 +44,15 @@ export interface Session {
    * A closed sandbox keeps its transcript and must never fall back to a local agent. `setup` is the step an unfinished
    * sandbox is at; one that fails, or that a quit cuts short, is deleted and made again.
    */
-  sandbox?: { repo: string; id?: string; setup?: "creating" | "installing" | "cloning"; deleted?: true };
+  sandbox?: {
+    provider?: SandboxProvider;
+    /** Daytona API generation that owns `id` ("v2" on api.daytona.com, "v0" on app.daytona.io). */
+    api?: "v0" | "v2";
+    repo: string;
+    id?: string;
+    setup?: "creating" | "installing" | "cloning";
+    deleted?: true;
+  };
   /** Ordered roots shown in Files mode, independent of the agent's starting cwd. */
   workingFolders: WorkingFolder[];
   /** ACP agent session id (not the Birdsong session folder id). */

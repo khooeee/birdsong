@@ -7,7 +7,7 @@ import "./filesView.css";
 /** Files mode's main area: the active session's file explorer beside its editor. */
 export function FilesView({ session }: { session: Session | null }) {
   if (session?.sandbox) {
-    return <section className="panel"><div className="empty">Files is unavailable for Agent 37 sessions.</div></section>;
+    return <section className="panel"><div className="empty">Files is unavailable for sandbox sessions.</div></section>;
   }
   if (!session) {
     return (

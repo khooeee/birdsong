@@ -1,4 +1,5 @@
 import { memo, type MouseEvent as ReactMouseEvent } from "react";
+import { sandboxProviderLabel } from "../../../shared/sandboxProvider";
 import type { Session } from "../../../shared/session";
 import { BackgroundTaskIndicator } from "../backgroundTasks/BackgroundTaskIndicator";
 import { projectFolderName } from "../explorer/projectFolderName";
@@ -52,7 +53,9 @@ export const SessionRailRow = memo(function SessionRailRow({
   }
 
   const folder = projectFolderName(session.cwd);
-  const folderAndAgent = session.sandbox ? `Agent 37 · ${session.sandbox.repo}` : folder ? `${folder} (${session.agent})` : session.agent;
+  const folderAndAgent = session.sandbox
+    ? `${sandboxProviderLabel(session.sandbox.provider)} · ${session.sandbox.repo}`
+    : folder ? `${folder} (${session.agent})` : session.agent;
   // A div, not a <button>: the row contains the pin button, and buttons cannot nest.
   return (
     <div

@@ -1,22 +1,27 @@
+import type { SandboxProvider } from "../../../shared/sandboxProvider";
 import { ModalSelect } from "../modals/ModalSelect";
 
 interface Props {
-  sandbox: boolean;
+  provider: SandboxProvider | null;
   busy: boolean;
-  onChange: (sandbox: boolean) => void;
+  onChange: (provider: SandboxProvider | null) => void;
 }
 
-export function NewSessionRunIn({ sandbox, busy, onChange }: Props) {
+export function NewSessionRunIn({ provider, busy, onChange }: Props) {
   return (
     <label>
       Run in
       <ModalSelect
-        value={sandbox ? "sandbox" : "local"}
+        value={provider ?? "local"}
         disabled={busy}
-        onChange={(e) => onChange(e.target.value === "sandbox")}
+        onChange={(e) => {
+          const value = e.target.value;
+          onChange(value === "agent37" || value === "daytona" ? value : null);
+        }}
       >
         <option value="local">This Mac</option>
-        <option value="sandbox">Agent 37 sandbox</option>
+        <option value="agent37">Agent 37 sandbox</option>
+        <option value="daytona">Daytona sandbox</option>
       </ModalSelect>
     </label>
   );

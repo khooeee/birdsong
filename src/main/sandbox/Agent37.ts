@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import type { ExecOptions, ExecResult, SandboxClient, SandboxSocketTarget } from "./SandboxClient";
 
 function instance(id: string) {
   if (!/^[a-z0-9]+$/.test(id)) throw new Error("Invalid Agent 37 instance ID.");
   return "/" + id;
 }
 
-export class Agent37 {
+export class Agent37 implements SandboxClient {
+  readonly label = "Agent 37";
+  readonly installsGh = true;
+
   constructor(private readonly key: string) {}
 
   private async request(path: string, method: string, body?: unknown, stop?: AbortSignal) {
@@ -25,6 +29,7 @@ export class Agent37 {
           body: JSON.stringify(body),
         });
       } catch {
+        if (stop?.aborted) throw new Error("Session closed");
         if (!path && !attempt) continue;
         throw new Error("Could not reach Agent 37. Check your connection and try again.");
       }
@@ -32,7 +37,7 @@ export class Agent37 {
       const data = await res.json();
       if (res.ok) return data;
       if (data.error?.code === "try_again" && [409, 503].includes(res.status) && attempt < 8) {
-        await delay(Math.min(5000, 500 * 2 ** attempt));
+        await delay(Math.min(5000, 500 * 2 ** attempt), undefined, { signal: stop });
         continue;
       }
       if (res.status === 401) throw new Error("Check your Agent 37 API key in Settings → Sandbox.");
@@ -41,7 +46,7 @@ export class Agent37 {
     }
   }
 
-  async create(repo: string, claude: string, github: string): Promise<string> {
+  async create(repo: string, claude: string, github: string): Promise<{ id: string }> {
     const data = await this.request("", "POST", {
       template: "agent37-claude-code", resources: { cpu: 2, memory: 4, disk: 4 },
       name: "Birdsong · " + repo, auto_sleep: true, idle_timeout_seconds: 300,
@@ -50,7 +55,7 @@ export class Agent37 {
       env: { CLAUDE_CODE_OAUTH_TOKEN: claude, ...(github && { GH_TOKEN: github }) },
     });
     instance(data.id);
-    return data.id;
+    return { id: data.id };
   }
 
   async keep(id: string) {
@@ -64,14 +69,16 @@ export class Agent37 {
 
   async exec(
     id: string, command: string,
-    { background = false, root = false, signal }: { background?: boolean; root?: boolean; signal?: AbortSignal } = {},
-  ) {
-    return this.request(
+    { background = false, root = false, signal }: ExecOptions = {},
+  ): Promise<ExecResult> {
+    const data = await this.request(
       instance(id) + "/exec", "POST", { command, background, ...(root && { user: "root" }) }, signal,
     );
+    return { exitCode: typeof data.exit_code === "number" ? data.exit_code : 0, stdout: data.stdout ?? "" };
   }
 
-  headers() {
-    return { "X-Agent37-Key": this.key };
+  async socketTarget(id: string, port: number, path: string): Promise<SandboxSocketTarget> {
+    instance(id);
+    return { url: `wss://${id}-${port}.agent37.app${path}`, headers: { "X-Agent37-Key": this.key } };
   }
 }

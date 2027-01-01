@@ -1,5 +1,5 @@
 import type { IpcCaller } from "../ipc/IpcCaller";
-import { removeLeftoverSandboxes } from "../agent37/removeLeftoverSandboxes";
+import { removeLeftoverSandboxes } from "../sandbox/removeLeftoverSandboxes";
 import { addRequestedSnooze } from "./addRequestedSnooze";
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
 import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
