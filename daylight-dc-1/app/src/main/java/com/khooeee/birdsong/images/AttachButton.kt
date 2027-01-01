@@ -57,7 +57,7 @@ fun AttachButton(
                 onAttached(images.map { client.images.upload(it, sessionId) })
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
-                onAlert(UserAlert("Couldn't attach the image", e.message.orEmpty()))
+                onAlert(UserAlert("Couldn't attach the image", e))
             } finally {
                 uploading = false
             }

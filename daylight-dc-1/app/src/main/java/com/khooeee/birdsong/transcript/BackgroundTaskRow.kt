@@ -64,7 +64,7 @@ internal fun BackgroundTaskRow(
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
                 stopping = false
-                onAlert(UserAlert("Couldn't stop task", e.message.orEmpty()))
+                onAlert(UserAlert("Couldn't stop task", e))
             }
         }
     }

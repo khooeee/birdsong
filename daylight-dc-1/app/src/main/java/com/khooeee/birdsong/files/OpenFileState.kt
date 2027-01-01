@@ -121,7 +121,7 @@ class OpenFileState(
                 onSaved()
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
-                onAlert(UserAlert("Couldn't save ${fileName.orEmpty()}", e.message.orEmpty()))
+                onAlert(UserAlert("Couldn't save ${fileName.orEmpty()}", e))
             } finally {
                 saving = false
             }
@@ -135,7 +135,7 @@ class OpenFileState(
             val formatted = JsonFormatter(text, pretty).format()
             if (formatted != text) replaceText?.invoke(formatted)
         } catch (e: IllegalArgumentException) {
-            onAlert(UserAlert("Couldn't format ${fileName.orEmpty()}", e.message.orEmpty()))
+            onAlert(UserAlert("Couldn't format ${fileName.orEmpty()}", e))
         }
     }
 

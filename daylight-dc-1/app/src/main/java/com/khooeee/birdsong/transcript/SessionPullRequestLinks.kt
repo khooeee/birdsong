@@ -17,13 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
-import com.khooeee.birdsong.sessions.GitHubPullRequest
+import com.khooeee.birdsong.sessions.GitHubLink
 
 private const val VisibleLimit = 3
 
 @Composable
 internal fun SessionPullRequestLinks(client: BirdsongClient, sessionId: String, urls: List<String>) {
-    val links = remember(urls) { urls.mapNotNull(GitHubPullRequest::parse) }
+    val links = remember(urls) { urls.mapNotNull(GitHubLink::pullRequest) }
     var managing by remember(sessionId) { mutableStateOf(false) }
     // Less the button's own inset, so the first label starts where message text does.
     val start = TranscriptTextStart - ButtonDefaults.TextButtonContentPadding.calculateStartPadding(LocalLayoutDirection.current)

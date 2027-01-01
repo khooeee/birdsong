@@ -63,11 +63,11 @@ fun SnoozeSessionDialog(
     val afterSessionId = (pickedSessionId?.takeIf { id -> targets.any { it.id == id } } ?: targets.firstOrNull()?.id)
         .takeIf { kind == "session" }
     var due by remember(session.id) { mutableStateOf(ZonedDateTime.now().plusHours(24)) }
-    val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubPullRequest::parse) }
+    val saved = remember(session.pullRequestUrls) { session.pullRequestUrls.orEmpty().mapNotNull(GitHubLink::pullRequest) }
     var pickedUrl by remember(session.id) { mutableStateOf<String?>(null) }
     var pastedUrl by remember(session.id) { mutableStateOf("") }
     var issueUrl by remember(session.id) { mutableStateOf("") }
-    var suggestions by remember(session.id) { mutableStateOf<List<GitHubPullRequest>?>(null) }
+    var suggestions by remember(session.id) { mutableStateOf<List<GitHubLink>?>(null) }
     var cancelled by remember(session.id) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -76,7 +76,7 @@ fun SnoozeSessionDialog(
     LaunchedEffect(client, session.id, watchesPullRequest) {
         if (!watchesPullRequest || suggestions != null) return@LaunchedEffect
         try {
-            suggestions = client.snoozePullRequests(session.id).mapNotNull(GitHubPullRequest::parse)
+            suggestions = client.snoozePullRequests(session.id).mapNotNull(GitHubLink::pullRequest)
         } catch (error: Exception) {
             error.rethrowIfCancelled()
             // Pasting a URL is still available if suggestions could not be loaded.
@@ -85,13 +85,13 @@ fun SnoozeSessionDialog(
 
     val choices = suggestions ?: saved
     val selectedUrl = pickedUrl ?: choices.firstOrNull()?.url
-    val pullRequest = GitHubPullRequest.parse(selectedUrl.orEmpty().ifEmpty { pastedUrl })
+    val pullRequest = GitHubLink.pullRequest(selectedUrl.orEmpty().ifEmpty { pastedUrl })
 
     val inputs = when (kind) {
         "manual" -> group.trim().takeIf { it.isNotEmpty() }?.let { mapOf("group" to it) }
         "time" -> mapOf("at" to due.toInstant().toString())
         "pullRequest" -> pullRequest?.let { mapOf("url" to it.url) }
-        "issue" -> GitHubIssue.parse(issueUrl)?.let { mapOf("url" to it.url) }
+        "issue" -> GitHubLink.issue(issueUrl)?.let { mapOf("url" to it.url) }
         "session" -> afterSessionId?.let { mapOf("afterSessionId" to it) }
         else -> null
     }

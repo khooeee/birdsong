@@ -28,14 +28,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khooeee.birdsong.network.BirdsongClient
 import com.khooeee.birdsong.network.rethrowIfCancelled
-import com.khooeee.birdsong.sessions.GitHubPullRequest
+import com.khooeee.birdsong.sessions.GitHubLink
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun SessionPullRequestsDialog(
     client: BirdsongClient,
     sessionId: String,
-    links: List<GitHubPullRequest>,
+    links: List<GitHubLink>,
     onDismiss: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current

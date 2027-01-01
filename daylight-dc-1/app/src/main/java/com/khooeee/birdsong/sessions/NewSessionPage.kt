@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.khooeee.birdsong.model.Session
@@ -173,24 +172,7 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
                     error = null
                 }
                 NewSessionConfigFields(config, enabled = !creating)
-                Text("Session Folder on Mac", style = MaterialTheme.typography.titleSmall)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = cwd,
-                        onValueChange = {
-                            cwd = it
-                            error = null
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = !creating,
-                        singleLine = true,
-                        placeholder = { Text("/path/to/project") },
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                    )
-                    if (folders.isNotEmpty()) {
-                        ChoiceButton("Recent", folders, enabled = !creating) { cwd = folders[it] }
-                    }
-                }
+                SessionFolderField(cwd, { cwd = it; error = null }, folders, enabled = !creating)
                 Text(
                     if (command != null) "Shell" else if (asksPrompt) "Prompt" else "Title",
                     style = MaterialTheme.typography.titleSmall,

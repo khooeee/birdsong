@@ -83,7 +83,7 @@ fun Composer(
                     dismissedSuggestion = suggestion?.id
                 } catch (error: Exception) {
                     error.rethrowIfCancelled()
-                    onAlert(UserAlert("Couldn't reach Birdsong", error.message.orEmpty()))
+                    onAlert(UserAlert("Couldn't reach Birdsong", error))
                 } finally {
                     sending = false
                 }

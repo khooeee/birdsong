@@ -166,7 +166,7 @@ class MainViewModel(
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
                 mutableTargetHit.value = null
-                showAlert(UserAlert("Couldn't open session", e.message.orEmpty()))
+                showAlert(UserAlert("Couldn't open session", e))
             }
         }
     }
@@ -220,7 +220,7 @@ class MainViewModel(
                 client.cancel(session.id)
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
-                showAlert(UserAlert("Couldn't stop agent", e.message.orEmpty()))
+                showAlert(UserAlert("Couldn't stop agent", e))
             }
         }
     }
@@ -233,7 +233,7 @@ class MainViewModel(
                 unreadWrites.withLock { client.setUnread(unread, session.id) }
             } catch (e: Exception) {
                 val title = if (unread) "Couldn't mark as unread" else "Couldn't mark as read"
-                showAlert(UserAlert(title, e.message.orEmpty()))
+                showAlert(UserAlert(title, e))
             }
         }
     }

@@ -76,7 +76,7 @@ fun TranscriptPane(
     }
     fun showBookmarkError(title: String, error: Exception) {
         error.rethrowIfCancelled()
-        onAlert(UserAlert(title, error.message.orEmpty()))
+        onAlert(UserAlert(title, error))
     }
     fun openBookmarks() {
         scope.launch {
@@ -123,7 +123,7 @@ fun TranscriptPane(
         val turn = turns?.firstOrNull { it.id == hit.turnId } ?: return@remember null
         if (hit.role == "user" && turn.agentStarted != true) "prompt:${hit.turnId}" else "reply:${hit.turnId}"
     }
-    val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e.message.orEmpty())) }
+    val showError = { e: Exception -> onAlert(UserAlert("Couldn't reach Birdsong", e)) }
     val textScale = rememberTextScale()
     if (autofocusPrompt) {
         // Runs once the new session's composer is composed, even if the rail lists it a beat later.
