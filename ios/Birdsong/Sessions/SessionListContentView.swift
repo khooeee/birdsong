@@ -30,6 +30,9 @@ final class SessionListContentView: UIView {
         let filterRow = UIStackView(arrangedSubviews: [searchBar, filterButtons])
         filterRow.alignment = .center
         filterButtons.setContentHuggingPriority(.required, for: .horizontal)
+        // The empty state pulls the list down to its own height, even while hidden. At the default priority the meter
+        // ties with it and can fill the screen after coming back from a session.
+        loadButton.setContentHuggingPriority(.required, for: .vertical)
         let header = UIStackView(arrangedSubviews: [loadButton, filterRow])
         header.axis = .vertical
         for subview in [header, emptyState, collectionView] {
