@@ -44,10 +44,10 @@ struct SessionSnooze: Decodable, Sendable, Hashable {
             return "Waiting for \(watched.title) to finish"
         case .pullRequest(let watch):
             if let label = watch.label { return label }
-            let pr = GitHubPullRequest(watch.url)?.label ?? watch.url
+            let pr = GitHubLink.pullRequest(watch.url)?.label ?? watch.url
             return "Waiting for \(watch.condition) on \(pr)"
         case .issue(let url, let label):
-            return label ?? "Waiting for changes on \(GitHubIssue(url)?.label ?? url)"
+            return label ?? "Waiting for changes on \(GitHubLink.issue(url)?.label ?? url)"
         case .time(let until):
             let date = Date(timeIntervalSince1970: until / 1000)
             return "Snoozed until \(date.formatted(date: .abbreviated, time: .shortened))"

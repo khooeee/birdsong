@@ -184,7 +184,7 @@ final class PairViewController: UIViewController {
                 self?.linkField.text = link
                 self?.fillSuggestedName()
             }
-            present(UINavigationController(rootViewController: scanner), animated: true)
+            presentSheet(scanner)
         }
     }
 

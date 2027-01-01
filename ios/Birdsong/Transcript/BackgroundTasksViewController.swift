@@ -29,11 +29,7 @@ final class BackgroundTasksViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(resource: .canvas)
-        navigationItem.rightBarButtonItem = dismissButton(.done)
-        stack.axis = .vertical
-        stack.spacing = 12
-        embedFormStack(stack)
+        setUpDoneSheet(stack)
         stack.addArrangedSubview(actionError)
         render()
     }

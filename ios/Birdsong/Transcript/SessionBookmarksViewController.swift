@@ -49,12 +49,9 @@ final class SessionBookmarksViewController: UITableViewController {
             : "\(role) · \(date.formatted(date: .abbreviated, time: .shortened))"
         cell.contentConfiguration = content
         cell.selectionStyle = bookmark == unavailable ? .none : .default
-        var remove = UIButton.Configuration.plain()
-        remove.image = UIImage(systemName: "bookmark.slash")
-        let button = UIButton(configuration: remove, primaryAction: UIAction { [weak self] _ in self?.onRemove?(bookmark) })
-        button.accessibilityLabel = "Remove Bookmark"
-        button.sizeToFit()
-        cell.accessoryView = button
+        cell.accessoryView = UIButton.rowRemove(label: "Remove Bookmark", icon: "bookmark.slash") { [weak self] in
+            self?.onRemove?(bookmark)
+        }
         return cell
     }
 

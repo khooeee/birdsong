@@ -111,12 +111,12 @@ final class AgentHealthViewController: StackSheetViewController {
         refreshButton.isEnabled = !busy && health.count + readErrors.count >= agents.count
         clearStack()
         if case .offline(let message) = connection {
-            stack.addArrangedSubview(UsageMeterView.label("Reconnecting: \(message)", style: .footnote, color: .systemRed))
+            stack.addArrangedSubview(UILabel.wrapped("Reconnecting: \(message)", style: .footnote, color: .systemRed))
         }
         let outdated = agents.filter { health[$0.rawValue]?.updateAvailable == true }
         if !outdated.isEmpty {
             let summary = outdated.count == 1 ? "1 update available" : "\(outdated.count) updates available"
-            stack.addArrangedSubview(UsageMeterView.label(summary, style: .subheadline, color: .secondaryLabel))
+            stack.addArrangedSubview(UILabel.wrapped(summary, style: .subheadline, color: .secondaryLabel))
         }
         for agent in agents {
             let kind = agent.rawValue

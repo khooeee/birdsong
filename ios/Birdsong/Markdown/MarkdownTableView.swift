@@ -71,6 +71,6 @@ final class MarkdownTableView: UIView {
     private func showAll() {
         guard let table, let presenter = owningViewController else { return }
         let sheet = MarkdownTableViewController(table: table)
-        presenter.present(UINavigationController(rootViewController: sheet), animated: true)
+        presenter.presentSheet(sheet)
     }
 }

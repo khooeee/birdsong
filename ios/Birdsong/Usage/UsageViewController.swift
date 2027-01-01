@@ -5,7 +5,7 @@ final class UsageViewController: StackSheetViewController {
     private let client: BirdsongClient
     private var agents: [UsageAgent]?
     private var cards: [String: AgentUsageView] = [:]
-    private let notice = UsageMeterView.label("", style: .body, color: .systemRed)
+    private let notice = UILabel.wrapped(color: .systemRed)
     private var resetting = false
     private var busy: Bool { readTask != nil || resetting }
     private var nextRefresh = ContinuousClock.now
@@ -97,7 +97,7 @@ final class UsageViewController: StackSheetViewController {
         agents = list
         clearStack()
         if list.isEmpty {
-            stack.addArrangedSubview(UsageMeterView.label("No agents with usage are installed on the Mac.", style: .body, color: .secondaryLabel))
+            stack.addArrangedSubview(UILabel.wrapped("No agents with usage are installed on the Mac.", color: .secondaryLabel))
         }
         var updated: [String: AgentUsageView] = [:]
         for agent in list {

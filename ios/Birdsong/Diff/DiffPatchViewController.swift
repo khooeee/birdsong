@@ -33,14 +33,8 @@ final class DiffPatchViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.subtitle = file.displayPath
         view.backgroundColor = UIColor(resource: .canvas)
-        textView.frame = view.bounds
-        textView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        textView.backgroundColor = .clear
-        textView.isEditable = false
-        textView.alwaysBounceVertical = true
-        textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
         textView.textContainer.lineBreakMode = .byCharWrapping
-        view.addSubview(textView)
+        textView.installAsReadOnlyPage(in: view)
         load()
     }
 
@@ -93,7 +87,7 @@ final class DiffPatchViewController: UIViewController {
     private func show(_ patch: GitFilePatch) {
         self.patch = patch
         let output = NSMutableAttributedString()
-        let font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .monospacedSystemFont(ofSize: 13, weight: .regular))
+        let font = UIFont.smallCode
         let digits = patch.hunks.lazy.flatMap(\.lines).reduce(1) { width, line in
             max(width, String(max(line.oldLine ?? 0, line.newLine ?? 0)).count)
         }

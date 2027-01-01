@@ -37,4 +37,14 @@ struct SessionRow: Equatable {
             + (unread && !working && !interrupted ? [.unread] : [])
             + (!waiting.isEmpty ? waiting : interrupted ? [.interrupted] : session.status == .error ? [.error] : [])
     }
+
+    /// Sessions whose row looks different now. Fields the row doesn't show (model, folders, suggestions) change often
+    /// while agents work.
+    static func changedIds(from previous: [String: Session], to next: [String: Session], voicedId: String?) -> [String] {
+        next.compactMap { id, session in
+            let voice = id == voicedId
+            guard let old = previous[id], SessionRow(old, voice: voice) != SessionRow(session, voice: voice) else { return nil }
+            return id
+        }
+    }
 }

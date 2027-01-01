@@ -48,7 +48,7 @@ final class TranscriptBookmarks {
             self?.set(turnId: bookmark.turnId, eventId: bookmark.eventId, saved: false)
         }
         self.list = list
-        presenter?.present(UINavigationController(rootViewController: list), animated: true)
+        presenter?.presentSheet(list)
     }
 
     private func open() {

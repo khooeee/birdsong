@@ -21,42 +21,42 @@ final class AgentUsageView: UIStackView {
         arrangedSubviews.forEach { $0.removeFromSuperview() }
         let now = Date.now
 
-        let title = UsageMeterView.label(name, style: .headline, color: .label)
+        let title = UILabel.wrapped(name, style: .headline)
         let header = UIStackView(arrangedSubviews: [title])
         header.spacing = 8
         if let plan = usage?.plan {
-            let planLabel = UsageMeterView.label(plan, style: .subheadline, color: .secondaryLabel)
+            let planLabel = UILabel.wrapped(plan, style: .subheadline, color: .secondaryLabel)
             planLabel.setContentHuggingPriority(.required, for: .horizontal)
             header.addArrangedSubview(planLabel)
         }
         addArrangedSubview(header)
 
         guard let usage else {
-            addArrangedSubview(UsageMeterView.label("Reading…", style: .subheadline, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped("Reading…", style: .subheadline, color: .secondaryLabel))
             return
         }
         if let login = UsageSignInText.text(usage.signIn, now: now) {
-            addArrangedSubview(UsageMeterView.label(login.text, style: .subheadline, color: login.color))
+            addArrangedSubview(UILabel.wrapped(login.text, style: .subheadline, color: login.color))
         }
         if let error = usage.error {
-            addArrangedSubview(UsageMeterView.label(error, style: .subheadline, color: .systemRed))
+            addArrangedSubview(UILabel.wrapped(error, style: .subheadline, color: .systemRed))
         }
         for meter in usage.meters {
             addArrangedSubview(UsageMeterView(meter: meter, now: now))
         }
         if let credits = usage.resetCredits, !credits.isEmpty {
-            addArrangedSubview(UsageMeterView.label("Usage limit resets", style: .subheadline, color: .label))
+            addArrangedSubview(UILabel.wrapped("Usage limit resets", style: .subheadline))
             for credit in credits {
                 addArrangedSubview(UsageResetRow(credit: credit, onUse: onUseReset))
             }
         }
         for note in usage.notes {
-            addArrangedSubview(UsageMeterView.label(note, style: .footnote, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped(note, style: .footnote, color: .secondaryLabel))
         }
         if let page = usage.page {
             addArrangedSubview(Self.linkButton(page))
             if let hint = page.hint {
-                addArrangedSubview(UsageMeterView.label(hint, style: .footnote, color: .secondaryLabel))
+                addArrangedSubview(UILabel.wrapped(hint, style: .footnote, color: .secondaryLabel))
             }
         }
     }

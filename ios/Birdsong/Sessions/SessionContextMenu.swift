@@ -52,11 +52,10 @@ final class SessionContextMenu {
     private func snoozeAction(_ session: Session) -> UIAction {
         let title = session.isSnoozed ? "Edit Snooze…" : "Snooze…"
         return UIAction(title: title, image: UIImage(systemName: "clock")) { [weak self] _ in
-            guard let self, let presenter = availablePresenter() else { return }
-            let form = SnoozeSessionViewController(client: client, session: session, sessions: sessions()) { [weak self] pinned in
+            guard let self else { return }
+            showForm(SnoozeSessionViewController(client: client, session: session, sessions: sessions()) { [weak self] pinned in
                 self?.onMoved(SessionRowReveal(sessionId: session.id, section: pinned ? .pinned : .snoozed))
-            }
-            presenter.present(UINavigationController(rootViewController: form), animated: true)
+            })
         }
     }
 
@@ -80,17 +79,15 @@ final class SessionContextMenu {
 
     private func renameAction(_ session: Session) -> UIAction {
         UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { [weak self] _ in
-            guard let self, let presenter = availablePresenter() else { return }
-            let form = RenameSessionViewController(client: client, session: session)
-            presenter.present(UINavigationController(rootViewController: form), animated: true)
+            guard let self else { return }
+            showForm(RenameSessionViewController(client: client, session: session))
         }
     }
 
     private func tagsAction(_ session: Session) -> UIAction {
         UIAction(title: "Tag…", image: UIImage(systemName: "tag")) { [weak self] _ in
-            guard let self, let presenter = availablePresenter() else { return }
-            let form = SessionTagsViewController(client: client, session: session, tagsInUse: sessions().tagsInUse)
-            presenter.present(UINavigationController(rootViewController: form), animated: true)
+            guard let self else { return }
+            showForm(SessionTagsViewController(client: client, session: session, tagsInUse: sessions().tagsInUse))
         }
     }
 
@@ -102,9 +99,8 @@ final class SessionContextMenu {
             image: UIImage(systemName: "flowchart"),
             attributes: running ? .disabled : []
         ) { [weak self] _ in
-            guard let self, let presenter = availablePresenter() else { return }
-            let form = RunWorkflowViewController(client: client, session: session)
-            presenter.present(UINavigationController(rootViewController: form), animated: true)
+            guard let self else { return }
+            showForm(RunWorkflowViewController(client: client, session: session))
         }
     }
 
@@ -142,11 +138,12 @@ final class SessionContextMenu {
         }
     }
 
+    private func showForm(_ form: UIViewController) {
+        availablePresenter()?.presentSheet(form)
+    }
+
     private func showError(title: String, message: String) {
-        guard let presenter = availablePresenter() else { return }
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        presenter.present(alert, animated: true)
+        availablePresenter()?.showAlert(title: title, message: message)
     }
 
     private func availablePresenter() -> UIViewController? {

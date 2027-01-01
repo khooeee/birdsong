@@ -7,11 +7,11 @@ final class UsageMeterView: UIStackView {
         axis = .vertical
         spacing = 4
 
-        let label = Self.label(meter.label, style: .subheadline, color: .label)
+        let label = UILabel.wrapped(meter.label, style: .subheadline)
         let header = UIStackView(arrangedSubviews: [label])
         header.spacing = 8
         if let used = meter.usedPercent {
-            let percent = Self.label("\(Int(used.rounded()))%", style: .subheadline, color: .label)
+            let percent = UILabel.wrapped("\(Int(used.rounded()))%", style: .subheadline)
             percent.setContentHuggingPriority(.required, for: .horizontal)
             header.addArrangedSubview(percent)
         }
@@ -28,20 +28,10 @@ final class UsageMeterView: UIStackView {
 
         let extra = [meter.detail, UsageResetText.text(resetsAt: meter.resetsAt, now: now)].compactMap { $0 }
         if !extra.isEmpty {
-            addArrangedSubview(Self.label(extra.joined(separator: " · "), style: .footnote, color: .secondaryLabel))
+            addArrangedSubview(UILabel.wrapped(extra.joined(separator: " · "), style: .footnote, color: .secondaryLabel))
         }
     }
 
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    static func label(_ text: String, style: UIFont.TextStyle, color: UIColor) -> UILabel {
-        let label = UILabel()
-        label.text = text
-        label.numberOfLines = 0
-        label.font = .preferredFont(forTextStyle: style)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = color
-        return label
-    }
 }

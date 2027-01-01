@@ -1,49 +1,32 @@
 import UIKit
 
 final class SnoozePullRequestFields: UIStackView {
-    private var selection: GitHubPullRequest?
+    private var selection: GitHubLink?
     private var usesPaste = false
-    private var candidates: [GitHubPullRequest] = []
+    private var candidates: [GitHubLink] = []
     private let menuButton = UIButton.formMenu(label: "Pull request")
-    private let urlField = UITextField()
-    private let openButton = UIButton(type: .system)
+    private lazy var urlField = UITextField.gitHubUrl(
+        label: "GitHub pull request URL", placeholder: "https://github.com/owner/repo/pull/123"
+    ) { [weak self] in
+        self?.usesPaste = true
+        self?.update()
+    }
+    private lazy var openButton = UIButton.openUrl { [weak self] in self?.pullRequest?.url }
     var onChange: (() -> Void)?
 
     var isPasting: Bool { usesPaste || candidates.isEmpty && selection == nil }
 
-    var pullRequest: GitHubPullRequest? {
+    var pullRequest: GitHubLink? {
         if isPasting {
-            return GitHubPullRequest(urlField.text ?? "")
+            return .pullRequest(urlField.text ?? "")
         }
         return selection ?? candidates.first
     }
 
     init() {
         super.init(frame: .zero)
-
         axis = .vertical
         spacing = 8
-
-        urlField.borderStyle = .roundedRect
-        urlField.placeholder = "https://github.com/owner/repo/pull/123"
-        urlField.accessibilityLabel = "GitHub pull request URL"
-        urlField.keyboardType = .URL
-        urlField.autocapitalizationType = .none
-        urlField.autocorrectionType = .no
-        urlField.font = .preferredFont(forTextStyle: .body)
-        urlField.adjustsFontForContentSizeCategory = true
-        urlField.addAction(UIAction { [weak self] _ in
-            self?.usesPaste = true
-            self?.update()
-        }, for: .editingChanged)
-
-        openButton.setTitle("Open URL", for: .normal)
-        openButton.contentHorizontalAlignment = .leading
-        openButton.addAction(UIAction { [weak self] _ in
-            guard let url = self?.pullRequest?.url else { return }
-            UIApplication.shared.open(url)
-        }, for: .touchUpInside)
-
         [UILabel.formLabel("Pull request"), menuButton, urlField, openButton].forEach(addArrangedSubview)
         setCandidates([])
     }
@@ -52,7 +35,7 @@ final class SnoozePullRequestFields: UIStackView {
     required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     func setCandidates(_ urls: [String]) {
-        candidates = urls.compactMap(GitHubPullRequest.init)
+        candidates = urls.compactMap(GitHubLink.pullRequest)
         update()
     }
 

@@ -4,7 +4,7 @@ final class SessionPullRequestLinks: UIStackView {
     private let visibleLimit = 3
     private let linkRow = UIStackView()
     private let manage = UIButton(configuration: .plain())
-    private var links: [GitHubPullRequest] = []
+    private var links: [GitHubLink] = []
     private weak var manager: SessionPullRequestsViewController?
     weak var presenter: TranscriptViewController?
 
@@ -38,7 +38,7 @@ final class SessionPullRequestLinks: UIStackView {
     }
 
     func update(_ urls: [String]?, refreshMenu: Bool = false) {
-        let next = (urls ?? []).compactMap(GitHubPullRequest.init)
+        let next = (urls ?? []).compactMap(GitHubLink.pullRequest)
         guard refreshMenu || next != links else { return }
         links = next
         manager?.update(next)
@@ -54,7 +54,7 @@ final class SessionPullRequestLinks: UIStackView {
             })
             button.accessibilityLabel = pr.label
             if let presenter {
-                button.menu = presenter.snoozeMenu.menu(for: GitHubSnoozeLink(pr), from: presenter)
+                button.menu = presenter.snoozeMenu.menu(for: GitHubSnoozeLink(pullRequest: pr), from: presenter)
                 button.preferredMenuElementOrder = .fixed
             }
             button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -69,6 +69,6 @@ final class SessionPullRequestLinks: UIStackView {
         guard let presenter else { return }
         let manager = SessionPullRequestsViewController(client: presenter.client, sessionId: presenter.sessionId, links: links)
         self.manager = manager
-        presenter.present(UINavigationController(rootViewController: manager), animated: true)
+        presenter.presentSheet(manager)
     }
 }

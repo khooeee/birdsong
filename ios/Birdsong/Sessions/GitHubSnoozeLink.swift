@@ -7,14 +7,14 @@ struct GitHubSnoozeLink {
 }
 
 extension GitHubSnoozeLink {
-    init(_ pr: GitHubPullRequest) {
-        self.init(url: pr.url, kind: "pullRequest")
+    init(pullRequest: GitHubLink) {
+        self.init(url: pullRequest.url, kind: "pullRequest")
     }
 
     init?(_ input: String) {
-        if let pr = GitHubPullRequest(input) {
-            self.init(pr)
-        } else if let issue = GitHubIssue(input) {
+        if let pr = GitHubLink.pullRequest(input) {
+            self.init(pullRequest: pr)
+        } else if let issue = GitHubLink.issue(input) {
             self.init(url: issue.url, kind: "issue")
         } else {
             return nil
