@@ -19,17 +19,13 @@ final class NewSessionViewController: UIViewController {
     private let nameField = PlaceholderTextView()
     private let nameLabel = UILabel.formLabel("")
     private let pinCheckbox = UIButton.checkbox(title: "Pin")
-    private lazy var todoButton = UIButton(
-        configuration: .gray(),
-        primaryAction: UIAction(title: "Create as Todo") { [weak self] _ in self?.create(todo: true) }
-    )
     private let mcpChecks = McpServerChecks()
     private let errorLabel = FormErrorLabel()
     private var isCreating = false
     private var isShellMode = false
-    private lazy var createButton = UIBarButtonItem(
-        title: "Create",
-        primaryAction: UIAction { [weak self] _ in self?.create() }
+    private lazy var createButton = CreateSessionButton(
+        onCreate: { [weak self] in self?.create() },
+        onCreateTodo: { [weak self] in self?.create(todo: true) }
     )
 
     init(client: BirdsongClient, recent: [Session], onCreated: @escaping (Session) -> Void) {
@@ -55,9 +51,7 @@ final class NewSessionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setUpFormSheet(title: client.demo == nil ? "New Session" : "New Demo Session", confirm: createButton)
-        // Prominent bar buttons draw white text; the deeper light-mode terracotta keeps it legible in dark too.
-        createButton.tintColor = UIColor(resource: .accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        setUpFormSheet(title: client.demo == nil ? "New Session" : "New Demo Session", confirm: createButton.barButtonItem())
 
         configView.onUpdate = { [weak self] in
             self?.updateCreateButtons()
@@ -90,7 +84,7 @@ final class NewSessionViewController: UIViewController {
         pinCheckbox.isSelected = defaults?.bool(forKey: Self.lastPinKey) ?? false
         let checkSpacer = UIView()
         checkSpacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer, todoButton])
+        let checks = UIStackView(arrangedSubviews: [pinCheckbox, checkSpacer])
 
         let agentLabel = UILabel.formLabel("Agent")
         let folderLabel = UILabel.formLabel(client.demo == nil ? "Session Folder on Mac" : "Sample Folder")
@@ -152,8 +146,8 @@ final class NewSessionViewController: UIViewController {
 
     private func updateCreateButtons() {
         createButton.isEnabled = canCreate
-        todoButton.isEnabled = canCreate && shellCommand == nil && !trimmedName.isEmpty
-        todoButton.isHidden = !asksPrompt
+        createButton.offersTodo = asksPrompt
+        createButton.isTodoEnabled = shellCommand == nil && !trimmedName.isEmpty
     }
 
     @objc private func nameChanged() {
@@ -257,7 +251,8 @@ final class NewSessionViewController: UIViewController {
 
     private func setCreating(_ creating: Bool) {
         isCreating = creating
-        setFormSubmitting(creating, confirmTitle: creating ? "Starting…" : "Create")
+        setFormSubmitting(creating)
+        createButton.title = creating ? "Starting…" : "Create"
         updateCreateButtons()
         agentButton.isEnabled = !creating
         configView.isUserInteractionEnabled = !creating

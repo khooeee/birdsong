@@ -1,12 +1,13 @@
 import UIKit
 
 extension UIViewController {
-    /// Titles a form sheet and gives it Cancel on the left and the prominent `confirm` on the right.
+    /// Titles a form sheet and gives it Cancel on the left and the prominent `confirm` on the right. A custom view
+    /// draws its own prominence.
     func setUpFormSheet(title: String, confirm: UIBarButtonItem) {
         self.title = title
         view.backgroundColor = UIColor(resource: .canvas)
         navigationItem.leftBarButtonItem = dismissButton(.cancel)
-        confirm.style = .prominent
+        if confirm.customView == nil { confirm.style = .prominent }
         navigationItem.rightBarButtonItem = confirm
     }
 
