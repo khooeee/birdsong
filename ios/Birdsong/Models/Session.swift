@@ -31,6 +31,8 @@ struct Session: Decodable, Sendable, Hashable, Identifiable {
     var unread: Bool?
     /// Labels the rail filters by; absent when there are none, or from an older Mac app.
     let tags: [String]?
+    /// The Home session, pinned above the others. Absent from an older Mac app.
+    let home: Bool?
     /// False when the agent can't fork; absent until one of its kind connects, or from an older Mac app.
     let supportsFork: Bool?
     /// False when a message sent while it works waits as its own turn; absent until one of its kind connects, or from an older Mac app.

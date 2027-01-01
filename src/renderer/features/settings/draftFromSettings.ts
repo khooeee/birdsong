@@ -16,6 +16,8 @@ export function draftFromSettings(prefs: AppSettings): SettingsDraft {
     snoozeTypes: prefs.snoozeTypes,
     snoozeNextDayEnabled: prefs.snoozeNextDayEnabled,
     snoozeNextDayTime: prefs.snoozeNextDayTime,
+    homeCwd: prefs.homeCwd,
+    homeAgent: prefs.homeAgent,
     agentOrder: prefs.agentOrder,
     autoContinue: prefs.autoContinue,
     autoContinueAgents: prefs.autoContinueAgents,

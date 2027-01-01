@@ -1,4 +1,5 @@
 import { remoteComputer } from "../computers/remoteComputer";
+import { HouseIcon } from "../icons/HouseIcon";
 import { isMac } from "../shortcuts/isMac";
 import { VoiceIcon } from "../voice/VoiceIcon";
 import { AgentIcon } from "./AgentIcon";
@@ -21,6 +22,7 @@ const groups = [
     sections: [
       { id: "general", label: "General", Icon: GearIcon },
       { id: "agent", label: "Agent", Icon: AgentIcon },
+      { id: "home", label: "Home", Icon: HouseIcon },
       { id: "keybindings", label: "Keybindings", Icon: KeyboardIcon },
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
       { id: "mobile", label: "Mobile", Icon: PhoneIcon },

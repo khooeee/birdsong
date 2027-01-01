@@ -164,7 +164,7 @@ fun SnoozeSessionDialog(
                             error = null
                         }, onSubmit = ::snooze)
                     } else if (timed) {
-                        val label = "Pin at"
+                        val label = if (session.isHome) "Wake at" else "Pin at"
                         SnoozeTimeFields(due, label, enabled = !saving) {
                             due = it
                             error = null

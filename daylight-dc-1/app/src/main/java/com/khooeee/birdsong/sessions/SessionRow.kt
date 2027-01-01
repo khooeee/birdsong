@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -88,6 +89,10 @@ fun SessionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides ink) {
+                if (session.isHome) {
+                    Icon(Icons.Filled.Home, contentDescription = "Home", tint = muted)
+                    Spacer(Modifier.width(Spacing.m))
+                }
                 Column(Modifier.weight(1f)) {
                     Text(
                         session.title,

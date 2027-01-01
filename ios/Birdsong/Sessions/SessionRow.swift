@@ -11,6 +11,7 @@ struct SessionRow: Equatable {
 
     let title: String
     let folderAndAgent: String
+    let home: Bool
     let notice: String?
     let snoozeNotice: String?
     let error: String?
@@ -24,6 +25,7 @@ struct SessionRow: Equatable {
         title = session.title
         let folder = session.cwd.split(separator: "/").last.map(String.init) ?? session.cwd
         folderAndAgent = folder.isEmpty ? session.agent : "\(folder) (\(session.agent))"
+        home = session.home == true
         notice = session.continuationNotice
         snoozeNotice = session.snooze?.label
         error = session.status == .error ? session.error : nil

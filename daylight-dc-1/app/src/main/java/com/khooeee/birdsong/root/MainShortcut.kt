@@ -12,6 +12,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     FocusSearch("filterSessions"),
     NewSession("newSession"),
     ForkSession("forkSession"),
+    ToggleHome("openHome"),
     RenameSession("renameSession"),
     TogglePin("togglePin"),
     MoveToRecent("unpinEmptySession"),
@@ -25,6 +26,7 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
     ShowSessions("selectSessions"),
     ShowFiles("selectFiles"),
     ShowDiff("selectDiff"),
+    ToggleHomeFiles("openHomeFiles"),
     SaveFile("saveFile"),
     /** Esc while a file fills Files mode: back to the folders instead of stopping the agent. */
     ShowFolders(null),
@@ -111,6 +113,8 @@ enum class MainShortcut(val bindingId: String?, val allowsRepeat: Boolean = fals
                 KeyEvent.KEYCODE_J -> JumpToBottom
                 KeyEvent.KEYCODE_P -> FocusSearch
                 KeyEvent.KEYCODE_N -> NewSession
+                KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_NUMPAD_1 -> ToggleHome
+                KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_NUMPAD_2 -> ToggleHomeFiles
                 KeyEvent.KEYCODE_S -> SaveFile
                 KeyEvent.KEYCODE_R -> RenameSession
                 KeyEvent.KEYCODE_U -> ToggleUnread

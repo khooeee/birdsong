@@ -2,6 +2,7 @@ import { memo, type MouseEvent as ReactMouseEvent } from "react";
 import type { Session } from "../../../shared/session";
 import { BackgroundTaskIndicator } from "../backgroundTasks/BackgroundTaskIndicator";
 import { projectFolderName } from "../explorer/projectFolderName";
+import { HouseIcon } from "../icons/HouseIcon";
 import { SessionRailLabel } from "./SessionRailLabel";
 import { SessionRailPinButton } from "./SessionRailPinButton";
 import { SessionRailRename } from "./SessionRailRename";
@@ -69,9 +70,11 @@ export const SessionRailRow = memo(function SessionRailRow({
       }}
       onContextMenu={(e) => onOpenSessionMenu(e, session)}
     >
+      {session.home ? <HouseIcon className="rail-home-icon" /> : null}
       <SessionRailLabel
         title={session.title}
         folderAndAgent={folderAndAgent}
+        detail={session.home ? session.error ?? undefined : undefined}
         snooze={session.snooze && snoozeLabel(session.snooze)}
       />
       {session.resumeAt !== undefined && <SessionResumeIndicator resumeAt={session.resumeAt} />}
@@ -93,10 +96,12 @@ export const SessionRailRow = memo(function SessionRailRow({
         ) : session.unread ? (
           <span className="rail-unread" role="status" aria-label="Unread" />
         ) : null}
-        <SessionRailPinButton
-          pinned={isPinned}
-          onToggle={() => (isPinned ? onUnpin(session.id) : onPin(session.id))}
-        />
+        {session.home ? null : (
+          <SessionRailPinButton
+            pinned={isPinned}
+            onToggle={() => (isPinned ? onUnpin(session.id) : onPin(session.id))}
+          />
+        )}
       </span>
     </div>
   );

@@ -8,7 +8,7 @@ import { softCloseSession } from "./softCloseSession";
 import { stopSending } from "./stopSending";
 import type { SessionDeps } from "./SessionDeps";
 
-/** Manage sessions in the rail. */
+/** Manage sessions in the rail. Home stays: it can't be unpinned or closed. */
 export class SessionRail {
   constructor(private readonly deps: SessionDeps) {}
 
@@ -31,6 +31,7 @@ export class SessionRail {
   unpin(sessionId: string, { stopAgent = false }: { stopAgent?: boolean } = {}): void {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
+    if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
     state.railLists = unpinSessionInLists(state.railLists, sessionId);
     if (stopAgent) state.idleAgents.release(sessionId);
     state.emitSessions();
@@ -63,6 +64,7 @@ export class SessionRail {
   async close(sessionId: string, confirm?: IpcCaller["confirm"]): Promise<void> {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
+    if (sessionId === state.homeId) throw new Error("Home can't be closed. Use Start Fresh for a new Home chat.");
     const session = state.sessions.get(sessionId)!;
     if (session.sandbox && state.switchingAgents.has(sessionId)) throw new Error("The sandbox is already closing.");
     // Claude never started here, so closing just calls off the setup.

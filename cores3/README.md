@@ -1,6 +1,6 @@
 # Birdsong CoreS3 (Talk live)
 
-A desk speakerphone for your Birdsong sessions on the M5Stack CoreS3. It shows one session at a time, starting with the first session in your sidebar, and connects to Birdsong on your Mac over Bluetooth, so it needs no Wi-Fi.
+A desk speakerphone for your Birdsong sessions on the M5Stack CoreS3. It shows one session at a time, starting with **Home**, and connects to Birdsong on your Mac over Bluetooth, so it needs no Wi-Fi.
 
 ## Setup
 
@@ -17,7 +17,7 @@ Birdsong connects on its own from then on, whenever it is open and the CoreS3 is
 
 ## Using it
 
-- Tap the **up** and **down** arrows to go through your sessions, in the same order as Birdsong's sidebar. After the last one comes the first again. Your Mac keeps showing the session you have open there.
+- Tap the **up** and **down** arrows to go through your sessions, in the same order as Birdsong's sidebar. After the last one comes Home again. Your Mac keeps showing the session you have open there.
 - Under the title is what the session is doing: **Working**, **Needs your answer**, **New reply** and so on.
 - Tap **Talk** to start a live voice call with the session on screen. If it was waiting for an answer, it asks you again out loud.
 - The arrows also work during a call: the call moves to the session you stop on, and stays muted if it was.

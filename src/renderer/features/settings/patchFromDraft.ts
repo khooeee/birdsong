@@ -1,4 +1,5 @@
 import type { AppSettings } from "../../../shared/appSettings";
+import { isAgentKind } from "../../../shared/agentKind";
 import { parseAgentOrder } from "../../../shared/agentOrder";
 import { isLocalTime } from "../../../shared/isLocalTime";
 import { parseOtlpEndpoint } from "../../../shared/parseOtlpEndpoint";
@@ -32,6 +33,8 @@ export function patchFromDraft(draft: SettingsDraft, prefs: AppSettings): Partia
     snoozeTypes: draft.snoozeTypes,
     snoozeNextDayEnabled: draft.snoozeNextDayEnabled,
     snoozeNextDayTime: isLocalTime(draft.snoozeNextDayTime) ? draft.snoozeNextDayTime : prefs.snoozeNextDayTime,
+    homeCwd: draft.homeCwd.trim(),
+    homeAgent: isAgentKind(draft.homeAgent) ? draft.homeAgent : prefs.homeAgent,
     agentOrder: parseAgentOrder(draft.agentOrder),
     autoContinue: draft.autoContinue,
     autoContinueAgents: draft.autoContinueAgents,
