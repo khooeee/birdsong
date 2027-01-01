@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import type { Agent37Keys } from "../../../shared/agent37Keys";
-import { SettingsCard } from "./SettingsCard";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
 const labels = {
@@ -10,6 +9,7 @@ const labels = {
 };
 const mask = "•".repeat(16);
 
+/** Keys for Agent 37 sandbox sessions. Saved values are never read back, only whether each is set. */
 export function SandboxSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -21,10 +21,10 @@ export function SandboxSettingsFields({ draft, busy, onChange }: SettingsFieldsP
   const edits = draft.sandboxKeys;
   const info = draft.sandboxKeyInfo;
   return (
-    <SettingsCard title="Agent 37 sandbox">
+    <>
       <div className="settings-note">
-        Create a Claude token with <code>claude setup-token</code>. Each new sandbox receives the Claude token
-        and any saved GitHub token. Limit GitHub access to trusted repositories. The Agent 37 key stays here.
+        Create a Claude token with <code>claude setup-token</code>. Each new Agent 37 sandbox receives the
+        Claude token and any saved GitHub token. Limit GitHub access to trusted repositories. The Agent 37 key stays here.
       </div>
       {(Object.keys(labels) as (keyof Agent37Keys)[]).map((key) => {
         const saved = info?.[key] ? mask : "";
@@ -51,6 +51,6 @@ export function SandboxSettingsFields({ draft, busy, onChange }: SettingsFieldsP
         Without a GitHub token you can clone public repos. To push and open pull requests, grant access to
         contents and pull requests. Clearing a field stops using that key here. Existing sandboxes keep their tokens.
       </div>
-    </SettingsCard>
+    </>
   );
 }

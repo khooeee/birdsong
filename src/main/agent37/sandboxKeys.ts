@@ -30,7 +30,7 @@ async function saved(): Promise<Agent37Keys> {
 export const sandboxKeys = {
   async read(name: keyof Agent37Keys) {
     const value = (await saved())[name] ?? await keychain(name, true);
-    if (!value && name !== "github") throw new Error("Add your Agent 37 key and Claude token in Settings → Agent.");
+    if (!value && name !== "github") throw new Error("Add your Agent 37 key and Claude token in Settings → Sandbox.");
     return value;
   },
 

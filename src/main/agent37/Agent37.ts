@@ -33,7 +33,7 @@ export class Agent37 {
         await delay(Math.min(5000, 500 * 2 ** attempt));
         continue;
       }
-      if (res.status === 401) throw new Error("Check your Agent 37 API key in Settings → Agent.");
+      if (res.status === 401) throw new Error("Check your Agent 37 API key in Settings → Sandbox.");
       if (res.status === 402) throw new Error("Check your Agent 37 balance.");
       throw new Error(`Agent 37 returned ${res.status} (${data.error?.code ?? "request failed"}).`);
     }
