@@ -8,7 +8,7 @@ export function historyKeepIds(state: SessionState): Set<string> {
   for (const { activeTabId } of state.views()) if (activeTabId) keep.add(activeTabId);
   for (const session of state.sessions.values()) {
     const { id, unread, interrupted, resumeAt, workflowRun } = session;
-    if (unread || interrupted || resumeAt || workflowRun || isSessionSnoozed(session)) keep.add(id);
+    if (session.sandbox || unread || interrupted || resumeAt || workflowRun || isSessionSnoozed(session)) keep.add(id);
     if (workflowRun) keep.add(workflowRun.sessionId);
   }
   return keep;

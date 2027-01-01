@@ -162,6 +162,11 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         await window.birdsong.saveMcpServers(draft.mcpServers);
         onChange({ savedMcpServers: draft.mcpServers, mcpServers: null });
       }
+      if (draft.sandboxKeys) {
+        savingSection = "agent";
+        const sandboxKeyInfo = await window.birdsong.saveSandboxKeys(draft.sandboxKeys);
+        onChange({ sandboxKeys: undefined, sandboxKeyInfo });
+      }
       savingSection = "voice";
       if (draft.voicePreferences) {
         const saved = await window.birdsong.saveVoicePreferences(draft.voicePreferences);

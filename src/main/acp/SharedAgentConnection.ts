@@ -1,4 +1,4 @@
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import type { AgentTransport } from "./AgentTransport";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 
 /**
@@ -6,7 +6,7 @@ import type * as acp from "@agentclientprotocol/sdk/unstable";
  * owner's connection; the owner closes it when its user count reaches zero.
  */
 export abstract class SharedAgentConnection {
-  protected proc: ChildProcessWithoutNullStreams | null = null;
+  protected proc: AgentTransport | null = null;
   protected connection: acp.ClientConnection | null = null;
   private connectionOwner: SharedAgentConnection | null = null;
   private connectionUsers = 1;
@@ -43,7 +43,7 @@ export abstract class SharedAgentConnection {
     owner.connectionUsers -= 1;
     if (owner.connectionUsers <= 0) {
       owner.connection?.close();
-      if (owner.proc && !owner.proc.killed) owner.proc.kill();
+      owner.proc?.kill();
       owner.proc = null;
       owner.connection = null;
     }

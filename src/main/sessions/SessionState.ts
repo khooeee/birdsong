@@ -100,7 +100,7 @@ export class SessionState {
       ...(snooze && { snooze }),
       workflow: workflowProgress(session, this.sessions),
       ...(workflowRun?.approval && { question: workflowApprovalQuestion(workflowRun.workflow.name, workflowRun.approval) }),
-      ...this.forkSupport.flags(session.agent),
+      ...(session.sandbox ? { supportsFork: false, supportsForkAtMessage: false } : this.forkSupport.flags(session.agent)),
     };
   }
 

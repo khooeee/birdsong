@@ -17,7 +17,7 @@ export async function enforceSessionListMax(deps: SessionDeps, keepId?: string):
   for (const { activeTabId } of state.views()) if (activeTabId) protect.add(activeTabId);
   if (keepId) protect.add(keepId);
   for (const session of state.sessions.values()) {
-    if (isBusy(session) || isSessionSnoozed(session) || session.workflowRun) protect.add(session.id);
+    if (session.sandbox || isBusy(session) || isSessionSnoozed(session) || session.workflowRun) protect.add(session.id);
     if (session.workflowRun) protect.add(session.workflowRun.sessionId);
   }
   const max = getAppSettings().sessionListMax;

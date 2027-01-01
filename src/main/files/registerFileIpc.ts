@@ -10,6 +10,7 @@ import { listSessionFiles } from "./listSessionFiles";
 import { menuPaths } from "./menuPaths";
 import { readSessionFile } from "./readSessionFile";
 import { registerFindInFilesIpc } from "./registerFindInFilesIpc";
+import { sessionFileOf } from "./sessionFileOf";
 import { renameSessionFile } from "./renameSessionFile";
 import { SessionFileWatcher } from "./SessionFileWatcher";
 import { trashSessionFile } from "./trashSessionFile";
@@ -24,11 +25,7 @@ export function registerFileIpc(ipc: HostIpc, sessions: SessionManager): Session
   const watcher = new SessionFileWatcher((sessionId, folder) => {
     void sessions.workingFolders.pruneMissing(sessionId, folder);
   });
-  const sessionOf = (sessionId: string) => {
-    const session = sessions.getSession(sessionId);
-    if (!session) throw new Error("This agent session no longer exists.");
-    return session;
-  };
+  const sessionOf = sessionFileOf(sessions);
 
   const cwdOf = (sessionId: string) => sessionOf(sessionId).cwd;
   registerFindInFilesIpc(ipc, sessionOf);

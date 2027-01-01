@@ -3,6 +3,8 @@ import type { AgentKind } from "./agentKind";
 export interface CreateSessionInput {
   agent: AgentKind;
   cwd: string;
+  /** Desktop only. Provision an isolated Claude session from this GitHub repository. */
+  sandboxRepo?: string;
   /** Claim the agent session already configured in the new session modal. */
   draftId?: string;
   /** ACP choices to apply before the first prompt when there is no live draft. */

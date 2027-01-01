@@ -12,6 +12,7 @@ export async function forkSession(
   view: SessionView | null,
 ): Promise<Session> {
   if (!(await hydration.ensure(sessionId))) throw new Error("Session not found");
+  if (state.sessions.get(sessionId)?.sandbox) throw new Error("Sandbox sessions cannot be forked.");
   // A fork of a pinned session is pinned too; an unpinned source forks unpinned.
   const pin = state.railLists.pinnedIds.includes(sessionId);
   return forkSessionAtEvent({

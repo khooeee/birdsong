@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { recordUnsentTurn } from "./recordUnsentTurn";
 import { clipText } from "../../shared/clipText";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { errorMessage } from "../../shared/errorMessage";
@@ -20,12 +22,12 @@ export async function createSession(
   views: readonly SessionView[],
 ): Promise<Session> {
   const lastOff = getAppSettings().lastMcpServersOff;
-  const mcpServersOff = input.mcpServersOff ?? lastOff;
+  const mcpServersOff = input.sandboxRepo !== undefined ? [] : input.mcpServersOff ?? lastOff;
   const title = input.title ?? (clipText(input.prompt ?? input.shell ?? input.workflow ?? "", 60) || "New session");
   const record = await newSessionRecord(input, { title, status: "connecting", mcpServersOff });
-  const draft = await agents.draft.prepare(input, mcpServersOff);
+  const draft = record.sandbox ? null : await agents.draft.prepare(input, mcpServersOff);
   // Warm sessions leave out the last choices; other choices need their own agent session.
-  const warm = draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
+  const warm = record.sandbox || draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
   const session: Session = { id, ...record };
   state.prependSession(session, input.pin === true);
@@ -35,6 +37,7 @@ export async function createSession(
   state.emitSessions();
 
   try {
+    if (session.sandbox) await persistence.persist();
     const claimed = draft ?? (warm && (await warm.started) ? warm.acp : null);
     const acp = claimed ?? agents.openSession(session);
     state.agents.set(id, acp);
@@ -45,9 +48,12 @@ export async function createSession(
     else state.emitSessions();
   } catch (err) {
     setSessionStatus(state, id, "error", errorMessage(err));
+    if (session.sandbox && input.prompt) {
+      recordUnsentTurn(state, id, { id: randomUUID(), text: input.prompt, at: Date.now() }, errorMessage(err));
+    }
   }
 
-  agents.ensureWarm(input.cwd);
+  if (!session.sandbox) agents.ensureWarm(input.cwd);
   void persistence.persist();
   return session;
 }

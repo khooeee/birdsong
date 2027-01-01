@@ -26,6 +26,7 @@ export class SessionWorkingFolders {
 
   add(sessionId: string, folderPath: string): Promise<WorkingFolder[]> {
     return this.change(sessionId, async (session) => {
+      if (session.sandbox) throw new Error("Local folders cannot be added to a sandbox.");
       const path = await canonicalFolderPath(folderPath, session.cwd);
       if (session.workingFolders.some((folder) => folder.path === path)) return session.workingFolders;
       return [...session.workingFolders, { id: randomUUID(), path }];

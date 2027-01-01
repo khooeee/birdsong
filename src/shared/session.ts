@@ -39,6 +39,8 @@ export interface Session {
   title: string;
   agent: AgentKind;
   cwd: string;
+  /** A closed sandbox keeps its transcript and must never fall back to a local agent. */
+  sandbox?: { id: string; repo: string; deleted?: true };
   /** Ordered roots shown in Files mode, independent of the agent's starting cwd. */
   workingFolders: WorkingFolder[];
   /** ACP agent session id (not the Birdsong session folder id). */

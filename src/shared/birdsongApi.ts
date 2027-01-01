@@ -1,3 +1,4 @@
+import type { Agent37Keys } from "./agent37Keys";
 import type { HistoryLimits } from "./historyLimits";
 import type { HistoryStatus } from "./historyStatus";
 import type { BirdsongEvents, SessionListPayload } from "./birdsongEvents";
@@ -292,6 +293,8 @@ export interface BirdsongApi extends ComputersApi {
   getVoiceStatus: () => Promise<VoiceStatus>;
   getVoicePreferences: () => Promise<VoicePreferences>;
   saveVoicePreferences: (preferences: VoicePreferences) => Promise<VoicePreferences>;
+  getSandboxKeyInfo: () => Promise<Record<keyof Agent37Keys, boolean>>;
+  saveSandboxKeys: (patch: Agent37Keys) => Promise<Record<keyof Agent37Keys, boolean>>;
   getVoiceKeyInfo: () => Promise<SecretKeyInfo>;
   /** Save the Inworld API key (encrypted in main); empty removes it. */
   setVoiceKey: (key: string) => Promise<void>;

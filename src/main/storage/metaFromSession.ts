@@ -6,6 +6,7 @@ export function metaFromSession(session: ManagedSession): SessionMeta {
     title: session.title,
     agent: session.agent,
     cwd: session.cwd,
+    sandbox: session.sandbox,
     workingFolders: session.workingFolders,
     agentSessionId: session.agentSessionId,
     usage: session.usage,

@@ -49,6 +49,7 @@ const channels = {
     "workflows:export", "workflows:import",
   ],
   own: [
+    "agent37:info", "agent37:save",
     "apns:keyInfo", "apns:pickKey", "apns:removeKey", "fcm:keyInfo", "fcm:pickKey", "fcm:removeKey",
     "control:rotateToken", "remote:status",
     "cores3:forget", "cores3:pair", "cores3:status",

@@ -82,7 +82,7 @@ export function ChatPanel({
       <div className="panel-header">
         <div className="session-header-heading">
           <SessionTitle sessionId={session.id} cwd={session.cwd} title={session.title} />
-          <div className="meta">{session.cwd}</div>
+          <div className="meta">{session.sandbox ? `Agent 37 · ${session.sandbox.repo}` : session.cwd}</div>
           <SessionPullRequestLinks key={session.id} sessionId={session.id} urls={session.pullRequestUrls} />
         </div>
         <div className="session-header-actions">
@@ -94,7 +94,7 @@ export function ChatPanel({
           ) : null}
           <SessionBookmarksButton key={session.id} store={bookmarks} turns={turns} />
           <VoiceButton sessionId={session.id} />
-          <SessionDiffStats sessionId={session.id} folders={session.workingFolders} />
+          {!session.sandbox && <SessionDiffStats sessionId={session.id} folders={session.workingFolders} />}
         </div>
       </div>
 
@@ -129,14 +129,16 @@ export function ChatPanel({
         <PermissionBar key={session.permissionRequest.requestId} sessionId={session.id} request={session.permissionRequest} />
       )}
 
-      <ChatComposer
+      {session.sandbox?.deleted ? (
+        <div className="meta">This sandbox was deleted. The transcript is read-only.</div>
+      ) : <ChatComposer
         session={session}
         turns={turns}
         promptFocus={promptFocus}
         onSend={onSend}
         onRunShell={onRunShell}
         onInterrupt={onInterrupt}
-      />
+      />}
     </section>
   );
 }

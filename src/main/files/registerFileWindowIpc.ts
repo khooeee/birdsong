@@ -5,14 +5,11 @@ import { confirmUnsavedChanges } from "./confirmUnsavedChanges";
 import { menuPaths } from "./menuPaths";
 import { pickSaveFile } from "./pickSaveFile";
 import { pickSessionFile } from "./pickSessionFile";
+import { sessionFileOf } from "./sessionFileOf";
 
 /** The explorer's native menus and dialogs, which only this computer's windows can show. */
 export function registerFileWindowIpc(sessions: SessionManager): void {
-  const sessionOf = (sessionId: string) => {
-    const session = sessions.getSession(sessionId);
-    if (!session) throw new Error("This agent session no longer exists.");
-    return session;
-  };
+  const sessionOf = sessionFileOf(sessions);
   ipcMain.handle("files:pick", (event, sessionId: string) =>
     pickSessionFile(BrowserWindow.fromWebContents(event.sender), sessionOf(sessionId).cwd),
   );

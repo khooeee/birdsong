@@ -49,13 +49,16 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
   );
   ipc.handle("sessionDraft:discard", (_e, id: string) => sessions.newSessionDraft.discard(id));
   ipc.handle("sessions:list", ({ view }) => sessions.list(view));
-  ipc.handle("sessions:create", ({ view }, input: CreateSessionInput) => sessions.createSession(input, { view }));
+  ipc.handle("sessions:create", ({ view, remote }, input: CreateSessionInput) => {
+    if (remote && input.sandboxRepo !== undefined) throw new Error("Create sandboxes on this computer’s own desktop.");
+    return sessions.createSession(input, { view });
+  });
   ipc.handle("sessions:recentFolders", () => sessions.recentFolders());
   ipc.handle("sessions:fork", ({ view }, sessionId: string, eventId?: string) =>
     sessions.forkSession(sessionId, eventId, { view }));
   ipc.handle("sessions:continue", ({ view }, sessionId: string, agent: AgentKind) =>
     sessions.continueWith(sessionId, agent, { view }));
-  ipc.handle("sessions:close", (_e, sessionId: string) => sessions.closeSession(sessionId));
+  ipc.handle("sessions:close", (caller, sessionId: string) => sessions.closeSession(sessionId, (q) => caller.confirm(q)));
   ipc.handle("sessions:rename", (_e, sessionId: string, title: string) => {
     sessions.renameSession(sessionId, title);
   });

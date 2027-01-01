@@ -2,7 +2,11 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { orderAgents } from "../../../shared/orderAgents";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
-import { errorMessage } from "../../../shared/errorMessage";
+import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+import { sandboxRepository } from "../../../shared/sandboxRepository";
+import { remoteComputer } from "../computers/remoteComputer";
+import { NewSandboxFields } from "./NewSandboxFields";
+import { NewSessionRunIn } from "./NewSessionRunIn";
 import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
@@ -31,6 +35,8 @@ interface Props {
 export function NewSessionModal({ onCancel, onCreate }: Props) {
   const prefs = getAppSettingsCache();
   const [agent, setAgent] = useState<AgentKind>(prefs.lastAgent);
+  const [sandbox, setSandbox] = useState(false);
+  const [repo, setRepo] = useState("");
   const [cwd, setCwd] = useState(prefs.lastCwd);
   const recentFolders = useRecentFolders();
   const { prompt, setPrompt, clearSavedPrompt } = useNewSessionPrompt();
@@ -51,8 +57,8 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     [available, prefs.agentOrder],
   );
   // Fall back when the remembered agent is no longer installed.
-  const selectedAgent = agentOptions.includes(agent) ? agent : agentOptions[0];
-  const draft = useNewSessionDraft(selectedAgent, cwd, mcpOff);
+  const selectedAgent = sandbox ? "claude" : agentOptions.includes(agent) ? agent : agentOptions[0];
+  const draft = useNewSessionDraft(sandbox ? undefined : selectedAgent, cwd, mcpOff);
   // Persisted from each agent's last connection; the selected agent's draft corrects it live.
   const steering = useMemo(
     () => (selectedAgent && draft.supportsSteering !== undefined
@@ -73,7 +79,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const asksPrompt = generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
   const command = asksPrompt ? shellCommand(prompt) : null;
-  const canCreate = !!selectedAgent && !!cwd.trim() && (asksPrompt || !!title.trim()) && command !== ""
+  const canCreate = !!selectedAgent && (sandbox ? !!sandboxRepository(repo) && command === null : !!cwd.trim()) && (asksPrompt || !!title.trim()) && command !== ""
     && !busy && !draft.updating;
 
   useEffect(() => {
@@ -95,6 +101,11 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     setBusy(true);
     setError(null);
     try {
+      if (sandbox) {
+        await onCreate({ agent: "claude", cwd: "", sandboxRepo: repo, pin, ...named });
+        clearSavedPrompt();
+        return;
+      }
       if (!(await window.birdsong.confirmCreateFolder(cwd))) {
         setBusy(false);
         return;
@@ -115,13 +126,13 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       });
       clearSavedPrompt();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(ipcErrorMessage(err));
       setBusy(false);
     }
   };
 
   const createOnEnter = (event: ReactKeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.key !== "Enter" || event.shiftKey || event.repeat || event.nativeEvent.isComposing) return;
     event.preventDefault();
     void create();
   };
@@ -139,79 +150,88 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       onClose={onCancel}
     >
       <h2 id="new-session-title">New agent session</h2>
-      <AgentRadioGrid
-        agents={agentOptions}
-        value={selectedAgent}
-        steering={steering}
-        disabled={busy}
-        onChange={setAgent}
-        onKeyDown={createOnEnter}
-      />
-      <div className="new-session-config">
-        <NewSessionConfigSelect
-          kind="model"
-          label="Model"
-          config={draft.options.find((option) => option.category === "model")}
-          loading={draft.loading}
-          disabled={busy || draft.updating}
-          onChange={(value) => void draft.select("model", value)}
-        />
-        <NewSessionConfigSelect
-          kind="effort"
-          label="Effort"
-          config={draft.options.find((option) => option.category === "thought_level")}
-          loading={draft.loading}
-          disabled={busy || draft.updating}
-          onChange={(value) => void draft.select("thought_level", value)}
-        />
-        {speed && (
-          <NewSessionConfigSelect
-            kind="speed"
-            label="Speed"
-            config={speed}
-            loading={draft.loading}
-            disabled={busy || draft.updating}
-            onChange={(value) => void draft.select("speed", value)}
+      {remoteComputer === null && <NewSessionRunIn sandbox={sandbox} busy={busy}
+        onChange={(value) => { setSandbox(value); setError(null); }} />}
+      {sandbox ? (
+        <NewSandboxFields repo={repo} busy={busy} onChange={setRepo} onKeyDown={createOnEnter} />
+      ) : (
+        <>
+          <AgentRadioGrid
+            agents={agentOptions}
+            value={selectedAgent}
+            steering={steering}
+            disabled={busy}
+            onChange={setAgent}
+            onKeyDown={createOnEnter}
           />
-        )}
-        {draft.error && <div className="new-session-config-error" role="status">{draft.error}</div>}
-        {draft.missingFolder && (
-          <div className="new-session-config-note" role="status">
-            This folder doesn't exist yet. You'll be asked to create it.
+          <div className="new-session-config">
+            <NewSessionConfigSelect
+              kind="model"
+              label="Model"
+              config={draft.options.find((option) => option.category === "model")}
+              loading={draft.loading}
+              disabled={busy || draft.updating}
+              onChange={(value) => void draft.select("model", value)}
+            />
+            <NewSessionConfigSelect
+              kind="effort"
+              label="Effort"
+              config={draft.options.find((option) => option.category === "thought_level")}
+              loading={draft.loading}
+              disabled={busy || draft.updating}
+              onChange={(value) => void draft.select("thought_level", value)}
+            />
+            {speed && (
+              <NewSessionConfigSelect
+                kind="speed"
+                label="Speed"
+                config={speed}
+                loading={draft.loading}
+                disabled={busy || draft.updating}
+                onChange={(value) => void draft.select("speed", value)}
+              />
+            )}
+            {draft.error && <div className="new-session-config-error" role="status">{draft.error}</div>}
+            {draft.missingFolder && (
+              <div className="new-session-config-note" role="status">
+                This folder doesn't exist yet. You'll be asked to create it.
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      {mcpChoices && (
-        <NewSessionMcpServers
-          servers={mcpChoices.servers}
-          off={mcpOff}
-          disabled={busy}
-          onChange={setMcpOff}
-          onKeyDown={createOnEnter}
-        />
+          {mcpChoices && (
+            <NewSessionMcpServers
+              servers={mcpChoices.servers}
+              off={mcpOff}
+              disabled={busy}
+              onChange={setMcpOff}
+              onKeyDown={createOnEnter}
+            />
+          )}
+          <label>
+            Session Folder
+            <SessionFolderField
+              value={cwd}
+              recent={recentFolders}
+              disabled={busy}
+              onChange={setCwd}
+              onSubmit={() => void create()}
+            />
+          </label>
+        </>
       )}
       <label>
-        Session Folder
-        <SessionFolderField
-          value={cwd}
-          recent={recentFolders}
-          disabled={busy}
-          onChange={setCwd}
-          onSubmit={() => void create()}
-        />
-      </label>
-      <label>
-        {command !== null ? <span className="new-session-shell-label">Shell</span> : asksPrompt ? "Prompt" : "Title"}
+        {command !== null ? <span className="new-session-shell-label">{sandbox ? "Ask Claude to run the command without !" : "Shell"}</span> : asksPrompt ? "Prompt" : "Title"}
         {asksPrompt ? (
           <ComposerPrompt
             className={command !== null ? "new-session-prompt shell" : "new-session-prompt"}
             draft={prompt}
-            placeholder="Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+            placeholder={sandbox ? "Message Claude in the sandbox…" : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"}
             promptRef={fieldRef}
             commands={draft.commands}
             disabled={busy}
             onDraftChange={setPrompt}
             onPaste={(e) => {
+              if (sandbox) return;
               void applyPromptImagePaste({
                 event: e.nativeEvent,
                 sessionId: null,
@@ -258,7 +278,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>
           Cancel
         </button>
-        {asksPrompt && (
+        {asksPrompt && !sandbox && (
           <CreateTodoButton
             disabled={!canCreate || command !== null || !prompt.trim()}
             onCreate={() => void create(true)}
@@ -270,7 +290,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
           disabled={!canCreate}
           onClick={() => void create()}
         >
-          {busy ? "Starting…" : "Create"}
+          {busy ? (sandbox ? "Preparing sandbox…" : "Starting…") : "Create"}
         </button>
       </div>
     </Modal>
