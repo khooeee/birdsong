@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { BackgroundTask } from "../../../shared/backgroundTask";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
 import { SubagentStateIcon } from "../subagents/SubagentStateIcon";
 import { backgroundTaskTitle } from "./backgroundTaskTitle";
 import { useBackgroundTaskStatus } from "./useBackgroundTaskStatus";
 
-/** One task in the bar: click it for its output. Stop shows when the agent can stop it. */
+/** One task in the bar: click it for its output. Stop shows while stoppable; Clear shows once finished. */
 export function BackgroundTaskRow({ sessionId, task, shown, onOpen }: {
   sessionId: string;
   task: BackgroundTask;
@@ -14,7 +14,12 @@ export function BackgroundTaskRow({ sessionId, task, shown, onOpen }: {
 }) {
   const status = useBackgroundTaskStatus(task);
   const [stopping, setStopping] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setError(null);
+  }, [task.state]);
+
   const stop = async () => {
     setStopping(true);
     setError(null);
@@ -25,6 +30,18 @@ export function BackgroundTaskRow({ sessionId, task, shown, onOpen }: {
       setError(ipcErrorMessage(err));
     }
     setStopping(false);
+  };
+
+  const clear = async () => {
+    setClearing(true);
+    setError(null);
+    try {
+      if (await window.birdsong.clearBackgroundTasks(sessionId, task.id)) return;
+      setError("That task is still running.");
+    } catch (err) {
+      setError(ipcErrorMessage(err));
+    }
+    setClearing(false);
   };
 
   const title = backgroundTaskTitle(task);
@@ -45,8 +62,13 @@ export function BackgroundTaskRow({ sessionId, task, shown, onOpen }: {
         {task.canStop && (
           <button type="button" className="btn" disabled={stopping} onClick={() => void stop()}>Stop</button>
         )}
+        {task.state !== "running" && (
+          <button type="button" className="btn" disabled={clearing} data-tooltip="Clear task" onClick={() => void clear()}>
+            Clear
+          </button>
+        )}
       </div>
-      {error && task.state === "running" && <div className="composer-bar-error" role="alert">{error}</div>}
+      {error && <div className="composer-bar-error" role="alert">{error}</div>}
     </li>
   );
 }

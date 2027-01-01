@@ -218,6 +218,30 @@ test("a phone sees CPU and memory use, and which session it goes to", async () =
   assert.ok(rows[0].cpuPercent > 0 && rows[0].memoryBytes > 0 && rows[1].memoryBytes > 0);
 });
 
+test("finished background tasks can be cleared individually or all at once, while running ones stay", async () => {
+  writeFileSync(mode, "ok");
+  const { id } = await call("POST", "/sessions", { agent: "devin", cwd: home, title: "Background tasks" });
+  const tasks = async () => (await call("GET", `/sessions/${id}`)).backgroundTasks;
+  await call("POST", `/sessions/${id}/prompt`, { text: "bg-start" });
+  await until("three background tasks to appear", async () => (await tasks())?.length === 3);
+
+  const [built, failed, running] = await tasks();
+  assert.deepEqual([built.state, failed.state, running.state], ["completed", "failed", "running"]);
+  assert.equal((await call("DELETE", `/sessions/${id}/background-tasks/${running.id}`)).code, 409);
+
+  assert.equal((await call("DELETE", `/sessions/${id}/background-tasks/${built.id}`)).code, 200);
+  assert.deepEqual((await tasks()).map(({ name }) => name), ["npm test", "npm run dev"]);
+  assert.equal((await call("DELETE", `/sessions/${id}/background-tasks/${built.id}`)).code, 200);
+
+  assert.equal((await call("DELETE", `/sessions/${id}/background-tasks`)).code, 200);
+  assert.deepEqual((await tasks()).map(({ name }) => name), ["npm run dev"]);
+
+  await call("POST", `/sessions/${id}/prompt`, { text: "bg-finish" });
+  await until("the running task to finish", async () => (await tasks())?.[0]?.state === "completed");
+  assert.equal((await call("DELETE", `/sessions/${id}/background-tasks`)).code, 200);
+  assert.equal(await tasks(), undefined);
+});
+
 test("told to stop, it saves and exits cleanly", async () => {
   assert.match(await run("stop"), /Stopped/);
   assert.equal(server.exitCode, 0);

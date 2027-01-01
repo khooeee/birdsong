@@ -19,5 +19,21 @@ export function backgroundTaskRoutesCatalog(b: string): CatalogRoute[] {
       response: { ok: "true" },
       example: `curl -s -X POST -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/background-tasks/<task-id>/stop`,
     },
+    {
+      method: "DELETE",
+      path: "/sessions/:id/background-tasks",
+      auth: true,
+      summary: "Clear every finished background task for a session; leaves running tasks alone",
+      response: { ok: "true" },
+      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/background-tasks`,
+    },
+    {
+      method: "DELETE",
+      path: "/sessions/:id/background-tasks/:taskId",
+      auth: true,
+      summary: "Clear one finished background task; 409 while it is still running",
+      response: { ok: "true" },
+      example: `curl -s -X DELETE -H "Authorization: Bearer $TOKEN" ${b}/sessions/<id>/background-tasks/<task-id>`,
+    },
   ];
 }

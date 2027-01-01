@@ -3,7 +3,7 @@ package com.khooeee.birdsong.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** A command or monitor the session's agent left running; finished ones stay listed until the next message. */
+/** A command or monitor the session's agent left running; finished ones stay listed until cleared or the next message. */
 @Serializable
 data class BackgroundTask(
     val id: String,

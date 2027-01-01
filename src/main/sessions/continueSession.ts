@@ -73,6 +73,7 @@ async function switchAgent(
   recordTurn(state, sessionId, handoffTurn(agent, from, handoffBrief(session, session.agent, turns), reason));
 
   // Model, effort, commands and usage belong to the old agent; the new one reports its own.
+  state.backgroundTasks.reset(session);
   Object.assign(session, {
     agent,
     agentSessionId: null,

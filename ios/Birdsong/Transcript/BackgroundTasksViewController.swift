@@ -7,12 +7,19 @@ final class BackgroundTasksViewController: UIViewController {
     private let stack = UIStackView()
     private let actionError = FormErrorLabel()
     private var rows: [String: BackgroundTaskRowView] = [:]
+    private var isClearingAll = false
     private var clock: Task<Void, Never>?
     private weak var output: BackgroundTaskOutputViewController?
     var tasks: [BackgroundTask] {
         didSet {
             render()
-            if let output, let task = tasks.first(where: { $0.id == output.task.id }) { output.task = task }
+            if let output {
+                if let task = tasks.first(where: { $0.id == output.task.id }) {
+                    output.task = task
+                } else if navigationController?.topViewController === output {
+                    navigationController?.popViewController(animated: true)
+                }
+            }
         }
     }
 
@@ -51,19 +58,37 @@ final class BackgroundTasksViewController: UIViewController {
 
     private func render() {
         guard isViewLoaded else { return }
+        updateClearAllButton()
         for (id, row) in rows where !tasks.contains(where: { $0.id == id }) {
             row.removeFromSuperview()
             rows[id] = nil
         }
         for (index, task) in tasks.enumerated() {
-            let row = rows[task.id] ?? BackgroundTaskRowView(task) { [weak self] in self?.open(task.id) } onStop: { [weak self] in
-                self?.stop(task.id)
-            }
+            let row = rows[task.id] ?? BackgroundTaskRowView(
+                task,
+                onOpen: { [weak self] in self?.open(task.id) },
+                onStop: { [weak self] in self?.stop(task.id) },
+                onClear: { [weak self] in self?.clear(task.id) }
+            )
             rows[task.id] = row
             row.task = task
             // Below the error label.
             stack.insertArrangedSubview(row, at: index + 1)
         }
+    }
+
+    private func updateClearAllButton() {
+        let hasFinished = tasks.contains { !$0.isRunning }
+        guard hasFinished else {
+            navigationItem.leftBarButtonItem = nil
+            return
+        }
+        let title = tasks.contains(where: \.isRunning) ? "Clear Finished" : "Clear"
+        let item = UIBarButtonItem(title: title, primaryAction: UIAction { [weak self] _ in
+            self?.clearFinished()
+        })
+        item.isEnabled = !isClearingAll
+        navigationItem.leftBarButtonItem = item
     }
 
     private func open(_ id: String) {
@@ -81,6 +106,37 @@ final class BackgroundTasksViewController: UIViewController {
                 try await client.stopBackgroundTask(id, sessionId: sessionId)
             } catch {
                 rows[id]?.isStopping = false
+                actionError.show(error.localizedDescription)
+            }
+        }
+    }
+
+    private func clear(_ id: String) {
+        actionError.isHidden = true
+        rows[id]?.isClearing = true
+        Task {
+            do {
+                try await client.clearBackgroundTasks(id, sessionId: sessionId)
+            } catch {
+                rows[id]?.isClearing = false
+                actionError.show(error.localizedDescription)
+            }
+        }
+    }
+
+    private func clearFinished() {
+        guard !isClearingAll else { return }
+        actionError.isHidden = true
+        isClearingAll = true
+        updateClearAllButton()
+        Task {
+            defer {
+                isClearingAll = false
+                updateClearAllButton()
+            }
+            do {
+                try await client.clearBackgroundTasks(sessionId: sessionId)
+            } catch {
                 actionError.show(error.localizedDescription)
             }
         }

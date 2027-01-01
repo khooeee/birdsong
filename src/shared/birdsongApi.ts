@@ -132,6 +132,8 @@ export interface BirdsongApi extends ComputersApi, VoiceApi {
   readBackgroundTask: (sessionId: string, taskId: string) => Promise<string | null>;
   /** Ask the agent to stop a background task; false when it did not. */
   stopBackgroundTask: (sessionId: string, taskId: string) => Promise<boolean>;
+  /** Remove one finished background task, or all of them when `taskId` is omitted; false when that task is still running. */
+  clearBackgroundTasks: (sessionId: string, taskId?: string) => Promise<boolean>;
   pickFolder: (startPath?: string) => Promise<string | null>;
   /** Ask to create `path` when it doesn't exist; false when the user declines. */
   confirmCreateFolder: (path: string) => Promise<boolean>;

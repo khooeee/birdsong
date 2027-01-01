@@ -133,6 +133,8 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
     sessions.backgroundTasks.output(sessionId, taskId));
   ipc.handle("backgroundTasks:stop", (_e, sessionId: string, taskId: string) =>
     sessions.backgroundTasks.stop(sessionId, taskId));
+  ipc.handle("backgroundTasks:clear", (_e, sessionId: string, taskId?: string) =>
+    sessions.backgroundTasks.clear(sessionId, taskId));
   ipc.handle("fs:confirmCreateFolder", (caller, path: string) =>
     confirmCreateFolder(caller, path),
   );

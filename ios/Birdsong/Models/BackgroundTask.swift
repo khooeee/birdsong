@@ -1,6 +1,6 @@
 import Foundation
 
-/// A command or monitor the session's agent left running; finished ones stay listed until the next message.
+/// A command or monitor the session's agent left running; finished ones stay listed until cleared or the next message.
 struct BackgroundTask: Decodable, Sendable, Hashable, Identifiable {
     enum State: String, Decodable, Sendable {
         case running, completed, failed, stopped, expired
@@ -55,10 +55,14 @@ struct BackgroundTask: Decodable, Sendable, Hashable, Identifiable {
 }
 
 extension [BackgroundTask] {
-    /// "2 background tasks running", or how many finished once none runs.
+    /// "2 background tasks running", "1 background task running · 2 finished", or how many finished once none runs.
     var summary: String {
         let running = count { $0.isRunning }
-        let shown = running > 0 ? running : count
-        return "\(shown) background \(shown == 1 ? "task" : "tasks") \(running > 0 ? "running" : "finished")"
+        let finished = count - running
+        if running == 0 {
+            return "\(finished) background \(finished == 1 ? "task" : "tasks") finished"
+        }
+        let base = "\(running) background \(running == 1 ? "task" : "tasks") running"
+        return finished > 0 ? "\(base) · \(finished) finished" : base
     }
 }
