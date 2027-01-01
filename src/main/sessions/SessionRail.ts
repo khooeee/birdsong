@@ -1,5 +1,5 @@
 import type { IpcCaller } from "../ipc/IpcCaller";
-import { deleteSandbox } from "../agent37/deleteSandbox";
+import { deleteSandbox } from "../sandbox/deleteSandbox";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import { enforceSessionListMax } from "./enforceSessionListMax";

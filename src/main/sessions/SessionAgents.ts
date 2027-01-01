@@ -1,4 +1,4 @@
-import { sandboxAgent } from "../agent37/sandboxAgent";
+import { sandboxAgent } from "../sandbox/sandboxAgent";
 import { agentTurns } from "../../shared/agentTurns";
 import { turnsSinceHandoff } from "../handoff/turnsSinceHandoff";
 import type { AgentKind } from "../../shared/agentKind";

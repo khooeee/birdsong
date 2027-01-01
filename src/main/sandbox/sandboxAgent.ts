@@ -2,9 +2,8 @@ import { randomInt } from "node:crypto";
 import type { McpServer } from "@agentclientprotocol/sdk/unstable";
 import type { Session } from "../../shared/session";
 import { BIRDSONG_SERVER_NAME } from "../mcp/birdsongServerName";
-import { Agent37 } from "./Agent37";
 import { connectSandbox } from "./connectSandbox";
-import { sandboxKeys } from "./sandboxKeys";
+import { openSandboxClient } from "./openSandboxClient";
 import { setUpSandbox } from "./setUpSandbox";
 
 /**
@@ -27,9 +26,9 @@ export function sandboxAgent(
       if (sandbox.deleted) throw new Error("This sandbox was deleted. Only the transcript remains.");
       if (sandbox.setup) await setUpSandbox(sandbox, setup.signal, changed);
       if (!sandbox.id) throw new Error("This session has no sandbox.");
-      return connectSandbox(new Agent37(await sandboxKeys.read("api")), sandbox.id, snooze, port);
+      return connectSandbox(await openSandboxClient(sandbox, setup.signal), sandbox.id, snooze, port, setup.signal);
     },
-    /** Ends a setup still in progress, which deletes its sandbox. */
+    /** Ends a setup or reconnect still in progress, which deletes an unfinished sandbox. */
     stop: () => setup.abort(),
   };
 }

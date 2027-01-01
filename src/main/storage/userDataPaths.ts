@@ -83,5 +83,5 @@ export const pushDevicesPath = dataPath("push-devices.json");
 /** Content-addressed images from tool results, shared by every session. */
 export const imagesDir = dataPath("images");
 
-/** Agent 37 credentials. Never part of the session or its portable settings. */
-export const agent37KeysPath = dataPath("agent37-keys.enc");
+/** Sandbox credentials (Agent 37, Daytona, Claude, GitHub). Keeps its original filename for saved keys. */
+export const sandboxKeysPath = dataPath("agent37-keys.enc");

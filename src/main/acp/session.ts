@@ -1,5 +1,5 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
-import type { sandboxAgent } from "../agent37/sandboxAgent";
+import type { sandboxAgent } from "../sandbox/sandboxAgent";
 import type { AgentKind } from "../../shared/agentKind";
 import type { Session, SessionModelConfig, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";

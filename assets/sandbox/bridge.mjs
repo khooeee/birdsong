@@ -1,5 +1,5 @@
-// Runs inside one Agent 37 sandbox. Binary frames carry ACP, text frames carry
-// the session's snooze requests. Only Birdsong connects, through Agent 37's edge.
+// Runs inside one sandbox. Binary frames carry ACP, text frames carry the
+// session's snooze requests. Only Birdsong connects, through the provider's edge.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";

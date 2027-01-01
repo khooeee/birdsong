@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type RefObject } from "react";
+import { sandboxProviderLabel } from "../../../shared/sandboxProvider";
 import type { Session } from "../../../shared/session";
 import type { TranscriptTurn } from "../../../shared/transcript";
 import { BackgroundTaskBar } from "../backgroundTasks/BackgroundTaskBar";
@@ -82,7 +83,7 @@ export function ChatPanel({
       <div className="panel-header">
         <div className="session-header-heading">
           <SessionTitle sessionId={session.id} cwd={session.cwd} title={session.title} />
-          <div className="meta">{session.sandbox ? `Agent 37 · ${session.sandbox.repo}` : session.cwd}</div>
+          <div className="meta">{session.sandbox ? `${sandboxProviderLabel(session.sandbox.provider)} · ${session.sandbox.repo}` : session.cwd}</div>
           <SessionPullRequestLinks key={session.id} sessionId={session.id} urls={session.pullRequestUrls} />
         </div>
         <div className="session-header-actions">

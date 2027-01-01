@@ -1,4 +1,4 @@
-import type { Agent37Keys } from "./agent37Keys";
+import type { SandboxKeyInfo, SandboxKeys } from "./sandboxKeys";
 import type { HistoryLimits } from "./historyLimits";
 import type { HistoryStatus } from "./historyStatus";
 import type { SessionListPayload } from "./birdsongEvents";
@@ -292,8 +292,8 @@ export interface BirdsongApi extends ComputersApi, VoiceApi {
   onTranscriptReset: Subscription<"transcript:reset">;
   /** `announced`: voice will read the reply aloud, so skip the completion sound. */
   onPromptComplete: Subscription<"prompt:complete">;
-  getSandboxKeyInfo: () => Promise<Record<keyof Agent37Keys, boolean>>;
-  saveSandboxKeys: (patch: Agent37Keys) => Promise<Record<keyof Agent37Keys, boolean>>;
+  getSandboxKeyInfo: () => Promise<SandboxKeyInfo>;
+  saveSandboxKeys: (patch: SandboxKeys) => Promise<SandboxKeyInfo>;
   onNavigateToEvent: Subscription<"navigate-event">;
   navigateToEvent: (sessionId: string, turnId: string, eventId: string) => Promise<void>;
 }

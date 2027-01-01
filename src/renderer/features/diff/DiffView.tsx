@@ -16,7 +16,7 @@ const SessionDiff = memo(function SessionDiff({ sessionId, folders }: {
 
 export function DiffView({ session }: { session: Session | null }) {
   if (session?.sandbox) {
-    return <section className="panel"><div className="empty">Diff is unavailable for Agent 37 sessions.</div></section>;
+    return <section className="panel"><div className="empty">Diff is unavailable for sandbox sessions.</div></section>;
   }
   return session ? <SessionDiff key={session.id} sessionId={session.id} folders={session.workingFolders} />
     : <section className="panel"><div className="empty">Select a session to review Git changes.</div></section>;

@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import type { Agent37Keys } from "../../../shared/agent37Keys";
+import type { SandboxKeys } from "../../../shared/sandboxKeys";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 
-const labels = {
+const labels: Record<keyof SandboxKeys, string> = {
   api: "Agent 37 API key",
+  daytona: "Daytona API key",
   claude: "Claude Code token",
   github: "GitHub token (optional)",
 };
 const mask = "•".repeat(16);
 
-/** Keys for Agent 37 sandbox sessions. Saved values are never read back, only whether each is set. */
+/** Keys for Agent 37 and Daytona sandbox sessions. Saved values are never read back, only whether each is set. */
 export function SandboxSettingsFields({ draft, busy, onChange }: SettingsFieldsProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -23,10 +24,10 @@ export function SandboxSettingsFields({ draft, busy, onChange }: SettingsFieldsP
   return (
     <>
       <div className="settings-note">
-        Create a Claude token with <code>claude setup-token</code>. Each new Agent 37 sandbox receives the
-        Claude token and any saved GitHub token. Limit GitHub access to trusted repositories. The Agent 37 key stays here.
+        Create a Claude token with <code>claude setup-token</code>. Each new sandbox receives the
+        Claude token and any saved GitHub token. Limit GitHub access to trusted repositories. Provider API keys stay here.
       </div>
-      {(Object.keys(labels) as (keyof Agent37Keys)[]).map((key) => {
+      {(Object.keys(labels) as (keyof SandboxKeys)[]).map((key) => {
         const saved = info?.[key] ? mask : "";
         const change = (value: string) => {
           const next = { ...edits };

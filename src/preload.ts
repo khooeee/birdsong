@@ -169,8 +169,8 @@ const api: BirdsongApi = {
     ipcRenderer.send("prompt:completionListenerReady");
     return unsubscribe;
   },
-  getSandboxKeyInfo: () => invoke("agent37:info"),
-  saveSandboxKeys: (patch) => invoke("agent37:save", patch),
+  getSandboxKeyInfo: () => invoke("sandbox:keyInfo"),
+  saveSandboxKeys: (patch) => invoke("sandbox:saveKeys", patch),
   onNavigateToEvent: (cb) => subscribe("navigate-event", cb),
   onFindProgress: (cb) => subscribe("find:progress", cb),
   onFindChunk: (cb) => subscribe("find:chunk", cb),
