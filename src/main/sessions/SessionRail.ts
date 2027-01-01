@@ -5,6 +5,7 @@ import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import { enforceSessionListMax } from "./enforceSessionListMax";
 import { parseSessionTags } from "./parseSessionTags";
 import { softCloseSession } from "./softCloseSession";
+import { stopSending } from "./stopSending";
 import type { SessionDeps } from "./SessionDeps";
 
 /** Manage sessions in the rail. */
@@ -64,6 +65,8 @@ export class SessionRail {
     if (!state.sessions.has(sessionId)) return;
     const session = state.sessions.get(sessionId)!;
     if (session.sandbox && state.switchingAgents.has(sessionId)) throw new Error("The sandbox is already closing.");
+    // Claude never started here, so closing just calls off the setup.
+    if (session.sandbox && !session.agentSessionId) stopSending(state, sessionId);
     if (session.sandbox) state.switchingAgents.add(sessionId);
     try {
       if (session.sandbox && !await deleteSandbox(session, confirm)) return;

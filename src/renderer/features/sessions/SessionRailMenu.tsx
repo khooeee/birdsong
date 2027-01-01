@@ -7,6 +7,7 @@ import "../settings/settingsShortcuts.css";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { ResumeElsewhereItem } from "./ResumeElsewhereItem";
 import { SessionRailMenuItem } from "./SessionRailMenuItem";
+import { isSandboxStarting } from "./isSandboxStarting";
 import { toggleSessionUnread } from "./toggleSessionUnread";
 
 export function SessionRailMenu({
@@ -95,7 +96,7 @@ export function SessionRailMenu({
       <SessionRailMenuItem
         label="Stop"
         {...hint("stopAgent")}
-        disabled={session.status !== "running"}
+        disabled={session.status !== "running" && !isSandboxStarting(session)}
         onSelect={() => onStop(session.id)}
         onDismiss={onDismiss}
       />

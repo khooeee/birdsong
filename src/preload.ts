@@ -56,6 +56,7 @@ const api: BirdsongApi = {
     invoke("session:prompt", sessionId, text, revision, messageId),
   runShell: (sessionId, command, revision) => invoke("session:shell", sessionId, command, revision),
   cancelPrompt: (sessionId) => invoke("session:cancel", sessionId),
+  retrySandbox: (sessionId) => invoke("sessions:retrySandbox", sessionId),
   resumeInterrupted: () => invoke("sessions:resumeInterrupted"),
   answerPermission: (sessionId, requestId, optionId) =>
     invoke("session:answerPermission", sessionId, requestId, optionId),

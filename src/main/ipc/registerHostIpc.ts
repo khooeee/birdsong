@@ -123,6 +123,7 @@ export function registerHostIpc({ ipc, sessions, control, onSettings }: Context)
     await submitComposerEntry(sessions, sessionId, { command }, draftRevision);
   });
   ipc.handle("session:cancel", (_e, sessionId: string) => sessions.shell.stop(sessionId));
+  ipc.handle("sessions:retrySandbox", (_e, sessionId: string) => sessions.retrySandbox(sessionId));
   ipc.handle("sessions:resumeInterrupted", () => sessions.resumeInterrupted());
   ipc.handle("session:answerQuestion", (_e, sessionId: string, requestId: string, reply: unknown) =>
     sessions.questions.answer(sessionId, requestId, reply));

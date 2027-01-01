@@ -308,6 +308,7 @@ export class AcpSession extends SharedAgentConnection {
     if (this.disposed) return;
     this.pipeline.finishPending("interrupted");
     this.disposed = true;
+    this.sandbox?.stop();
     this.pipeline.runner.dispose();
     this.pipeline.updates.dispose();
     this.clearSessionId();

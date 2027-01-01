@@ -1,5 +1,6 @@
 import { errorMessage } from "../../shared/errorMessage";
 import { promptSession } from "./promptSession";
+import { retrySandbox } from "./retrySandbox";
 import type { SessionDeps } from "./SessionDeps";
 
 const RESUME_PROMPT = "resume";
@@ -12,7 +13,10 @@ export async function resumeInterruptedSessions(deps: SessionDeps): Promise<void
   const failures: string[] = [];
   await Promise.all(ids.map(async (id) => {
     try {
-      await promptSession(deps, id, RESUME_PROMPT);
+      const session = state.sessions.get(id);
+      // Quitting cut the sandbox's setup short, so Claude has nothing to resume yet.
+      if (session?.sandbox && !session.agentSessionId) await retrySandbox(deps, id);
+      else await promptSession(deps, id, RESUME_PROMPT);
     } catch (error) {
       failures.push(errorMessage(error));
     }

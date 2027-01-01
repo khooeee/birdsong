@@ -9,18 +9,21 @@ import { recordUnsentTurn } from "./recordUnsentTurn";
 import { setSessionStatus } from "./setSessionStatus";
 import { UnsentPromptError } from "./UnsentPromptError";
 
-type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; fromUser?: boolean };
+const STOPPED = "Stopped before it was sent";
+
+type PromptOptions = { wait?: boolean; messageId?: string; queue?: boolean; fromUser?: boolean; pin?: boolean };
 
 /**
  * Send a prompt and return its turn id. `wait` blocks until the turn finishes; `queue` holds the prompt behind a
  * running turn instead of steering it. `fromUser` marks a message the user sent: Pin on send may pin it, Stop can call
- * it off while its agent starts, and the transcript keeps it if the agent never gets it.
+ * it off while its agent starts, and the transcript keeps it if the agent never gets it. `pin: false` leaves Pin on
+ * send out.
  */
 export async function promptSession(
   { state, persistence, hydration, agents, clearSnooze }: SessionDeps,
   sessionId: string,
   prompt: string,
-  { wait = false, messageId = randomUUID(), queue, fromUser }: PromptOptions = {},
+  { wait = false, messageId = randomUUID(), queue, fromUser, pin = fromUser }: PromptOptions = {},
 ): Promise<string> {
   const session = await hydration.ensure(sessionId);
   if (!session) throw new Error("No session");
@@ -30,7 +33,7 @@ export async function promptSession(
   clearUsageLimitResume(session);
   // The prompt answers whatever the agent predicted.
   session.promptSuggestion = undefined;
-  if (fromUser && getAppSettings().pinOnSend) {
+  if (pin && getAppSettings().pinOnSend) {
     clearSnooze(session.id);
     state.railLists = pinSessionInLists(state.railLists, session.id);
   }
@@ -38,10 +41,15 @@ export async function promptSession(
   if (fromUser) state.agents.get(sessionId)?.skipQuestions();
   state.bumpSession(session.id);
   state.emitSessions();
+  if (fromUser && session.sandbox && !session.agentSessionId) {
+    // Setting up a sandbox takes a while, so the chat shows the message meanwhile.
+    recordUnsentTurn(state, sessionId, message, STOPPED, true);
+    persistence.queuePersist();
+  }
   try {
     const starting = agents.ensureSession(session);
     const acp = fromUser ? await state.sends.wait(sessionId, starting) : await starting;
-    if (!acp) return recordUnsentTurn(state, sessionId, message, "Stopped before it was sent");
+    if (!acp) return recordUnsentTurn(state, sessionId, message, STOPPED);
     const turnId = await acp.prompt(prompt, { wait, messageId, queue });
     if (state.agents.get(sessionId) !== acp) return turnId;
     if (session.interrupted) {

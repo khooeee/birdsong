@@ -106,7 +106,10 @@ export class SessionAgents {
 
   openSession(session: Session): AcpSession {
     const callbacks = this.callbacksFor(session);
-    const sandbox = session.sandbox ? sandboxAgent(session.sandbox, (inputs) => this.snooze(session.id, inputs)) : undefined;
+    const sandbox = session.sandbox && sandboxAgent(session.sandbox, (inputs) => this.snooze(session.id, inputs), () => {
+      this.state.emitSessions();
+      this.persistence.queuePersist();
+    });
     const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session, sandbox);
     const turns = this.state.transcripts.get(session.id);
     if (turns?.length) acp.restoreTurns(agentTurns(turnsSinceHandoff(turns)));

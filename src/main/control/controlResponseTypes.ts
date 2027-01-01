@@ -33,7 +33,7 @@ export const controlResponseTypes = {
     title: "string",
     agent: AGENT_KINDS.join(" | "),
     cwd: "string — absolute Session Folder path",
-    sandbox: "optional { id, repo, deleted? } — Claude runs on Agent 37, deleted sessions are read-only",
+    sandbox: "optional { repo, id?, setup?, deleted? } — Claude runs on Agent 37; setup is the step (creating | installing | cloning) of a sandbox not ready yet, deleted sessions are read-only",
     workingFolders: "{ id, path }[] — ordered working folder roots; paths resolve symlinks",
     agentSessionId: "string | null — ACP agent session id (not the Birdsong id)",
     status: "idle | connecting | ready | running | error",

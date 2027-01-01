@@ -30,7 +30,7 @@ export async function connectSandbox(
   const source = Buffer.from(bridge).toString("base64");
   const suggestions = promptSuggestionEnv().CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION;
   await api.exec(id, `cd ~/.birdsong && echo ${source} | base64 -d > bridge.mjs && ` +
-    `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=${suggestions} exec node bridge.mjs ${port} ${path} ${mcpPort}`, true);
+    `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=${suggestions} exec node bridge.mjs ${port} ${path} ${mcpPort}`, { background: true });
   const socket = await openSocket(`wss://${id}-${port}.agent37.app${path}`, api);
   const stdout = new PassThrough();
   const stdin = new Writable({

@@ -5,12 +5,18 @@ import { BIRDSONG_SERVER_NAME } from "../mcp/birdsongServerName";
 import { Agent37 } from "./Agent37";
 import { connectSandbox } from "./connectSandbox";
 import { sandboxKeys } from "./sandboxKeys";
+import { setUpSandbox } from "./setUpSandbox";
 
-/** A sandbox gets its own loopback MCP endpoint. Never send the host's MCP URLs, commands or keys. */
+/**
+ * How an agent session reaches Claude in its sandbox, which the first connection sets up; `changed` reports its steps.
+ * A sandbox gets its own loopback MCP endpoint. Never send the host's MCP URLs, commands or keys.
+ */
 export function sandboxAgent(
   sandbox: NonNullable<Session["sandbox"]>,
   snooze: (inputs: Record<string, unknown>) => Promise<unknown>,
+  changed: () => void,
 ) {
+  const setup = new AbortController();
   const port = randomInt(10000, 20000);
   const servers: McpServer[] = [{
     type: "http", name: BIRDSONG_SERVER_NAME, url: `http://127.0.0.1:${port}/mcp`, headers: [],
@@ -19,7 +25,11 @@ export function sandboxAgent(
     servers,
     connect: async () => {
       if (sandbox.deleted) throw new Error("This sandbox was deleted. Only the transcript remains.");
+      if (sandbox.setup) await setUpSandbox(sandbox, setup.signal, changed);
+      if (!sandbox.id) throw new Error("This session has no sandbox.");
       return connectSandbox(new Agent37(await sandboxKeys.read("api")), sandbox.id, snooze, port);
     },
+    /** Ends a setup still in progress, which deletes its sandbox. */
+    stop: () => setup.abort(),
   };
 }
