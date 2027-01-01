@@ -153,12 +153,14 @@ fun NewSessionPage(client: BirdsongClient, recent: List<Session>, onCreated: (Se
         onDismiss = onDismiss,
         dismissEnabled = !creating,
         actions = {
-            if (asksPrompt) {
-                TextButton(enabled = canCreateTodo, onClick = { create(cwd, false, true) }) { Text("Create as Todo") }
-            }
-            TextButton(enabled = canCreate, onClick = { create(cwd, false, false) }) {
-                Text(if (creating) "Starting…" else "Create")
-            }
+            CreateSessionButton(
+                if (creating) "Starting…" else "Create",
+                enabled = canCreate,
+                offersTodo = asksPrompt,
+                todoEnabled = canCreateTodo,
+                onCreate = { create(cwd, false, false) },
+                onCreateTodo = { create(cwd, false, true) },
+            )
         },
     ) {
         // Scrolls when the MCP servers or the keyboard leave too little room; the capped width keeps lines readable.

@@ -1,0 +1,35 @@
+/* Create and its arrow read as one button, split by a thin line. */
+.create-button {
+  display: flex;
+  gap: 1px;
+}
+
+.create-button > .btn:has(+ .create-menu-arrow) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.create-button > .btn.create-menu-arrow {
+  display: grid;
+  place-items: center;
+  padding-inline: 8px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Keeps the focus ring above the other half. */
+.create-button > .btn:focus-visible {
+  z-index: 1;
+}
+
+.create-menu-arrow > svg {
+  transform: rotate(90deg);
+}
+
+.create-menu {
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: 4px 0;
+  outline: none;
+}

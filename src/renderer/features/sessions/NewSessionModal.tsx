@@ -15,7 +15,7 @@ import { Modal } from "../modals/Modal";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { useModalShortcut } from "../shortcuts/useModalShortcut";
 import { AgentRadioGrid } from "./AgentRadioGrid";
-import { CreateTodoButton } from "./CreateTodoButton";
+import { CreateMenu } from "./CreateMenu";
 import { randomSessionTitle } from "./sessionTitle";
 import { useAvailableAgents } from "./useAvailableAgents";
 import { NewSessionConfigSelect } from "./NewSessionConfigSelect";
@@ -278,20 +278,18 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>
           Cancel
         </button>
-        {asksPrompt && !sandbox && (
-          <CreateTodoButton
-            disabled={!canCreate || command !== null || !prompt.trim()}
-            onCreate={() => void create(true)}
-          />
-        )}
-        <button
-          type="button"
-          className="btn primary"
-          disabled={!canCreate}
-          onClick={() => void create()}
-        >
-          {busy ? (sandbox ? "Preparing sandbox…" : "Starting…") : "Create"}
-        </button>
+        <div className="create-button">
+          <button type="button" className="btn primary" disabled={!canCreate} onClick={() => void create()}>
+            {busy ? (sandbox ? "Preparing sandbox…" : "Starting…") : "Create"}
+          </button>
+          {asksPrompt && !sandbox && (
+            <CreateMenu
+              disabled={!canCreate}
+              todoDisabled={command !== null || !prompt.trim()}
+              onCreateTodo={() => void create(true)}
+            />
+          )}
+        </div>
       </div>
     </Modal>
   );
