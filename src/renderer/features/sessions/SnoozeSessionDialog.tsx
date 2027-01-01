@@ -132,7 +132,7 @@ export function SnoozeSessionDialog({ session, sessions, onDismiss }: {
                 setError("");
               }} />
             ) : kind === "time" ? (
-              <DateTimeField label={session.home ? "Wake at" : "Pin at"}
+              <DateTimeField label="Pin at"
                 actions={<SnoozePresets value={due} onChange={setDue} disabled={saving} />}
                 value={due} onChange={setDue} disabled={saving} pickerOpen={pickerOpen} onPickerOpenChange={setPickerOpen} />
             ) : kind === "session" ? (

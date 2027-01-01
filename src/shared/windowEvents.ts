@@ -25,7 +25,6 @@ export interface WindowEvents {
   "birdsong:focus-prompt": undefined;
   "birdsong:fork-session": undefined;
   "birdsong:go-to-file": undefined;
-  "birdsong:home-files": undefined;
   "birdsong:jump-to-bottom": undefined;
   "birdsong:mark-unread": undefined;
   /** A Session, File or View menu click, naming the command it stands for (see useMenuCommands). */
@@ -37,7 +36,6 @@ export interface WindowEvents {
   "birdsong:open-agent-health": undefined;
   "birdsong:open-bookmarks": undefined;
   "birdsong:open-file": undefined;
-  "birdsong:open-home": undefined;
   /** Opens Settings, at the named section if there is one. */
   "birdsong:open-settings": string | undefined;
   "birdsong:open-usage": undefined;

@@ -28,11 +28,11 @@ export async function handleScheduleRequest(
 
 function parseCronInput(body: Record<string, unknown>): CronInput {
   const target = body.target ?? "new";
-  if (target !== "new" && target !== "home") throw new Error("target must be new or home");
+  if (target === "home") throw new Error("Home crons are no longer supported; use target \"new\" with agent and cwd");
+  if (target !== "new") throw new Error("target must be new");
   const cron = typeof body.cron === "string" ? body.cron.trim() : "";
   if (!cron) throw new Error("cron is required");
   const common = { cron, ...parseCronAction(body), enabled: body.enabled === true };
-  if (target === "home") return { target, ...common };
   const title = typeof body.title === "string" && body.title.trim() ? body.title : undefined;
   if (!isAgentKind(body.agent)) throw new Error("agent is required");
   const cwd = typeof body.cwd === "string" ? body.cwd.trim() : "";

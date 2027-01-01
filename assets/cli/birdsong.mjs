@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The `birdsong` command: open files from a terminal as tabs in Birdsong's Home session.
+ * The `birdsong` command: open files from a terminal as tabs in Birdsong's active session.
  * Settings → General installs it.
  */
 import { spawnSync } from "node:child_process";

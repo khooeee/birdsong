@@ -17,8 +17,6 @@ export function sessionMenu(win: () => BrowserWindow | null, bindings: Keybindin
     label: "Session",
     submenu: [
       item("New Session…", "newSession", "birdsong:new-session"),
-      item("Go to Home", "openHome", "birdsong:open-home"),
-      item("Go to Home Files", "openHomeFiles", "birdsong:home-files"),
       item("Fork", "forkSession", "birdsong:fork-session"),
       item("Rename…", "renameSession", "birdsong:rename-session"),
       item("Pin / Unpin", "togglePin", "birdsong:toggle-pin"),

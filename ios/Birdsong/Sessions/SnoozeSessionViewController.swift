@@ -31,7 +31,7 @@ final class SnoozeSessionViewController: UIViewController {
         trigger = client.snoozeTypes?.first
         self.onSaved = onSaved
         currentSnooze = CurrentSnoozeView(session.snooze)
-        timeFields = SnoozeTimeFields(label: session.home == true ? "Wake at" : "Pin at")
+        timeFields = SnoozeTimeFields(label: "Pin at")
         afterSessionFields = SnoozeAfterSessionFields(sessions: sessions, excluding: session.id)
         groupFields = SnoozeGroupFields(groups: sessions.snoozeGroups)
         super.init(nibName: nil, bundle: nil)
@@ -168,7 +168,7 @@ final class SnoozeSessionViewController: UIViewController {
                 currentSnooze.isHidden = true
                 updateCurrentSnooze()
                 setSaving(false)
-                if pinned, session.home != true { onSaved(true) }
+                if pinned { onSaved(true) }
             } catch {
                 guard let self else { return }
                 setSaving(false)

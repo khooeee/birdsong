@@ -5,7 +5,7 @@ import { parseSessionTags } from "./parseSessionTags";
 import { softCloseSession } from "./softCloseSession";
 import type { SessionDeps } from "./SessionDeps";
 
-/** Manage sessions in the rail. Home stays: it can't be unpinned or closed. */
+/** Manage sessions in the rail. */
 export class SessionRail {
   constructor(private readonly deps: SessionDeps) {}
 
@@ -28,7 +28,6 @@ export class SessionRail {
   unpin(sessionId: string, { stopAgent = false }: { stopAgent?: boolean } = {}): void {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
-    if (sessionId === state.homeId) throw new Error("Home stays pinned at the top.");
     state.railLists = unpinSessionInLists(state.railLists, sessionId);
     if (stopAgent) state.idleAgents.release(sessionId);
     state.emitSessions();
@@ -61,7 +60,6 @@ export class SessionRail {
   async close(sessionId: string): Promise<void> {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
-    if (sessionId === state.homeId) throw new Error("Home can't be closed. Use Start Fresh for a new Home chat.");
     state.shells.stop(sessionId);
     await softCloseSession(this.deps, sessionId);
     state.emitSessions();

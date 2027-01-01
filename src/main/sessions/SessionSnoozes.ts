@@ -197,7 +197,7 @@ export class SessionSnoozes {
    * when the user is done with the session, so its agent stops once it has no work left.
    */
   cancelToRecent(sessionId: string): Promise<void> {
-    if (!this.getSession(sessionId).snooze || sessionId === this.deps.state.homeId) return Promise.resolve();
+    if (!this.getSession(sessionId).snooze) return Promise.resolve();
     this.deps.state.idleAgents.release(sessionId);
     return this.unsnooze(sessionId, prependUnpinnedInLists);
   }
@@ -226,10 +226,9 @@ export class SessionSnoozes {
     return session;
   }
 
-  /** Home keeps its place: its snooze only sends its notice. */
   private save(sessionId: string): Promise<void> {
     const { state, persistence } = this.deps;
-    if (sessionId !== state.homeId) state.railLists = unpinSessionInLists(state.railLists, sessionId);
+    state.railLists = unpinSessionInLists(state.railLists, sessionId);
     state.emitSessions();
     this.check();
     return persistence.persist();

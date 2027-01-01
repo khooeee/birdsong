@@ -14,6 +14,6 @@ export interface PersistedState {
    * them over; never written.
    */
   snoozes?: Record<string, unknown>;
-  /** The Home session; not in `pinned`, though the rail shows it first. */
+  /** Legacy Home session id from before Home was removed. Read once to fold into `pinned` (or `unpinned` if snoozed); never written. */
   homeId?: string;
 }

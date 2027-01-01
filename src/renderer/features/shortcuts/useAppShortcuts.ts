@@ -19,7 +19,6 @@ import { sendWindowEvent } from "./sendWindowEvent";
 import { listenForShortcutKey } from "./shortcutKeyListeners";
 import { useEscapeShortcut } from "./useEscapeShortcut";
 import { useFocusShortcut } from "./useFocusShortcut";
-import { useHomeToggle } from "./useHomeToggle";
 import { useSessionFocusShortcuts } from "./useSessionFocusShortcuts";
 import { useVoiceShortcut } from "./useVoiceShortcut";
 import type { Workspace } from "./Workspace";
@@ -74,7 +73,6 @@ export function useAppShortcuts({
 
   const mode = useRailMode();
   const filesMode = mode === "files";
-  const toggleHome = useHomeToggle(workspace);
   const promptFocus = useSessionFocusShortcuts(activeTabId, blocked);
   // Not gated on an active session: from File Explorer mode Cmd+I also switches back to Sessions.
   useFocusShortcut("focusPrompt", !blocked, requestPromptFocus);
@@ -93,8 +91,8 @@ export function useAppShortcuts({
 
   useEffect(() => {
     const closeActive = () => {
-      const { activeTabId: id, activeSession: session, blocked: stopped } = latest.current;
-      if (id && !stopped && !session?.home) void closeSessionSafely(id);
+      const { activeTabId: id, blocked: stopped } = latest.current;
+      if (id && !stopped) void closeSessionSafely(id);
     };
     const forkActive = () => {
       const { activeSession: session, blocked: stopped } = latest.current;
@@ -115,8 +113,6 @@ export function useAppShortcuts({
 
     const commands: KeyCommand[] = [
       { id: "openSettings", run: () => sendWindowEvent("birdsong:open-settings") },
-      { id: "openHome", run: () => toggleHome("sessions") },
-      { id: "openHomeFiles", run: () => toggleHome("files") },
       { id: "zenMode", run: toggleDetailsVisible },
       {
         // Ctrl+D moves a pinned or snoozed session to Recent. Other text fields keep forward delete.
@@ -172,15 +168,13 @@ export function useAppShortcuts({
         "birdsong:close-session": () => {
           if (!inFilesMode()) closeActive();
         },
-        "birdsong:open-home": () => toggleHome("sessions"),
-        "birdsong:home-files": () => toggleHome("files"),
       }),
       listenForShortcutKey(onUsageShortcut, true),
       listenForShortcutKey(beforeEditor, true),
       listenForShortcutKey(afterTarget),
     ];
     return () => stops.forEach((stop) => stop());
-  }, [toggleHome, setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
+  }, [setFindOpen, setFindQuery, setShowFindInSessions, setShowNewSession]);
 
   useEscapeShortcut({
     activeSession,

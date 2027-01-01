@@ -50,10 +50,4 @@ object SessionNavigation {
         }
         return null
     }
-
-    fun homeToggleTarget(list: SessionList, selectedId: String?, lastNonHomeId: String?): String? {
-        val home = list.all.firstOrNull { it.isHome } ?: return null
-        if (selectedId != home.id) return home.id
-        return lastNonHomeId?.takeIf { id -> list.all.any { it.id == id } }
-    }
 }

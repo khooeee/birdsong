@@ -105,9 +105,6 @@ class MainViewModel(
     /** Marked unread while open: left unread until another session is picked. */
     private var keepUnread: String? = null
 
-    /** Most recent non-Home session opened, so Ctrl+1 can jump back from Home. */
-    private var lastNonHomeId: String? = null
-
     /** Unread writes go one at a time, so an automatic read can't land after the user's explicit unread. */
     private val unreadWrites = Mutex()
 
@@ -136,7 +133,6 @@ class MainViewModel(
 
     /** Opens a session, from the rail, an alert, or one just started, and voice follows; it shows once the rail lists it. */
     fun select(id: String) {
-        if (mutableList.value?.all?.firstOrNull { it.id == id }?.isHome != true) lastNonHomeId = id
         mutableSelected.value = id
         voice.follow(id)
         keepUnread = null
@@ -196,29 +192,6 @@ class MainViewModel(
         activeSession()?.let { files.forSession(it.id).editor.save() }
     }
 
-    /** Ctrl+2: Home's files, and from there back to the last session's files, as on the desktop. */
-    fun toggleHomeFiles() {
-        val current = mutableList.value ?: return
-        val onHomeFiles = mutableRailMode.value == RailMode.Files && activeSession()?.isHome == true
-        mutableRailMode.value = RailMode.Files
-        if (onHomeFiles) {
-            SessionNavigation.homeToggleTarget(current, mutableSelected.value, lastNonHomeId)?.let(::select)
-        } else {
-            current.all.firstOrNull { it.isHome }?.let { select(it.id) }
-        }
-    }
-
-    /** Ctrl+1: Home's chat, and from there back to the last session. */
-    fun toggleHome() {
-        val current = mutableList.value ?: return
-        if (mutableRailMode.value != RailMode.Sessions) {
-            mutableRailMode.value = RailMode.Sessions
-            current.all.firstOrNull { it.isHome }?.let { select(it.id) }
-            return
-        }
-        SessionNavigation.homeToggleTarget(current, mutableSelected.value, lastNonHomeId)?.let(::select)
-    }
-
     fun stepSession(delta: Int, filter: SessionFilter) {
         val current = mutableList.value ?: return
         SessionNavigation.stepTarget(current, mutableSelected.value, delta, filter)?.let(::select)
@@ -231,7 +204,6 @@ class MainViewModel(
     fun togglePinActive() {
         val current = mutableList.value ?: return
         val session = activeSession() ?: return
-        if (session.isHome) return
         val isPinned = current.pinned.any { it.id == session.id }
         actions.setPinned(!isPinned, session.id)
     }
@@ -275,14 +247,6 @@ class MainViewModel(
     }
 
     private fun apply(next: SessionList) {
-        val selected = next.all.firstOrNull { it.id == mutableSelected.value }
-        if (selected != null) {
-            if (selected.isHome) {
-                if (lastNonHomeId == selected.id) lastNonHomeId = null
-            } else {
-                lastNonHomeId = selected.id
-            }
-        }
         mutableList.value = keptRead(next)
         // The stream only runs in the foreground, where the rail itself shows what's unread.
         notifications.keepOnly(next.all.filter { it.isUnread }.map { it.id }.toSet())

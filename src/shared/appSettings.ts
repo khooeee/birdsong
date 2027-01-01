@@ -25,7 +25,7 @@ export interface AppSettings extends HistoryLimits {
   editorWordWrap: boolean;
   rightRailWidth: number;
   lastAgent: AgentKind;
-  /** Agent order for Usage, Agent Health, New Session, Home and Continue with, on every device. */
+  /** Agent order for Usage, Agent Health, New Session and Continue with, on every device. */
   agentOrder: AgentKind[];
   /** When an agent hits its usage limit, move the session to the next of `autoContinueAgents` that has quota. */
   autoContinue: boolean;
@@ -41,10 +41,6 @@ export interface AppSettings extends HistoryLimits {
   lastAgentConfig: Partial<Record<AgentKind, SessionModelConfig>>;
   /** Whether each agent steered on its last connection; absent until it first connects. */
   agentSteering: Partial<Record<AgentKind, boolean>>;
-  /** Folder of the Home session at the top of the rail; empty turns Home off. */
-  homeCwd: string;
-  /** Agent the Home session runs. */
-  homeAgent: AgentKind;
   /** A message the user sends pins the session and cancels any snooze. */
   pinOnSend: boolean;
   /** When Birdsong opens, send `resume` to sessions that quitting interrupted mid-turn. */

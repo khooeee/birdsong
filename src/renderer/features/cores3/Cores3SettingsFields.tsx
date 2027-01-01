@@ -28,7 +28,7 @@ export function Cores3SettingsFields({ busy }: { busy: boolean }) {
     <SettingsCard title="CoreS3 speakerphone">
       <div className="settings-field">
         <div className="settings-note">
-          Talk to Home and your other sessions over Bluetooth from an M5Stack CoreS3. {STATE_NOTES[status.state]}
+          Talk to your sessions over Bluetooth from an M5Stack CoreS3. {STATE_NOTES[status.state]}
         </div>
         {status.error && <div className="settings-warning">{status.error}</div>}
         {status.paired ? (

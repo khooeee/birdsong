@@ -18,8 +18,6 @@ export type SettingsDraft = HistoryLimits & {
   snoozeNextDayEnabled: boolean;
   snoozeTypes: SnoozePreference[];
   snoozeNextDayTime: string;
-  homeCwd: string;
-  homeAgent: AgentKind;
   /** Installed agents first, in the user's order, then every other agent. */
   agentOrder: AgentKind[];
   autoContinue: boolean;

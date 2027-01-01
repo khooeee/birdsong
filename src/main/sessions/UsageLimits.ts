@@ -17,7 +17,7 @@ export class UsageLimits {
   private readonly resumer: UsageLimitResumer;
   private readonly unavailable = new UnavailableAgents();
 
-  constructor(private readonly state: SessionState, private readonly deps: () => SessionDeps) {
+  constructor(state: SessionState, private readonly deps: () => SessionDeps) {
     this.resumer = new UsageLimitResumer(state, (sessionId, text) => promptSession(deps(), sessionId, text));
   }
 
@@ -39,8 +39,6 @@ export class UsageLimits {
     this.unavailable.add(session.agent, resetAt);
     if (resetAt !== null) this.resumer.schedule(session, resetAt, retryPrompt);
     if (!getAppSettings().autoContinue) return;
-    // Switching Home's agent would make Birdsong replace its chat, which follows the agent in Settings.
-    if (session.id === this.state.homeId) return;
     if (resetAt !== null && resetAt - Date.now() <= SHORT_WAIT_MS) return;
     void autoContinue(this.deps(), session, this.unavailable, retryPrompt, (prompt) => {
       if (resetAt !== null) this.resumer.schedule(session, resetAt, prompt);
