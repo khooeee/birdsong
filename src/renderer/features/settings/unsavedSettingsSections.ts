@@ -22,6 +22,8 @@ const sectionByField: Record<Field, SettingsSection> = {
   agentOrder: "agent",
   autoContinue: "agent",
   autoContinueAgents: "agent",
+  homeCwd: "home",
+  homeAgent: "home",
   keybindings: "keybindings",
   remoteEnabled: "mobile",
   controlPort: "mobile",

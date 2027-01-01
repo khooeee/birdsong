@@ -21,6 +21,7 @@ import { KeybindingFields } from "./KeybindingFields";
 import { OpenTelemetrySettingsFields } from "./OpenTelemetrySettingsFields";
 import { keybindingError } from "../../../shared/keybindings/validateKeybindings";
 import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
+import { HomeSettingsFields } from "./HomeSettingsFields";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
@@ -181,6 +182,19 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       savingSection = "general";
       const prefs = getAppSettingsCache();
       const patch = patchFromDraft(draft, prefs);
+      if (patch.homeCwd !== prefs.homeCwd || patch.homeAgent !== prefs.homeAgent) {
+        savingSection = "home";
+        const check = await window.birdsong.checkHomeChange(patch.homeCwd ?? "", patch.homeAgent ?? prefs.homeAgent);
+        if (!check.ok) {
+          if (check.error) {
+            setSection("home");
+            setError(check.error);
+          }
+          setSaving(null);
+          return;
+        }
+        patch.homeCwd = check.cwd;
+      }
       savingSection = patch.keybindings !== undefined ? "keybindings" : "general";
       await patchAppSettings(patch);
       if (changed.has("theme")) {
@@ -200,6 +214,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
   const panels: Record<SettingsSection, ReactNode> = {
     general: <GeneralSettingsFields {...fields} />,
     agent: <AgentSettingsFields {...fields} />,
+    home: <HomeSettingsFields {...fields} />,
     keybindings: (section === "keybindings" || searching) && (
       <KeybindingFields
         bindings={draft.keybindings ?? getAppSettingsCache().keybindings}

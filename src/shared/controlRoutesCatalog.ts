@@ -1,6 +1,7 @@
 import { AGENT_KINDS } from "./agentKind";
 import { agentHealthRoutesCatalog } from "./agentHealthRoutesCatalog";
 import { fileRoutesCatalog } from "./fileRoutesCatalog";
+import { homeRoutesCatalog } from "./homeRoutesCatalog";
 import { sessionRoutesCatalog } from "./sessionRoutesCatalog";
 import type { CatalogRoute } from "./CatalogRoute";
 
@@ -28,6 +29,7 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       },
       example: `curl -s -H "Authorization: Bearer $TOKEN" ${b}/sessions`,
     },
+    ...homeRoutesCatalog(b),
     {
       method: "GET",
       path: "/agents",
@@ -157,16 +159,16 @@ export function controlRoutesCatalog(baseUrl: string): CatalogRoute[] {
       auth: true,
       summary: "Add one cron; edit, enable or delete existing ones in Birdsong's Settings on the Mac",
       body: {
-        target: "optional new — starts a new session per run (default; home is no longer supported)",
-        agent: `${AGENT_KINDS.join(" | ")} — required`,
-        modelValue: "optional string — model choice value from POST /session-config; default is the agent's",
-        effortValue: "optional string — thought_level choice value for that model; default is the agent's",
-        speedValue: "optional string — speed choice value; default is the agent's; ignored when the model doesn't offer it",
+        target: "optional new | home — new (default) starts a session; home sends the prompt to the Home chat",
+        agent: `${AGENT_KINDS.join(" | ")} — required unless target is home`,
+        modelValue: "optional string — model choice value from POST /session-config; default is the agent's; ignored for home",
+        effortValue: "optional string — thought_level choice value for that model; default is the agent's; ignored for home",
+        speedValue: "optional string — speed choice value; default is the agent's; ignored for home, or when the model doesn't offer it",
         cron: "five-field schedule in local time, e.g. 0 9 * * 1-5",
-        cwd: "absolute workspace path — required",
+        cwd: "absolute workspace path — required unless target is home",
         prompt: "string — required for prompt runs, optional input for workflows",
-        workflow: "optional saved name from GET /workflows. Each run starts independently and requires the birdsong MCP server.",
-        title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM",
+        workflow: "optional saved name from GET /workflows — new sessions only. Each run starts independently and requires the birdsong MCP server.",
+        title: "optional string — the new session's title; may include YYYY-MM-DD, HH:MM or H:MM; ignored for home",
         enabled: "optional boolean — default false",
         pin: "optional boolean — pin each run's new session; default false",
       },

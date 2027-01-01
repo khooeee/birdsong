@@ -74,8 +74,9 @@ export class SessionPersistence {
       version: 1,
       activeTabId: this.state.activeTabId ?? "",
       settings: getAppSettings(),
-      pinned: [...this.state.railLists.pinnedIds],
+      pinned: this.state.railLists.pinnedIds.filter((id) => id !== this.state.homeId),
       unpinned: [...this.state.railLists.unpinnedIds],
+      ...(this.state.homeId ? { homeId: this.state.homeId } : {}),
     };
     await saveState(state);
   }

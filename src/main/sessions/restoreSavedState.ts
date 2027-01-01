@@ -3,11 +3,10 @@ import { loadSessionMeta } from "../storage/sessionMeta";
 import { sessionFromMeta } from "../storage/sessionFromMeta";
 import { loadListsFromPersisted } from "../railLists/loadListsFromPersisted";
 import { removeSessionFromLists } from "../railLists/removeSessionFromLists";
-import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import type { SessionDeps } from "./SessionDeps";
 import { legacySavedSnooze } from "./legacySavedSnooze";
 
-/** Rebuild rail sessions and the active tab from the saved state file, folding any legacy Home session into Pinned (or Snoozed). */
+/** Rebuild rail sessions, Home and the active tab from the saved state file. */
 export async function restoreSavedState(
   { state, hydration }: SessionDeps,
   saved: PersistedState,
@@ -21,18 +20,17 @@ export async function restoreSavedState(
     (next, id, i) => (metas[i] ? next : removeSessionFromLists(next, id)),
     lists,
   );
+  state.homeId = saved.homeId && openIds.includes(saved.homeId) ? saved.homeId : null;
   savedIds.forEach((id, i) => {
     const meta = metas[i];
     if (!meta) return;
     const session = sessionFromMeta(id, meta);
-    // Keep a pending snooze on a migrated legacy Home session, moving it out of Pinned like any snoozed session.
-    const snooze = state.railLists.unpinnedIds.includes(id)
-      ? meta.snooze ?? legacySavedSnooze(saved, id)
-      : id === saved.homeId ? meta.snooze : undefined;
-    if (snooze) {
-      session.snooze = snooze;
-      if (state.railLists.pinnedIds.includes(id)) state.railLists = unpinSessionInLists(state.railLists, id);
-    } else delete session.snooze;
+    // A snoozed session leaves Pinned, except Home. The lists save first, so a session pinned since keeps Pinned.
+    if (id !== state.homeId) {
+      const snooze = state.railLists.unpinnedIds.includes(id) ? meta.snooze ?? legacySavedSnooze(saved, id) : undefined;
+      if (snooze) session.snooze = snooze;
+      else delete session.snooze;
+    }
     state.sessions.set(id, session);
     state.refreshPullRequests(id);
   });

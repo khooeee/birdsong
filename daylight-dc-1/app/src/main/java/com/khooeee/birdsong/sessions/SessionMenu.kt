@@ -42,14 +42,23 @@ fun SessionMenu(
             return@DropdownMenu
         }
         if (session.id !in pinUpdates) {
-            DropdownMenuItem(
-                text = { Text(if (pinned) "Unpin" else "Pin") },
-                onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
-            )
+            if (!session.isHome) {
+                DropdownMenuItem(
+                    text = { Text(if (pinned) "Unpin" else "Pin") },
+                    onClick = { pick { model.actions.setPinned(!pinned, session.id) } },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(if (session.isSnoozed) "Edit Snooze…" else "Snooze…") },
                 onClick = { pick { onSnooze(session) } },
             )
+            // Pinning ends the snooze; Home is already pinned, so this only cancels it.
+            if (session.isHome && session.isSnoozed) {
+                DropdownMenuItem(
+                    text = { Text("Cancel Snooze") },
+                    onClick = { pick { model.actions.setPinned(true, session.id) } },
+                )
+            }
         }
         DropdownMenuItem(text = { Text("Rename…") }, onClick = { pick { onRename(session) } })
         val unread = !session.isUnread
@@ -62,6 +71,9 @@ fun SessionMenu(
             enabled = session.supportsFork != false,
             onClick = { pick { model.actions.fork(session) } },
         )
+        if (session.isHome) {
+            DropdownMenuItem(text = { Text("Start Fresh") }, onClick = { pick { model.actions.startFreshHome() } })
+        }
         DropdownMenuItem(text = { Text("Tag…") }, onClick = { pick { onTags(session) } })
         // One workflow per session; stop the current one first.
         DropdownMenuItem(

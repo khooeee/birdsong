@@ -33,7 +33,8 @@ I built Birdsong to spark joy in my own coding with a dozen agents at once. It s
 - Choose **another session finishes** to come back to one session when another is done: pick a running session to wait for. The snooze ends once that session has finished its running and queued turns, with no usage-limit resume pending and no turn interrupted by quitting. The notice says how it ended, such as "✅ Back from snooze: Fix login finished". If that session stops, fails or is closed, the snooze still ends and says so. If that session is already idle when the snooze is set, it ends at once. Its type is `session`.
 - Choose **Continue with** from a session's right-click menu on desktop, long-press menu on iOS and Daylight, or the chat's **…** menu on iOS to move it to another agent, e.g. when Claude Code hits its usage limit. The session stays where it is with its title, pin, draft and history. The old agent stops and a "Continued with …" line marks the switch. Your next prompt brings the new agent a brief of the work so far, built from Birdsong's saved transcript (click **Brief** on the line to read it). Forking from a message before the switch forks the agent that wrote it.
 - When Antigravity, Claude Code, Codex or Muse Code hits its usage limit, Birdsong continues the session once the limit resets. The composer says when, with **Cancel** beside it.
-- Turn on **Settings → Agent → Auto continue** to switch agents instead of waiting. It's off by default. The session moves to the first agent checked in **Agent order** that is signed in and has quota left, gets the same brief as **Continue with**, and keeps working. A message the limit refused is sent again. The line in the chat says why, such as "Continued with Codex: Claude Code hit its usage limit". If that agent hits its limit too, the session moves on to the next. It waits for the reset instead when no checked agent is free or the limit resets within 10 minutes, and it doesn't switch back afterwards. OpenCode's free limit also triggers it. Crons and workflows switch too.
+- Turn on **Settings → Agent → Auto continue** to switch agents instead of waiting. It's off by default. The session moves to the first agent checked in **Agent order** that is signed in and has quota left, gets the same brief as **Continue with**, and keeps working. A message the limit refused is sent again. The line in the chat says why, such as "Continued with Codex: Claude Code hit its usage limit". If that agent hits its limit too, the session moves on to the next. It waits for the reset instead when no checked agent is free or the limit resets within 10 minutes, and it doesn't switch back afterwards. OpenCode's free limit also triggers it. Crons and workflows switch too; Home always waits, since its chat follows the agent in Settings.
+- [Home](#home) is one session that stays above the pinned ones, pointed at a folder you choose in Settings. I use it for a personal repo: todos, notes, and the rest of life that isn't a coding project. Command/Control + 1 opens Home's chat and Command/Control + 2 opens Home's file explorer. Press the same shortcut again to go back to the session you were on.
 - Send a message while an agent is working to steer the running turn. Antigravity, Claude Code, Codex, Copilot (CLI 1.0.125 or later), Devin, Grok Build, OpenCode and Pi support steering. Pi picks up steering after the current tool calls finish. Grok Build queues its slash commands for the next turn. Kilo, Mistral Vibe and Muse Code queue follow-ups until the current turn finishes.
 - Type `!` as the first character in the composer (on the Mac, iOS and Daylight) to switch it to shell mode: Send runs the rest as a shell command on the Mac in the session's folder, with no terminal or input, and shows the output as its own turn. It runs alongside the agent instead of steering it, and the agent sees the command and its output with your next prompt. Stop ends running commands first; press it again to stop the agent.
 - Unsent composer drafts are saved per session and sync between desktop, iPhone, and Daylight. The last save the desktop receives wins. Mobile edits made offline sync when the client reconnects.
@@ -48,7 +49,7 @@ I built Birdsong to spark joy in my own coding with a dozen agents at once. It s
 
 There are also orchestration features:
 - Sessions can drive each other: create other sessions, rename them, send prompts to them, and wait for & read their replies.  In other words, pretty much everything session-specific aside from forking.  This can lead to very useful parallelization strategies (e.g. reading GitHub issues & implementing them in parallel).  Every session gets these as tools from Birdsong's own MCP server, so it works the same for Claude Code, Codex, Grok Build, Pi, Antigravity, Devin, Copilot, OpenCode, Mistral Vibe, Kilo & Muse Code.
-- Drag installed agents in **Settings → Agent** to set their order. Usage, Agent Health, New Session and Continue with follow it on the Mac, iPhone and Daylight. The order is edited on the Mac. Agents that are not installed stay at the end, and a new agent shows there until you move it. While **Auto continue** is on, each agent has a checkbox for whether sessions may switch to it. All start checked. **Reset to Defaults** restores the original order and checkboxes.
+- Drag installed agents in **Settings → Agent** to set their order. Usage, Agent Health, New Session and Continue with follow it on the Mac, iPhone and Daylight, and so does the Home agent menu on the Mac. The order is edited on the Mac. Agents that are not installed stay at the end, and a new agent shows there until you move it. While **Auto continue** is on, each agent has a checkbox for whether sessions may switch to it. All start checked. **Reset to Defaults** restores the original order and checkboxes.
 - Talk to the agent in a session by clicking the waveform at the top right. On Mac, iPhone and Daylight, Birdsong sends your transcribed prompts to that session and reads its replies, questions, approval requests and errors aloud. Other sessions still play the usual completion sound. Voice follows the session you open: switch to another one and voice moves there, with the mic still muted if it was. Voice on your iPhone, Daylight or [another computer](#another-computer) follows the session open there, not the one on the Mac.
   - Add your Inworld API key in **Settings → Voice** on the Mac. Birdsong uses Inworld for transcription and speech synthesis. Click **Browse voices** to search Inworld’s voices and any you cloned or designed.
   - Filter by gender, language, age, or tags. Click a tag on a voice to filter by it. Use the play button to hear a sample without changing your selection. Choose a row and click **Select voice**, or use the arrow keys and Enter. **Save** applies the voice immediately, even mid-call.
@@ -152,11 +153,28 @@ On macOS, Birdsong stores data in `~/Library/Application Support/Birdsong/`. On 
 
 In **Settings → Theme**, choose a preset or edit the Light and Dark palettes. Birdsong saves the mode, selected preset, and custom colors in `theme.json`.
 
-Birdsong stores pane layout, recent folders, and the session list in `ephemeral.json` in the data directory. To copy preferences between computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
+Birdsong stores pane layout, recent folders, Home setup, and the session list in `ephemeral.json` in the data directory. To copy preferences between computers, close Birdsong on the destination and copy `settings/` into its Birdsong data directory. Cron working folders can still refer to the original computer. Imported credentials live in separate encrypted files.
+
+## Home
+
+Set the folder and agent in **Settings → Home**. A blank folder turns Home off. Birdsong never creates the folder or writes into it, so whatever you keep there (a git repo or not) is yours to edit.
+
+The row has a house icon and stays at the top while you scroll or filter. On iOS it is the top row, and its long-press menu does not offer Unpin.
+
+- **Cmd/Ctrl+1** opens Home in Sessions. From there it switches back to the session you were on.
+- **Cmd/Ctrl+2** opens Home's file explorer. From there it switches back to that session's files.
+- The two swap between each other on Home: Cmd/Ctrl+2 from Home's chat opens its files, and Cmd/Ctrl+1 from Home's files opens its chat.
+- Both are in the Session menu.
+- On macOS, files opened with Birdsong from Finder (**Open With** or a drop on the Dock icon) or with the [`birdsong` command](#open-files-from-the-terminal) open as tabs in Home's file explorer. If Home is off, Birdsong asks you to set a Home folder first.
+- Home can't be closed or unpinned. Right-click it (long-press on iOS and Android) and choose **Start Fresh** to open a new, empty chat; Find in History still has the old one. If a turn is running, Birdsong asks before it stops the turn.
+- Home can be snoozed like any session, but it stays at the top: when a snooze ends it gets the notice without moving. Choose **Cancel Snooze** to drop every pending one.
+- Saving a new folder or agent starts a new Home chat right away. If a turn is running, Birdsong asks before it stops the turn.
+- If the folder goes missing, the row stays and shows the error.
+- Other sessions can see which session is Home, so "add milk to my todo" can be sent there; for voice, turn it on in Home itself. Forks of Home are ordinary sessions.
 
 ## Open files from the terminal
 
-On macOS, files opened with Birdsong from Finder (**Open With** or a drop on the Dock icon) or with the `birdsong` command (or its shorter name `bs`) open as tabs in the active session's file explorer. If Birdsong isn't running, the installed app starts. If no session is open, Birdsong asks you to open one first. The command needs Node.js on `PATH`.
+On macOS, `birdsong` opens files as tabs in Home's file explorer, and `bs` is a shorter name for it. If Birdsong isn't running, the installed app starts. The command needs Node.js on `PATH`.
 
 Install it once with **Settings → Terminal → Install Command Line Tool**. It links both names into the first of `~/.local/bin`, `~/bin` and `/opt/homebrew/bin` that is on your `PATH` and writable, or else into `/usr/local/bin`, which asks for your password. It never replaces another command with the same name. Then:
 
@@ -169,15 +187,15 @@ The links point at the Birdsong that installed them. From source, that is your c
 
 ## Crons
 
-Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow in a new background session. Changes apply when saved. The list shows each enabled cron's next run, soonest first, with disabled crons at the bottom.
+Open **Settings → Scheduling → Crons** on desktop to schedule a prompt or a saved workflow. Choose **New session** to start a fresh background session each time, or **Home session** to send a prompt to Home, starting Home in the background if needed. Changes apply when saved. The list shows each enabled cron's next run, soonest first, with disabled crons at the bottom.
 
 Click **Run now** on a cron to run it right away, even if it's disabled. The run works like a scheduled one and doesn't change the schedule. Settings stays open, and **Open session** takes you to the run. If it can't start, the reason shows on the cron instead of as a notification.
 
 For a new session, you can pick a **Model**, **Effort** and, for models that have one, **Speed** for each cron, or leave any on **Agent default**. With a workflow, they apply to the session it starts in; steps that open their own session use their own. If the agent no longer offers the model or effort, the run fails with a notification instead of using another model. A speed it no longer offers is ignored.
 
-To schedule a [workflow](#workflows), pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
+To schedule a [workflow](#workflows), select **New session**, pick a **Workflow** and optionally enter input for `{{input}}`. Each run uses the latest saved workflow, even if an earlier run is still active, snoozed or awaiting approval. Scheduled sessions skip agent questions, including in delegated steps. Workflow approvals still wait for your decision.
 
-If a scheduled run can't start (for example, the workflow was renamed or the folder is missing), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
+If a scheduled run can't start (for example, the workflow was renamed, the folder is missing or Home is off), Birdsong notifies you on the Mac and paired phones and tablets. You can also edit `settings/crons.json` directly.
 
 ```json
 {
@@ -198,17 +216,23 @@ If a scheduled run can't start (for example, the workflow was renamed or the fol
       "workflow": "Weekly review",
       "prompt": "Focus on open pull requests.",
       "enabled": true
+    },
+    {
+      "target": "home",
+      "cron": "0 17 * * *",
+      "prompt": "Sweep today's notes into my todo list.",
+      "enabled": true
     }
   ]
 }
 ```
 
-- `target` is optional and must be `new` (the default). Legacy `home` entries are flagged in Settings until you edit them to pick an agent and folder.
+- `target` is `new` (the default) or `home`. A `home` cron uses Home's folder and agent from Settings. It takes a prompt only and has no `workflow`, `title`, `agent`, `modelValue`, `effortValue`, `speedValue`, `cwd` or `pin`.
 - `workflow` is a saved workflow name, matched without regard to case. Update the cron if you rename the workflow. The `birdsong` MCP server must be on.
 - `prompt` is optional workflow input. Without a workflow, a prompt is required.
 - `cron` is a standard 5-field expression in local time: `minute hour day-of-month month day-of-week` (e.g. `*/15 * * * *` is every 15 minutes, `0 9 * * 1-5` is 9:00 on weekdays). Numbers, `*`, ranges, steps and lists are supported; names like `MON` are not.
-- `agent` is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
-- `modelValue`, `effortValue` and `speedValue` are the agent's own names for a model, effort and speed, as saved by the pickers. Leave any out for the agent's default.
+- `agent` (new-session crons) is one of `claude`, `codex`, `grok`, `pi`, `antigravity`, `devin`, `copilot`, `opencode`, `vibe`, `kilo` or `muse`.
+- `modelValue`, `effortValue` and `speedValue` (new-session crons) are the agent's own names for a model, effort and speed, as saved by the pickers. Leave any out for the agent's default.
 - `enabled` must be `true` to run; a missing `enabled` is off.
 - `pin: true` pins each run's new session; a missing `pin` leaves it unpinned.
 - `title` is the new session's optional title. `YYYY-MM-DD`, `HH:MM` and `H:MM` in it become the run's local date and 24-hour time. Without a title, the cron list and failure alerts use the workflow name or the first line of the prompt.
@@ -498,7 +522,7 @@ Swipe left to hide the session list and right to bring it back, in Sessions, Fil
 
 ### Files on the Daylight
 
-The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. In a `.json` file, **Format** has **Prettify** and **Stringify**. Unsaved edits stay while you switch sessions or modes, until the app closes.
+The icons at the top of the rail switch the right pane between Sessions (**Ctrl+Shift+S**), Files (**Ctrl+Shift+E**), and Diff (**Ctrl+Shift+D**). Files shows the open session's working folders, then the file you pick in their place, which edits with syntax highlighting. **Save** or **Ctrl+S** writes it back, with the same conflict check as the iPhone. **Ctrl+2** opens Home's files. The back button or **Esc** returns to the folders, and the file's name there returns to it, with its unsaved edits, cursor and scroll kept. In a `.json` file, **Format** has **Prettify** and **Stringify**. Unsaved edits stay while you switch sessions or modes, until the app closes.
 
 In **Diff**, choose **All**, **Staged**, or **Unstaged** and tap a file to review its patch. The refresh button reloads the changed-file list.
 
@@ -535,7 +559,7 @@ It's likely you don't have to read this section ever, but it's here in case your
 
 - If the session is slow due to a long transcript, you should just start a new session.
 - By default, the session list is capped at 200 on app startup and whenever a session is created. You can change the cap via `settings.sessionListMax`. The oldest sessions are removed from the list but are still on disk. You can still find these sessions through "Find in History".
-- Birdsong moves old sessions to the Trash when your history passes a limit in **Settings → General → History**: **Maximum size** (5 GB by default, counting sessions, their images and the search index) or **Remove sessions unused for** (2 years by default). It checks when it opens, once a day and when you save new limits, and starts with the sessions you used longest ago. A session counts as used when it gets a message or you open it. Sessions used in the last 30 days always stay, and so do pinned, snoozed, unread, running or bookmarked sessions and ones with an unsent draft. Settings shows what the limits would remove before you save. Disk space is freed when you empty the Trash.
+- Birdsong moves old sessions to the Trash when your history passes a limit in **Settings → General → History**: **Maximum size** (5 GB by default, counting sessions, their images and the search index) or **Remove sessions unused for** (2 years by default). It checks when it opens, once a day and when you save new limits, and starts with the sessions you used longest ago. A session counts as used when it gets a message or you open it. Sessions used in the last 30 days always stay, and so do Home and pinned, snoozed, unread, running or bookmarked sessions and ones with an unsent draft. Settings shows what the limits would remove before you save. Disk space is freed when you empty the Trash.
 - To bring a removed session back, move its folder from the Trash to `~/Library/Application Support/Birdsong/sessions`, find it with Find in History and open it, so it counts as used again. Images only it used are in the Trash as separate files, and go back in the `images` folder beside `sessions`.
 - If you're running out of disk space, lower those limits, or open `~/Library/Application Support/Birdsong/sessions` and archive/delete folders as you wish (folder names are prefixed with YYYY-MM-DD which is when those sessions started).  Keep in mind those sessions might still show up in your session list until you click them.  Only then will the app check its existence and remove it from the list if it doesn't exist anymore.  This was done to avoid extra checks in the app to maximize app performance.
 - Find in History keeps its index in `search-index.db`, next to the `sessions` folder. It holds a copy of your messages' text, usually less than the sessions themselves take. Birdsong builds it the first time it opens, updates it at launch and when you search, and removes sessions whose folders you delete. It's safe to delete while Birdsong is closed; the next launch builds it again.
@@ -593,6 +617,10 @@ Birdsong saves overrides in `settings/keybindings.json`, grouped under `mac`, `d
 
 **Cmd/Ctrl+F** in Settings: Search across all Settings sections. Use Up/Down to select a match, Enter to jump to it, and Escape to dismiss search.
 
+**Cmd/Ctrl+1**: Switch between Home's chat and the previous session
+
+**Cmd/Ctrl+2**: Switch between Home's file explorer and the previous session's files
+
 On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** resets it. The shortcuts and zoom buttons above the transcript resize text everywhere in the app, including Files, Diff, dialogs and menus. You can't change these shortcuts in Settings.
 
 ### Sessions mode
@@ -613,7 +641,7 @@ On Daylight, **Ctrl+=** enlarges text, **Ctrl+-** shrinks it and **Ctrl+0** rese
 
 **Cmd/Ctrl+N**: New session
 
-**Cmd/Ctrl+P**: Filter sessions by title
+**Cmd/Ctrl+P**: Filter sessions by title, including Home
 
 **Up/Down** moves focus through sessions. **Up** on the first row returns to the filter.
 

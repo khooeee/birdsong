@@ -33,7 +33,7 @@ import com.khooeee.birdsong.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** The desktop session rail, filtered by title, by tags and to unread sessions. Pull down to reconnect. */
+/** The desktop session rail, filtered by title, by tags and to unread sessions. Home always shows. Pull down to reconnect. */
 @Composable
 fun SessionListPane(
     model: MainViewModel,
@@ -115,7 +115,8 @@ fun SessionListPane(
                         SessionNavigation.visibleSections(current, filter, selectedId)
                     }
                     val notice = when {
-                        sections.isNotEmpty() || filter.query.isNotBlank() -> null
+                        // Home always stays; still say when nothing else matches.
+                        sections.any { section -> section.sessions.any { !it.isHome } } || filter.query.isNotBlank() -> null
                         filter.tags.isNotEmpty() -> "No matching sessions"
                         filter.unreadOnly -> "No unread sessions"
                         else -> null

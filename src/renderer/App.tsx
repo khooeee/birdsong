@@ -31,7 +31,7 @@ import { LazyFilesView } from "./features/explorer/LazyFilesView";
 import { useRailMode } from "./features/explorer/useRailMode";
 import { railModeStore } from "./features/explorer/railModeStore";
 import { useFileShortcuts } from "./features/explorer/useFileShortcuts";
-import { useSessionFiles } from "./features/explorer/useSessionFiles";
+import { useHomeFiles } from "./features/explorer/useHomeFiles";
 import { useRailModeShortcuts } from "./features/explorer/useRailModeShortcuts";
 import { useQuitGuard } from "./features/editor/useQuitGuard";
 import { LazyDiffView } from "./features/diff/LazyDiffView";
@@ -47,7 +47,7 @@ export function App() {
   useCores3Bluetooth();
   useVoiceOnChime();
   useFileShortcuts();
-  useSessionFiles();
+  useHomeFiles();
   useRailModeShortcuts();
   useMenuCommands();
   useQuitGuard();

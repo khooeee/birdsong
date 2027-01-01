@@ -9,7 +9,7 @@ import { uniqueRecentFolders } from "./uniqueRecentFolders";
 export function recentFolders(state: SessionState): string[] {
   const { recentCwds, lastCwd } = getAppSettings();
   const railFolders = [...state.sessions.values()]
-    .filter((session) => !session.cron && !session.sandbox)
+    .filter((session) => session.id !== state.homeId && !session.cron && !session.sandbox)
     .sort((a, b) => b.createdAt - a.createdAt)
     .map((session) => session.cwd);
   return uniqueRecentFolders([...recentCwds, lastCwd, ...railFolders]);

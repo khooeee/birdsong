@@ -6,7 +6,7 @@ import type { Cores3Sessions } from "./Cores3Sessions";
 /** The chime is loud on a speaker that sits on the desk. */
 const ACK_GAIN = 0.7;
 
-/** Talk on the CoreS3: a voice call with the session it shows. */
+/** Talk on the CoreS3: a voice call with the session it shows. Home starts in the background if needed. */
 export async function startCores3Call(sessions: Cores3Sessions, voice: VoiceAgent, channel: Cores3Channel): Promise<void> {
   try {
     const sessionId = await sessions.open();

@@ -11,6 +11,12 @@ final class SessionContextMenu {
         onStarted: onStarted,
         onFailed: { [weak self] title, message in self?.showError(title: title, message: message) }
     )
+    private lazy var startFresh = StartFreshHomeAction(
+        client: client,
+        onStarted: onStarted,
+        onFailed: { [weak self] title, message in self?.showError(title: title, message: message) },
+        present: { [weak self] alert in self?.availablePresenter()?.present(alert, animated: true) }
+    )
     private let onMoved: (SessionRowReveal) -> Void
     private let onStarted: (Session) -> Void
     /// The rail's sessions, which a snooze can wait for and tags are suggested from.
@@ -33,14 +39,16 @@ final class SessionContextMenu {
     func configuration(for session: Session, pinned: Bool) -> UIContextMenuConfiguration {
         var actions: [UIMenuElement] = []
         if !pendingPinUpdates.contains(session.id) {
-            actions.append(pinAction(session.id, pin: !pinned))
+            if session.home != true { actions.append(pinAction(session.id, pin: !pinned)) }
             if client.demo == nil { actions.append(snoozeAction(session)) }
+            if session.home == true, session.isSnoozed { actions.append(cancelHomeSnoozeAction(session)) }
         }
         actions += [
             renameAction(session),
             unreadAction(session),
             forkAction(session),
         ]
+        if session.home == true { actions.append(startFresh.menuItem()) }
         actions.append(tagsAction(session))
         if client.demo == nil { actions.append(runWorkflowAction(session)) }
         actions.append(continueWith.submenu(for: session))
@@ -72,6 +80,19 @@ final class SessionContextMenu {
                         title: pin ? "Couldn't pin session" : "Couldn't unpin session",
                         message: error.localizedDescription
                     )
+                }
+            }
+        }
+    }
+
+    /// Pinning ends the snooze; Home is already pinned, so this only cancels it.
+    private func cancelHomeSnoozeAction(_ session: Session) -> UIAction {
+        UIAction(title: "Cancel Snooze", image: UIImage(systemName: "clock.badge.xmark")) { [weak self] _ in
+            Task {
+                do {
+                    try await self?.client.setPinned(true, sessionId: session.id)
+                } catch {
+                    self?.showError(title: "Couldn't cancel snooze", message: error.localizedDescription)
                 }
             }
         }

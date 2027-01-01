@@ -6,6 +6,7 @@ import { runCron } from "../crons/runCron";
 import { DesktopConnections } from "../desktopHost/DesktopConnections";
 import { registerFileIpc } from "../files/registerFileIpc";
 import type { SessionFileWatcher } from "../files/SessionFileWatcher";
+import { registerHomeIpc } from "../home/registerHomeIpc";
 import { HostIpc } from "../ipc/HostIpc";
 import { registerHostIpc } from "../ipc/registerHostIpc";
 import { WaitingAlerts } from "../notifications/WaitingAlerts";
@@ -51,6 +52,7 @@ export class Engine {
     const { ipc, sessions, control, voice } = this;
     registerHostIpc({ ipc, sessions, control, onSettings: this.program.onSettings });
     registerVoiceIpc(ipc, voice);
+    registerHomeIpc(ipc, sessions);
     registerCronIpc(ipc, sessions);
     registerWorkflowIpc(ipc, sessions);
     this.fileWatcher = registerFileIpc(ipc, sessions);

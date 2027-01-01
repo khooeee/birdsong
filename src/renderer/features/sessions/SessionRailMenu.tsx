@@ -53,22 +53,29 @@ export function SessionRailMenu({
     if (!menu) return;
     menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth))}px`;
     menu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight))}px`;
-  }, [menuRef, pinned, showOpenFolder, x, y]);
+  }, [menuRef, pinned, session.home, showOpenFolder, x, y]);
 
   return (
     <div ref={menuRef} className="context-menu" role="menu" style={{ left: x, top: y }}>
-      <SessionRailMenuItem
-        label={pinned ? "Unpin" : "Pin"}
-        {...hint("togglePin")}
-        onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
-        onDismiss={onDismiss}
-      />
+      {!session.home && (
+        <SessionRailMenuItem
+          label={pinned ? "Unpin" : "Pin"}
+          {...hint("togglePin")}
+          onSelect={() => (pinned ? onUnpin(session.id) : onPin(session.id))}
+          onDismiss={onDismiss}
+        />
+      )}
       <SessionRailMenuItem
         label={snoozed ? "Edit Snooze…" : "Snooze…"}
         {...hint("snoozeSession")}
         onSelect={() => onSnooze(session)}
         onDismiss={onDismiss}
       />
+      {session.home && snoozed && (
+        // Pinning ends the snooze; Home is already pinned, so this only cancels it.
+        <SessionRailMenuItem label="Cancel Snooze"
+          onSelect={() => onPin(session.id)} onDismiss={onDismiss} />
+      )}
       <SessionRailMenuItem
         label="Rename..."
         {...hint("renameSession")}
@@ -88,6 +95,13 @@ export function SessionRailMenu({
         onSelect={() => onFork(session.id)}
         onDismiss={onDismiss}
       />
+      {session.home && (
+        <SessionRailMenuItem
+          label="Start Fresh"
+          onSelect={() => void window.birdsong.startFreshHome()}
+          onDismiss={onDismiss}
+        />
+      )}
       <SessionRailMenuItem label="Tag..." onSelect={() => onTags(session)} onDismiss={onDismiss} />
       <SessionRailMenuItem label="Run Workflow…" disabled={!!session.workflow || !!session.sandbox}
         onSelect={() => onRunWorkflow(session)} onDismiss={onDismiss} />
@@ -100,12 +114,14 @@ export function SessionRailMenu({
         onSelect={() => onStop(session.id)}
         onDismiss={onDismiss}
       />
-      <SessionRailMenuItem
-        label="Close"
-        {...hint("closeSession")}
-        onSelect={() => onClose(session.id)}
-        onDismiss={onDismiss}
-      />
+      {session.home ? null : (
+        <SessionRailMenuItem
+          label="Close"
+          {...hint("closeSession")}
+          onSelect={() => onClose(session.id)}
+          onDismiss={onDismiss}
+        />
+      )}
       {showOpenFolder && remoteComputer === null && (
         <>
           <div className="context-separator" role="separator" />

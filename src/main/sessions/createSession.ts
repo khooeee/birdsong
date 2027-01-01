@@ -12,13 +12,15 @@ import { setSessionStatus } from "./setSessionStatus";
 import { showNewSession } from "./showNewSession";
 
 /**
- * Add a new session to the rail and connect it, preferring a warm agent. `views` are the windows
+ * Add a new session to the rail and connect it, preferring a warm agent. A `home` session becomes Home
+ * before the rail first shows it, and leaves the warm agents in the folder new sessions use. `views` are the windows
  * that switch to it.
  */
 export async function createSession(
   { state, persistence, agents }: SessionDeps,
   input: CreateSessionInput,
   views: readonly SessionView[],
+  home = false,
 ): Promise<Session> {
   const lastOff = getAppSettings().lastMcpServersOff;
   const mcpServersOff = input.mcpServersOff ?? lastOff;
@@ -29,6 +31,7 @@ export async function createSession(
   const warm = draft || !sameNameSet(mcpServersOff, lastOff) ? null : state.warm.take(input.agent, input.cwd);
   const id = draft?.id ?? warm?.acp.id ?? newSessionId();
   const session: Session = { id, ...record };
+  if (home) state.homeId = id;
   showNewSession(state, session, input, views);
 
   try {
@@ -44,7 +47,7 @@ export async function createSession(
     setSessionStatus(state, id, "error", errorMessage(err));
   }
 
-  agents.ensureWarm(input.cwd);
+  if (!home) agents.ensureWarm(input.cwd);
   void persistence.persist();
   return session;
 }

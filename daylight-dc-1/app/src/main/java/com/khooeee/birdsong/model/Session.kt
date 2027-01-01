@@ -32,6 +32,8 @@ data class Session(
     val unread: Boolean? = null,
     /** Labels the rail filters by; absent when there are none, or from an older Mac app. */
     val tags: List<String>? = null,
+    /** The Home session, pinned above the others. Absent from an older Mac app. */
+    val home: Boolean? = null,
     /** False when the agent can't fork; absent until one of its kind connects, or from an older Mac app. */
     val supportsFork: Boolean? = null,
     /** False when a message sent while it works waits as its own turn; absent until one of its kind connects, or from an older Mac app. */
@@ -55,6 +57,7 @@ data class Session(
     val hasRunningBackgroundTask: Boolean get() = backgroundTasks?.any { it.isRunning } == true
     val isWorking: Boolean get() = status == Status.Running || status == Status.Connecting
     val isUnread: Boolean get() = unread == true
+    val isHome: Boolean get() = home == true
     val isSnoozed: Boolean get() = snooze != null
 
     /** The title's first line, for headers and alerts. */

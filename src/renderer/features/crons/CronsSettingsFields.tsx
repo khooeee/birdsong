@@ -26,7 +26,7 @@ export function CronsSettingsFields({ editor, busy, workflowNames, onOpenSession
 
   return (
     <>
-      <p className="crons-hint">Schedule a prompt or workflow in a new session. Birdsong skips runs while the app is closed and notifies you when a run fails. Changes save right away.</p>
+      <p className="crons-hint">Schedule a prompt or workflow in a new session, or send a prompt to Home. Birdsong skips runs while the app is closed and notifies you when a run fails. Changes save right away.</p>
       {snapshot?.errors.length ? <div className="crons-error" role="alert">{snapshot.errors.join("; ")}</div> : null}
       {!snapshot && !error && <p>Loading crons…</p>}
       {editing !== null ? (
