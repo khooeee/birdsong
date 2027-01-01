@@ -1,5 +1,6 @@
 import type { AgentQuestionField } from "../../shared/agentQuestionField";
 import { isRecord } from "../../shared/isRecord";
+import { nonBlankText } from "../../shared/nonBlankText";
 
 type Option = NonNullable<AgentQuestionField["options"]>[number];
 
@@ -19,14 +20,10 @@ function options(source: Record<string, unknown>): Option[] | null {
   return null;
 }
 
-function text(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value : undefined;
-}
-
 /** One property of an elicitation form's JSON schema as a field; null for a type Birdsong cannot show. */
 export function questionFieldFromProperty(key: string, property: unknown, required: boolean): AgentQuestionField | null {
   if (!isRecord(property)) return null;
-  const base = { key, title: text(property.title), description: text(property.description), required };
+  const base = { key, title: nonBlankText(property.title), description: nonBlankText(property.description), required };
   switch (property.type) {
     case "string": {
       const choices = options(property);

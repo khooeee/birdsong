@@ -2,14 +2,15 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { isAgentKind } from "../../shared/agentKind";
 import { parseCronExpression } from "../../shared/parseCronExpression";
+import { isRecord } from "../../shared/isRecord";
+import { nonBlankText } from "../../shared/nonBlankText";
 import { parseModelChoices } from "../sessions/parseModelChoices";
 import type { CronJob } from "./CronJob";
 import { parseCronAction } from "./parseCronAction";
 
 /** Validate one crons.json entry, throwing what is wrong with it. */
-export function parseCron(entry: unknown): CronJob {
-  if (!entry || typeof entry !== "object") throw new Error("expected an object");
-  const raw = entry as Record<string, unknown>;
+export function parseCron(raw: unknown): CronJob {
+  if (!isRecord(raw)) throw new Error("expected an object");
   const target = raw.target ?? "new";
   if (target === "home") {
     throw new Error("Home crons are no longer supported; edit this cron to start a new session with an agent and folder");
@@ -23,7 +24,7 @@ export function parseCron(entry: unknown): CronJob {
     enabled: raw.enabled === true,
     prompt: prompt ?? "",
   };
-  const title = typeof raw.title === "string" && raw.title.trim() ? raw.title : undefined;
+  const title = nonBlankText(raw.title);
   if (!isAgentKind(raw.agent)) throw new Error(`unknown agent ${JSON.stringify(raw.agent)}`);
   if (typeof raw.cwd !== "string" || !raw.cwd.trim()) throw new Error("cwd is required");
   const cwd = raw.cwd.replace(/^~(?=$|\/)/, os.homedir());

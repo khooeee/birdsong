@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
 import type { AgentQuestion } from "../../shared/agentQuestion";
-import type { SessionModelConfig, SlashCommand } from "../../shared/session";
+import type { SessionModelConfig } from "../../shared/session";
 import type { TranscriptTurn } from "../../shared/transcript";
 import type { AcpSession } from "./session";
 import type { SessionCallbacks } from "./SessionCallbacks";
@@ -17,6 +17,7 @@ import { SessionConfigOptions } from "./SessionConfigOptions";
 import { SessionOutput } from "./SessionOutput";
 import { SessionUpdateRouter } from "./SessionUpdateRouter";
 import { TurnBuilder } from "./TurnBuilder";
+import type { UpdateMirror } from "./UpdateMirror";
 import { USAGE_LIMIT_RESOLVERS } from "./usageLimitResolvers";
 
 type Deps = {
@@ -34,16 +35,13 @@ type Deps = {
   sessionId: () => string | null;
   isDisposed: () => boolean;
   hasBirdsongTools: () => boolean;
-  slashCommands: () => readonly SlashCommand[];
-  showUpdates: () => void;
   renewSession: () => Promise<void>;
-  mirroring: () => boolean;
-  setMirrorUpdates: (value: boolean) => void;
+  mirror: UpdateMirror;
 };
 
 /** Turns, prompts, questions, permission requests, and update routing for one AcpSession. */
 export function sessionPipeline(deps: Deps) {
-  const sessionCallbacks = deps.sessionCallbacks;
+  const { sessionCallbacks, mirror } = deps;
   const questions = new PendingQuestions((question) => sessionCallbacks().onQuestion?.(question));
   const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
@@ -58,10 +56,10 @@ export function sessionPipeline(deps: Deps) {
     onChange: (tasks) => sessionCallbacks().onBackgroundTasks?.(tasks),
   });
   const output = new SessionOutput(deps.agent, localCwd, (item, replaceId) => {
-    if (!deps.mirroring()) return;
+    if (!mirror.on) return;
     turns.apply(item, replaceId);
   }, (tool, update) => {
-    if (!deps.mirroring()) return;
+    if (!mirror.on) return;
     backgroundTasks.noteToolCall(tool, update);
     sessionCallbacks().onToolCall?.(tool);
   });
@@ -73,7 +71,7 @@ export function sessionPipeline(deps: Deps) {
     pinned: AGENT_PRESETS[deps.agent].pinnedConfig,
   }, deps.modelConfig);
   const noteSystem = (text: string, turnId?: string) => {
-    if (deps.isDisposed() || !deps.mirroring()) return;
+    if (deps.isDisposed() || !mirror.on) return;
     turns.apply({ id: randomUUID(), role: "system", text, at: Date.now() }, undefined, turnId);
   };
   const ask = (question: AgentQuestion, signal?: AbortSignal, keepAfterTurn = false) =>
@@ -104,9 +102,9 @@ export function sessionPipeline(deps: Deps) {
     connection: deps.connection,
     sessionId: deps.sessionId,
     hasBirdsongTools: deps.hasBirdsongTools,
-    slashCommands: deps.slashCommands,
+    slashCommands: () => updates.availableCommands,
     isDisposed: deps.isDisposed,
-    showUpdates: deps.showUpdates,
+    showUpdates: () => { mirror.on = true; },
     renewSession: deps.renewSession,
     finishPending,
     noteSystem,
@@ -121,14 +119,14 @@ export function sessionPipeline(deps: Deps) {
     output,
     backgroundTasks,
     callbacks: deps.callbacks,
-    mirroring: deps.mirroring,
+    mirroring: () => mirror.on,
     applyThreadStatus: (status) => runner.applyThreadStatus(status),
     startAutonomousTurn: (id) => runner.startAutonomousTurn(id),
     endAutonomousTurn: (id, state, summary) => runner.endAutonomousTurn(id, state, summary),
     endReplay: () => {
-      if (deps.mirroring()) return;
+      if (mirror.on) return;
       output.reset();
-      deps.setMirrorUpdates(true);
+      mirror.on = true;
     },
     onConfigOptions: (options) => config.note(options),
     onNotice: (notice) => {

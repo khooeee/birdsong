@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { requireSession } from "../sessions/requireSession";
 import type { SessionManager } from "../sessions/SessionManager";
 import { readJson } from "./readJson";
 import { sendJson } from "./sendJson";
@@ -10,10 +11,7 @@ export async function handleAnswerRequest(
   const match = /^\/sessions\/([^/]+)\/(permission|question)$/.exec(pathname);
   if (method !== "POST" || !match) return false;
   const sessionId = decodeURIComponent(match[1]!);
-  if (!sessions.getSession(sessionId)) {
-    sendJson(res, 404, { error: "Session not found" });
-    return true;
-  }
+  requireSession(sessions, sessionId);
   const { requestId, optionId, reply } = await readJson(req);
   if (match[2] === "permission") {
     if (typeof requestId !== "string" || typeof optionId !== "string") {

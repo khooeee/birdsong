@@ -1,3 +1,5 @@
+import { isRecord } from "../../shared/isRecord";
+
 /** An APNs device token: lowercase hex. */
 export const APNS_TOKEN = /^[0-9a-f]{32,200}$/;
 /** An FCM registration token: case-sensitive, base64url plus `:`. */
@@ -12,8 +14,8 @@ export type PushDevice =
 
 /** One saved device, or null when it is malformed. */
 export function parsePushDevice(item: unknown): PushDevice | null {
-  if (!item || typeof item !== "object") return null;
-  const { platform, token, sandbox, topic } = item as Record<string, unknown>;
+  if (!isRecord(item)) return null;
+  const { platform, token, sandbox, topic } = item;
   if (typeof token !== "string") return null;
   if (platform === "fcm") return FCM_TOKEN.test(token) ? { platform, token } : null;
   if (platform !== "apns") return null;

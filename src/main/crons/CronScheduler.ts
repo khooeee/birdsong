@@ -1,10 +1,9 @@
 import { cronMatches } from "../../shared/cronMatches";
+import { MINUTE_MS } from "../../shared/timeUnits";
 import { cronsPath } from "../storage/userDataPaths";
 import { watchScheduleFile } from "../storage/watchScheduleFile";
 import type { CronJob } from "./CronJob";
 import { loadCrons } from "./loadCrons";
-
-const MINUTE_MS = 60_000;
 
 /**
  * Checks enabled crons at each local minute boundary while the app runs.

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-
-const MINUTE_MS = 60_000;
+import { MINUTE_MS } from "../../../shared/timeUnits";
 
 /** The current time, updated as each minute begins. */
 export function useCurrentMinute(): Date {

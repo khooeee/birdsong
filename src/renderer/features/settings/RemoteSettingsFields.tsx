@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RemoteStatus } from "../../../shared/remoteStatus";
 import { LanSettingsFields } from "./LanSettingsFields";
+import { PortField } from "./PortField";
 import { SettingsCard } from "./SettingsCard";
 import { TailscaleSettingsFields } from "./TailscaleSettingsFields";
 import { patchAppSettings } from "./appSettingsCache";
@@ -56,17 +57,8 @@ export function RemoteSettingsFields({ draft, busy, onChange }: SettingsFieldsPr
       <TailscaleSettingsFields {...access} onToggle={(remoteEnabled) => void toggle({ remoteEnabled })} />
       <LanSettingsFields {...access} onToggle={(lanEnabled) => void toggle({ lanEnabled })} />
       <SettingsCard title="Internal API">
-        <label>
-          Internal API port
-          <input
-            type="number"
-            min={1}
-            max={65535}
-            value={draft.controlPort}
-            disabled={busy}
-            onChange={(e) => onChange({ controlPort: e.target.value })}
-          />
-        </label>
+        <PortField label="Internal API port" value={draft.controlPort} disabled={busy}
+          onChange={(controlPort) => onChange({ controlPort })} />
         <div className="settings-field">
           <label>
             Token

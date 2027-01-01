@@ -1,6 +1,7 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import { formatAgentError } from "../../shared/formatAgentError";
 import { isAuthRequired } from "./isAuthRequired";
+import type { UpdateMirror } from "./UpdateMirror";
 
 type AttachHost = {
   connection: acp.ClientConnection | null;
@@ -12,7 +13,7 @@ type AttachHost = {
   /** Agents connect MCP servers per load/resume, so they go with every attach. */
   mcpServers: acp.McpServer[];
   turnCount: () => number;
-  setMirrorUpdates: (value: boolean) => void;
+  mirror: UpdateMirror;
   /** No turn running; remote turn status unknown. */
   markIdle: () => void;
   setSessionId: (sessionId: string) => void;
@@ -32,7 +33,7 @@ export async function attachAcpSession(
   // transcript. Resuming them yields a hollow session that completes with no
   // assistant text. Mint a fresh agent session instead.
   if (host.turnCount() === 0) {
-    host.setMirrorUpdates(true);
+    host.mirror.on = true;
     await host.createAgentSession();
     return;
   }
@@ -49,7 +50,7 @@ export async function attachAcpSession(
     let configOptions: acp.SessionConfigOption[] | null | undefined;
     try {
       host.setSessionId(sessionId);
-      host.setMirrorUpdates(host.resumesWithoutReplay && method === acp.methods.agent.session.resume);
+      host.mirror.on = host.resumesWithoutReplay && method === acp.methods.agent.session.resume;
       host.markIdle();
       host.resetOutput();
       const response = await host.connection.agent.request(method, params) as {
@@ -78,7 +79,7 @@ export async function attachAcpSession(
   // Empty / never-prompted agent sessions often fail load/resume (Cursor: not found;
   // Codex: no rollout for the thread id). Reuse this connection and mint a fresh one.
   if (/invalid params|not found|no conversation|no rollout/i.test(detail)) {
-    host.setMirrorUpdates(true);
+    host.mirror.on = true;
     await host.createAgentSession();
     return;
   }

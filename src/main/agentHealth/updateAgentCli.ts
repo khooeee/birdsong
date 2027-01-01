@@ -3,6 +3,7 @@ import { AGENT_LABELS } from "../../shared/agentLabels";
 import type { AgentUpdateResult } from "../../shared/agentUpdateResult";
 import { errorMessage } from "../../shared/errorMessage";
 import { stripAnsi } from "../../shared/stripAnsi";
+import { SerialQueue } from "../storage/SerialQueue";
 import { runCli } from "../shellEnv/runCli";
 import { agentCliPath } from "./agentCliPath";
 import { AGENT_CLI_SPECS } from "./agentCliSpecs";
@@ -16,7 +17,7 @@ const TIMEOUT_MS = 10 * 60_000;
 /** Tell Homebrew and installer scripts there is nobody to answer a prompt. */
 const UPDATE_ENV = { NONINTERACTIVE: "1", HOMEBREW_NO_ENV_HINTS: "1" };
 
-let queue: Promise<unknown> = Promise.resolve();
+const updates = new SerialQueue();
 
 function lastLines(text: string, count: number): string {
   return stripAnsi(text).trim().split("\n").filter((line) => line.trim()).slice(-count).join("\n");
@@ -57,8 +58,7 @@ async function runUpdate(kind: AgentKind, onUpdated: () => void): Promise<AgentU
  */
 export function updateAgentCli(kind: AgentKind, onUpdated: () => void): Promise<AgentUpdateResult> {
   agentUpdateStatus.started(kind);
-  const run = queue.then(() => runUpdate(kind, onUpdated));
-  queue = run.catch(() => undefined);
+  const run = updates.run(() => runUpdate(kind, onUpdated));
   run.then((result) => agentUpdateStatus.finished(kind, result), () => agentUpdateStatus.finished(kind));
   return run;
 }

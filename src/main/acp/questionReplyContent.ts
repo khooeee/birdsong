@@ -1,12 +1,14 @@
 import type { AgentQuestion } from "../../shared/agentQuestion";
 import type { AgentQuestionField } from "../../shared/agentQuestionField";
 import type { AgentQuestionReply } from "../../shared/agentQuestionReply";
+import { isRecord } from "../../shared/isRecord";
+import { nonBlankText } from "../../shared/nonBlankText";
 
 type Content = Extract<AgentQuestionReply, { action: "accept" }>["content"];
 type Value = Content[string];
 
 function typed(text: unknown): string | null {
-  return typeof text === "string" && text.trim() ? text.trim() : null;
+  return nonBlankText(text)?.trim() ?? null;
 }
 
 /** A field's answer, kept only when it fits the field: a picked option, typed text, a number or a yes/no. */
@@ -34,7 +36,7 @@ function fieldValue(field: AgentQuestionField, value: unknown): Value | null {
 
 /** The answers the renderer or a phone sent, reduced to the question's own fields and well-typed values. */
 export function questionReplyContent(question: AgentQuestion, content: unknown): Content {
-  const given = typeof content === "object" && content !== null ? (content as Record<string, unknown>) : {};
+  const given = isRecord(content) ? content : {};
   const kept: Content = {};
   for (const field of question.fields) {
     const value = fieldValue(field, given[field.key]);

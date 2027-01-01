@@ -1,8 +1,8 @@
 import { cronDayMatches } from "./cronDayMatches";
 import { cronMatches } from "./cronMatches";
 import type { CronSchedule } from "./cronSchedule";
+import { MINUTE_MS } from "./timeUnits";
 
-const MINUTE_MS = 60_000;
 /** Long enough for February 29 on one given weekday, even across a century without a leap day. */
 const SEARCH_YEARS = 40;
 

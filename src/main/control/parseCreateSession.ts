@@ -2,6 +2,7 @@ import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
 import type { CreateSessionInput } from "../../shared/createSessionInput";
 import { orList } from "../../shared/orList";
 import { readNameList } from "../../shared/readNameList";
+import { nonBlankText } from "../../shared/nonBlankText";
 import { parseModelChoices } from "../sessions/parseModelChoices";
 import { parseSessionTags } from "../sessions/parseSessionTags";
 
@@ -15,8 +16,8 @@ export function parseCreateSession(body: Record<string, unknown>): CreateSession
   if (typeof cwd !== "string" || !cwd.trim()) throw new Error("cwd is required");
   const title = typeof body.title === "string" ? body.title : undefined;
   const pin = body.pin === true;
-  const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt : undefined;
-  const shell = typeof body.shell === "string" && body.shell.trim() ? body.shell.trim() : undefined;
+  const prompt = nonBlankText(body.prompt);
+  const shell = nonBlankText(body.shell)?.trim();
   const workflow = typeof body.workflow === "string" ? body.workflow.trim() : undefined;
   if (body.workflow !== undefined && !workflow) throw new Error("workflow must be a saved workflow name");
   if (workflow && shell) throw new Error("A workflow takes a prompt as input. Leave out shell.");

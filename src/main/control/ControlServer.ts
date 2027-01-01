@@ -5,6 +5,7 @@ import { errorMessage } from "../../shared/errorMessage";
 import type { RemoteStatus } from "../../shared/remoteStatus";
 import type { DesktopConnections } from "../desktopHost/DesktopConnections";
 import type { SessionManager } from "../sessions/SessionManager";
+import { SerialQueue } from "../storage/SerialQueue";
 import type { VoiceAgent } from "../voice/VoiceAgent";
 import { currentPlatform } from "../platform/currentPlatform";
 import { RemoteEventHub } from "../remote/RemoteEventHub";
@@ -54,7 +55,7 @@ export class ControlServer {
   private tailscaleServePort = 8443;
   private lanEnabled = false;
   private error: string | null = null;
-  private applying = Promise.resolve();
+  private readonly changes = new SerialQueue();
 
   constructor(private readonly deps: Deps) {
     const { sessions } = deps;
@@ -66,16 +67,16 @@ export class ControlServer {
 
   /** Start, or move to a new port, to match settings; calls apply in order. */
   apply(settings: ControlSettings): Promise<void> {
-    return this.enqueue(() => this.reconcile(settings));
+    return this.changes.run(() => this.reconcile(settings));
   }
 
   /** Replace the mobile token and cut off every device that had it, such as a lost phone. control.json scripts keep theirs. */
   rotateToken(): Promise<void> {
-    return this.enqueue(() => this.swapToken());
+    return this.changes.run(() => this.swapToken());
   }
 
   stop(): Promise<void> {
-    return this.enqueue(async () => {
+    return this.changes.run(async () => {
       currentPlatform.get().keepAwake(false);
       await this.lan.close();
       await this.close();
@@ -149,13 +150,6 @@ export class ControlServer {
   private updateKeepAwake(): void {
     const tailscale = this.remoteEnabled && this.endpoint?.port === this.wantedPort;
     currentPlatform.get().keepAwake(tailscale || this.lan.listening);
-  }
-
-  /** One failed task must not wedge the ones after it. */
-  private enqueue(task: () => Promise<void>): Promise<void> {
-    const run = this.applying.then(task);
-    this.applying = run.catch(() => undefined);
-    return run;
   }
 
   private async swapToken(): Promise<void> {

@@ -1,3 +1,4 @@
+import { isRecord } from "../isRecord";
 import {
   keybindingIds, keybindingPlatforms,
   type KeybindingOverrides, type PlatformKeybindings,
@@ -5,17 +6,13 @@ import {
 import { unbindShadowedDefaults } from "./unbindShadowedDefaults";
 import { keybindingError } from "./validateKeybindings";
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
 export function parseKeybindingOverrides(value: unknown): KeybindingOverrides | null {
-  if (!isMap(value)) return null;
+  if (!isRecord(value)) return null;
   const overrides: KeybindingOverrides = {};
   for (const platform of keybindingPlatforms) {
     const source = value[platform];
     if (source === undefined) continue;
-    if (!isMap(source)) return null;
+    if (!isRecord(source)) return null;
     const bindings: PlatformKeybindings = {};
     for (const id of keybindingIds) {
       if (!Object.hasOwn(source, id)) continue;

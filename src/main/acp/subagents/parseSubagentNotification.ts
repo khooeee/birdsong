@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/isRecord";
 import type { SubagentUpdate } from "./SubagentUpdate";
 
 const optionalString = (value: unknown) => (typeof value === "string" ? value : undefined);
@@ -6,9 +7,9 @@ const optionalString = (value: unknown) => (typeof value === "string" ? value : 
 export function parseSubagentNotification(
   params: unknown,
 ): { sessionId: string; update: SubagentUpdate } | null {
-  if (!params || typeof params !== "object") return null;
-  const { sessionId, update } = params as { sessionId?: unknown; update?: Record<string, unknown> };
-  if (typeof sessionId !== "string" || !update || typeof update !== "object") return null;
+  if (!isRecord(params)) return null;
+  const { sessionId, update } = params;
+  if (typeof sessionId !== "string" || !isRecord(update)) return null;
   const subagentSessionId = update.subagentSessionId;
   if (typeof subagentSessionId !== "string" || !subagentSessionId) return null;
   if (update.sessionUpdate === "subagent_spawned") {

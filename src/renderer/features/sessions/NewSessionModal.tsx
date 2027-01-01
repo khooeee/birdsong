@@ -3,6 +3,7 @@ import { AGENT_KINDS, type AgentKind } from "../../../shared/agentKind";
 import { orderAgents } from "../../../shared/orderAgents";
 import type { CreateSessionInput } from "../../../shared/createSessionInput";
 import { ipcErrorMessage } from "../../../shared/ipcErrorMessage";
+import type { SessionMcpChoices } from "../../../shared/sessionMcpChoices";
 import { sandboxRepository } from "../../../shared/sandboxRepository";
 import { remoteComputer } from "../computers/remoteComputer";
 import { NewSandboxFields } from "./NewSandboxFields";
@@ -11,6 +12,8 @@ import { generatesSessionTitles } from "../../../shared/generatesSessionTitles";
 import { shellCommand } from "../../../shared/shellCommand";
 import { applyPromptImagePaste } from "../chat/applyPromptImagePaste";
 import { ComposerPrompt } from "../chat/ComposerPrompt";
+import { useLoadedOnce } from "../layout/useLoadedOnce";
+import { CheckField } from "../modals/CheckField";
 import { Modal } from "../modals/Modal";
 import { getAppSettingsCache, patchAppSettings } from "../settings/appSettingsCache";
 import { useModalShortcut } from "../shortcuts/useModalShortcut";
@@ -23,9 +26,7 @@ import { NewSessionMcpServers } from "./NewSessionMcpServers";
 import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
 import { useNewSessionPrompt } from "./useNewSessionPrompt";
-import { useRecentFolders } from "./useRecentFolders";
 import { useSandboxKeyInfo } from "./useSandboxKeyInfo";
-import { useSessionMcpChoices } from "./useSessionMcpChoices";
 import "./newSessionModal.css";
 
 interface Props {
@@ -40,11 +41,12 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [repo, setRepo] = useState("");
   const sandboxKeys = useSandboxKeyInfo(sandbox);
   const [cwd, setCwd] = useState(prefs.lastCwd);
-  const recentFolders = useRecentFolders();
+  const recentFolders = useLoadedOnce<string[]>(window.birdsong.recentFolders, []);
   const { prompt, setPrompt, clearSavedPrompt } = useNewSessionPrompt();
   const [title, setTitle] = useState(randomSessionTitle);
   const [pin, setPin] = useState(prefs.lastPin);
-  const mcpChoices = useSessionMcpChoices();
+  // The servers a new session can turn on or off; null until they load.
+  const mcpChoices = useLoadedOnce<SessionMcpChoices | null>(window.birdsong.getSessionMcpChoices, null);
   const [pickedMcpOff, setMcpOff] = useState<string[] | null>(null);
   // The Mac's last choices, which a phone may have changed since this window's settings loaded.
   const mcpOff = pickedMcpOff ?? mcpChoices?.off ?? prefs.lastMcpServersOff;
@@ -53,7 +55,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const available = useAvailableAgents();
-  const [learnedSteering, setLearnedSteering] = useState(prefs.agentSteering);
+  const { agentSteering: learnedSteering } = useLoadedOnce(window.birdsong.getSettings, prefs);
   const agentOptions = useMemo(
     () => orderAgents(prefs.agentOrder, AGENT_KINDS.filter((kind) => available === null || available.includes(kind))),
     [available, prefs.agentOrder],
@@ -69,14 +71,6 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
     [learnedSteering, selectedAgent, draft.supportsSteering],
   );
 
-  useEffect(() => {
-    let live = true;
-    void window.birdsong.getSettings().then(
-      (settings) => { if (live) setLearnedSteering(settings.agentSteering); },
-      () => undefined,
-    );
-    return () => { live = false; };
-  }, []);
   // Agents that title themselves get the first prompt; Muse Code gets a title.
   const asksPrompt = generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
@@ -264,16 +258,9 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         )}
       </label>
       <div className="modal-checks">
-        <label className="modal-check">
-          <input
-            type="checkbox"
-            checked={pin}
-            disabled={busy}
-            onChange={(e) => setPin(e.target.checked)}
-            onKeyDown={createOnEnter}
-          />
+        <CheckField checked={pin} disabled={busy} onKeyDown={createOnEnter} onChange={setPin}>
           Pin
-        </label>
+        </CheckField>
       </div>
       {error && <div style={{ color: "var(--danger)" }}>{error}</div>}
       <div className="composer-actions" style={{ justifyContent: "flex-end" }}>

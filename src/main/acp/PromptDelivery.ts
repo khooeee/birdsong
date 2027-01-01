@@ -1,4 +1,6 @@
 import type { AgentKind } from "../../shared/agentKind";
+import { isRecord } from "../../shared/isRecord";
+import { SerialQueue } from "../storage/SerialQueue";
 
 /** Steer outcomes include a completion; prompt mode must be started by the caller after opening a turn. */
 type DeliveryDecision =
@@ -19,14 +21,9 @@ interface Options {
 }
 
 function steeringStyle(agent: AgentKind, metadata: unknown): SteeringStyle {
-  if (metadata && typeof metadata === "object") {
-    const steering = "steering" in metadata ? metadata.steering : null;
-    if (steering && typeof steering === "object" && "supported" in steering && steering.supported === true) {
-      return "_session/steering";
-    }
-    if ("cognition.ai/midTurnPrompts" in metadata && metadata["cognition.ai/midTurnPrompts"] === true) {
-      return "midTurnPrompt";
-    }
+  if (isRecord(metadata)) {
+    if (isRecord(metadata.steering) && metadata.steering.supported === true) return "_session/steering";
+    if (metadata["cognition.ai/midTurnPrompts"] === true) return "midTurnPrompt";
   }
   // Neither CLI advertises its native steering mechanism in ACP initialize.
   if (agent === "antigravity") return "midTurnPrompt";
@@ -36,7 +33,7 @@ function steeringStyle(agent: AgentKind, metadata: unknown): SteeringStyle {
 
 export class PromptDelivery {
   private style: SteeringStyle = null;
-  private dispatch = Promise.resolve();
+  private readonly deliveries = new SerialQueue();
 
   constructor(private options: Options) {}
 
@@ -59,9 +56,7 @@ export class PromptDelivery {
    */
   enqueue(text: string, queue = false): Promise<DeliveryDecision> {
     // Serialize delivery decisions, but don't hold this lock for a whole prompt.
-    const delivery = this.dispatch.then(() => this.deliver(text, queue));
-    this.dispatch = delivery.then(() => undefined, () => undefined);
-    return delivery;
+    return this.deliveries.run(() => this.deliver(text, queue));
   }
 
   startPrompt(text: string, id: string): Promise<void> {
@@ -79,7 +74,7 @@ export class PromptDelivery {
       if (outcome === "promptRequired") return { mode: "prompt" };
       return { mode: outcome, completion: Promise.resolve() };
     } catch (error) {
-      if (!error || typeof error !== "object" || !("code" in error) || error.code !== -32601) throw error;
+      if (!isRecord(error) || error.code !== -32601) throw error;
       // The installed agent has no such method. Queue this message and future ones on this connection.
       this.style = null;
       this.options.onSupport(false);

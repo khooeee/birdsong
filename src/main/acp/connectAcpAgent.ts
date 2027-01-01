@@ -22,7 +22,8 @@ import { parseGrokTaskNotification } from "./backgroundTasks/parseGrokTaskNotifi
 import type { SubagentUpdate } from "./subagents/SubagentUpdate";
 import { SUBAGENT_UPDATE_METHOD } from "./subagents/subagentUpdateMethod";
 
-type ConnectAcpResult = {
+/** What an agent said it can do when it connected. */
+export type ConnectedAgent = {
   canLoad: boolean;
   canResume: boolean;
   initializationMeta: unknown;
@@ -57,7 +58,7 @@ export type ConnectHandlers = {
 };
 
 /** Spawn the agent process, open an ACP client connection, and initialize. */
-export async function connectAcpAgent(handlers: ConnectHandlers): Promise<ConnectAcpResult> {
+export async function connectAcpAgent(handlers: ConnectHandlers): Promise<ConnectedAgent> {
   if (!handlers.quiet) handlers.onStatus("connecting");
   const preset = AGENT_PRESETS[handlers.agent];
 

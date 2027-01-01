@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 const MAX_RETRIES = 3;
 
 /** Backoff state for a dropped desktop voice call; failures before the first open are final. */
@@ -42,7 +44,7 @@ export class VoiceReconnect {
     this.deps.endCall();
     this.deps.disconnect();
     this.deps.setStatus("connecting");
-    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** (this.retries - 1)));
+    await sleep(1000 * 2 ** (this.retries - 1));
     if (run !== this.run) return;
     this.reconnecting = false;
     if (!this.deps.pending()) return;

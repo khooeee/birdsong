@@ -5,7 +5,7 @@ import { commandMenuItem } from "./commandMenuItem";
 /** Window menu: this computer's window, one for each connected computer, and connecting to another. */
 export function windowMenu(
   win: () => BrowserWindow | null,
-  { getComputers, showOwnWindow, showComputer }: AppMenuOptions,
+  { getComputers, getKeybindings, showOwnWindow, showComputer }: AppMenuOptions,
 ): MenuItemConstructorOptions {
   return {
     label: "Window",
@@ -17,7 +17,7 @@ export function windowMenu(
       // A native menu drops a single "&" as a shortcut marker and shows "&&" as "&".
       ...getComputers().map(({ id, name }) => ({ label: name.replaceAll("&", "&&"), click: () => showComputer(id) })),
       { type: "separator" },
-      commandMenuItem(win, "Connect to Another Desktop…", undefined, "birdsong:connect-computer"),
+      commandMenuItem(win, getKeybindings())("Connect to Another Desktop…", undefined, "birdsong:connect-computer"),
     ],
   };
 }

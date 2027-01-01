@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SystemLoad } from "../../../shared/systemLoad";
+import { pollWhileVisible } from "../layout/pollWhileVisible";
 
 const EVERY_MS = 3_000;
 
@@ -7,28 +8,10 @@ const EVERY_MS = 3_000;
 export function useSystemLoad(): SystemLoad | null {
   const [load, setLoad] = useState<SystemLoad | null>(null);
 
-  useEffect(() => {
-    let timer: number | undefined;
-    let reading = false;
-    let stopped = false;
-    const read = async () => {
-      window.clearTimeout(timer);
-      if (reading || document.hidden) return;
-      reading = true;
-      const next = await window.birdsong.readSystemLoad().catch(() => null);
-      reading = false;
-      if (stopped) return;
-      setLoad(next);
-      timer = window.setTimeout(read, EVERY_MS);
-    };
-    void read();
-    document.addEventListener("visibilitychange", read);
-    return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", read);
-    };
-  }, []);
+  useEffect(() => pollWhileVisible(async (stopped) => {
+    const next = await window.birdsong.readSystemLoad().catch(() => null);
+    if (!stopped()) setLoad(next);
+  }, EVERY_MS), []);
 
   return load;
 }

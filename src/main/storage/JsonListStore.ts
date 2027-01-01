@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { errorMessage } from "../../shared/errorMessage";
 import { isMissingFile } from "./isMissingFile";
+import { SerialQueue } from "./SerialQueue";
 import { writeFileAtomic } from "./writeFileAtomic";
 
 type Snapshot<T> = { entries: T[]; revision: string; errors: string[] };
 
 /** A settings file holding `{ "<key>": [...] }`. Serializes UI writes and rejects stale ones; keeps the file's other fields. */
 export class JsonListStore<T> {
-  private queue: Promise<unknown> = Promise.resolve();
+  private readonly saves = new SerialQueue();
 
   constructor(
     private readonly filePath: string,
@@ -26,7 +27,7 @@ export class JsonListStore<T> {
   }
 
   save(entries: T[], revision: string): Promise<Snapshot<T>> {
-    const run = this.queue.then(async () => {
+    return this.saves.run(async () => {
       const { snapshot, document } = await this.readDocument();
       if (snapshot.errors.length) throw new Error(`${this.key}.json needs fixing: ${snapshot.errors.join("; ")}`);
       if (snapshot.revision !== revision) {
@@ -39,8 +40,6 @@ export class JsonListStore<T> {
       await writeFileAtomic(this.filePath, raw);
       return { entries, revision: this.revision(raw), errors: [] };
     });
-    this.queue = run.catch(() => undefined);
-    return run;
   }
 
   private async readDocument() {

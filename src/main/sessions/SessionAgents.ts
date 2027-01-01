@@ -210,6 +210,12 @@ export class SessionAgents {
     if (this.state.steeringSupport.record(agent, supported)) this.persistence.queuePersist();
   }
 
+  async disposeAll(): Promise<void> {
+    await this.draft.dispose();
+    await this.state.warm.dispose();
+    for (const agent of this.state.agents.values()) await agent.dispose();
+  }
+
   private async refreshCommands(session: Session): Promise<void> {
     try {
       await Promise.race([

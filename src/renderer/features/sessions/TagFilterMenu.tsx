@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { hasTag } from "../../../shared/hasTag";
-import { listenForMenuDismiss } from "../shortcuts/listenForMenuDismiss";
+import { useAnchoredPopover } from "../shortcuts/useAnchoredPopover";
 import { TagIcon } from "./TagIcon";
 import "../settings/menus.css";
 import "./tagFilterMenu.css";
@@ -12,26 +11,9 @@ export function TagFilterMenu({ tags, selected, onChange }: {
   selected: string[];
   onChange: (selected: string[]) => void;
 }) {
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const open = pos !== null;
+  const { pos, open, buttonRef, popoverRef, toggle } = useAnchoredPopover();
 
-  useEffect(() => {
-    if (!open) return;
-    const close = () => setPos(null);
-    window.addEventListener("resize", close);
-    const stopListening = listenForMenuDismiss([buttonRef, menuRef], (byEscape) => {
-      close();
-      if (byEscape) buttonRef.current?.focus();
-    });
-    return () => {
-      window.removeEventListener("resize", close);
-      stopListening();
-    };
-  }, [open]);
-
-  const toggle = (tag: string) => onChange(
+  const toggleTag = (tag: string) => onChange(
     hasTag(selected, tag)
       ? selected.filter((item) => item.toLowerCase() !== tag.toLowerCase())
       : [...selected, tag],
@@ -47,21 +29,18 @@ export function TagFilterMenu({ tags, selected, onChange }: {
         aria-haspopup="menu"
         aria-expanded={open}
         data-tooltip="Filter by tag"
-        onClick={(event) => {
-          const { left, bottom } = event.currentTarget.getBoundingClientRect();
-          setPos(open ? null : { left, top: bottom + 4 });
-        }}
+        onClick={toggle}
       >
         <TagIcon />
         {selected.length > 0 && <span className="rail-filter-tag-count">{selected.length}</span>}
       </button>
       {pos && createPortal(
-        <div ref={menuRef} className="settings-menu tag-filter-menu" role="menu" aria-label="Filter by tag" style={pos}>
+        <div ref={popoverRef} className="settings-menu tag-filter-menu" role="menu" aria-label="Filter by tag" style={pos}>
           {tags.map((tag) => {
             const checked = hasTag(selected, tag);
             return (
               <button key={tag.toLowerCase()} type="button" role="menuitemcheckbox" aria-checked={checked}
-                className="settings-item" onClick={() => toggle(tag)}>
+                className="settings-item" onClick={() => toggleTag(tag)}>
                 <span className="tag-filter-check" aria-hidden="true">{checked ? "✓" : ""}</span>
                 <span className="tag-filter-name" title={tag}>{tag}</span>
               </button>

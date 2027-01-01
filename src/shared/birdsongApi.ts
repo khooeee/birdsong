@@ -1,7 +1,8 @@
 import type { Agent37Keys } from "./agent37Keys";
 import type { HistoryLimits } from "./historyLimits";
 import type { HistoryStatus } from "./historyStatus";
-import type { BirdsongEvents, SessionListPayload } from "./birdsongEvents";
+import type { SessionListPayload } from "./birdsongEvents";
+import type { BirdsongSubscription as Subscription } from "./birdsongSubscription";
 import type { ComposerDraft } from "./composerDraft";
 import type { SessionBookmarkSnapshot } from "./sessionBookmarkSnapshot";
 import type { WorkingFolder } from "./workingFolder";
@@ -38,20 +39,15 @@ import type { SystemLoad } from "./systemLoad";
 import type { TerminalCommand } from "./terminalCommand";
 import type { FileMenuAction } from "./fileMenuAction";
 import type { FileWriteResult } from "./fileWriteResult";
-import type { InworldVoice } from "./inworldVoice";
 import type { PersistedExplorer } from "./persistedExplorer";
 import type { Session } from "./session";
 import type { SessionConfigPickers } from "./sessionConfigPickers";
 import type { NewSessionDraftChoices } from "./newSessionDraftChoices";
 import type { TranscriptTurn } from "./transcript";
 import type { UnsavedChoice } from "./unsavedChoice";
-import type { VoiceConnectionEvent } from "./voiceConnectionEvent";
-import type { VoicePreferences } from "./voicePreferences";
-import type { VoiceStatus } from "./voiceStatus";
+import type { VoiceApi } from "./voiceApi";
 
-type Subscription<K extends keyof BirdsongEvents> = (cb: (payload: BirdsongEvents[K]) => void) => () => void;
-
-export interface BirdsongApi extends ComputersApi {
+export interface BirdsongApi extends ComputersApi, VoiceApi {
   /** Agents whose CLI and ACP adapter are installed. */
   availableAgents: () => Promise<AgentKind[]>;
   /** Installed agents the Usage window shows, in display order. */
@@ -289,27 +285,8 @@ export interface BirdsongApi extends ComputersApi {
   onTranscriptReset: Subscription<"transcript:reset">;
   /** `announced`: voice will read the reply aloud, so skip the completion sound. */
   onPromptComplete: Subscription<"prompt:complete">;
-  /** A session's mic: start voice for that session (moving it from any other), or stop it there. */
-  toggleVoice: (sessionId: string) => Promise<void>;
-  setVoiceMicPaused: (sessionId: string, paused: boolean) => Promise<void>;
-  getVoiceStatus: () => Promise<VoiceStatus>;
-  getVoicePreferences: () => Promise<VoicePreferences>;
-  saveVoicePreferences: (preferences: VoicePreferences) => Promise<VoicePreferences>;
   getSandboxKeyInfo: () => Promise<Record<keyof Agent37Keys, boolean>>;
   saveSandboxKeys: (patch: Agent37Keys) => Promise<Record<keyof Agent37Keys, boolean>>;
-  getVoiceKeyInfo: () => Promise<SecretKeyInfo>;
-  /** Save the Inworld API key (encrypted in main); empty removes it. */
-  setVoiceKey: (key: string) => Promise<void>;
-  /** Voices the saved key's Inworld workspace can use, cached in main until `refresh` or a new key. */
-  listVoices: (refresh?: boolean) => Promise<InworldVoice[]>;
-  /** Inworld's MP3 sample of a voice, cached in main. */
-  getVoicePreview: (voiceId: string) => Promise<Uint8Array>;
-  voiceConnection: (event: VoiceConnectionEvent) => void;
-  /** Stream one PCM16 16 kHz mono mic chunk to main's speech-to-text while desktop voice is on. */
-  voiceDirectAudio: (pcm: ArrayBuffer) => void;
-  onVoiceCommand: Subscription<"voice:command">;
-  onVoiceStatus: Subscription<"voice:status">;
-  onVoiceDirectPlay: Subscription<"voice:direct:play">;
   onNavigateToEvent: Subscription<"navigate-event">;
   navigateToEvent: (sessionId: string, turnId: string, eventId: string) => Promise<void>;
 }

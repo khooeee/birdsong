@@ -3,7 +3,6 @@ import { removeLeftoverSandboxes } from "../agent37/removeLeftoverSandboxes";
 import { addRequestedSnooze } from "./addRequestedSnooze";
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
 import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
-import { saveSessionMeta } from "../storage/sessionMeta";
 import type { BrowserWindow } from "electron";
 import type { AgentKind } from "../../shared/agentKind";
 import type { AppSettings } from "../../shared/appSettings";
@@ -31,10 +30,7 @@ import { SessionViews } from "./SessionViews";
 import type { SessionObserver } from "./SessionObserver";
 import { restoreSavedState } from "./restoreSavedState";
 import { startupTimings } from "../lifecycle/startupTimings";
-import { createSandboxSession } from "./createSandboxSession";
-import { createSession } from "./createSession";
-import { createTodoSession } from "./createTodoSession";
-import { rememberRecentFolder } from "./rememberRecentFolder";
+import { startNewSession } from "./startNewSession";
 import { recentFolders } from "./recentFolders";
 import { reopenArchivedSession } from "./reopenArchivedSession";
 import { forkSession } from "./forkSession";
@@ -54,17 +50,14 @@ import { setSessionUnread } from "./setSessionUnread";
 import { SessionShell } from "./SessionShell";
 import { SessionPermissions } from "./SessionPermissions";
 import { SessionQuestions } from "./SessionQuestions";
-import { checkWorkflowInput } from "../workflows/checkWorkflowInput";
 import { WorkflowRunner } from "../workflows/WorkflowRunner";
 import { SystemLoadMonitor } from "../systemLoad/SystemLoadMonitor";
 
 /** Main-process API for sessions, tabs and prompts; delegates to collaborators. */
 export class SessionManager {
   private state = new SessionState();
-  readonly bookmarks = new SessionBookmarks(
-    this,
-    (sessionId, snapshot) => this.state.send("bookmarks:changed", { sessionId, snapshot }),
-  );
+  readonly bookmarks = new SessionBookmarks(this, (sessionId, snapshot) =>
+    this.state.send("bookmarks:changed", { sessionId, snapshot }));
   /** What each open window shows. */
   readonly views = new SessionViews(this.state);
   readonly composerDrafts = new ComposerDrafts(
@@ -74,11 +67,7 @@ export class SessionManager {
   private persistence = new SessionPersistence(this.state);
   private hydration = new SessionHydration(this.state, this.persistence);
   private usageLimits = new UsageLimits(this.state, () => this.deps);
-  readonly workingFolders = new SessionWorkingFolders({
-    getSession: (id) => this.state.sessions.get(id),
-    save: saveSessionMeta,
-    emit: () => this.state.emitSessions(),
-  });
+  readonly workingFolders = new SessionWorkingFolders(this.state);
   private worktrees = new AgentWorktrees(this.workingFolders);
   private agents = new SessionAgents(
     this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees,
@@ -191,34 +180,18 @@ export class SessionManager {
   }
 
   /** `view` is the window that switches to it; null only adds it to the rail (control API, crons). */
-  async createSession(
+  createSession(
     input: CreateSessionInput, { view = this.views.main }: { view?: SessionView | null } = {},
   ): Promise<Session> {
-    const workflow = await checkWorkflowInput(input);
-    // Remember the phone's MCP choices only after validating the selected workflow.
-    if (input.rememberConfig && input.mcpServersOff) {
-      await this.updateSettings({ lastMcpServersOff: input.mcpServersOff });
-    }
-    // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
-    if (!input.cron && input.sandboxRepo === undefined) rememberRecentFolder(input.cwd);
-    const create = input.sandboxRepo !== undefined ? createSandboxSession : input.todo ? createTodoSession : createSession;
-    const session = await create(this.deps, input, view ? [view] : []);
-    await this.rail.trim(session.id);
-    if (input.todo || session.sandbox) return session;
-    if (session.status !== "error") {
-      if (workflow) await this.workflows.start(session.id, workflow, input.prompt ?? "");
-      else if (input.prompt) await this.enqueuePrompt(session.id, input.prompt);
-    }
-    // Commands don't need the agent, so they run even if it failed to start.
-    if (input.shell) await this.shell.run(session.id, input.shell);
-    return session;
+    return startNewSession({
+      deps: this.deps, rail: this.rail, workflows: this.workflows, shell: this.shell,
+      updateSettings: (patch) => this.updateSettings(patch),
+    }, input, view);
   }
 
   /** `view` is the window that switches to the fork; null only adds it to the rail (control API). */
   async forkSession(
-    sessionId: string,
-    eventId?: string,
-    { view = this.views.main }: { view?: SessionView | null } = {},
+    sessionId: string, eventId?: string, { view = this.views.main }: { view?: SessionView | null } = {},
   ): Promise<Session> {
     const session = await forkSession(this.deps, sessionId, eventId, view);
     await this.rail.trim(session.id);
@@ -321,8 +294,6 @@ export class SessionManager {
     this.state.shells.stopAll();
     await interruptSessionsForQuit(this.deps, interruptedIds);
     await this.persist();
-    await this.newSessionDraft.dispose();
-    await this.state.warm.dispose();
-    for (const agent of this.state.agents.values()) await agent.dispose();
+    await this.agents.disposeAll();
   }
 }

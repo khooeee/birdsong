@@ -1,12 +1,13 @@
 import { isRecord } from "../../../shared/isRecord";
+import { clampPercent } from "../../../shared/clampPercent";
+import { nonBlankText } from "../../../shared/nonBlankText";
 import type { UsageReading } from "../UsageReading";
 
 /** Vibe's account read includes the organization's monthly allowance when visible to this login. */
 export function parseVibeUsage(result: unknown): UsageReading {
   if (!isRecord(result) || !isRecord(result.account)) return { meters: [] };
   const { plan, budget } = result.account;
-  const name = isRecord(plan) ? plan.title || plan.name : undefined;
-  const planLabel = typeof name === "string" && name.trim() ? name.trim() : undefined;
+  const planLabel = isRecord(plan) ? nonBlankText(plan.title || plan.name)?.trim() : undefined;
   if (!isRecord(budget) || typeof budget.usagePercentage !== "number" || !Number.isFinite(budget.usagePercentage)) {
     return { plan: planLabel, meters: [] };
   }
@@ -16,7 +17,7 @@ export function parseVibeUsage(result: unknown): UsageReading {
     plan: planLabel,
     meters: [{
       label: "Monthly organization usage",
-      usedPercent: Math.max(0, Math.min(100, budget.usagePercentage)),
+      usedPercent: clampPercent(budget.usagePercentage),
       resetsAt: Number.isFinite(reset) ? reset : null,
     }],
     notes: budget.paygEnabled === true ? ["Pay-as-you-go enabled"] : [],

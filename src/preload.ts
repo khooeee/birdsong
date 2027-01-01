@@ -5,12 +5,14 @@ import { applyInitialTheme } from "./preload/applyInitialTheme";
 import { computersApi } from "./preload/computersApi";
 import { invoke } from "./preload/invoke";
 import { subscribe } from "./preload/subscribe";
+import { voiceApi } from "./preload/voiceApi";
 
 applyInitialTheme();
 ipcRenderer.send("startup:mark", "preload.ready", performance.timeOrigin + performance.now());
 
 const api: BirdsongApi = {
   ...computersApi,
+  ...voiceApi,
   availableAgents: () => invoke("agents:available"),
   usageAgents: () => invoke("usage:agents"),
   readAgentUsage: (agent) => invoke("usage:read", agent),
@@ -164,22 +166,8 @@ const api: BirdsongApi = {
     ipcRenderer.send("prompt:completionListenerReady");
     return unsubscribe;
   },
-  toggleVoice: (sessionId) => invoke("voice:toggle", sessionId),
-  setVoiceMicPaused: (sessionId, paused) => invoke("voice:mic", sessionId, paused),
-  getVoiceStatus: () => invoke("voice:status"),
-  getVoicePreferences: () => invoke("voice:preferences"),
-  saveVoicePreferences: (preferences) => invoke("voice:savePreferences", preferences),
   getSandboxKeyInfo: () => invoke("agent37:info"),
   saveSandboxKeys: (patch) => invoke("agent37:save", patch),
-  getVoiceKeyInfo: () => invoke("voice:keyInfo"),
-  setVoiceKey: (key) => invoke("voice:setKey", key),
-  listVoices: (refresh) => invoke("voice:voices", refresh),
-  getVoicePreview: (voiceId) => invoke("voice:preview", voiceId),
-  voiceConnection: (event) => ipcRenderer.send("voice:connection", event),
-  voiceDirectAudio: (pcm) => ipcRenderer.send("voice:direct:audio", pcm),
-  onVoiceCommand: (cb) => subscribe("voice:command", cb),
-  onVoiceStatus: (cb) => subscribe("voice:status", cb),
-  onVoiceDirectPlay: (cb) => subscribe("voice:direct:play", cb),
   onNavigateToEvent: (cb) => subscribe("navigate-event", cb),
   onFindProgress: (cb) => subscribe("find:progress", cb),
   onFindChunk: (cb) => subscribe("find:chunk", cb),

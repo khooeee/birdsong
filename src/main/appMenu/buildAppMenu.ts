@@ -15,6 +15,7 @@ export function buildAppMenu(opts: AppMenuOptions): void {
   const isMac = process.platform === "darwin";
   const { railMode, hasSessions } = opts.getMenuState();
   const bindings = opts.getKeybindings();
+  const item = commandMenuItem(win, bindings);
   const accelerator = (id: KeybindingId) => menuKeybinding(id, bindings);
   const settingsItem: Electron.MenuItemConstructorOptions = {
     label: "Settings…",
@@ -85,14 +86,12 @@ export function buildAppMenu(opts: AppMenuOptions): void {
     {
       label: "View",
       submenu: [
-        commandMenuItem(win, "Select Sessions Mode", accelerator("selectSessions"), "birdsong:select-sessions"),
-        { ...commandMenuItem(win, "Select Files Mode", accelerator("selectFiles"), "birdsong:select-files"),
-          id: "select-files-mode", enabled: hasSessions },
-        { ...commandMenuItem(win, "Select Diff Mode", accelerator("selectDiff"), "birdsong:select-diff"),
-          id: "select-diff-mode", enabled: hasSessions },
+        item("Select Sessions Mode", "selectSessions", "birdsong:select-sessions"),
+        { ...item("Select Files Mode", "selectFiles", "birdsong:select-files"), id: "select-files-mode", enabled: hasSessions },
+        { ...item("Select Diff Mode", "selectDiff", "birdsong:select-diff"), id: "select-diff-mode", enabled: hasSessions },
         { type: "separator" },
-        commandMenuItem(win, "Usage", accelerator("openUsage"), "birdsong:open-usage"),
-        commandMenuItem(win, "Agent Health", undefined, "birdsong:open-agent-health"),
+        item("Usage", "openUsage", "birdsong:open-usage"),
+        item("Agent Health", undefined, "birdsong:open-agent-health"),
         { type: "separator" },
         {
           id: "editor-word-wrap",

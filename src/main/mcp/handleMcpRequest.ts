@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { errorMessage } from "../../shared/errorMessage";
+import { isRecord } from "../../shared/isRecord";
 import type { SessionManager } from "../sessions/SessionManager";
 import { readJson } from "../control/readJson";
 import { sendJson } from "../control/sendJson";
@@ -41,7 +42,7 @@ async function answer(
       return rpcResult(id, { tools: BIRDSONG_TOOLS });
     case "tools/call": {
       const name = typeof params.name === "string" ? params.name : "";
-      const args = params.arguments && typeof params.arguments === "object" ? params.arguments as Record<string, unknown> : {};
+      const args = isRecord(params.arguments) ? params.arguments : {};
       return rpcResult(id, await callBirdsongTool(sessions, callerId, name, args, signal));
     }
     default:
@@ -80,7 +81,7 @@ export async function handleMcpRequest(
   // A cancelled tool call closes the request; stop waiting on its behalf.
   const aborted = new AbortController();
   res.on("close", () => aborted.abort());
-  const params = message.params && typeof message.params === "object" ? message.params as Record<string, unknown> : {};
+  const params = isRecord(message.params) ? message.params : {};
   const reply = await answer(sessions, sessionId, id, message.method, params, aborted.signal);
   if (!res.destroyed) sendJson(res, 200, reply);
 }

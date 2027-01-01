@@ -1,26 +1,15 @@
-import { useEffect, useState } from "react";
 import type { AgentKind } from "../../../shared/agentKind";
+import { useLoadedOnce } from "../layout/useLoadedOnce";
 
 // Last answer from main, so reopening the modal does not flash unavailable agents.
 let cached: AgentKind[] | null = null;
 
+async function load(): Promise<AgentKind[]> {
+  cached = await window.birdsong.availableAgents();
+  return cached;
+}
+
 /** Installed agents; null until the main process first answers. Rechecks on mount. */
 export function useAvailableAgents(): AgentKind[] | null {
-  const [available, setAvailable] = useState(cached);
-
-  useEffect(() => {
-    let live = true;
-    window.birdsong.availableAgents().then(
-      (kinds) => {
-        cached = kinds;
-        if (live) setAvailable(kinds);
-      },
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  return available;
+  return useLoadedOnce<AgentKind[] | null>(load, cached);
 }

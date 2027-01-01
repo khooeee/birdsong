@@ -1,5 +1,6 @@
 import { snoozePreferences } from "../../../shared/snoozePreferences";
 import { SNOOZE_TYPES } from "../../../shared/snoozeTypes";
+import { CheckField } from "../modals/CheckField";
 import { ReorderList } from "./ReorderList";
 import type { SettingsFieldsProps } from "./SettingsFieldsProps";
 import "./snoozeTypeList.css";
@@ -11,11 +12,10 @@ function TimeDefaults({ draft, busy, typeEnabled, onChange }: SettingsFieldsProp
   const locked = busy || !typeEnabled;
   return (
     <div className="snooze-time-defaults">
-      <label className="modal-check">
-        <input type="checkbox" checked={draft.snoozeNextDayEnabled} disabled={locked}
-          onChange={(event) => onChange({ snoozeNextDayEnabled: event.target.checked })} />
+      <CheckField checked={draft.snoozeNextDayEnabled} disabled={locked}
+        onChange={(snoozeNextDayEnabled) => onChange({ snoozeNextDayEnabled })}>
         Use a set time for next-day snoozes
-      </label>
+      </CheckField>
       <input type="time" aria-label="Re-pin time" value={draft.snoozeNextDayTime}
         disabled={locked || !draft.snoozeNextDayEnabled}
         onChange={(event) => onChange({ snoozeNextDayTime: event.target.value })} />
@@ -42,13 +42,10 @@ export function SnoozeTypeList({ draft, busy, onChange }: SettingsFieldsProps) {
           const { label, workflow } = catalog.get(type)!;
           return (
             <>
-              <label className="modal-check">
-                <input type="checkbox" checked={enabled} disabled={busy}
-                  onChange={(event) => onChange({
-                    snoozeTypes: snoozeTypes.with(index, { type, enabled: event.target.checked }),
-                  })} />
+              <CheckField checked={enabled} disabled={busy}
+                onChange={(on) => onChange({ snoozeTypes: snoozeTypes.with(index, { type, enabled: on }) })}>
                 {label}
-              </label>
+              </CheckField>
               {!workflow && <span>Unavailable in workflows</span>}
               {type === "time" && (
                 <TimeDefaults draft={draft} busy={busy} typeEnabled={enabled} onChange={onChange} />

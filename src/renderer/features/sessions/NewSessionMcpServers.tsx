@@ -1,5 +1,6 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { SessionMcpServer } from "../../../shared/sessionMcpServer";
+import { CheckField } from "../modals/CheckField";
 
 type Props = {
   servers: SessionMcpServer[];
@@ -20,16 +21,17 @@ export function NewSessionMcpServers({ servers, off, disabled, onChange, onKeyDo
       <span id="new-session-mcp-label">MCP Servers</span>
       <div className="new-session-mcp-list">
         {servers.map(({ name, problem }) => (
-          <label key={name} className={problem ? "modal-check unavailable" : "modal-check"} title={problem ?? undefined}>
-            <input
-              type="checkbox"
-              checked={!problem && !off.includes(name)}
-              disabled={disabled || !!problem}
-              onChange={(e) => toggle(name, e.target.checked)}
-              onKeyDown={onKeyDown}
-            />
+          <CheckField
+            key={name}
+            unavailable={!!problem}
+            title={problem ?? undefined}
+            checked={!problem && !off.includes(name)}
+            disabled={disabled || !!problem}
+            onChange={(on) => toggle(name, on)}
+            onKeyDown={onKeyDown}
+          >
             {name}
-          </label>
+          </CheckField>
         ))}
       </div>
     </div>

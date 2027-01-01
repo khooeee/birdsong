@@ -1,30 +1,24 @@
 import * as fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SessionManager } from "../sessions/SessionManager";
-import { submitComposerEntry } from "../sessions/submitComposerEntry";
 import { controlCatalogJson } from "./controlCatalogJson";
-import { toRemoteTurn } from "../remote/toRemoteTurn";
-import { applyTranscriptQuery } from "./transcriptQuery";
 import { parseCreateSession } from "./parseCreateSession";
 import { handleAnswerRequest } from "./answerRoutes";
 import { handleBackgroundTaskRequest } from "./backgroundTaskRoutes";
 import { handleDraftRequest } from "./draftRoutes";
 import { handleBookmarkRequest } from "./bookmarkRoutes";
 import { handlePullRequestRequest } from "./pullRequestRoutes";
+import { handleSessionRequest } from "./sessionRoutes";
 import { handleSnoozeRequest } from "./snoozeRoutes";
 import { handleTagRequest } from "./tagRoutes";
+import { handleUsageRequest } from "./usageRoutes";
 import { handleWorkflowRequest } from "./workflowRoutes";
 import { readJson } from "./readJson";
 import { isMissingFolder } from "../files/isMissingFolder";
 import { sendJson } from "./sendJson";
 import { errorMessage } from "../../shared/errorMessage";
-import { AGENT_KINDS, isAgentKind } from "../../shared/agentKind";
-import { orList } from "../../shared/orList";
 import { availableAgents } from "../acp/availableAgents";
 import { sessionMcpChoices } from "../mcp/sessionMcpChoices";
-import { usageAgents } from "../usage/usageAgents";
-import { readAgentUsage } from "../usage/readAgentUsage";
-import { consumeCodexResetCredit } from "../usage/codex/consumeCodexResetCredit";
 import { handleFileRequest } from "./fileRoutes";
 import { handleDiagramRequest } from "./diagramRoutes";
 import { handleDiffRequest } from "./diffRoutes";
@@ -73,25 +67,7 @@ export async function handleControlRequest(
       return sendJson(res, 200, sessions.getSettings().agentOrder);
     }
 
-    if (method === "GET" && pathname === "/usage") {
-      return sendJson(res, 200, await usageAgents());
-    }
-
-    const usageMatch = /^\/usage\/([^/]+)$/.exec(pathname);
-    if (method === "GET" && usageMatch) {
-      const agent = decodeURIComponent(usageMatch[1]!);
-      const usage = isAgentKind(agent) ? await readAgentUsage(agent) : undefined;
-      return usage ? sendJson(res, 200, usage) : sendJson(res, 404, { error: `No usage for ${agent}` });
-    }
-
-    const resetMatch = /^\/usage\/([^/]+)\/reset-credits\/([^/]+)$/.exec(pathname);
-    if (method === "POST" && resetMatch) {
-      const agent = decodeURIComponent(resetMatch[1]!);
-      if (agent !== "codex") return sendJson(res, 404, { error: `No reset credits for ${agent}` });
-      const outcome = await consumeCodexResetCredit(decodeURIComponent(resetMatch[2]!));
-      return sendJson(res, 200, { outcome });
-    }
-
+    if (await handleUsageRequest(res, method, pathname)) return;
     if (await handleScheduleRequest(req, res, method, pathname)) return;
     if (await handleAgentHealthRequest(res, method, url, pathname, sessions)) return;
 
@@ -145,99 +121,7 @@ export async function handleControlRequest(
       return await handleDiffRequest(res, url, decodeURIComponent(diffMatch[1]!), !!diffMatch[2], sessions);
     }
 
-    const sessionMatch =
-      /^\/sessions\/([^/]+)(?:\/(prompt|shell|cancel|close|transcript|rename|pin|unpin|read|unread|fork|config|continue|reopen))?$/.exec(pathname);
-    if (!sessionMatch) return sendJson(res, 404, { error: "Not found" });
-    const sessionId = decodeURIComponent(sessionMatch[1]!);
-    const action = sessionMatch[2];
-
-    if (method === "GET" && !action) {
-      await sessions.workingFolders.pruneMissing(sessionId);
-      const session = sessions.getSessionPayload(sessionId);
-      if (!session) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, session);
-    }
-    if (method === "GET" && action === "transcript") {
-      const turns = applyTranscriptQuery(await sessions.getTranscript(sessionId), url.searchParams);
-      return sendJson(res, 200, {
-        sessionId,
-        turns: url.searchParams.get("format") === "remote" ? turns.map(toRemoteTurn) : turns,
-      });
-    }
-    if (method === "POST" && action === "prompt") {
-      const body = await readJson(req);
-      const text = typeof body.text === "string" ? body.text : "";
-      if (!text.trim()) return sendJson(res, 400, { error: "text is required" });
-      const turnId = await submitComposerEntry(sessions, sessionId, { prompt: text }, body.draftRevision);
-      return sendJson(res, 200, { sessionId, turnId, ok: true });
-    }
-    if (method === "POST" && action === "shell") {
-      const body = await readJson(req);
-      const command = typeof body.command === "string" ? body.command : "";
-      if (!command.trim()) return sendJson(res, 400, { error: "command is required" });
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      const turnId = await submitComposerEntry(sessions, sessionId, { command }, body.draftRevision);
-      return sendJson(res, 200, { sessionId, turnId, ok: true });
-    }
-    if (method === "POST" && action === "rename") {
-      const body = await readJson(req);
-      const title = typeof body.title === "string" ? body.title.trim() : "";
-      if (!title) return sendJson(res, 400, { error: "title is required" });
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      sessions.renameSession(sessionId, title);
-      return sendJson(res, 200, { sessionId, title, ok: true });
-    }
-    if (method === "GET" && action === "config") {
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, await sessions.config.pickers(sessionId));
-    }
-    if (method === "POST" && action === "config") {
-      const body = await readJson(req);
-      const { configId, value } = body;
-      if (typeof configId !== "string" || typeof value !== "string") {
-        return sendJson(res, 400, { error: "configId and value are required" });
-      }
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, await sessions.config.setOption(sessionId, configId, value));
-    }
-    if (method === "POST" && action === "continue") {
-      const body = await readJson(req);
-      if (!isAgentKind(body.agent)) return sendJson(res, 400, { error: `agent must be ${orList(AGENT_KINDS)}` });
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      // Like POST /sessions, keep the user's current view on the Mac.
-      return sendJson(res, 200, await sessions.continueWith(sessionId, body.agent, { view: null }));
-    }
-    if (method === "POST" && (action === "pin" || action === "unpin")) {
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      const pinned = action === "pin";
-      if (pinned) sessions.pinSession(sessionId);
-      else sessions.unpinSession(sessionId, { stopAgent: url.searchParams.get("stopAgent") === "true" });
-      return sendJson(res, 200, { sessionId, pinned, ok: true });
-    }
-    if (method === "POST" && (action === "read" || action === "unread")) {
-      if (!sessions.getSession(sessionId)) return sendJson(res, 404, { error: "Session not found" });
-      const unread = action === "unread";
-      sessions.setSessionUnread(sessionId, unread);
-      return sendJson(res, 200, { sessionId, unread, ok: true });
-    }
-    if (method === "POST" && action === "fork") {
-      // Like POST /sessions, keep the user's current view on the Mac.
-      return sendJson(res, 200, await sessions.forkSession(sessionId, undefined, { view: null }));
-    }
-    if (method === "POST" && action === "cancel") {
-      await sessions.shell.stop(sessionId);
-      return sendJson(res, 200, { sessionId, ok: true });
-    }
-    if (method === "POST" && action === "close") {
-      await sessions.closeSession(sessionId);
-      return sendJson(res, 200, { sessionId, ok: true });
-    }
-    if (method === "POST" && action === "reopen") {
-      const session = await sessions.reopenSession(sessionId);
-      if (!session) return sendJson(res, 404, { error: "Session not found" });
-      return sendJson(res, 200, session);
-    }
-
+    if (await handleSessionRequest(req, res, method, url, pathname, sessions)) return;
     return sendJson(res, 404, { error: "Not found" });
   } catch (err) {
     const msg = errorMessage(err);

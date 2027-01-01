@@ -4,6 +4,7 @@ import { AGENT_LABELS } from "../../../shared/agentLabels";
 import type { CronInput } from "../../../shared/cronInput";
 import { errorMessage } from "../../../shared/errorMessage";
 import { remoteComputer } from "../computers/remoteComputer";
+import { CheckField } from "../modals/CheckField";
 import { ModalSelect } from "../modals/ModalSelect";
 import { SavedSessionConfig } from "../sessions/SavedSessionConfig";
 import { getAppSettingsCache } from "../settings/appSettingsCache";
@@ -93,16 +94,13 @@ export function CronForm({ cron, workflowNames, busy, onDirtyChange, onSave, onC
             <button type="button" className="btn" disabled={blocked} onClick={() => void browse()}>Browse</button>}
         </div>
       </label>
-      <label className="modal-check">
-        <input type="checkbox" checked={draft.enabled === true} disabled={blocked}
-          onChange={(event) => patch({ enabled: event.target.checked })} />
+      <CheckField checked={draft.enabled === true} disabled={blocked}
+        onChange={(enabled) => patch({ enabled })}>
         Enabled
-      </label>
-      <label className="modal-check">
-        <input type="checkbox" checked={draft.pin === true} disabled={blocked}
-          onChange={(event) => patch({ pin: event.target.checked })} />
+      </CheckField>
+      <CheckField checked={draft.pin === true} disabled={blocked} onChange={(pin) => patch({ pin })}>
         Pin
-      </label>
+      </CheckField>
       {error && <p className="crons-error" role="alert">{error}</p>}
       <div className="cron-actions">
         <button type="button" className="btn" disabled={blocked} onClick={onCancel}>Cancel</button>

@@ -1,9 +1,9 @@
 import type { SessionRailLists } from "./SessionRailLists";
+import { removeSessionFromLists } from "./removeSessionFromLists";
 
+/** Move a pinned session to the top of Recent. */
 export function unpinSessionInLists(lists: SessionRailLists, sessionId: string): SessionRailLists {
   if (!lists.pinnedIds.includes(sessionId)) return lists;
-  return {
-    pinnedIds: lists.pinnedIds.filter((id) => id !== sessionId),
-    unpinnedIds: [sessionId, ...lists.unpinnedIds.filter((id) => id !== sessionId)],
-  };
+  const { pinnedIds, unpinnedIds } = removeSessionFromLists(lists, sessionId);
+  return { pinnedIds, unpinnedIds: [sessionId, ...unpinnedIds] };
 }

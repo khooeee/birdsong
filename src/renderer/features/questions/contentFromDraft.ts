@@ -1,11 +1,12 @@
 import type { AgentQuestionField } from "../../../shared/agentQuestionField";
 import type { AgentQuestionReply } from "../../../shared/agentQuestionReply";
+import { nonBlankText } from "../../../shared/nonBlankText";
 import type { QuestionDraft } from "./QuestionDraft";
 
 type Content = Extract<AgentQuestionReply, { action: "accept" }>["content"];
 
 function typed(value: QuestionDraft[string]): string | undefined {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+  return nonBlankText(value)?.trim();
 }
 
 /** The card's answers as the reply the agent receives; blank fields are left out. */
