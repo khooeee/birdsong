@@ -1,3 +1,4 @@
+import type { Agent37Keys } from "../../../shared/agent37Keys";
 import type { SnoozePreference } from "../../../shared/snoozePreferences";
 import type { KeybindingOverrides } from "../../../shared/keybindings/keybindings";
 import type { AgentKind } from "../../../shared/agentKind";
@@ -23,6 +24,8 @@ export type SettingsDraft = HistoryLimits & {
   autoContinue: boolean;
   autoContinueAgents: AgentKind[];
   /** These load and save separately. Keep the last successful values if a later step fails. */
+  sandboxKeyInfo?: Record<keyof Agent37Keys, boolean>;
+  sandboxKeys?: Agent37Keys;
   savedMcpServers?: string;
   voiceKeyInfo?: SecretKeyInfo;
   savedVoicePreferences?: VoicePreferences;

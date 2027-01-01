@@ -1,3 +1,4 @@
+import { sandboxAgent } from "../agent37/sandboxAgent";
 import { agentTurns } from "../../shared/agentTurns";
 import { turnsSinceHandoff } from "../handoff/turnsSinceHandoff";
 import type { AgentKind } from "../../shared/agentKind";
@@ -38,6 +39,7 @@ export class SessionAgents {
     private readonly hydration: SessionHydration,
     private readonly usageLimits: UsageLimits,
     private readonly worktrees: AgentWorktrees,
+    private readonly snooze: (id: string, inputs: Record<string, unknown>) => Promise<unknown>,
   ) {
     this.draft = new NewSessionDraft(
       state.warm,
@@ -104,7 +106,8 @@ export class SessionAgents {
 
   openSession(session: Session): AcpSession {
     const callbacks = this.callbacksFor(session);
-    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session);
+    const sandbox = session.sandbox ? sandboxAgent(session.sandbox, (inputs) => this.snooze(session.id, inputs)) : undefined;
+    const acp = new AcpSession(session.id, session.agent, session.cwd, callbacks, session, sandbox);
     const turns = this.state.transcripts.get(session.id);
     if (turns?.length) acp.restoreTurns(agentTurns(turnsSinceHandoff(turns)));
     return acp;
@@ -142,7 +145,7 @@ export class SessionAgents {
 
   refreshCommandsIfNeeded(sessionId: string): void {
     const session = this.state.sessions.get(sessionId);
-    if (!session || !session.agentSessionId || this.state.switchingAgents.has(sessionId)) return;
+    if (!session || session.sandbox || !session.agentSessionId || this.state.switchingAgents.has(sessionId)) return;
     void this.refreshCommands(session).catch(() => undefined);
   }
 
@@ -173,7 +176,7 @@ export class SessionAgents {
       observer: () => state.observer,
       takePromptContext: (sessionId) => this.takePromptContext(sessionId),
       noteBackgroundTasks: (session, tasks) => state.backgroundTasks.note(session, tasks),
-      noteToolCall: (session, tool) => this.worktrees.note(session, tool),
+      noteToolCall: (session, tool) => { if (!session.sandbox) this.worktrees.note(session, tool); },
     }));
   }
 

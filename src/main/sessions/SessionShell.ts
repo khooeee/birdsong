@@ -26,6 +26,7 @@ export class SessionShell {
     const { state, hydration, persistence } = this.deps;
     const session = await hydration.ensure(sessionId);
     if (!session) throw new Error("No session");
+    if (session.sandbox) throw new Error("Shell shortcuts are unavailable in a sandbox. Ask Claude to run the command.");
     const text = command.trim();
     if (!text) throw new Error("command is required");
     const { cwd } = session;

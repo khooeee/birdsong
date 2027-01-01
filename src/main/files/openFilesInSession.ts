@@ -20,15 +20,20 @@ export async function openFilesInSession(
   if (!files.length || !win || win.isDestroyed()) return;
   revealWindow(win);
   const { activeTabId } = sessions.list();
-  if (!activeTabId || !sessions.getSession(activeTabId)) {
+  const session = activeTabId ? sessions.getSession(activeTabId) : undefined;
+  if (!session || session.sandbox) {
     await windowDialog.message(win, {
       type: "info",
       buttons: ["OK"],
-      message: "Open a session to open files in Birdsong.",
-      detail: "Files from Finder and the terminal open in the active session’s Files tab. Open or create a session, then open the files again.",
+      message: session?.sandbox
+        ? "Switch to a local session to open files in Birdsong."
+        : "Open a session to open files in Birdsong.",
+      detail: session?.sandbox
+        ? "Files from Finder and the terminal can’t open in an Agent 37 sandbox session. Switch to a local session, then open the files again."
+        : "Files from Finder and the terminal open in the active session’s Files tab. Open or create a session, then open the files again.",
     });
     return;
   }
-  const payload: SessionFiles = { sessionId: activeTabId, paths: files };
+  const payload: SessionFiles = { sessionId: session.id, paths: files };
   win.webContents.send("files:openInSession", payload);
 }

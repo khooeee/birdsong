@@ -1,4 +1,4 @@
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import type { AgentTransport } from "./AgentTransport";
 import { Readable, Writable } from "node:stream";
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type { AgentKind } from "../../shared/agentKind";
@@ -34,8 +34,9 @@ export type ConnectHandlers = {
   /** The session's MCP servers; Pi reads them from its process environment. */
   mcpServers: acp.McpServer[];
   quiet?: boolean;
+  sandbox?: () => Promise<AgentTransport>;
   isDisposed: () => boolean;
-  onConnect: (proc: ChildProcessWithoutNullStreams, connection: acp.ClientConnection) => void;
+  onConnect: (proc: AgentTransport, connection: acp.ClientConnection) => void;
   onStatus: (status: "connecting" | "error", message?: string) => void;
   onPermission: (params: acp.RequestPermissionRequest, signal: AbortSignal) => Promise<acp.RequestPermissionResponse>;
   /** Grok's own question request, sent whatever the client advertises. */
@@ -60,20 +61,9 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   if (!handlers.quiet) handlers.onStatus("connecting");
   const preset = AGENT_PRESETS[handlers.agent];
 
-  let proc: ChildProcessWithoutNullStreams;
+  let proc: AgentTransport;
   try {
-    // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
-    const base = await shellEnv.get();
-    const command = handlers.agent === "grok" ? await findGrokBuild(base.PATH ?? "") : preset.command;
-    if (!command) throw new Error("Install the Grok Build 2.x CLI to start this session.");
-    if (handlers.isDisposed()) throw new Error("Session closed");
-    const env = {
-      ...base,
-      ...preset.env,
-      ...promptSuggestionEnv(),
-      ...piExtensionEnv(handlers.agent, handlers.mcpServers),
-    };
-    proc = await spawnAgentProcess(command, preset.args, handlers.cwd, env);
+    proc = await (handlers.sandbox ? handlers.sandbox() : startLocalAgent(handlers));
   } catch (err) {
     const message = errorMessage(err);
     if (!handlers.isDisposed()) handlers.onStatus("error", message);
@@ -84,12 +74,6 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
     proc.kill();
     throw new Error("Session closed");
   }
-  drainAgentStream(proc.stderr);
-
-  proc.on("exit", (code) => {
-    if (!handlers.isDisposed()) handlers.onProcessExit(code);
-  });
-
   const input = Writable.toWeb(proc.stdin) as WritableStream<Uint8Array>;
   const output = Readable.toWeb(proc.stdout) as ReadableStream<Uint8Array>;
   const stream = rewriteExtensionUpdates(acp.ndJsonStream(input, output));
@@ -151,7 +135,7 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
     });
   } catch (error) {
     connection.close();
-    if (!proc.killed) proc.kill();
+    proc.kill();
     throw error;
   }
   const caps = initialized.agentCapabilities;
@@ -172,4 +156,25 @@ export async function connectAcpAgent(handlers: ConnectHandlers): Promise<Connec
   }
 
   return { canLoad, canResume, initializationMeta };
+}
+
+async function startLocalAgent(handlers: ConnectHandlers): Promise<AgentTransport> {
+  const preset = AGENT_PRESETS[handlers.agent];
+  // Presets look up CLIs on the shell's PATH, so wait for it before reading them.
+  const base = await shellEnv.get();
+  const command = handlers.agent === "grok" ? await findGrokBuild(base.PATH ?? "") : preset.command;
+  if (!command) throw new Error("Install the Grok Build 2.x CLI to start this session.");
+  if (handlers.isDisposed()) throw new Error("Session closed");
+  const env = {
+    ...base,
+    ...preset.env,
+    ...promptSuggestionEnv(),
+    ...piExtensionEnv(handlers.agent, handlers.mcpServers),
+  };
+  const proc = await spawnAgentProcess(command, preset.args, handlers.cwd, env);
+  drainAgentStream(proc.stderr);
+  proc.on("exit", (code) => {
+    if (!handlers.isDisposed()) handlers.onProcessExit(code);
+  });
+  return proc;
 }

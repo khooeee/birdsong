@@ -88,9 +88,9 @@ export function SessionRailMenu({
         onDismiss={onDismiss}
       />
       <SessionRailMenuItem label="Tag..." onSelect={() => onTags(session)} onDismiss={onDismiss} />
-      <SessionRailMenuItem label="Run Workflow…" disabled={!!session.workflow}
+      <SessionRailMenuItem label="Run Workflow…" disabled={!!session.workflow || !!session.sandbox}
         onSelect={() => onRunWorkflow(session)} onDismiss={onDismiss} />
-      <ResumeElsewhereItem session={session} onDismiss={onDismiss} />
+      {!session.sandbox && <ResumeElsewhereItem session={session} onDismiss={onDismiss} />}
       <div className="context-separator" role="separator" />
       <SessionRailMenuItem
         label="Stop"

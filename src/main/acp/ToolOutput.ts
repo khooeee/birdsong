@@ -16,7 +16,7 @@ export class ToolOutput {
   }
 
   constructor(
-    private cwd: string,
+    private cwd: string | null,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
     /** Each tool call as it stands after an update, its partial fields merged, and the update itself. */
     private onTool?: (tool: ToolCallUpdate, update: ToolCallUpdate) => void,
@@ -33,12 +33,12 @@ export class ToolOutput {
     const id = previous?.id ?? randomUUID();
     const at = previous?.at ?? Date.now();
     // Only re-scan when content changed; status-only updates keep the saved images.
-    const images = update.content != null ? toolImages(tool) : previous?.images ?? [];
+    const images = update.content != null ? toolImages(tool, this.cwd !== null) : previous?.images ?? [];
     this.tools.set(update.toolCallId, { id, at, tool, images });
     if (tool.status === "completed" || tool.status === "failed") this.unfinished.delete(update.toolCallId);
     else this.unfinished.add(update.toolCallId);
     const status = displayStatus ?? tool.status ?? undefined;
-    const fileChanges = toolFileChanges(tool, this.cwd);
+    const fileChanges = this.cwd === null && tool.kind === "execute" ? [] : toolFileChanges(tool, this.cwd ?? "");
     // A shell command keeps its command as text; its renames show below it.
     const text = fileChanges.length && tool.kind !== "execute"
       ? fileChanges.map((file) => fileChangeLabel(file, status)).join("\n")

@@ -1,3 +1,5 @@
+import type { IpcCaller } from "../ipc/IpcCaller";
+import { addRequestedSnooze } from "./addRequestedSnooze";
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
 import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
 import { saveSessionMeta } from "../storage/sessionMeta";
@@ -75,7 +77,10 @@ export class SessionManager {
     emit: () => this.state.emitSessions(),
   });
   private worktrees = new AgentWorktrees(this.workingFolders);
-  private agents = new SessionAgents(this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees);
+  private agents = new SessionAgents(
+    this.state, this.persistence, this.hydration, this.usageLimits, this.worktrees,
+    (id, inputs) => addRequestedSnooze(this, id, { type: "time", inputs }),
+  );
   /** Find in History across every session on disk. */
   readonly find = new SessionFind(this.persistence);
   private deps: SessionDeps = {
@@ -185,13 +190,16 @@ export class SessionManager {
   async createSession(
     input: CreateSessionInput, { view = this.views.main }: { view?: SessionView | null } = {},
   ): Promise<Session> {
+    if (input.sandboxRepo !== undefined && (input.agent !== "claude" || input.shell || input.todo || input.cron || input.workflow)) {
+      throw new Error("Agent 37 supports Claude chat sessions only.");
+    }
     const workflow = await checkWorkflowInput(input);
     // Remember the phone's MCP choices only after validating the selected workflow.
     if (input.rememberConfig && input.mcpServersOff) {
       await this.updateSettings({ lastMcpServersOff: input.mcpServersOff });
     }
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
-    if (!input.cron) rememberRecentFolder(input.cwd);
+    if (!input.cron && input.sandboxRepo === undefined) rememberRecentFolder(input.cwd);
     const create = input.todo ? createTodoSession : createSession;
     const session = await create(this.deps, input, view ? [view] : []);
     await this.rail.trim(session.id);
@@ -223,8 +231,8 @@ export class SessionManager {
     return continueSession(this.deps, (id) => this.cancelPrompt(id), sessionId, agent, { view });
   }
 
-  closeSession(sessionId: string): Promise<void> {
-    return this.rail.close(sessionId);
+  closeSession(sessionId: string, confirm?: IpcCaller["confirm"]): Promise<void> {
+    return this.rail.close(sessionId, confirm);
   }
 
   renameSession(sessionId: string, title: string): void {

@@ -51,7 +51,7 @@ export const SessionRailRow = memo(function SessionRailRow({
   }
 
   const folder = projectFolderName(session.cwd);
-  const folderAndAgent = folder ? `${folder} (${session.agent})` : session.agent;
+  const folderAndAgent = session.sandbox ? `Agent 37 · ${session.sandbox.repo}` : folder ? `${folder} (${session.agent})` : session.agent;
   // A div, not a <button>: the row contains the pin button, and buttons cannot nest.
   return (
     <div

@@ -15,7 +15,7 @@ import { SubagentSessions } from "./subagents/SubagentSessions";
 
 type RouterDeps = {
   agent: AgentKind;
-  cwd: string;
+  cwd: string | null;
   turns: TurnBuilder;
   output: SessionOutput;
   backgroundTasks: BackgroundTasks;

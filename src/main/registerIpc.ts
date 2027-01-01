@@ -1,4 +1,5 @@
 import { BrowserWindow, ipcMain } from "electron";
+import { sandboxKeys } from "./agent37/sandboxKeys";
 import { themeSettingsStore } from "./storage/themeSettingsStore";
 import type { ThemeSettings } from "../shared/themeSettings";
 import { readClipboardPng } from "./images/readClipboardPng";
@@ -63,6 +64,8 @@ export function registerIpc({ sessions, control, windows }: Context): void {
   ipcMain.on("settings:keybinding-recording", (event, recording: unknown) => {
     if (typeof recording === "boolean") setKeybindingRecording(event.sender, recording);
   });
+  ipcMain.handle("agent37:info", () => sandboxKeys.info());
+  ipcMain.handle("agent37:save", (_event, patch) => sandboxKeys.update(patch));
   ipcMain.handle("theme:get", () => themeSettingsStore.get());
   ipcMain.handle("theme:update", async (event, patch: Partial<ThemeSettings>) => {
     const theme = await themeSettingsStore.update(patch);

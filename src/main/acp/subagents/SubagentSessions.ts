@@ -37,7 +37,7 @@ export class SubagentSessions {
 
   constructor(
     private readonly agent: AgentKind,
-    private readonly cwd: string,
+    private readonly cwd: string | null,
     private readonly rootTurns: TurnBuilder,
     private readonly onTurn: (subagentId: string, turn: TranscriptTurn) => void,
     private readonly onSession: (subagentSessionId: string) => void,

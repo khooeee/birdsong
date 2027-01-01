@@ -1,4 +1,5 @@
 import type * as acp from "@agentclientprotocol/sdk/unstable";
+import type { sandboxAgent } from "../agent37/sandboxAgent";
 import type { AgentKind } from "../../shared/agentKind";
 import type { Session, SessionModelConfig, SlashCommand } from "../../shared/session";
 import { listenerSet } from "../../shared/listenerSet";
@@ -46,6 +47,7 @@ export class AcpSession extends SharedAgentConnection {
     readonly cwd: string,
     private cb: SessionCallbacks,
     saved: Pick<Session, "modelConfig" | "mcpServersOff"> = {},
+    private readonly sandbox?: ReturnType<typeof sandboxAgent>,
   ) {
     super();
     this.mcpServersOff = saved.mcpServersOff ?? [];
@@ -54,6 +56,7 @@ export class AcpSession extends SharedAgentConnection {
       agent,
       cwd,
       modelConfig: saved.modelConfig,
+      remote: !!sandbox,
       owner: this,
       sessionCallbacks: () => this.cb,
       callbacks: () => this.callbacks(),
@@ -96,7 +99,7 @@ export class AcpSession extends SharedAgentConnection {
 
   start(options?: { quiet?: boolean; preferredConfig?: SessionModelConfig }): Promise<void> {
     return this.startOnce(async () => {
-      await this.connectAgent(await sessionMcpServers(this.id, this.agent, this.mcpServersOff), options);
+      await this.connectAgent(await this.servers(), options);
       await this.createAgentSession(this.config.snapshot(), options?.preferredConfig);
     });
   }
@@ -112,11 +115,15 @@ export class AcpSession extends SharedAgentConnection {
     if (this.sessionId) return Promise.resolve();
     this.starting = run()
       .catch(async (error: unknown) => {
-        if (this.disposed) throw error;
+        if (this.disposed || this.sandbox) throw error;
         throw withLoginHint(this.agent, await withOutdatedCliHint(this.agent, error));
       })
       .finally(() => { this.starting = null; });
     return this.starting;
+  }
+
+  private async servers() {
+    return this.sandbox?.servers ?? sessionMcpServers(this.id, this.agent, this.mcpServersOff);
   }
 
   /** Allocate a new agent session on the current connection. */
@@ -124,7 +131,7 @@ export class AcpSession extends SharedAgentConnection {
     config = this.config.snapshot(),
     preferredConfig?: SessionModelConfig,
   ): Promise<void> {
-    const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
+    const mcpServers = await this.servers();
     if (this.disposed || !this.connection) throw new Error("Session closed");
     this.pipeline.runner.markIdle();
     const session = await createAcpSession(this.connection, this.cwd, mcpServers);
@@ -136,7 +143,7 @@ export class AcpSession extends SharedAgentConnection {
 
   private async attachSession(sessionId: string, options?: AttachOptions): Promise<void> {
     const config = this.config.snapshot();
-    const mcpServers = await sessionMcpServers(this.id, this.agent, this.mcpServersOff);
+    const mcpServers = await this.servers();
     await this.connectAgent(mcpServers, options);
     await attachAcpSession({
       connection: this.connection,
@@ -167,6 +174,7 @@ export class AcpSession extends SharedAgentConnection {
 
   /** Fork on this connection and return a sibling session sharing the agent process. */
   async forkSibling(id: string, cb: SessionCallbacks, forkPoint?: AirForkPoint, turns?: TranscriptTurn[]): Promise<AcpSession> {
+    if (this.sandbox) throw new Error("Sandbox sessions cannot be forked.");
     // The fork's own MCP servers: they name its new Birdsong session id.
     const mcpServers = await sessionMcpServers(id, this.agent, this.mcpServersOff);
     if (!this.connection || !this.sessionId || this.disposed) throw new Error("Session not ready to fork");
@@ -232,6 +240,7 @@ export class AcpSession extends SharedAgentConnection {
       cwd: this.cwd,
       mcpServers,
       quiet: options?.quiet,
+      sandbox: this.sandbox?.connect,
       onConnect: (proc, connection) => {
         this.proc = proc;
         this.connection = connection;

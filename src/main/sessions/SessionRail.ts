@@ -1,3 +1,5 @@
+import type { IpcCaller } from "../ipc/IpcCaller";
+import { deleteSandbox } from "../agent37/deleteSandbox";
 import { pinSessionInLists } from "../railLists/pinSessionInLists";
 import { unpinSessionInLists } from "../railLists/unpinSessionInLists";
 import { enforceSessionListMax } from "./enforceSessionListMax";
@@ -57,11 +59,19 @@ export class SessionRail {
     return tags;
   }
 
-  async close(sessionId: string): Promise<void> {
+  async close(sessionId: string, confirm?: IpcCaller["confirm"]): Promise<void> {
     const { state, persistence } = this.deps;
     if (!state.sessions.has(sessionId)) return;
-    state.shells.stop(sessionId);
-    await softCloseSession(this.deps, sessionId);
+    const session = state.sessions.get(sessionId)!;
+    if (session.sandbox && state.switchingAgents.has(sessionId)) throw new Error("The sandbox is already closing.");
+    if (session.sandbox) state.switchingAgents.add(sessionId);
+    try {
+      if (session.sandbox && !await deleteSandbox(session, confirm)) return;
+      state.shells.stop(sessionId);
+      await softCloseSession(this.deps, sessionId);
+    } finally {
+      if (session.sandbox) state.switchingAgents.delete(sessionId);
+    }
     state.emitSessions();
     void persistence.persist();
   }

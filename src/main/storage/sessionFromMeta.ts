@@ -7,6 +7,7 @@ export function sessionFromMeta(id: string, meta: SessionMeta | null): ManagedSe
     title: meta?.title || id,
     agent: meta?.agent ?? "claude",
     cwd: meta?.cwd ?? "",
+    sandbox: meta?.sandbox,
     workingFolders: meta?.workingFolders ?? [],
     agentSessionId: meta?.agentSessionId ?? null,
     status: "idle",

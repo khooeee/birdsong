@@ -62,7 +62,7 @@ export function ChatComposer({
     ? (canSteer ? "Steer agent" : "Queue message")
     : "Send message";
   // Commands don't need the agent, so they run while it connects.
-  const canSend = !sending.has(session.id) &&
+  const canSend = !sending.has(session.id) && !(session.sandbox && command !== null) &&
     (command !== null ? command !== "" : draft.trim() !== "" && session.status !== "connecting");
   const usageLabel = session.usage ? formatSessionUsage(session.usage) : null;
   const { model, effort, speed, faster } = session.modelConfig ?? {};
@@ -149,9 +149,10 @@ export function ChatComposer({
               ? "Draft your message while the session is being created…"
               : running
                 ? `${canSteer ? "Steer the agent" : "Queue a follow-up"}… (Enter to send, Shift+Enter for newline)`
-                : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
+                : session.sandbox ? "Message Claude in the sandbox…" : "Message the agent… (Enter to send, Shift+Enter for newline, ! for shell)"
           }
           onPaste={(e) => {
+            if (session.sandbox) return;
             void applyPromptImagePaste({
               event: e.nativeEvent,
               sessionId: session.id,
@@ -188,7 +189,8 @@ export function ChatComposer({
         <div className="composer-actions">
           {command !== null ? (
             <div className="composer-meta">
-              <span className="composer-shell-label">Shell</span>{" · "}{session.cwd}
+              {session.sandbox ? "Ask Claude to run the command without !" :
+                <><span className="composer-shell-label">Shell</span>{" · "}{session.cwd}</>}
             </div>
           ) : (
             <div className="composer-meta">

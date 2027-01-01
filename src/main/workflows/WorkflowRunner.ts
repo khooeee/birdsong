@@ -48,6 +48,7 @@ export class WorkflowRunner {
   async start(sessionId: string, workflow: Workflow, input: string): Promise<void> {
     const session = this.deps.state.sessions.get(sessionId);
     const next = enterStep(workflow.steps, [0], undefined, undefined);
+    if (session?.sandbox) throw new Error("Workflows are unavailable for sandbox sessions.");
     if (!session || !next) throw new Error("The workflow can't start in this session.");
     await this.go(session, { workflow, input, at: next.at, previous: "", done: [], sessionId }, next);
   }

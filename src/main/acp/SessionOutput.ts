@@ -12,7 +12,7 @@ export class SessionOutput {
 
   constructor(
     private agent: AgentKind,
-    cwd: string,
+    cwd: string | null,
     private onTranscript: (item: TranscriptItem, replaceId?: string) => void,
     onTool?: (tool: acp.ToolCallUpdate, update: acp.ToolCallUpdate) => void,
   ) {

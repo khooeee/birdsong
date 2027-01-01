@@ -10,7 +10,7 @@ import { storeImage } from "../images/storeImage";
  * Claude's Read and Codex image generation send base64 image blocks; Codex view_image
  * only links the local file, so read-kind links to image files are copied too.
  */
-export function toolImages(tool: ToolCallUpdate): string[] {
+export function toolImages(tool: ToolCallUpdate, local: boolean): string[] {
   const names: string[] = [];
   for (const entry of tool.content ?? []) {
     if (entry.type !== "content") continue;
@@ -18,7 +18,7 @@ export function toolImages(tool: ToolCallUpdate): string[] {
     const name =
       block.type === "image" && block.data
         ? storeImage(Buffer.from(block.data, "base64"), block.mimeType)
-        : block.type === "resource_link" && tool.kind === "read"
+        : local && block.type === "resource_link" && tool.kind === "read"
           ? storeLinkedImage(block.uri)
           : null;
     if (name && !names.includes(name)) names.push(name);

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { remoteComputer } from "../computers/remoteComputer";
+import { SandboxSettingsFields } from "./SandboxSettingsFields";
 import { ModalSelect } from "../modals/ModalSelect";
 import { AgentOrderList } from "./AgentOrderList";
 import { SettingsCard } from "./SettingsCard";
@@ -60,6 +62,7 @@ export function AgentSettingsFields({ draft, busy, onChange }: SettingsFieldsPro
         </div>
         <AgentOrderList draft={draft} busy={busy} onChange={onChange} />
       </SettingsCard>
+      {remoteComputer === null && <SandboxSettingsFields draft={draft} busy={busy} onChange={onChange} />}
     </>
   );
 }

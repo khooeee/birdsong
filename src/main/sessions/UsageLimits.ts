@@ -38,7 +38,7 @@ export class UsageLimits {
   reached(session: ManagedSession, resetAt: number | null, retryPrompt?: string): void {
     this.unavailable.add(session.agent, resetAt);
     if (resetAt !== null) this.resumer.schedule(session, resetAt, retryPrompt);
-    if (!getAppSettings().autoContinue) return;
+    if (session.sandbox || !getAppSettings().autoContinue) return;
     if (resetAt !== null && resetAt - Date.now() <= SHORT_WAIT_MS) return;
     void autoContinue(this.deps(), session, this.unavailable, retryPrompt, (prompt) => {
       if (resetAt !== null) this.resumer.schedule(session, resetAt, prompt);

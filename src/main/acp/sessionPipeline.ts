@@ -23,6 +23,7 @@ type Deps = {
   id: string;
   agent: AgentKind;
   cwd: string;
+  remote: boolean;
   modelConfig?: SessionModelConfig;
   owner: AcpSession;
   /** The adopted callbacks, read on each call so a warm session can rebind them. */
@@ -47,14 +48,16 @@ export function sessionPipeline(deps: Deps) {
   const permissions = new PendingPermissions((request) => sessionCallbacks().onPermissionRequest?.(request));
   // Lifecycle emits must reach the UI; only gate streamed load/resume replay below.
   const turns = new TurnBuilder((turn: TranscriptTurn) => sessionCallbacks().onTurn(turn));
+  // Remote tool paths and PIDs never identify files or processes on this computer.
+  const localCwd = deps.remote ? null : deps.cwd;
   const backgroundTasks = new BackgroundTasks({
     agent: deps.agent,
-    cwd: deps.cwd,
+    cwd: localCwd,
     connection: deps.connection,
     sessionId: deps.sessionId,
     onChange: (tasks) => sessionCallbacks().onBackgroundTasks?.(tasks),
   });
-  const output = new SessionOutput(deps.agent, deps.cwd, (item, replaceId) => {
+  const output = new SessionOutput(deps.agent, localCwd, (item, replaceId) => {
     if (!deps.mirroring()) return;
     turns.apply(item, replaceId);
   }, (tool, update) => {
@@ -113,7 +116,7 @@ export function sessionPipeline(deps: Deps) {
   });
   const updates = new SessionUpdateRouter({
     agent: deps.agent,
-    cwd: deps.cwd,
+    cwd: localCwd,
     turns,
     output,
     backgroundTasks,

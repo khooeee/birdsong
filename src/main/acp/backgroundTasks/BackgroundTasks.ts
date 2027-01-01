@@ -14,7 +14,7 @@ import { watchProcessExit } from "./watchProcessExit";
 
 type Deps = {
   agent: AgentKind;
-  cwd: string;
+  cwd: string | null;
   connection: () => acp.ClientConnection | null;
   sessionId: () => string | null;
   /** The list changed, or was asked to drop its finished tasks. */
@@ -78,7 +78,7 @@ export class BackgroundTasks {
     const task = this.tasks.get(update.key);
     if (!task) return;
     const hadOutput = this.hasOutput(task);
-    if (update.outputPath) {
+    if (this.deps.cwd !== null && update.outputPath) {
       task.outputPath = update.outputPath;
       task.liveOutputPath = undefined;
     }
@@ -164,7 +164,8 @@ export class BackgroundTasks {
     };
     const monitor = update.toolCallId ? this.monitors.get(update.toolCallId) : undefined;
     if (monitor) this.applyMonitor(task, monitor);
-    if (pid !== undefined) task.unwatch = watchProcessExit(pid, () => this.apply({ type: "ended", key, state: "completed" }));
+    if (this.deps.cwd === null) task.outputPath = undefined;
+    else if (pid !== undefined) task.unwatch = watchProcessExit(pid, () => this.apply({ type: "ended", key, state: "completed" }));
     this.tasks.set(key, task);
     this.probeLiveOutput(task);
     this.changed();
@@ -184,7 +185,7 @@ export class BackgroundTasks {
 
   private probeLiveOutput(task: Tracked): void {
     const sessionId = this.deps.sessionId();
-    if (!sessionId || this.deps.agent !== "claude" || task.kind !== "monitor" || task.webSocket || task.outputPath || task.liveOutputPath) return;
+    if (this.deps.cwd === null || !sessionId || this.deps.agent !== "claude" || task.kind !== "monitor" || task.webSocket || task.outputPath || task.liveOutputPath) return;
     void claudeTaskOutputPath(this.deps.cwd, sessionId, task.key).then((livePath) => {
       if (!livePath || this.tasks.get(task.key) !== task || task.outputPath || task.webSocket) return;
       const hadOutput = this.hasOutput(task);

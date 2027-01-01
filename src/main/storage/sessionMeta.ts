@@ -19,6 +19,7 @@ export type SessionMeta = Pick<
   | "title"
   | "agent"
   | "cwd"
+  | "sandbox"
   | "workingFolders"
   | "agentSessionId"
   | "usage"
@@ -78,6 +79,7 @@ export async function loadSessionMeta(sessionId: string): Promise<SessionMeta | 
       title: parsed.title,
       agent: parsed.agent,
       cwd: parsed.cwd,
+      sandbox: parsed.sandbox,
       workingFolders: loadWorkingFolders(parsed.workingFolders),
       agentSessionId: parsed.agentSessionId ?? null,
       usage: readUsage(parsed.usage),
