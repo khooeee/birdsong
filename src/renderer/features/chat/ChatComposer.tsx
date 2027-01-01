@@ -7,6 +7,7 @@ import { isShellTurn } from "../../../shared/isShellTurn";
 import { shellCommand } from "../../../shared/shellCommand";
 import { useKeybindingHints } from "../shortcuts/useKeybindingHints";
 import { findBarHasFocus } from "../find/findBarHasFocus";
+import { isSandboxStarting } from "../sessions/isSandboxStarting";
 import { sessionListKeepsFocus } from "../sessions/sessionListKeepsFocus";
 import { ComposerConfigPick } from "./ComposerConfigPick";
 import { ComposerPrompt } from "./ComposerPrompt";
@@ -55,8 +56,10 @@ export function ChatComposer({
   const command = shellCommand(draft);
   const shellRunning = useMemo(() => hasRunningShell(turns), [turns]);
   const sendingMessage = useSendingMessage(session.id, turns);
-  const showStop = (running || shellRunning || !!sendingMessage) && !draft.trim();
-  const stopLabel = shellRunning ? "Stop command" : sendingMessage && !running ? "Stop sending" : "Stop agent";
+  const sandboxStarting = isSandboxStarting(session);
+  const showStop = (running || shellRunning || !!sendingMessage || sandboxStarting) && !draft.trim();
+  const stopLabel = shellRunning ? "Stop command" : sendingMessage && !running ? "Stop sending"
+    : sandboxStarting ? "Stop setup" : "Stop agent";
   const stopHint = useKeybindingHints()("stopAgent", stopLabel);
   const sendLabel = showStop ? stopHint.tooltip : command !== null ? "Run command" : running
     ? (canSteer ? "Steer agent" : "Queue message")

@@ -1,18 +1,16 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { sandboxRepository } from "../../../shared/sandboxRepository";
+import type { useSandboxKeyInfo } from "./useSandboxKeyInfo";
 
 interface Props {
   repo: string;
+  keys: ReturnType<typeof useSandboxKeyInfo>;
   busy: boolean;
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-export function NewSandboxFields({ repo, busy, onChange, onKeyDown }: Props) {
-  const [info, setInfo] = useState<Awaited<ReturnType<typeof window.birdsong.getSandboxKeyInfo>>>();
-  useEffect(() => {
-    void window.birdsong.getSandboxKeyInfo().then(setInfo).catch(() => undefined);
-  }, []);
+export function NewSandboxFields({ repo, keys, busy, onChange, onKeyDown }: Props) {
   return (
     <>
       <label>
@@ -23,12 +21,12 @@ export function NewSandboxFields({ repo, busy, onChange, onKeyDown }: Props) {
       {repo && !sandboxRepository(repo) && (
         <div className="new-session-config-error">Enter owner/repo or a GitHub repository URL.</div>
       )}
-      {info && (!info.api || !info.claude) ? (
+      {keys.missing ? (
         <div className="new-session-config-error">Add your Agent 37 key and Claude token in Settings → Sandbox.</div>
       ) : (
         <div className="settings-note">
           Claude Code starts from GitHub’s default branch in a new Linux sandbox billed to Agent 37.
-          {" "}{info?.github ? "The sandbox receives your saved GitHub token." : "A GitHub token is needed to push changes."}
+          {" "}{keys.info?.github ? "The sandbox receives your saved GitHub token." : "A GitHub token is needed to push changes."}
           {" "}Keep this computer awake during work. Closing the session deletes the sandbox.
         </div>
       )}

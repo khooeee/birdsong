@@ -117,6 +117,8 @@ export interface BirdsongApi extends ComputersApi {
   runShell: (sessionId: string, command: string, draftRevision?: number) => Promise<void>;
   /** The Stop button: ends the session's running `!` commands first, else the agent's turn. */
   cancelPrompt: (sessionId: string) => Promise<void>;
+  /** Try Again in a sandbox session that couldn't start. */
+  retrySandbox: (sessionId: string) => Promise<void>;
   /** Send `resume` to every session interrupted by quitting. */
   resumeInterrupted: () => Promise<void>;
   /** Answer a tool call waiting for approval; false when it is no longer waiting. */

@@ -24,6 +24,7 @@ import { SessionFolderField } from "./SessionFolderField";
 import { useNewSessionDraft } from "./useNewSessionDraft";
 import { useNewSessionPrompt } from "./useNewSessionPrompt";
 import { useRecentFolders } from "./useRecentFolders";
+import { useSandboxKeyInfo } from "./useSandboxKeyInfo";
 import { useSessionMcpChoices } from "./useSessionMcpChoices";
 import "./newSessionModal.css";
 
@@ -37,6 +38,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const [agent, setAgent] = useState<AgentKind>(prefs.lastAgent);
   const [sandbox, setSandbox] = useState(false);
   const [repo, setRepo] = useState("");
+  const sandboxKeys = useSandboxKeyInfo(sandbox);
   const [cwd, setCwd] = useState(prefs.lastCwd);
   const recentFolders = useRecentFolders();
   const { prompt, setPrompt, clearSavedPrompt } = useNewSessionPrompt();
@@ -79,7 +81,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
   const asksPrompt = generatesSessionTitles(selectedAgent);
   // A `!` first switches the prompt to the shell, as in the chat composer: Create runs it in the new session.
   const command = asksPrompt ? shellCommand(prompt) : null;
-  const canCreate = !!selectedAgent && (sandbox ? !!sandboxRepository(repo) && command === null : !!cwd.trim()) && (asksPrompt || !!title.trim()) && command !== ""
+  const canCreate = !!selectedAgent && (sandbox ? !!sandboxRepository(repo) && !sandboxKeys.missing && command === null : !!cwd.trim()) && (asksPrompt || !!title.trim()) && command !== ""
     && !busy && !draft.updating;
 
   useEffect(() => {
@@ -153,7 +155,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
       {remoteComputer === null && <NewSessionRunIn sandbox={sandbox} busy={busy}
         onChange={(value) => { setSandbox(value); setError(null); }} />}
       {sandbox ? (
-        <NewSandboxFields repo={repo} busy={busy} onChange={setRepo} onKeyDown={createOnEnter} />
+        <NewSandboxFields repo={repo} keys={sandboxKeys} busy={busy} onChange={setRepo} onKeyDown={createOnEnter} />
       ) : (
         <>
           <AgentRadioGrid
@@ -280,7 +282,7 @@ export function NewSessionModal({ onCancel, onCreate }: Props) {
         </button>
         <div className="create-button">
           <button type="button" className="btn primary" disabled={!canCreate} onClick={() => void create()}>
-            {busy ? (sandbox ? "Preparing sandbox…" : "Starting…") : "Create"}
+            {busy ? "Starting…" : "Create"}
           </button>
           {asksPrompt && !sandbox && (
             <CreateMenu

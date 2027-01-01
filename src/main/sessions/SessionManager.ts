@@ -1,4 +1,5 @@
 import type { IpcCaller } from "../ipc/IpcCaller";
+import { removeLeftoverSandboxes } from "../agent37/removeLeftoverSandboxes";
 import { addRequestedSnooze } from "./addRequestedSnooze";
 import { SessionWorkingFolders } from "../workingFolders/SessionWorkingFolders";
 import { AgentWorktrees } from "../workingFolders/AgentWorktrees";
@@ -30,6 +31,7 @@ import { SessionViews } from "./SessionViews";
 import type { SessionObserver } from "./SessionObserver";
 import { restoreSavedState } from "./restoreSavedState";
 import { startupTimings } from "../lifecycle/startupTimings";
+import { createSandboxSession } from "./createSandboxSession";
 import { createSession } from "./createSession";
 import { createTodoSession } from "./createTodoSession";
 import { rememberRecentFolder } from "./rememberRecentFolder";
@@ -43,6 +45,7 @@ import { addSessionNotice } from "./addSessionNotice";
 import { promptSession } from "./promptSession";
 import { stopSending } from "./stopSending";
 import { resumeInterruptedSessions } from "./resumeInterruptedSessions";
+import { retrySandbox } from "./retrySandbox";
 import { interruptedSessionIds } from "./interruptedSessionIds";
 import { interruptSessionsForQuit } from "./interruptSessionsForQuit";
 import { updateSessionSettings } from "./updateSessionSettings";
@@ -143,6 +146,7 @@ export class SessionManager {
   /** Warm the last agent and maybe resume interrupted sessions. The desktop app waits for its window. */
   startBackground({ resume }: { resume: boolean }): void {
     this.agents.ensureWarm(getAppSettings().lastCwd);
+    void removeLeftoverSandboxes(this.deps).catch(console.error);
     if (resume) void this.resumeInterrupted().catch(console.error);
   }
 
@@ -190,9 +194,6 @@ export class SessionManager {
   async createSession(
     input: CreateSessionInput, { view = this.views.main }: { view?: SessionView | null } = {},
   ): Promise<Session> {
-    if (input.sandboxRepo !== undefined && (input.agent !== "claude" || input.shell || input.todo || input.cron || input.workflow)) {
-      throw new Error("Agent 37 supports Claude chat sessions only.");
-    }
     const workflow = await checkWorkflowInput(input);
     // Remember the phone's MCP choices only after validating the selected workflow.
     if (input.rememberConfig && input.mcpServersOff) {
@@ -200,10 +201,10 @@ export class SessionManager {
     }
     // Cron runs repeat a saved folder; they aren't a pick worth suggesting again.
     if (!input.cron && input.sandboxRepo === undefined) rememberRecentFolder(input.cwd);
-    const create = input.todo ? createTodoSession : createSession;
+    const create = input.sandboxRepo !== undefined ? createSandboxSession : input.todo ? createTodoSession : createSession;
     const session = await create(this.deps, input, view ? [view] : []);
     await this.rail.trim(session.id);
-    if (input.todo) return session;
+    if (input.todo || session.sandbox) return session;
     if (session.status !== "error") {
       if (workflow) await this.workflows.start(session.id, workflow, input.prompt ?? "");
       else if (input.prompt) await this.enqueuePrompt(session.id, input.prompt);
@@ -274,6 +275,11 @@ export class SessionManager {
   /** Reopen an archived on-disk session onto the rail without changing the desktop's active tab. */
   reopenSession(sessionId: string): Promise<Session | null> {
     return reopenArchivedSession(this.deps, sessionId);
+  }
+
+  /** Try Again in a sandbox session that couldn't start. */
+  retrySandbox(sessionId: string): Promise<void> {
+    return retrySandbox(this.deps, sessionId);
   }
 
   /** Send `resume` to every session interrupted by quitting. */

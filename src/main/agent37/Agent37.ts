@@ -9,7 +9,7 @@ function instance(id: string) {
 export class Agent37 {
   constructor(private readonly key: string) {}
 
-  private async request(path: string, method: string, body?: unknown) {
+  private async request(path: string, method: string, body?: unknown, stop?: AbortSignal) {
     const exec = path.endsWith("/exec");
     const host = exec ? "sandbox.agent37.app" : "api.agent37.com";
     const headers = new Headers({ "Content-Type": "application/json" });
@@ -18,9 +18,11 @@ export class Agent37 {
     if (!path) headers.set("Idempotency-Key", randomUUID());
     for (let attempt = 0; ; attempt++) {
       let res: Response;
+      const timeout = AbortSignal.timeout(120_000);
       try {
         res = await fetch(`https://${host}/v1/instances${path}`, {
-          method, headers, redirect: "error", signal: AbortSignal.timeout(120_000), body: JSON.stringify(body),
+          method, headers, redirect: "error", signal: stop ? AbortSignal.any([stop, timeout]) : timeout,
+          body: JSON.stringify(body),
         });
       } catch {
         if (!path && !attempt) continue;
@@ -60,8 +62,13 @@ export class Agent37 {
     if (!data.deleted) throw new Error("Agent 37 did not confirm sandbox deletion.");
   }
 
-  async exec(id: string, command: string, background = false, root = false) {
-    return this.request(instance(id) + "/exec", "POST", { command, background, ...(root && { user: "root" }) });
+  async exec(
+    id: string, command: string,
+    { background = false, root = false, signal }: { background?: boolean; root?: boolean; signal?: AbortSignal } = {},
+  ) {
+    return this.request(
+      instance(id) + "/exec", "POST", { command, background, ...(root && { user: "root" }) }, signal,
+    );
   }
 
   headers() {

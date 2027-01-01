@@ -8,6 +8,7 @@ import { recordTurn } from "./recordTurn";
 import { rememberAgentConfig } from "./rememberAgentConfig";
 import type { SessionDeps } from "./SessionDeps";
 import type { SessionView } from "./SessionView";
+import { showNewSession } from "./showNewSession";
 import { todoTurn } from "./todoTurn";
 
 /**
@@ -27,11 +28,7 @@ export async function createTodoSession(
   const modelConfig = await pickedConfig(deps, input, mcpServersOff);
   const session: Session = { id: newSessionId(), ...record, modelConfig };
 
-  state.prependSession(session, input.pin === true);
-  state.transcripts.set(session.id, []);
-  state.hydrated.add(session.id);
-  for (const view of views) view.activeTabId = session.id;
-  state.emitSessions();
+  showNewSession(state, session, input, views);
   const at = Date.now();
   recordTurn(state, session.id, todoTurn({
     id: randomUUID(), at, user: { id: randomUUID(), role: "user", text, at }, assistant: null, events: [],

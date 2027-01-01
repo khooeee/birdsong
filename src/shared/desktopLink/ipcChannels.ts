@@ -30,7 +30,7 @@ const channels = {
     "sessions:continue", "sessions:create", "sessions:findInSessions", "sessions:fork", "sessions:list",
     "sessions:navigateEvent", "sessions:pin", "sessions:prepareFindInSessions", "sessions:pullRequestUrls",
     "sessions:recentFolders", "sessions:removePullRequest", "sessions:rename", "sessions:resumeInterrupted",
-    "sessions:setActive", "sessions:setTags", "sessions:setUnread", "sessions:snooze",
+    "sessions:retrySandbox", "sessions:setActive", "sessions:setTags", "sessions:setUnread", "sessions:snooze",
     "sessions:stopFindInSessions", "sessions:unpin", "sessions:wakeSnoozeGroup",
     "settings:get", "settings:update",
     "subagent:transcript",

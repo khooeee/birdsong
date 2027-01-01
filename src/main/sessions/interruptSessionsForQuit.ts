@@ -3,6 +3,7 @@ import type { Session } from "../../shared/session";
 import type { SessionState } from "./SessionState";
 import type { SessionDeps } from "./SessionDeps";
 import { interruptedSessionIds } from "./interruptedSessionIds";
+import { stopSending } from "./stopSending";
 
 /** How long to wait for an agent to accept cancel before quitting anyway. */
 const CANCEL_WAIT_MS = 1500;
@@ -18,6 +19,8 @@ export async function interruptSessionsForQuit({ state }: SessionDeps, interrupt
 
 async function interruptSession(state: SessionState, session: Session): Promise<void> {
   session.interrupted = true;
+  // A message still waiting for its agent stays in the chat as unsent.
+  if (stopSending(state, session.id)) return;
   const cancel = state.agents.get(session.id)?.cancel();
   if (!cancel) return;
   await Promise.race([

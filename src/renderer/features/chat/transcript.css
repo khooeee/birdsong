@@ -173,6 +173,10 @@ html[data-details="hidden"] .message:is(.user, .assistant, .voice) > .row:not(:h
   font-style: italic;
 }
 
+.sandbox-retry {
+  align-self: flex-start;
+}
+
 .message.stopped,
 .message.notice {
   background: transparent;

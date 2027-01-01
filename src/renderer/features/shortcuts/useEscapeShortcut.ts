@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Session } from "../../../shared/session";
 import { composerDraftStore } from "../chat/composerDraftStore";
 import { railModeStore } from "../explorer/railModeStore";
+import { isSandboxStarting } from "../sessions/isSandboxStarting";
 import { dialogOpen } from "./dialogOpen";
 import { matchesKeybinding } from "./desktopKeybindings";
 import { isBareEscape } from "./isBareEscape";
@@ -9,7 +10,7 @@ import { dispatchEscapeShortcuts } from "./shortcutKeyListeners";
 
 /**
  * Handles Escape after focused controls, then gives unhandled presses to workspace shortcuts.
- * In Sessions mode it stops a running session or a message being sent first, then closes the find bar, then turn details.
+ * In Sessions mode it stops a running session, a sandbox starting or a message being sent first, then closes the find bar, then turn details.
  */
 export function useEscapeShortcut({
   activeSession,
@@ -41,7 +42,8 @@ export function useEscapeShortcut({
           void window.birdsong.cancelPrompt(sessionId).catch(console.error);
         };
         const sending = !!activeSession && !!composerDraftStore.sendingMessage(activeSession.id);
-        if (activeSession && (activeSession.status === "running" || shellRunning || sending) &&
+        if (activeSession &&
+            (activeSession.status === "running" || isSandboxStarting(activeSession) || shellRunning || sending) &&
             matchesKeybinding(event, "stopAgent")) {
           stop(activeSession.id);
           return;

@@ -4,6 +4,7 @@ import type { TranscriptTurn } from "../../../shared/transcript";
 import { onEditContextMenu } from "../copy/onEditContextMenu";
 import { forkSupportByTurn } from "./forkSupportByTurn";
 import { isFeedEvent } from "./isFeedEvent";
+import { SandboxStart } from "./SandboxStart";
 import { SendingMessage } from "./SendingMessage";
 import { ThinkingIndicator } from "./ThinkingIndicator";
 import { TranscriptPlaceholder } from "./TranscriptPlaceholder";
@@ -72,7 +73,8 @@ export const SessionTranscript = memo(function SessionTranscript({
             onOpenRightRail={onOpenRightRail}
           />
           {sending && <SendingMessage session={messageSession} item={sending} />}
-          {session.status === "connecting" && !sending && <ThinkingIndicator label="Creating session" />}
+          {session.status === "connecting" && !session.sandbox && !sending && <ThinkingIndicator label="Creating session" />}
+          {!loading && !sending && <SandboxStart session={session} turns={turns} />}
         </div>
       </div>
       <div className="scroll-fade" aria-hidden="true" />

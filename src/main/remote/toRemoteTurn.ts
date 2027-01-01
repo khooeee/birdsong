@@ -45,8 +45,8 @@ export function toRemoteTurn(turn: TranscriptTurn): RemoteTurn {
     userEventId: turn.user?.id,
     agentStarted: turn.user ? undefined : true,
     queued: turn.user?.queued || undefined,
-    // In the reply's place, phones say why a message never reached the agent.
-    assistant: reply?.text ?? turn.user?.unsent ?? null,
+    // In the reply's place, phones say why a message never reached the agent, unless it may still.
+    assistant: reply?.text ?? (turn.user?.queued ? null : turn.user?.unsent) ?? null,
     assistantEventId: reply?.id,
     steers: steers.length ? steers.map((event) => event.text) : undefined,
     steerEventIds: steers.length ? steers.map((event) => event.id) : undefined,
