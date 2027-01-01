@@ -46,7 +46,7 @@ export function SettingsSidebar({ titleId, section, unsaved, busy, firstSectionR
       {remoteComputer !== null && (
         <p className="settings-sidebar-note">
           Theme, keybindings and sound are this computer’s. The rest belongs to {remoteComputer}, where you can also
-          change its mobile access and Inworld key.
+          change its mobile access, sandbox keys and Inworld key.
         </p>
       )}
     </nav>

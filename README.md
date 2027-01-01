@@ -332,7 +332,7 @@ In another computer's window:
 - The theme, keybindings, sound and window layout are this computer's. Copy, paste and links work here too.
 - Folders and files are typed as paths or picked from recent folders, since the system's folder picker only sees this computer.
 - The waveform talks to the session over there with this computer's microphone and speakers. It shows once the other computer has an Inworld key, and follows the session open in this window. Starting voice here stops it in this computer's other windows, and takes over any call on the other computer or a phone connected to it.
-- **Mobile** settings and the Inworld key can only be changed on the other computer. The rest of **Settings → Voice** can be changed here.
+- **Mobile** and **Sandbox** settings and the Inworld key can only be changed on the other computer. The rest of **Settings → Voice** can be changed here.
 - If the connection drops, the window keeps what it showed, says so and catches up once it is back.
 
 Both computers need the same version of Birdsong. If they differ, the window says which versions they run.

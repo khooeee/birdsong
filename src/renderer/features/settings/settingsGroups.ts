@@ -6,6 +6,7 @@ import { CalendarIcon } from "./CalendarIcon";
 import { GearIcon } from "./GearIcon";
 import { KeyboardIcon } from "./KeyboardIcon";
 import { PhoneIcon } from "./PhoneIcon";
+import { SandboxIcon } from "./SandboxIcon";
 import { ServerIcon } from "./ServerIcon";
 import { SnoozeIcon } from "./SnoozeIcon";
 import { TelemetryIcon } from "./TelemetryIcon";
@@ -24,6 +25,7 @@ const groups = [
       { id: "mcp", label: "MCP servers", Icon: ServerIcon },
       { id: "mobile", label: "Mobile", Icon: PhoneIcon },
       { id: "opentelemetry", label: "OpenTelemetry", Icon: TelemetryIcon },
+      { id: "sandbox", label: "Sandbox", Icon: SandboxIcon },
       // The `birdsong` command installs only on macOS.
       ...(isMac ? [{ id: "terminal", label: "Terminal", Icon: TerminalIcon }] as const : []),
       { id: "theme", label: "Theme", Icon: ThemeIcon },
@@ -41,8 +43,8 @@ const groups = [
   },
 ] as const;
 
-/** About the computer itself: its command and how other devices reach it. */
-const OWN_SECTIONS: ReadonlySet<string> = new Set(["mobile", "terminal"]);
+/** About the computer itself: its command, its sandbox keys and how other devices reach it. */
+const OWN_SECTIONS: ReadonlySet<string> = new Set(["mobile", "sandbox", "terminal"]);
 
 /** The sections of Settings. A remote window leaves out the ones only the other computer can change. */
 export const settingsGroups = remoteComputer === null ? groups : groups.map((group) => ({

@@ -24,6 +24,7 @@ import { voiceIdleMinutesError } from "../../../shared/voiceIdleMinutesError";
 import { patchFromDraft } from "./patchFromDraft";
 import { PushSettingsFields } from "./PushSettingsFields";
 import { RemoteSettingsFields } from "./RemoteSettingsFields";
+import { SandboxSettingsFields } from "./SandboxSettingsFields";
 import type { SettingsDraft } from "./SettingsDraft";
 import { settingsGroups } from "./settingsGroups";
 import { SettingsPanel } from "./SettingsPanel";
@@ -163,7 +164,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
         onChange({ savedMcpServers: draft.mcpServers, mcpServers: null });
       }
       if (draft.sandboxKeys) {
-        savingSection = "agent";
+        savingSection = "sandbox";
         const sandboxKeyInfo = await window.birdsong.saveSandboxKeys(draft.sandboxKeys);
         onChange({ sandboxKeys: undefined, sandboxKeyInfo });
       }
@@ -215,6 +216,7 @@ export function SettingsModal({ onClose, initialSection }: { onClose: () => void
       </>
     ),
     opentelemetry: <OpenTelemetrySettingsFields {...fields} />,
+    sandbox: <SandboxSettingsFields {...fields} />,
     terminal: <TerminalCommandFields busy={busy} />,
     theme: (section === "theme" || searching) && (
       <ThemeSettingsFields

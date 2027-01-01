@@ -44,7 +44,7 @@ export function unsavedSettingsSections(
   draft: SettingsDraft, saved: AppSettings, theme: ThemeSettings, savedTheme: ThemeSettings,
 ): Set<SettingsSection> {
   const sections = new Set<SettingsSection>();
-  if (draft.sandboxKeys) sections.add("agent");
+  if (draft.sandboxKeys) sections.add("sandbox");
   if (draft.mcpServers !== null) sections.add("mcp");
   if (draft.voicePreferences !== null || draft.voiceKey !== null) sections.add("voice");
   if (JSON.stringify(normalizeThemeSettings(theme)) !== JSON.stringify(savedTheme)) sections.add("theme");

@@ -27,7 +27,7 @@ export async function provisionSandbox(repository: string) {
     await run(install, "Could not install Birdsong’s Claude adapter in the sandbox.");
     if (github) {
       await run(installGh, "Could not install GitHub CLI in the sandbox.", true);
-      await run(configureGit, "Check the sandbox GitHub token in Settings → Agent.");
+      await run(configureGit, "Check the sandbox GitHub token in Settings → Sandbox.");
     }
     await run(`GIT_TERMINAL_PROMPT=0 git clone https://github.com/${repo}.git ~/workspace`,
       `Could not clone ${repo}. Check the repository name and the sandbox token’s access.`);
